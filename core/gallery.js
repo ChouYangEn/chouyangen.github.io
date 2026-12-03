@@ -1,4 +1,4 @@
-// Gallery 的純邏輯：不碰 DOM，Node 也能測。
+// Gallery 與網址參數的純邏輯：不碰 DOM，Node 也能測。
 const text = v => [v.zh, v.en];
 
 export const defaults = { q: '', category: 'all', tag: '', sort: 'newest' };
@@ -38,4 +38,26 @@ export function tagsOf(projects) {
   const counts = new Map();
   for (const tag of projects.flatMap(p => p.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
   return [...counts].map(([tag, count]) => ({ tag, count })).sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+}
+
+// ---- 作品檢視窗的網址參數（?view=<slug>），也保留其他參數 ----
+
+export const VIEW = 'view';
+
+/** 網址裡要打開的作品代號；沒有或格式不對回傳 null。 */
+export function readView(search) {
+  const slug = new URLSearchParams(search).get(VIEW);
+  return slug && /^[a-z0-9][a-z0-9-]*$/.test(slug) ? slug : null;
+}
+
+/** 加上（slug）或拿掉（null）view 參數，其他參數照原本的順序留著。回傳 '?…' 或 ''。 */
+export function withView(search, slug) {
+  const params = new URLSearchParams(search);
+  if (slug) params.set(VIEW, slug); else params.delete(VIEW);
+  return params.size ? `?${params}` : '';
+}
+
+/** 捲動位置的存放鍵：路徑加查詢字串，但不含 view（檢視窗開著或關著都回到同一個位置）。 */
+export function scrollKey(pathname, search) {
+  return `scroll:${pathname}${withView(search, null)}`;
 }

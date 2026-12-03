@@ -25,7 +25,7 @@ function caseOf(project, i) {
           el('li', {}, el('b', {}, t(copy.tagsLabel)), project.tags.join(' · '))),
         el('div', { class: 'actions' },
           el('a', { class: 'btn solid', ...linkAttrs(site, project) }, t('open')),
-          project.repo && el('a', { class: 'btn', href: project.repo, target: '_blank', rel: 'noopener' }, t('source'))),
+          project.repo && el('a', { class: 'btn', ...linkAttrs(site, project.repo) }, t('source'))),
         el('div', { class: 'story' }, el('p', { class: 'overline', style: 'margin:1.5rem 0 .25rem' }, t(copy.story)), placeholder('problem'), placeholder('approach'), placeholder('result'))),
       el('div', { class: 'case-cover' }, project.cover ? el('img', { src: project.cover, alt: title, loading: 'lazy' }) : placeArt(project, { label: t(copy.noCover) + title }))));
   sec.insertAdjacentHTML('afterbegin', lampSvg);

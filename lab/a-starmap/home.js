@@ -1,4 +1,4 @@
-import { loadSite, el } from '../../core/site.js';
+import { loadSite, el, linkAttrs } from '../../core/site.js';
 import { copy, shell, card, mountBlocks } from './theme.js';
 import { createSky } from './sky.js';
 
@@ -9,7 +9,7 @@ document.getElementById('sky-host').replaceWith(sky.root);
 sky.fit();
 
 document.getElementById('name').textContent = site.name;
-document.getElementById('github').href = site.github;
+for (const [key, value] of Object.entries(linkAttrs(site, site.github))) document.getElementById('github').setAttribute(key, value === true ? '' : value);
 const portrait = document.getElementById('portrait');
 site.onLang(() => {
   for (const node of document.querySelectorAll('[data-t-copy]')) node.textContent = site.t(copy[node.dataset.tCopy]);

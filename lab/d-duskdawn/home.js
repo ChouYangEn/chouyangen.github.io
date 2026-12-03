@@ -31,7 +31,7 @@ function render() {
         el('ul', { class: 'tags', 'aria-label': t(copy.tagsLabel) }, project.tags.map(x => el('li', {}, x))),
         el('div', { class: 'actions' },
           el('a', { class: 'btn solid', ...linkAttrs(site, project) }, t('open')),
-          project.repo && el('a', { class: 'btn', href: project.repo, target: '_blank', rel: 'noopener' }, t('source')))));
+          project.repo && el('a', { class: 'btn', ...linkAttrs(site, project.repo) }, t('source')))));
   };
 
   main.replaceChildren(
@@ -67,7 +67,7 @@ function render() {
               el('p', { class: 'lede' }, t(copy.dawnText))),
             el('a', { class: 'btn solid', href: 'gallery.html' }, t('seeAll'))))),
       blocksFor(site, site.page('home')),
-      el('footer', {}, el('div', { class: 'wrap' }, el('span', {}, site.name), el('a', { href: site.github, target: '_blank', rel: 'noopener' }, 'GitHub')))));
+      el('footer', {}, el('div', { class: 'wrap' }, el('span', {}, site.name), el('a', { ...linkAttrs(site, site.github) }, 'GitHub')))));
   updateLit();
 }
 site.onLang(render);

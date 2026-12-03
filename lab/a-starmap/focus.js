@@ -40,6 +40,6 @@ site.onLang(() => {
         el('span', { class: 'todo-slot' }, site.t('todo'))),
       el('p', { class: 'panel-actions' },
         el('a', { class: 'btn', ...linkAttrs(site, p) }, site.t('open')),
-        p.repo && p.repo !== p.url ? el('a', { class: 'btn ghost', href: p.repo, target: '_blank', rel: 'noopener' }, site.t('source')) : null)))));
+        p.repo && p.repo !== p.url ? el('a', { class: 'btn ghost', ...linkAttrs(site, p.repo) }, site.t('source')) : null)))));
 });
 mountBlocks(site, 'focus', document.getElementById('blocks'));

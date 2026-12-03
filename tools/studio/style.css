@@ -108,6 +108,17 @@ details.side-box[open] summary { margin-bottom: .25rem; }
 .cat-new { grid-template-columns: 4.2rem 1fr 1fr auto; border-top: 1px dashed var(--line); padding-top: .5rem; }
 .cat-used { font-size: .75rem; color: var(--muted); padding: 0 .3rem; }
 
+/* 經歷 */
+.journey-group .hint { margin: 0 0 0 .7rem; }
+.track-row { grid-template-columns: 1fr 1fr; grid-template-areas: "id tools" "zh en"; row-gap: .3rem; padding-bottom: .4rem; }
+.track-row > :nth-child(1) { grid-area: id; }
+.track-row > :nth-child(2) { grid-area: zh; }
+.track-row > :nth-child(3) { grid-area: en; }
+.track-row > :nth-child(4) { grid-area: tools; justify-self: end; }
+.track-row .tools { gap: 2px; align-items: center; }
+.track-row .tools button { padding: .1rem .35rem; font-size: .8rem; }
+.journey-period { margin: -.5rem 0 1rem; }
+
 /* 圖片 */
 .picker { display: flex; gap: 1rem; align-items: flex-start; }
 .thumb { width: 168px; aspect-ratio: 16 / 10; border-radius: 8px; border: 1px solid var(--line); background: var(--soft); overflow: hidden; flex: none;

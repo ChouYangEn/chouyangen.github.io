@@ -85,7 +85,7 @@ test('apps, lab and data are not served on the studio port, only on the preview 
     assert.equal(res.status, 404, path);
     assert.ok(!res.text.includes(studio.token));
   }
-  assert.equal((await call('/core/site.js')).status, 200);
+  for (const path of ['/core/site.js', '/core/gallery.js', '/core/journey.js']) assert.equal((await call(path)).status, 200, path);
   assert.equal((await call('/apps/synox/', { to: previewPort })).status, 200);
   assert.equal((await call('/lab/demo/', { to: previewPort })).status, 200);
   assert.ok(!(await call('/', { to: previewPort })).text.includes(studio.token));

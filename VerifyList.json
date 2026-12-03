@@ -14,12 +14,12 @@
       "needs": [],
       "since": "2026-12-03",
       "status": "pass",
-      "last_run": "2026-12-03",
-      "last_result": "ok"
+      "last_run": "2026-12-04",
+      "last_result": "ok: 11 projects, 24 pages"
     },
     {
       "id": "core-tests",
-      "what": "Gallery 邏輯、設定檔驗證與匯入規則、studio 伺服器（存檔、衝突、匯入、安全檢查）",
+      "what": "Gallery 與網址參數（篩選、?view=、捲動位置的鍵）、經歷的排序／時間文字／格式檢查、設定檔驗證與匯入規則、studio 伺服器（存檔、衝突、匯入、安全檢查）",
       "run": [
         "node",
         "--test",
@@ -31,8 +31,8 @@
       "needs": [],
       "since": "2026-12-03",
       "status": "pass",
-      "last_run": "2026-12-03",
-      "last_result": "ok"
+      "last_run": "2026-12-04",
+      "last_result": "38 pass"
     }
   ]
 }

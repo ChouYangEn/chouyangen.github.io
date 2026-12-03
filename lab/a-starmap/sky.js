@@ -185,7 +185,7 @@ export function createSky(site) {
         el('dt', {}, site.t('tags')), el('dd', {}, p.tags.join(' · '))),
       el('p', { class: 'panel-actions' },
         el('a', { class: 'btn', ...linkAttrs(site, p) }, site.t('open')),
-        p.repo && p.repo !== p.url ? el('a', { class: 'btn ghost', href: p.repo, target: '_blank', rel: 'noopener' }, site.t('source')) : null),
+        p.repo && p.repo !== p.url ? el('a', { class: 'btn ghost', ...linkAttrs(site, p.repo) }, site.t('source')) : null),
       closeBtn);
     closeBtn.textContent = site.t('close');
     panel.setAttribute('aria-label', site.t(copy.detail));

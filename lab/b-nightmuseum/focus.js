@@ -24,7 +24,7 @@ site.onLang(() => {
             row(site.t(T.object), categoryLabel(site, p)),
             row(site.t(T.medium), p.tags.length ? p.tags.join(', ') : todo()),
             row(site.t(T.acquired), p.added ?? todo()),
-            row(site.t(T.provenance), p.repo ? el('a', { href: p.repo, target: '_blank', rel: 'noopener' }, p.repo.replace(/^https?:\/\//, '')) : el('span', { class: 'todo' }, site.t(T.noRepo))),
+            row(site.t(T.provenance), p.repo ? el('a', { ...linkAttrs(site, p.repo) }, p.repo.replace(/^https?:\/\//, '')) : el('span', { class: 'todo' }, site.t(T.noRepo))),
             row(site.t(T.label), site.t(p.summary))),
           el('p', { class: 'solo-actions' },
             el('a', { class: 'door', ...linkAttrs(site, p) }, site.t(T.openWork)),

@@ -1,15 +1,15 @@
 // 網站編輯室的畫面。資料從 /api/state 來，改完按「存檔」送回 /api/save。
 // 規則（什麼算填好）都在 tools/content.mjs，這裡不重複；存檔時伺服器檢查，錯誤顯示在存檔按鈕旁邊。
 import { el } from '/core/site.js';
+import { sortJourney, period, DATE, NOW } from '/core/journey.js';
 
 const token = document.querySelector('meta[name="studio-token"]').content;
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 const IMAGE_ACCEPT = '.png,.jpg,.jpeg,.webp,.gif,.avif';
-const TABS = [['projects', '作品'], ['import', '匯入作品'], ['text', '網站文字'], ['pages', '頁面與板塊'], ['publish', '檢查與發布']];
+const TABS = [['projects', '作品'], ['import', '匯入作品'], ['text', '網站文字'], ['journey', '經歷'], ['pages', '頁面與板塊'], ['publish', '檢查與發布']];
 const TYPE_NAMES = [['hosted', '放在網站裡的作品'], ['external', '外部網站'], ['repo', '只有原始碼'], ['game', '小遊戲']];
 const OPEN_NAMES = [['page', '整頁打開'], ['embed', '在網站裡的小視窗打開']];
 const BLOCK_NAMES = { text: '文字', projects: '作品', links: '連結', image: '圖片', embed: '嵌入頁面' };
-const KIND_NAMES = [['education', '學歷'], ['experience', '經歷'], ['competition', '比賽']];
 const SKIP = /^(\.|thumbs\.db$|desktop\.ini$)/i;
 
 let S = null;        // 伺服器給的狀態
@@ -18,7 +18,7 @@ let dirty = false;
 let errors = [];
 let saved = '';
 let note = null;     // 上方的提示 { kind: ok|warn|error, text, list, reload }
-const view = { tab: TABS.some(([id]) => `#${id}` === location.hash) ? location.hash.slice(1) : 'projects', project: null, page: null, pending: null, catsOpen: false };
+const view = { tab: TABS.some(([id]) => `#${id}` === location.hash) ? location.hash.slice(1) : 'projects', project: null, page: null, entry: null, pending: null, catsOpen: false, tracksOpen: false };
 
 // ---- 跟伺服器說話 ----
 
@@ -138,7 +138,7 @@ function render() {
   document.querySelector('#tabs').replaceChildren(...TABS.map(([id, label]) =>
     button(label, () => { view.tab = id; note = null; history.replaceState(null, '', `#${id}`); render(); },
       { class: 'tab', 'aria-current': view.tab === id ? 'page' : null })));
-  const tabs = { projects: projectsTab, import: importTab, text: textTab, pages: pagesTab, publish: publishTab };
+  const tabs = { projects: projectsTab, import: importTab, text: textTab, journey: journeyTab, pages: pagesTab, publish: publishTab };
   document.querySelector('#main').replaceChildren(...[noteBox(), tabs[view.tab](),
     el('datalist', { id: 'app-urls' }, S.apps.map(a => el('option', { value: `apps/${a}/` })))].filter(Boolean));
   renderBar();
@@ -386,8 +386,6 @@ async function runImport(pending, go) {
 
 function textTab() {
   const s = docs.site;
-  s.journey ??= [];
-  const kinds = j => KIND_NAMES.some(([k]) => k === j.kind) ? KIND_NAMES : [...KIND_NAMES, [j.kind, j.kind]];
   return el('div', { class: 'stack narrow' },
     el('h2', { class: 'page-title' }, '網站文字'),
     el('section', { class: 'card' }, el('h3', {}, '基本資料'),
@@ -399,20 +397,6 @@ function textTab() {
       pair('關於我', s, 'about', { multi: true })),
     el('section', { class: 'card' }, el('h3', {}, '照片'),
       imagePicker(s.photo, v => { s.photo = v; }, '還沒有照片（網站會顯示「照片待補」）')),
-    el('section', { class: 'card' }, el('h3', {}, '經歷'),
-      el('p', { class: 'hint' }, '時間和內容可以先空著，網站會顯示「待補」。'),
-      s.journey.map((j, i) => el('div', { class: 'sub-card' },
-        el('div', { class: 'sub-head' },
-          select(j.kind, kinds(j), v => { j.kind = v; }, { 'aria-label': '種類' }),
-          rowTools(s.journey, i, () => { if (confirm('刪除這一筆經歷？')) { s.journey.splice(i, 1); touch(); render(); } })),
-        pair('標題', j, 'title'),
-        pair('時間', j, 'period', { optional: true }),
-        pair('內容', j, 'text', { multi: true, optional: true }))),
-      button('新增一筆經歷', () => {
-        s.journey.push({ kind: 'experience', title: { zh: '', en: '' }, period: null, text: null });
-        touch();
-        render();
-      })),
     el('section', { class: 'card' }, el('h3', {}, '頁面名稱'),
       el('p', { class: 'hint' }, '選單上看到的名字。取消勾選就不會出現在網站上。要加新頁面或改內容，到「頁面與板塊」。'),
       s.pages.map(page => el('div', { class: 'page-row' },
@@ -420,6 +404,122 @@ function textTab() {
         el('div', { class: 'pair' },
           input(page.label?.zh, v => { page.label = { ...page.label, zh: v }; }, { 'aria-label': `${page.id} 的中文名稱`, lang: 'zh-Hant' }),
           input(page.label?.en, v => { page.label = { ...page.label, en: v }; }, { 'aria-label': `${page.id} 的英文名稱`, lang: 'en' }))))));
+}
+
+// ---- 經歷 ----
+
+const DATE_HINT = '寫年（2020）或年-月（2020-09）；不知道就空著，網站會顯示「待補」。';
+const trackName = id => zhOf(docs.site.tracks?.find(t => t.id === id)?.label) || id || '沒有分類';
+
+function journeyTab() {
+  const s = docs.site;
+  s.tracks ??= [];
+  s.journey ??= [];
+  const current = s.journey.find(j => j.id === view.entry);
+  const sorted = sortJourney(s.tracks, s.journey);
+  const groups = [...s.tracks.map(t => t.id), ...new Set(sorted.map(j => j.track).filter(id => !s.tracks.some(t => t.id === id)))];
+  return el('div', { class: 'split' },
+    el('aside', { class: 'side' },
+      el('p', { class: 'side-title' }, `${s.journey.length} 筆經歷（照網站上的順序）`),
+      groups.map(id => el('div', { class: 'journey-group' },
+        el('p', { class: 'side-title' }, trackName(id)),
+        el('ul', { class: 'items' }, sorted.filter(j => j.track === id).map(j => el('li', {},
+          button([el('span', { class: 'item-title' }, zhOf(j.title) || j.id),
+            el('span', { class: 'item-meta' }, [period(j, 'zh') ?? '還沒有時間', j.placeholder && '待補'].filter(Boolean).join(' · '))],
+          () => { view.entry = j.id; note = null; render(); }, { class: 'item', 'aria-current': j === current ? 'true' : null })))),
+        sorted.some(j => j.track === id) ? null : el('p', { class: 'hint' }, '這一類還沒有。'))),
+      newEntryForm(), tracksBox()),
+    el('section', { class: 'editor' }, current ? entryForm(current)
+      : el('p', { class: 'empty' }, '從左邊選一筆來改，或新增一筆。同一類裡會自動照時間排，新的在前，沒有時間的放最後。')));
+}
+
+function entryForm(j) {
+  j.details ??= [];
+  const s = docs.site;
+  const tracks = s.tracks.map(t => [t.id, zhOf(t.label) || t.id]);
+  if (!tracks.some(([id]) => id === j.track)) tracks.push([j.track ?? '', j.track || '（沒有分類）']);
+  const isNow = j.to === NOW;
+  const date = (value, set, attrs) => input(value, v => { set(v.trim() || null); }, { placeholder: '2020 或 2020-09', inputmode: 'numeric', ...attrs });
+  const shown = period(j, 'zh');
+  return el('div', { class: 'card' },
+    el('div', { class: 'card-head' }, el('h2', {}, zhOf(j.title) || j.id), el('code', {}, j.id)),
+    field('分類', select(j.track, tracks, v => { j.track = v; render(); })),
+    pair('標題', j, 'title'),
+    pair('單位（可以不填）', j, 'org', { optional: true, hint: '學校、公司或主辦單位。' }),
+    el('div', { class: 'grid two' },
+      field('開始', date(j.from, v => { j.from = v; }, { 'aria-label': '開始時間' })),
+      el('div', { class: 'field' }, el('span', { class: 'label' }, '結束'),
+        date(isNow ? '' : j.to, v => { j.to = v; }, { 'aria-label': '結束時間', disabled: isNow, placeholder: isNow ? '至今' : '2020 或 2020-09' }),
+        el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: isNow, onchange: e => {
+          j.to = e.target.checked ? NOW : null;
+          touch();
+          render();
+        } }), '到現在（至今）'))),
+    el('p', { class: 'hint journey-period' }, [DATE_HINT, shown ? `網站上會寫：${shown}` : null, bad(j) ? '時間的格式不對，存檔時會列出來。' : null].filter(Boolean).join(' ')),
+    pair('簡介（可以不填）', j, 'summary', { multi: true, optional: true }),
+    el('div', { class: 'field' }, el('span', { class: 'label' }, j.details.length ? `細節（${j.details.length}）` : '細節'),
+      j.details.length ? null : el('p', { class: 'hint' }, '一條一件事，例如做了什麼、得了什麼。可以不填。'),
+      j.details.map((d, i) => el('div', { class: 'sub-card' },
+        el('div', { class: 'sub-head' }, el('span', { class: 'label' }, `第 ${i + 1} 條`),
+          rowTools(j.details, i, () => { j.details.splice(i, 1); touch(); render(); })),
+        pair('內容', j.details, i, { multi: true }))),
+      button('再加一條細節', () => { j.details.push({ zh: '', en: '' }); touch(); render(); })),
+    field('連結（可以不填）', input(j.link, v => { j.link = v.trim() || null; }, { placeholder: 'https://…' }), '例如學校、比賽或作品的網頁。'),
+    checkbox(j.placeholder, v => { j.placeholder = v; }, '這一筆還是待補的佔位（真的資料填好後取消勾選）'),
+    el('div', { class: 'card-foot' }, button('刪除這一筆', () => {
+      if (!confirm(`刪除「${zhOf(j.title) || j.id}」這一筆經歷？`)) return;
+      s.journey.splice(s.journey.indexOf(j), 1);
+      view.entry = null;
+      touch();
+      render();
+    }, { class: 'danger' })));
+}
+const bad = j => [j.from, j.to].some(v => v != null && v !== NOW && !DATE.test(v)) || j.from === NOW;
+
+function newEntryForm() {
+  const s = docs.site;
+  const track = el('select', { 'aria-label': '新經歷的分類' }, s.tracks.map(t => el('option', { value: t.id }, zhOf(t.label) || t.id)));
+  const hint = el('span', { class: 'hint' }, '先挑分類，新增後在右邊填內容。');
+  return el('form', { class: 'side-box', onsubmit(e) {
+    e.preventDefault();
+    if (!track.value) { hint.textContent = '先在下面的「經歷分類」加一個分類。'; return; }
+    let n = 1;
+    while (s.journey.some(j => j.id === `${track.value}-${n}`)) n++;
+    const id = `${track.value}-${n}`;
+    s.journey.push({ id, track: track.value, title: { zh: '', en: '' }, org: null, from: null, to: null, summary: null, details: [], link: null, placeholder: false });
+    view.entry = id;
+    touch();
+    render();
+  } }, el('p', { class: 'side-title' }, '新增一筆'), el('div', { class: 'inline' }, track, el('button', { type: 'submit' }, '新增')), hint);
+}
+
+function tracksBox() {
+  const s = docs.site;
+  const used = id => s.journey.some(j => j.track === id);
+  const id = el('input', { type: 'text', placeholder: '代號', 'aria-label': '新分類的代號' });
+  const zh = el('input', { type: 'text', placeholder: '中文', 'aria-label': '新分類的中文名稱' });
+  const en = el('input', { type: 'text', placeholder: 'English', 'aria-label': '新分類的英文名稱' });
+  const hint = el('span', { class: 'hint' }, '網站上照這個順序分組。名稱可以直接改；代號不能改。');
+  return el('details', { class: 'side-box', open: view.tracksOpen, ontoggle: e => { view.tracksOpen = e.target.open; } },
+    el('summary', {}, '經歷分類'),
+    s.tracks.map((t, i) => el('div', { class: 'cat-row track-row' },
+      el('code', {}, t.id),
+      input(t.label?.zh, v => { t.label = { ...t.label, zh: v }; }, { 'aria-label': `${t.id} 的中文名稱` }),
+      input(t.label?.en, v => { t.label = { ...t.label, en: v }; }, { 'aria-label': `${t.id} 的英文名稱` }),
+      el('div', { class: 'tools' },
+        button('↑', () => move(s.tracks, i, -1), { title: '往上移', 'aria-label': `${t.id} 往上移`, disabled: i === 0 }),
+        button('↓', () => move(s.tracks, i, 1), { title: '往下移', 'aria-label': `${t.id} 往下移`, disabled: i === s.tracks.length - 1 }),
+        used(t.id) ? el('span', { class: 'cat-used', title: '有經歷在用，不能刪' }, '使用中')
+          : button('刪除', () => { s.tracks.splice(i, 1); touch(); render(); }, { class: 'quiet' })))),
+    el('form', { class: 'cat-row cat-new track-row', onsubmit(e) {
+      e.preventDefault();
+      const key = id.value.trim();
+      if (!SLUG.test(key)) { hint.textContent = '代號只能用小寫英文、數字和 -。'; return; }
+      if (s.tracks.some(t => t.id === key)) { hint.textContent = '這個代號已經有了。'; return; }
+      s.tracks.push({ id: key, label: { zh: zh.value.trim(), en: en.value.trim() } });
+      touch();
+      render();
+    } }, id, zh, en, el('button', { type: 'submit' }, '加入')), hint);
 }
 
 // ---- 頁面與板塊 ----
