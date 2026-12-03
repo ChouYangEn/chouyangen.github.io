@@ -156,8 +156,19 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
 
 /* ----- cards (gallery, blocks) ----- */
 .cards { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); list-style: none; padding: 0; margin: 0; }
-.card { background: var(--panel); border: 1px solid rgba(244,234,217,.1); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; transition: transform .35s, border-color .35s; }
+.card { background: var(--panel); border: 1px solid rgba(244,234,217,.1); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; transition: transform .35s, border-color .35s; perspective: 1400px; }
 .card:hover { transform: translateY(-3px); border-color: rgba(242,182,90,.5); }
+/* the card turns over when a project opens: the front is the normal card, the back is the place at night with the name in big type */
+.card-inner { position: relative; flex: 1; display: flex; flex-direction: column; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.4,0,.2,1); }
+.card.flipped .card-inner { transform: rotateY(180deg); }
+.card-front { display: flex; flex-direction: column; flex: 1; backface-visibility: hidden; }
+.card-back { position: absolute; inset: 0; transform: rotateY(180deg); backface-visibility: hidden; background: #0a0c16; border-radius: 16px; overflow: hidden; }
+.card-back svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.card-back-text { position: absolute; inset: auto 0 0 0; padding: 1.25rem 1.4rem 1.4rem; background: linear-gradient(to top, rgba(5,6,11,.9), rgba(5,6,11,.55) 60%, transparent); }
+.card-back-text strong { display: block; font-family: var(--display); font-weight: 300; font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.08; letter-spacing: -.01em; text-shadow: 0 2px 18px rgba(0,0,0,.6); text-wrap: balance; }
+.card-back-text .overline { margin-bottom: .4rem; }
+.card-back .place-grow { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 1.1s cubic-bezier(.2,.9,.25,1.05) .25s; }
+.card.flipped .card-back .place-grow { transform: scale(1.35); }
 .card-visual { aspect-ratio: 16 / 10; background: #0a0c16; position: relative; }
 .card-visual img, .card-visual svg { width: 100%; height: 100%; object-fit: cover; display: block; }
 .card-body { padding: 1.1rem 1.25rem 1.25rem; display: flex; flex-direction: column; gap: .6rem; flex: 1; }
@@ -169,7 +180,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
 .card .tags { margin: 0; }
 .card .actions { margin-top: .5rem; }
 .card .actions a { font-size: .9rem; }
-@media (prefers-reduced-motion: reduce) { .card, .card:hover { transform: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .card, .card:hover { transform: none; transition: none; } .card-inner, .card-back .place-grow { transition: none; } }
 
 /* ----- gallery ----- */
 .page-head { padding: clamp(3rem, 8vh, 6rem) 0 2rem; }

@@ -316,16 +316,47 @@ export function makeCard(site, project) {
     ? el('img', { src: project.cover, alt: title, loading: 'lazy' })
     : placeArt(project, { dawn: true, label: site.t(copy.noCover) + title });
   const category = site.categories.find(c => c.id === project.category);
-  return el('article', { class: 'card' },
-    el('div', { class: 'card-visual' }, visual),
-    el('div', { class: 'card-body' },
-      el('span', { class: 'card-kind' }, category ? site.t(category.label) : project.category),
-      el('h3', {}, el('a', linkAttrs(site, project), title)),
-      el('p', {}, site.t(project.summary)),
-      el('ul', { class: 'tags', 'aria-label': site.t(copy.tagsLabel) }, project.tags.map(t => el('li', {}, t))),
-      el('div', { class: 'actions' },
-        el('a', linkAttrs(site, project), site.t('open')),
-        project.repo && project.repo !== project.url && el('a', { ...linkAttrs(site, project.repo) }, site.t('source')))));
+  // the back of the card: the same place at night, large, with the name in big type; shown while the project opens
+  const nightArt = placeArt(project, { dawn: false });
+  nightArt.setAttribute('preserveAspectRatio', 'xMidYMax slice');   // fill the whole back, keep the ground at the bottom
+  const back = el('div', { class: 'card-back', 'aria-hidden': 'true' },
+    nightArt,
+    el('div', { class: 'card-back-text' }, el('span', { class: 'overline' }, site.t(copy.opening)), el('strong', {}, title)));
+  const card = el('article', { class: 'card', 'data-place': placeFor(project) },
+    el('div', { class: 'card-inner' },
+      el('div', { class: 'card-front' },
+        el('div', { class: 'card-visual' }, visual),
+        el('div', { class: 'card-body' },
+          el('span', { class: 'card-kind' }, category ? site.t(category.label) : project.category),
+          el('h3', {}, el('a', linkAttrs(site, project), title)),
+          el('p', {}, site.t(project.summary)),
+          el('ul', { class: 'tags', 'aria-label': site.t(copy.tagsLabel) }, project.tags.map(t => el('li', {}, t))),
+          el('div', { class: 'actions' },
+            el('a', linkAttrs(site, project), site.t('open')),
+            project.repo && project.repo !== project.url && el('a', { ...linkAttrs(site, project.repo) }, site.t('source'))))),
+      back));
+  card.addEventListener('click', event => flipOpen(event, site, project, card), true);
+  return card;
+}
+
+/**
+ * Opening a card flips it over and grows the matching building in the landscape, then the project opens.
+ * Runs in the capture phase so it can stop core's own click handler (it checks defaultPrevented) until the flip is done.
+ * External projects keep their new tab (that must happen inside the click), so they only flip for a moment.
+ */
+function flipOpen(event, site, project, card) {
+  const link = event.target.closest('a');
+  if (!link || link.href !== project.url || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  activeScene?.landmark(placeFor(project));
+  if (reducedMotion()) return;
+  if (card.classList.contains('flipped')) { event.preventDefault(); return; }
+  card.classList.add('flipped');
+  if (project.external) { setTimeout(() => card.classList.remove('flipped'), 1800); return; }
+  event.preventDefault();
+  setTimeout(() => {
+    const dialog = openProject(site, project);
+    dialog.addEventListener('close', () => card.classList.remove('flipped'), { once: true });
+  }, 780);
 }
 
 /** Owner-made blocks for this page, in a wrapper when there are any. */
