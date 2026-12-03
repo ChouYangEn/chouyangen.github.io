@@ -55,7 +55,7 @@ export function renderFooter(site, root = document.querySelector('footer.edge'))
   if (!root) return;
   root.replaceChildren(
     el('span', {}, site.name),
-    el('a', { href: site.github, target: '_blank', rel: 'noopener' }, site.t(copy.github)));
+    el('a', { ...linkAttrs(site, site.github) }, site.t(copy.github)));
 }
 
 const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -103,7 +103,7 @@ export function card(site, project) {
     el('div', { class: 'tags' }, project.tags.map(t => el('span', { class: 'tag-chip' }, t))),
     el('div', { class: 'foot' },
       el('a', { class: 'btn', ...linkAttrs(site, project) }, site.t('open')),
-      project.repo && el('a', { class: 'src', href: project.repo, target: '_blank', rel: 'noopener' }, site.t('source'))));
+      project.repo && el('a', { class: 'src', ...linkAttrs(site, project.repo) }, site.t('source'))));
 }
 
 /** A paper sheet that something on the desk opens into. Returns the dialog. */
@@ -130,7 +130,7 @@ export function projectSheet(site, project) {
     el('div', { class: 'tags' }, project.tags.map(t => el('span', { class: 'tag-chip' }, t))),
     el('div', { class: 'actions' },
       el('a', { class: 'btn', ...linkAttrs(site, project) }, site.t('open')),
-      project.repo && el('a', { class: 'btn ghost', href: project.repo, target: '_blank', rel: 'noopener' }, site.t('source'))));
+      project.repo && el('a', { class: 'btn ghost', ...linkAttrs(site, project.repo) }, site.t('source'))));
 }
 
 /** The ID card opens into the introduction: photo slot, name, intro, about, GitHub. */
@@ -143,7 +143,7 @@ export function introSheet(site) {
     el('p', { class: 'muted' }, site.t(site.about)),
     el('div', { class: 'actions' },
       el('a', { class: 'btn', href: 'gallery.html' }, site.t('seeAll')),
-      el('a', { class: 'btn ghost', href: site.github, target: '_blank', rel: 'noopener' }, 'GitHub')));
+      el('a', { class: 'btn ghost', ...linkAttrs(site, site.github) }, 'GitHub')));
 }
 
 /** Appends the page's owner-made blocks to main, inside a .blocks wrapper. */

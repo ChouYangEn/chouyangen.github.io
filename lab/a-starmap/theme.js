@@ -82,7 +82,7 @@ export function header(site, activeId) {
 export function footer(site) {
   const foot = el('footer', { class: 'foot' },
     el('span', { class: 'rule' }),
-    el('p', {}, el('span', {}, site.name), ' · ', el('a', { href: site.github, target: '_blank', rel: 'noopener' }, 'GitHub')));
+    el('p', {}, el('span', {}, site.name), ' · ', el('a', { ...linkAttrs(site, site.github) }, 'GitHub')));
   return foot;
 }
 
@@ -123,7 +123,7 @@ export function card(site, project, plate) {
       el('ul', { class: 'tags', 'aria-label': site.t('tags') }, project.tags.map(t => el('li', {}, t))),
       el('p', { class: 'plate-actions' },
         el('a', { class: 'btn', ...linkAttrs(site, project) }, site.t('open')),
-        project.repo && project.repo !== project.url ? el('a', { class: 'btn ghost', href: project.repo, target: '_blank', rel: 'noopener' }, site.t('source')) : null)));
+        project.repo && project.repo !== project.url ? el('a', { class: 'btn ghost', ...linkAttrs(site, project.repo) }, site.t('source')) : null)));
 }
 
 /** 把版面設定裡這一頁的板塊放進 host；每次換語言重畫。 */

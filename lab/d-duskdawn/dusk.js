@@ -272,7 +272,7 @@ export function makeCard(site, project) {
       el('ul', { class: 'tags', 'aria-label': site.t(copy.tagsLabel) }, project.tags.map(t => el('li', {}, t))),
       el('div', { class: 'actions' },
         el('a', linkAttrs(site, project), site.t('open')),
-        project.repo && project.repo !== project.url && el('a', { href: project.repo, target: '_blank', rel: 'noopener' }, site.t('source')))));
+        project.repo && project.repo !== project.url && el('a', { ...linkAttrs(site, project.repo) }, site.t('source')))));
 }
 
 /** Owner-made blocks for this page, in a wrapper when there are any. */

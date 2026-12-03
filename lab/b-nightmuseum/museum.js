@@ -149,7 +149,7 @@ export function card(site, project, { reflection = false, size, longText = true 
     longText && el('p', { class: 'plaque-text' }, site.t(project.summary)),
     el('p', { class: 'plaque-small' },
       el('span', {}, site.t(project.external ? T.onLoan : T.thisWing)),
-      project.repo && el('a', { href: project.repo, target: '_blank', rel: 'noopener' }, site.t('source'))));
+      project.repo && el('a', { ...linkAttrs(site, project.repo) }, site.t('source'))));
   return el('article', { class: `work work-${project.category}`, 'data-slug': project.slug }, frame, plaque);
 }
 
@@ -204,7 +204,7 @@ export function flashlight() {
 export function colophon(site, joke = T.guardHome) {
   return el('footer', { class: 'colophon' },
     el('span', {}, site.name),
-    el('a', { href: site.github, target: '_blank', rel: 'noopener' }, 'GitHub'),
+    el('a', { ...linkAttrs(site, site.github) }, 'GitHub'),
     el('span', { class: 'quiet' }, site.t(joke)));
 }
 

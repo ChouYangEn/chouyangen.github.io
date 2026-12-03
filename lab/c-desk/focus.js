@@ -34,7 +34,7 @@ function folder(p, i) {
           fact(site.t(copy.tagsOf), el('span', { class: 'tags' }, p.tags.map(t => el('span', { class: 'tag-chip' }, t))))),
         el('div', { class: 'actions' },
           el('a', { class: 'btn', ...linkAttrs(site, p) }, site.t('open')),
-          p.repo ? el('a', { class: 'btn ghost', href: p.repo, target: '_blank', rel: 'noopener' }, site.t('source'))
+          p.repo ? el('a', { class: 'btn ghost', ...linkAttrs(site, p.repo) }, site.t('source'))
                  : el('span', { class: 'stamp todo' }, `${site.t('source')} · ${site.t('todo')}`))),
       el('div', { class: 'notes paper ruled' },
         el('h3', {}, site.t(copy.notes)),
