@@ -1,4 +1,38 @@
-{"schema": "verifylist/1",
- "items": [{"id": "check-site", "what": "設定檔格式、本地檔案與連結、apps 沒有平台殘留", "run": ["node", "tools/check-site.mjs"],
-            "cwd": ".", "env": {}, "expect": "exit 0", "needs": [], "since": "2026-12-03",
-            "status": "pass", "last_run": "2026-12-03", "last_result": "ok"}]}
+{
+  "schema": "verifylist/1",
+  "items": [
+    {
+      "id": "check-site",
+      "what": "設定檔格式、本地檔案與連結、apps 沒有平台殘留",
+      "run": [
+        "node",
+        "tools/check-site.mjs"
+      ],
+      "cwd": ".",
+      "env": {},
+      "expect": "exit 0",
+      "needs": [],
+      "since": "2026-12-03",
+      "status": "pass",
+      "last_run": "2026-12-03",
+      "last_result": "ok"
+    },
+    {
+      "id": "core-tests",
+      "what": "Gallery 搜尋、分類、排序與網址狀態",
+      "run": [
+        "node",
+        "--test",
+        "tests/gallery.test.mjs"
+      ],
+      "cwd": ".",
+      "env": {},
+      "expect": "exit 0",
+      "needs": [],
+      "since": "2026-12-03",
+      "status": "pass",
+      "last_run": "2026-12-03",
+      "last_result": "ok"
+    }
+  ]
+}

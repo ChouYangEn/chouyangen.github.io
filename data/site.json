@@ -1,0 +1,46 @@
+{
+  "name": "Chou YangEn",
+  "github": "https://github.com/ChouYangEn",
+  "photo": null,
+  "pages": [
+    { "id": "home", "file": "index.html", "label": { "zh": "首頁", "en": "Home" }, "show": true },
+    { "id": "journey", "file": "journey.html", "label": { "zh": "經歷", "en": "Journey" }, "show": true },
+    { "id": "gallery", "file": "gallery.html", "label": { "zh": "作品", "en": "Gallery" }, "show": true },
+    { "id": "focus", "file": "focus.html", "label": { "zh": "專注", "en": "Focus" }, "show": true },
+    { "id": "notes", "file": "notes.html", "label": { "zh": "筆記", "en": "Notes" }, "show": false }
+  ],
+  "intro": {
+    "zh": "我喜歡把複雜的想法，變成真正能運作的東西。從系統架構、AI agent，到一些只是因為「這應該很好玩」而開始的小作品。",
+    "en": "I like turning complicated ideas into things that actually run: system architecture, AI agents, and small projects that began because they sounded fun."
+  },
+  "about": {
+    "zh": "比起追逐某一種技術，我更在意能不能找到真正的問題，設計出合理的結構，最後交付一個可靠而有生命力的作品。",
+    "en": "I care less about any one technology than about finding the real problem, giving it a sensible structure, and shipping something reliable and alive."
+  },
+  "journey": [
+    { "kind": "education", "title": { "zh": "學歷", "en": "Education" }, "period": null, "text": null },
+    { "kind": "experience", "title": { "zh": "經歷", "en": "Experience" }, "period": null, "text": null },
+    { "kind": "competition", "title": { "zh": "比賽", "en": "Competitions" }, "period": null, "text": null }
+  ],
+  "ui": {
+    "search": { "zh": "搜尋作品", "en": "Search projects" },
+    "all": { "zh": "全部", "en": "All" },
+    "tags": { "zh": "標籤", "en": "Tags" },
+    "sort": { "zh": "排序", "en": "Sort" },
+    "sort.newest": { "zh": "最新", "en": "Newest" },
+    "sort.name": { "zh": "名稱", "en": "Name" },
+    "count": { "zh": "{shown} / {total} 件作品", "en": "{shown} of {total} projects" },
+    "empty": { "zh": "沒有符合的作品，換個條件看看。", "en": "Nothing matches. Try loosening the filters." },
+    "reset": { "zh": "清除條件", "en": "Clear filters" },
+    "open": { "zh": "打開作品", "en": "Open" },
+    "openFull": { "zh": "整頁開啟", "en": "Open full page" },
+    "source": { "zh": "原始碼", "en": "Source" },
+    "close": { "zh": "關閉", "en": "Close" },
+    "featured": { "zh": "主要作品", "en": "Featured work" },
+    "seeAll": { "zh": "看全部作品", "en": "See all projects" },
+    "todo": { "zh": "待補", "en": "To be added" },
+    "photo": { "zh": "照片待補", "en": "Photo to be added" },
+    "loadError": { "zh": "內容沒有載入成功，請重新整理。", "en": "The content did not load. Please refresh." },
+    "language": { "zh": "English", "en": "中文" }
+  }
+}
