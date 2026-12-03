@@ -41,6 +41,7 @@ export const copy = {
   opening: { zh: '正在走過去', en: 'Walking over' },
   link: { zh: '相關連結', en: 'Related link' },
   mapLabel: { zh: '路線圖：指著一站可以放大看，點一下走過去。', en: 'Trail map: point at a stop to enlarge it, click to walk there.' },
+  walkThere: { zh: '走過去看', en: 'Walk there' },
   stop: { zh: '第 {n} 站', en: 'Stop {n}' },
   reached: { zh: '走到第 {n} 站：{title}', en: 'Reached stop {n}: {title}' },
   lightThis: { zh: '把這盞燈點亮，看這件作品', en: 'Light this lamp and look at this project' },
@@ -205,8 +206,9 @@ export function mountScene(site, { progress = 0, walker = .2 } = {}) {
   }
   /** A shooting star: it streaks down across the sky from a random spot near the top. */
   function shootingStar() {
-    const x = W * (.3 + Math.random() * .6), y = 60 + Math.random() * 200;
-    streakBody.classList.remove('go'); void streakBody.getBoundingClientRect();
+    const narrow = W < 700;   // a phone sky: start further right and fly a shorter way, so the whole streak is seen
+    const x = W * (narrow ? .6 + Math.random() * .35 : .3 + Math.random() * .6), y = 60 + Math.random() * 200;
+    streakBody.classList.remove('go'); streakBody.classList.toggle('short', narrow); void streakBody.getBoundingClientRect();
     streak.setAttribute('transform', `translate(${x.toFixed(0)} ${y.toFixed(0)})`); streakBody.classList.add('go');
   }
   /** A building of this kind grows and lights up on the front ridge (the gallery opens a project). Up to six, each in its own spot. */

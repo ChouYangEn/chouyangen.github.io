@@ -188,10 +188,14 @@ site.onLang(() => {
   at = stopLen[0]; place(at); pick();
 
   // ---- pointing at a stop enlarges it and shows its details; clicking walks there ----
+  // On a phone (no hover, map above the list) the first tap shows the card under the map and moves the walker;
+  // the card's button, or a second tap on the same stop, walks to the entry. A tap outside the map closes the card.
+  const phone = () => matchMedia('(max-width: 760px)').matches;
   let open = null;
   const show = i => {
     const s = map.stops[i], fx = s.x / MW, fy = s.y / MH;
-    detail.replaceChildren(...detailCard(t, s).filter(Boolean));
+    detail.replaceChildren(...detailCard(t, s).filter(Boolean),
+      el('button', { class: 'btn walk', type: 'button', onclick: () => goTo(i) }, t(copy.walkThere)));
     // beside the stop, on whichever side has room: right of stops on the left half, above stops in the lower half
     detail.style.left = `${fx * 100}%`; detail.style.top = `${fy * 100}%`;
     detail.style.setProperty('--dx', fx < .5 ? '28px' : 'calc(-100% - 28px)');
@@ -202,11 +206,24 @@ site.onLang(() => {
   };
   const hide = () => { detail.classList.remove('show'); map.nodes.forEach(a => a.classList.remove('open')); open = null; };
   map.nodes.forEach((a, i) => {
-    a.addEventListener('pointerenter', () => show(i));
-    a.addEventListener('focus', () => show(i));
-    a.addEventListener('blur', hide);
-    a.addEventListener('click', event => { event.preventDefault(); goTo(i); });
+    a.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') show(i); });
+    // on a phone a tap focuses the stop before the click; the click decides there, so focus only opens the card on larger screens
+    a.addEventListener('focus', () => { if (!phone()) show(i); });
+    a.addEventListener('blur', () => { if (!phone()) hide(); });
+    a.addEventListener('click', event => {
+      event.preventDefault();
+      if (phone() && open !== i) {
+        show(i); pinnedUntil = performance.now() + 1500; setHere(i);
+        detail.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'instant' : 'smooth' });   // the card sits under the map; bring it in if it is below the fold
+        return;
+      }
+      goTo(i);
+    });
   });
-  map.svg.addEventListener('pointerleave', () => { if (document.activeElement?.classList?.contains('wp')) return; hide(); });
+  map.svg.addEventListener('pointerleave', event => { if (event.pointerType === 'touch' || document.activeElement?.classList?.contains('wp')) return; hide(); });
   map.svg.addEventListener('keydown', event => { if (event.key === 'Escape' && open !== null) { hide(); event.target.blur?.(); } });
+  const outside = event => { if (open !== null && !mapBox.contains(event.target)) hide(); };
+  document.addEventListener('pointerdown', outside);
+  const prevStop = stopScroll;
+  stopScroll = () => { prevStop(); document.removeEventListener('pointerdown', outside); };
 });
