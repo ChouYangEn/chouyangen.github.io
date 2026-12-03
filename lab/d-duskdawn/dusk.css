@@ -21,6 +21,7 @@ body {
 }
 a { color: var(--gold); text-underline-offset: .2em; text-decoration-thickness: 1px; }
 a:hover { color: var(--ink); }
+a[data-external]::after { content: " ↗"; font-size: .8em; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 2px; }
 button { font: inherit; color: inherit; }
 img { max-width: 100%; display: block; }
@@ -41,14 +42,25 @@ img { max-width: 100%; display: block; }
 .scene .lantern.lit .lantern-glow { opacity: 1; }
 .scene .lantern .glass { fill: #3a3a44; transition: fill .6s; }
 .scene .lantern.lit .glass { fill: #ffd98a; }
-.scene .streak { opacity: 0; }
-.scene .streak.go { animation: streak 1.3s cubic-bezier(.3,.6,.4,1) forwards; }
-@keyframes streak { 0% { opacity: 0; transform: translate(0,0); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(-320px, 180px); } }
+/* the shooting star: the outer group is placed by dusk.js (attribute transform); only the inner body animates, so the two never fight */
+.scene .streak-body { opacity: 0; }
+.scene .streak-body.go { animation: streak 1.5s cubic-bezier(.25,.5,.45,1) forwards; }
+@keyframes streak { 0% { opacity: 0; transform: translate(0,0); } 10% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-560px, 320px); } }
+/* a building that grows and lights up on the ridge (the gallery opens a project) */
+.scene .landmark-art { transform-box: fill-box; transform-origin: 50% 100%; animation: grow 1.3s cubic-bezier(.2,.9,.25,1.05) both; }
+.scene .landmark-art.settled { animation: none; }
+.scene .landmark-art .win { fill: #ffd98a; animation: light-up 1.6s ease-out both; }
+.scene .landmark-art .halo { animation: halo-in 1.8s ease-out both; }
+.scene .landmark-art.settled .win, .scene .landmark-art.settled .halo { animation: none; }
+@keyframes grow { from { transform: scale(.05); } to { transform: scale(1); } }
+@keyframes light-up { 0%, 55% { fill: #2a2520; } 100% { fill: #ffd98a; } }
+@keyframes halo-in { 0%, 50% { opacity: 0; } 100% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .scene .layer { transition: none; }
   .scene .twinkle { animation: none; }
-  .scene .streak.go { animation: streak-still 1.6s ease forwards; }
+  .scene .streak-body.go { animation: streak-still 1.6s ease forwards; }
   @keyframes streak-still { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+  .scene .landmark-art, .scene .landmark-art .win, .scene .landmark-art .halo { animation: none; }
 }
 
 /* ----- top bar ----- */
@@ -91,8 +103,27 @@ h2.display { font-size: clamp(2rem, 4.6vw, 4.2rem); }
 .hero .wrap { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
 .hero h1 { text-shadow: 0 2px 30px rgba(0,0,0,.45); }
 .hero .lede { margin: 1.5rem 0 0; text-shadow: 0 1px 12px rgba(0,0,0,.5); }
-.portrait { width: clamp(132px, 16vw, 210px); aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line); background: radial-gradient(circle at 40% 35%, rgba(244,234,217,.16), rgba(8,9,18,.7) 70%); display: grid; place-items: center; text-align: center; color: var(--ink-soft); font-size: .85rem; padding: 1rem; overflow: hidden; box-shadow: 0 0 0 10px rgba(242,182,90,.06), 0 0 60px rgba(242,182,90,.12); }
-.portrait img { width: 100%; height: 100%; object-fit: cover; }
+/* the portrait: a small translucent disc the ridges cross behind; pointing at it magnifies it like a lens */
+.portrait-wrap { position: relative; width: clamp(132px, 16vw, 210px); aspect-ratio: 1; justify-self: end; z-index: 2; }
+.portrait { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--line); background: radial-gradient(circle at 40% 35%, rgba(244,234,217,.16), rgba(8,9,18,.7) 70%); display: grid; place-items: center; text-align: center; color: var(--ink-soft); font-size: .85rem; padding: 1rem; overflow: hidden; box-shadow: 0 0 0 10px rgba(242,182,90,.06), 0 0 60px rgba(242,182,90,.12); cursor: zoom-in; transform-origin: 100% 100%; transition: transform .6s cubic-bezier(.2,.8,.2,1), box-shadow .6s, border-color .6s; }
+.portrait img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.portrait::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 22%, rgba(255,255,255,.22), transparent 32%); opacity: 0; transition: opacity .6s; pointer-events: none; }
+.portrait-wrap:hover .portrait, .portrait:focus { transform: scale(1.9); border-color: rgba(242,182,90,.7); box-shadow: 0 0 0 6px rgba(242,182,90,.14), 0 0 0 7px rgba(242,182,90,.5), 0 24px 70px rgba(0,0,0,.55); outline-offset: 10px; }
+.portrait-wrap:hover .portrait img, .portrait:focus img { transform: scale(1.12); }
+.portrait-wrap:hover .portrait::after, .portrait:focus::after { opacity: 1; }
+/* two faint orbits crossing the disc, each with one small light going round */
+.orbit { position: absolute; inset: -16%; border-radius: 50%; pointer-events: none; transform: rotateX(70deg) rotateZ(-24deg); }
+.orbit.o2 { inset: -26%; transform: rotateX(74deg) rotateZ(38deg); }
+/* the lights go round only while the disc is being looked at (hover or focus); idle, nothing moves and nothing costs */
+.orbit-ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(244,234,217,.2); animation: orbit 16s linear infinite paused; }
+.orbit.o2 .orbit-ring { border-color: rgba(242,182,90,.22); animation-duration: 23s; animation-direction: reverse; }
+.portrait-wrap:hover .orbit-ring, .portrait-wrap:focus-within .orbit-ring { animation-play-state: running; }
+.orbit-ring::before { content: ''; position: absolute; left: 50%; top: -3px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #ffd98a; box-shadow: 0 0 8px 2px rgba(255,217,138,.6); }
+@keyframes orbit { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .portrait, .portrait img, .portrait::after { transition: none; }
+  .orbit-ring { animation: none; }
+}
 .scroll-hint { position: absolute; left: var(--gutter); bottom: 1.4rem; font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-dim); margin: 0; }
 .scroll-hint::before { content: ''; display: inline-block; width: 2.5rem; height: 1px; background: var(--ink-dim); vertical-align: middle; margin-right: .75rem; }
 section.stage { padding: clamp(4rem, 12vh, 9rem) 0; }
@@ -163,7 +194,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
 .gallery-main { padding-bottom: 5rem; }
 
 /* ----- the in-page project window ----- */
-.app-dialog { border: 1px solid var(--line); border-radius: 16px; padding: 0; width: min(1200px, 96vw); height: min(900px, 92vh); background: #0a0c16; color: var(--ink); overflow: hidden; display: flex; flex-direction: column; }
+.app-dialog { border: 1px solid var(--line); border-radius: 16px; padding: 0; width: calc(100vw - 2rem); height: calc(100dvh - 2rem); max-width: none; max-height: none; background: #0a0c16; color: var(--ink); overflow: hidden; display: flex; flex-direction: column; }
 .app-dialog[open] { display: flex; }
 .app-dialog::backdrop { background: rgba(3, 4, 10, .82); }
 .app-dialog-bar { display: flex; align-items: center; gap: 1rem; padding: .7rem 1rem; background: #11142a; border-bottom: 1px solid var(--line); font-family: var(--display); }
@@ -225,7 +256,8 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
 /* ----- small screens ----- */
 @media (max-width: 760px) {
   .hero .wrap { grid-template-columns: 1fr; }
-  .portrait { order: -1; width: 120px; }
+  .portrait-wrap { order: -1; width: 120px; justify-self: start; margin-left: 1.5rem; }
+  .portrait { transform-origin: 0 100%; }
   .scroll-hint { display: none; }
   .place, .place:nth-child(even) { grid-template-columns: 1fr; }
   .place:nth-child(even) .place-art { order: 0; }

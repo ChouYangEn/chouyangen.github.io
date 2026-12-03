@@ -1,5 +1,5 @@
 // Dusk to dawn — shared view code. Content and behaviour come from core/site.js; this file only draws.
-import { el, linkAttrs, renderBlocks, reducedMotion } from '../../core/site.js';
+import { el, linkAttrs, renderBlocks, reducedMotion, openProject } from '../../core/site.js';
 
 export const copy = {
   theme: { zh: '黃昏到黎明', en: 'Dusk to dawn' },
@@ -37,6 +37,14 @@ export const copy = {
   sceneAlt: { zh: '夜色中的山脊剪影，一位提著燈的旅人沿著山徑前進；畫面隨著頁面捲動，從黃昏走到黎明。', en: 'Layered mountain ridges at night with a small walker carrying a lantern along the path; as the page scrolls, the sky moves from dusk through night to dawn.' },
   tagsLabel: { zh: '標籤', en: 'Tags' }, allTags: { zh: '所有標籤', en: 'All tags' },
   noCover: { zh: '夜裡的一處亮光：', en: 'A lit place in the night: ' },
+  magnify: { zh: '把照片放大看', en: 'Magnify the portrait' },
+  opening: { zh: '正在走過去', en: 'Walking over' },
+  link: { zh: '相關連結', en: 'Related link' },
+  mapLabel: { zh: '路線圖：指著一站可以放大看，點一下走過去。', en: 'Trail map: point at a stop to enlarge it, click to walk there.' },
+  stop: { zh: '第 {n} 站', en: 'Stop {n}' },
+  reached: { zh: '走到第 {n} 站：{title}', en: 'Reached stop {n}: {title}' },
+  lightThis: { zh: '把這盞燈點亮，看這件作品', en: 'Light this lamp and look at this project' },
+  lampHint: { zh: '燈可以點。', en: 'The lamps can be clicked.' },
 };
 
 /* ---------- colours by hour ---------- */
@@ -86,6 +94,10 @@ const ridgeSpec = [
 const ridgeY = (i, x) => { const r = ridgeSpec[i]; return r.base - r.a.reduce((s, a, k) => s + a * Math.sin(x * r.f[k] + r.ph[k]), 0); };
 const rand = seed => () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
 
+/** The small walker with a lantern (feet at 0,0; lantern at 17,-14). Shared by the landscape and the journey map. */
+export const WALKER = `<g fill="#05060b"><circle cx="0" cy="-36" r="6"/><path d="M-7 -29 L7 -29 L10 -4 L4 -4 L2 2 L-2 2 L-4 -4 L-10 -4 Z"/><path d="M5 -24 L16 -18" stroke="#05060b" stroke-width="2.6" stroke-linecap="round"/></g>
+    <g transform="translate(17,-14)"><line x1="0" y1="-5" x2="0" y2="-2" stroke="#05060b" stroke-width="1.5"/><rect x="-4" y="-2" width="8" height="10" rx="1.5" fill="#1a1510"/><rect x="-2.5" y="0" width="5" height="6" rx="1" fill="#ffd98a"/></g>`;
+
 export function mountScene(site, { progress = 0, walker = .2 } = {}) {
   const H = 900;
   const scene = el('div', { class: 'scene', 'aria-hidden': 'true' });
@@ -99,14 +111,16 @@ export function mountScene(site, { progress = 0, walker = .2 } = {}) {
       <radialGradient id="glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset=".45" stop-color="#f2a94a" stop-opacity=".18"/><stop offset="1" stop-color="#f2a94a" stop-opacity="0"/></radialGradient>
       <radialGradient id="moonglow"><stop offset="0" stop-color="#f1e6cf" stop-opacity=".16"/><stop offset="1" stop-color="#f1e6cf" stop-opacity="0"/></radialGradient>
       <radialGradient id="sunglow"><stop offset="0" stop-color="#ffe3a3" stop-opacity=".9"/><stop offset=".5" stop-color="#f0b452" stop-opacity=".35"/><stop offset="1" stop-color="#f0b452" stop-opacity="0"/></radialGradient>
-      <linearGradient id="streakg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6dc" stop-opacity="0"/><stop offset="1" stop-color="#fff6dc"/></linearGradient>
+      <linearGradient id="streakg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6dc"/><stop offset=".35" stop-color="#fff6dc" stop-opacity=".55"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></linearGradient>
+      <radialGradient id="streakhead"><stop offset="0" stop-color="#fffaf0"/><stop offset=".35" stop-color="#fff0c8" stop-opacity=".7"/><stop offset="1" stop-color="#fff0c8" stop-opacity="0"/></radialGradient>
     </defs>
     <rect class="sky" width="100%" height="100%" fill="url(#sky)"/>
     <g class="stars"></g>
     <g class="moon"><circle r="120" fill="url(#moonglow)"/><circle r="34" fill="#f1e6cf" opacity=".95"/><circle r="5" cx="-9" cy="-8" fill="#ddd0b4" opacity=".6"/><circle r="3" cx="10" cy="6" fill="#ddd0b4" opacity=".5"/><circle r="4" cx="4" cy="-14" fill="#ddd0b4" opacity=".4"/></g>
     <g class="sun"><ellipse rx="560" ry="130" fill="url(#sunglow)"/></g>
-    <line class="streak" x1="0" y1="0" x2="260" y2="-150" stroke="url(#streakg)" stroke-width="2.5" stroke-linecap="round"/>
+    <g class="streak"><g class="streak-body"><line x1="0" y1="0" x2="340" y2="-190" stroke="url(#streakg)" stroke-width="3" stroke-linecap="round"/><circle r="14" fill="url(#streakhead)"/><circle r="3.2" fill="#fffaf0"/></g></g>
     <g class="ridges"></g>
+    <g class="landmarks"></g>
     <g class="lanterns"></g>
     <g class="walker"></g>
   </svg>`;
@@ -114,7 +128,7 @@ export function mountScene(site, { progress = 0, walker = .2 } = {}) {
   document.body.prepend(scene);
   const svg = scene.querySelector('svg');
   const q = sel => svg.querySelector(sel);
-  const ridgesG = q('.ridges'), starsG = q('.stars'), lanternsG = q('.lanterns'), walkerG = q('.walker'), moon = q('.moon'), sun = q('.sun'), streak = q('.streak');
+  const ridgesG = q('.ridges'), starsG = q('.stars'), lanternsG = q('.lanterns'), landmarksG = q('.landmarks'), walkerG = q('.walker'), moon = q('.moon'), sun = q('.sun'), streak = q('.streak'), streakBody = q('.streak-body');
 
   // stars: fixed seed so the sky is the same every visit
   const rnd = rand(7);
@@ -126,12 +140,13 @@ export function mountScene(site, { progress = 0, walker = .2 } = {}) {
     starsG.append(star);
   }
   // the walker, drawn once, moved on scroll
-  walkerG.innerHTML = `<circle class="lantern-light" cx="17" cy="-14" r="110" fill="url(#glow)"/>
-    <g fill="#05060b"><circle cx="0" cy="-36" r="6"/><path d="M-7 -29 L7 -29 L10 -4 L4 -4 L2 2 L-2 2 L-4 -4 L-10 -4 Z"/><path d="M5 -24 L16 -18" stroke="#05060b" stroke-width="2.6" stroke-linecap="round"/></g>
-    <g transform="translate(17,-14)"><line x1="0" y1="-5" x2="0" y2="-2" stroke="#05060b" stroke-width="1.5"/><rect x="-4" y="-2" width="8" height="10" rx="1.5" fill="#1a1510"/><rect x="-2.5" y="0" width="5" height="6" rx="1" fill="#ffd98a"/></g>`;
+  walkerG.innerHTML = `<circle class="lantern-light" cx="17" cy="-14" r="110" fill="url(#glow)"/>${WALKER}`;
 
   let W = 1440, lanternXs = [];
-  const state = { p: progress, lit: new Set() };
+  // walker: null follows the hour (the long walk home); a number is a fixed place on the path that walkTo() can move
+  const state = { p: progress, lit: new Set(), walker, landmarks: [] };
+  // in the side margins first (beside the card grid, where the landscape shows), then further in
+  const LANDMARK_SLOTS = [.05, .95, .11, .89, .17, .83];
 
   function build() {
     W = Math.max(380, Math.round(innerWidth / Math.max(innerHeight, 320) * H));
@@ -157,27 +172,65 @@ export function mountScene(site, { progress = 0, walker = .2 } = {}) {
       <circle class="lantern-glow" cy="-34" r="70" fill="url(#glow)"/><line x1="0" y1="0" x2="0" y2="-30" stroke="#05060b" stroke-width="2.5"/>
       <rect class="glass" x="-4" y="-40" width="8" height="11" rx="1.5"/><path d="M-6 -40 L6 -40 L0 -46 Z" fill="#05060b"/></g>`).join('');
     sun.setAttribute('transform', `translate(${(W * .7).toFixed(0)} ${(ridgeY(0, W * .7) + 20).toFixed(0)})`);
+    drawLandmarks(true);
     update();
   }
   function update() {
     const p = state.p, para = reducedMotion() ? 0 : 1;
     ridgesG.querySelectorAll('.layer').forEach((layer, i) => { layer.style.transform = `translate(${(-p * (4 - i) * 38 * para).toFixed(1)}px, ${(p * (i - 2) * 16 * para).toFixed(1)}px)`; });
-    const wx = 70 + (typeof walker === 'number' ? walker : p) * (W - 140);
-    walkerG.setAttribute('transform', `translate(${wx.toFixed(1)} ${(ridgeY(4, wx) + 3).toFixed(1)}) scale(1.15)`);
+    const fixed = typeof state.walker === 'number';
+    const wx = 70 + (fixed ? state.walker : p) * (W - 140);
+    walkerG.setAttribute('transform', `translate(${wx.toFixed(1)} ${(ridgeY(4, wx) + 3).toFixed(1)}) scale(${state.facing < 0 ? '-1.15 1.15' : '1.15'})`);
     // on the long walk the moon crosses the sky; on a page with a fixed hour it stays top right, clear of the text
-    moon.setAttribute('transform', typeof walker === 'number' ? `translate(${(W * .9).toFixed(0)} 190) scale(.8)` : `translate(${(W * (.82 - .64 * p)).toFixed(0)} ${(430 - 330 * Math.sin(Math.PI * p)).toFixed(0)})`);
+    moon.setAttribute('transform', fixed ? `translate(${(W * .9).toFixed(0)} 190) scale(.8)` : `translate(${(W * (.82 - .64 * p)).toFixed(0)} ${(430 - 330 * Math.sin(Math.PI * p)).toFixed(0)})`);
   }
   function setProgress(p) { state.p = p; applyHour(p); update(); }
   function setLantern(i, on) { on ? state.lit.add(i) : state.lit.delete(i); lanternsG.children[i]?.classList.toggle('lit', on); }
+  /** Where the lantern posts stand, as fractions of the walker's path (for walkTo). */
+  const lanternAt = i => (lanternXs[i] - 70) / (W - 140);
+  let walking = 0;
+  /** Walk the figure to a place on the path (0–1). Animated for ~.9 s unless motion is reduced; only runs while moving. */
+  function walkTo(target) {
+    cancelAnimationFrame(walking);
+    const from = typeof state.walker === 'number' ? state.walker : state.p;
+    if (reducedMotion() || Math.abs(target - from) < .002) { state.walker = target; update(); return; }
+    state.facing = target < from ? -1 : 1;
+    const t0 = performance.now(), dur = 900;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+      state.walker = from + (target - from) * e; update();
+      if (k < 1) walking = requestAnimationFrame(step);
+    };
+    walking = requestAnimationFrame(step);
+  }
+  /** A shooting star: it streaks down across the sky from a random spot near the top. */
   function shootingStar() {
-    const x = W * (.25 + Math.random() * .55), y = 80 + Math.random() * 220;
-    streak.classList.remove('go'); void streak.getBoundingClientRect();
-    streak.setAttribute('transform', `translate(${x.toFixed(0)} ${y.toFixed(0)})`); streak.classList.add('go');
+    const x = W * (.3 + Math.random() * .6), y = 60 + Math.random() * 200;
+    streakBody.classList.remove('go'); void streakBody.getBoundingClientRect();
+    streak.setAttribute('transform', `translate(${x.toFixed(0)} ${y.toFixed(0)})`); streakBody.classList.add('go');
+  }
+  /** A building of this kind grows and lights up on the front ridge (the gallery opens a project). Up to six, each in its own spot. */
+  function landmark(kind) {
+    const known = state.landmarks.find(l => l.kind === kind);
+    if (known) known.fresh = true;
+    else state.landmarks.push({ kind, slot: state.landmarks.length % LANDMARK_SLOTS.length, fresh: true });
+    drawLandmarks(false);
+  }
+  function drawLandmarks(settled) {
+    landmarksG.innerHTML = state.landmarks.map(l => {
+      const x = LANDMARK_SLOTS[l.slot] * W, y = ridgeY(4, x) + 2;
+      const art = places[l.kind].replace(/class="win( beacon)?"/g, 'class="win"').replace(/class="halo"/g, 'class="halo" fill="url(#glow)"').replace(/#0d0f1a/g, '#05060b');
+      const cls = settled || !l.fresh ? 'landmark-art settled' : 'landmark-art';
+      l.fresh = false;
+      return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(1.25) translate(-160 -200)"><g class="${cls}">${art}</g></g>`;
+    }).join('');
   }
   addEventListener('resize', build, { passive: true });
   applyHour(progress); build();
-  return { setProgress, setLantern, shootingStar, get progress() { return state.p; } };
+  activeScene = { setProgress, setLantern, shootingStar, walkTo, lanternAt, landmark, get progress() { return state.p; } };
+  return activeScene;
 }
+let activeScene = null;
 
 /* ---------- scroll drives the hour on long pages ---------- */
 export function scrollHour(scene, onChange, { from = 0, to = 1 } = {}) {
@@ -252,7 +305,7 @@ export function placeArt(project, { dawn = false, label } = {}) {
     <path d="${ridge(120 + r() * 20, 22, .02 + r() * .01, r() * 6)}" fill="${dawn ? '#3b4a68' : '#161b36'}"/>
     <path d="${ridge(150 + r() * 15, 16, .025 + r() * .01, r() * 6)}" fill="${dawn ? '#222d47' : '#0f1328'}"/>
     ${kind === 'ferry' ? '<rect y="186" width="320" height="14" fill="#0b1326"/><path d="M0 188 Q80 184 160 188 T320 188" fill="none" stroke="#1d2a4a" stroke-width="1"/><rect x="120" y="190" width="80" height="2" fill="#ffd98a" opacity=".25"/>' : `<path d="${ridge(185, 10, .03, r() * 6)}" fill="#090b14"/>`}
-    <g style="--win:#ffd98a">${places[kind].replace(/class="win( beacon)?"/g, 'fill="#ffd98a"').replace(/class="halo"/g, `fill="url(#${id}g)"`)}</g>`;
+    <g class="place-grow">${places[kind].replace(/class="win( beacon)?"/g, 'fill="#ffd98a"').replace(/class="halo"/g, `fill="url(#${id}g)"`)}</g>`;
   return svg;
 }
 
