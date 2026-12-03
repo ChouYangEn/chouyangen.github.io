@@ -16,7 +16,7 @@ function drawOrbit(list) {
   list.forEach((entry, i) => {
     const t = -Math.PI / 2 + (i + 0.5) / list.length * Math.PI * 1.3;
     const x = cx + Math.cos(t) * rx, y = cy + Math.sin(t) * ry;
-    svg.append(el('circle', { class: 'node' + (entry.period ? '' : ' todo'), cx: x, cy: y, r: 4.5 }),
+    svg.append(el('circle', { class: 'node' + (site.period(entry) ? '' : ' todo'), cx: x, cy: y, r: 4.5 }),
       el('text', { x: x + (Math.cos(t) >= 0 ? 10 : -10), y: y + 3, 'text-anchor': Math.cos(t) >= 0 ? 'start' : 'end' }, roman(i + 1)));
   });
   return svg;
@@ -27,11 +27,20 @@ site.onLang(() => {
   document.title = `${site.t(site.page('journey')?.label ?? copy.ephemeris)} · ${site.name}`;
   orbit.replaceChildren(drawOrbit(site.journey));
   const todo = () => el('span', { class: 'todo-slot' }, site.t('todo'), el('small', {}, site.t(copy.notFixed)));
-  entries.replaceChildren(...site.journey.map((entry, i) => el('li', { class: 'entry' },
-    el('span', { class: 'idx' }, roman(i + 1)),
-    el('div', {},
-      el('h2', {}, site.t(entry.title)),
-      el('p', { class: 'period' }, entry.period ? entry.period : todo()),
-      el('div', { class: 'text' }, entry.text ? el('p', {}, entry.text) : el('div', { class: 'ruled', role: 'img', 'aria-label': site.t('todo') }, el('span'), el('span'), el('span')))))));
+  // 依 tracks 分組（學歷、經歷、比賽），每組前面一行組名；沒有時間或內容的照舊畫成待補。
+  entries.replaceChildren(...site.journeyGroups.filter(g => g.entries.length).flatMap(({ track, entries: list }) => [
+    el('li', { class: 'entry-track' }, el('p', { class: 'kicker' }, site.t(track.label))),
+    ...list.map((entry, i) => {
+      const when = site.period(entry);
+      const text = entry.summary ? site.t(entry.summary) : null;
+      return el('li', { class: 'entry' },
+        el('span', { class: 'idx' }, roman(i + 1)),
+        el('div', {},
+          el('h2', {}, site.t(entry.title)),
+          el('p', { class: 'period' }, when || entry.org ? [entry.org && site.t(entry.org), when].filter(Boolean).join(' · ') : todo()),
+          el('div', { class: 'text' }, text || entry.details?.length
+            ? [text && el('p', {}, text), entry.details?.length ? el('ul', {}, entry.details.map(d => el('li', {}, site.t(d)))) : null]
+            : el('div', { class: 'ruled', role: 'img', 'aria-label': site.t('todo') }, el('span'), el('span'), el('span')))));
+    })]));
 });
 mountBlocks(site, 'journey', document.getElementById('blocks'));

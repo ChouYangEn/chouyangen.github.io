@@ -19,7 +19,7 @@ function trailMap(t) {
     <path d="${path}" fill="none" stroke="url(#tm)" stroke-width="2.5" stroke-dasharray="6 7" stroke-linecap="round"/>
     <circle cx="30" cy="440" r="6" fill="#cf7540"/><circle cx="500" cy="60" r="6" fill="#e8ad50"/>`;
   pts.forEach(([x, y], i) => {
-    const todo = !site.journey[i].period && !site.journey[i].text;
+    const todo = !site.period(site.journey[i]) && !site.journey[i].summary;
     const g = el('g', {});
     g.innerHTML = `<circle cx="${x}" cy="${y}" r="14" fill="rgba(8,9,18,.9)" stroke="${todo ? '#9b8f7b' : '#f2b65a'}" stroke-width="1.5" ${todo ? 'stroke-dasharray="3 3"' : ''}/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="13">${i + 1}</text>`;
     const label = el('text', { x: x + 22, y: y + 5 }, t(site.journey[i].title)); g.append(label); svg.append(g);
@@ -36,11 +36,17 @@ site.onLang(() => {
       el('h1', { class: 'display' }, t(page.label)), el('p', { class: 'lede' }, t(copy.journeyLede)))),
     el('div', { class: 'ground' }, el('div', { class: 'wrap trail' },
       el('div', { class: 'trail-map' }, trailMap(t)),
-      el('ol', { class: 'waypoints' }, site.journey.map((j, i) => el('li', { class: `waypoint${j.period || j.text ? '' : ' todo'}` },
-        el('span', { class: 'mark', 'aria-hidden': 'true' }, String(i + 1)),
-        el('div', { class: 'panel' },
-          el('h3', {}, t(j.title)),
-          el('p', { class: `period${j.period ? '' : ' todo'}` }, j.period ? t(j.period) : t('todo')),
-          el('p', { class: `text${j.text ? '' : ' todo'}` }, j.text ? t(j.text) : t(copy.unmarked))))))),
+      // 依 tracks 分組（學歷、經歷、比賽），每組前面一行組名；編號接續地圖上的號碼。沒標上的照舊是虛線。
+      el('ol', { class: 'waypoints' }, site.journeyGroups.filter(g => g.entries.length).flatMap(({ track, entries }) => [
+        el('li', { class: 'waypoint-track' }, el('p', { class: 'overline' }, t(track.label))),
+        ...entries.map(j => {
+          const when = site.period(j), n = site.journey.indexOf(j) + 1;
+          return el('li', { class: `waypoint${when || j.summary ? '' : ' todo'}` },
+            el('span', { class: 'mark', 'aria-hidden': 'true' }, String(n)),
+            el('div', { class: 'panel' },
+              el('h3', {}, t(j.title)),
+              el('p', { class: `period${when ? '' : ' todo'}` }, when ?? t('todo')),
+              el('p', { class: `text${j.summary ? '' : ' todo'}` }, j.summary ? t(j.summary) : t(copy.unmarked))));
+        })]))),
       blocksFor(site, page)));
 });

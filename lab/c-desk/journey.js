@@ -17,12 +17,15 @@ site.onLang(() => {
         el('p', { class: 'eyebrow dark' }, site.name),
         el('p', { class: 'hand' }, site.t(site.about))),
       el('section', { class: 'leaf right ruled', 'aria-label': site.t(page.label) },
-        el('ol', { class: 'tags-list' }, site.journey.map((entry, i) => el('li', { class: 'luggage', style: `--tilt:${(i % 2 ? 1 : -1) * (1.2 + i * .4)}deg` },
-          el('span', { class: 'hole', 'aria-hidden': 'true' }),
-          el('span', { class: 'string', 'aria-hidden': 'true' }),
-          el('h2', {}, site.t(entry.title)),
-          el('p', { class: 'period' }, el('span', { class: 'k' }, site.t(copy.period)), ' ',
-            entry.period ? site.t(entry.period) : el('span', { class: 'stamp todo' }, site.t('todo'))),
-          entry.text ? el('p', {}, site.t(entry.text)) : el('p', { class: 'blank' }, el('span', { class: 'stamp todo' }, site.t('todo')))))))));
+        // 依 tracks 分組（學歷、經歷、比賽），每組前面一行組名；空的部分照舊蓋「待補」章。
+        el('ol', { class: 'tags-list' }, site.journeyGroups.filter(g => g.entries.length).flatMap(({ track, entries }) => [
+          el('li', { class: 'tags-track' }, el('p', { class: 'eyebrow dark' }, site.t(track.label))),
+          ...entries.map((entry, i) => el('li', { class: 'luggage', style: `--tilt:${(i % 2 ? 1 : -1) * (1.2 + i * .4)}deg` },
+            el('span', { class: 'hole', 'aria-hidden': 'true' }),
+            el('span', { class: 'string', 'aria-hidden': 'true' }),
+            el('h2', {}, site.t(entry.title)),
+            el('p', { class: 'period' }, el('span', { class: 'k' }, site.t(copy.period)), ' ',
+              site.period(entry) ?? el('span', { class: 'stamp todo' }, site.t('todo'))),
+            entry.summary ? el('p', {}, site.t(entry.summary)) : el('p', { class: 'blank' }, el('span', { class: 'stamp todo' }, site.t('todo')))))])))));
   mountBlocks(site, 'journey', main);
 });
