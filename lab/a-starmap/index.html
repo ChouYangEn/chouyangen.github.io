@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chou YangEn · Star Atlas</title>
+<meta name="description" content="A portfolio drawn as a star atlas: every project is a star, grouped into constellations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400&family=Noto+Serif+TC:wght@400;600&display=swap">
+<link rel="stylesheet" href="starmap.css">
+</head>
+<body>
+<main id="main">
+  <a class="sr-only" href="#observer" data-t-copy="skipSky"></a>
+  <div id="sky-host"></div>
+  <section class="section wrap" id="observer">
+    <div class="observer">
+      <div>
+        <p class="kicker" data-t-copy="observer"></p>
+        <h1 id="name"></h1>
+        <p class="lead" id="intro"></p>
+        <p class="about" id="about"></p>
+        <p class="cta">
+          <a class="btn" href="gallery.html" data-t="seeAll"></a>
+          <a class="btn ghost" id="github" target="_blank" rel="noopener">GitHub</a>
+        </p>
+      </div>
+      <div class="portrait" id="portrait"></div>
+    </div>
+  </section>
+  <section class="section wrap" aria-labelledby="featured-title">
+    <div class="section-head">
+      <span class="mono" data-t-copy="magnitude"></span>
+      <h2 id="featured-title" data-t="featured"></h2>
+      <span class="rule"></span>
+      <a href="focus.html" data-t-copy="closeUp" class="section-link"></a>
+    </div>
+    <ul class="plates featured" id="featured"></ul>
+  </section>
+  <div class="wrap blocks" id="blocks" hidden></div>
+</main>
+<script type="module" src="home.js"></script>
+</body>
+</html>
