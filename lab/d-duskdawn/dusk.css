@@ -46,6 +46,8 @@ img { max-width: 100%; display: block; }
 .scene .streak-body { opacity: 0; }
 .scene .streak-body.go { animation: streak 1.5s cubic-bezier(.25,.5,.45,1) forwards; }
 @keyframes streak { 0% { opacity: 0; transform: translate(0,0); } 10% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-560px, 320px); } }
+.scene .streak-body.short.go { animation-name: streak-short; }   /* a narrow (phone) sky: shorter flight so it stays in view */
+@keyframes streak-short { 0% { opacity: 0; transform: translate(0,0) scale(.75); } 10% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-260px, 150px) scale(.75); } }
 /* a building that grows and lights up on the ridge (the gallery opens a project) */
 .scene .landmark-art { transform-box: fill-box; transform-origin: 50% 100%; animation: grow 1.3s cubic-bezier(.2,.9,.25,1.05) both; }
 .scene .landmark-art.settled { animation: none; }
@@ -108,16 +110,17 @@ h2.display { font-size: clamp(2rem, 4.6vw, 4.2rem); }
 .portrait { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--line); background: radial-gradient(circle at 40% 35%, rgba(244,234,217,.16), rgba(8,9,18,.7) 70%); display: grid; place-items: center; text-align: center; color: var(--ink-soft); font-size: .85rem; padding: 1rem; overflow: hidden; box-shadow: 0 0 0 10px rgba(242,182,90,.06), 0 0 60px rgba(242,182,90,.12); cursor: zoom-in; transform-origin: 100% 100%; transition: transform .6s cubic-bezier(.2,.8,.2,1), box-shadow .6s, border-color .6s; }
 .portrait img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
 .portrait::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 22%, rgba(255,255,255,.22), transparent 32%); opacity: 0; transition: opacity .6s; pointer-events: none; }
-.portrait-wrap:hover .portrait, .portrait:focus { transform: scale(1.9); border-color: rgba(242,182,90,.7); box-shadow: 0 0 0 6px rgba(242,182,90,.14), 0 0 0 7px rgba(242,182,90,.5), 0 24px 70px rgba(0,0,0,.55); outline-offset: 10px; }
-.portrait-wrap:hover .portrait img, .portrait:focus img { transform: scale(1.12); }
-.portrait-wrap:hover .portrait::after, .portrait:focus::after { opacity: 1; }
+.portrait-wrap:hover .portrait, .portrait:focus, .portrait.zoomed { transform: scale(1.9); border-color: rgba(242,182,90,.7); box-shadow: 0 0 0 6px rgba(242,182,90,.14), 0 0 0 7px rgba(242,182,90,.5), 0 24px 70px rgba(0,0,0,.55); outline-offset: 10px; }
+.portrait-wrap:hover .portrait img, .portrait:focus img, .portrait.zoomed img { transform: scale(1.12); }
+.portrait-wrap:hover .portrait::after, .portrait:focus::after, .portrait.zoomed::after { opacity: 1; }
+.portrait.zoomed { cursor: zoom-out; }
 /* two faint orbits crossing the disc, each with one small light going round */
 .orbit { position: absolute; inset: -16%; border-radius: 50%; pointer-events: none; transform: rotateX(70deg) rotateZ(-24deg); }
 .orbit.o2 { inset: -26%; transform: rotateX(74deg) rotateZ(38deg); }
 /* the lights go round only while the disc is being looked at (hover or focus); idle, nothing moves and nothing costs */
 .orbit-ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(244,234,217,.2); animation: orbit 16s linear infinite paused; }
 .orbit.o2 .orbit-ring { border-color: rgba(242,182,90,.22); animation-duration: 23s; animation-direction: reverse; }
-.portrait-wrap:hover .orbit-ring, .portrait-wrap:focus-within .orbit-ring { animation-play-state: running; }
+.portrait-wrap:hover .orbit-ring, .portrait-wrap:focus-within .orbit-ring, .portrait-wrap:has(.zoomed) .orbit-ring { animation-play-state: running; }
 .orbit-ring::before { content: ''; position: absolute; left: 50%; top: -3px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #ffd98a; box-shadow: 0 0 8px 2px rgba(255,217,138,.6); }
 @keyframes orbit { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
@@ -163,8 +166,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
 .card.flipped .card-inner { transform: rotateY(180deg); }
 .card-front { display: flex; flex-direction: column; flex: 1; backface-visibility: hidden; }
 .card-back { position: absolute; inset: 0; transform: rotateY(180deg); backface-visibility: hidden; background: #0a0c16; border-radius: 16px; overflow: hidden; }
-.card-back svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.card-back-text { position: absolute; inset: auto 0 0 0; padding: 1.25rem 1.4rem 1.4rem; background: linear-gradient(to top, rgba(5,6,11,.9), rgba(5,6,11,.55) 60%, transparent); }
+/* the art keeps the upper part (its ground sits on the band); the name has its own darker band below, so lit windows never sit on the text */
+.card-back svg { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 64%; }
+.card-back-text { position: absolute; inset: auto 0 0 0; height: 36%; padding: .9rem 1.4rem 1.2rem; background: rgba(5,6,11,.94); border-top: 1px solid rgba(242,182,90,.28); display: flex; flex-direction: column; justify-content: flex-end; }
 .card-back-text strong { display: block; font-family: var(--display); font-weight: 300; font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.08; letter-spacing: -.01em; text-shadow: 0 2px 18px rgba(0,0,0,.6); text-wrap: balance; }
 .card-back-text .overline { margin-bottom: .4rem; }
 .card-back .place-grow { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 1.1s cubic-bezier(.2,.9,.25,1.05) .25s; }
@@ -252,6 +256,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
 .wp-detail .details { margin: .5rem 0 0; padding-left: 1.1rem; color: var(--ink-soft); font-size: .88rem; }
 .wp-detail .details li + li { margin-top: .2rem; }
 .wp-detail .more { margin: .6rem 0 0; font-size: .88rem; }
+.wp-detail .walk { display: none; }   /* on a phone the card sits below the map and carries a button to walk to the entry */
 .map-note { color: var(--ink-dim); font-size: .85rem; margin: .75rem 0 0; }
 .waypoints { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.25rem; }
 .waypoint-track { padding-top: 1rem; }
@@ -338,6 +343,11 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
   .dawn .panel { grid-template-columns: 1fr; }
   .trail { grid-template-columns: 1fr; }
   .trail-map { position: static; }
+  /* the stop's card goes under the map instead of over it, full width, with a button to walk there */
+  .wp-detail { position: static; width: auto; display: none; transform: none; margin-top: .75rem; pointer-events: auto; transition: none; }
+  .wp-detail.show { display: block; transform: none; }
+  .wp-detail .walk { display: inline-flex; margin-top: .8rem; padding: .5rem 1rem; font-size: .9rem; }
+  .app-dialog { width: 100vw; height: 100dvh; border-radius: 0; border: 0; }
   .case-grid { grid-template-columns: 1fr; }
   .case-cover { order: -1; }
   .clock { display: none; }

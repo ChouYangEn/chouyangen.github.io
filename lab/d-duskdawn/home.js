@@ -45,7 +45,11 @@ function render() {
         el('div', { class: 'portrait-wrap' },
           el('span', { class: 'orbit o1', 'aria-hidden': 'true' }, el('span', { class: 'orbit-ring' })),
           el('span', { class: 'orbit o2', 'aria-hidden': 'true' }, el('span', { class: 'orbit-ring' })),
-          el('div', { class: 'portrait', tabindex: '0', role: 'img', 'aria-label': site.lang === 'zh' ? `${site.photo ? site.name : t('photo')}（${t(copy.magnify)}）` : `${site.photo ? site.name : t('photo')} (${t(copy.magnify)})` },
+          // a tap (or Enter/Space) toggles the lens too, for screens without hover; tapping elsewhere lets it go
+          el('div', { class: 'portrait', tabindex: '0', role: 'img', 'aria-label': site.lang === 'zh' ? `${site.photo ? site.name : t('photo')}（${t(copy.magnify)}）` : `${site.photo ? site.name : t('photo')} (${t(copy.magnify)})`,
+            onclick(e) { e.currentTarget.classList.toggle('zoomed'); },
+            onkeydown(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.classList.toggle('zoomed'); } },
+            onblur(e) { e.currentTarget.classList.remove('zoomed'); } },
             site.photo ? el('img', { src: site.photo, alt: '' }) : el('span', {}, t('photo'))))),
       el('p', { class: 'scroll-hint', 'aria-hidden': 'true' }, t(copy.scrollHint))),
     el('div', { class: 'ground' },
