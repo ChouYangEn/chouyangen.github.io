@@ -54,6 +54,8 @@ export async function loadSite() {
     featured: projects.filter(p => p.focus),
     categories: Object.entries(data.categories).map(([id, label]) => ({ id, label })),
     pages: info.pages.filter(p => p.show),
+    /** 依 id 找頁面；自訂頁用 page.html?id=xxx，沒給 id 就看網址。找不到或沒公開回傳 undefined。 */
+    page: (id = new URLSearchParams(location.search).get('id')) => info.pages.find(p => p.id === id && p.show),
     lang: initialLang(),
     /** 取目前語言的文字：t('search')、t('count', {shown, total})，或直接給 {zh, en}。 */
     t(key, values = {}) {
@@ -122,6 +124,25 @@ export function openProject(site, project) {
   document.body.append(dialog);
   dialog.showModal();
   return dialog;
+}
+
+/**
+ * 頁面上的自訂板塊（data/site.json 的 pages[].blocks），回傳元素陣列，沒有樣式。
+ * class：.block .block-<type> .block-title .block-body。card(project) 由版型提供，回傳一張作品卡。
+ */
+export function renderBlocks(site, page, card) {
+  const url = value => new URL(value, ROOT).href;
+  const body = {
+    text: b => site.t(b.text).split(/\n{2,}/).map(p => el('p', {}, p)),
+    projects: b => site.projects.filter(p => b.slugs?.length ? b.slugs.includes(p.slug) : p.category === b.category).map(card),
+    links: b => el('ul', {}, b.items.map(l => el('li', {}, el('a', { href: url(l.url), ...(isExternal(l.url) && { target: '_blank', rel: 'noopener' }) }, site.t(l.label))))),
+    image: b => el('img', { src: url(b.url), alt: site.t(b.alt), loading: 'lazy' }),
+    embed: b => el('iframe', { src: url(b.url), title: b.title ? site.t(b.title) : site.t(page.label), loading: 'lazy' }),
+  };
+  return (page?.blocks ?? []).filter(b => body[b.type]).map(b =>
+    el('section', { class: `block block-${b.type}` },
+      b.title && el('h2', { class: 'block-title' }, site.t(b.title)),
+      el('div', { class: 'block-body' }, body[b.type](b))));
 }
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

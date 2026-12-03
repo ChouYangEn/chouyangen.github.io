@@ -19,11 +19,11 @@
     },
     {
       "id": "core-tests",
-      "what": "Gallery 搜尋、分類、排序與網址狀態",
+      "what": "Gallery 邏輯、設定檔驗證與匯入規則",
       "run": [
         "node",
         "--test",
-        "tests/gallery.test.mjs"
+        "tests/*.test.mjs"
       ],
       "cwd": ".",
       "env": {},

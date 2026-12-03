@@ -1,22 +1,12 @@
 // 靜態檢查：設定檔格式、本地檔案存在、頁面內的相對連結、apps/ 沒有平台執行環境。用法：node tools/check-site.mjs
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
+import { read, validate } from './content.mjs';
 
 const errors = [];
 const root = resolve('.');
-const data = JSON.parse(readFileSync('data/lab-projects.json', 'utf8'));
-const seen = new Set();
-for (const p of data.projects) {
-  const at = `lab-projects.json ${p.slug}`;
-  if (seen.has(p.slug)) errors.push(`${at}: duplicate slug`);
-  seen.add(p.slug);
-  for (const k of ['title', 'summary']) if (!p[k]?.zh || !p[k]?.en) errors.push(`${at}: ${k} needs zh and en`);
-  if (!data.categories[p.category]) errors.push(`${at}: unknown category ${p.category}`);
-  if (!['hosted', 'external', 'repo', 'game'].includes(p.type)) errors.push(`${at}: bad type`);
-  if (!['page', 'embed'].includes(p.open)) errors.push(`${at}: bad open`);
-  if (!/^https:/.test(p.url) && !existsSync(join(p.url, 'index.html'))) errors.push(`${at}: missing ${p.url}`);
-  if (p.cover && !existsSync(p.cover)) errors.push(`${at}: missing cover ${p.cover}`);
-}
+const data = read('projects');
+errors.push(...validate(read('site'), data));
 const walk = d => existsSync(d) ? readdirSync(d).flatMap(f => {
   const p = join(d, f);
   return statSync(p).isDirectory() ? walk(p) : [p];
