@@ -278,13 +278,26 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
 
 /* ----- focus (deepest hour, one lamp) ----- */
 .cases { display: grid; gap: clamp(3rem, 8vh, 6rem); padding-bottom: 6rem; }
-.case { position: relative; opacity: .72; transition: opacity .6s; scroll-margin-top: 6rem; }
+.case { position: relative; opacity: .62; transition: opacity .7s; scroll-margin-top: 6rem; }
 .case.is-lit { opacity: 1; }
-.case .lamp { width: 64px; height: 88px; margin: 0 0 1rem; }
-.case .lamp .flame { opacity: 0; transition: opacity .6s; }
-.case.is-lit .lamp .flame { opacity: 1; }
+/* the pool of light the lamp throws over the lit case */
+.case::before { content: ''; position: absolute; left: -3rem; top: -2.5rem; width: min(42rem, 90vw); height: 26rem; border-radius: 50%; background: radial-gradient(ellipse at 16% 14%, rgba(242,182,90,.13), rgba(242,182,90,.04) 40%, transparent 72%); opacity: 0; transition: opacity 1s; pointer-events: none; z-index: -1; }
+.case.is-lit::before { opacity: 1; }
+.lamp-btn { background: transparent; border: 0; padding: 0; margin: 0 0 1rem; cursor: pointer; display: block; border-radius: 12px; }
+.case .lamp { width: 64px; height: 88px; display: block; }
+.case .lamp .flame { opacity: 0; transition: opacity .6s; transform-box: fill-box; transform-origin: 50% 100%; }
+.case.is-lit .lamp .flame { opacity: 1; animation: flicker 1.1s ease-in-out infinite alternate; }
 .case .lamp .halo { opacity: 0; transition: opacity .8s; }
 .case.is-lit .lamp .halo { opacity: 1; }
+.case .lamp .glass { transition: fill .6s; }
+.case.is-lit .lamp .glass { fill: #2a2010; }
+.lamp-btn:hover .lamp .flame { opacity: .45; }
+@keyframes flicker { from { transform: scaleY(1) scaleX(1); } 50% { transform: scaleY(1.14) scaleX(.94) translateY(-.5px); } to { transform: scaleY(.96) scaleX(1.05); } }
+.case-cover { position: relative; }
+.case-cover::after { content: ''; position: absolute; inset: 0; border-radius: 14px; background: rgba(5,6,11,.5); transition: opacity .8s; pointer-events: none; }
+.case.is-lit .case-cover::after { opacity: 0; }
+.case-cover img, .case-cover svg { transition: transform 1s cubic-bezier(.2,.8,.2,1); }
+.case.is-lit .case-cover img, .case.is-lit .case-cover svg { transform: scale(1.02); }
 .case-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
 .case h2 { font-family: var(--display); font-weight: 300; font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.05; margin: 0 0 1rem; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin: 1.5rem 0; padding: 0; list-style: none; }
@@ -295,7 +308,10 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
 .story .step b { display: block; color: var(--ink); font-weight: 500; }
 .story .step span { color: var(--ink-dim); font-style: italic; }
 .case-cover img, .case-cover svg { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; height: auto; }
-@media (prefers-reduced-motion: reduce) { .case { opacity: 1; transition: none; } .case .lamp .flame, .case .lamp .halo { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .case { opacity: 1; transition: none; } .case .lamp .flame, .case .lamp .halo { opacity: 1; animation: none; }
+  .case::before, .case-cover::after { display: none; } .case-cover img, .case-cover svg { transition: none; transform: none; }
+}
 
 /* ----- owner-made blocks ----- */
 .blocks { display: grid; gap: clamp(2rem, 6vh, 4rem); padding: 2rem 0 5rem; }
