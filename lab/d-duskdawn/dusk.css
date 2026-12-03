@@ -204,19 +204,66 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
 .app-dialog-bar button:hover { background: var(--gold); color: #14100a; border-color: var(--gold); }
 .app-dialog-frame { flex: 1; width: 100%; border: 0; background: #fff; }
 
-/* ----- journey (trail map) ----- */
-.trail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; padding-bottom: 5rem; }
-.trail-map { position: sticky; top: 5rem; }
+/* ----- journey (trail map): the walker goes from stop to stop as you read; each stop lights when reached ----- */
+.trail { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; padding-bottom: 5rem; }
+.trail-map { position: sticky; top: 4.5rem; }
+.trail-map .map-frame { position: relative; }
 .trail-map svg { width: 100%; height: auto; display: block; }
-.trail-map text { font-family: var(--display); fill: var(--ink-soft); font-size: 15px; letter-spacing: .08em; }
+.trail-map text { font-family: var(--display); fill: var(--ink-soft); font-size: 15px; letter-spacing: .08em; pointer-events: none; }
+.trail-map .track-label { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; fill: var(--gold); }
+.trail-map .track-band { fill: rgba(244,234,217,.025); stroke: rgba(244,234,217,.06); }
+.trail-map .wp { cursor: pointer; outline: none; }
+.trail-map .wp-scale { transform-box: fill-box; transform-origin: center; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.trail-map .wp:hover .wp-scale, .trail-map .wp:focus-visible .wp-scale, .trail-map .wp.open .wp-scale { transform: scale(1.55); }
+.trail-map .wp:focus-visible .wp-ring { stroke: var(--ink); stroke-width: 2.5; }
+.trail-map .wp-ring { fill: rgba(8,9,18,.92); stroke: #7d7262; stroke-width: 1.5; transition: stroke .5s, fill .5s; }
+.trail-map .wp.todo .wp-ring { stroke-dasharray: 3 3; }
+.trail-map .wp.lit .wp-ring { stroke: var(--gold); fill: rgba(30,22,10,.95); }
+.trail-map .wp text { fill: var(--ink-dim); transition: fill .5s; }
+.trail-map .wp.lit text { fill: var(--gold); }
+.trail-map .wp.here text { fill: #14100a; }
+.trail-map .wp.here .wp-ring { fill: var(--gold); }
+.trail-map .wp-glow { opacity: 0; transition: opacity .8s; }
+.trail-map .wp.lit .wp-glow { opacity: .55; }
+.trail-map .wp.here .wp-glow { opacity: 1; }
+.trail-map .wp-flag { fill: #9b8f7b; transition: fill .5s; }
+.trail-map .wp.lit .wp-flag { fill: #ffd98a; }
+.trail-map .map-walker .lantern-light { opacity: .9; }
+.trail-map .flip { transform: scale(-1, 1); }
+/* a stop, enlarged: the detail card over the map */
+.wp-detail { position: absolute; width: min(280px, 92%); background: rgba(8,9,18,.96); border: 1px solid rgba(242,182,90,.45); border-radius: 14px; padding: 1rem 1.1rem 1.1rem; box-shadow: 0 18px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.4); pointer-events: none; opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) scale(.9); transition: opacity .25s, transform .3s cubic-bezier(.2,.8,.2,1); z-index: 3; }
+.wp-detail.show { opacity: 1; transform: translate(var(--dx, 0), var(--dy, 0)) scale(1); }
+.wp-detail .overline { margin-bottom: .35rem; font-size: .7rem; }
+.wp-detail h3 { font-family: var(--display); font-weight: 400; font-size: 1.35rem; line-height: 1.15; margin: 0 0 .3rem; }
+.wp-detail .period { color: var(--gold); font-size: .85rem; letter-spacing: .05em; margin: 0 0 .5rem; }
+.wp-detail .text { margin: 0; color: var(--ink-soft); font-size: .92rem; line-height: 1.5; }
+.wp-detail .todo { color: var(--ink-dim); font-style: italic; }
+.wp-detail .details { margin: .5rem 0 0; padding-left: 1.1rem; color: var(--ink-soft); font-size: .88rem; }
+.wp-detail .details li + li { margin-top: .2rem; }
+.wp-detail .more { margin: .6rem 0 0; font-size: .88rem; }
+.map-note { color: var(--ink-dim); font-size: .85rem; margin: .75rem 0 0; }
 .waypoints { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.25rem; }
-.waypoint { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 1rem; align-items: start; }
-.waypoint .mark { width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--gold); display: grid; place-items: center; background: var(--panel); color: var(--gold); font-family: var(--display); font-size: 1.1rem; }
-.waypoint.todo .mark { border-style: dashed; color: var(--ink-dim); }
+.waypoint-track { padding-top: 1rem; }
+.waypoint-track:first-child { padding-top: 0; }
+.waypoint-track .overline { margin: 0; }
+.waypoint { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 1rem; align-items: start; scroll-margin-top: 6rem; outline: none; }
+.waypoint .mark { width: 54px; height: 54px; border-radius: 50%; border: 1px solid #7d7262; display: grid; place-items: center; background: var(--panel); color: var(--ink-dim); font-family: var(--display); font-size: 1.1rem; transition: border-color .5s, color .5s, background .5s, box-shadow .5s; }
+.waypoint.todo .mark { border-style: dashed; }
+.waypoint.lit .mark { border-color: var(--gold); color: var(--gold); }
+.waypoint.is-here .mark { background: var(--gold); color: #14100a; border-color: var(--gold); box-shadow: 0 0 28px rgba(242,182,90,.35); }
+.waypoint .panel { transition: border-color .5s, background .5s; }
+.waypoint.is-here .panel { border-color: rgba(242,182,90,.45); }
+.waypoint:focus-visible .panel { outline: 3px solid var(--gold); outline-offset: 3px; }
 .waypoint .panel h3 { font-family: var(--display); font-weight: 400; font-size: 1.7rem; margin: 0 0 .25rem; }
 .waypoint .period { color: var(--gold); font-size: .9rem; letter-spacing: .06em; margin: 0 0 .75rem; }
 .waypoint .period.todo, .waypoint .text.todo { color: var(--ink-dim); font-style: italic; }
 .waypoint .text { margin: 0; color: var(--ink-soft); }
+.waypoint .details { margin: .75rem 0 0; padding-left: 1.2rem; color: var(--ink-soft); }
+.waypoint .details li + li { margin-top: .25rem; }
+.waypoint .more { margin: .75rem 0 0; font-size: .95rem; }
+@media (prefers-reduced-motion: reduce) {
+  .trail-map .wp-scale, .trail-map .wp-ring, .trail-map .wp text, .trail-map .wp-glow, .wp-detail, .waypoint .mark, .waypoint .panel { transition: none; }
+}
 
 /* ----- focus (deepest hour, one lamp) ----- */
 .cases { display: grid; gap: clamp(3rem, 8vh, 6rem); padding-bottom: 6rem; }
