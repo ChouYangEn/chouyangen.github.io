@@ -172,17 +172,20 @@ export function shell(site, pageId, { hall = false } = {}) {
   return document.querySelector('main');
 }
 
-/** 手電筒：游標位置寫進 --fx/--fy，視差寫進 --mx/--my，每個 .frame 依距離算 --lit。 */
+/** 手電筒：游標位置寫進 .walls／.beam 的 --fx/--fy，視差寫進 .parallax 的 --mx/--my，每個 .frame 依距離算 --lit。不寫在 :root，免得每次移動都重算整頁樣式。 */
 export function flashlight() {
-  const root = document.documentElement;
   if (reducedMotion() || !matchMedia('(pointer: fine)').matches) return;
   let x = innerWidth / 2, y = innerHeight * 0.42, queued = false;
   const paint = () => {
     queued = false;
-    root.style.setProperty('--fx', `${x}px`);
-    root.style.setProperty('--fy', `${y}px`);
-    root.style.setProperty('--mx', ((x / innerWidth) * 2 - 1).toFixed(3));
-    root.style.setProperty('--my', ((y / innerHeight) * 2 - 1).toFixed(3));
+    for (const node of document.querySelectorAll('.walls, .beam')) {
+      node.style.setProperty('--fx', `${x}px`);
+      node.style.setProperty('--fy', `${y}px`);
+    }
+    for (const node of document.querySelectorAll('.parallax')) {
+      node.style.setProperty('--mx', ((x / innerWidth) * 2 - 1).toFixed(3));
+      node.style.setProperty('--my', ((y / innerHeight) * 2 - 1).toFixed(3));
+    }
     const reach = Math.max(innerWidth, innerHeight) * 0.55;
     for (const frame of document.querySelectorAll('.frame')) {
       const b = frame.getBoundingClientRect();

@@ -73,7 +73,7 @@ function updateMap() {
   if (!map) return;
   const i = Math.round(main.scrollLeft / main.clientWidth);
   map.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-current', String(j === i)));
-  document.documentElement.style.setProperty('--sx', `${main.scrollLeft * 0.4}px`);
+  document.querySelector('.walls')?.style.setProperty('--sx', `${main.scrollLeft * 0.4}px`);
 }
 
 // ---- Walking ----

@@ -56,7 +56,7 @@ export function createSky(site) {
   const dust = rng('dust');
   const motionOff = () => reducedMotion();
   const cam = { x: 0, y: 0, s: 1, tx: 0, ty: 0, ts: 1 };
-  let W = 1200, H = 700, hover = null, open = null, hiCat = null, fitted = false;
+  let W = 1200, H = 700, hover = null, open = null, hiCat = null, fitted = false, twinkled = 0, drawn = '';
 
   const svg = el('svg', { class: 'sky-svg', role: 'group', 'aria-roledescription': 'map', 'aria-describedby': 'sky-hint', tabindex: '0' });
   const world = el('g', { class: 'world' });
@@ -277,11 +277,18 @@ export function createSky(site) {
       lefts.push(el('span', { style: `top:${px}px`, class: deg % 30 === 0 ? 'big' : '' }, deg % 20 === 0 ? `${deg > 0 ? '+' : ''}${deg}°` : ''));
     }
     ticksTop.replaceChildren(...tops); ticksLeft.replaceChildren(...lefts);
-    if (!motionOff()) for (let i = 0; i < dustPts.length; i += 3) {
+    twinkle(now);
+  }
+  function twinkle(now) {
+    if (motionOff() || now - twinkled < 100) return;
+    twinkled = now;
+    for (let i = 0; i < dustPts.length; i += 3) {
       const d = dustPts[i];
       d.node.setAttribute('opacity', 0.45 + 0.4 * Math.sin(now / 1400 + d.ph));
     }
   }
+  // 畫面會變的東西湊成一個字串；跟上一格一樣就不用重畫。
+  const snapshot = () => [cam.x.toFixed(2), cam.y.toFixed(2), cam.s.toFixed(4), stars.map(s => s.dx.toFixed(1) + ',' + s.dy.toFixed(1)).join(), stars.indexOf(hover ?? open), site.lang, W, H].join('|');
   function step(now, dt) {
     const k = Math.min(1, dt / 16);
     cam.x = lerp(cam.x, cam.tx, 0.08 * k); cam.y = lerp(cam.y, cam.ty, 0.08 * k); cam.s = lerp(cam.s, cam.ts, 0.08 * k);
@@ -292,6 +299,9 @@ export function createSky(site) {
       if (Math.abs(s.dx) < 0.05 && Math.abs(s.vx) < 0.05) s.dx = s.vx = 0;
       if (Math.abs(s.dy) < 0.05 && Math.abs(s.vy) < 0.05) s.dy = s.vy = 0;
     }
+    const next = snapshot();
+    if (next === drawn) return twinkle(now);
+    drawn = next;
     render(now);
   }
   function fit() {
