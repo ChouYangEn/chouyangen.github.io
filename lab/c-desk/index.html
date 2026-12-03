@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chou YangEn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="desk.css">
+  <link rel="stylesheet" href="scene.css">
+</head>
+<body>
+  <header class="tape"></header>
+  <main>
+    <p class="intro-line"></p>
+    <div class="desk-wrap">
+      <div class="desk" role="group" aria-label="desk">
+        <span class="lamp" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 260" width="220" height="260" focusable="false"><defs><linearGradient id="lampglow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe6b0" stop-opacity=".30"/><stop offset="1" stop-color="#ffe6b0" stop-opacity="0"/></linearGradient></defs><path d="M42 72 L78 72 L200 300 L-80 300 Z" fill="url(#lampglow)" opacity=".7"/><path d="M110 240 L130 250 L90 250 Z" fill="#1c1118"/><rect x="106" y="120" width="8" height="124" fill="#2f242c"/><path d="M110 124 C80 100 60 70 60 40" fill="none" stroke="#2f242c" stroke-width="8" stroke-linecap="round"/><path d="M20 40 L100 40 L80 72 L40 72 Z" fill="#3d2a38" stroke="#5b4556" stroke-width="1.5"/><path d="M42 70 L78 70 L74 74 L46 74 Z" fill="#ffe6b0"/></svg></span>
+      </div>
+      <div class="desk-edge">
+        <span class="hint"></span>
+        <span class="kbd"></span>
+        <span class="spacer"></span>
+        <span class="status" role="status" aria-live="polite"></span>
+        <button type="button" class="btn ghost tidy"></button>
+      </div>
+    </div>
+  </main>
+  <footer class="edge"></footer>
+  <script type="module" src="home.js"></script>
+</body>
+</html>
