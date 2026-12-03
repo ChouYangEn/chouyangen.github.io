@@ -19,7 +19,7 @@
     },
     {
       "id": "core-tests",
-      "what": "Gallery 邏輯、設定檔驗證與匯入規則",
+      "what": "Gallery 邏輯、設定檔驗證與匯入規則、studio 伺服器（存檔、衝突、匯入、安全檢查）",
       "run": [
         "node",
         "--test",

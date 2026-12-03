@@ -30,3 +30,63 @@ test('importing again keeps the existing entry', () => {
   assert.equal(newEntry(data, 'synox', '<title>x</title>'), null);
   assert.equal(newEntry(data, 'new-one', '<title>Hello</title>').title.zh, 'Hello');
 });
+
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { join, resolve, sep } from 'node:path';
+import { tmpdir } from 'node:os';
+import { write, inside, brokenLinks, hostableBytes, reserved } from '../tools/content.mjs';
+
+test('site formatting reproduces the current file, so a save without edits changes nothing', () => {
+  for (const [name, file] of [['site', 'data/site.json'], ['projects', 'data/lab-projects.json']]) {
+    assert.equal(format(name, read(name)), readFileSync(file, 'utf8').replace(/\r\n/g, '\n'));
+  }
+});
+test('errors are readable Chinese and name the project', () => {
+  const [site, data] = fresh();
+  data.projects[0].summary.en = ' ';
+  site.journey[0].period = { zh: '2020', en: '' };
+  site.pages.push({ id: 'x', file: '../evil.html', label: { zh: '新頁', en: 'New' }, show: true });
+  const errors = validate(site, data);
+  assert.equal(errors.length, 3);
+  assert.match(errors[0], /^作品「SYNOX」：中文和英文簡介都要填/);
+  assert.match(errors.join('\n'), /經歷第 1 筆/);
+  assert.match(errors.join('\n'), /頁面「新頁」：檔名格式不對/);
+});
+test('malformed data gives errors instead of throwing', () => {
+  assert.equal(validate({}, {}).length, 1);
+  const [site, data] = fresh();
+  data.projects.push(null, { slug: 'con', url: '%E0%A4%A' });
+  site.pages[0].blocks = [null, { type: 'links', items: [null] }];
+  assert.ok(validate(site, data).length > 5);
+});
+test('validate and write work on another root', () => {
+  const root = mkdtempSync(join(tmpdir(), 'content-'));
+  try {
+    mkdirSync(join(root, 'data'));
+    writeFileSync(join(root, 'data/site.json'), '{\r\n}\r\n');
+    write('site', read('site'), root);
+    assert.match(readFileSync(join(root, 'data/site.json'), 'utf8'), /\r\n  "name"/, 'keeps CRLF');
+    const [site, data] = fresh();
+    assert.ok(validate(site, data, root).some(e => e.includes('找不到檔案 apps/synox/')));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+test('paths stay inside their folder', () => {
+  const base = resolve('apps/demo');
+  assert.equal(inside(base, 'img/a.png'), join(base, 'img', 'a.png'));
+  for (const bad of ['../x', 'a/../../x', '/etc/passwd', 'C:/x', 'c:x', String.raw`a\..\x`, '.git/config', 'a/.env', 'CON', 'nul.txt', 'com1.js',
+    'a//b', 'a/', 'x.', 'x ', 'a:b', '']) assert.equal(inside(base, bad), null, bad);
+  assert.ok(inside(base, 'a/b/c.js').startsWith(base + sep));
+  assert.ok(reserved('aux') && !reserved('auxiliary'));
+});
+test('missing local resources in markup are found, scripts and remote links ignored', () => {
+  const html = `<link href="style.css"><img src='pic.png'><a href="https://x.y">x</a><a href="#top"></a>
+    <script>const s = "<img src=\\"no.png\\">";</script><!-- <img src="old.png"> --><img src="index.html">`;
+  assert.deepEqual(brokenLinks(html, 'apps/guitar/index.html'), ['style.css', 'pic.png']);
+});
+test('non UTF-8 pages keep every byte', () => {
+  const big5 = Buffer.from([0x3c, 0x21, 0x64, 0x6f, 0x63, 0x74, 0x79, 0x70, 0x65, 0x3e, 0xa4, 0xa4, 0xa4, 0xe5]);
+  assert.equal(hostableBytes(big5).bytes, big5);
+  const { bytes, utf8 } = hostableBytes(Buffer.concat([Buffer.from('<p>'), big5.subarray(10)]));
+  assert.equal(utf8, false);
+  assert.deepEqual(bytes.subarray(-7), Buffer.from([0x3c, 0x70, 0x3e, 0xa4, 0xa4, 0xa4, 0xe5]));
+});

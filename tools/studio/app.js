@@ -1,0 +1,582 @@
+// 網站編輯室的畫面。資料從 /api/state 來，改完按「存檔」送回 /api/save。
+// 規則（什麼算填好）都在 tools/content.mjs，這裡不重複；存檔時伺服器檢查，錯誤顯示在存檔按鈕旁邊。
+import { el } from '/core/site.js';
+
+const token = document.querySelector('meta[name="studio-token"]').content;
+const SLUG = /^[a-z0-9][a-z0-9-]*$/;
+const IMAGE_ACCEPT = '.png,.jpg,.jpeg,.webp,.gif,.avif';
+const TABS = [['projects', '作品'], ['import', '匯入作品'], ['text', '網站文字'], ['pages', '頁面與板塊'], ['publish', '檢查與發布']];
+const TYPE_NAMES = [['hosted', '放在網站裡的作品'], ['external', '外部網站'], ['repo', '只有原始碼'], ['game', '小遊戲']];
+const OPEN_NAMES = [['page', '整頁打開'], ['embed', '在網站裡的小視窗打開']];
+const BLOCK_NAMES = { text: '文字', projects: '作品', links: '連結', image: '圖片', embed: '嵌入頁面' };
+const KIND_NAMES = [['education', '學歷'], ['experience', '經歷'], ['competition', '比賽']];
+const SKIP = /^(\.|thumbs\.db$|desktop\.ini$)/i;
+
+let S = null;        // 伺服器給的狀態
+let docs = null;     // 正在改的兩份設定 { site, projects }
+let dirty = false;
+let errors = [];
+let saved = '';
+let note = null;     // 上方的提示 { kind: ok|warn|error, text, list, reload }
+const view = { tab: TABS.some(([id]) => `#${id}` === location.hash) ? location.hash.slice(1) : 'projects', project: null, page: null, pending: null, catsOpen: false };
+
+// ---- 跟伺服器說話 ----
+
+async function api(path, body, type) {
+  let res;
+  try {
+    res = await fetch(path, { method: body === undefined ? 'GET' : 'POST', body,
+      headers: { 'x-studio-token': token, ...(type && { 'content-type': type }) } });
+  } catch {
+    throw Object.assign(new Error('連不到 studio，可能已經關掉了。請重新打開 studio.cmd，再重新整理這一頁。'), { status: 0 });
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(data.error ?? `出了點問題（${res.status}）`), data, { status: res.status });
+  return data;
+}
+
+function load(state) {
+  S = state;
+  docs = structuredClone({ site: state.site, projects: state.projects });
+  errors = state.errors;
+  dirty = false;
+}
+
+/** 只更新圖片、apps 和改過的檔案清單，不動正在改的內容。 */
+async function refreshLists() {
+  try {
+    const fresh = await api('/api/state');
+    Object.assign(S, { images: fresh.images, apps: fresh.apps, changed: fresh.changed });
+  } catch { /* 下次存檔會再拿 */ }
+}
+
+async function save() {
+  const button = document.querySelector('#save');
+  button.disabled = true;
+  button.textContent = '存檔中…';
+  try {
+    load(await api('/api/save', JSON.stringify({ ...docs, versions: S.versions }), 'application/json'));
+    saved = `存好了（${new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })}）`;
+    note = { kind: 'ok', text: '存好了。要放上網站，到「檢查與發布」照著做。' };
+  } catch (error) {
+    if (error.status === 422) errors = error.errors;
+    else note = { kind: 'error', text: error.message, reload: error.status === 409 };
+  }
+  render();
+}
+
+function discard() {
+  if (!confirm('放棄還沒存的修改，回到上次存檔的樣子？')) return;
+  load(S);
+  note = null;
+  render();
+}
+
+// ---- 小零件 ----
+
+function touch() {
+  if (dirty) return;
+  dirty = true;
+  renderBar();
+}
+const button = (text, onclick, attrs = {}) => el('button', { type: 'button', onclick, ...attrs }, text);
+const input = (value, set, attrs = {}) => el('input', { type: 'text', value: value ?? '', ...attrs,
+  oninput: e => { set(e.target.value); touch(); } });
+const area = (value, set, attrs = {}) => el('textarea', { rows: 3, ...attrs, oninput: e => { set(e.target.value); touch(); } }, value ?? '');
+const select = (value, options, set, attrs = {}) => el('select', { ...attrs, onchange: e => { set(e.target.value); touch(); } },
+  options.map(([v, label]) => el('option', { value: v, selected: v === value }, label)));
+const checkbox = (checked, set, label) => el('label', { class: 'check' },
+  el('input', { type: 'checkbox', checked: Boolean(checked), onchange: e => { set(e.target.checked); touch(); } }), label);
+const field = (label, control, hint) => el('label', { class: 'field' }, el('span', { class: 'label' }, label), control,
+  hint && el('span', { class: 'hint' }, hint));
+const zhOf = v => v?.zh || '';
+const move = (list, i, step) => { const j = i + step; if (j < 0 || j >= list.length) return; [list[i], list[j]] = [list[j], list[i]]; touch(); render(); };
+const rowTools = (list, i, onRemove, removeText = '刪除') => el('div', { class: 'tools' },
+  button('↑', () => move(list, i, -1), { title: '往上移', 'aria-label': '往上移', disabled: i === 0 }),
+  button('↓', () => move(list, i, 1), { title: '往下移', 'aria-label': '往下移', disabled: i === list.length - 1 }),
+  button(removeText, onRemove, { class: 'quiet' }));
+
+/** 中英兩格。optional：兩格都空就存成 null（網站會顯示「待補」或不顯示）。 */
+function pair(label, holder, key, { multi = false, optional = false, hint } = {}) {
+  const box = (lang, name) => (multi ? area : input)(holder[key]?.[lang], text => {
+    const next = { ...(holder[key] ?? { zh: '', en: '' }), [lang]: text };
+    holder[key] = optional && !next.zh.trim() && !next.en.trim() ? null : next;
+  }, { lang: lang === 'zh' ? 'zh-Hant' : 'en', placeholder: name, 'aria-label': `${label}（${name}）` });
+  return el('div', { class: 'field' }, el('span', { class: 'label' }, label),
+    el('div', { class: 'pair' }, box('zh', '中文'), box('en', 'English')), hint && el('span', { class: 'hint' }, hint));
+}
+
+/** 圖片：從網站裡已有的圖挑一張，或上傳新的（放到 assets/uploads/）。 */
+function imagePicker(value, set, none) {
+  const thumb = v => !v ? el('span', { class: 'thumb-empty' }, none)
+    : /^https:/i.test(v) ? el('span', { class: 'thumb-empty' }, '網路上的圖片')
+    : el('img', { src: `${S.preview}/${v}`, alt: '' });
+  const preview = el('div', { class: 'thumb' }, thumb(value));
+  const options = [['', none], ...S.images.map(i => [i, i])];
+  if (value && !S.images.includes(value)) options.push([value, value]);
+  const file = el('input', { type: 'file', accept: IMAGE_ACCEPT, hidden: true, onchange: async e => {
+    const chosen = e.target.files[0];
+    if (!chosen) return;
+    try {
+      const { path } = await api(`/api/upload?name=${encodeURIComponent(chosen.name)}`, chosen, 'application/octet-stream');
+      await refreshLists();
+      set(path);
+      touch();
+      note = { kind: 'ok', text: `圖片放好了：${path}` };
+    } catch (error) { note = { kind: 'error', text: error.message }; }
+    render();
+  } });
+  return el('div', { class: 'picker' }, preview, el('div', { class: 'picker-controls' },
+    select(value ?? '', options, v => { set(v || null); preview.replaceChildren(thumb(v)); }, { 'aria-label': '選一張圖' }),
+    button('上傳新圖片', () => file.click()), file,
+    el('span', { class: 'hint' }, 'png、jpg、webp、gif、avif，一張 20 MB 以內。')));
+}
+
+// ---- 畫面 ----
+
+function render() {
+  document.querySelector('#tabs').replaceChildren(...TABS.map(([id, label]) =>
+    button(label, () => { view.tab = id; note = null; history.replaceState(null, '', `#${id}`); render(); },
+      { class: 'tab', 'aria-current': view.tab === id ? 'page' : null })));
+  const tabs = { projects: projectsTab, import: importTab, text: textTab, pages: pagesTab, publish: publishTab };
+  document.querySelector('#main').replaceChildren(...[noteBox(), tabs[view.tab](),
+    el('datalist', { id: 'app-urls' }, S.apps.map(a => el('option', { value: `apps/${a}/` })))].filter(Boolean));
+  renderBar();
+}
+
+function noteBox() {
+  if (!note) return null;
+  return el('div', { class: `note is-${note.kind}`, role: note.kind === 'error' ? 'alert' : 'status' },
+    el('p', {}, note.text),
+    note.list?.length ? el('ul', {}, note.list.map(t => el('li', {}, t))) : null,
+    note.reload ? button('重新載入（這裡還沒存的修改會不見）', async () => { load(await api('/api/state')); note = null; render(); }) : null,
+    button('知道了', () => { note = null; render(); }, { class: 'quiet note-close' }));
+}
+
+function renderBar() {
+  const bar = document.querySelector('#bar');
+  bar.replaceChildren(el('div', { class: 'bar-inner' },
+    errors.length ? el('details', { class: 'errors', open: true },
+      el('summary', {}, `還有 ${errors.length} 個地方要修正，修好才會存檔`),
+      el('ul', {}, errors.map(e => el('li', {}, e)))) : null,
+    el('div', { class: 'bar-row' },
+      el('span', { class: `status${dirty ? ' is-dirty' : ''}` }, dirty ? '有修改還沒存' : saved || '全部都存好了'),
+      dirty ? button('放棄修改', discard, { class: 'quiet' }) : null,
+      button('存檔', save, { id: 'save', class: 'primary', disabled: !dirty }))));
+}
+
+// ---- 作品 ----
+
+function projectsTab() {
+  const data = docs.projects;
+  const current = data.projects.find(p => p.slug === view.project);
+  const catName = id => zhOf(data.categories[id]) || id;
+  return el('div', { class: 'split' },
+    el('aside', { class: 'side' },
+      el('p', { class: 'side-title' }, `${data.projects.length} 件作品`),
+      el('ul', { class: 'items' }, data.projects.map(p => el('li', {},
+        button([el('span', { class: 'item-title' }, zhOf(p.title) || p.slug),
+          el('span', { class: 'item-meta' }, [catName(p.category), p.focus && '主要作品'].filter(Boolean).join(' · '))],
+        () => { view.project = p.slug; note = null; render(); }, { class: 'item', 'aria-current': p === current ? 'true' : null })))),
+      newProjectForm(), categoriesBox()),
+    el('section', { class: 'editor' }, current ? projectForm(current) : el('p', { class: 'empty' }, '從左邊選一件作品來改，或新增一件。')));
+}
+
+function projectForm(p) {
+  const cats = Object.entries(docs.projects.categories).map(([id, label]) => [id, zhOf(label) || id]);
+  return el('div', { class: 'card' },
+    el('div', { class: 'card-head' }, el('h2', {}, zhOf(p.title) || p.slug), el('code', {}, p.slug)),
+    pair('標題', p, 'title'),
+    pair('簡介', p, 'summary', { multi: true }),
+    el('div', { class: 'grid' },
+      field('分類', select(p.category, cats, v => { p.category = v; })),
+      field('類型', select(p.type, TYPE_NAMES, v => { p.type = v; })),
+      field('打開方式', select(p.open, OPEN_NAMES, v => { p.open = v; })),
+      field('加入日期', input(p.added, v => { p.added = v || null; }, { type: 'date' }))),
+    field('連結', input(p.url, v => { p.url = v.trim(); }, { list: 'app-urls', placeholder: 'apps/代號/ 或 https://…' }),
+      '網站裡的作品寫 apps/代號/；外面的網站寫完整網址。'),
+    field('原始碼', input(p.repo, v => { p.repo = v.trim() || null; }, { placeholder: 'https://github.com/…' }), '沒有就空著。'),
+    field('標籤', input(p.tags?.join(', '), v => { p.tags = v.split(/[,，、]/).map(t => t.trim()).filter(Boolean); },
+      { placeholder: '例如：Python, 遊戲' }), '用逗號分開。'),
+    el('div', { class: 'field' }, el('span', { class: 'label' }, '封面'),
+      imagePicker(p.cover, v => { p.cover = v; }, '沒有封面（版型會自己畫一張）')),
+    checkbox(p.focus, v => { p.focus = v; }, '放在首頁的主要作品'),
+    el('div', { class: 'card-foot' }, button('從清單移除', () => removeProject(p), { class: 'danger' })));
+}
+
+function removeProject(p) {
+  const pages = docs.site.pages.filter(page => page.blocks?.some(b => b.slugs?.includes(p.slug)));
+  const lines = [`把「${zhOf(p.title) || p.slug}」從作品清單移除？`];
+  if (/^apps\//.test(p.url ?? '')) lines.push(`${p.url} 裡的檔案不會刪掉；真的不要了再自己刪。`);
+  if (pages.length) lines.push(`也會從這些頁面的作品板塊拿掉：${pages.map(page => zhOf(page.label) || page.id).join('、')}`);
+  if (!confirm(lines.join('\n\n'))) return;
+  docs.projects.projects.splice(docs.projects.projects.indexOf(p), 1);
+  for (const page of pages) for (const b of page.blocks) if (b.slugs) b.slugs = b.slugs.filter(s => s !== p.slug);
+  view.project = null;
+  touch();
+  render();
+}
+
+function newProjectForm() {
+  const slug = el('input', { type: 'text', placeholder: '代號，例如 my-tool', 'aria-label': '新作品的代號' });
+  const hint = el('span', { class: 'hint' }, '網站裡的 HTML 作品請用「匯入作品」。');
+  return el('form', { class: 'side-box', onsubmit(e) {
+    e.preventDefault();
+    const id = slug.value.trim();
+    if (!SLUG.test(id)) { hint.textContent = '代號只能用小寫英文、數字和 -，而且要英文或數字開頭。'; return; }
+    if (docs.projects.projects.some(p => p.slug === id)) { hint.textContent = '這個代號已經有了。'; return; }
+    const empty = () => ({ zh: '', en: '' });
+    docs.projects.projects.push({ slug: id, title: empty(), summary: empty(), category: Object.keys(docs.projects.categories)[0],
+      tags: [], cover: null, type: 'external', open: 'page', url: '', repo: null, added: new Date().toISOString().slice(0, 10), focus: false });
+    view.project = id;
+    touch();
+    render();
+  } }, el('p', { class: 'side-title' }, '新增一件（外部網站或原始碼）'), el('div', { class: 'inline' }, slug, el('button', { type: 'submit' }, '新增')), hint);
+}
+
+function categoriesBox() {
+  const data = docs.projects;
+  const used = id => data.projects.some(p => p.category === id) || docs.site.pages.some(page => page.blocks?.some(b => b.category === id));
+  const id = el('input', { type: 'text', placeholder: '代號', 'aria-label': '新分類的代號' });
+  const zh = el('input', { type: 'text', placeholder: '中文', 'aria-label': '新分類的中文名稱' });
+  const en = el('input', { type: 'text', placeholder: 'English', 'aria-label': '新分類的英文名稱' });
+  const hint = el('span', { class: 'hint' }, '名稱可以直接改；代號是網址用的，不能改。');
+  return el('details', { class: 'side-box', open: view.catsOpen, ontoggle: e => { view.catsOpen = e.target.open; } },
+    el('summary', {}, '分類'),
+    Object.entries(data.categories).map(([key, label]) => el('div', { class: 'cat-row' },
+      el('code', {}, key),
+      input(label.zh, v => { label.zh = v; }, { 'aria-label': `${key} 的中文名稱` }),
+      input(label.en, v => { label.en = v; }, { 'aria-label': `${key} 的英文名稱` }),
+      used(key) ? el('span', { class: 'cat-used', title: '有作品在用，不能刪' }, '使用中')
+        : button('刪除', () => { delete data.categories[key]; touch(); render(); }, { class: 'quiet' }))),
+    el('form', { class: 'cat-row cat-new', onsubmit(e) {
+      e.preventDefault();
+      const key = id.value.trim();
+      if (!SLUG.test(key) || key === 'all') { hint.textContent = '代號只能用小寫英文、數字和 -。'; return; }
+      if (Object.hasOwn(data.categories, key)) { hint.textContent = '這個代號已經有了。'; return; }
+      data.categories[key] = { zh: zh.value.trim(), en: en.value.trim() };
+      touch();
+      render();
+    } }, id, zh, en, el('button', { type: 'submit' }, '加入')), hint);
+}
+
+// ---- 匯入 ----
+
+const slugify = text => text.toLowerCase().replace(/\.html?$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+const sizeText = bytes => bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+async function walkDir(dir, prefix = '') {
+  const reader = dir.createReader();
+  const out = [];
+  for (;;) {
+    const batch = await new Promise((done, fail) => reader.readEntries(done, fail));
+    if (!batch.length) return out;
+    for (const entry of batch) {
+      const path = prefix + entry.name;
+      if (entry.isDirectory) out.push(...await walkDir(entry, path + '/'));
+      else out.push({ path, file: await new Promise((done, fail) => entry.file(done, fail)) });
+    }
+  }
+}
+
+/** 拖進來的東西：一個 HTML 檔，或一個資料夾。 */
+async function fromDrop(transfer) {
+  const entries = [...transfer.items].map(item => item.webkitGetAsEntry?.()).filter(Boolean);
+  if (entries.length !== 1) throw new Error('一次拖一個 HTML 檔，或一個資料夾。');
+  const [entry] = entries;
+  if (entry.isDirectory) return { name: entry.name, files: await walkDir(entry) };
+  const file = await new Promise((done, fail) => entry.file(done, fail));
+  return { name: file.name, files: [{ path: 'index.html', file }], single: true };
+}
+
+async function choose(picked) {
+  if (picked.single && !/\.html?$/i.test(picked.name)) throw new Error('單一檔案要是 .html。整個作品請拖資料夾進來。');
+  const skipped = picked.files.filter(f => f.path.split('/').some(part => SKIP.test(part)));
+  const files = picked.files.filter(f => !skipped.includes(f));
+  let slug = slugify(picked.name);
+  if (!slug || slug === 'index') {
+    const index = files.find(f => f.path === 'index.html');
+    const title = index ? (await index.file.slice(0, 64 * 1024).text()).match(/<title>([^<]*)/i)?.[1] ?? '' : '';
+    slug = slugify(title);
+  }
+  if (!SLUG.test(slug)) { let n = 1; while (S.apps.includes(`work-${n}`)) n++; slug = `work-${n}`; }
+  view.pending = { name: picked.name, files, skipped, slug };
+  note = null;
+  render();
+}
+
+function importTab() {
+  const pick = (attrs, toPicked) => el('input', { type: 'file', hidden: true, ...attrs, onchange: e => {
+    const list = [...e.target.files];
+    if (list.length) choose(toPicked(list)).catch(error => { note = { kind: 'error', text: error.message }; render(); });
+  } });
+  const fileIn = pick({ accept: '.html,.htm' }, ([file]) => ({ name: file.name, files: [{ path: 'index.html', file }], single: true }));
+  const dirIn = pick({ webkitdirectory: true }, list => ({ name: list[0].webkitRelativePath.split('/')[0],
+    files: list.map(file => ({ path: file.webkitRelativePath.split('/').slice(1).join('/'), file })) }));
+  const drop = el('div', { class: 'drop',
+    ondragover: e => { e.preventDefault(); drop.classList.add('is-over'); },
+    ondragleave: () => drop.classList.remove('is-over'),
+    ondrop: e => {
+      e.preventDefault();
+      drop.classList.remove('is-over');
+      fromDrop(e.dataTransfer).then(choose).catch(error => { note = { kind: 'error', text: error.message }; render(); });
+    } },
+  el('p', { class: 'drop-title' }, '把 .html 檔或整個資料夾拖到這裡'),
+  el('p', { class: 'hint' }, '檔案會原封不動放進 apps/代號/。資料夾的最外層要有 index.html。'),
+  el('div', { class: 'inline center' }, button('選一個 HTML 檔', () => fileIn.click()), button('選一個資料夾', () => dirIn.click())),
+  fileIn, dirIn);
+  return el('div', { class: 'stack narrow' }, el('h2', { class: 'page-title' }, '匯入作品'), drop, view.pending && pendingCard(view.pending));
+}
+
+function pendingCard(pending) {
+  const total = pending.files.reduce((sum, f) => sum + f.file.size, 0);
+  const hasIndex = pending.files.some(f => f.path === 'index.html');
+  const tooBig = pending.files.filter(f => f.file.size > 100 * 1024 * 1024);
+  const status = el('span', { class: 'hint' });
+  const go = button('匯入', () => runImport(pending, go), { class: 'primary', disabled: !hasIndex || tooBig.length > 0 });
+  const check = () => {
+    const slug = pending.slug;
+    go.disabled = !hasIndex || tooBig.length > 0 || !SLUG.test(slug);
+    status.className = 'hint';
+    if (!SLUG.test(slug)) { status.textContent = '只能用小寫英文、數字和 -，而且要英文或數字開頭。'; status.className = 'hint is-warn'; }
+    else if (S.apps.includes(slug)) { status.textContent = `apps/${slug} 已經有了。匯入會換掉裡面同名的檔案，清單裡的設定會留著。`; status.className = 'hint is-warn'; }
+    else status.textContent = `網址會是 apps/${slug}/`;
+  };
+  // 代號不是設定檔的內容，改它不算「有修改還沒存」。
+  const slugIn = el('input', { type: 'text', value: pending.slug, 'aria-label': '代號', spellcheck: 'false',
+    oninput: e => { pending.slug = e.target.value.trim(); check(); } });
+  check();
+  return el('section', { class: 'card' },
+    el('h2', {}, `準備匯入：${pending.name}`),
+    el('p', {}, `${pending.files.length} 個檔案，共 ${sizeText(total)}`),
+    !hasIndex && el('p', { class: 'hint is-warn' }, '資料夾的最外層沒有 index.html，沒辦法匯入。'),
+    tooBig.length > 0 && el('p', { class: 'hint is-warn' }, `這些檔案超過 100 MB，GitHub 放不下：${tooBig.map(f => f.path).join('、')}`),
+    pending.skipped.length > 0 && el('p', { class: 'hint' }, `略過 ${pending.skipped.length} 個隱藏檔或系統檔（例如 ${pending.skipped[0].path}）。`),
+    el('label', { class: 'field' }, el('span', { class: 'label' }, '代號'), slugIn, status),
+    el('div', { class: 'inline' }, go, button('取消', () => { view.pending = null; render(); }, { class: 'quiet' })));
+}
+
+async function runImport(pending, go) {
+  const { slug, files } = pending;
+  const replace = S.apps.includes(slug);
+  if (replace && !confirm(`apps/${slug} 已經有東西了。\n\n要用這次的檔案換掉裡面同名的檔案嗎？其他檔案和清單裡的設定會留著。`)) return;
+  const head = new TextEncoder().encode(JSON.stringify({ files: files.map(f => ({ path: f.path, size: f.file.size })) }));
+  const length = new Uint8Array(4);
+  new DataView(length.buffer).setUint32(0, head.length, true);
+  go.disabled = true;
+  go.textContent = '匯入中…';
+  try {
+    const result = await api(`/api/import?slug=${encodeURIComponent(slug)}${replace ? '&replace=1' : ''}`,
+      new Blob([length, head, ...files.map(f => f.file)]), 'application/octet-stream');
+    await refreshLists();
+    const existing = docs.projects.projects.find(p => p.slug === slug);
+    if (!existing && result.entry) { docs.projects.projects.push(result.entry); touch(); }
+    let text = existing ? `apps/${slug}/ 換成新的檔案了，清單裡原本的設定沒動。`
+      : `放好了：apps/${slug}/（${result.files} 個檔案）。看一下標題、簡介和分類，按下面的「存檔」才會出現在網站上。`;
+    if (existing && existing.url !== `apps/${slug}/`) text += ` 這筆作品的連結目前是 ${existing.url}，不是 apps/${slug}/。`;
+    note = { kind: result.warnings.length ? 'warn' : 'ok', text, list: result.warnings };
+    Object.assign(view, { pending: null, tab: 'projects', project: slug });
+  } catch (error) {
+    note = { kind: 'error', text: error.message };
+  }
+  render();
+}
+
+// ---- 網站文字 ----
+
+function textTab() {
+  const s = docs.site;
+  s.journey ??= [];
+  const kinds = j => KIND_NAMES.some(([k]) => k === j.kind) ? KIND_NAMES : [...KIND_NAMES, [j.kind, j.kind]];
+  return el('div', { class: 'stack narrow' },
+    el('h2', { class: 'page-title' }, '網站文字'),
+    el('section', { class: 'card' }, el('h3', {}, '基本資料'),
+      el('div', { class: 'grid two' },
+        field('名字', input(s.name, v => { s.name = v; })),
+        field('GitHub 網址', input(s.github, v => { s.github = v.trim() || null; }, { placeholder: 'https://github.com/…' })))),
+    el('section', { class: 'card' }, el('h3', {}, '介紹'),
+      pair('自我介紹', s, 'intro', { multi: true, hint: '首頁最上面的那段話。' }),
+      pair('關於我', s, 'about', { multi: true })),
+    el('section', { class: 'card' }, el('h3', {}, '照片'),
+      imagePicker(s.photo, v => { s.photo = v; }, '還沒有照片（網站會顯示「照片待補」）')),
+    el('section', { class: 'card' }, el('h3', {}, '經歷'),
+      el('p', { class: 'hint' }, '時間和內容可以先空著，網站會顯示「待補」。'),
+      s.journey.map((j, i) => el('div', { class: 'sub-card' },
+        el('div', { class: 'sub-head' },
+          select(j.kind, kinds(j), v => { j.kind = v; }, { 'aria-label': '種類' }),
+          rowTools(s.journey, i, () => { if (confirm('刪除這一筆經歷？')) { s.journey.splice(i, 1); touch(); render(); } })),
+        pair('標題', j, 'title'),
+        pair('時間', j, 'period', { optional: true }),
+        pair('內容', j, 'text', { multi: true, optional: true }))),
+      button('新增一筆經歷', () => {
+        s.journey.push({ kind: 'experience', title: { zh: '', en: '' }, period: null, text: null });
+        touch();
+        render();
+      })),
+    el('section', { class: 'card' }, el('h3', {}, '頁面名稱'),
+      el('p', { class: 'hint' }, '選單上看到的名字。取消勾選就不會出現在網站上。要加新頁面或改內容，到「頁面與板塊」。'),
+      s.pages.map(page => el('div', { class: 'page-row' },
+        checkbox(page.show, v => { page.show = v; }, '顯示'),
+        el('div', { class: 'pair' },
+          input(page.label?.zh, v => { page.label = { ...page.label, zh: v }; }, { 'aria-label': `${page.id} 的中文名稱`, lang: 'zh-Hant' }),
+          input(page.label?.en, v => { page.label = { ...page.label, en: v }; }, { 'aria-label': `${page.id} 的英文名稱`, lang: 'en' }))))));
+}
+
+// ---- 頁面與板塊 ----
+
+const NEW_BLOCK = {
+  text: () => ({ type: 'text', text: { zh: '', en: '' } }),
+  projects: () => ({ type: 'projects', slugs: [] }),
+  links: () => ({ type: 'links', items: [{ label: { zh: '', en: '' }, url: '' }] }),
+  image: () => ({ type: 'image', url: '', alt: { zh: '', en: '' } }),
+  embed: () => ({ type: 'embed', url: '' }),
+};
+
+function pagesTab() {
+  const pages = docs.site.pages;
+  const current = pages.find(p => p.id === view.page);
+  return el('div', { class: 'split' },
+    el('aside', { class: 'side' },
+      el('p', { class: 'side-title' }, '頁面（照選單順序）'),
+      el('ul', { class: 'items' }, pages.map((page, i) => el('li', { class: 'item-row' },
+        button([el('span', { class: 'item-title' }, zhOf(page.label) || page.id),
+          el('span', { class: 'item-meta' }, [page.show ? null : '隱藏', page.blocks?.length ? `${page.blocks.length} 個板塊` : null].filter(Boolean).join(' · '))],
+        () => { view.page = page.id; note = null; render(); }, { class: 'item', 'aria-current': page === current ? 'true' : null }),
+        el('div', { class: 'tools' },
+          button('↑', () => move(pages, i, -1), { title: '往上移', 'aria-label': `${page.id} 往上移`, disabled: i === 0 }),
+          button('↓', () => move(pages, i, 1), { title: '往下移', 'aria-label': `${page.id} 往下移`, disabled: i === pages.length - 1 }))))),
+      newPageForm()),
+    el('section', { class: 'editor' }, current ? pageForm(current) : el('p', { class: 'empty' }, '從左邊選一頁。')));
+}
+
+function newPageForm() {
+  const id = el('input', { type: 'text', placeholder: '代號，例如 talks', 'aria-label': '新頁面的代號' });
+  const zh = el('input', { type: 'text', placeholder: '中文名稱', 'aria-label': '新頁面的中文名稱' });
+  const en = el('input', { type: 'text', placeholder: 'English', 'aria-label': '新頁面的英文名稱' });
+  const hint = el('span', { class: 'hint' }, '網址會是 page.html?id=代號。');
+  return el('form', { class: 'side-box', onsubmit(e) {
+    e.preventDefault();
+    const key = id.value.trim();
+    if (!SLUG.test(key)) { hint.textContent = '代號只能用小寫英文、數字和 -。'; return; }
+    if (docs.site.pages.some(p => p.id === key)) { hint.textContent = '這個代號已經有了。'; return; }
+    docs.site.pages.push({ id: key, file: `page.html?id=${key}`, label: { zh: zh.value.trim(), en: en.value.trim() }, show: true, blocks: [] });
+    view.page = key;
+    touch();
+    render();
+  } }, el('p', { class: 'side-title' }, '新增一頁'), id, el('div', { class: 'pair' }, zh, en), el('button', { type: 'submit' }, '新增'), hint);
+}
+
+function pageForm(page) {
+  page.blocks ??= [];
+  const custom = page.file?.startsWith('page.html');
+  const type = el('select', { 'aria-label': '板塊種類' }, Object.entries(BLOCK_NAMES).map(([v, label]) => el('option', { value: v }, label)));
+  return el('div', { class: 'stack' },
+    el('div', { class: 'card' },
+      el('div', { class: 'card-head' }, el('h2', {}, zhOf(page.label) || page.id), el('code', {}, page.file)),
+      pair('名稱', page, 'label'),
+      checkbox(page.show, v => { page.show = v; }, '顯示在網站上'),
+      custom ? el('div', { class: 'card-foot' }, button('刪除這一頁', () => {
+        if (!confirm(`刪除「${zhOf(page.label) || page.id}」這一頁和它的板塊？`)) return;
+        docs.site.pages.splice(docs.site.pages.indexOf(page), 1);
+        view.page = null;
+        touch();
+        render();
+      }, { class: 'danger' })) : el('p', { class: 'hint' }, '版型內建的頁面不能刪，可以取消「顯示」。')),
+    el('h3', { class: 'section-title' }, page.blocks.length ? `板塊（${page.blocks.length}）` : '板塊'),
+    page.blocks.length ? null : el('p', { class: 'empty' }, '這一頁還沒有板塊。'),
+    page.blocks.map((b, i) => blockCard(page, b, i)),
+    el('div', { class: 'card add-block' }, el('span', { class: 'label' }, '加一個板塊'), type,
+      button('加入', () => { page.blocks.push(NEW_BLOCK[type.value]()); touch(); render(); })));
+}
+
+function blockCard(page, b, i) {
+  return el('div', { class: 'card block-card' },
+    el('div', { class: 'sub-head' }, el('strong', {}, `${i + 1}. ${BLOCK_NAMES[b.type] ?? b.type}`),
+      rowTools(page.blocks, i, () => { if (confirm('刪除這個板塊？')) { page.blocks.splice(i, 1); touch(); render(); } })),
+    BLOCK_NAMES[b.type] ? pair('標題（可以不填）', b, 'title', { optional: true }) : null,
+    blockBody(b));
+}
+
+function blockBody(b) {
+  if (b.type === 'text') return pair('內容', b, 'text', { multi: true, hint: '空一行就是新段落。' });
+  if (b.type === 'projects') {
+    const byCategory = !b.slugs?.length && b.category !== undefined;
+    const cats = Object.entries(docs.projects.categories).map(([id, label]) => [id, zhOf(label) || id]);
+    const mode = (value, label) => el('label', { class: 'check' }, el('input', { type: 'radio', name: `mode-${Math.random()}`, checked: byCategory === value,
+      onchange: () => {
+        if (value) { delete b.slugs; b.category = cats[0]?.[0]; } else { delete b.category; b.slugs = []; }
+        touch();
+        render();
+      } }), label);
+    return el('div', { class: 'field' },
+      el('div', { class: 'inline' }, mode(false, '自己挑作品'), mode(true, '放整個分類')),
+      byCategory ? select(b.category, cats, v => { b.category = v; }, { 'aria-label': '分類' })
+        : el('div', { class: 'checks' }, docs.projects.projects.map(p => checkbox(b.slugs?.includes(p.slug), on => {
+          b.slugs = on ? [...(b.slugs ?? []), p.slug] : (b.slugs ?? []).filter(s => s !== p.slug);
+        }, zhOf(p.title) || p.slug))));
+  }
+  if (b.type === 'links') {
+    b.items ??= [];
+    return el('div', { class: 'field' },
+      b.items.map((item, i) => el('div', { class: 'sub-card' },
+        el('div', { class: 'sub-head' }, el('span', { class: 'label' }, `連結 ${i + 1}`),
+          rowTools(b.items, i, () => { b.items.splice(i, 1); touch(); render(); })),
+        pair('文字', item, 'label'),
+        field('網址', input(item.url, v => { item.url = v.trim(); }, { placeholder: 'https://… 或網站裡的路徑' })))),
+      button('再加一個連結', () => { b.items.push({ label: { zh: '', en: '' }, url: '' }); touch(); render(); }));
+  }
+  if (b.type === 'image') {
+    return el('div', {}, el('div', { class: 'field' }, el('span', { class: 'label' }, '圖片'),
+      imagePicker(b.url, v => { b.url = v ?? ''; }, '還沒選圖片')), pair('圖片說明（給看不到圖的人）', b, 'alt'));
+  }
+  if (b.type === 'embed') {
+    return field('要嵌入的頁面', input(b.url, v => { b.url = v.trim(); }, { list: 'app-urls', placeholder: 'apps/代號/ 或 https://…' }),
+      '通常是網站裡的作品，例如 apps/guitar/。外面的網站不一定允許被嵌入。');
+  }
+  return el('p', { class: 'hint' }, 'studio 不認得這種板塊，會原樣保留。');
+}
+
+// ---- 檢查與發布 ----
+
+function publishTab() {
+  const uploads = S.images.some(i => i.startsWith('assets/uploads/'));
+  const paths = S.changed.length ? S.changed : ['data/site.json', 'data/lab-projects.json', 'apps', ...(uploads ? ['assets/uploads'] : [])];
+  const commands = [`git add ${paths.join(' ')}`, 'git commit -m "Update site content"', 'git push'].join('\n');
+  const copy = button('複製', async () => {
+    try { await navigator.clipboard.writeText(commands); copy.textContent = '複製好了'; } catch { copy.textContent = '請自己選取複製'; }
+  });
+  const pageLinks = design => docs.site.pages.filter(p => p.show)
+    .map(p => [zhOf(p.label) || p.id, p.file]).filter(([, file]) => design.files.includes(file.split('?')[0]));
+  return el('div', { class: 'stack narrow' },
+    el('h2', { class: 'page-title' }, '檢查與發布'),
+    el('section', { class: 'card' }, el('h3', {}, '檢查'),
+      errors.length ? el('ul', { class: 'error-list' }, errors.map(e => el('li', {}, e)))
+        : el('p', { class: 'ok-line' }, dirty ? '上次存檔的內容沒有問題。按存檔時會再檢查一次。' : '目前的內容沒有問題。')),
+    el('section', { class: 'card' }, el('h3', {}, '預覽'),
+      el('p', { class: 'hint' }, '預覽看到的是已經存檔的內容；改完先存檔再看。會在新分頁打開。'),
+      S.designs.length ? el('ul', { class: 'designs' }, S.designs.map(d => el('li', {},
+        el('strong', {}, d.name),
+        el('span', { class: 'links' }, [['首頁', 'index.html'], ...pageLinks(d).filter(([, f]) => f !== 'index.html')].map(([label, file]) =>
+          el('a', { href: `${S.preview}/lab/${d.name}/${file}`, target: '_blank', rel: 'noopener noreferrer' }, label))))))
+        : el('p', {}, '還沒有版型（lab/ 裡面沒有東西）。可以先看 ',
+          el('a', { href: `${S.preview}/`, target: '_blank', rel: 'noopener noreferrer' }, '目前的首頁'), '。')),
+    el('section', { class: 'card' }, el('h3', {}, '放上網站'),
+      dirty ? el('p', { class: 'hint is-warn' }, '還有修改沒存，先按下面的「存檔」。') : null,
+      el('p', {}, '在網站資料夾打開終端機，貼上這三行。推上去之後，GitHub Pages 過一兩分鐘就會更新。'),
+      el('div', { class: 'code' }, el('pre', {}, commands), copy),
+      el('p', { class: 'hint' }, S.changed.length ? '第一行列的是這次 studio 改過的檔案。'
+        : '這次還沒有存過東西，所以列出 studio 會改到的地方。不確定的話先用 git status 看看改了什麼。'),
+      el('p', { class: 'hint' }, 'studio 不會自己 commit 或 push，什麼時候放上網站由你決定。')));
+}
+
+// ---- 開始 ----
+
+addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+try {
+  load(await api('/api/state'));
+  view.project = docs.projects.projects[0]?.slug;
+  view.page = docs.site.pages[0]?.id;
+  render();
+} catch (error) {
+  document.querySelector('#main').replaceChildren(el('div', { class: 'note is-error', role: 'alert' }, el('p', {}, error.message)));
+}
