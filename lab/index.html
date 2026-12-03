@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>四款設計比較 · Four designs</title>
+<style>
+  :root { color-scheme: dark; --ink: #ecebe6; --muted: #a9a8a2; --line: #2b2c30; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #111214; color: var(--ink);
+    font: 16px/1.7 system-ui, "Noto Sans TC", sans-serif; }
+  main { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 64px 0 80px; }
+  h1 { margin: 0 0 8px; font-size: clamp(28px, 4vw, 40px); font-weight: 600; letter-spacing: -0.5px; }
+  .lead { margin: 0 0 40px; color: var(--muted); }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  a.card { display: flex; flex-direction: column; height: 100%; padding: 22px; border: 1px solid var(--line); border-radius: 10px;
+    color: inherit; text-decoration: none; transition: border-color .2s, transform .2s; }
+  a.card:hover, a.card:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
+  a.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .swatch { height: 96px; border-radius: 6px; margin-bottom: 18px; background: var(--swatch); }
+  .tag { font: 600 12px/1 ui-monospace, monospace; letter-spacing: 2px; color: var(--accent); }
+  h2 { margin: 8px 0 6px; font-size: 21px; font-weight: 600; }
+  p { margin: 0; color: var(--muted); font-size: 14px; }
+  .note { margin-top: 40px; font-size: 13px; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { a.card { transition: none; } a.card:hover { transform: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>四款設計比較</h1>
+  <p class="lead">同一份內容、四種長相。點進去逛逛，挑喜歡的，也可以混搭。<br>Same content, four designs.</p>
+  <ul>
+    <li><a class="card" href="a-starmap/" style="--accent:#e7b75f;--swatch:radial-gradient(circle at 70% 30%,#e7b75f 0 3px,transparent 4px),radial-gradient(circle at 30% 60%,#f3e2b8 0 2px,transparent 3px),linear-gradient(160deg,#0b1020,#16203a)">
+      <span class="tag">A</span><h2>星圖 Star map</h2><p>作品是星座，拖曳天空、點星星飛進去。</p></a></li>
+    <li><a class="card" href="b-nightmuseum/" style="--accent:#c9a24c;--swatch:radial-gradient(ellipse at 50% 40%,#2c3a2f,#0c120e 70%),#0c120e">
+      <span class="tag">B</span><h2>夜間展館 Night museum</h2><p>閉館後的展館，拿著手電筒橫向走過展間。</p></a></li>
+    <li><a class="card" href="c-desk/" style="--accent:#d4e842;--swatch:linear-gradient(135deg,#4a2140,#2b1328)">
+      <span class="tag">C</span><h2>工作桌 Work desk</h2><p>夜裡的工作桌，東西可以拿起來、丟、打開。</p></a></li>
+    <li><a class="card" href="d-duskdawn/" style="--accent:#f2b45c;--swatch:linear-gradient(180deg,#2b3157,#3d3550 55%,#c98a5a)">
+      <span class="tag">D</span><h2>黃昏到黎明 Dusk to dawn</h2><p>往下捲就走過一整夜，作品是路上亮著的地方。</p></a></li>
+  </ul>
+  <p class="note">內容都來自 data/，用 studio.cmd 修改；四款會一起更新。</p>
+</main>
+</body>
+</html>
