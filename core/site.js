@@ -33,6 +33,7 @@ async function getJson(path) {
 
 /** 載入全站內容。失敗時在 <main> 放一行提示，並把錯誤丟出來。 */
 export async function loadSite() {
+  import('./style-switcher.js').catch(() => {}); // 暫時：挑設計用的側邊清單
   let info, data;
   try {
     [info, data] = await Promise.all([getJson('data/site.json'), getJson('data/lab-projects.json')]);

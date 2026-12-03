@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  import(new URL('../../core/style-switcher.js', document.currentScript.src)); // 暫時：挑設計用的側邊清單
   const year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
 
