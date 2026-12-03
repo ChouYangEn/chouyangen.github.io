@@ -4,7 +4,8 @@
 import { el, linkAttrs, animate, reducedMotion } from '../../core/site.js';
 import { copy, rng, categoryLabel, kindLabel, roman } from './theme.js';
 
-const SPRING = 0.09, DAMP = 0.78, ZOOM = 2.1, INTRO_MS = 2600;
+const SPRING = 0.09, DAMP = 0.78, ZOOM = 2.1;
+const PHONE = () => innerWidth <= 760;   // 手機：進場短一點、星畫大一點、圖例排成一列、面板是底部抽屜
 const lerp = (a, b, t) => a + (b - a) * t;
 
 /**
@@ -115,7 +116,7 @@ export function createSky(site) {
   const motionOff = () => reducedMotion();
   const cam = { x: 0, y: 0, s: 1, tx: 0, ty: 0, ts: 1 };
   const home = { x: 0, y: 0, s: 1 };
-  let W = 1200, H = 700, hover = null, open = null, hiCat = null, fitted = false, drawn = '', deepSize = '', meteorTimer = 0;
+  let W = 1200, H = 700, headBottom = 0, hover = null, open = null, hiCat = null, fitted = false, drawn = '', deepSize = '', meteorTimer = 0;
 
   // 遠景：銀河與塵埃（canvas），外層跟著鏡頭做一點視差，內層由 CSS 慢慢漂移、閃爍。
   const canvases = [el('canvas', { class: 'deep-base' }), el('canvas', { class: 'deep-a' }), el('canvas', { class: 'deep-b' })];
@@ -212,10 +213,12 @@ export function createSky(site) {
     for (const name of ['pointerdown', 'keydown', 'wheel', 'scroll', 'touchstart']) removeEventListener(name, settle, true);
   }
   if (!motionOff()) {
+    const quick = PHONE();
+    root.style.setProperty('--intro', quick ? '0.6' : '1');   // CSS 裡所有進場的時間都乘這個數
     root.classList.add('is-intro');
-    introTimer = setTimeout(settle, INTRO_MS);
+    introTimer = setTimeout(settle, quick ? 1700 : 2600);
     for (const name of ['pointerdown', 'keydown', 'wheel', 'scroll', 'touchstart']) addEventListener(name, settle, { capture: true, passive: true });
-    for (const delay of [150, 600, 1000]) shootingStar(delay);
+    for (const delay of quick ? [100, 500] : [150, 600, 1000]) shootingStar(delay);
   }
   /** 一顆流星：一個 div 從右上往左下劃過，動畫在 CSS；偶爾（每半分鐘左右）再來一顆。 */
   function shootingStar(delay = 0, seed = Math.random) {
@@ -257,7 +260,8 @@ export function createSky(site) {
     root.classList.add('is-open');
     setHiCat(s.p.category);
     const zoom = Math.max(home.s * ZOOM, 1.5);
-    flyTo(s.x + panelOffset() / zoom, s.y + (W <= 760 ? 110 / zoom : 0), zoom);
+    // 窄螢幕：面板是底部抽屜（最高 60%），星要停在抽屜上方、頁首下方那一段的中間。
+    flyTo(s.x + panelOffset() / zoom, s.y + (W <= 760 ? (H / 2 - (headBottom + 0.38 * H) / 2) / zoom : 0), zoom);
     for (const t of stars) t.node.classList.toggle('is-open', t === s);
     requestAnimationFrame(() => closeBtn.focus());
   }
@@ -346,7 +350,8 @@ export function createSky(site) {
 
   // ---- 畫 ----
   function render() {
-    const cx = W / 2, cy = H / 2, k = 1 / Math.sqrt(cam.s);
+    // 星的大小：桌機隨鏡頭開根號縮放；窄螢幕整張圖縮得小，星改成固定在螢幕上約 0.85 倍大，才看得清、點得到。
+    const cx = W / 2, cy = H / 2, k = W <= 760 ? Math.min(0.85 / cam.s, 3) : 1 / Math.sqrt(cam.s);
     world.setAttribute('transform', `translate(${cx} ${cy}) scale(${cam.s}) translate(${-cam.x} ${-cam.y})`);
     // 遠景視差：鏡頭移動的四分之一，縮放的五分之一。
     const px = -(cam.x - home.x) * cam.s * 0.25, py = -(cam.y - home.y) * cam.s * 0.25, ps = 1 + (cam.s / home.s - 1) * 0.2;
@@ -422,9 +427,11 @@ export function createSky(site) {
     const size = `${Math.round(W)}x${Math.round(H)}`;
     if (size !== deepSize) { deepSize = size; deep.style.width = `${W + 80}px`; deep.style.height = `${H + 40}px`; requestAnimationFrame(() => paintDeep(canvases, W + 80, H + 40)); }   // 晚一格畫：先把星座放上去
     const header = document.querySelector('.top');
-    const headBottom = header ? Math.max(0, header.offsetHeight - (box.top + scrollY)) : 0;
+    headBottom = header ? Math.max(0, header.offsetHeight - (box.top + scrollY)) : 0;
     const narrow = W <= 760;
-    const safe = { x0: 34 + 16, x1: W - 16, y0: headBottom + (narrow ? 26 : 44), y1: H - (narrow ? 120 : 64) };
+    // 窄螢幕沒有左邊刻度條，圖例排成一列在底部；星的點擊範圍也放大到 44px。
+    for (const s of stars) s.node.firstChild.setAttribute('r', narrow ? 26 : 22);
+    const safe = { x0: narrow ? 14 : 34 + 16, x1: W - (narrow ? 14 : 16), y0: headBottom + (narrow ? 30 : 44), y1: H - (narrow ? 112 : 64) };
     const figW = bounds.x1 - bounds.x0, figH = bounds.y1 - bounds.y0;
     const s = Math.min(1.1, (safe.x1 - safe.x0) / figW, (safe.y1 - safe.y0) / figH);
     const fcx = (bounds.x0 + bounds.x1) / 2, fcy = (bounds.y0 + bounds.y1) / 2;

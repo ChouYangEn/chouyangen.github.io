@@ -1,12 +1,13 @@
-// 經歷頁：一條時間的河，三道水流（學歷、經歷、比賽）從左邊的源頭流到右邊的此刻；每筆經歷是河上的一站，點了在下方打開細節。
+// 經歷頁：一條時間的河，三道水流（學歷、經歷、比賽）從左邊的源頭流到右邊的此刻；每筆經歷是河上的一站，點了打開細節
+// （寬螢幕在河的右邊、跟著捲；窄螢幕是底部抽屜），河始終留在畫面上。
 // 寬螢幕橫著流，窄螢幕（≤760px）改成直著流。河床是一張依比例拉伸的 SVG，站是真正的按鈕（鍵盤可用）。
 import { loadSite, el, linkAttrs } from '../../core/site.js';
 import { copy, shell, mountBlocks, roman } from './theme.js';
 
 const site = await loadSite();
 shell(site, 'journey');
-const river = document.getElementById('river'), detail = document.getElementById('river-detail');
-const narrowQuery = matchMedia('(max-width: 760px)');
+const river = document.getElementById('river'), detail = document.getElementById('river-detail'), body = document.getElementById('journey-body');
+const narrowQuery = matchMedia('(max-width: 760px)'), wideQuery = matchMedia('(min-width: 1000px)');
 const LANE = [0.2, 0.5, 0.8];          // 三道水流的中心（佔河寬的比例）
 const WAVE = 0.035;                    // 水流起伏（佔河寬的比例）
 const wave = (f, lane) => Math.sin(f * Math.PI * 2.2 + lane * 1.9) * WAVE;
@@ -59,7 +60,8 @@ function closeDetail(refocus = true) {
   detail.hidden = true;
   for (const s of stops) s.node.setAttribute('aria-expanded', 'false');
   river.classList.remove('has-open');
-  if (refocus) was?.node.focus();
+  body.classList.remove('has-open');
+  if (refocus) was?.node.focus({ preventScroll: true });
 }
 function openDetail(stop) {
   active = stop;
@@ -85,7 +87,12 @@ function openDetail(stop) {
   detail.hidden = false;
   river.classList.add('has-open');
   for (const s of stops) s.node.setAttribute('aria-expanded', String(s === stop));
-  requestAnimationFrame(() => { detail.querySelector('h2').focus({ preventScroll: true }); detail.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  body.classList.add('has-open');
+  requestAnimationFrame(() => {
+    detail.querySelector('h2').focus({ preventScroll: true });
+    // 寬螢幕細節在右邊跟著捲，不動頁面；窄螢幕細節是底部抽屜，把那一站捲到畫面上方四分之一處，河還看得到。
+    if (!wideQuery.matches) { const r = stop.node.getBoundingClientRect(); scrollBy({ top: r.top - innerHeight * 0.22, behavior: 'smooth' }); }
+  });
 }
 
 function drawRiver() {
