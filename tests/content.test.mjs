@@ -44,12 +44,12 @@ test('site formatting reproduces the current file, so a save without edits chang
 test('errors are readable Chinese and name the project', () => {
   const [site, data] = fresh();
   data.projects[0].summary.en = ' ';
-  site.journey[0].period = { zh: '2020', en: '' };
+  site.journey[0].org = { zh: '某單位', en: '' };
   site.pages.push({ id: 'x', file: '../evil.html', label: { zh: '新頁', en: 'New' }, show: true });
   const errors = validate(site, data);
   assert.equal(errors.length, 3);
   assert.match(errors[0], /^作品「SYNOX」：中文和英文簡介都要填/);
-  assert.match(errors.join('\n'), /經歷第 1 筆/);
+  assert.match(errors.join('\n'), /經歷「學歷 1（待補）」：單位要中英文都填/);
   assert.match(errors.join('\n'), /頁面「新頁」：檔名格式不對/);
 });
 test('malformed data gives errors instead of throwing', () => {

@@ -17,10 +17,120 @@
     "zh": "比起追逐某一種技術，我更在意能不能找到真正的問題，設計出合理的結構，最後交付一個可靠而有生命力的作品。",
     "en": "I care less about any one technology than about finding the real problem, giving it a sensible structure, and shipping something reliable and alive."
   },
+  "tracks": [
+    { "id": "education", "label": { "zh": "學歷", "en": "Education" } },
+    { "id": "experience", "label": { "zh": "經歷", "en": "Experience" } },
+    { "id": "competition", "label": { "zh": "比賽", "en": "Competitions" } }
+  ],
   "journey": [
-    { "kind": "education", "title": { "zh": "學歷", "en": "Education" }, "period": null, "text": null },
-    { "kind": "experience", "title": { "zh": "經歷", "en": "Experience" }, "period": null, "text": null },
-    { "kind": "competition", "title": { "zh": "比賽", "en": "Competitions" }, "period": null, "text": null }
+    {
+      "id": "education-1",
+      "track": "education",
+      "title": { "zh": "學歷 1（待補）", "en": "Education 1 (to be added)" },
+      "org": null,
+      "from": null,
+      "to": null,
+      "summary": null,
+      "details": [],
+      "link": null,
+      "placeholder": true
+    },
+    {
+      "id": "education-2",
+      "track": "education",
+      "title": { "zh": "學歷 2（待補）", "en": "Education 2 (to be added)" },
+      "org": null,
+      "from": null,
+      "to": null,
+      "summary": null,
+      "details": [],
+      "link": null,
+      "placeholder": true
+    },
+    {
+      "id": "education-3",
+      "track": "education",
+      "title": { "zh": "學歷 3（待補）", "en": "Education 3 (to be added)" },
+      "org": null,
+      "from": null,
+      "to": null,
+      "summary": null,
+      "details": [],
+      "link": null,
+      "placeholder": true
+    },
+    {
+      "id": "experience-1",
+      "track": "experience",
+      "title": { "zh": "經歷 1（待補）", "en": "Experience 1 (to be added)" },
+      "org": null,
+      "from": null,
+      "to": null,
+      "summary": null,
+      "details": [],
+      "link": null,
+      "placeholder": true
+    },
+    {
+      "id": "experience-2",
+      "track": "experience",
+      "title": { "zh": "經歷 2（待補）", "en": "Experience 2 (to be added)" },
+      "org": null,
+      "from": null,
+      "to": null,
+      "summary": null,
+      "details": [],
+      "link": null,
+      "placeholder": true
+    },
+    {
+      "id": "experience-3",
+      "track": "experience",
+      "title": { "zh": "經歷 3（待補）", "en": "Experience 3 (to be added)" },
+      "org": null,
+      "from": null,
+      "to": null,
+      "summary": null,
+      "details": [],
+      "link": null,
+      "placeholder": true
+    },
+    {
+      "id": "competition-1",
+      "track": "competition",
+      "title": { "zh": "比賽 1（待補）", "en": "Competition 1 (to be added)" },
+      "org": null,
+      "from": null,
+      "to": null,
+      "summary": null,
+      "details": [],
+      "link": null,
+      "placeholder": true
+    },
+    {
+      "id": "competition-2",
+      "track": "competition",
+      "title": { "zh": "比賽 2（待補）", "en": "Competition 2 (to be added)" },
+      "org": null,
+      "from": null,
+      "to": null,
+      "summary": null,
+      "details": [],
+      "link": null,
+      "placeholder": true
+    },
+    {
+      "id": "competition-3",
+      "track": "competition",
+      "title": { "zh": "比賽 3（待補）", "en": "Competition 3 (to be added)" },
+      "org": null,
+      "from": null,
+      "to": null,
+      "summary": null,
+      "details": [],
+      "link": null,
+      "placeholder": true
+    }
   ],
   "ui": {
     "search": { "zh": "搜尋作品", "en": "Search projects" },
@@ -41,6 +151,7 @@
     "todo": { "zh": "待補", "en": "To be added" },
     "photo": { "zh": "照片待補", "en": "Photo to be added" },
     "loadError": { "zh": "內容沒有載入成功，請重新整理。", "en": "The content did not load. Please refresh." },
-    "language": { "zh": "English", "en": "中文" }
+    "language": { "zh": "English", "en": "中文" },
+    "newTab": { "zh": "（在新分頁開啟）", "en": "(opens in a new tab)" }
   }
 }

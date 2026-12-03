@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, existsSync, renameSync, rmSync, statSync }
 import { join, resolve, dirname, sep } from 'node:path';
 import { isUtf8 } from 'node:buffer';
 import { randomBytes } from 'node:crypto';
+import { DATE, NOW, inOrder } from '../core/journey.js';
 
 export const FILES = { site: 'data/site.json', projects: 'data/lab-projects.json' };
 export const SLUG = /^[a-z0-9][a-z0-9-]*$/;
@@ -111,13 +112,7 @@ export function validate(site, data, root = '.') {
   bad(both(site.about), '網站文字：關於我的中文和英文都要填');
   if (site.github) bad(isRemote(site.github), '網站文字：GitHub 網址要是 https:// 開頭');
   if (site.photo) local(site.photo, '照片');
-  for (const [i, j] of list(site.journey).entries()) {
-    const at = `經歷第 ${i + 1} 筆`;
-    if (!isObject(j)) { errors.push(`${at}：格式壞了`); continue; }
-    bad(both(j.title), `${at}：中文和英文標題都要填`);
-    bad(j.period == null || both(j.period), `${at}：時間要中英文都填，或兩個都空著`);
-    bad(j.text == null || both(j.text), `${at}：內容要中英文都填，或兩個都空著`);
-  }
+  validateJourney(site, errors, local);
 
   const pages = new Set();
   for (const page of site.pages) {
@@ -146,6 +141,51 @@ export function validate(site, data, root = '.') {
     }
   }
   return errors;
+}
+
+/** 中英兩格：null（或兩格都空）算沒填；一格有、一格沒有就是 false。 */
+const pairOk = v => v == null || both(v) ||
+  isObject(v) && typeof v.zh === 'string' && typeof v.en === 'string' && !v.zh.trim() && !v.en.trim();
+const isDate = v => typeof v === 'string' && DATE.test(v);
+const zhOr = (v, fallback) => typeof v?.zh === 'string' && v.zh.trim() ? v.zh : fallback;
+
+/** 經歷：tracks（分類）加 journey（一筆一筆）。格式說明在 core/README.md。 */
+function validateJourney(site, errors, local) {
+  const bad = (ok, message) => { if (!ok) errors.push(message); };
+  const journey = site.journey ?? [];
+  if (!Array.isArray(journey)) return errors.push('經歷：journey 要是一個清單');
+  if (journey.some(j => isObject(j) && !('track' in j) && ('kind' in j || 'period' in j || 'text' in j))) {
+    return errors.push('經歷：這是舊的格式（kind、period、text），請改成新的格式：先在 tracks 列出分類，' +
+      '每一筆寫 id、track、title、org、from、to、summary、details、link、placeholder（說明在 core/README.md）');
+  }
+  if (site.tracks !== undefined && !Array.isArray(site.tracks)) return errors.push('經歷：tracks 要是一個清單');
+  const tracks = new Set();
+  for (const [i, t] of list(site.tracks).entries()) {
+    if (!isObject(t)) { errors.push(`經歷分類第 ${i + 1} 個：格式壞了`); continue; }
+    const at = `經歷分類「${zhOr(t.label, t.id ?? `第 ${i + 1} 個`)}」`;
+    bad(SLUG.test(t.id ?? '') && !tracks.has(t.id), `${at}：代號要是獨一無二的小寫英文、數字和 -`);
+    tracks.add(t.id);
+    bad(both(t.label), `${at}：中文和英文名稱都要填`);
+  }
+  if (journey.length) bad(tracks.size > 0, '經歷：還沒有分類，請先在 tracks 加至少一個（例如學歷）');
+  const ids = new Set();
+  for (const [i, j] of journey.entries()) {
+    if (!isObject(j)) { errors.push(`經歷第 ${i + 1} 筆：格式壞了`); continue; }
+    const at = `經歷「${zhOr(j.title, j.id ?? `第 ${i + 1} 筆`)}」`;
+    bad(SLUG.test(j.id ?? '') && !ids.has(j.id), `${at}：代號要是獨一無二的小寫英文、數字和 -`);
+    ids.add(j.id);
+    if (tracks.size) bad(tracks.has(j.track), `${at}：分類「${j.track ?? ''}」不在 tracks 裡`);
+    bad(both(j.title), `${at}：中文和英文標題都要填`);
+    bad(pairOk(j.org), `${at}：單位要中英文都填，或兩個都空著`);
+    bad(pairOk(j.summary), `${at}：簡介要中英文都填，或兩個都空著`);
+    bad(j.from == null || isDate(j.from), `${at}：開始時間要像 2020 或 2020-09，不知道就空著`);
+    bad(j.to == null || j.to === NOW || isDate(j.to), `${at}：結束時間要像 2020 或 2020-09，或選「至今」；不知道就空著`);
+    if (isDate(j.from) && (j.to === NOW || isDate(j.to))) bad(inOrder(j), `${at}：開始時間 ${j.from} 晚於結束時間 ${j.to}`);
+    if (j.details !== undefined && !Array.isArray(j.details)) errors.push(`${at}：細節要是一個清單`);
+    else for (const [k, d] of list(j.details).entries()) bad(both(d), `${at}的第 ${k + 1} 條細節：中文和英文都要填`);
+    if (j.link != null) local(j.link, `${at}的連結`);
+    bad(j.placeholder === undefined || typeof j.placeholder === 'boolean', `${at}：「待補」只能是 true 或 false`);
+  }
 }
 
 /** 內容保持原樣；只去掉分享平台外加的執行環境，缺 doctype 時在最前面補開頭。 */
