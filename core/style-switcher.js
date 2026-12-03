@@ -30,6 +30,7 @@ root.innerHTML = `<style>
   a:hover { background: #2a2c33; }
   a[aria-current] { background: #f2b45c; color: #17181c; } a[aria-current] span { color: inherit; }
   a:focus-visible, button:focus-visible { outline: 2px solid #f2b45c; outline-offset: 2px; }
+  @media (max-width: 760px) { button { top: auto; bottom: 14px; transform: none; writing-mode: horizontal-tb; padding: 8px 12px; letter-spacing: 1px; } nav { top: auto; bottom: 60px; right: 12px; transform: none; max-height: 70vh; } }
   hr { margin: 6px 4px; border: 0; border-top: 1px solid #ffffff25; }
 </style><button type="button" aria-expanded="false" aria-controls="list">看 Style</button><nav id="list" aria-label="Style" hidden></nav>`;
 const button = root.querySelector('button');
