@@ -41,7 +41,12 @@ function render() {
           el('p', { class: 'overline' }, t(copy.theme), ' · ', t(copy.walk)),
           el('h1', { class: 'display' }, site.name),
           el('p', { class: 'lede' }, t(site.intro))),
-        el('div', { class: 'portrait' }, site.photo ? el('img', { src: site.photo, alt: site.name }) : el('span', {}, t('photo')))),
+        // the portrait: small as before; pointing at it (or tabbing to it) magnifies it like a lens, the orbits keep crossing behind
+        el('div', { class: 'portrait-wrap' },
+          el('span', { class: 'orbit o1', 'aria-hidden': 'true' }, el('span', { class: 'orbit-ring' })),
+          el('span', { class: 'orbit o2', 'aria-hidden': 'true' }, el('span', { class: 'orbit-ring' })),
+          el('div', { class: 'portrait', tabindex: '0', role: 'img', 'aria-label': site.lang === 'zh' ? `${site.photo ? site.name : t('photo')}（${t(copy.magnify)}）` : `${site.photo ? site.name : t('photo')} (${t(copy.magnify)})` },
+            site.photo ? el('img', { src: site.photo, alt: '' }) : el('span', {}, t('photo'))))),
       el('p', { class: 'scroll-hint', 'aria-hidden': 'true' }, t(copy.scrollHint))),
     el('div', { class: 'ground' },
       el('section', { class: 'stage about' },
