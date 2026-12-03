@@ -1,0 +1,6 @@
+/PROMPT.txt
+/_inbox/*
+!/_inbox/.gitkeep
+node_modules/
+dist/
+.astro/
