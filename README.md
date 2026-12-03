@@ -44,3 +44,7 @@ After that, every `git push` to `main` updates the site within a minute or two.
 - All asset paths are relative, so this works at the root of `chouyangen.github.io`.
 - Files and folders starting with `_` are not published by GitHub Pages unless the repository has a `.nojekyll` file; studio warns when an import contains them.
 - GitHub refuses files over 100 MB.
+
+## 在自己的電腦上看網站
+
+雙擊 `preview.cmd`，會打開 style 選單（`index_style.html`）；關掉黑色視窗就停止。不要直接雙擊 HTML 檔，瀏覽器會擋掉讀取內容的程式，只看得到空殼。
