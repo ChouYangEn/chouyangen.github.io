@@ -1,0 +1,57 @@
+// 暫時功能：挑設計用的側邊清單。挑好後要移除：刪掉這個檔，再刪 core/site.js 與 assets/js/site.js 裡載入它的那一行。
+const ROOT = new URL('../', import.meta.url);
+const STYLES = [
+  ['01', 'Editorial Atelier', 'index_style_01_editorial.html'],
+  ['02', 'Swiss Grid', 'index_style_02_swiss.html'],
+  ['03', 'Playful Studio', 'index_style_03_playful.html'],
+  ['04', 'Nocturne Digital', 'index_style_04_nocturne.html'],
+  ['05', 'Obsidian Atelier', 'index_style_05_obsidian.html'],
+  ['06', 'Field Notes', 'index_style_06_fieldnotes.html'],
+  ['07', 'Signal', 'index_style_07_signal.html'],
+  ['08', 'Monumental Type', 'index_style_08_monument.html'],
+  ['09', '星圖 Star Map', 'lab/a-starmap/index.html'],
+  ['10', '夜間展館 Night Museum', 'lab/b-nightmuseum/index.html'],
+  ['11', '工作桌 Work Desk', 'lab/c-desk/index.html'],
+  ['12', '黃昏到黎明 Dusk to Dawn', 'lab/d-duskdawn/index.html'],
+];
+
+const host = document.createElement('div');
+const root = host.attachShadow({ mode: 'open' });   // 跟各款的樣式互不影響
+root.innerHTML = `<style>
+  :host { all: initial; }
+  * { box-sizing: border-box; font-family: system-ui, "Noto Sans TC", sans-serif; }
+  button { position: fixed; z-index: 99990; right: 0; top: 50%; transform: translateY(-50%); padding: 14px 8px; border: 1px solid #ffffff40; border-right: 0;
+    border-radius: 8px 0 0 8px; background: #17181c; color: #fff; font-size: 13px; letter-spacing: 2px; writing-mode: vertical-rl; cursor: pointer; }
+  nav { position: fixed; z-index: 99991; right: 44px; top: 50%; transform: translateY(-50%); width: min(270px, calc(100vw - 60px)); max-height: 86vh; overflow: auto;
+    overscroll-behavior: contain; padding: 8px; border: 1px solid #ffffff30; border-radius: 10px; background: #17181c; box-shadow: 0 16px 60px #000a; }
+  nav[hidden] { display: none; }
+  a { display: flex; gap: 12px; padding: 9px 10px; border-radius: 6px; color: #e9e9ec; font-size: 14px; line-height: 1.5; text-decoration: none; }
+  a span { color: #9a9ca5; font-variant-numeric: tabular-nums; }
+  a:hover { background: #2a2c33; }
+  a[aria-current] { background: #f2b45c; color: #17181c; } a[aria-current] span { color: inherit; }
+  a:focus-visible, button:focus-visible { outline: 2px solid #f2b45c; outline-offset: 2px; }
+  hr { margin: 6px 4px; border: 0; border-top: 1px solid #ffffff25; }
+</style><button type="button" aria-expanded="false" aria-controls="list">看 Style</button><nav id="list" aria-label="Style" hidden></nav>`;
+const button = root.querySelector('button');
+const nav = root.querySelector('nav');
+const here = location.href.replace(/[?#].*$/, '').replace(/\/$/, '/index.html');
+
+const link = (number, name, file) => {
+  const a = document.createElement('a');
+  const href = new URL(file, ROOT).href;
+  const folder = file.startsWith('lab/') ? href.replace(/index\.html$/, '') : href;
+  a.href = href;
+  if (here.startsWith(folder)) a.setAttribute('aria-current', 'true');
+  const no = document.createElement('span');
+  no.textContent = number;
+  a.append(no, name);
+  return a;
+};
+nav.append(link('00', '正式首頁', 'index.html'), document.createElement('hr'), ...STYLES.map(s => link(...s)));
+
+const toggle = open => { nav.hidden = !open; button.setAttribute('aria-expanded', String(open)); };
+button.addEventListener('click', () => toggle(nav.hidden));
+addEventListener('keydown', event => { if (event.key === 'Escape' && !nav.hidden) { toggle(false); button.focus(); } });
+addEventListener('pointerdown', event => { if (!nav.hidden && !event.composedPath().includes(host)) toggle(false); });
+host.addEventListener('wheel', event => event.stopPropagation());
+document.body.append(host);
