@@ -4,12 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Page · Chou YangEn</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="modulepreload" href="page.js">
+<link rel="modulepreload" href="../../core/site.js">
+<link rel="modulepreload" href="../../core/gallery.js">
+<link rel="modulepreload" href="desk.js">
+<link rel="preload" as="fetch" crossorigin href="../../data/site.json">
+<link rel="preload" as="fetch" crossorigin href="../../data/lab-projects.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="desk.css">
   <link rel="stylesheet" href="page.css">
-<script src="../../core/file-notice.js"></script>
+<script defer src="../../core/file-notice.js"></script>
 </head>
 <body>
   <header class="tape"></header>
