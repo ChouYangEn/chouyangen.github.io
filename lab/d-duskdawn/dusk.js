@@ -181,8 +181,8 @@ export function mountScene(site, { progress = 0, walker = .2 } = {}) {
     const fixed = typeof state.walker === 'number';
     const wx = 70 + (fixed ? state.walker : p) * (W - 140);
     walkerG.setAttribute('transform', `translate(${wx.toFixed(1)} ${(ridgeY(4, wx) + 3).toFixed(1)}) scale(${state.facing < 0 ? '-1.15 1.15' : '1.15'})`);
-    // on the long walk the moon crosses the sky; on a page with a fixed hour it stays top right, clear of the text
-    moon.setAttribute('transform', fixed ? `translate(${(W * .9).toFixed(0)} 190) scale(.8)` : `translate(${(W * (.82 - .64 * p)).toFixed(0)} ${(430 - 330 * Math.sin(Math.PI * p)).toFixed(0)})`);
+    // on the long walk the moon crosses the sky; on a page with a fixed hour it sits in the right margin, in open sky beside the content
+    moon.setAttribute('transform', fixed ? `translate(${(W - 72).toFixed(0)} 190) scale(.8)` : `translate(${(W * (.82 - .64 * p)).toFixed(0)} ${(430 - 330 * Math.sin(Math.PI * p)).toFixed(0)})`);
   }
   function setProgress(p) { state.p = p; applyHour(p); update(); }
   function setLantern(i, on) { on ? state.lit.add(i) : state.lit.delete(i); lanternsG.children[i]?.classList.toggle('lit', on); }
