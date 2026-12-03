@@ -1,10 +1,14 @@
 <!doctype html>
 <html lang="zh-Hant">
-<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>body{margin:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>順打輸入法 — 順著打就行</title>
+<meta name="artifact-url"  content="https://claude.ai/artifact/WaM7BicHtmSaqXjybQpi1u">
+<meta name="artifact-rev"  content="2026-11-26.2">
+<meta name="artifact-lock" content="">
+<!-- artifact-lock format when taken:  session=<session-id>; since=<ISO time>; note=<what is being changed> -->
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -344,11 +348,10 @@ footer { padding-block: 36px 56px; color: var(--faint); font-size: 13.5px; displ
 footer .row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 20px; }
 footer a { color: var(--muted); }
 </style>
-</head>
-<body>
 
 <div class="wrap">
 
+<!-- ============================================================ 頂欄 -->
 <header class="top">
   <a class="logo" href="#top-of-page" aria-label="順打輸入法">
     <span class="keycap keycap-md" aria-hidden="true">順</span>
@@ -362,31 +365,37 @@ footer a { color: var(--muted); }
     <a href="#inside">給工程師</a>
   </nav>
   <div class="top-r">
-    <a class="pill" href="https://github.com/ChouYangEn/shunda-ime/blob/main/CHANGELOG.md" aria-label="最新正式版 0.10.1；下一版 0.11.0 還在測試。看版本紀錄">
+    <a class="pill" href="https://github.com/ChouYangEn0401/shunda-ime/blob/main/CHANGELOG.md" aria-label="最新正式版 0.10.1；下一版 0.11.0 還在測試。看版本紀錄">
       <i class="dot" style="background:var(--memory)"></i><b>v0.10.1</b>正式版<span class="next">0.11.0 測試中</span>
     </a>
-    <a class="pill gh" href="https://github.com/ChouYangEn/shunda-ime">
+    <a class="pill gh" href="https://github.com/ChouYangEn0401/shunda-ime">
       <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
       GitHub
     </a>
   </div>
 </header>
 
+<!-- ============================================================ hero -->
 <section class="hero" id="top-of-page">
   <div class="hero-copy">
-        <p class="hero-tag">順著打就行。</p>
+    <!-- the full slogan, read top-down (user, 2026-11-25): the name is the top
+         bar's logo (only there — a second keycap + name here read as pasted
+         twice), then this promise, then the reason as the headline -->
+    <p class="hero-tag">順著打就行。</p>
     <h1><span>打錯了，</span><span><em>它自己會對。</em></span></h1>
     <p class="lede">
       Windows 的注音輸入法。中文、英文順著打，不用按切換鍵。注音打反、英文打錯一鍵、手滑多按一鍵，
       都在同一次判斷裡處理掉，你不用回頭刪掉重打。
     </p>
     <div class="cta">
-            <a class="btn primary" href="https://github.com/ChouYangEn/shunda-ime/releases/download/v0.10.1/ShundaIME-Setup-0.10.1.exe">
+      <!-- the exe itself, not the Releases page (user: 「要直接給 exe 連結才可以」);
+           change all three with each 正式版 (CLAUDE.md §3) -->
+      <a class="btn primary" href="https://github.com/ChouYangEn0401/shunda-ime/releases/download/v0.10.1/ShundaIME-Setup-0.10.1.exe">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>下載安裝檔
       </a>
       <a class="btn" href="#tour">先看它怎麼用</a>
     </div>
-    <p class="dl-meta"><code>ShundaIME-Setup-0.10.1.exe</code> · 20 MB · <a href="https://github.com/ChouYangEn/shunda-ime/releases">其他版本</a></p>
+    <p class="dl-meta"><code>ShundaIME-Setup-0.10.1.exe</code> · 20 MB · <a href="https://github.com/ChouYangEn0401/shunda-ime/releases">其他版本</a></p>
     <div class="badges">
       <span><i class="dot" style="background:var(--memory)"></i>免費、開源（Apache-2.0）</span>
       <span><i class="dot" style="background:var(--accent)"></i>Windows 10 / 11</span>
@@ -417,6 +426,7 @@ footer a { color: var(--muted); }
   </figure>
 </section>
 
+<!-- ============================================================ 五種顏色 -->
 <section aria-label="面板上的五種顏色">
   <div class="colors">
     <div style="--c:var(--accent)"><b><i></i>藍</b><span>游標、選中的字</span></div>
@@ -428,6 +438,7 @@ footer a { color: var(--muted); }
   <p class="note colors-note">顏色只有這幾種意思，面板上到處都一樣，這一頁也照著用。</p>
 </section>
 
+<!-- ============================================================ 快速詞 -->
 <section class="sec" id="quick">
   <div class="quick">
     <div class="head">
@@ -491,11 +502,12 @@ footer a { color: var(--muted); }
     </div>
     <p class="q-foot">
       快速詞本身在正式版 0.10.1 就有了。標「新」的三樣在 0.11.0，目前還是測試版，下載按鈕拿到的是 0.10.1；
-      進度看<a href="https://github.com/ChouYangEn/shunda-ime/blob/main/CHANGELOG.md">版本紀錄</a>。
+      進度看<a href="https://github.com/ChouYangEn0401/shunda-ime/blob/main/CHANGELOG.md">版本紀錄</a>。
     </p>
   </div>
 </section>
 
+<!-- ============================================================ 功能 -->
 <section class="sec" id="features" style="padding-top:0">
   <div class="head">
     <p class="eyebrow">為什麼再做一個注音輸入法</p>
@@ -536,6 +548,7 @@ footer a { color: var(--muted); }
   </div>
 </section>
 
+<!-- ============================================================ 畫面 -->
 <section class="sec" id="tour" style="padding-top:0">
   <div class="head">
     <p class="eyebrow">看它工作</p>
@@ -656,7 +669,8 @@ footer a { color: var(--muted); }
       <figure class="window">
         <div class="bar"><i></i><i></i><i></i><span>順打輸入法 設定</span></div>
         <div class="stage flush"><img class="shot" id="set-main" src="images/settings-general.png" width="1280" height="1100" loading="lazy" alt="設定頁的一般頁面，每種輸入方式一張卡片"></div>
-                <div class="stage row set-thumbs" style="border-top:1px solid var(--line)">
+        <!-- thumbnails switch the big picture (user: 「我以為…我按了以後會換？」) -->
+        <div class="stage row set-thumbs" style="border-top:1px solid var(--line)">
           <button type="button" class="thumb" aria-pressed="true" data-name="一般"><img class="shot" src="images/settings-general.png" width="1280" height="1100" loading="lazy" alt="設定頁的一般頁面，每種輸入方式一張卡片"></button>
           <button type="button" class="thumb" aria-pressed="false" data-name="標點與符號"><img class="shot" src="images/settings-punct.png" width="1280" height="1100" loading="lazy" alt="設定頁的標點與符號頁面：每個鍵 × 四種按法的對照表"></button>
           <button type="button" class="thumb" aria-pressed="false" data-name="我的詞庫"><img class="shot" src="images/settings-dict.png" width="1280" height="1100" loading="lazy" alt="設定頁的我的詞庫頁面：自動收集與整理過的詞"></button>
@@ -668,6 +682,7 @@ footer a { color: var(--muted); }
   </div>
 </section>
 
+<!-- ============================================================ 信任 -->
 <section class="sec" style="padding-top:0">
   <div class="head">
     <p class="eyebrow">你的字留在你這裡</p>
@@ -697,6 +712,7 @@ footer a { color: var(--muted); }
   </div>
 </section>
 
+<!-- ============================================================ 安裝 -->
 <section class="sec" id="install" style="padding-top:0">
   <div class="head">
     <p class="eyebrow">安裝</p>
@@ -726,13 +742,14 @@ footer a { color: var(--muted); }
     </ul>
   </details>
   <div class="cta">
-    <a class="btn primary" href="https://github.com/ChouYangEn/shunda-ime/releases/download/v0.10.1/ShundaIME-Setup-0.10.1.exe">
+    <a class="btn primary" href="https://github.com/ChouYangEn0401/shunda-ime/releases/download/v0.10.1/ShundaIME-Setup-0.10.1.exe">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>下載安裝檔
     </a>
-    <a class="btn" href="https://github.com/ChouYangEn/shunda-ime/blob/main/docs/install.md">完整安裝說明與疑難排解</a>
+    <a class="btn" href="https://github.com/ChouYangEn0401/shunda-ime/blob/main/docs/install.md">完整安裝說明與疑難排解</a>
   </div>
 </section>
 
+<!-- ============================================================ 給工程師 -->
 <section class="sec" id="inside" style="padding-top:0">
   <div class="dev">
     <div>
@@ -747,9 +764,9 @@ footer a { color: var(--muted); }
         內部代號是 <code>smartime</code>，改名時刻意不動，舊版的設定與記憶都能沿用。
       </p>
       <div class="links">
-        <a href="https://github.com/ChouYangEn/shunda-ime/blob/main/docs/architecture.md">架構與交接說明</a>
-        <a href="https://github.com/ChouYangEn/shunda-ime/blob/main/CONTRIBUTING.md">怎麼開發、怎麼測</a>
-        <a href="https://github.com/ChouYangEn/shunda-ime/blob/main/CHANGELOG.md">版本紀錄</a>
+        <a href="https://github.com/ChouYangEn0401/shunda-ime/blob/main/docs/architecture.md">架構與交接說明</a>
+        <a href="https://github.com/ChouYangEn0401/shunda-ime/blob/main/CONTRIBUTING.md">怎麼開發、怎麼測</a>
+        <a href="https://github.com/ChouYangEn0401/shunda-ime/blob/main/CHANGELOG.md">版本紀錄</a>
       </div>
     </div>
     <div class="map-box">
@@ -768,30 +785,32 @@ footer a { color: var(--muted); }
   </div>
 </section>
 
+<!-- ============================================================ 文件 -->
 <section class="sec" id="docs" style="padding-top:0">
   <div class="head">
     <p class="eyebrow">文件</p>
     <h2>接下來看哪一份</h2>
   </div>
   <div class="docs">
-    <a class="doc" href="https://github.com/ChouYangEn/shunda-ime#readme"><b>README <i>所有人</i></b><span>三十秒看完這個專案在做什麼，和往下走的岔路</span></a>
-    <a class="doc" href="https://github.com/ChouYangEn/shunda-ime/blob/main/docs/install.md"><b>install.md <i>使用者</i></b><span>安裝、移除、換電腦搬資料、裝不起來時怎麼查</span></a>
-    <a class="doc" href="https://github.com/ChouYangEn/shunda-ime/blob/main/docs/keys.md"><b>keys.md <i>使用者</i></b><span>每一個按鍵在做什麼：打字、選字、修正模式、標點四種按法</span></a>
-    <a class="doc" href="https://github.com/ChouYangEn/shunda-ime/blob/main/docs/architecture.md"><b>architecture.md <i>工程師</i></b><span>解碼器、session、PIME 協定、面板、資料流，和每個決定的理由</span></a>
-    <a class="doc" href="https://github.com/ChouYangEn/shunda-ime/blob/main/CONTRIBUTING.md"><b>CONTRIBUTING.md <i>工程師</i></b><span>開發環境、測試怎麼跑、改了要驗什麼、怎麼出一版</span></a>
-    <a class="doc" href="https://github.com/ChouYangEn/shunda-ime/blob/main/docs/licenses.md"><b>licenses.md <i>法務、散佈者</i></b><span>詞庫、字型、元件各自的授權與出處</span></a>
+    <a class="doc" href="https://github.com/ChouYangEn0401/shunda-ime#readme"><b>README <i>所有人</i></b><span>三十秒看完這個專案在做什麼，和往下走的岔路</span></a>
+    <a class="doc" href="https://github.com/ChouYangEn0401/shunda-ime/blob/main/docs/install.md"><b>install.md <i>使用者</i></b><span>安裝、移除、換電腦搬資料、裝不起來時怎麼查</span></a>
+    <a class="doc" href="https://github.com/ChouYangEn0401/shunda-ime/blob/main/docs/keys.md"><b>keys.md <i>使用者</i></b><span>每一個按鍵在做什麼：打字、選字、修正模式、標點四種按法</span></a>
+    <a class="doc" href="https://github.com/ChouYangEn0401/shunda-ime/blob/main/docs/architecture.md"><b>architecture.md <i>工程師</i></b><span>解碼器、session、PIME 協定、面板、資料流，和每個決定的理由</span></a>
+    <a class="doc" href="https://github.com/ChouYangEn0401/shunda-ime/blob/main/CONTRIBUTING.md"><b>CONTRIBUTING.md <i>工程師</i></b><span>開發環境、測試怎麼跑、改了要驗什麼、怎麼出一版</span></a>
+    <a class="doc" href="https://github.com/ChouYangEn0401/shunda-ime/blob/main/docs/licenses.md"><b>licenses.md <i>法務、散佈者</i></b><span>詞庫、字型、元件各自的授權與出處</span></a>
   </div>
 </section>
 
+<!-- ============================================================ 最後 -->
 <section class="final">
   <span class="keycap" aria-hidden="true">順</span>
   <h2>裝起來，打一句試試。</h2>
   <p>正式版 0.10.1，Windows 10 / 11。免費、開源，打的字不離開這台電腦。</p>
   <div class="cta">
-    <a class="btn primary" href="https://github.com/ChouYangEn/shunda-ime/releases/download/v0.10.1/ShundaIME-Setup-0.10.1.exe">
+    <a class="btn primary" href="https://github.com/ChouYangEn0401/shunda-ime/releases/download/v0.10.1/ShundaIME-Setup-0.10.1.exe">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>下載安裝檔
     </a>
-    <a class="btn" href="https://github.com/ChouYangEn/shunda-ime">
+    <a class="btn" href="https://github.com/ChouYangEn0401/shunda-ime">
       <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>GitHub 原始碼
     </a>
   </div>
@@ -801,9 +820,9 @@ footer a { color: var(--muted); }
   <div class="row">
     <span class="keycap keycap-sm" aria-hidden="true">順</span>
     <span>順打輸入法 · Apache License 2.0</span>
-    <span>開發者 <a href="https://github.com/ChouYangEn">ChouYangEn</a></span>
-    <a href="https://github.com/ChouYangEn/shunda-ime/blob/main/CHANGELOG.md">版本紀錄</a>
-    <a href="https://github.com/ChouYangEn/shunda-ime/blob/main/docs/licenses.md">第三方資料與授權</a>
+    <span>開發者 <a href="https://github.com/ChouYangEn0401">ChouYangEn0401</a></span>
+    <a href="https://github.com/ChouYangEn0401/shunda-ime/blob/main/CHANGELOG.md">版本紀錄</a>
+    <a href="https://github.com/ChouYangEn0401/shunda-ime/blob/main/docs/licenses.md">第三方資料與授權</a>
   </div>
   <div class="row">
     <span>詞庫 McBopomofo（MIT）· 英文詞頻衍生自 wordfreq（CC BY-SA 4.0）· <a href="https://github.com/EasyIME/PIME">PIME</a>（LGPL 2.1）</span>
@@ -863,5 +882,3 @@ footer a { color: var(--muted); }
   show(btns[0], false);
 })();
 </script>
-</body>
-</html>

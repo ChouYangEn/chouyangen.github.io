@@ -1,4 +1,4 @@
-// 靜態檢查：設定檔格式、本地檔案存在、頁面內的相對連結、apps/ 沒有平台殘留。用法：node tools/check-site.mjs
+// 靜態檢查：設定檔格式、本地檔案存在、頁面內的相對連結、apps/ 沒有平台執行環境。用法：node tools/check-site.mjs
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 
@@ -24,7 +24,9 @@ const walk = d => existsSync(d) ? readdirSync(d).flatMap(f => {
 const pages = [...walk('apps'), ...walk('lab')].filter(f => f.endsWith('.html'));
 for (const f of pages) {
   const html = readFileSync(f, 'utf8');
-  if (/claude\.ai|claudeusercontent|frame-runtime/.test(html)) errors.push(`${f}: platform leftovers`);
+  // apps/ 是原樣放進來的作品，只擋分享平台外加的執行環境；自己寫的頁面不連過去。
+  const leftovers = f.startsWith('apps') ? /<!-- frame-runtime -->/ : /claude\.ai|claudeusercontent|frame-runtime/;
+  if (leftovers.test(html)) errors.push(`${f}: platform leftovers`);
   const markup = html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/g, m => m.slice(0, m.indexOf('>') + 1));
   for (const [, url] of markup.matchAll(/\s(?:src|href|poster)="([^"]*)"/g)) {
     if (!url || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\?)/i.test(url)) continue;

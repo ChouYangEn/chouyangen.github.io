@@ -1,36 +1,41 @@
-// 把公開分享的 HTML 頁面整理成可自架的 apps/<slug>/index.html。只當文字處理，不執行頁面。
-// 用法：node tools/import-app.mjs <raw.html> <slug> [links.json]
-//   links.json：{"舊網址": "新網址"}，用來替換頁面裡不想保留的連結。
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+// 把一個 HTML 作品（檔案，或含 index.html 的資料夾）放進 apps/<slug>/，並在設定檔補一筆。內容保持原樣。
+// 用法：node tools/import-app.mjs <page.html | folder> <slug>
+// 只做兩種轉換：去掉分享平台外加的執行環境；沒有 doctype 的頁面在最前面補一段開頭。
+import { readFileSync, writeFileSync, mkdirSync, cpSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 
-const [raw, slug, linksFile] = process.argv.slice(2);
-if (!raw || !/^[a-z0-9-]+$/.test(slug ?? '')) {
-  console.error('usage: node tools/import-app.mjs <raw.html> <slug> [links.json]');
+const CONFIG = 'data/lab-projects.json';
+const [source, slug] = process.argv.slice(2);
+if (!source || !/^[a-z0-9-]+$/.test(slug ?? '')) {
+  console.error('usage: node tools/import-app.mjs <page.html | folder> <slug>');
   process.exit(2);
 }
-let html = readFileSync(raw, 'utf8').replace(/\r\n/g, '\n');
+const dest = join('apps', slug);
+const isFolder = statSync(source).isDirectory();
+let html = readFileSync(isFolder ? join(source, 'index.html') : source, 'utf8');
 
-// 1. 第一行是分享平台注入的執行環境；結尾另有一組它補的 </body></html>。
-if (html.startsWith('<!doctype html><html><head><!-- frame-runtime -->')) {
+if (/^<!doctype html><html><head><!-- frame-runtime -->/.test(html)) {
   html = html.slice(html.indexOf('\n') + 1).replace(/\s*<\/body><\/html>\s*$/, '\n');
 }
-// 2. 平台用的 meta、HTML 註解、提到個人的程式註解。
-html = html
-  .replace(/^<meta name="(?:artifact-[a-z]+|claude:[a-z-]+)"[^>]*>\n/gm, '')
-  .replace(/<!--[\s\S]*?-->\n?/g, '')
-  .replace(/[ \t]*\/\/[^\n]*(?:擁有者|使用者說)[^\n]*/g, '')
-  .replace(/\/\*(?:(?!\*\/)[\s\S])*?(?:擁有者|使用者說|\(user\b|user:)(?:(?!\*\/)[\s\S])*?\*\//g, '');
-// 3. 連結替換。
-const links = linksFile ? JSON.parse(readFileSync(linksFile, 'utf8')) : {};
-for (const [from, to] of Object.entries(links)) html = html.split(from).join(to);
-// 4. 沒有自己骨架的頁面補上骨架與平台原本給的基本樣式。
 if (!/^\s*<!doctype/i.test(html)) {
-  const cut = html.lastIndexOf('</style>') + '</style>'.length;
-  html = '<!doctype html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n' +
+  html = '<!doctype html>\n<html lang="zh-Hant">\n<meta charset="utf-8">\n' +
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' +
-    '<style>body{margin:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>\n' +
-    html.slice(0, cut) + '\n</head>\n<body>' + html.slice(cut) + '</body>\n</html>\n';
+    '<style>body{margin:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>\n' + html;
 }
-mkdirSync(`apps/${slug}`, { recursive: true });
-writeFileSync(`apps/${slug}/index.html`, html);
-console.log(`apps/${slug}/index.html`, html.length);
+mkdirSync(dest, { recursive: true });
+if (isFolder) cpSync(source, dest, { recursive: true });
+writeFileSync(join(dest, 'index.html'), html);
+console.log(`${dest}/index.html written`);
+
+const config = readFileSync(CONFIG, 'utf8');
+if (!JSON.parse(config).projects.some(p => p.slug === slug)) {
+  const title = html.match(/<title>([^<]*)/i)?.[1].trim() || slug;
+  const both = { zh: title, en: title };
+  const entry = { slug, title: both, summary: both, category: 'tool', tags: [], cover: null, type: 'hosted',
+    open: 'page', url: `apps/${slug}/`, repo: null, added: new Date().toISOString().slice(0, 10), focus: false };
+  // 接在最後一筆後面，不重排整份設定檔。
+  const next = config.replace(/\}(\s*\]\s*\}\s*)$/, (_, end) => `},\n    ${JSON.stringify(entry)}${end}`);
+  JSON.parse(next);
+  writeFileSync(CONFIG, next);
+  console.log(`${CONFIG}: added "${slug}", edit its title, summary and category`);
+}
