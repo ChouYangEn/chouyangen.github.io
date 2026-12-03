@@ -2,30 +2,32 @@
 
 A responsive, static personal portfolio for GitHub Pages. Built with plain HTML, CSS and JavaScript. No npm, build step or framework required.
 
-## 視覺風格挑選（先選風格，不急著定稿）
+## 用 studio 改網站內容
 
-本版提供四種獨立首頁預覽，所有版本共用同一份 `data/projects.json`、Gallery 篩選邏輯、專案頁與 Artifact 資料。
+studio 是只在自己電腦上跑的編輯小工具：在瀏覽器裡填表單，存檔後自己用 git 推上去，GitHub Pages 就會更新。需要 Node.js 24。
 
-先用本機 HTTP Server 開啟 `http://localhost:8000/index_style.html`，再選擇：
+1. 雙擊 `studio.cmd`（或在這個資料夾執行 `node tools/studio.mjs`），瀏覽器會打開 `http://127.0.0.1:8010/`。
+2. 在上面的分頁改內容：
+   - **作品**：標題、簡介、分類、標籤、封面、連結；從清單移除只會拿掉設定，`apps/` 裡的檔案不會刪。
+   - **匯入作品**：把 `.html` 檔或整個資料夾拖進去，原封不動放進 `apps/<代號>/`。
+   - **網站文字**：自我介紹、照片、經歷、選單上的頁面名稱。
+   - **頁面與板塊**：新增頁面，加入文字、作品、連結、圖片、嵌入頁面等板塊。
+3. 按下方的「存檔」。有沒填好的地方會列在存檔按鈕旁邊，修好才會寫進檔案；上一版設定留在 `.studio-backup/`（不進版控）。
+4. 到「檢查與發布」看預覽，照著上面的指令 `git add`、`git commit`、`git push`。studio 不會自己 commit 或 push。
 
-- `index_style_01_editorial.html` — Editorial Atelier
-- `index_style_02_swiss.html` — Swiss Grid
-- `index_style_03_playful.html` — Playful Studio
-- `index_style_04_nocturne.html` — Nocturne Digital
+改的是 `data/site.json` 和 `data/lab-projects.json`（`lab/` 版型讀的內容）。舊的 `index*.html` 仍然讀 `data/projects.json`，studio 不會改它。
 
-選定後，把對應的 `index_style_XX_*.html` 複製並覆蓋為 `index.html`，並保留 `assets/css/style-*.css`。之後再部署 GitHub Pages。四種預覽檔可保留，也可在定稿後刪除。
-
-**注意：** 請透過 `py -m http.server 8000` 預覽，不要直接雙擊 HTML，因為 Gallery 會透過 `fetch()` 讀取 JSON 設定。
+不用 studio 也可以：`node tools/import-app.mjs <html 或資料夾> <代號>` 匯入作品、`node tools/check-site.mjs` 檢查設定、`node --test "tests/*.test.mjs"` 跑測試。
 
 ## Preview locally
 
-Because the gallery loads `data/projects.json` with `fetch()`, do not open `index.html` directly as `file://`. Start a local HTTP server in this folder:
+Because the pages load JSON with `fetch()`, do not open them directly as `file://`. Start the loopback preview server in this folder:
 
 ```powershell
-py -m http.server 8000
+node tools/serve.mjs 8000
 ```
 
-Then visit http://localhost:8000.
+Then visit http://127.0.0.1:8000.
 
 ## Publish to GitHub Pages
 
@@ -35,51 +37,10 @@ Then visit http://localhost:8000.
 4. Under **Build and deployment**, choose **Deploy from a branch**, branch `main`, folder `/(root)`, then Save.
 5. Wait for the Pages deployment to finish. The site will be at `https://chouyangen.github.io/`.
 
-## Add or update Gallery items
-
-The Gallery is data-driven. Edit only `data/projects.json` to add, remove, reorder or categorize cards. The `projects` array supports:
-
-- `id`: unique slug
-- `title`, `subtitle`, `description`
-- `category`: `systems`, `ai`, `tools`, or `play`
-- `kind`: `artifact`, `project`, `github`, or `claude` (label only)
-- `url`: local relative path or external HTTPS URL
-- `visual`: one of `pastel-coral`, `pastel-blue`, `pastel-green`, `pastel-lilac`, `pastel-yellow`, `pastel-mint`
-- `symbol`: one short character/emoji
-- `order`: smaller numbers appear first
-- `featured`: reserved for future featured-work filtering
-- `tags`: optional descriptive tags
-
-Example: local self-hosted HTML artifact:
-
-```json
-{
-  "id": "my-visual-demo",
-  "title": "My Visual Demo",
-  "subtitle": "An interactive experiment",
-  "description": "A standalone HTML experiment.",
-  "category": "play",
-  "kind": "artifact",
-  "url": "artifacts/my-visual-demo/",
-  "visual": "pastel-lilac",
-  "symbol": "✦",
-  "order": 7,
-  "featured": false,
-  "tags": ["HTML", "Interactive"]
-}
-```
-
-Create `artifacts/my-visual-demo/index.html` and copy all supporting files (CSS, JS, images, fonts, etc.) into that folder. Keep relative paths inside the artifact. The Gallery card will appear automatically after you add its JSON entry.
-
-## Claude Artifact or local HTML?
-
-You can add a Claude share URL as an external link, for example `"kind": "claude", "url": "https://claude.ai/..."`. This opens Claude in a new tab. It is not automatically synchronized and may depend on Claude's sharing/access settings.
-
-For a reliable portfolio experience, prefer exporting/copying the Artifact's HTML and assets into `artifacts/<slug>/`, then point `url` to `artifacts/<slug>/`. This gives you a stable URL under your own domain and avoids depending on a third-party embed policy. If you choose to embed an external Artifact, the remote site must permit iframe embedding; many services restrict it, so this is not guaranteed.
+After that, every `git push` to `main` updates the site within a minute or two.
 
 ## Notes
 
-- `index.html` and all asset paths are relative, so this works at the root of `chouyangen.github.io`.
-- The Gallery is loaded from JSON at runtime. Use a local HTTP server for preview; `file://` blocks fetch in most browsers.
-- Replace placeholder project descriptions and links as your real case studies become ready.
-- The selected-work feature cards on the homepage are intentionally curated in `index.html`; the Playground Gallery is config-driven.
+- All asset paths are relative, so this works at the root of `chouyangen.github.io`.
+- Files and folders starting with `_` are not published by GitHub Pages unless the repository has a `.nojekyll` file; studio warns when an import contains them.
+- GitHub refuses files over 100 MB.

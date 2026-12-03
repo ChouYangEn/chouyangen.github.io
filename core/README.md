@@ -41,4 +41,4 @@ main.append(...renderBlocks(site, page, project => card(project)));   // 放在 
 | `image` | `url`、`alt {zh,en}` |
 | `embed` | `url` |
 
-新增作品：`node tools/import-app.mjs <html 或資料夾> <代號>`，再改 `data/lab-projects.json` 那一筆。
+內容平常用 studio 改（雙擊 `studio.cmd`，說明在根目錄的 README）。命令列也可以：`node tools/import-app.mjs <html 或資料夾> <代號>`，再改 `data/lab-projects.json` 那一筆。
