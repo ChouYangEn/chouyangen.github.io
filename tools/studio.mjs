@@ -1,0 +1,307 @@
+// studio：在瀏覽器裡改網站內容的本機小工具。用法：node tools/studio.mjs [port]（預設 8010），或雙擊 studio.cmd。
+// 只綁 127.0.0.1。會改檔的只有三個動作：save、import、upload。不會 commit、不會 push。
+// 預覽（含 apps/ 和 lab/）開在另一個埠，匯入的頁面讀不到這裡的通行碼。
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, mkdirSync, readdirSync, statSync, renameSync, rmSync, realpathSync, createWriteStream, copyFileSync } from 'node:fs';
+import { join, resolve, extname, dirname, sep } from 'node:path';
+import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
+import { once } from 'node:events';
+import { FILES, SLUG, IMAGE_EXT, MAX_FILE, reserved, format, write, writeAtomic, validate, hostableBytes, newEntry, inside, brokenLinks } from './content.mjs';
+import { staticHandler, hostAllowed, TYPES } from './serve.mjs';
+
+const UI = join(import.meta.dirname, 'studio');
+const CORE = join(import.meta.dirname, '..', 'core');
+const ASSETS = { '/': join(UI, 'index.html'), '/app.js': join(UI, 'app.js'), '/style.css': join(UI, 'style.css'),
+  '/core/site.js': join(CORE, 'site.js'), '/core/gallery.js': join(CORE, 'gallery.js') };
+const MAX_JSON = 5 * 1024 * 1024;
+const MAX_IMAGE = 20 * 1024 * 1024;
+const MAX_IMPORT = 1024 * 1024 * 1024;   // GitHub Pages 整個網站的建議上限
+const MAX_FILES = 5000;
+const KEEP_BACKUPS = 30;
+
+class Refusal extends Error {
+  constructor(status, message, extra = {}) { super(message); Object.assign(this, { status, extra }); }
+}
+
+const hash = text => createHash('sha256').update(text).digest('hex').slice(0, 16);
+const stamp = () => new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+const walk = (dir, depth = 6) => !existsSync(dir) || depth < 0 ? [] : readdirSync(dir, { withFileTypes: true }).flatMap(d =>
+  d.name.startsWith('.') ? [] : d.isDirectory() ? walk(join(dir, d.name), depth - 1).map(f => `${d.name}/${f}`) : [d.name]);
+
+/** 圖片的開頭幾個位元組要像圖片，副檔名對了但內容不是圖片的不收。 */
+function looksLikeImage(bytes) {
+  const hex = bytes.subarray(0, 12).toString('hex');
+  const ascii = bytes.subarray(0, 12).toString('latin1');
+  return hex.startsWith('89504e47') || hex.startsWith('ffd8ff') || ascii.startsWith('GIF8') ||
+    ascii.startsWith('RIFF') && ascii.slice(8) === 'WEBP' || ascii.slice(4, 8) === 'ftyp' && /avi[fs]/.test(ascii.slice(8));
+}
+
+const tooBig = limit => new Refusal(413, `檔案太大了，上限是 ${Math.round(limit / 1024 / 1024)} MB。`);
+
+/** 把一個要求的內容讀成 Buffer，超過 limit 就拒絕（照樣讀完，瀏覽器才收得到回覆）。 */
+function body(req, limit) {
+  if (Number(req.headers['content-length']) > limit) return Promise.reject(tooBig(limit));
+  return new Promise((done, fail) => {
+    const chunks = [];
+    let size = 0;
+    req.on('data', chunk => { size += chunk.length; if (size <= limit) chunks.push(chunk); });
+    req.on('end', () => size > limit ? fail(tooBig(limit)) : done(Buffer.concat(chunks)));
+    req.on('error', fail);
+  });
+}
+
+/** 依序從要求裡拿 n 個位元組交給 sink；sink 做完才讀下一段。 */
+function reader(req) {
+  let left = Buffer.alloc(0), ended = false, wake = () => {};
+  req.on('data', chunk => { left = chunk; req.pause(); wake(); });
+  req.on('end', () => { ended = true; wake(); });
+  req.on('error', () => { ended = true; wake(); });
+  req.pause();
+  const more = async () => { if (!ended) await new Promise(done => { wake = done; req.resume(); }); };
+  return {
+    async take(n, sink) {
+      while (n > 0) {
+        if (!left.length) await more();
+        if (!left.length) throw new Refusal(400, '上傳的內容不完整，請再試一次。');
+        const part = left.subarray(0, n);
+        left = left.subarray(part.length);
+        n -= part.length;
+        await sink(part);
+      }
+    },
+    async rest() { if (!left.length) await more(); return left.length > 0; },
+  };
+}
+
+/** 開 studio。root 是網站資料夾；port 給 0 會自動選空的埠。回傳 {studio, preview, token, url, previewUrl, close}。 */
+export async function startStudio({ root = '.', port = 8010, previewPort } = {}) {
+  root = realpathSync.native(resolve(root));
+  const token = randomBytes(24).toString('hex');
+  const backups = join(root, '.studio-backup');
+  const changed = new Set();
+  let busy = false;
+
+  const preview = createServer(staticHandler(root));
+  await listen(preview, previewPort ?? (port ? port + 1 : 0), true);
+  const previewUrl = `http://127.0.0.1:${preview.address().port}`;
+
+  const disk = name => {
+    const file = join(root, FILES[name]);
+    const text = readFileSync(file, 'utf8');
+    try { return { text, data: JSON.parse(text), version: hash(text) }; } catch { throw new Refusal(500, `${FILES[name]} 的格式壞了，打不開。可以從 .studio-backup 資料夾拿上一版回來。`); }
+  };
+
+  function state() {
+    const site = disk('site'), projects = disk('projects');
+    const images = [...walk(join(root, 'apps')).map(f => `apps/${f}`), ...walk(join(root, 'assets', 'uploads')).map(f => `assets/uploads/${f}`)]
+      .filter(f => [...IMAGE_EXT, '.svg'].includes(extname(f).toLowerCase())).slice(0, 2000);
+    const lab = join(root, 'lab');
+    const designs = existsSync(lab) ? readdirSync(lab, { withFileTypes: true })
+      .filter(d => d.isDirectory() && !d.name.startsWith('.') && existsSync(join(lab, d.name, 'index.html')))
+      .map(d => ({ name: d.name, files: readdirSync(join(lab, d.name)).filter(f => f.endsWith('.html')) })) : [];
+    const apps = existsSync(join(root, 'apps')) ? readdirSync(join(root, 'apps')).filter(f => SLUG.test(f)) : [];
+    return { site: site.data, projects: projects.data, versions: { site: site.version, projects: projects.version },
+      errors: validate(site.data, projects.data, root), apps, images, designs, preview: previewUrl, changed: [...changed],
+      nojekyll: existsSync(join(root, '.nojekyll')) };
+  }
+
+  function backup(name, text) {
+    mkdirSync(backups, { recursive: true });
+    const base = FILES[name].split('/').pop().replace('.json', '');
+    writeAtomic(join(backups, `${base}-${stamp()}-${randomBytes(2).toString('hex')}.json`), text);
+    const old = readdirSync(backups).filter(f => f.startsWith(base + '-') && f.endsWith('.json')).sort();
+    for (const f of old.slice(0, -KEEP_BACKUPS)) rmSync(join(backups, f), { force: true });
+  }
+
+  async function save(req) {
+    let sent;
+    try { sent = JSON.parse((await body(req, MAX_JSON)).toString('utf8')); } catch (e) { throw e instanceof Refusal ? e : new Refusal(400, '送來的資料看不懂。'); }
+    if (!sent || typeof sent !== 'object' || !sent.versions) throw new Refusal(400, '送來的資料看不懂。');
+    const current = { site: disk('site'), projects: disk('projects') };
+    for (const name of ['site', 'projects']) {
+      if (sent?.versions?.[name] !== current[name].version) {
+        throw new Refusal(409, `${FILES[name]} 在你打開 studio 之後被別的程式改過了。為了不蓋掉那些修改，這次沒有存。請先把要改的內容記下來，重新整理頁面再改一次。`);
+      }
+    }
+    const errors = validate(sent.site, sent.projects, root);
+    if (errors.length) throw new Refusal(422, '還有地方要修正，這次沒有存。', { errors });
+    for (const name of ['site', 'projects']) {
+      if (format(name, sent[name]) === format(name, current[name].data)) continue;
+      backup(name, current[name].text);
+      write(name, sent[name], root);
+      changed.add(FILES[name]);
+    }
+    return state();
+  }
+
+  async function upload(req, url) {
+    const original = url.searchParams.get('name') ?? '';
+    const ext = extname(original).toLowerCase();
+    if (!IMAGE_EXT.includes(ext)) throw new Refusal(415, `只收這些圖片：${IMAGE_EXT.join(' ')}`);
+    const bytes = await body(req, MAX_IMAGE);
+    if (!looksLikeImage(bytes)) throw new Refusal(415, '這個檔案看起來不是圖片。');
+    const dir = join(root, 'assets', 'uploads');
+    mkdirSync(dir, { recursive: true });
+    const stem = original.slice(0, -ext.length).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'image';
+    let name = `${stem}${ext}`;
+    for (let i = 2; existsSync(join(dir, name)) || reserved(name); i++) name = `${stem}-${i}${ext}`;
+    writeAtomic(inside(dir, name), bytes);
+    changed.add(`assets/uploads/${name}`);
+    return { path: `assets/uploads/${name}` };
+  }
+
+  async function importApp(req, url) {
+    const slug = url.searchParams.get('slug') ?? '';
+    if (!SLUG.test(slug) || reserved(slug) || slug.length > 60) throw new Refusal(400, '代號只能用小寫英文、數字和 -，而且要用英文或數字開頭。');
+    const appDir = join(root, 'apps', slug);
+    if (Number(req.headers['content-length']) > MAX_IMPORT + 2 * 1024 * 1024) throw tooBig(MAX_IMPORT);
+    if (existsSync(appDir) && url.searchParams.get('replace') !== '1') throw new Refusal(409, `apps/${slug} 已經有東西了。`, { exists: true });
+    const input = reader(req);
+    let head;
+    await input.take(4, b => { head = b; });
+    const headLength = head.readUInt32LE(0);
+    if (headLength > 1024 * 1024) throw new Refusal(400, '檔案清單太長了。');
+    const headBytes = [];
+    await input.take(headLength, b => { headBytes.push(b); });
+    let files;
+    try { files = JSON.parse(Buffer.concat(headBytes).toString('utf8')).files; } catch { throw new Refusal(400, '檔案清單看不懂。'); }
+    if (!Array.isArray(files) || !files.length || files.length > MAX_FILES) throw new Refusal(400, `一次最多 ${MAX_FILES} 個檔案。`);
+    const seen = new Set();
+    let total = 0;
+    for (const f of files) {
+      if (!inside(appDir, f?.path)) throw new Refusal(400, `這個檔名不能用：${String(f?.path).slice(0, 100)}`);
+      if (!Number.isSafeInteger(f.size) || f.size < 0 || f.size > MAX_FILE) throw new Refusal(413, `${f.path} 超過 100 MB，GitHub 放不下。`);
+      if (seen.has(f.path.toLowerCase())) throw new Refusal(400, `有兩個檔案同名：${f.path}`);
+      seen.add(f.path.toLowerCase());
+      total += f.size;
+    }
+    if (total > MAX_IMPORT) throw new Refusal(413, '全部加起來超過 1 GB，GitHub Pages 放不下。');
+    if (!files.some(f => f.path === 'index.html')) throw new Refusal(400, '最外層要有一個 index.html。');
+
+    // 先收進暫存資料夾，全部收齊才搬進 apps/<slug>/。
+    const stage = join(backups, `incoming-${randomBytes(6).toString('hex')}`);
+    try {
+      for (const f of files) {
+        const target = join(stage, ...f.path.split('/'));
+        mkdirSync(dirname(target), { recursive: true });
+        const out = createWriteStream(target);
+        await input.take(f.size, async part => { if (!out.write(part)) await once(out, 'drain'); });
+        out.end();
+        await once(out, 'close');
+      }
+      if (await input.rest()) throw new Refusal(400, '上傳的內容比清單多，請再試一次。');
+      const index = join(stage, 'index.html');
+      const page = hostableBytes(readFileSync(index));
+      writeAtomic(index, page.bytes);
+
+      mkdirSync(appDir, { recursive: true });
+      const appReal = realpathSync.native(appDir);
+      if (appReal !== join(root, 'apps', slug)) throw new Refusal(400, `apps/${slug} 指到別的地方去了，不能放。`);
+      for (const f of files) {
+        const target = inside(appDir, f.path);
+        mkdirSync(dirname(target), { recursive: true });
+        if (!(realpathSync.native(dirname(target)) + sep).startsWith(appReal + sep)) throw new Refusal(400, `這個檔名不能用：${f.path}`);
+        if (existsSync(target) && statSync(target).isDirectory()) throw new Refusal(409, `${f.path} 在原本的資料夾裡是一個資料夾，換不掉。`);
+        try { renameSync(join(stage, ...f.path.split('/')), target); } catch { copyFileSync(join(stage, ...f.path.split('/')), target); }
+      }
+      changed.add(`apps/${slug}`);
+
+      const warnings = [];
+      if (!page.utf8) warnings.push('index.html 不是 UTF-8 編碼，中文可能會變亂碼（檔案照原樣放好了）。');
+      for (const f of files.filter(f => /\.html?$/i.test(f.path))) {
+        const html = f.path === 'index.html' ? page.html : readFileSync(inside(appDir, f.path), 'utf8');
+        for (const link of brokenLinks(html, inside(appDir, f.path), root)) warnings.push(`${f.path} 用到 ${link}，但資料夾裡沒有這個檔案。`);
+      }
+      if (!existsSync(join(root, '.nojekyll')) && files.some(f => f.path.split('/').some(p => p.startsWith('_')))) {
+        warnings.push('有 _ 開頭的檔案或資料夾；GitHub Pages 預設不會公開它們。');
+      }
+      return { slug, files: files.length, entry: newEntry(disk('projects').data, slug, page.html), warnings };
+    } finally {
+      rmSync(stage, { recursive: true, force: true });
+    }
+  }
+
+  const actions = { '/api/save': save, '/api/import': importApp, '/api/upload': upload };
+  const security = {
+    'Content-Security-Policy': `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; ` +
+      `img-src 'self' blob: data: ${previewUrl} ${previewUrl.replace('127.0.0.1', 'localhost')}; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
+    'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
+    'Cross-Origin-Resource-Policy': 'same-origin', 'Cross-Origin-Opener-Policy': 'same-origin', 'Cache-Control': 'no-store',
+  };
+
+  const studio = createServer(async (req, res) => {
+    const send = (status, value, type = 'application/json; charset=utf-8') => {
+      const data = Buffer.isBuffer(value) ? value : Buffer.from(typeof value === 'string' ? value : JSON.stringify(value));
+      if (!res.headersSent) res.writeHead(status, { ...security, 'Content-Type': type, 'Content-Length': data.length });
+      res.end(data);
+    };
+    // 沒讀完的內容丟掉，回覆才送得出去。
+    const refuse = (status, message, extra) => { req.removeAllListeners('data'); req.resume(); send(status, { error: message, ...extra }); };
+    if (!hostAllowed(req)) return refuse(421, '不認得的網址。');
+    const url = new URL(req.url, 'http://localhost');
+    const tokenOk = () => {
+      const given = Buffer.from(String(req.headers['x-studio-token'] ?? ''));
+      return given.length === token.length && timingSafeEqual(given, Buffer.from(token));
+    };
+    const site = req.headers['sec-fetch-site'];
+    try {
+      if (req.method === 'GET' && Object.hasOwn(ASSETS, url.pathname)) {
+        let file = readFileSync(ASSETS[url.pathname]);
+        if (url.pathname === '/') file = Buffer.from(file.toString('utf8').replace('__TOKEN__', token).replace('__PREVIEW__', previewUrl));
+        return send(200, file, TYPES[extname(ASSETS[url.pathname])]);
+      }
+      if (req.method === 'GET' && url.pathname === '/api/state') {
+        if (!tokenOk() || site && site !== 'same-origin') return refuse(403, '通行碼不對，請重新整理頁面。');
+        return send(200, state());
+      }
+      if (req.method === 'POST' && Object.hasOwn(actions, url.pathname)) {
+        if (req.headers.origin !== `http://${req.headers.host}` || site && site !== 'same-origin') return refuse(403, '只能從 studio 頁面送出。');
+        if (!tokenOk()) return refuse(403, '通行碼不對，請重新整理頁面。');
+        if (busy) return refuse(409, '上一個動作還沒做完，等一下再試。');
+        busy = true;
+        try { return send(200, await actions[url.pathname](req, url)); } finally { busy = false; }
+      }
+      return refuse(404, '沒有這個頁面。');
+    } catch (error) {
+      if (error instanceof Refusal) return refuse(error.status, error.message, error.extra);
+      console.error(error);
+      return refuse(500, `出了點問題：${error.code ?? error.message}`);
+    }
+  });
+  try {
+    await listen(studio, port);
+  } catch (error) {
+    preview.close();
+    throw error;
+  }
+  const url = `http://127.0.0.1:${studio.address().port}/`;
+  const close = () => Promise.all([studio, preview].map(s => new Promise(done => { s.closeAllConnections(); s.close(done); })));
+  return { studio, preview, token, url, previewUrl, close };
+}
+
+/** 只綁 127.0.0.1。fallback 為 true 時，埠被占用就改用自動選的空埠。 */
+async function listen(server, port, fallback = false) {
+  try {
+    server.listen(port, '127.0.0.1');
+    await once(server, 'listening');
+  } catch (error) {
+    if (!fallback || error.code !== 'EADDRINUSE' || !port) throw error;
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+  }
+}
+
+if (import.meta.main) {
+  const port = Number(process.argv[2] ?? 8010);
+  try {
+    const { url, previewUrl } = await startStudio({ root: join(import.meta.dirname, '..'), port });
+    console.log(`studio 開好了：${url}`);
+    console.log(`預覽：${previewUrl}/`);
+    console.log('改完記得在頁面上按「存檔」。關掉這個視窗（或按 Ctrl+C）就會停止。');
+  } catch (error) {
+    if (error.code !== 'EADDRINUSE') throw error;
+    console.error(`埠 ${port} 已經有程式在用，可能 studio 已經開著了：直接打開 http://127.0.0.1:${port}/`);
+    console.error(`要換一個埠：node tools/studio.mjs ${port + 10}`);
+    process.exit(1);
+  }
+}

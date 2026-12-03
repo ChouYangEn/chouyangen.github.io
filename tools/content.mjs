@@ -81,7 +81,8 @@ export function validate(site, data, root = '.') {
     const file = join(root, fileOf(url));
     bad(existsSync(fileOf(url).endsWith('/') ? join(file, 'index.html') : file), `${at}：找不到檔案 ${url}`);
   };
-  const name = p => both(p.title) ? `「${p.title.zh}」` : `「${p.slug ?? '沒有代號'}」`;
+  const zh = v => typeof v?.zh === 'string' && v.zh.trim() ? v.zh : null;
+  const name = p => `「${zh(p.title) ?? p.slug ?? '沒有代號'}」`;
 
   for (const [id, label] of Object.entries(data.categories)) {
     bad(SLUG.test(id) && id !== 'all', `分類「${id}」：代號只能用小寫英文、數字和 -`);
@@ -121,7 +122,7 @@ export function validate(site, data, root = '.') {
   const pages = new Set();
   for (const page of site.pages) {
     if (!isObject(page)) { errors.push('頁面清單裡有一筆格式壞了'); continue; }
-    const at = `頁面「${both(page.label) ? page.label.zh : page.id}」`;
+    const at = `頁面「${zh(page.label) ?? page.id}」`;
     bad(SLUG.test(page.id ?? '') && !pages.has(page.id), `${at}：代號要是獨一無二的小寫英文、數字和 -`);
     pages.add(page.id);
     bad(both(page.label), `${at}：中文和英文名稱都要填`);

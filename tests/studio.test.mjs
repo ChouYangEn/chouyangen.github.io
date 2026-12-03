@@ -1,0 +1,232 @@
+// studio 的伺服器：在暫存資料夾裡的一份網站副本上跑，埠自動選。
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { request } from 'node:http';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { startStudio } from '../tools/studio.mjs';
+import { read } from '../tools/content.mjs';
+
+const root = mkdtempSync(join(tmpdir(), 'studio-test-'));
+const outside = mkdtempSync(join(tmpdir(), 'studio-outside-'));
+const put = (path, text = 'x') => { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); };
+mkdirSync(join(root, 'data'));
+for (const f of ['site.json', 'lab-projects.json']) copyFileSync(join('data', f), join(root, 'data', f));
+// 設定檔用到的本地檔案，放一個假的就好。
+for (const p of read('projects').projects) {
+  for (const url of [p.url, p.cover]) if (url && !/^https:/.test(url)) put(url.endsWith('/') ? url + 'index.html' : url, '<!doctype html><title>t</title>');
+}
+put('lab/demo/index.html', '<!doctype html>lab');
+put('_inbox/note.txt', 'private');
+put('PRIVATE.txt', 'private');
+put('.hidden/secret.txt', 'private');
+
+const studio = await startStudio({ root, port: 0 });
+const port = studio.studio.address().port;
+const previewPort = studio.preview.address().port;
+test.after(async () => {
+  await studio.close();
+  rmSync(root, { recursive: true, force: true });
+  rmSync(outside, { recursive: true, force: true });
+});
+
+function call(path, { method = 'GET', headers = {}, body, to = port } = {}) {
+  return new Promise((done, fail) => {
+    const req = request({ host: '127.0.0.1', port: to, path, method, headers: { host: `127.0.0.1:${to}`, ...headers } }, res => {
+      const chunks = [];
+      res.on('data', c => chunks.push(c));
+      res.on('end', () => {
+        const text = Buffer.concat(chunks).toString('utf8');
+        let json = null;
+        try { json = JSON.parse(text); } catch { /* 不是 JSON */ }
+        done({ status: res.statusCode, headers: res.headers, text, json });
+      });
+    });
+    req.on('error', fail);
+    req.end(body);
+  });
+}
+const origin = `http://127.0.0.1:${port}`;
+const auth = (extra = {}) => ({ origin, 'x-studio-token': studio.token, ...extra });
+const state = async () => (await call('/api/state', { headers: { 'x-studio-token': studio.token } })).json;
+const save = (site, projects, versions) => call('/api/save', { method: 'POST', headers: auth({ 'content-type': 'application/json' }),
+  body: JSON.stringify({ site, projects, versions }) });
+/** 跟瀏覽器送的一樣：4 位元組的清單長度、清單 JSON、依序接上每個檔案。 */
+function pack(files) {
+  const head = Buffer.from(JSON.stringify({ files: files.map(([path, text]) => ({ path, size: Buffer.byteLength(text) })) }));
+  const length = Buffer.alloc(4);
+  length.writeUInt32LE(head.length);
+  return Buffer.concat([length, head, ...files.map(([, text]) => Buffer.from(text))]);
+}
+const importApp = (slug, files, extra = '') => call(`/api/import?slug=${encodeURIComponent(slug)}${extra}`, { method: 'POST', headers: auth(), body: pack(files) });
+
+test('the page carries the token; the copy of the site is valid', async () => {
+  const page = await call('/');
+  assert.equal(page.status, 200);
+  assert.ok(page.text.includes(studio.token));
+  assert.match(page.headers['content-security-policy'], /frame-ancestors 'none'/);
+  assert.equal(page.headers['x-frame-options'], 'DENY');
+  assert.deepEqual((await state()).errors, []);
+});
+
+test('requests with another Host are refused on both ports', async () => {
+  for (const host of ['evil.example:' + port, `127.0.0.1:${port + 1}`, '127.0.0.1', 'localhost', `127.0.0.1.evil.example:${port}`]) {
+    assert.equal((await call('/', { headers: { host } })).status, 421, host);
+  }
+  assert.equal((await call('/api/state', { headers: { host: 'rebind.example', 'x-studio-token': studio.token } })).status, 421);
+  assert.equal((await call('/apps/synox/', { to: previewPort, headers: { host: 'evil.example' } })).status, 421);
+  assert.equal((await call('/', { headers: { host: `localhost:${port}` } })).status, 200);
+});
+
+test('apps, lab and data are not served on the studio port, only on the preview port', async () => {
+  for (const path of ['/apps/synox/', '/apps/synox/index.html', '/lab/demo/', '/data/site.json', '/tools/studio.mjs', '/core/README.md', '/..%2f..%2fdata/site.json']) {
+    const res = await call(path);
+    assert.equal(res.status, 404, path);
+    assert.ok(!res.text.includes(studio.token));
+  }
+  assert.equal((await call('/core/site.js')).status, 200);
+  assert.equal((await call('/apps/synox/', { to: previewPort })).status, 200);
+  assert.equal((await call('/lab/demo/', { to: previewPort })).status, 200);
+  assert.ok(!(await call('/', { to: previewPort })).text.includes(studio.token));
+});
+
+test('the preview port hides private and hidden files', async () => {
+  for (const path of ['/_inbox/note.txt', '/PRIVATE.txt', '/.hidden/secret.txt', '/%2e%2e/', '/data/../../x']) {
+    assert.equal((await call(path, { to: previewPort })).status, 404, path);
+  }
+  assert.equal((await call('/data/site.json', { to: previewPort })).status, 200);
+  assert.equal((await call('/data/site.json', { to: previewPort, method: 'POST' })).status, 405);
+});
+
+test('state and actions need the token and the studio Origin', async () => {
+  assert.equal((await call('/api/state')).status, 403);
+  assert.equal((await call('/api/state', { headers: { 'x-studio-token': 'nope' } })).status, 403);
+  assert.equal((await call('/api/state', { headers: { 'x-studio-token': studio.token, 'sec-fetch-site': 'same-site' } })).status, 403);
+  const s = await state();
+  const body = JSON.stringify({ site: s.site, projects: s.projects, versions: s.versions });
+  const cases = [
+    {},                                                            // 沒有 Origin、沒有通行碼
+    { origin },                                                    // 沒有通行碼
+    { origin, 'x-studio-token': 'a'.repeat(48) },                  // 通行碼錯
+    { 'x-studio-token': studio.token },                            // 沒有 Origin
+    { origin: `http://127.0.0.1:${previewPort}`, 'x-studio-token': studio.token },   // 預覽頁送來的
+    { origin: 'http://evil.example', 'x-studio-token': studio.token },
+  ];
+  for (const headers of cases) {
+    for (const action of ['/api/save', '/api/import?slug=x', '/api/upload?name=a.png']) {
+      assert.equal((await call(action, { method: 'POST', headers, body })).status, 403, `${action} ${JSON.stringify(headers)}`);
+    }
+  }
+  assert.equal((await call('/api/state', { method: 'POST', headers: auth() })).status, 404);
+  assert.equal((await call('/api/write?path=x', { method: 'POST', headers: auth() })).status, 404);
+  assert.ok(!existsSync(join(root, 'apps', 'x')));
+});
+
+test('save writes the change, keeps a backup and unknown fields', async () => {
+  const before = readFileSync(join(root, 'data/site.json'), 'utf8');
+  const s = await state();
+  s.site.intro.zh = '新的介紹 <b>不是 HTML</b>';
+  s.site.custom = { kept: true };
+  s.projects.projects[0].extra = 1;
+  const res = await save(s.site, s.projects, s.versions);
+  assert.equal(res.status, 200, res.text);
+  const after = JSON.parse(readFileSync(join(root, 'data/site.json'), 'utf8'));
+  assert.equal(after.intro.zh, '新的介紹 <b>不是 HTML</b>');
+  assert.deepEqual(after.custom, { kept: true });
+  assert.equal(read('projects', root).projects[0].extra, 1);
+  const backups = readdirSync(join(root, '.studio-backup'));
+  assert.ok(backups.some(f => f.startsWith('site-') && readFileSync(join(root, '.studio-backup', f), 'utf8') === before));
+  assert.ok(res.json.changed.includes('data/site.json'));
+  assert.notEqual(res.json.versions.site, s.versions.site);
+  assert.ok(!readdirSync(join(root, 'data')).some(f => f.endsWith('.tmp')));
+});
+
+test('a file changed on disk since loading is not overwritten', async () => {
+  const s = await state();
+  const file = join(root, 'data/lab-projects.json');
+  const edited = readFileSync(file, 'utf8').replace('"Play"', '"Fun"');
+  writeFileSync(file, edited);
+  s.projects.projects[1].focus = false;
+  const res = await save(s.site, s.projects, s.versions);
+  assert.equal(res.status, 409);
+  assert.match(res.json.error, /被別的程式改過/);
+  assert.equal(readFileSync(file, 'utf8'), edited);
+});
+
+test('invalid data is refused with readable errors and nothing is written', async () => {
+  const s = await state();
+  const site = readFileSync(join(root, 'data/site.json'), 'utf8');
+  s.projects.projects[0].title.en = '';
+  s.site.pages.push({ id: 'Bad Id', file: 'page.html?id=bad', label: { zh: '壞', en: 'Bad' }, show: true });
+  s.site.intro.en = 'changed';
+  const res = await save(s.site, s.projects, s.versions);
+  assert.equal(res.status, 422);
+  assert.equal(res.json.errors.length, 2);
+  assert.match(res.json.errors[0], /^作品「SYNOX」：中文和英文標題都要填/);
+  assert.equal(readFileSync(join(root, 'data/site.json'), 'utf8'), site);
+  assert.equal((await call('/api/save', { method: 'POST', headers: auth(), body: 'not json' })).status, 400);
+});
+
+test('importing one page places it verbatim and suggests an entry', async () => {
+  const html = '<!DOCTYPE html>\n<title>My Demo</title>\n<img src="pic.png"><script src="https://cdn.example/x.js"></script>\n';
+  const res = await importApp('my-demo', [['index.html', html]]);
+  assert.equal(res.status, 200, res.text);
+  assert.equal(readFileSync(join(root, 'apps/my-demo/index.html'), 'utf8'), html);
+  assert.equal(res.json.entry.title.zh, 'My Demo');
+  assert.equal(res.json.entry.url, 'apps/my-demo/');
+  assert.equal(res.json.warnings.length, 1);
+  assert.match(res.json.warnings[0], /pic\.png/);
+  assert.equal(read('projects', root).projects.some(p => p.slug === 'my-demo'), false, 'the config waits for save');
+});
+
+test('importing a folder, and again only after confirming', async () => {
+  const files = [['index.html', '<!doctype html><link href="css/a.css">'], ['css/a.css', 'body{}'], ['img/deep/b.png', 'png']];
+  assert.equal((await importApp('folder-app', files)).status, 200);
+  assert.equal(readFileSync(join(root, 'apps/folder-app/img/deep/b.png'), 'utf8'), 'png');
+  const again = await importApp('folder-app', [['index.html', '<!doctype html>v2']]);
+  assert.equal(again.status, 409);
+  assert.equal(again.json.exists, true);
+  assert.equal((await importApp('folder-app', [['index.html', '<!doctype html>v2']], '&replace=1')).status, 200);
+  assert.equal(readFileSync(join(root, 'apps/folder-app/index.html'), 'utf8'), '<!doctype html>v2');
+  assert.ok(existsSync(join(root, 'apps/folder-app/css/a.css')), 'files not in the new upload stay');
+  const existing = await importApp('synox', [['index.html', '<!doctype html>new']], '&replace=1');
+  assert.equal(existing.json.entry, null, 'an existing entry is kept');
+  assert.ok(!existsSync(join(root, '.studio-backup')) || !readdirSync(join(root, '.studio-backup')).some(f => f.startsWith('incoming-')));
+});
+
+test('import refuses paths outside apps/<slug>/ and bad slugs', async () => {
+  const bad = ['../evil.html', 'a/../../evil.html', '../../../evil.html', '/evil.html', 'C:/evil.html', 'c:evil.html', String.raw`..\evil.html`,
+    '.git/config', 'sub/.htaccess', 'CON', 'aux.html', 'a//b', 'x.html.', outside.replace(/\\/g, '/') + '/evil.html'];
+  for (const path of bad) {
+    const res = await importApp('trav', [['index.html', 'ok'], [path, 'evil']]);
+    assert.equal(res.status, 400, path);
+  }
+  for (const slug of ['../x', 'X', 'a/b', '..', 'con', '-a', 'a b', '']) {
+    assert.equal((await importApp(slug, [['index.html', 'ok']])).status, 400, slug);
+  }
+  assert.equal((await importApp('no-index', [['page.html', 'ok']])).status, 400);
+  const truncated = pack([['index.html', 'complete body']]).subarray(0, -3);
+  assert.equal((await call('/api/import?slug=cut', { method: 'POST', headers: auth(), body: truncated })).status, 400);
+  assert.ok(!existsSync(join(root, 'apps/trav')) || readdirSync(join(root, 'apps/trav')).length === 0);
+  assert.ok(!existsSync(join(root, 'evil.html')) && !existsSync(join(root, 'apps/evil.html')) && readdirSync(outside).length === 0);
+});
+
+test('uploads take real images only, with safe names', async () => {
+  const png = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.alloc(20)]);
+  const up = name => call(`/api/upload?name=${encodeURIComponent(name)}`, { method: 'POST', headers: auth(), body: png });
+  const first = await up('我的 Photo!.PNG');
+  assert.equal(first.status, 200, first.text);
+  assert.equal(first.json.path, 'assets/uploads/photo.png');
+  assert.equal((await up('photo.png')).json.path, 'assets/uploads/photo-2.png');
+  assert.equal((await up('../../evil.png')).json.path, 'assets/uploads/evil.png');
+  assert.equal((await up('x.svg')).status, 415);
+  assert.equal((await up('x.html')).status, 415);
+  const fake = await call('/api/upload?name=x.png', { method: 'POST', headers: auth(), body: '<script>alert(1)</script>' });
+  assert.equal(fake.status, 415);
+  const huge = await call('/api/upload?name=x.png', { method: 'POST', headers: auth(), body: Buffer.concat([png, Buffer.alloc(20 * 1024 * 1024)]) });
+  assert.equal(huge.status, 413);
+  const s = await state();
+  assert.ok(s.images.includes('assets/uploads/photo.png'));
+  assert.deepEqual(s.designs.map(d => d.name), ['demo']);
+});
