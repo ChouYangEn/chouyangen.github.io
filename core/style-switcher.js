@@ -13,6 +13,7 @@ const STYLES = [
   ['10', '夜間展館 Night Museum', 'lab/b-nightmuseum/index.html'],
   ['11', '工作桌 Work Desk', 'lab/c-desk/index.html'],
   ['12', '黃昏到黎明 Dusk to Dawn', 'lab/d-duskdawn/index.html'],
+  ['13', '章節 Chapters', 'lab/e-chapters/index.html'],
 ];
 
 const host = document.createElement('div');
