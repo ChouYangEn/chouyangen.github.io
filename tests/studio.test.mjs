@@ -15,7 +15,7 @@ mkdirSync(join(root, 'data'));
 for (const f of ['site.json', 'lab-projects.json']) copyFileSync(join('data', f), join(root, 'data', f));
 // 設定檔用到的本地檔案，放一個假的就好。
 for (const p of read('projects').projects) {
-  for (const url of [p.url, p.cover]) if (url && !/^https:/.test(url)) put(url.endsWith('/') ? url + 'index.html' : url, '<!doctype html><title>t</title>');
+  for (const url of [p.url, p.cover, p.preview?.src, p.preview?.poster]) if (url && !/^https:/.test(url)) put(url.endsWith('/') ? url + 'index.html' : url, '<!doctype html><title>t</title>');
 }
 put('lab/demo/index.html', '<!doctype html>lab');
 put('_inbox/note.txt', 'private');

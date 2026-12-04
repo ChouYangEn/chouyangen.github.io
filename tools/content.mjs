@@ -13,6 +13,8 @@ export const TYPES = ['hosted', 'external', 'repo', 'game'];
 export const OPEN = ['page', 'embed'];
 /** 封面、照片能上傳的圖片（不收 svg，因為裡面可以放程式）。 */
 export const IMAGE_EXT = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif'];
+/** 預覽短片能用的影片。 */
+export const VIDEO_EXT = ['.mp4', '.webm'];
 /** GitHub 單一檔案的上限。 */
 export const MAX_FILE = 100 * 1024 * 1024;
 
@@ -104,6 +106,7 @@ export function validate(site, data, root = '.') {
     bad(OPEN.includes(p.open), `${at}：要選打開方式`);
     local(p.url, `${at}的連結`);
     if (p.cover) local(p.cover, `${at}的封面`);
+    if (p.preview != null) validatePreview(p.preview, at, errors, local);
     if (p.repo) bad(isRemote(p.repo), `${at}：原始碼網址要是 https:// 開頭`);
     if (p.added) bad(/^\d{4}-\d{2}-\d{2}$/.test(p.added), `${at}：加入日期要像 2026-12-03`);
   }
@@ -141,6 +144,29 @@ export function validate(site, data, root = '.') {
     }
   }
   return errors;
+}
+
+const extOf = url => (fileOf(url) ?? '').match(/.[a-z0-9]+$/i)?.[0].toLowerCase() ?? '';
+const seconds = v => typeof v === 'number' && Number.isFinite(v);
+
+/** 作品的預覽短片：{ src, poster, start, end }，不要就整個拿掉（或 null）。格式說明在 core/README.md。 */
+function validatePreview(v, at, errors, local) {
+  if (!isObject(v)) return errors.push(`${at}：預覽影片的格式壞了，要嘛整個拿掉，要嘛照 { src, poster, start, end } 填`);
+  const where = `${at}的預覽影片`;
+  if (typeof v.src !== 'string' || !v.src) errors.push(`${where}：要選一支影片`);
+  else if (!safeUrl(v.src)) errors.push(`${where}：網址「${v.src}」不能用，要是 https:// 開頭或網站裡的相對路徑`);
+  else if (!VIDEO_EXT.includes(extOf(v.src))) errors.push(`${where}：只能用 .mp4 或 .webm 影片`);
+  else local(v.src, where);
+  if (v.poster != null) {
+    if (typeof v.poster !== 'string' || ![...IMAGE_EXT, '.svg'].includes(extOf(v.poster))) errors.push(`${where}的靜態圖：要是一張圖片（${IMAGE_EXT.join(' ')}）`);
+    else local(v.poster, `${where}的靜態圖`);
+  }
+  const start = v.start ?? 0;
+  if (!seconds(start) || start < 0) errors.push(`${where}：開始秒數要是 0 或更大的數字`);
+  if (v.end != null) {
+    if (!seconds(v.end)) errors.push(`${where}：結束秒數要是數字；要播到影片結尾就空著`);
+    else if (seconds(start) && v.end <= start) errors.push(`${where}：結束秒數（${v.end}）要比開始秒數（${start}）大`);
+  }
 }
 
 /** 中英兩格：null（或兩格都空）算沒填；一格有、一格沒有就是 false。 */
