@@ -4,10 +4,10 @@ const STYLES = [
   ['01', 'Editorial Atelier', 'index_style_01_editorial.html'],
   ['02', 'Swiss Grid', 'index_style_02_swiss.html'],
   ['03', 'Playful Studio', 'index_style_03_playful.html'],
-  ['04', 'Nocturne Digital', 'index_style_04_nocturne.html'],
-  ['05', 'Obsidian Atelier', 'index_style_05_obsidian.html'],
-  ['06', 'Field Notes', 'index_style_06_fieldnotes.html'],
-  ['07', 'Signal', 'index_style_07_signal.html'],
+  ['04', 'Nocturne Digital', 'index_style_04_nocturne.html', true],
+  ['05', 'Obsidian Atelier', 'index_style_05_obsidian.html', true],
+  ['06', 'Field Notes', 'index_style_06_fieldnotes.html', true],
+  ['07', 'Signal', 'index_style_07_signal.html', true],
   ['08', 'Monumental Type', 'index_style_08_monument.html'],
   ['09', '星圖 Star Map', 'lab/a-starmap/index.html'],
   ['10', '夜間展館 Night Museum', 'lab/b-nightmuseum/index.html'],
@@ -31,13 +31,14 @@ root.innerHTML = `<style>
   a[aria-current] { background: #f2b45c; color: #17181c; } a[aria-current] span { color: inherit; }
   a:focus-visible, button:focus-visible { outline: 2px solid #f2b45c; outline-offset: 2px; }
   @media (max-width: 760px) { button { top: auto; bottom: 14px; transform: none; writing-mode: horizontal-tb; padding: 8px 12px; letter-spacing: 1px; } nav { top: auto; bottom: 60px; right: 12px; transform: none; max-height: 70vh; } }
+  a.out { color: #8d8f98; } a.out s { text-decoration-thickness: 1px; }
   hr { margin: 6px 4px; border: 0; border-top: 1px solid #ffffff25; }
 </style><button type="button" aria-expanded="false" aria-controls="list">看 Style</button><nav id="list" aria-label="Style" hidden></nav>`;
 const button = root.querySelector('button');
 const nav = root.querySelector('nav');
 const here = location.href.replace(/[?#].*$/, '').replace(/\/$/, '/index.html');
 
-const link = (number, name, file) => {
+const link = (number, name, file, out = false) => {
   const a = document.createElement('a');
   const href = new URL(file, ROOT).href;
   const folder = file.startsWith('lab/') ? href.replace(/index\.html$/, '') : href;
@@ -45,7 +46,8 @@ const link = (number, name, file) => {
   if (here.startsWith(folder)) a.setAttribute('aria-current', 'true');
   const no = document.createElement('span');
   no.textContent = number;
-  a.append(no, name);
+  a.append(no, out ? Object.assign(document.createElement('s'), { textContent: name }) : name);
+  if (out) a.classList.add('out');
   return a;
 };
 nav.append(link('00', '正式首頁', 'index.html'), document.createElement('hr'), ...STYLES.map(s => link(...s)));
