@@ -42,6 +42,22 @@ export const copy = {
   tagsOf: { zh: '標籤', en: 'Tags' },
   github: { zh: 'GitHub 上的我', en: 'Me on GitHub' },
   cardFor: { zh: '索引卡', en: 'Index card' },
+  // the notebook on the journey page
+  page: { zh: '頁', en: 'Page' },
+  bookRole: { zh: '筆記本', en: 'notebook' },
+  prevPage: { zh: '上一頁', en: 'Previous' },
+  nextPage: { zh: '下一頁', en: 'Next' },
+  blankPage: { zh: '這一頁還空著。', en: 'This page is still blank.' },
+  more: { zh: '相關連結', en: 'Related link' },
+  keysHint: { zh: '← → 方向鍵也能翻頁', en: 'Arrow keys turn the pages too' },
+  swipeHint: { zh: '左右滑動翻頁', en: 'Swipe sideways to turn the page' },
+  // the pencil on the desk
+  pencil: { zh: '鉛筆', en: 'Pencil' },
+  pencilHint: { zh: '拿起來就能在桌上畫畫', en: 'pick it up to draw on the desk' },
+  pencilUp: { zh: '拿起鉛筆了，在桌上畫畫吧。', en: 'Pencil in hand. Draw on the desk.' },
+  pencilDown: { zh: '鉛筆放下了。', en: 'Pencil put down.' },
+  putDown: { zh: '放下鉛筆', en: 'Put down' },
+  unexplored: { zh: '還沒玩過', en: 'not yet explored' },
 };
 
 /** Header: name on a strip of label tape, pages from site.pages, language toggle that stays on this page. */
