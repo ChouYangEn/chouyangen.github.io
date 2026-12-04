@@ -3,7 +3,7 @@
   "items": [
     {
       "id": "check-site",
-      "what": "設定檔格式、本地檔案與連結、apps 沒有平台殘留",
+      "what": "設定檔格式、本地檔案與連結、apps 沒有平台殘留（含作品的 preview 影片與靜態圖）",
       "run": [
         "node",
         "tools/check-site.mjs"
@@ -19,7 +19,7 @@
     },
     {
       "id": "core-tests",
-      "what": "Gallery 與網址參數（篩選、?view=、捲動位置的鍵）、經歷的排序／時間文字／格式檢查、設定檔驗證與匯入規則、studio 伺服器（存檔、衝突、匯入、安全檢查）",
+      "what": "Gallery 與網址參數（篩選、?view=、捲動位置的鍵）、經歷的排序／時間文字／格式檢查、設定檔驗證與匯入規則、studio 伺服器（存檔、衝突、匯入、安全檢查）、預覽短片（播放範圍、事件對應的動作、preview 欄位檢查、studio 上傳影片與存檔）",
       "run": [
         "node",
         "--test",
@@ -32,7 +32,7 @@
       "since": "2026-12-03",
       "status": "pass",
       "last_run": "2026-12-04",
-      "last_result": "38 pass"
+      "last_result": "47 pass"
     }
   ]
 }

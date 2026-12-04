@@ -2,8 +2,8 @@
 
 - `data/site.json`：個人介紹、選單、經歷、介面文字（中英）
 - `data/lab-projects.json`：作品清單
-- `core/site.js`：讀內容、雙語、經歷、Gallery、開啟作品、捲動位置（沒有樣式）
-- `core/gallery.js`、`core/journey.js`：上面用到的純邏輯（不碰畫面，`node --test` 測得到）
+- `core/site.js`：讀內容、雙語、經歷、Gallery、開啟作品、預覽短片、捲動位置（沒有樣式）
+- `core/gallery.js`、`core/journey.js`、`core/preview.js`：上面用到的純邏輯（不碰畫面，`node --test` 測得到）
 - `lab/<版型>/`：只有畫面，內容一律從 core 拿
 
 ```js
@@ -24,7 +24,7 @@ el('a', linkAttrs(site, project.repo), site.t('source'));   // 也可以給網�
 - HTML 裡可以寫 `<span data-t="featured"></span>`，換語言時自動更新。
 - `photo` 是 `null` 代表待補，畫面要顯示 `site.t('photo')`。
 - `cover` 是 `null` 時由版型自己畫一張。
-- 作品的 `url`、`cover` 已經轉成完整網址，不用自己補路徑。
+- 作品的 `url`、`cover`、`preview.src`、`preview.poster` 已經轉成完整網址，不用自己補路徑。
 
 ## 經歷（journey）
 
@@ -108,6 +108,81 @@ site.period(entry)         // 目前語言的時間文字：「2019 – 2023」�
 - 有 `?view=<slug>` 的網址直接打開（分享出去的連結）會在載入後自動開檢視窗；關掉時把參數拿掉。
 - Esc 或「關閉」都會關掉，焦點回到原本按的那個元素。
 - 要自己打開：`openProject(site, project)`。
+
+## 作品預覽短片（previewMedia）
+
+主要作品頁（Focus）上，滑鼠停在作品上就在原地播一小段靜音短片，播完回到靜態圖；點一下打開作品檢視窗。
+
+資料：`data/lab-projects.json` 的作品可以多一個 `preview`（沒有就不寫，或寫 `null`）。studio 的作品表單裡有「預覽影片」可以上傳、選範圍、試播。
+
+```jsonc
+"preview": {
+  "src": "apps/synox/media/synox-intro.mp4",           // .mp4 或 .webm；網站裡的相對路徑或 https:// 網址
+  "poster": "apps/synox/media/synox-intro-poster.jpg", // 沒在播時的靜態圖，可以是 null（就用作品的封面）
+  "start": 26,                                          // 從第幾秒開始（0 以上）
+  "end": 37                                             // 播到第幾秒；null 就播到影片結尾（要比 start 大）
+}
+```
+
+```js
+import { previewMedia } from '../../core/site.js';
+
+// 放在原本放封面 <img> 的位置；cover 可以給網址或版型自己畫的元素（沒有封面時畫的那張）
+frame.append(previewMedia(site, project, { cover: project.cover ? undefined : drawnArt(project) }));
+```
+
+回傳一個 `<a>`（整個是一個可以按的東西，螢幕閱讀器念「SYNOX：預覽影片，按一下打開作品」）：
+
+```html
+<a class="preview has-preview" href="…" aria-label="SYNOX：預覽影片，按一下打開作品" data-slug="synox">
+  <img class="preview-still" src="…" alt="">            <!-- 或版型給的元素，或空的 <span class="preview-still"> -->
+  <video class="preview-video" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+  <span class="preview-badge" aria-hidden="true">▶</span>
+</a>
+```
+
+| 時機 | 會怎樣 |
+|---|---|
+| 滑鼠或觸控筆停在上面（約 0.15 秒），或用鍵盤 Tab 過來 | 從 `start` 播；到 `end`（或影片結尾）就停，回到靜態圖 |
+| 滑鼠移開、焦點離開、捲出畫面、切到別的分頁、別的預覽開始播 | 停下，回到靜態圖（整頁同時只播一個） |
+| 正在播時點一下或按 Enter；作品沒有預覽 | 打開作品（`openProject`；外部網址照連結在新分頁開） |
+| 手機（觸控） | 第一下播，播的時候再點一下打開 |
+| 系統「減少動態效果」、省流量模式或網路很慢 | 不自動播、不預先載入；點一下才播，再點一下打開。這時多一個 `.needs-click` |
+| Ctrl／Shift／中鍵 | 照一般連結 |
+
+- 影片在第一次想看（停在上面、Tab 過來、點一下）時才開始下載，之前一個位元組都不抓。沒在播時不做任何事。
+- 靜態圖的順序：`preview.poster` → `cover` → 作品的封面。
+- 影片打不開時就只是一張圖，點了照樣打開作品。
+
+class（沒有樣式，各版型自己畫）：
+
+| class | 是什麼 |
+|---|---|
+| `.preview` | 外層的 `<a>`；`.has-preview` 代表有短片 |
+| `.preview-still` | 靜態圖 |
+| `.preview-video` | 短片，**疊在靜態圖上**；平常要藏起來（透明），`.is-playing` 時才顯示 |
+| `.preview-badge` | 小小的 ▶，告訴手機和 `.needs-click` 的人「點了會播」 |
+| `.is-loading` | 想播、影片還在載入（可以讓光暈呼吸一下） |
+| `.is-playing` | 真的在播了 |
+| `.needs-click` | 不會自動播，要點一下（減少動態、省流量） |
+
+建議的基本樣子（光暈的顏色、形狀照各版型改）：
+
+```css
+.preview { position: relative; display: block; border-radius: 12px; overflow: hidden; isolation: isolate;
+  box-shadow: 0 0 0 1px #fff2, 0 0 24px -6px var(--glow, #7fd3ff88); transition: box-shadow .3s; }
+.preview.has-preview:hover, .preview:focus-visible { box-shadow: 0 0 0 1px #fff5, 0 0 42px -4px var(--glow, #7fd3ffcc); }
+.preview:focus-visible { outline: 2px solid var(--glow, #7fd3ff); outline-offset: 3px; }
+.preview-still, .preview-video { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.preview-video { position: absolute; inset: 0; height: 100%; opacity: 0; transition: opacity .45s; pointer-events: none; }
+.preview.is-playing .preview-video { opacity: 1; }
+.preview-badge { position: absolute; right: .6rem; bottom: .6rem; display: none; place-items: center; width: 2rem; height: 2rem;
+  border-radius: 50%; background: #000a; color: #fff; font-size: .8rem; }
+@media (hover: none) { .preview.has-preview .preview-badge { display: grid; } }
+.preview.needs-click .preview-badge { display: grid; }
+.preview.is-playing .preview-badge { display: none; }
+@media (prefers-reduced-motion: reduce) { .preview, .preview-video { transition: none; } }
+```
 
 ## 捲動位置
 

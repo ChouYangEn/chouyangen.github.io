@@ -15,14 +15,14 @@ mkdirSync(join(root, 'data'));
 for (const f of ['site.json', 'lab-projects.json']) copyFileSync(join('data', f), join(root, 'data', f));
 // 設定檔用到的本地檔案，放一個假的就好。
 for (const p of read('projects').projects) {
-  for (const url of [p.url, p.cover]) if (url && !/^https:/.test(url)) put(url.endsWith('/') ? url + 'index.html' : url, '<!doctype html><title>t</title>');
+  for (const url of [p.url, p.cover, p.preview?.src, p.preview?.poster]) if (url && !/^https:/.test(url)) put(url.endsWith('/') ? url + 'index.html' : url, '<!doctype html><title>t</title>');
 }
 put('lab/demo/index.html', '<!doctype html>lab');
 put('_inbox/note.txt', 'private');
 put('PRIVATE.txt', 'private');
 put('.hidden/secret.txt', 'private');
 
-const studio = await startStudio({ root, port: 0 });
+const studio = await startStudio({ root, port: 0, maxVideo: 1024 * 1024 });   // 影片上限縮到 1 MB，測得到「太大」
 const port = studio.studio.address().port;
 const previewPort = studio.preview.address().port;
 test.after(async () => {
@@ -85,7 +85,7 @@ test('apps, lab and data are not served on the studio port, only on the preview 
     assert.equal(res.status, 404, path);
     assert.ok(!res.text.includes(studio.token));
   }
-  for (const path of ['/core/site.js', '/core/gallery.js', '/core/journey.js']) assert.equal((await call(path)).status, 200, path);
+  for (const path of ['/core/site.js', '/core/gallery.js', '/core/journey.js', '/core/preview.js']) assert.equal((await call(path)).status, 200, path);
   assert.equal((await call('/apps/synox/', { to: previewPort })).status, 200);
   assert.equal((await call('/lab/demo/', { to: previewPort })).status, 200);
   assert.ok(!(await call('/', { to: previewPort })).text.includes(studio.token));
@@ -114,13 +114,14 @@ test('state and actions need the token and the studio Origin', async () => {
     { origin: 'http://evil.example', 'x-studio-token': studio.token },
   ];
   for (const headers of cases) {
-    for (const action of ['/api/save', '/api/import?slug=x', '/api/upload?name=a.png']) {
+    for (const action of ['/api/save', '/api/import?slug=x', '/api/upload?name=a.png', '/api/upload-video?name=a.mp4&slug=synox']) {
       assert.equal((await call(action, { method: 'POST', headers, body })).status, 403, `${action} ${JSON.stringify(headers)}`);
     }
   }
   assert.equal((await call('/api/state', { method: 'POST', headers: auth() })).status, 404);
   assert.equal((await call('/api/write?path=x', { method: 'POST', headers: auth() })).status, 404);
   assert.ok(!existsSync(join(root, 'apps', 'x')));
+  assert.ok(!existsSync(join(root, 'assets', 'previews')) && !existsSync(join(root, 'apps', 'synox', 'media', 'a.mp4')));
 });
 
 test('save writes the change, keeps a backup and unknown fields', async () => {
@@ -229,4 +230,48 @@ test('uploads take real images only, with safe names', async () => {
   const s = await state();
   assert.ok(s.images.includes('assets/uploads/photo.png'));
   assert.deepEqual(s.designs.map(d => d.name), ['demo']);
+});
+
+test('preview videos: mp4 or webm only, placed by project, then saved as the preview', async () => {
+  const mp4 = Buffer.concat([Buffer.from('00000020', 'hex'), Buffer.from('ftypisom'), Buffer.alloc(40)]);
+  const webm = Buffer.concat([Buffer.from('1a45dfa3', 'hex'), Buffer.alloc(40)]);
+  const up = (name, slug, body = mp4, headers = {}) =>
+    call(`/api/upload-video?name=${encodeURIComponent(name)}&slug=${encodeURIComponent(slug)}`, { method: 'POST', headers: auth(headers), body });
+  // 放在網站裡的作品（有 apps/<slug>/）放進它的 media/；其他放 assets/previews/。
+  const hosted = await up('My Clip!.MP4', 'synox');
+  assert.equal(hosted.status, 200, hosted.text);
+  assert.equal(hosted.json.path, 'apps/synox/media/my-clip.mp4');
+  assert.deepEqual(readFileSync(join(root, 'apps/synox/media/my-clip.mp4')), mp4);
+  assert.equal((await up('my-clip.mp4', 'synox')).json.path, 'apps/synox/media/my-clip-2.mp4');
+  assert.equal((await up('demo.webm', 'tool-zoo', webm)).json.path, 'assets/previews/demo.webm');
+  assert.equal((await up('../../../evil.mp4', 'tool-zoo')).json.path, 'assets/previews/evil.mp4');
+  // 擋：副檔名、內容不像影片、壞的代號、太大。
+  for (const name of ['clip.mov', 'clip.html', 'clip.svg', 'clip']) assert.equal((await up(name, 'synox')).status, 415, name);
+  assert.equal((await up('fake.mp4', 'synox', '<script>alert(1)</script>')).status, 415);
+  assert.equal((await up('fake.webm', 'synox', mp4)).status, 415, 'an mp4 renamed to webm');
+  assert.equal((await up('empty.mp4', 'synox', Buffer.alloc(0))).status, 400);
+  for (const slug of ['../x', 'X', '', 'con', 'a/b']) assert.equal((await up('a.mp4', slug)).status, 400, slug);
+  const huge = Buffer.concat([mp4, Buffer.alloc(1024 * 1024)]);
+  assert.equal((await up('huge.mp4', 'synox', huge)).status, 413);
+  assert.equal((await up('huge.mp4', 'synox', huge, { 'transfer-encoding': 'chunked' })).status, 413, 'no length given: counted while receiving');
+  for (const dir of ['apps/synox/media', 'assets/previews']) {
+    assert.ok(!readdirSync(join(root, dir)).some(f => f.startsWith('.') || /^(fake|empty|huge|clip)\./.test(f)), `${dir}: nothing left behind`);
+  }
+  assert.ok(!existsSync(join(root, 'x')) && !existsSync(join(root, 'evil.mp4')) && readdirSync(outside).length === 0);
+
+  // 上傳的影片出現在清單上，存成作品的預覽；壞的範圍不存。
+  const s = await state();
+  assert.ok(s.videos.includes('apps/synox/media/my-clip.mp4') && s.videos.includes('assets/previews/demo.webm'));
+  const zoo = s.projects.projects.find(p => p.slug === 'tool-zoo');
+  zoo.preview = { src: 'assets/previews/demo.webm', poster: null, start: 5, end: 2 };
+  const refused = await save(s.site, s.projects, s.versions);
+  assert.equal(refused.status, 422);
+  assert.deepEqual(refused.json.errors, ['作品「個人工具動物園」的預覽影片：結束秒數（2）要比開始秒數（5）大']);
+  zoo.preview.end = 9.5;
+  const saved = await save(s.site, s.projects, s.versions);
+  assert.equal(saved.status, 200, saved.text);
+  assert.deepEqual(read('projects', root).projects.find(p => p.slug === 'tool-zoo').preview,
+    { src: 'assets/previews/demo.webm', poster: null, start: 5, end: 9.5 });
+  assert.equal((await call(`/assets/previews/demo.webm`, { to: previewPort, headers: { range: 'bytes=0-3' } })).status, 206);
+  assert.match((await call('/')).headers['content-security-policy'], new RegExp(`media-src http://127\.0\.0\.1:${previewPort} `));
 });
