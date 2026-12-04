@@ -378,6 +378,12 @@ export function createSky(site) {
   });
 
   // ---- 平移天空 ----
+  // 鏡頭最多離「家」畫面寬 60%、高 50%：再遠就沒有星座可看，遠景也會露出邊。
+  const clampCam = () => {
+    const mx = W * 0.6 / cam.ts, my = H * 0.5 / cam.ts;
+    cam.tx = Math.min(home.x + mx, Math.max(home.x - mx, cam.tx));
+    cam.ty = Math.min(home.y + my, Math.max(home.y - my, cam.ty));
+  };
   let pan = null;
   svg.addEventListener('pointerdown', e => {
     if (e.button) return;
@@ -388,6 +394,7 @@ export function createSky(site) {
   svg.addEventListener('pointermove', e => {
     if (!pan || pan.id !== e.pointerId) return;
     cam.tx -= (e.clientX - pan.x) / cam.s; cam.ty -= (e.clientY - pan.y) / cam.s;
+    clampCam();
     cam.x = cam.tx; cam.y = cam.ty;
     pan.x = e.clientX; pan.y = e.clientY;
     render();
@@ -399,7 +406,7 @@ export function createSky(site) {
     if (e.target !== svg) return;
     const step = 80 / cam.s;
     const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
-    if (moves[e.key]) { e.preventDefault(); cam.tx += moves[e.key][0]; cam.ty += moves[e.key][1]; if (motionOff()) { cam.x = cam.tx; cam.y = cam.ty; } render(); }
+    if (moves[e.key]) { e.preventDefault(); cam.tx += moves[e.key][0]; cam.ty += moves[e.key][1]; clampCam(); if (motionOff()) { cam.x = cam.tx; cam.y = cam.ty; } render(); }
     if (e.key === 'Home') { e.preventDefault(); flyTo(home.x, home.y, home.s); }
   });
   root.addEventListener('keydown', e => { if (e.key === 'Escape' && open) { e.preventDefault(); closeStar(); } });
@@ -481,7 +488,13 @@ export function createSky(site) {
     W = Math.max(320, box.width); H = Math.max(320, box.height);
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const size = `${Math.round(W)}x${Math.round(H)}`;
-    if (size !== deepSize) { deepSize = size; deep.style.width = `${W + 80}px`; deep.style.height = `${H + 40}px`; requestAnimationFrame(() => paintDeep(canvases, W + 80, H + 40)); }   // 晚一格畫：先把星座放上去
+    if (size !== deepSize) {
+      // 遠景要蓋住：視差最多移動鏡頭範圍的四分之一（寬 15%、高 12.5%），再加上漂移 52 × 22 px。
+      deepSize = size;
+      const ex = Math.round(Math.max(W * 0.25, W * 0.15 + 70)), ey = Math.round(Math.max(H * 0.25, H * 0.125 + 40)), dw = W + 2 * ex, dh = H + 2 * ey;
+      Object.assign(deep.style, { left: `${-ex}px`, top: `${-ey}px`, width: `${dw}px`, height: `${dh}px` });
+      requestAnimationFrame(() => paintDeep(canvases, dw, dh));
+    }   // 晚一格畫：先把星座放上去
     const header = document.querySelector('.top');
     headBottom = header ? Math.max(0, header.offsetHeight - (box.top + scrollY)) : 0;
     const narrow = W <= 760;
