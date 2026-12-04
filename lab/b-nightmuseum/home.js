@@ -1,6 +1,7 @@
-// Home: a sideways walk through rooms. Wheel, drag, arrow keys and swipe all walk; on phones the rooms stack and snap.
+// Home: a sideways walk through rooms about the person. Wheel, drag, arrow keys and swipe all walk; on phones the rooms stack and snap.
+// Rooms: entrance (name, intro, portrait) → artist's statement (about + what the collection holds) → a glimpse of the journey → two doors.
 import { loadSite, el, reducedMotion } from '../../core/site.js';
-import { T, shell, card, picture, blocks, colophon } from './museum.js';
+import { T, shell, picture, blocks, colophon, portraitArt, stopPoints, routeArt } from './museum.js';
 
 const wide = () => matchMedia('(min-width: 900px)').matches;
 const site = await loadSite();
@@ -9,44 +10,81 @@ main.className = 'hall';
 main.tabIndex = 0;
 main.setAttribute('aria-roledescription', 'rooms');
 
+const pageOf = id => site.pages.find(p => p.id === id);
+
 function render() {
   const rooms = [];
+  const journeyPage = pageOf('journey'), focusPage = pageOf('focus'), galleryPage = pageOf('gallery');
+  const stopsTotal = site.journey.length;
+
+  // 1. Entrance: who this is.
   rooms.push(el('section', { class: 'room room-entrance', 'aria-labelledby': 'intro-h' },
     el('div', { class: 'parallax', style: '--depth: 6px' },
       el('p', { class: 'room-no' }, site.t(T.entrance), ' · ', site.t(T.afterHours)),
       el('h1', { id: 'intro-h' }, site.name.split(' ')[0], ' ', el('em', {}, site.name.split(' ').slice(1).join(' '))),
       el('p', { class: 'intro' }, site.t(site.intro)),
-      el('p', { class: 'about' }, site.t(site.about)),
-      el('p', { class: 'hint' }, site.t(matchMedia('(min-width: 900px)').matches ? T.walkHint : T.swipeHint))),
+      el('p', { class: 'hint' }, site.t(wide() ? T.walkHint : T.swipeHint))),
     el('div', { class: 'portrait parallax', style: '--depth: 16px' },
-      el('div', { class: 'frame' },
-        el('div', { class: 'frame-mat' }, site.photo ? el('img', { src: site.photo, alt: site.name }) : el('span', {}, site.t('photo')))),
+      el('div', { class: 'sconce', 'aria-hidden': 'true' }),
+      el('div', { class: 'frame portrait-frame' },
+        el('div', { class: 'frame-mat' },
+          site.photo ? el('img', { src: site.photo, alt: site.name }) : portraitArt(site),
+          !site.photo && el('span', { class: 'portrait-note' }, site.t('photo')))),
       el('div', { class: 'plaque' },
         el('p', { class: 'plaque-title' }, site.t(T.portrait)),
         el('p', { class: 'plaque-meta' }, site.name, ' · ', site.t(T.nd)),
         el('p', { class: 'plaque-small' }, el('span', {}, site.t(T.lentBy)))))));
 
-  site.featured.forEach((project, i) => {
-    const work = card(site, project, { reflection: true, size: { w: 640, h: 400 } });
-    const frame = work.querySelector('.frame'); const plaque = work.querySelector('.plaque');
-    frame.classList.add('parallax'); frame.style.setProperty('--depth', '14px');
-    plaque.classList.add('parallax'); plaque.style.setProperty('--depth', '4px');
-    rooms.push(el('section', { class: 'room room-work', 'aria-label': `${site.t(T.room, { n: i + 1 })}: ${site.t(project.title)}` },
-      el('div', { class: 'exhibit' }, frame),
-      el('div', {},
-        el('p', { class: 'room-no' }, site.t(T.room, { n: i + 1 }), ' · ', site.t('featured')),
-        plaque)));
-  });
+  // 2. Artist's statement: what they care about, and what the collection holds (counts only, nothing invented).
+  const byCategory = site.categories.map(c => ({ c, n: site.projects.filter(p => p.category === c.id).length })).filter(x => x.n);
+  rooms.push(el('section', { class: 'room room-statement', 'aria-labelledby': 'statement-h' },
+    el('div', { class: 'parallax', style: '--depth: 8px' },
+      el('p', { class: 'room-no' }, site.t(T.room, { n: 1 }), ' · ', site.t(T.statement)),
+      el('div', { class: 'frame tablet' }, el('div', { class: 'frame-mat tablet-mat' },
+        el('h2', { id: 'statement-h', class: 'tablet-label' }, site.t(T.cares)),
+        el('blockquote', { class: 'tablet-text' }, site.t(site.about)),
+        el('p', { class: 'tablet-sign' }, '— ', site.name)))),
+    el('div', { class: 'ledger plaque parallax', style: '--depth: 3px' },
+      el('p', { class: 'plaque-title' }, site.t(T.collection)),
+      el('p', { class: 'ledger-big' }, el('strong', {}, String(site.projects.length)), ' ', el('span', {}, site.t(T.works))),
+      el('dl', { class: 'ledger-rows' }, byCategory.flatMap(({ c, n }) => [el('dt', {}, site.t(c.label)), el('dd', {}, String(n))])),
+      el('p', { class: 'plaque-small' },
+        el('span', {}, site.t(T.featuredCount, { n: site.featured.length })),
+        stopsTotal ? el('span', {}, site.t(T.journeyCount, { n: stopsTotal })) : null))));
 
-  const galleryPage = site.pages.find(p => p.id === 'gallery');
+  // 3. A glimpse of the journey: the three routes in miniature, each a link into the journey room.
+  rooms.push(el('section', { class: 'room room-glimpse', 'aria-labelledby': 'glimpse-h' },
+    el('div', { class: 'glimpse-head parallax', style: '--depth: 5px' },
+      el('p', { class: 'room-no' }, site.t(T.room, { n: 2 }), ' · ', site.t(T.glimpse)),
+      el('h2', { id: 'glimpse-h' }, site.t(journeyPage?.label ?? { zh: '經歷', en: 'Journey' })),
+      el('p', { class: 'about' }, site.t(T.glimpseText))),
+    el('div', { class: 'minis parallax', style: '--depth: 10px' }, site.journeyGroups.map(group => {
+      const pts = stopPoints(group.entries);
+      const art = routeArt(group, pts, { w: 300, h: 180, walker: false });
+      return el('a', { class: 'mini', href: journeyPage ? `${journeyPage.file}#route-${group.track.id}` : 'journey.html', 'aria-label': `${site.t(group.track.label)} · ${site.t(T.stops, { n: group.entries.length })}` },
+        el('span', { class: 'frame' }, el('span', { class: 'frame-mat mini-mat' }, art.svg,
+          pts.map(([x, y], i) => el('span', { class: 'mini-stop', style: `left:${(x * 100).toFixed(1)}%; top:${(y * 100).toFixed(1)}%` }, String(i + 1))))),
+        el('span', { class: 'plaque mini-plaque' },
+          el('span', { class: 'plaque-title' }, site.t(group.track.label)),
+          el('span', { class: 'plaque-meta' }, site.t(T.stops, { n: group.entries.length }))));
+    })),
+    journeyPage && el('p', { class: 'glimpse-door' }, el('a', { class: 'door', href: journeyPage.file }, site.t(journeyPage.label)))));
+
+  // 4. Two doors: the solo show and the catalogue wall, each with a peek through the doorway.
   const others = site.projects.filter(p => !p.focus);
-  rooms.push(el('section', { class: 'room room-corridor', 'aria-labelledby': 'corridor-h' },
+  const doorway = (page, label, items, count) => page && el('a', { class: 'doorway', href: page.file },
+    el('span', { class: 'doorway-peek', 'aria-hidden': 'true' }, items.slice(0, 4).map(p => el('span', { class: 'frame' }, el('span', { class: 'frame-mat' }, picture(site, p, { w: 300, h: 300 }))))),
+    el('span', { class: 'doorway-label' },
+      el('span', { class: 'room-no' }, site.t(page.label), ' · ', site.t(T.pieces, { n: count })),
+      el('strong', {}, site.t(label))));
+  rooms.push(el('section', { class: 'room room-doors', 'aria-labelledby': 'doors-h' },
     el('div', { class: 'parallax', style: '--depth: 5px' },
       el('p', { class: 'room-no' }, site.t(T.corridor)),
-      el('h2', { id: 'corridor-h', style: 'font-size: clamp(2rem, 4vw, 3.4rem)' }, site.t('seeAll')),
-      el('div', { class: 'thumbs', 'aria-hidden': 'true' }, others.slice(0, 7).map(p => el('div', { class: 'frame' }, el('div', { class: 'frame-mat' }, picture(site, p, { w: 300, h: 300 }))))),
+      el('h2', { id: 'doors-h' }, site.t(T.twoDoors)),
+      el('div', { class: 'doorways' },
+        doorway(focusPage, T.toFocus, site.featured, site.featured.length),
+        doorway(galleryPage, T.toGallery, others, site.projects.length)),
       el('p', { class: 'about', style: 'font-style: italic; color: var(--ink-dim); margin-top: 1.5rem' }, site.t(T.doNotTouch)),
-      galleryPage && el('a', { class: 'door', href: galleryPage.file }, site.t(galleryPage.label)),
       colophon(site, T.nightLight))));
 
   const extra = blocks(site, 'home');
@@ -56,7 +94,6 @@ function render() {
   rooms.forEach((room, i) => { room.id = `room-${i + 1}`; });
   main.replaceChildren(...rooms);
   renderMap();
-
 }
 
 // ---- Room map (desktop) ----
@@ -69,11 +106,13 @@ function renderMap() {
   document.body.append(map);
   updateMap();
 }
+const walls = document.querySelector('.walls');   // --sx is read by .walls::before (pseudo-elements see the originating element's value)
+const gridPeriod = parseFloat(getComputedStyle(document.documentElement).fontSize) * 8;   // the wall grid repeats every 8rem
 function updateMap() {
   if (!map) return;
   const i = Math.round(main.scrollLeft / main.clientWidth);
   map.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-current', String(j === i)));
-  document.querySelector('.walls')?.style.setProperty('--sx', `${main.scrollLeft * 0.4}px`);
+  walls?.style.setProperty('--sx', `${((main.scrollLeft * 0.4) % gridPeriod).toFixed(1)}px`);
 }
 
 // ---- Walking ----
@@ -151,10 +190,10 @@ measurePlan();
 addEventListener('resize', () => { if (wide()) { target = Math.round(main.scrollLeft / main.clientWidth) * main.clientWidth; main.scrollLeft = target; } });
 
 function jumpToHash() {
-  const asked = /^#room-(d+)$/.exec(location.hash);
+  const asked = /^#room-(\d+)$/.exec(location.hash);
   if (!asked || !wide()) return;
   moving = false; clearTimeout(idle);
-  main.scrollLeft = (Number(asked[1]) - 1) * main.clientWidth; updateMap()
+  main.scrollLeft = (Number(asked[1]) - 1) * main.clientWidth; updateMap();
 }
 addEventListener('hashchange', jumpToHash);
 site.onLang(render);

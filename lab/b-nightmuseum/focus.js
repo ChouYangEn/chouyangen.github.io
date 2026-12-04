@@ -16,7 +16,7 @@ site.onLang(() => {
     ...site.featured.map((p, i) => el('section', { class: 'solo', 'aria-labelledby': `solo-${p.slug}` },
       el('p', { class: 'room-no' }, site.t(T.room, { n: i + 1 })),
       el('div', { class: 'solo-grid' },
-        el('div', { class: 'frame solo-frame' }, el('div', { class: 'frame-mat' }, picture(site, p, { w: 800, h: 500 }))),
+        el('div', { class: `solo-exhibit${p.cover ? ' has-cover' : ''}` }, el('div', { class: 'frame solo-frame' }, el('div', { class: 'frame-mat' }, picture(site, p, { w: 800, h: 500 })))),
         el('div', { class: 'plaque solo-plaque' },
           el('h2', { class: 'plaque-title', id: `solo-${p.slug}` }, site.t(p.title)),
           el('p', { class: 'plaque-meta' }, site.name, ', ', year(site, p)),
