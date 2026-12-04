@@ -38,6 +38,7 @@ body {
 }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 a { color: inherit; }
+a[data-external]::after { content: " ↗"; font-size: .8em; }
 img { max-width: 100%; display: block; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -180,7 +181,7 @@ main { padding: 0 var(--gutter) 64px; }
 
 /* ---------- little windows for embedded apps ---------- */
 .app-dialog {
-  width: min(1200px, 94vw); height: min(860px, 92vh); padding: 0; border: 0; border-radius: 6px;
+  width: calc(100vw - 2rem); height: calc(100dvh - 2rem); max-width: none; max-height: none; padding: 0; border: 0; border-radius: 6px;
   background: var(--plum-soft); color: var(--cream); box-shadow: 0 40px 60px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(244,235,217,.18);
   display: flex; flex-direction: column; overflow: hidden;
 }
