@@ -1,6 +1,11 @@
-// 首頁的星空：所有作品排成一個星座（一隻展翅的鶴），還沒有作品的位置畫成未點亮的暗星，星圖會隨作品增加慢慢填滿。
+// 首頁的星空：作品分成四個星座，一個類別一個圖形（船、鑰匙、書、風箏），還沒有作品的位置畫成未點亮的暗星，星圖會隨作品增加慢慢填滿。
 // 類別用星的顏色分（見圖例）。可以拖曳平移、拉星、聚焦、點開資料面板。SVG 畫，星本身是可用鍵盤操作的按鈕。
 // 銀河與塵埃星是三張畫一次的 canvas，閃爍與漂移全交給 CSS（合成器），主執行緒閒置時幾乎不動。
+//
+// 作品放在哪顆星（會長大的設計的共用規則，見 core/README.md「會長大的設計」）：
+//   一件作品的固定位置 = 它在 data/lab-projects.json 裡「同類別」作品中的序號（studio 與匯入工具都把新作品加在最後）。
+//   每個星座有一份排好順序的位置清單 FIGURES[類別].order：同類別第 n 件作品拿第 n 個位置，已經有的作品永遠不會因為新作品而移動；
+//   還沒輪到的位置畫成暗星。作品比位置多時照樣畫：多出來的繞在該星座外圍，並 console.info 一次提醒（要不要重畫星座由擁有者決定）。
 import { el, linkAttrs, animate, reducedMotion } from '../../core/site.js';
 import { copy, rng, categoryLabel, kindLabel, roman } from './theme.js';
 
@@ -9,74 +14,123 @@ const PHONE = () => innerWidth <= 760;   // 手機：進場短一點、星畫大
 const lerp = (a, b, t) => a + (b - a) * t;
 
 /**
- * 星座圖形：一隻朝右飛的鶴。slots 是圖上的每個位置（世界座標，w 是這顆星該有多亮），
- * edges 用索引連線，order 是「有新作品時先點亮哪裡」：頭、心、頸、翼尖……最後才是腳。
+ * 四個星座，一個類別一個，圖形跟類別的意思有關：
+ *   產品 → 船（把人帶到某處）、小工具 → 鑰匙（打開一件事）、函式庫 → 書（給別人用）、好玩的 → 風箏（純粹好玩）。
+ * slots 是圖上的每個位置（圖形自己的座標，w 是這顆星該有多亮），edges 用索引連線，
+ * order 是位置清單：同類別第 n 件作品點亮 order[n] 這顆星（主要的位置排前面）。
+ * label 是星座名的位置（手機上有 labelPhone 就用它）；desk／phone 是整個圖形在天空上的中心（手機排得窄而高）。
  */
-const FIGURE = {
-  // 從上面看的一隻鶴：頸伸向右、兩翼向上下張開、尾羽與雙腿拖在左邊。
-  slots: [
-    { x: 540, y: -8, w: 2 },     // 0 喙
-    { x: 470, y: -10, w: 3 },    // 1 頭（主星）
-    { x: 390, y: -6, w: 1 },     // 2 頸
-    { x: 300, y: -2, w: 2 },     // 3 頸
-    { x: 210, y: 0, w: 2 },      // 4 肩（頸根）
-    { x: 90, y: 0, w: 3 },       // 5 心（主星）
-    { x: -60, y: 0, w: 2 },      // 6 身
-    { x: -170, y: 0, w: 1 },     // 7 尾根
-    { x: -280, y: -45, w: 2 },   // 8 尾羽
-    { x: -280, y: 45, w: 1 },    // 9 尾羽
-    { x: 160, y: -110, w: 1 },   // 10 上翼前緣
-    { x: 140, y: -230, w: 2 },   // 11 上翼前緣
-    { x: 90, y: -340, w: 1 },    // 12 上翼前緣
-    { x: -20, y: -430, w: 2 },   // 13 上翼尖（初級飛羽）
-    { x: -95, y: -405, w: 1 },   // 14 飛羽
-    { x: -145, y: -345, w: 1 },  // 15 飛羽
-    { x: -135, y: -225, w: 1 },  // 16 上翼後緣
-    { x: -115, y: -105, w: 1 },  // 17 上翼後緣（近身）
-    { x: 160, y: 110, w: 1 },    // 18 下翼前緣
-    { x: 140, y: 230, w: 2 },    // 19 下翼前緣
-    { x: 90, y: 340, w: 1 },     // 20 下翼前緣
-    { x: -20, y: 430, w: 2 },    // 21 下翼尖（初級飛羽）
-    { x: -95, y: 405, w: 1 },    // 22 飛羽
-    { x: -145, y: 345, w: 1 },   // 23 飛羽
-    { x: -135, y: 225, w: 1 },   // 24 下翼後緣
-    { x: -115, y: 105, w: 1 },   // 25 下翼後緣（近身）
-    { x: -330, y: 6, w: 1 },     // 26 腿
-    { x: -440, y: 12, w: 1 },    // 27 足
-  ],
-  edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [7, 9],
-    [4, 10], [10, 11], [11, 12], [12, 13], [13, 14], [14, 15], [15, 16], [16, 17], [17, 6],
-    [4, 18], [18, 19], [19, 20], [20, 21], [21, 22], [22, 23], [23, 24], [24, 25], [25, 6],
-    [7, 26], [26, 27]],
-  order: [1, 5, 13, 21, 4, 0, 11, 19, 8, 6, 3, 15, 23, 2, 16, 24, 9, 7, 10, 18, 12, 20, 14, 22, 17, 25, 26, 27],
-  name: { x: 60, y: 490 },
-  tilt: -9,   // 整隻稍微抬頭，不要跟儀器的赤道線疊在一起
+const FIGURES = {
+  product: {
+    name: { zh: '船座 · The Ship', en: 'The Ship · 船座' },
+    // 一艘朝右航行的帆船：船首、桅頂、船尾、龍骨、帆的兩角、船尾樓、桅腳。
+    slots: [
+      { x: 150, y: 30, w: 3 },     // 0 船首（主星）
+      { x: 0, y: -150, w: 3 },     // 1 桅頂（主星）
+      { x: -130, y: 40, w: 2 },    // 2 船尾
+      { x: 0, y: 85, w: 1 },       // 3 龍骨
+      { x: 95, y: -110, w: 2 },    // 4 帆的上角（帆桁末端）
+      { x: 70, y: 0, w: 1 },       // 5 帆的下角
+      { x: -100, y: -12, w: 1 },   // 6 船尾樓
+      { x: 0, y: 50, w: 1 },       // 7 桅腳（甲板）
+    ],
+    edges: [[2, 3], [3, 0], [0, 7], [7, 2], [7, 1], [1, 4], [4, 5], [5, 7], [0, 1], [2, 6]],
+    order: [0, 1, 4, 2, 3, 7, 5, 6],
+    label: { x: 0, y: 130 },
+    desk: { x: -440, y: -185 }, phone: { x: -165, y: -345 },
+  },
+  tool: {
+    name: { zh: '鑰座 · The Key', en: 'The Key · 鑰座' },
+    // 一把橫放的鑰匙：左邊是環（四顆星），往右是柄與尖端，兩個齒朝下。
+    slots: [
+      { x: -110, y: -58, w: 2 },   // 0 環的上緣
+      { x: -168, y: 0, w: 1 },     // 1 環的左緣
+      { x: -110, y: 58, w: 2 },    // 2 環的下緣
+      { x: -52, y: 0, w: 3 },      // 3 環與柄的接點（主星）
+      { x: 95, y: 0, w: 1 },       // 4 柄中段
+      { x: 160, y: 0, w: 2 },      // 5 尖端
+      { x: 95, y: 42, w: 1 },      // 6 第一個齒
+      { x: 150, y: 38, w: 1 },     // 7 第二個齒
+    ],
+    edges: [[0, 1], [1, 2], [2, 3], [3, 0], [3, 4], [4, 5], [4, 6], [5, 7]],
+    order: [3, 5, 4, 0, 2, 6, 1, 7],
+    label: { x: 0, y: 105 },
+    desk: { x: 420, y: -235 }, phone: { x: 185, y: -195 },
+  },
+  library: {
+    name: { zh: '書座 · The Book', en: 'The Book · 書座' },
+    // 一本攤開的書：中間是書脊，兩邊各一頁，頁緣微微翹起。
+    slots: [
+      { x: 0, y: -20, w: 3 },      // 0 書脊上端（主星）
+      { x: -150, y: -50, w: 2 },   // 1 左頁外上角
+      { x: 150, y: -50, w: 2 },    // 2 右頁外上角
+      { x: 0, y: 80, w: 2 },       // 3 書脊下端
+      { x: -150, y: 40, w: 1 },    // 4 左頁外下角
+      { x: 150, y: 40, w: 1 },     // 5 右頁外下角
+      { x: -75, y: -42, w: 1 },    // 6 左頁頁緣
+      { x: 75, y: -42, w: 1 },     // 7 右頁頁緣
+    ],
+    edges: [[1, 6], [6, 0], [0, 7], [7, 2], [1, 4], [2, 5], [4, 3], [3, 5], [0, 3]],
+    order: [0, 3, 6, 7, 1, 2, 4, 5],
+    label: { x: 0, y: 125 },
+    desk: { x: -330, y: 150 }, phone: { x: -150, y: 60 },
+  },
+  play: {
+    name: { zh: '風箏座 · The Kite', en: 'The Kite · 風箏座' },
+    // 一只菱形風箏：四個角、兩根骨架，尾巴往下飄三節。
+    slots: [
+      { x: 0, y: -130, w: 3 },     // 0 頂角（主星）
+      { x: -70, y: -40, w: 2 },    // 1 左角
+      { x: 70, y: -40, w: 2 },     // 2 右角
+      { x: 0, y: 60, w: 2 },       // 3 底角
+      { x: 30, y: 120, w: 1 },     // 4 尾巴
+      { x: -20, y: 170, w: 1 },    // 5 尾巴
+      { x: 25, y: 215, w: 1 },     // 6 尾巴末端
+    ],
+    edges: [[0, 1], [1, 3], [3, 2], [2, 0], [0, 3], [1, 2], [3, 4], [4, 5], [5, 6]],
+    order: [0, 3, 1, 2, 4, 5, 6],
+    label: { x: -130, y: 190 }, labelPhone: { x: -10, y: 262 },   // 桌機：名字放在尾巴左邊，才不會跟右下角的提示疊在一起；手機：放在尾巴下面
+    desk: { x: 440, y: 70 }, phone: { x: 170, y: 205 },
+  },
 };
-{ // 套上傾斜
-  const t = FIGURE.tilt * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
-  const turn = p => Object.assign(p, { x: Math.round(p.x * c - p.y * s), y: Math.round(p.x * s + p.y * c) });
-  FIGURE.slots.forEach(turn); turn(FIGURE.name);
+/** 資料裡多出一個沒畫過圖形的類別時的備用星座：一條短短的弧，放在天空下方；名字用類別名。 */
+function fallbackFigure(i) {
+  const slots = Array.from({ length: 6 }, (_, k) => ({ x: (k - 2.5) * 56, y: Math.round(Math.sin(k * 0.9) * 40), w: k === 2 ? 3 : 1 }));
+  return { name: null, slots, edges: slots.slice(1).map((_, k) => [k, k + 1]), order: [2, 3, 1, 4, 0, 5], label: { x: 0, y: 90 }, desk: { x: 0, y: 440 + i * 160 }, phone: { x: 0, y: 540 + i * 160 } };
 }
 
-/** 把作品放到圖形上：主要作品先拿最亮的位置，其餘照星表順序；位置用完就繞著圖形外圍再放。 */
+/** 把作品放到四個星座上：同類別第 n 件拿 order[n] 的位置；位置用完就繞在那個星座外圍，並提醒一次。 */
 function layout(site) {
-  const ordered = [...site.featured, ...site.projects.filter(p => !p.focus)];
-  const used = new Set();
-  const stars = ordered.map((p, i) => {
-    const idx = FIGURE.order[i];
-    let x, y, w = 1;
-    if (idx != null) { ({ x, y, w } = FIGURE.slots[idx]); used.add(idx); }
-    else { const next = rng('extra:' + p.slug); const a = next() * Math.PI * 2; x = Math.cos(a) * 560; y = Math.sin(a) * 300; }
-    return { p, slot: idx, x, y, r: p.focus ? 5.2 : 2.3 + w * 0.8, dx: 0, dy: 0, vx: 0, vy: 0 };
-  });
-  const bySlot = new Map(stars.filter(s => s.slot != null).map(s => [s.slot, s]));
-  const unlit = FIGURE.slots.map((s, i) => ({ ...s, slot: i, dx: 0, dy: 0 })).filter(s => !used.has(s.slot));
-  const node = i => bySlot.get(i) ?? unlit.find(u => u.slot === i);
-  const edges = FIGURE.edges.map(([a, b]) => ({ a: node(a), b: node(b), lit: bySlot.has(a) && bySlot.has(b) }));
-  const pts = [...FIGURE.slots, FIGURE.name, ...stars];
+  const phone = PHONE();
+  const stars = [], unlit = [], edges = [], figures = [], crowded = [];
+  let i = 0, extra = 0;
+  for (const cat of site.categories) {
+    const fig = FIGURES[cat.id] ?? fallbackFigure(extra++);
+    const at = phone ? fig.phone : fig.desk;
+    const group = site.projects.filter(p => p.category === cat.id);
+    const nodes = fig.slots.map((s, slot) => ({ x: at.x + s.x, y: at.y + s.y, w: s.w, slot, dx: 0, dy: 0 }));
+    const reach = Math.max(...fig.slots.map(s => Math.hypot(s.x, s.y)));
+    const lit = new Set();
+    const mine = [];
+    group.forEach((p, n) => {
+      const idx = fig.order[n];
+      let star;
+      if (idx != null && nodes[idx]) { star = nodes[idx]; lit.add(idx); }
+      else { const a = -1.2 + (n - fig.order.length) * 1.9; star = { x: at.x + Math.cos(a) * (reach + 46), y: at.y + Math.sin(a) * (reach + 46) * 0.8, w: 1, slot: null, dx: 0, dy: 0 }; }
+      Object.assign(star, { p, r: p.focus ? 5.2 : 2.3 + star.w * 0.8, vx: 0, vy: 0, i: i++ });
+      stars.push(star); mine.push(star);
+    });
+    if (group.length > fig.order.length) crowded.push(`${cat.id}: ${group.length} projects, ${fig.order.length} slots`);
+    for (const node of nodes) if (!lit.has(node.slot)) unlit.push(node);
+    for (const [a, b] of fig.edges) edges.push({ a: nodes[a], b: nodes[b], lit: lit.has(a) && lit.has(b) });
+    const lab = (phone && fig.labelPhone) || fig.label;
+    figures.push({ id: cat.id, name: fig.name, label: { x: at.x + lab.x, y: at.y + lab.y }, x: at.x, y: at.y, reach, stars: mine });
+  }
+  if (crowded.length) console.info('starmap: more projects than constellation slots, extras placed around the figure (' + crowded.join('; ') + ')');
+  const pts = [...stars, ...unlit, ...figures.flatMap(f => [{ x: f.label.x - 90, y: f.label.y - 14 }, { x: f.label.x + 90, y: f.label.y + 6 }])];
   const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
   const bounds = { x0: Math.min(...xs) - 24, x1: Math.max(...xs) + 24, y0: Math.min(...ys) - 24, y1: Math.max(...ys) + 24 };
-  return { stars, unlit, edges, bounds };
+  return { stars, unlit, edges, figures, bounds };
 }
 
 /** 銀河與塵埃：畫在三張 canvas 上（底、閃爍 A、閃爍 B），之後只靠 CSS 動。 */
@@ -112,7 +166,7 @@ function paintDeep(canvases, w, h) {
 
 /** 建立星空。回傳 {root, destroy}。root 放進頁面後呼叫 fit() 一次。 */
 export function createSky(site) {
-  const { stars, unlit, edges, bounds } = layout(site);
+  const { stars, unlit, edges, figures, bounds } = layout(site);
   const motionOff = () => reducedMotion();
   const cam = { x: 0, y: 0, s: 1, tx: 0, ty: 0, ts: 1 };
   const home = { x: 0, y: 0, s: 1 };
@@ -143,13 +197,13 @@ export function createSky(site) {
   const gLines = el('g', { class: 'lines', 'aria-hidden': 'true' }, edges.map(e => (e.node = el('line', { class: e.lit ? 'lit' : 'unlit', pathLength: 1 }))));
   const gUnlit = el('g', { class: 'unlit-stars', 'aria-hidden': 'true' }, unlit.map(u => (u.node = el('g', { class: 'slot' },
     el('circle', { class: 'slot-ring', r: 4.2 }), el('circle', { class: 'slot-core', r: 1.1 })))));
-  const figureName = el('text', { class: 'figure-name', x: FIGURE.name.x, y: FIGURE.name.y, 'aria-hidden': 'true' });
+  const gNames = el('g', { class: 'figure-names', 'aria-hidden': 'true' }, figures.map(f => (f.node = el('text', { class: 'figure-name', x: f.label.x, y: f.label.y, 'data-cat': f.id }))));
   const gStars = el('g', { class: 'stars' });
   const label = el('g', { class: 'star-name', 'aria-hidden': 'true' }, el('line', {}), el('text', { class: 'name' }), el('text', { class: 'cat' }));
 
   stars.forEach((s, i) => {
     const sz = s.r;
-    s.node = el('g', { class: 'star' + (s.p.focus ? ' is-focus' : ''), role: 'button', tabindex: '0', 'data-cat': s.p.category, style: `--i:${i}` },
+    s.node = el('g', { class: 'star' + (s.p.focus ? ' is-focus' : ''), role: 'button', tabindex: '0', 'data-cat': s.p.category, style: `--i:${s.i}` },
       el('circle', { class: 'hit', r: 22 }),
       el('circle', { class: 'glow', r: sz * 7 }),
       el('path', { class: 'rays', d: `M0 ${-sz * 3.2}V${sz * 3.2}M${-sz * 3.2} 0H${sz * 3.2}` }),
@@ -184,7 +238,7 @@ export function createSky(site) {
     s.node.addEventListener('pointercancel', release);
     gStars.append(s.node);
   });
-  world.append(gGrid, gLines, gUnlit, figureName, gStars, label);
+  world.append(gGrid, gLines, gUnlit, gNames, gStars, label);
   svg.append(world);
 
   // 儀器邊框：上緣與左緣的座標刻度，跟著平移走。
@@ -274,11 +328,12 @@ export function createSky(site) {
     flyTo(home.x, home.y, home.s);
     was?.node.focus();
   }
+  const figName = id => { const f = figures.find(f => f.id === id); return f?.name ? ' · ' + site.t(f.name) : ''; };
   function renderPanel() {
     if (!open) return;
     const p = open.p, idx = site.projects.indexOf(p) + 1;
     panel.replaceChildren(
-      el('p', { class: 'panel-kicker' }, `${site.t(copy.plate)} ${roman(idx)} · ${categoryLabel(site, p.category)}`),
+      el('p', { class: 'panel-kicker' }, `${site.t(copy.plate)} ${roman(idx)} · ${categoryLabel(site, p.category)}${figName(p.category)}`),
       el('h2', { id: 'star-panel-title', class: 'panel-title' }, site.t(p.title)),
       el('p', { class: 'panel-summary' }, site.t(p.summary)),
       el('dl', { class: 'panel-facts' },
@@ -297,11 +352,11 @@ export function createSky(site) {
   site.onLang(() => {
     svg.setAttribute('aria-label', site.t(copy.skyLabel));
     hint.textContent = site.t(copy.skyHint);
-    figureName.textContent = site.t(copy.figureName);
+    for (const f of figures) f.node.textContent = f.name ? site.t(f.name) : categoryLabel(site, f.id);
     for (const s of stars) s.node.setAttribute('aria-label', `${site.t(s.p.title)} · ${categoryLabel(site, s.p.category)}`);
     legend.replaceChildren(...site.categories.map(c => {
       const n = stars.filter(s => s.p.category === c.id).length;
-      const btn = el('button', { type: 'button' }, el('span', { class: 'legend-dot', 'data-cat': c.id }), el('span', {}, site.t(c.label)), el('span', { class: 'legend-n' }, site.t(n === 1 ? copy.star : copy.stars, { n })));
+      const btn = el('button', { type: 'button' }, el('span', { class: 'legend-dot', 'data-cat': c.id }), el('span', {}, site.t(c.label)), el('span', { class: 'legend-fig' }, figName(c.id).slice(3)), el('span', { class: 'legend-n' }, site.t(n === 1 ? copy.star : copy.stars, { n })));
       btn.addEventListener('pointerenter', () => !open && setHiCat(c.id));
       btn.addEventListener('pointerleave', () => !open && setHiCat(hover?.p.category ?? null));
       btn.addEventListener('focus', () => !open && setHiCat(c.id));
@@ -309,10 +364,11 @@ export function createSky(site) {
       btn.addEventListener('click', () => {
         settle();
         if (open) closeStar();
-        const group = stars.filter(s => s.p.category === c.id);
-        if (!group.length) return flyTo(home.x, home.y, home.s);
-        const x = group.reduce((t, s) => t + s.x, 0) / group.length, y = group.reduce((t, s) => t + s.y, 0) / group.length;
-        flyTo(x, y, home.s * 1.35);
+        const f = figures.find(f => f.id === c.id);
+        if (!f) return flyTo(home.x, home.y, home.s);
+        // 飛到那個星座：放大到它連名字大約佔畫面短邊的六成，但最多放大到原本的 2.2 倍。
+        const zoom = Math.min(home.s * 2.2, Math.max(home.s * 1.2, 0.6 * Math.min(W, H) / (2 * f.reach + 80)));
+        flyTo(f.x, f.y + 24, zoom);
       });
       return el('li', { 'data-cat': c.id }, btn);
     }), unlit.length ? el('li', { class: 'legend-unlit' }, el('span', { class: 'legend-dot slot' }), el('span', {}, site.t(copy.unlit, { n: unlit.length }))) : null);
@@ -373,7 +429,7 @@ export function createSky(site) {
       name.setAttribute('x', 30); name.setAttribute('y', -28); name.textContent = site.t(target.p.title);
       cat.setAttribute('x', 30); cat.setAttribute('y', -12); cat.textContent = categoryLabel(site, target.p.category);
     } else label.style.display = 'none';
-    figureName.setAttribute('font-size', 16 * k);
+    for (const f of figures) f.node.setAttribute('font-size', 16 * k);
     // 邊框刻度：每 100 個單位一格，標成時角與赤緯的樣子。
     const stepPx = 100 * cam.s;
     const topStart = -((cam.x * cam.s - cx) % stepPx + stepPx) % stepPx;

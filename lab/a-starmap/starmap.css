@@ -203,6 +203,7 @@ p { margin: 0; }
 .legend .is-hi .legend-dot, .legend button:hover .legend-dot { box-shadow: 0 0 0 3px rgba(246, 207, 134, 0.3), 0 0 12px 2px var(--c-star); }
 .legend-dot.slot { background: transparent; border: 1px dashed rgba(222, 170, 92, 0.55); box-shadow: none; }
 .legend-unlit { display: flex; align-items: center; gap: 10px; padding: 6px 8px 4px 4px; font-family: var(--display); font-style: italic; font-size: 0.98rem; color: var(--paper-faint); border-top: 1px solid var(--line-soft); margin-top: 4px; }
+.legend-fig { font-style: italic; font-size: 0.9rem; letter-spacing: 0.04em; color: var(--paper-faint); }
 .legend-n { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; color: var(--paper-faint); }
 .sky-hint {
   position: absolute; right: var(--gutter); bottom: 30px; max-width: 34ch; margin: 0; text-align: right; z-index: 2;
@@ -212,7 +213,7 @@ p { margin: 0; }
   /* 手機：圖例排成一列貼底，少佔天空；每個按鈕至少 40px 高好點。 */
   .legend { bottom: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 0 6px; align-items: center; }
   .legend button { font-size: 0.98rem; padding: 8px 6px; min-height: 40px; gap: 7px; }
-  .legend-n { display: none; }
+  .legend-n, .legend-fig { display: none; }
   .legend-unlit { width: 100%; border-top: 0; margin: 0; padding: 0 6px 2px; font-size: 0.88rem; }
   .sky-hint { display: none; }
 }
@@ -229,7 +230,7 @@ p { margin: 0; }
 @keyframes panel-in { from { opacity: 0; transform: translateY(-50%) translateX(16px); } }
 @media (prefers-reduced-motion: reduce) { .star-panel { animation: none; } }
 .star-panel[hidden] { display: none; }
-.panel-kicker { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--amber); }
+.panel-kicker { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--amber); padding-right: 5rem; line-height: 1.6; }   /* 右邊留給「關閉」鈕：加了星座名之後這一行變長了 */
 .panel-title { font-size: 2rem; }
 .panel-summary { color: var(--paper); font-size: 1rem; }
 .panel-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; font-size: 0.9rem; border-top: 1px solid var(--line-soft); padding-top: 12px; }
