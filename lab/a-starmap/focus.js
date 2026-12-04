@@ -1,9 +1,13 @@
-import { loadSite, el, linkAttrs } from '../../core/site.js';
+import { loadSite, el, linkAttrs, previewMedia } from '../../core/site.js';
 import { copy, shell, mountBlocks, roman, glyph, categoryLabel, kindLabel } from './theme.js';
 
 const site = await loadSite();
 shell(site, 'focus');
 const host = document.getElementById('closeups');
+// the starlight around each disc breathes only while the tab is visible
+const tabHidden = () => document.documentElement.classList.toggle('tab-hidden', document.hidden);
+document.addEventListener('visibilitychange', tabHidden);
+tabHidden();
 
 /** 目鏡的刻度環。 */
 function ring() {
@@ -24,7 +28,7 @@ site.onLang(() => {
   document.title = `${site.t(site.page('focus')?.label ?? copy.closeUp)} · ${site.name}`;
   host.replaceChildren(...site.featured.map(p => el('article', { class: 'closeup', 'aria-labelledby': `cu-${p.slug}` },
     el('div', { class: 'eyepiece' },
-      el('div', { class: 'disc' }, p.cover ? el('img', { src: p.cover, alt: '', loading: 'lazy' }) : glyph(p, 400, 400)),
+      el('div', { class: 'disc' }, previewMedia(site, p, { cover: p.cover ? undefined : glyph(p, 400, 400) })),
       ring()),
     el('div', { class: 'closeup-text' },
       el('p', { class: 'kicker' }, `${site.t(copy.plate)} ${roman(site.projects.indexOf(p) + 1)} · ${categoryLabel(site, p.category)}`),
