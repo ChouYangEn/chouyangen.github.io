@@ -129,12 +129,40 @@
 .obj-bag.shaking .obj-art { animation: bag-shake .5s ease-out; transform-origin: 50% 20%; }
 
 .desk-edge {
-  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-  padding: 26px 6px 0; font-family: var(--mono); font-size: .8rem; color: var(--cream-3);
+  display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap;
+  padding: 30px 6px 0; font-family: var(--mono); font-size: .8rem; color: var(--cream-3);
 }
-.desk-edge .status { min-height: 1.4em; color: var(--accent); }
+/* the hint: a readable line in the body face, with a small highlighter mark so the eye finds it */
+.desk-edge .hint {
+  font: 400 1.02rem/1.5 var(--sans); color: var(--cream); max-width: 60ch;
+  padding-left: 18px; position: relative;
+}
+.desk-edge .hint::before { content: ""; position: absolute; left: 0; top: .55em; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(217,242,58,.22); }
+.desk-edge .status { min-height: 1.4em; color: var(--accent); font-size: .88rem; }
 .desk-edge .spacer { flex: 1; }
-.desk-edge .kbd { font-size: .72rem; opacity: .75; }
+.desk-edge .kbd { font-size: .74rem; opacity: .75; }
+.desk-edge .putdown { margin-right: -6px; }
+.desk-edge .putdown[hidden] { display: none; }
+
+/* ---------- "not yet explored": a yellow dashed ring, distinct from the solid focus ring ---------- */
+.obj.unexplored::after, .lamp.unexplored::after {
+  content: ""; position: absolute; inset: -9px; border: 2px dashed var(--accent); border-radius: 12px; opacity: .8; pointer-events: none;
+}
+.obj.unexplored:hover::after { opacity: 1; }
+.obj.unexplored:focus-visible::after { display: none; }   /* the focus ring takes over */
+.lamp.unexplored::after { inset: auto; left: 5%; top: 11%; width: 44%; height: 20%; border-radius: 10px; }
+.lamp.unexplored:focus-visible::after { display: none; }
+.desk.drawing .obj.unexplored::after { display: none; }   /* the rings get out of the way while drawing */
+
+/* ---------- the pencil in hand: the desk becomes a drawing surface ---------- */
+.draw { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 14px; pointer-events: none; z-index: 0; }
+.desk.drawing .draw { pointer-events: auto; touch-action: none; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M3 25 L6 17 L20 3 L25 8 L11 22 Z' fill='%23d9f23a' stroke='%232b3300' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M3 25 L6 17 L11 22 Z' fill='%23e4c38a' stroke='%232b3300' stroke-width='1.2'/%3E%3C/svg%3E") 3 25, crosshair; }
+.desk.drawing .obj:not(.obj-pencil), .desk.drawing .lamp, .desk.drawing .lamp * { pointer-events: none !important; }
+.desk.drawing .obj-pencil { cursor: pointer; }
+.obj-pencil.inhand { filter: drop-shadow(0 3px 0 rgba(20,8,16,.75)) drop-shadow(0 30px 20px rgba(0,0,0,.55)); }
+.obj-pencil.inhand .obj-art { transform: rotate(-22deg) translateY(-18px) scale(1.04); }
+.obj-pencil.inhand .obj-label { opacity: 1; transform: translate(-50%, 0) rotate(calc(var(--r, 0deg) * -1)); }
+.desk.drawing { transition: none; }
 
 /* phones: the same desk, taller and with smaller things. Tap opens; vertical swipes still scroll the page (touch-action: pan-y),
    so only a sideways wiggle reaches the bag as a shake. The lamp's whole box is tappable (its stalk is too thin for a finger). */
@@ -157,6 +185,8 @@
 .desk.phone .obj-sheet .obj-tag { left: 15px; top: 15px; font-size: .5rem; }
 .desk.phone .obj-sticker { width: 18px; height: 18px; font-size: .6rem; top: -6px; right: -6px; }
 .desk.phone .obj-label { font-size: .64rem; max-width: 70vw; }
+.desk.phone .obj.unexplored::after { inset: -7px; border-radius: 10px; }
+.desk.phone ~ .desk-edge .hint { font-size: .95rem; }
 .desk.phone .lamp, .desk.phone .lamp-glow { right: 10px; width: 132px; height: 156px; transform-origin: 66px 72px; }
 .desk.phone .lamp { pointer-events: auto; }
 .desk.phone .lamp-base svg, .desk.phone .lamp-head svg, .desk.phone .lamp-glow svg { width: 132px; height: 156px; }
@@ -165,5 +195,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .obj, .obj.tidying, .obj-art, .obj-label, .nb-cover, .dr-front, .dr-cards, .desk-shade, .lamp-glow, .desk { transition: none !important; }
+  .obj-pencil.inhand .obj-art { transform: rotate(-22deg) translateY(-18px); }
   .obj-bag.shaking .obj-art { animation: none; }
 }

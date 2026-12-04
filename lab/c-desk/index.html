@@ -10,6 +10,7 @@
 <link rel="modulepreload" href="../../core/journey.js">
 <link rel="modulepreload" href="desk.js">
 <link rel="modulepreload" href="objects.js">
+<link rel="modulepreload" href="draw.js">
 <link rel="preload" as="fetch" crossorigin href="../../data/site.json">
 <link rel="preload" as="fetch" crossorigin href="../../data/lab-projects.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,6 +26,7 @@
     <p class="intro-line"></p>
     <div class="desk-wrap">
       <div class="desk" role="group" aria-label="desk">
+        <canvas class="draw" aria-hidden="true"></canvas>
         <div class="desk-light" aria-hidden="true"><span class="lamp-glow"></span></div>
         <button type="button" class="lamp" aria-pressed="true">
           <span class="lamp-base" aria-hidden="true"></span>
@@ -38,6 +40,7 @@
         <span class="kbd"></span>
         <span class="spacer"></span>
         <span class="status" role="status" aria-live="polite"></span>
+        <button type="button" class="btn putdown" hidden></button>
         <button type="button" class="btn ghost tidy"></button>
       </div>
     </div>
