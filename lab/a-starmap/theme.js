@@ -3,9 +3,8 @@ import { el, linkAttrs, renderBlocks } from '../../core/site.js';
 
 export const copy = {
   atlas: { zh: '星圖', en: 'Star Atlas' },
-  skyLabel: { zh: '作品星圖：每顆星是一件作品，一起排成一隻鶴；還沒點亮的位置留給之後的作品。', en: 'Map of works: every star is a project and together they form a crane; unlit positions wait for future work.' },
+  skyLabel: { zh: '作品星圖：每顆星是一件作品，依類別排成四個星座（船、鑰匙、書、風箏）；還沒點亮的位置留給之後的作品。', en: 'Map of works: every star is a project, grouped by category into four constellations (a ship, a key, a book, a kite); unlit positions wait for future work.' },
   skyHint: { zh: '拖曳天空可以平移，拉動一顆星它會彈回來；點一顆星看它的故事。鍵盤：Tab 選星，方向鍵平移，Home 回到原位。', en: 'Drag the sky to pan, pull a star and it springs back; choose a star to read about it. Keyboard: Tab between stars, arrow keys pan, Home recentres.' },
-  figureName: { zh: '鶴座 · The Crane', en: 'The Crane · 鶴座' },
   unlit: { zh: '{n} 個位置尚未點亮', en: '{n} positions still unlit' },
   stars: { zh: '{n} 顆星', en: '{n} stars' },
   star: { zh: '{n} 顆星', en: '{n} star' },
