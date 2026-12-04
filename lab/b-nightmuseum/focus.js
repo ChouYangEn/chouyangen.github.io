@@ -1,10 +1,14 @@
 // Focus: one solo exhibition per featured work, with a long label built only from facts in the data.
-import { loadSite, el, linkAttrs } from '../../core/site.js';
-import { T, shell, picture, blocks, colophon, wingHead, year, categoryLabel } from './museum.js';
+import { loadSite, el, linkAttrs, previewMedia } from '../../core/site.js';
+import { T, shell, etching, blocks, colophon, wingHead, year, categoryLabel } from './museum.js';
 
 const site = await loadSite();
 const main = shell(site, 'focus');
 main.className = 'wing';
+// the picture lights breathe only while the tab is visible
+const tabHidden = () => document.documentElement.classList.toggle('tab-hidden', document.hidden);
+document.addEventListener('visibilitychange', tabHidden);
+tabHidden();
 
 const row = (term, ...value) => el('div', { class: 'label-row' }, el('dt', {}, term), el('dd', {}, ...value));
 const todo = () => el('span', { class: 'todo' }, site.t('todo'));
@@ -16,7 +20,7 @@ site.onLang(() => {
     ...site.featured.map((p, i) => el('section', { class: 'solo', 'aria-labelledby': `solo-${p.slug}` },
       el('p', { class: 'room-no' }, site.t(T.room, { n: i + 1 })),
       el('div', { class: 'solo-grid' },
-        el('div', { class: `solo-exhibit${p.cover ? ' has-cover' : ''}` }, el('div', { class: 'frame solo-frame' }, el('div', { class: 'frame-mat' }, picture(site, p, { w: 800, h: 500 })))),
+        el('div', { class: `solo-exhibit${p.cover ? ' has-cover' : ''}` }, el('div', { class: 'frame solo-frame' }, el('div', { class: 'frame-mat' }, previewMedia(site, p, { cover: p.cover ? undefined : etching(site, p, { w: 800, h: 500 }) })))),
         el('div', { class: 'plaque solo-plaque' },
           el('h2', { class: 'plaque-title', id: `solo-${p.slug}` }, site.t(p.title)),
           el('p', { class: 'plaque-meta' }, site.name, ', ', year(site, p)),
