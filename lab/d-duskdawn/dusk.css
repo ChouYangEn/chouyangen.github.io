@@ -48,21 +48,33 @@ img { max-width: 100%; display: block; }
 @keyframes streak { 0% { opacity: 0; transform: translate(0,0); } 10% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-560px, 320px); } }
 .scene .streak-body.short.go { animation-name: streak-short; }   /* a narrow (phone) sky: shorter flight so it stays in view */
 @keyframes streak-short { 0% { opacity: 0; transform: translate(0,0) scale(.75); } 10% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-260px, 150px) scale(.75); } }
-/* a building that grows and lights up on the ridge (the gallery opens a project) */
-.scene .landmark-art { transform-box: fill-box; transform-origin: 50% 100%; animation: grow 1.3s cubic-bezier(.2,.9,.25,1.05) both; }
-.scene .landmark-art.settled { animation: none; }
-.scene .landmark-art .win { fill: #ffd98a; animation: light-up 1.6s ease-out both; }
-.scene .landmark-art .halo { animation: halo-in 1.8s ease-out both; }
-.scene .landmark-art.settled .win, .scene .landmark-art.settled .halo { animation: none; }
+/* the buildings on the ridges: they move with their ridge (dusk.js writes the same transform as the ridge layer) */
+.scene .landmarks { transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+.scene .landmark-art .win { fill: #ffd98a; }
+/* .grow: a project opened just now, the house grows out of the ground and lights up */
+.scene .landmark-art.grow { transform-box: fill-box; transform-origin: 50% 100%; animation: grow 1.3s cubic-bezier(.2,.9,.25,1.05) both; }
+.scene .landmark-art.grow .win { animation: light-up 1.6s ease-out both; }
+.scene .landmark-art.grow .halo { animation: halo-in 1.8s ease-out both; }
 @keyframes grow { from { transform: scale(.05); } to { transform: scale(1); } }
 @keyframes light-up { 0%, 55% { fill: #2a2520; } 100% { fill: #ffd98a; } }
 @keyframes halo-in { 0%, 50% { opacity: 0; } 100% { opacity: 1; } }
+/* .build: a return visit, the houses of the projects opened before are built again, one after another (--d is each house's turn):
+   a scaffold rises, the house rises inside it, the windows light, the scaffold fades. Transforms and opacity only. */
+.scene .landmark-art.build .scaffold { transform-box: fill-box; transform-origin: 50% 100%; animation: scaffold 1.9s ease-out both; animation-delay: var(--d, 0s); }
+.scene .landmark-art.build .house { transform-box: fill-box; transform-origin: 50% 100%; animation: raise 1.1s cubic-bezier(.3,.9,.3,1.02) both; animation-delay: calc(var(--d, 0s) + .35s); }
+.scene .landmark-art.build .win { animation: light-up 1.1s ease-out both; animation-delay: calc(var(--d, 0s) + 1.05s); }
+.scene .landmark-art.build .win ~ .win { animation-delay: calc(var(--d, 0s) + 1.3s); }
+.scene .landmark-art.build .win ~ .win ~ .win { animation-delay: calc(var(--d, 0s) + 1.55s); }
+.scene .landmark-art.build .halo { animation: halo-in 1.6s ease-out both; animation-delay: calc(var(--d, 0s) + 1.2s); }
+@keyframes scaffold { 0% { opacity: 0; transform: scaleY(0); } 14% { opacity: .75; transform: scaleY(1); } 72% { opacity: .75; } 100% { opacity: 0; } }
+@keyframes raise { 0% { transform: scaleY(.04) scaleX(.9); } 65% { transform: scaleY(1.03) scaleX(1); } 100% { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) {
-  .scene .layer { transition: none; }
+  .scene .layer, .scene .landmarks { transition: none; }
   .scene .twinkle { animation: none; }
   .scene .streak-body.go { animation: streak-still 1.6s ease forwards; }
   @keyframes streak-still { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
-  .scene .landmark-art, .scene .landmark-art .win, .scene .landmark-art .halo { animation: none; }
+  .scene .landmark-art, .scene .landmark-art .house, .scene .landmark-art .win, .scene .landmark-art .halo { animation: none; }
+  .scene .landmark-art .scaffold { display: none; }
 }
 
 /* ----- top bar ----- */
@@ -101,16 +113,20 @@ h2.display { font-size: clamp(2rem, 4.6vw, 4.2rem); }
 .btn.solid:hover { background: var(--ink); border-color: var(--ink); }
 
 /* ----- home ----- */
-.hero { min-height: 92vh; display: grid; align-content: end; padding-bottom: clamp(4rem, 12vh, 9rem); padding-top: 6vh; position: relative; }
+/* overflow: clip — the magnified orbit rings (3D-rotated) would otherwise count as scrollable width; the hero is full-width, so this only clips at the viewport edges */
+.hero { min-height: 92vh; display: grid; align-content: end; padding-bottom: clamp(4rem, 12vh, 9rem); padding-top: 6vh; position: relative; overflow: clip; }
 .hero .wrap { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
 .hero h1 { text-shadow: 0 2px 30px rgba(0,0,0,.45); }
 .hero .lede { margin: 1.5rem 0 0; text-shadow: 0 1px 12px rgba(0,0,0,.5); }
-/* the portrait: a small translucent disc the ridges cross behind; pointing at it magnifies it like a lens */
-.portrait-wrap { position: relative; width: clamp(132px, 16vw, 210px); aspect-ratio: 1; justify-self: end; z-index: 2; }
-.portrait { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--line); background: radial-gradient(circle at 40% 35%, rgba(244,234,217,.16), rgba(8,9,18,.7) 70%); display: grid; place-items: center; text-align: center; color: var(--ink-soft); font-size: .85rem; padding: 1rem; overflow: hidden; box-shadow: 0 0 0 10px rgba(242,182,90,.06), 0 0 60px rgba(242,182,90,.12); cursor: zoom-in; transform-origin: 100% 100%; transition: transform .6s cubic-bezier(.2,.8,.2,1), box-shadow .6s, border-color .6s; }
+/* the portrait: a small translucent disc the ridges cross behind; pointing at it magnifies it like a lens.
+   The lens scale sits on the wrapper, so the two orbit rings and their lights grow with the disc (they belong to it).
+   The origin is past the right edge so the magnified outer ring stays inside the viewport instead of being cut off. */
+.portrait-wrap { position: relative; width: clamp(132px, 16vw, 210px); aspect-ratio: 1; justify-self: end; z-index: 2; transform-origin: 155% 100%; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.portrait-wrap:hover, .portrait-wrap:focus-within, .portrait-wrap:has(.zoomed) { transform: scale(1.9); }
+.portrait { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--line); background: radial-gradient(circle at 40% 35%, rgba(244,234,217,.16), rgba(8,9,18,.7) 70%); display: grid; place-items: center; text-align: center; color: var(--ink-soft); font-size: .85rem; padding: 1rem; overflow: hidden; box-shadow: 0 0 0 10px rgba(242,182,90,.06), 0 0 60px rgba(242,182,90,.12); cursor: zoom-in; transition: box-shadow .6s, border-color .6s; }
 .portrait img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
 .portrait::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 22%, rgba(255,255,255,.22), transparent 32%); opacity: 0; transition: opacity .6s; pointer-events: none; }
-.portrait-wrap:hover .portrait, .portrait:focus, .portrait.zoomed { transform: scale(1.9); border-color: rgba(242,182,90,.7); box-shadow: 0 0 0 6px rgba(242,182,90,.14), 0 0 0 7px rgba(242,182,90,.5), 0 24px 70px rgba(0,0,0,.55); outline-offset: 10px; }
+.portrait-wrap:hover .portrait, .portrait:focus, .portrait.zoomed { border-color: rgba(242,182,90,.7); box-shadow: 0 0 0 6px rgba(242,182,90,.14), 0 0 0 7px rgba(242,182,90,.5), 0 24px 70px rgba(0,0,0,.55); outline-offset: 10px; }
 .portrait-wrap:hover .portrait img, .portrait:focus img, .portrait.zoomed img { transform: scale(1.12); }
 .portrait-wrap:hover .portrait::after, .portrait:focus::after, .portrait.zoomed::after { opacity: 1; }
 .portrait.zoomed { cursor: zoom-out; }
@@ -124,7 +140,7 @@ h2.display { font-size: clamp(2rem, 4.6vw, 4.2rem); }
 .orbit-ring::before { content: ''; position: absolute; left: 50%; top: -3px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #ffd98a; box-shadow: 0 0 8px 2px rgba(255,217,138,.6); }
 @keyframes orbit { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .portrait, .portrait img, .portrait::after { transition: none; }
+  .portrait-wrap, .portrait, .portrait img, .portrait::after { transition: none; }
   .orbit-ring { animation: none; }
 }
 .scroll-hint { position: absolute; left: var(--gutter); bottom: 1.4rem; font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-dim); margin: 0; }
@@ -335,8 +351,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
 /* ----- small screens ----- */
 @media (max-width: 760px) {
   .hero .wrap { grid-template-columns: 1fr; }
-  .portrait-wrap { order: -1; width: 120px; justify-self: start; margin-left: 1.5rem; }
-  .portrait { transform-origin: 0 100%; }
+  .portrait-wrap { order: -1; width: 120px; justify-self: start; margin-left: 1.5rem; transform-origin: -5% 100%; }   /* the lens ends up centred on a phone */
   .scroll-hint { display: none; }
   .place, .place:nth-child(even) { grid-template-columns: 1fr; }
   .place:nth-child(even) .place-art { order: 0; }
