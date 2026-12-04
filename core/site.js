@@ -99,6 +99,7 @@ export async function loadSite() {
   apply();
   watchView(site);
   keepScroll();
+  import('./device-note.js').then(m => m.showDeviceNote(site.lang)).catch(() => {}); // 手機上提示電腦版有更多互動
   return site;
 }
 
