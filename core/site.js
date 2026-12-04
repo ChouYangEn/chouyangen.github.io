@@ -1,6 +1,7 @@
-// 所有版型共用的 API：載入內容、雙語、經歷、Gallery 狀態、開啟作品、捲動位置。只給資料和行為，不帶任何樣式。說明見 core/README.md。
+// 所有版型共用的 API：載入內容、雙語、經歷、Gallery 狀態、開啟作品、預覽短片、捲動位置。只給資料和行為，不帶任何樣式。說明見 core/README.md。
 import { defaults, readState, writeState, query, tagsOf, readView, withView, scrollKey } from './gallery.js';
 import { sortJourney, groupJourney, period } from './journey.js';
+import { clipRange, pastEnd, decide, frugal } from './preview.js';
 
 const ROOT = new URL('../', import.meta.url);
 const LANG_KEY = 'site-lang';
@@ -9,6 +10,9 @@ const isExternal = url => /^https?:/i.test(url);
 /** 新加的介面文字；data/site.json 的 ui 有寫就用那邊的。 */
 const UI_DEFAULTS = {
   newTab: { zh: '（在新分頁開啟）', en: '(opens in a new tab)' },
+  previewHover: { zh: '{title}：預覽影片，按一下打開作品', en: '{title}: preview clip, click to open' },
+  previewTap: { zh: '{title}：按一下播放預覽影片，再按一下打開作品', en: '{title}: click to play a preview clip, click again to open' },
+  previewOpen: { zh: '{title}：打開作品', en: '{title}: open' },
 };
 
 /** 建立元素。文字一律當純文字，不會被當成 HTML。on* 是事件，null／false 的屬性略過。 */
@@ -51,6 +55,8 @@ export async function loadSite() {
     ...p,
     url: new URL(p.url, ROOT).href,
     cover: p.cover && new URL(p.cover, ROOT).href,
+    preview: p.preview?.src ? { start: 0, end: null, ...p.preview, src: new URL(p.preview.src, ROOT).href,
+      poster: p.preview.poster ? new URL(p.preview.poster, ROOT).href : null } : null,
     external: isExternal(p.url),
   }));
   const listeners = new Set();
@@ -206,6 +212,117 @@ function watchView(site) {
   };
   addEventListener('popstate', sync);
   if (new URLSearchParams(location.search).has('view')) setTimeout(sync, 0);   // 等版型第一次畫完
+}
+
+const HOVER_DELAY = 150;   // 滑鼠停這麼久（毫秒）才算想看，只是經過不載入影片
+let playingPreview = null; // 整頁同時只播一個
+let watchingHidden = false;
+const plainClick = e => !(e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey);
+
+/**
+ * 作品的預覽：一個連結（<a class="preview">），裡面是靜態圖，作品有 preview 時再加一支靜音短片。沒有樣式，說明見 core/README.md。
+ * cover：版型平常放的靜態圖，網址或版型自己畫的元素都可以；沒給就用作品的封面。作品的 preview 有 poster 時優先用 poster（跟短片接得上）。
+ * - 滑鼠停在上面或用鍵盤移過來：從 start 播到 end（或影片結尾），播完、移開都回到靜態圖。
+ * - 觸控：第一下播，播的時候再點一下打開作品。減少動態、省流量或網路很慢時也一樣：不自動播、不預先載入，點了才播。
+ * - 播放中點一下、按 Enter，或作品沒有預覽：打開作品（openProject；外部網址照連結在新分頁開）。
+ * - 影片第一次想看時才載入；整頁同時只播一個；分頁藏起來或捲出畫面就停。
+ * class：.preview、.preview-still、.preview-video、.preview-badge；狀態 .has-preview、.is-loading、.is-playing、.needs-click。
+ */
+export function previewMedia(site, project, { cover } = {}) {
+  const clip = project.preview;
+  const title = site.t(project.title);
+  const autoplay = () => !reducedMotion() && !frugal(navigator.connection);
+  const label = () => site.t(!clip ? 'previewOpen' : autoplay() ? 'previewHover' : 'previewTap', { title });
+  const image = clip?.poster ?? (typeof cover === 'string' ? cover : project.cover);
+  const still = cover instanceof Node && !clip?.poster ? cover : image ? el('img', { src: image, alt: '', loading: 'lazy', decoding: 'async' }) : el('span');
+  still.classList.add('preview-still');
+  const attrs = project.external ? externalAttrs(site, project.url) : { href: project.url };
+  const root = el('a', { ...attrs, class: 'preview', 'aria-label': label(), 'data-slug': project.slug }, still);
+  if (!clip) {
+    root.addEventListener('click', e => { if (!plainClick(e) || project.external) return; e.preventDefault(); openProject(site, project); });
+    return root;
+  }
+
+  const video = el('video', { class: 'preview-video', muted: true, playsinline: true, preload: 'none', 'aria-hidden': 'true', tabindex: '-1',
+    disablepictureinpicture: true, disableremoteplayback: true });
+  video.muted = true;
+  root.append(video, el('span', { class: 'preview-badge', 'aria-hidden': 'true' }, '▶'));
+  root.classList.add('has-preview');
+  let state = 'still', range = clipRange(clip), broken = false, hoverTimer = 0, lastPointer = null, skipFocus = false, seen = null;
+  const ctx = input => ({ state, hasPreview: !broken, autoplay: autoplay(), input });
+  const refresh = () => { root.classList.toggle('needs-click', !autoplay()); root.setAttribute('aria-label', label()); };
+  const setState = next => {
+    state = next;
+    root.classList.toggle('is-loading', next === 'loading');
+    root.classList.toggle('is-playing', next === 'playing');
+  };
+  const self = { stop };
+  refresh();
+
+  function begin() {   // 知道影片長度之後：跳到 start 再播
+    if (state === 'still') return;
+    range = clipRange(clip, video.duration);
+    if (Math.abs(video.currentTime - range.start) > 0.05) video.currentTime = range.start;
+    video.play().catch(() => { if (state !== 'still' && video.paused) stop(); });
+  }
+  function play() {
+    if (playingPreview && playingPreview !== self) playingPreview.stop();   // decide('other')
+    playingPreview = self;
+    setState('loading');
+    if (!video.getAttribute('src')) { video.preload = 'auto'; video.src = clip.src; }
+    if (video.readyState >= 1) begin(); else video.addEventListener('loadedmetadata', begin, { once: true });
+    seen ??= typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) act(decide('away', ctx())); }) : null;
+    seen?.observe(root);
+  }
+  function stop() {
+    clearTimeout(hoverTimer);
+    if (playingPreview === self) playingPreview = null;
+    seen?.disconnect();
+    if (state === 'still') return;
+    setState('still');
+    video.pause();
+  }
+  function act(action) {
+    if (action === 'play') play();
+    else if (action === 'stop') stop();
+    else if (action === 'open') { stop(); skipFocus = true; if (!project.external) openProject(site, project); }
+  }
+
+  video.addEventListener('playing', () => { if (state !== 'still') setState('playing'); });
+  video.addEventListener('timeupdate', () => { if (state === 'playing' && pastEnd(video.currentTime, range)) act(decide('end', ctx())); });
+  video.addEventListener('ended', () => act(decide('end', ctx())));
+  video.addEventListener('error', () => { broken = true; stop(); });   // 影片壞了就只當一張圖，點了照樣打開作品
+
+  const hovering = e => e.pointerType === 'mouse' || e.pointerType === 'pen';
+  root.addEventListener('pointerdown', e => { lastPointer = { type: e.pointerType, at: e.timeStamp }; });
+  root.addEventListener('pointerenter', e => {
+    if (!hovering(e)) return;
+    skipFocus = false;
+    refresh();
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(() => act(decide('enter', ctx(e.pointerType))), HOVER_DELAY);
+  });
+  root.addEventListener('pointerleave', e => { if (hovering(e)) { clearTimeout(hoverTimer); act(decide('leave', ctx())); } });
+  root.addEventListener('focus', () => {
+    refresh();
+    if (skipFocus) { skipFocus = false; return; }   // 檢視窗關掉後焦點回來，不要又自己播
+    if (root.matches(':focus-visible')) act(decide('focus', ctx('keyboard')));
+  });
+  root.addEventListener('blur', () => act(decide('blur', ctx())));
+  root.addEventListener('click', e => {
+    if (!plainClick(e)) return;   // Ctrl／Shift／中鍵：照一般連結
+    const recent = lastPointer && e.timeStamp - lastPointer.at < 1500 ? lastPointer.type : null;
+    const action = decide('activate', ctx(e.pointerType || recent || (e.detail === 0 ? 'keyboard' : 'mouse')));
+    if (action === 'open' && project.external) { stop(); return; }   // 讓連結自己在新分頁打開
+    e.preventDefault();
+    act(action);
+  });
+  if (!watchingHidden) {
+    watchingHidden = true;
+    document.addEventListener('visibilitychange', () => { if (document.hidden) playingPreview?.stop(); });
+  }
+  return root;
 }
 
 /**
