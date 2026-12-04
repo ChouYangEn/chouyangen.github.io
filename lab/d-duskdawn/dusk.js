@@ -1,5 +1,53 @@
 // Dusk to dawn — shared view code. Content and behaviour come from core/site.js; this file only draws.
+//
+// Where a project's building stands (the shared rule for growing designs, core/README.md「會長大的設計」):
+//   A project's fixed place = its index among projects of the SAME CATEGORY in data/lab-projects.json order
+//   (studio and the importer append new projects at the end, so that index never changes).
+//   BUILDING_SITES[category] is that category's ordered list of sites on the ridges: project n of a category takes site n,
+//   and a building that already stands never moves when a new project arrives. The building's shape (cabin, tower, ferry,
+//   tent, lighthouse) still comes from the slug (placeFor); the site only says where it stands.
+//   When a category has more projects than sites, the extra ones are still built, spread along the middle of the front
+//   ridge (behind the cards), and one console.info says so; adding sites or redrawing the village is the owner's call then.
+//   A site: x is a fraction of the sky's width; ridge 4 is the front ridge (full size), ridge 3 the one behind (smaller,
+//   its foot often hidden by the front ridge). Products and tools stand in front (left / right margin beside the cards),
+//   libraries and play pieces on the ridge behind. Occupied today (2026-12): product 2 of 3, tool 4 of 5, library 4 of 5, play 1 of 3.
 import { el, linkAttrs, renderBlocks, reducedMotion, openProject } from '../../core/site.js';
+
+const BUILDING_SITES = {
+  product: [{ x: .05, ridge: 4 }, { x: .125, ridge: 4 }, { x: .2, ridge: 4 }],
+  tool:    [{ x: .95, ridge: 4 }, { x: .875, ridge: 4 }, { x: .8, ridge: 4 }, { x: .725, ridge: 4 }, { x: .65, ridge: 4 }],
+  library: [{ x: .03, ridge: 3 }, { x: .09, ridge: 3 }, { x: .15, ridge: 3 }, { x: .21, ridge: 3 }, { x: .27, ridge: 3 }],
+  play:    [{ x: .97, ridge: 3 }, { x: .91, ridge: 3 }, { x: .85, ridge: 3 }],
+};
+/** The n-th project past the end of its category's site list: along the middle of the front ridge, spread by the golden angle. */
+const overflowSite = n => ({ x: .32 + ((n * .618) % 1) * .36, ridge: 4 });
+
+/* ---------- which projects the visitor has opened (so the gallery can build their houses again on the next visit) ----------
+   One small localStorage key: { o: slugs opened, s: slugs whose house the gallery has already shown standing }.
+   Opening a project adds it to `o` and takes it out of `s`; a gallery visit builds `o` minus `s` with the effect, the rest settled. */
+const BUILT_KEY = 'dusk.built', BUILT_MAX = 40;
+function builtMemory() {
+  try { const m = JSON.parse(localStorage.getItem(BUILT_KEY)); if (m && Array.isArray(m.o) && Array.isArray(m.s)) return m; } catch { /* no storage or bad data: start empty */ }
+  return { o: [], s: [] };
+}
+function saveBuilt(m) { try { localStorage.setItem(BUILT_KEY, JSON.stringify(m)); } catch { /* not allowed to store: the effect just will not replay */ } }
+function rememberOpened(slug) {
+  const m = builtMemory();
+  m.o = [...m.o.filter(s => s !== slug), slug].slice(-BUILT_MAX);
+  m.s = m.s.filter(s => s !== slug);
+  saveBuilt(m);
+}
+/**
+ * Build the houses of the projects opened before: the ones opened since the gallery last showed them play the build effect
+ * (scaffold, house rises, windows light), the others simply stand. Returns how many were built with the effect.
+ */
+export function rebuildRemembered(site, scene) {
+  const m = builtMemory(), bySlug = new Map(site.projects.map(p => [p.slug, p]));
+  const fresh = m.o.filter(s => !m.s.includes(s) && bySlug.has(s));
+  scene.landmarks(m.o.filter(s => bySlug.has(s)).map(slug => ({ project: bySlug.get(slug), mode: fresh.includes(slug) ? 'build' : 'settled' })));
+  if (fresh.length) { m.s = m.o.slice(); saveBuilt(m); }
+  return fresh.length;
+}
 
 export const copy = {
   theme: { zh: '黃昏到黎明', en: 'Dusk to dawn' },
@@ -130,6 +178,9 @@ export function mountScene(site, { progress = 0, walker = .2 } = {}) {
   const svg = scene.querySelector('svg');
   const q = sel => svg.querySelector(sel);
   const ridgesG = q('.ridges'), starsG = q('.stars'), lanternsG = q('.lanterns'), landmarksG = q('.landmarks'), walkerG = q('.walker'), moon = q('.moon'), sun = q('.sun'), streak = q('.streak'), streakBody = q('.streak-body');
+  // buildings on the ridge behind the front one: drawn between those two ridge layers, so the front ridge hides their feet
+  const landmarksBackG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  landmarksBackG.setAttribute('class', 'landmarks landmarks-back');
 
   // stars: fixed seed so the sky is the same every visit
   const rnd = rand(7);
@@ -145,9 +196,9 @@ export function mountScene(site, { progress = 0, walker = .2 } = {}) {
 
   let W = 1440, lanternXs = [];
   // walker: null follows the hour (the long walk home); a number is a fixed place on the path that walkTo() can move
+  // landmarks: one per opened project, { slug, kind, site, mode }; mode is grow (opened just now) / build (return visit) / settled
   const state = { p: progress, lit: new Set(), walker, landmarks: [] };
-  // in the side margins first (beside the card grid, where the landscape shows), then further in
-  const LANDMARK_SLOTS = [.05, .95, .11, .89, .17, .83];
+  let overflowNoted = false;
 
   function build() {
     W = Math.max(380, Math.round(innerWidth / Math.max(innerHeight, 320) * H));
@@ -159,6 +210,7 @@ export function mountScene(site, { progress = 0, walker = .2 } = {}) {
       d += ` L${W + 220} ${H + 100} Z`;
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('d', d); path.setAttribute('class', `layer layer-${i}`); path.style.fill = `var(--r${i})`;
+      if (i === 4) ridgesG.append(landmarksBackG);
       ridgesG.append(path);
     });
     // the path, a faint line just above the front ridge
@@ -173,12 +225,15 @@ export function mountScene(site, { progress = 0, walker = .2 } = {}) {
       <circle class="lantern-glow" cy="-34" r="70" fill="url(#glow)"/><line x1="0" y1="0" x2="0" y2="-30" stroke="#05060b" stroke-width="2.5"/>
       <rect class="glass" x="-4" y="-40" width="8" height="11" rx="1.5"/><path d="M-6 -40 L6 -40 L0 -46 Z" fill="#05060b"/></g>`).join('');
     sun.setAttribute('transform', `translate(${(W * .7).toFixed(0)} ${(ridgeY(0, W * .7) + 20).toFixed(0)})`);
-    drawLandmarks(true);
+    drawLandmarks();
     update();
   }
   function update() {
     const p = state.p, para = reducedMotion() ? 0 : 1;
-    ridgesG.querySelectorAll('.layer').forEach((layer, i) => { layer.style.transform = `translate(${(-p * (4 - i) * 38 * para).toFixed(1)}px, ${(p * (i - 2) * 16 * para).toFixed(1)}px)`; });
+    const shift = i => `translate(${(-p * (4 - i) * 38 * para).toFixed(1)}px, ${(p * (i - 2) * 16 * para).toFixed(1)}px)`;
+    ridgesG.querySelectorAll('.layer').forEach((layer, i) => { layer.style.transform = shift(i); });
+    // the buildings move with the ridge they stand on
+    landmarksBackG.style.transform = shift(3); landmarksG.style.transform = shift(4);
     const fixed = typeof state.walker === 'number';
     const wx = 70 + (fixed ? state.walker : p) * (W - 140);
     walkerG.setAttribute('transform', `translate(${wx.toFixed(1)} ${(ridgeY(4, wx) + 3).toFixed(1)}) scale(${state.facing < 0 ? '-1.15 1.15' : '1.15'})`);
@@ -211,25 +266,45 @@ export function mountScene(site, { progress = 0, walker = .2 } = {}) {
     streakBody.classList.remove('go'); streakBody.classList.toggle('short', narrow); void streakBody.getBoundingClientRect();
     streak.setAttribute('transform', `translate(${x.toFixed(0)} ${y.toFixed(0)})`); streakBody.classList.add('go');
   }
-  /** A building of this kind grows and lights up on the front ridge (the gallery opens a project). Up to six, each in its own spot. */
-  function landmark(kind) {
-    const known = state.landmarks.find(l => l.kind === kind);
-    if (known) known.fresh = true;
-    else state.landmarks.push({ kind, slot: state.landmarks.length % LANDMARK_SLOTS.length, fresh: true });
-    drawLandmarks(false);
+  /** The site a project's building stands on: site n of its category for the n-th project of that category (see the top of this file). */
+  function siteFor(project) {
+    const peers = site.projects.filter(p => p.category === project.category);
+    const n = peers.findIndex(p => p.slug === project.slug), list = BUILDING_SITES[project.category] ?? [];
+    if (n >= 0 && n < list.length) return list[n];
+    if (!overflowNoted) { overflowNoted = true; console.info(`dusk: category "${project.category}" has more projects than building sites (${list.length}); the extra ones stand along the middle of the ridge. Add sites to BUILDING_SITES in dusk.js to give them a place.`); }
+    return overflowSite(Math.max(0, n - list.length));
   }
-  function drawLandmarks(settled) {
-    landmarksG.innerHTML = state.landmarks.map(l => {
-      const x = LANDMARK_SLOTS[l.slot] * W, y = ridgeY(4, x) + 2;
+  /**
+   * A project's building stands on its site and lights up. mode: 'grow' (opened just now: it grows out of the ground),
+   * 'build' (a return visit: scaffold, the house rises, windows light one after another), 'settled' (already there, no animation).
+   */
+  function landmark(project, mode = 'grow') { landmarks([{ project, mode }]); }
+  /** Several at once (a return visit), drawn in one pass so each keeps its own animation and its turn in the stagger. */
+  function landmarks(entries) {
+    for (const { project, mode = 'grow' } of entries) {
+      let known = state.landmarks.find(l => l.slug === project.slug);
+      if (!known) { known = { slug: project.slug, kind: placeFor(project), site: siteFor(project) }; state.landmarks.push(known); }
+      known.mode = reducedMotion() ? 'settled' : mode;
+    }
+    drawLandmarks();
+  }
+  function drawLandmarks() {
+    const html = { 3: '', 4: '' };
+    let building = 0;
+    const narrow = W < 700;   // a phone sky: pull the sites in from the edges so no house stands half off-screen
+    for (const l of state.landmarks) {
+      const x = (narrow ? .12 + l.site.x * .76 : l.site.x) * W, y = ridgeY(l.site.ridge, x) + 2, scale = l.site.ridge === 4 ? 1.25 : 1;
       const art = places[l.kind].replace(/class="win( beacon)?"/g, 'class="win"').replace(/class="halo"/g, 'class="halo" fill="url(#glow)"').replace(/#0d0f1a/g, '#05060b');
-      const cls = settled || !l.fresh ? 'landmark-art settled' : 'landmark-art';
-      l.fresh = false;
-      return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(1.25) translate(-160 -200)"><g class="${cls}">${art}</g></g>`;
-    }).join('');
+      const mode = l.mode ?? 'settled';
+      l.mode = 'settled';   // an animation plays once; any later redraw (resize, another building) shows it standing
+      const stagger = mode === 'build' ? ` style="--d:${(building++ * .35).toFixed(2)}s"` : '';
+      html[l.site.ridge] += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${scale}) translate(-160 -200)"><g class="landmark-art ${mode}"${stagger}>${mode === 'build' ? SCAFFOLD : ''}<g class="house">${art}</g></g></g>`;
+    }
+    landmarksG.innerHTML = html[4]; landmarksBackG.innerHTML = html[3];
   }
   addEventListener('resize', build, { passive: true });
   applyHour(progress); build();
-  activeScene = { setProgress, setLantern, shootingStar, walkTo, lanternAt, landmark, get progress() { return state.p; } };
+  activeScene = { setProgress, setLantern, shootingStar, walkTo, lanternAt, landmark, landmarks, get progress() { return state.p; } };
   return activeScene;
 }
 let activeScene = null;
@@ -285,6 +360,8 @@ const places = {
   lighthouse: `<path d="M148 200 L152 110 L168 110 L172 200 Z" fill="#0d0f1a"/><rect x="146" y="98" width="28" height="14" fill="#0d0f1a"/><rect x="152" y="100" width="16" height="10" class="win"/><path d="M168 105 L250 70 L250 140 Z" fill="#ffd98a" opacity=".12"/><circle cx="160" cy="105" r="36" class="halo"/>`,
 };
 const placeNames = Object.keys(places);
+/** The scaffold around a house being built on a return visit (same drawing space as `places`; it rises first, then fades). */
+const SCAFFOLD = `<g class="scaffold" fill="none" stroke="#f2b65a" stroke-width="1.3" stroke-dasharray="5 3"><rect x="106" y="90" width="108" height="110"/><line x1="106" y1="127" x2="214" y2="127"/><line x1="106" y1="164" x2="214" y2="164"/><line x1="142" y1="90" x2="142" y2="200"/><line x1="178" y1="90" x2="178" y2="200"/><line x1="106" y1="200" x2="214" y2="90"/><line x1="214" y1="80" x2="214" y2="90"/><line x1="214" y1="80" x2="262" y2="80"/><line x1="250" y1="80" x2="250" y2="98"/></g>`;
 export const svgTitle = text => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'title'); n.textContent = text; return n; };
 const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 export const placeFor = project => placeNames[(hash(project.slug) + project.slug.length * 3) % placeNames.length];
@@ -349,7 +426,8 @@ export function makeCard(site, project) {
 function flipOpen(event, site, project, card) {
   const link = event.target.closest('a');
   if (!link || link.href !== project.url || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  activeScene?.landmark(placeFor(project));
+  rememberOpened(project.slug);
+  activeScene?.landmark(project);
   if (reducedMotion()) return;
   if (card.classList.contains('flipped')) { event.preventDefault(); return; }
   card.classList.add('flipped');

@@ -48,21 +48,33 @@ img { max-width: 100%; display: block; }
 @keyframes streak { 0% { opacity: 0; transform: translate(0,0); } 10% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-560px, 320px); } }
 .scene .streak-body.short.go { animation-name: streak-short; }   /* a narrow (phone) sky: shorter flight so it stays in view */
 @keyframes streak-short { 0% { opacity: 0; transform: translate(0,0) scale(.75); } 10% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-260px, 150px) scale(.75); } }
-/* a building that grows and lights up on the ridge (the gallery opens a project) */
-.scene .landmark-art { transform-box: fill-box; transform-origin: 50% 100%; animation: grow 1.3s cubic-bezier(.2,.9,.25,1.05) both; }
-.scene .landmark-art.settled { animation: none; }
-.scene .landmark-art .win { fill: #ffd98a; animation: light-up 1.6s ease-out both; }
-.scene .landmark-art .halo { animation: halo-in 1.8s ease-out both; }
-.scene .landmark-art.settled .win, .scene .landmark-art.settled .halo { animation: none; }
+/* the buildings on the ridges: they move with their ridge (dusk.js writes the same transform as the ridge layer) */
+.scene .landmarks { transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+.scene .landmark-art .win { fill: #ffd98a; }
+/* .grow: a project opened just now, the house grows out of the ground and lights up */
+.scene .landmark-art.grow { transform-box: fill-box; transform-origin: 50% 100%; animation: grow 1.3s cubic-bezier(.2,.9,.25,1.05) both; }
+.scene .landmark-art.grow .win { animation: light-up 1.6s ease-out both; }
+.scene .landmark-art.grow .halo { animation: halo-in 1.8s ease-out both; }
 @keyframes grow { from { transform: scale(.05); } to { transform: scale(1); } }
 @keyframes light-up { 0%, 55% { fill: #2a2520; } 100% { fill: #ffd98a; } }
 @keyframes halo-in { 0%, 50% { opacity: 0; } 100% { opacity: 1; } }
+/* .build: a return visit, the houses of the projects opened before are built again, one after another (--d is each house's turn):
+   a scaffold rises, the house rises inside it, the windows light, the scaffold fades. Transforms and opacity only. */
+.scene .landmark-art.build .scaffold { transform-box: fill-box; transform-origin: 50% 100%; animation: scaffold 1.9s ease-out both; animation-delay: var(--d, 0s); }
+.scene .landmark-art.build .house { transform-box: fill-box; transform-origin: 50% 100%; animation: raise 1.1s cubic-bezier(.3,.9,.3,1.02) both; animation-delay: calc(var(--d, 0s) + .35s); }
+.scene .landmark-art.build .win { animation: light-up 1.1s ease-out both; animation-delay: calc(var(--d, 0s) + 1.05s); }
+.scene .landmark-art.build .win ~ .win { animation-delay: calc(var(--d, 0s) + 1.3s); }
+.scene .landmark-art.build .win ~ .win ~ .win { animation-delay: calc(var(--d, 0s) + 1.55s); }
+.scene .landmark-art.build .halo { animation: halo-in 1.6s ease-out both; animation-delay: calc(var(--d, 0s) + 1.2s); }
+@keyframes scaffold { 0% { opacity: 0; transform: scaleY(0); } 14% { opacity: .75; transform: scaleY(1); } 72% { opacity: .75; } 100% { opacity: 0; } }
+@keyframes raise { 0% { transform: scaleY(.04) scaleX(.9); } 65% { transform: scaleY(1.03) scaleX(1); } 100% { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) {
-  .scene .layer { transition: none; }
+  .scene .layer, .scene .landmarks { transition: none; }
   .scene .twinkle { animation: none; }
   .scene .streak-body.go { animation: streak-still 1.6s ease forwards; }
   @keyframes streak-still { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
-  .scene .landmark-art, .scene .landmark-art .win, .scene .landmark-art .halo { animation: none; }
+  .scene .landmark-art, .scene .landmark-art .house, .scene .landmark-art .win, .scene .landmark-art .halo { animation: none; }
+  .scene .landmark-art .scaffold { display: none; }
 }
 
 /* ----- top bar ----- */

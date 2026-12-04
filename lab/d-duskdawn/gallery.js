@@ -1,9 +1,13 @@
 import { loadSite, createGallery } from '../../core/site.js';
-import { copy, el, mountScene, mountChrome, makeCard, blocksFor } from './dusk.js';
+import { copy, el, mountScene, mountChrome, makeCard, blocksFor, rebuildRemembered } from './dusk.js';
 
 const site = await loadSite();
-mountScene(site, { progress: 1, walker: .86 });
+const scene = mountScene(site, { progress: 1, walker: .86 });
 mountChrome(site, { hourLabel: 'dawn' }).setClock(1);
+// the houses of the projects opened before stand in the landscape; the ones opened since the last visit get built on arrival
+// (also when the browser restores this page from its back/forward cache after "open full page")
+rebuildRemembered(site, scene);
+addEventListener('pageshow', e => { if (e.persisted) rebuildRemembered(site, scene); });
 const main = document.getElementById('main');
 const page = site.page('gallery');
 
