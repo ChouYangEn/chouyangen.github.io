@@ -1,6 +1,8 @@
-// Chapters — home: the whole story on one page, eight chapters at most (empty ones are skipped and the numbering closes up).
+// Chapters — home: the whole story in five stages. Start (who, now, a count), Work (one big, one medium, a row of small),
+// Lately (a heat map of additions, the latest items, big numbers), Path (experience and tools), Goal (contact and footer).
+// Everything comes from the shared data; where the owner has not filled something in, the tile says so instead of inventing.
 import { loadSite, previewMedia } from '../../core/site.js';
-import { copy, el, linkAttrs, mountChrome, mountRail, chapterHead, chapterNo, reveal, card, drawnCover, blocksFor, footer, isTodo, latestFirst, extra } from './chapters.js';
+import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, stageTag, reveal, heatMap, drawnCover, iconBox, miniTile, blocksFor, goalStage, isTodo, latestFirst, extra, categoryOf, currentTheme, onTheme, themeClick } from './chapters.js';
 
 const site = await loadSite();
 mountChrome(site, { pageId: 'home' });
@@ -10,122 +12,149 @@ const page = site.page('home');
 function render() {
   const t = (k, v) => site.t(k, v);
   const x = extra(site);
-  const chapters = [];   // { id, n, title, node }
-  const add = (id, key, build) => {
-    const n = chapters.length + 1, title = t(copy.ch[key]);
-    const body = build(n, title);
-    if (!body) return;
-    chapters.push({ id, n, title, node: el('section', { class: `chapter ch-${id}`, id, 'aria-labelledby': `${id}-h` }, el('div', { class: 'wrap' }, chapterHead(site, n, title, { id: `${id}-h` }), body)) });
-  };
-  const categoryOf = p => { const c = site.categories.find(c => c.id === p.category); return c ? t(c.label) : p.category; };
   const nf = n => n.toLocaleString(site.lang === 'zh' ? 'zh-Hant-TW' : 'en');
+  const byDate = [...site.projects].sort(latestFirst);
+  const dated = site.projects.filter(p => p.added).sort(latestFirst);
+  const hosted = site.projects.filter(p => !p.external);
+  const clips = site.projects.filter(p => p.preview);
+  const names = [t(copy.s1), t(copy.s2), t(copy.s3), t(copy.s4), t(copy.s5)];
+  document.title = `${site.name} — ${t(copy.theme)}`;
 
-  // 1 — opening: who, in three beats; a live status line when there is one; photo and the one honest number
-  add('open', 'open', () => el('div', { class: 'hero' },
-    el('div', {},
-      el('p', { class: 'overline hello' }, t(copy.hello)),
-      el('h1', {}, site.name),
-      el('p', { class: 'lede' }, t(site.intro)),
-      x.now && el('p', { class: 'now' }, el('span', {}, t(copy.nowLabel)), el('b', {}, t(x.now))),
-      el('div', { class: 'actions' },
-        el('a', { class: 'btn solid', href: 'gallery.html' }, t(copy.seeWorks)),
-        el('a', { class: 'btn', href: 'journey.html' }, t(copy.seeJourney)),
-        el('a', { class: 'btn', ...linkAttrs(site, site.github) }, 'GitHub'))),
-    el('div', { class: 'aside-tiles' },
-      el('div', { class: 'tile portrait reveal', role: 'img', 'aria-label': site.photo ? site.name : t(copy.photoNote) },
-        site.photo ? el('img', { src: site.photo, alt: '' }) : el('span', { class: 'photo-note' }, t(copy.photoNote))),
-      el('div', { class: 'tile reveal' },
-        el('p', { class: 'num', 'data-count': String(site.projects.length) }, String(site.projects.length)),
-        el('p', { class: 'num-k' }, t(copy.projectsCount))))));
-
-  // 2 — how I work: the about line; principles only when the owner has written some
-  add('how', 'how', () => el('div', {},
-    el('p', { class: 'lede reveal' }, t(site.about)),
-    x.principles.length ? el('ol', { class: 'principles' }, x.principles.map(p => el('li', { class: 'reveal' },
-      p.title && el('h3', {}, t(p.title)), p.text && el('p', { class: 'muted' }, t(p.text))))) : null));
-
-  // 3 — selected work: the first featured project as the headline (its clip plays in place), the rest as cards
-  const [first, ...others] = site.featured;
-  const alsoMade = site.projects.filter(p => !p.focus).sort(latestFirst).slice(0, 4);
-  const headline = p => {
-    const title = t(p.title), story = p.story && typeof p.story === 'object' ? p.story : null;
-    const cover = previewMedia(site, p, { cover: p.cover ? undefined : drawnCover(site, p, { label: t(copy.noCover) + title }) });
-    return el('div', { class: 'headline' },
-      el('div', { class: 'reveal' }, cover),
-      el('div', { class: 'headline-text reveal' },
-        el('p', { class: 'overline' }, `${t(copy.firstPick)} · ${categoryOf(p)}`),
-        el('h3', {}, title),
-        el('p', { class: 'lede' }, t(p.summary)),
-        el('ul', { class: 'tags', 'aria-label': t(copy.tagsLabel) }, p.tags.map(s => el('li', {}, s))),
-        el('div', { class: 'actions' },
-          el('a', { class: 'btn solid', ...linkAttrs(site, p) }, t('open')),
-          p.repo && el('a', { class: 'btn', ...linkAttrs(site, p.repo) }, t('source')),
-          el('a', { class: 'btn', href: 'focus.html' }, t(copy.caseNotes))),
-        story?.problem && el('div', { class: 'story' }, el('div', { class: 'step' }, el('b', {}, t(copy.problem)), el('span', {}, t(story.problem))))));
+  /* ---- stage 1: start ---- */
+  // the status line: the owner's "now" when written; otherwise the latest addition, which is a fact the data holds
+  const latest = dated[0];
+  const doing = x.now
+    ? el('span', { class: 'k doing' }, el('span', { class: 'dot live' }), el('span', { class: 'doing-text' }, `${t(copy.nowLabel)} · ${t(x.now)}`))
+    : latest ? el('a', { class: 'k doing', ...linkAttrs(site, latest) }, el('span', { class: 'dot live' }), el('span', { class: 'doing-text' }, `${t(copy.latestAdded)} · ${t(latest.title)} · ${latest.added}`)) : null;
+  const intro = t(site.intro).split(/(?<=[。.!?])\s*/).filter(Boolean);
+  const hero = el('section', { class: 't c2 r2 hero', 'aria-labelledby': 'hero-h' },
+    el('div', { class: 'hero-fade' }),
+    el('div', { class: 'hero-top' },
+      site.photo ? el('img', { class: 'avatar', src: site.photo, alt: '', width: 56, height: 56 }) : el('span', { class: 'avatar-ph', 'aria-hidden': 'true' }, site.name.trim().charAt(0)),
+      doing),
+    el('h1', { class: 'h-hero', id: 'hero-h' }, `${t(copy.hi)} `, el('span', { class: 'acc' }, site.name), el('br'), intro[0] ?? ''),
+    el('p', { class: 'p small' }, intro.slice(1).join(' ')),
+    el('p', { class: 'p small' }, t(site.about)),
+    el('div', { class: 'hero-actions' },
+      el('a', { class: 'pill pill-dark', href: '#contact' }, t(copy.contactMe)),
+      el('a', { class: 'pill pill-line', href: 'journey.html' }, t(copy.aboutMe)),
+      el('span', { class: 'socials' }, el('a', { class: 'pill pill-line pill-ic', ...linkAttrs(site, site.github), 'aria-label': 'GitHub' }, icons.github()))));
+  const themeTile = el('button', { class: 't t-inv theme-tile', type: 'button' });
+  const paintThemeTile = () => {
+    const dark = currentTheme() === 'dark';
+    themeTile.replaceChildren(dark ? icons.sun() : icons.moon(), el('span', { class: 'theme-text' }, t(dark ? copy.themeTileLight : copy.themeTileDark)));
+    themeTile.setAttribute('aria-label', t(dark ? copy.toLight : copy.toDark));
   };
-  add('works', 'works', () => site.projects.length ? el('div', {},
-    first && headline(first),
-    (others.length || alsoMade.length) ? el('div', { class: 'more-works' },
-      el('p', { class: 'overline' }, t(copy.alsoMade)),
-      el('div', { class: 'cards' }, [...others, ...alsoMade].map(p => card(site, p)))) : null,
-    el('p', { class: 'see-all' }, el('a', { class: 'btn', href: 'gallery.html' }, `${t('seeAll')} · ${site.projects.length}`))) : null);
+  paintThemeTile();
+  themeTile.addEventListener('click', themeClick(themeTile));
+  const photo = el('a', { class: 't t-img r2 photo', href: 'journey.html', 'aria-label': site.photo ? `${site.name} · ${t(copy.photoCap)}` : `${t(copy.photoTodo)} · ${t(copy.photoCap)}` },
+    site.photo ? el('img', { class: 'fill', src: site.photo, alt: '' })
+      : el('span', { class: 'photo-ph', 'aria-hidden': 'true' }, placeholderPortrait()),
+    el('span', { class: 'cap' }, el('b', {}, site.photo ? site.name : t(copy.photoTodo)), el('span', { class: 'k' }, t(copy.photoCap))));
+  const count = el('a', { class: 't count', href: 'gallery.html' },
+    el('span', { class: 'count-mark', 'aria-hidden': 'true' }, icons.grid()),
+    el('span', { class: 'k' }, t(copy.madeThings)),
+    el('span', { class: 'num' }, el('span', { 'data-count': String(site.projects.length) }, nf(site.projects.length)), el('span', { class: 'unit' }, t(copy.piece))),
+    el('span', { class: 'p', style: 'font-size:14px' }, t(copy.countNote)));
+  const s1 = stage(1, { id: 'lv-1', children: [
+    el('div', { class: 'lv-head' }, stageTag(site, 1, names[0])),
+    el('div', { class: 'grid' }, hero, themeTile, photo, count)] });
 
-  // 4 — the road so far: three lines per entry, only entries that are really filled in; an empty track gets one honest line
-  add('path', 'path', () => el('div', {},
-    el('div', { class: 'tracks' }, site.journeyGroups.map(({ track, entries }) => {
-      const real = entries.filter(e => !isTodo(e));
-      return el('div', { class: 'track reveal' },
-        el('h3', {}, t(track.label)),
-        real.length ? el('ol', {}, real.slice(0, 3).map(e => el('li', {},
-          el('b', {}, t(e.title)),
-          e.org && el('span', {}, t(e.org)),
-          site.period(e) && el('span', {}, site.period(e))))) : el('p', { class: 'todo' }, t(copy.trackTodo)),
-        real.length > 3 && el('p', { class: 'more muted' }, t(copy.more, { n: real.length - 3 })));
-    })),
-    el('p', { class: 'see-all' }, el('a', { class: 'btn', href: 'journey.html' }, t(copy.fullJourney)))));
+  /* ---- stage 2: work ---- */
+  const [first, second] = site.featured;
+  const small = site.projects.filter(p => !p.focus).sort(latestFirst).slice(0, 4);
+  const openLabel = p => p.type === 'game' ? t(copy.play) : t(copy.openIt);
+  const bigTile = p => el('article', { class: 't c2 r2 big', 'aria-labelledby': `big-${p.slug}` },
+    el('div', { class: 'row' }, iconBox(site, p), el('div', { class: 'col gap-6' }, el('b', { class: 'name', id: `big-${p.slug}` }, t(p.title)), el('span', { class: 'k' }, categoryOf(site, p), p.added ? ` · ${p.added.slice(0, 4)}` : ''))),
+    el('p', { class: 'p big-text', style: 'margin-top:8px' }, t(p.summary)),
+    el('div', { class: 'tags' }, p.tags.map(s => el('span', { class: 'tag' }, s))),
+    el('div', { class: 'shot hide-m' }, previewMedia(site, p, { cover: p.cover ? undefined : drawnCover(site, p) })),
+    el('div', { class: 'actions row gap-8', style: 'margin-top:auto;flex-wrap:wrap' },
+      el('a', { class: 'pill pill-dark pill-sm', ...linkAttrs(site, p) }, openLabel(p)),
+      p.repo && el('a', { class: 'pill pill-line pill-sm', ...linkAttrs(site, p.repo) }, t(copy.source), el('span', { class: 'ext-mark' })),
+      el('a', { class: 'pill pill-soft pill-sm', href: `focus.html#case-${p.slug}` }, t(copy.caseNotes))));
+  const mediumTile = p => el('a', { class: 't c2 shot-tile', ...linkAttrs(site, p), 'aria-label': `${openLabel(p)}：${t(p.title)}` },
+    p.cover ? el('img', { class: 'shot-img', src: p.cover, alt: '', loading: 'lazy', decoding: 'async' }) : el('span', { class: 'shot-img' }, drawnCover(site, p)),
+    el('div', { class: 'col shot-text' },
+      el('span', { class: 'k' }, categoryOf(site, p)),
+      el('b', { class: 'name tt' }, t(p.title)),
+      el('p', { class: 'p', style: 'font-size:14px' }, t(p.summary)),
+      el('span', { class: 'pill pill-line pill-sm', style: 'margin-top:auto;align-self:flex-start' }, openLabel(p))));
+  const catsTile = el('a', { class: 't c2 cats', href: 'gallery.html' },
+    el('div', { class: 'row between' }, el('b', { class: 'tt' }, t(copy.byCategory)), el('span', { class: 'k' }, t(copy.piecesN, { n: site.projects.length }))),
+    el('div', {}, site.categories.map(c => {
+      const n = site.projects.filter(p => p.category === c.id).length;
+      return el('div', { class: 'li' }, el('span', { class: 'icon-box', 'aria-hidden': 'true' }),
+        el('span', { class: 'grow' }, el('b', {}, t(c.label))), el('span', { class: 'k' }, t(copy.piecesN, { n })));
+    })));
+  const s2 = stage(2, { id: 'lv-2', children: [el('div', { class: 'grid' },
+    el('div', { class: 'sec-h lv-sec' },
+      el('div', { class: 'stack' }, stageTag(site, 2, names[1]), el('h2', { class: 'h-sec' }, t(copy.pickTitle))),
+      el('a', { class: 'pill pill-line', href: 'gallery.html' }, t(copy.allN, { n: site.projects.length }), icons.arrow())),
+    first && bigTile(first),
+    second && mediumTile(second),
+    ...small.slice(0, 2).map(p => miniTile(site, p)),
+    catsTile,
+    ...small.slice(2).map(p => miniTile(site, p)))] });
 
-  // 5 — what I use: the owner's skill groups when written; otherwise the tags the projects already carry
+  /* ---- stage 3: lately ---- */
+  const heat = heatMap(site, dated.map(p => p.added), { weeks: 12 });
+  heat?.grid.classList.add('heat-lg');
+  const logTile = heat && el('a', { class: 't c2 log', href: 'gallery.html?sort=newest' },
+    el('div', { class: 'row between' }, el('b', { class: 'tt' }, t(copy.logTitle)), el('span', { class: 'k' }, t(copy.logRange, { from: heat.from, to: heat.to, weeks: heat.weeks }))),
+    heat.grid,
+    el('div', { class: 'row between' }, el('span', { class: 'k', style: 'font-weight:500' }, t(copy.logNote)),
+      el('span', { class: 'heat-legend' }, t(copy.less), el('span', { class: 'hc' }), el('span', { class: 'hc l1' }), el('span', { class: 'hc l2' }), el('span', { class: 'hc l3' }), el('span', { class: 'hc l4' }), t(copy.more))),
+    el('div', {}, dated.slice(0, 3).map(p => el('div', { class: 'li' }, iconBox(site, p, 'xs'), el('span', { class: 'entry' }, t(p.title), ' · ', t(p.summary)), el('span', { class: 'k' }, p.added)))));
+  const hereTile = hosted.length ? el('div', { class: 't here-list' },
+    el('b', { class: 'tt' }, t(copy.hereTitle)), el('span', { class: 'k' }, t(copy.hereNote)),
+    el('div', { style: 'margin-top:auto' }, hosted.slice(0, 3).map(p => el('a', { class: 'li', ...linkAttrs(site, p) }, iconBox(site, p, 'xs'), el('b', {}, t(p.title)))))) : null;
+  const figures = [[site.projects.length, copy.nProjects], [site.categories.length, copy.nCategories], [hosted.length, copy.nHosted], clips.length && [clips.length, copy.nClips]].filter(Boolean).slice(0, 3);
+  const statsTile = el('div', { class: 't stats' }, figures.map(([n, k]) => el('div', {}, el('div', { class: 'num', 'data-count': String(n), style: 'font-size:40px' }, nf(n)), el('div', { class: 'k' }, t(k)))));
+  const s3 = stage(3, { id: 'lv-3', children: [el('div', { class: 'grid' },
+    el('div', { class: 'sec-h lv-sec' }, el('div', { class: 'stack' }, stageTag(site, 3, names[2]), el('h2', { class: 'h-sec' }, t(copy.latelyTitle)))),
+    logTile, hereTile, statsTile)] });
+
+  /* ---- stage 4: path ---- */
+  const real = site.journey.filter(e => !isTodo(e));
+  const expRows = real.length
+    ? real.slice(0, 3).map(e => el('div', { class: 'li' }, el('span', { class: 'icon-box sm', 'aria-hidden': 'true' }, t(e.title).trim().charAt(0)),
+      el('span', { class: 'grow' }, el('b', {}, e.org ? t(e.org) : t(e.title)), el('span', { class: 'p', style: 'display:block' }, e.org ? t(e.title) : t(site.tracks.find(tr => tr.id === e.track)?.label ?? { zh: '', en: '' }))),
+      el('span', { class: 'k' }, site.period(e) ?? t(copy.todo))))
+    : site.journeyGroups.map(({ track, entries }) => el('div', { class: 'li is-todo' }, el('span', { class: 'icon-box sm dashed', 'aria-hidden': 'true' }, '·'),
+      el('span', { class: 'grow' }, el('b', {}, t(track.label)), el('span', { class: 'todo-note' }, t(copy.todoN, { n: entries.length }))), el('span', { class: 'k' }, t(copy.todo))));
+  const expTile = el('div', { class: `t c2 exp${real.length ? '' : ' todo-tile'}` }, el('b', { class: 'tt' }, t(copy.pathTile)), el('div', {}, expRows));
   const tagCounts = [...site.projects.flatMap(p => p.tags).reduce((m, s) => m.set(s, (m.get(s) ?? 0) + 1), new Map())].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  add('skills', 'skills', () => x.skills.length
-    ? el('div', { class: 'skills' }, x.skills.map(g => el('div', { class: 'skill-group reveal' }, g.group && el('h3', {}, t(g.group)), el('ul', { class: 'tags' }, g.items.map(s => el('li', {}, s))))))
-    : tagCounts.length ? el('div', {},
-      el('ul', { class: 'tags reveal', 'aria-label': t(copy.tagsLabel) }, tagCounts.map(([tag, n]) => el('li', {}, tag, el('small', { class: 'muted' }, ` ${n}`)))),
-      el('p', { class: 'muted small', style: 'margin-top:1rem' }, t(copy.fromTags))) : null);
+  const toolsTile = el('div', { class: 't c2 tools-tile' },
+    el('div', { class: 'row between' }, el('b', { class: 'tt' }, x.skills.length ? t(copy.skills) : t(copy.toolsTitle)), !x.skills.length && el('span', { class: 'k', style: 'font-weight:500' }, t(copy.toolsNote))),
+    x.skills.length
+      ? el('div', { class: 'col gap-10' }, x.skills.map(g => el('div', {}, g.group && el('span', { class: 'k' }, t(g.group)), el('div', { class: 'tags', style: 'margin-top:6px' }, g.items.map(s => el('span', { class: 'tag' }, s))))))
+      : el('div', { class: 'tags' }, tagCounts.map(([tag, n]) => el('span', { class: 'tag' }, tag, el('span', { class: 'n' }, String(n))))));
+  const s4 = stage(4, { id: 'lv-4', children: [el('div', { class: 'grid' },
+    el('div', { class: 'sec-h lv-sec' },
+      el('div', { class: 'stack' }, stageTag(site, 4, names[3]), el('h2', { class: 'h-sec' }, t(copy.pathTitle))),
+      el('a', { class: 'pill pill-line', href: 'journey.html' }, t(copy.fullPath), icons.arrow())),
+    expTile, toolsTile,
+    ...blocksFor(site, page))] });
 
-  // 6 — now: the status line and the projects with a date; skipped entirely when there is nothing true to say
-  const dated = site.projects.filter(p => p.added).sort(latestFirst).slice(0, 3);
-  add('now', 'now', () => (x.now || dated.length) ? el('div', {},
-    x.now && el('p', { class: 'lede reveal' }, t(x.now)),
-    dated.length ? el('div', { class: 'reveal' },
-      el('p', { class: 'overline', style: 'margin-top:1.5rem' }, t(copy.latest)),
-      el('ol', { class: 'latest' }, dated.map(p => el('li', {},
-        el('time', { datetime: p.added }, p.added),
-        el('div', {}, el('a', linkAttrs(site, p), t(p.title)), el('p', {}, t(p.summary))))))) : null) : null);
+  /* ---- stage 5: goal + footer ---- */
+  const s5 = goalStage(site, { home: true });
 
-  // 7 — in numbers: only what can be counted from the data
-  const hosted = site.projects.filter(p => !p.external).length, clips = site.projects.filter(p => p.preview).length;
-  const figures = [[site.projects.length, copy.nProjects], [site.categories.length, copy.nCategories], [hosted, copy.nHosted], clips > 0 && [clips, copy.nPreview]].filter(Boolean);
-  add('numbers', 'numbers', () => el('div', {},
-    el('div', { class: 'numbers' }, figures.map(([n, k]) => el('div', { class: 'tile reveal' }, el('p', { class: 'num', 'data-count': String(n) }, nf(n)), el('p', { class: 'num-k' }, t(k))))),
-    el('p', { class: 'muted small', style: 'margin-top:1rem' }, t(copy.numbersNote))));
-
-  // 8 — closing: GitHub always; an email only when the owner has filled one in
-  const c = x.contact, mail = typeof c?.email === 'string' && c.email.includes('@') ? c.email : null;
-  add('end', 'end', () => el('div', { class: 'closing' },
-    el('p', { class: 'lede reveal' }, t(copy.closing)),
-    el('div', { class: 'contact-row reveal' },
-      el('a', { class: 'btn solid', ...linkAttrs(site, site.github) }, 'GitHub'),
-      mail && el('a', { class: 'btn mail', href: `mailto:${mail}` }, mail),
-      mail && el('button', { class: 'btn', type: 'button', onclick(e) { navigator.clipboard?.writeText(mail).then(() => { e.target.textContent = t(copy.copied); }).catch(() => { location.href = `mailto:${mail}`; }); } }, t(copy.copyMail)),
-      ...(Array.isArray(c?.links) ? c.links.filter(l => l?.url && l?.label).map(l => el('a', { class: 'btn', ...linkAttrs(site, l.url) }, t(l.label))) : []))));
-
-  // the contents row (phones and narrow screens; the fixed ruler takes over on wide ones)
-  const contents = el('ol', { class: 'contents-row', 'aria-label': t(copy.contents) }, chapters.map(ch => el('li', {}, el('a', { href: `#${ch.id}` }, el('span', { class: 'rail-no', 'aria-hidden': 'true' }, chapterNo(site, ch.n)), ch.title))));
-  chapters[0].node.querySelector('.wrap').append(contents);
-  chapters[0].node.id = 'open'; chapters[0].node.insertAdjacentElement('afterbegin', el('span', { id: 'top' }));
-
-  main.replaceChildren(...[...chapters.map(ch => ch.node), blocksFor(site, page), footer(site)].flat().filter(Boolean));
-  mountRail(site, chapters);
-  reveal(main);
+  main.replaceChildren(s1, s2, s3, s4);
+  document.querySelector('footer.lv')?.remove();
+  main.after(s5);
+  mountElevator(site, [1, 2, 3, 4, 5].map(n => ({ id: `lv-${n}`, n, name: names[n - 1] })));
+  reveal(document);
+  repaintThemeTile = paintThemeTile;
 }
+let repaintThemeTile = null;
+onTheme(() => repaintThemeTile?.());
+
+/** A drawn stand-in for the missing photo: a plain bust, clearly not a person's picture. */
+function placeholderPortrait() {
+  const s = el('svg', { viewBox: '0 0 200 240', 'aria-hidden': 'true', focusable: 'false' });
+  s.innerHTML = '<circle class="ph-skin" cx="100" cy="86" r="52"/><path class="ph-shirt" d="M20 240 C20 170 60 150 100 150 C140 150 180 170 180 240 Z"/>';
+  return s;
+}
+
 site.onLang(render);
