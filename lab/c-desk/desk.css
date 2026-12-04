@@ -243,6 +243,26 @@ footer.edge a { color: var(--cream-3); }
 @media (max-width: 719px) {
   .tape { padding-top: 14px; }
   .tape nav { margin-left: 0; width: 100%; }
-  .sheet .paper { padding: 28px 20px 20px; }
+  /* finger-sized targets */
+  .tape nav a, .lang { padding: 12px 14px; font-size: .9rem; }
+  .brand { padding: 6px 0; }
+  footer.edge a { display: inline-block; padding: 13px 0; }
+  .chip, .chip.tag { min-height: 44px; display: inline-flex; align-items: center; padding: 8px 14px; }
+  .icard h3 a { display: inline-block; padding: 10px 0; }
+  .icard .foot .src { display: inline-block; padding: 13px 0; }
+  .btn { min-height: 44px; padding: 10px 16px; }
+  .app-dialog-bar button, .app-dialog-bar a { min-height: 44px; display: inline-flex; align-items: center; padding: 8px 14px; }
+  /* the viewer fills the phone */
+  .app-dialog { width: 100vw; height: 100dvh; border-radius: 0; }
+  /* paper sheets become bottom sheets */
+  .sheet { width: 100vw; max-width: none; max-height: 100dvh; margin: auto 0 0; }
+  .sheet .paper {
+    transform: none; border-radius: 18px 18px 0 0; padding: 30px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    max-height: 86dvh; overflow: auto; animation: sheet-up .32s cubic-bezier(.2,.8,.2,1);
+  }
+  .sheet .paper::before { content: ""; position: absolute; top: 8px; left: 50%; width: 44px; height: 4px; margin-left: -22px; border-radius: 2px; background: rgba(42,26,36,.25); }
+  .sheet .close { top: 14px; right: 14px; min-height: 44px; min-width: 44px; padding: 8px 12px; font-size: .8rem; }
+  .sheet h2 { font-size: 1.6rem; padding-right: 60px; }
   .sheet .photo { width: 92px; }
 }
+@keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } }
