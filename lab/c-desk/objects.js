@@ -62,15 +62,47 @@ export const box = () => svg(120, 110, `
   <path d="M10 36 L60 58 L110 36 M60 58 L60 108" fill="none" stroke="#8a6a44" stroke-width="2"/>
   <path d="M60 58 L60 108" stroke="${A}" stroke-width="4"/>`);
 
-export const drawer = () => svg(230, 96, `
-  <rect x="0" y="0" width="230" height="96" rx="4" fill="#2b1526"/>
-  <rect x="6" y="6" width="218" height="84" rx="3" fill="#5a2a4e" stroke="#7a4a6e" stroke-width="1.5"/>
-  <rect x="78" y="18" width="74" height="30" rx="2" fill="${CREAM}" stroke="#b7a893" stroke-width="1"/>
-  <rect x="96" y="60" width="38" height="12" rx="6" fill="#d8c79c" stroke="#8a7445" stroke-width="1.5"/>
-  <circle cx="96" cy="66" r="3" fill="#8a7445"/><circle cx="134" cy="66" r="3" fill="#8a7445"/>`);
+/** Card-catalog drawer. The index cards (.dr-cards) rise and the front (.dr-front) slides when it opens. */
+export const drawer = () => svg(230, 110, `
+  <rect x="0" y="14" width="230" height="96" rx="4" fill="#2b1526"/>
+  <g class="dr-cards">
+    <rect x="28" y="2" width="60" height="40" rx="2" fill="${CREAM2}" stroke="#b7a893" stroke-width="1" transform="rotate(-4 58 22)"/>
+    <rect x="84" y="0" width="60" height="40" rx="2" fill="${CREAM}" stroke="#b7a893" stroke-width="1"/>
+    <rect x="142" y="3" width="60" height="40" rx="2" fill="${CREAM2}" stroke="#b7a893" stroke-width="1" transform="rotate(3 172 23)"/>
+    <line x1="92" y1="12" x2="136" y2="12" stroke="#c9574d" stroke-width="1"/>
+    <line x1="92" y1="22" x2="128" y2="22" stroke="#8fa7c9" stroke-width="1"/>
+  </g>
+  <g class="dr-front">
+    <rect x="6" y="20" width="218" height="84" rx="3" fill="#5a2a4e" stroke="#7a4a6e" stroke-width="1.5"/>
+    <rect x="78" y="32" width="74" height="30" rx="2" fill="${CREAM}" stroke="#b7a893" stroke-width="1"/>
+    <rect x="96" y="74" width="38" height="12" rx="6" fill="#d8c79c" stroke="#8a7445" stroke-width="1.5"/>
+    <circle cx="96" cy="80" r="3" fill="#8a7445"/><circle cx="134" cy="80" r="3" fill="#8a7445"/>
+  </g>`);
 
-export const notebook = () => svg(150, 190, `
+/** A schoolbag (backpack). The featured work is inside; shaking it makes things tumble out. */
+export const bag = () => svg(160, 190, `
+  <path d="M46 40 C40 14 60 6 80 6 C100 6 120 14 114 40" fill="none" stroke="#2f242c" stroke-width="7" stroke-linecap="round"/>
+  <path d="M46 40 C40 14 60 6 80 6 C100 6 120 14 114 40" fill="none" stroke="#5a2a4e" stroke-width="3" stroke-linecap="round"/>
+  <rect x="14" y="34" width="132" height="150" rx="26" fill="#7a3a68" stroke="#4a2040" stroke-width="2"/>
+  <path d="M14 70 h132" stroke="#4a2040" stroke-width="2"/>
+  <path d="M28 60 q52 26 104 0" fill="none" stroke="${A}" stroke-width="3" stroke-dasharray="4 4"/>
+  <path d="M20 34 h120 a14 14 0 0 1 14 14 v34 q-74 24 -148 0 v-34 a14 14 0 0 1 14 -14 Z" fill="#92507f" stroke="#4a2040" stroke-width="2"/>
+  <rect x="34" y="112" width="92" height="60" rx="16" fill="#5a2a4e" stroke="#4a2040" stroke-width="2"/>
+  <path d="M34 128 h92" stroke="${A}" stroke-width="3"/>
+  <rect x="72" y="76" width="16" height="22" rx="4" fill="#2f242c"/>
+  <rect x="66" y="84" width="28" height="6" rx="3" fill="${A}"/>
+  <rect x="48" y="138" width="40" height="22" rx="3" fill="${CREAM}" stroke="#b7a893" stroke-width="1" transform="rotate(-4 68 149)"/>
+  <text x="68" y="154" font-family="Fraunces, Georgia, serif" font-size="14" text-anchor="middle" fill="#c9574d" transform="rotate(-4 68 149)">★</text>`);
+
+/** The notebook is two layers: the ruled pages underneath, and the cover on top that swings open. */
+export const notebookPages = () => svg(150, 190, `
   <rect x="10" y="6" width="134" height="180" rx="8" fill="${DARK}"/>
+  <rect x="8" y="4" width="132" height="178" rx="6" fill="${CREAM}" stroke="#d4c6ad" stroke-width="1"/>
+  <rect x="8" y="4" width="10" height="178" rx="4" fill="#2f242c"/>
+  ${Array.from({ length: 9 }, (_, i) => `<line x1="30" y1="${34 + i * 16}" x2="122" y2="${34 + i * 16}" stroke="#8fa7c9" stroke-width="1"/>`).join('')}
+  <line x1="30" y1="22" x2="122" y2="22" stroke="#c9574d" stroke-width="1.2"/>
+  <rect x="30" y="150" width="46" height="8" rx="2" fill="${A}"/>`);
+export const notebook = () => svg(150, 190, `
   <rect x="6" y="2" width="134" height="180" rx="8" fill="#4a3a46" stroke="#6a5a66" stroke-width="1.5"/>
   <rect x="6" y="2" width="12" height="180" rx="4" fill="#2f242c"/>
   <rect x="110" y="2" width="14" height="180" fill="${A}" opacity=".9"/>
@@ -122,13 +154,20 @@ export const idcard = () => svg(190, 120, `
   <line x1="90" y1="76" x2="160" y2="76" stroke="#8fa7c9" stroke-width="1"/>
   <rect x="90" y="88" width="40" height="10" rx="2" fill="${A}"/>`);
 
-export const lamp = () => svg(220, 260, `
-  <path d="M110 240 L130 250 L90 250 Z" fill="#1c1118"/>
-  <rect x="106" y="120" width="8" height="124" fill="#2f242c"/>
-  <path d="M110 124 C80 100 60 70 60 40" fill="none" stroke="#2f242c" stroke-width="8" stroke-linecap="round"/>
-  <path d="M20 40 L100 40 L80 72 L40 72 Z" fill="#3d2a38" stroke="#5b4556" stroke-width="1.5"/>
-  <path d="M40 72 L80 72 L120 260 L0 260 Z" fill="url(#lampglow)"/>
-  <defs><linearGradient id="lampglow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe6b0" stop-opacity=".45"/><stop offset="1" stop-color="#ffe6b0" stop-opacity="0"/></linearGradient></defs>`);
+/** Desk lamp in two parts around the pivot (110,120): the stand with its switch, and the head that swings with its light. */
+export const lampBase = () => svg(220, 260, `
+  <ellipse cx="110" cy="248" rx="30" ry="9" fill="#1c1118"/>
+  <rect x="106" y="120" width="8" height="126" fill="#2f242c"/>
+  <circle cx="110" cy="120" r="7" fill="#3d2a38" stroke="#5b4556" stroke-width="1.5"/>
+  <rect x="98" y="204" width="24" height="14" rx="4" fill="#3d2a38" stroke="#5b4556" stroke-width="1"/>
+  <circle class="lamp-led" cx="110" cy="211" r="3.5" fill="${A}"/>`);
+export const lampGlow = () => svg(220, 260, `
+  <defs><linearGradient id="lampglow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe6b0" stop-opacity=".34"/><stop offset=".65" stop-color="#ffe6b0" stop-opacity=".06"/><stop offset="1" stop-color="#ffe6b0" stop-opacity="0"/></linearGradient></defs>
+  <path d="M42 72 L78 72 L460 900 L-340 900 Z" fill="url(#lampglow)"/>`);
+export const lampHead = () => svg(220, 260, `
+  <path class="hit" d="M110 120 C80 100 60 70 60 40" fill="none" stroke="#2f242c" stroke-width="8" stroke-linecap="round"/>
+  <path class="hit" d="M20 40 L100 40 L80 72 L40 72 Z" fill="#3d2a38" stroke="#5b4556" stroke-width="1.5"/>
+  <path class="lamp-bulb" d="M42 70 L78 70 L74 74 L46 74 Z" fill="#ffe6b0"/>`);
 
 /** Which drawing a project gets: by slug first, then by category. */
 export function shapeFor(project) {
@@ -136,4 +175,4 @@ export function shapeFor(project) {
   const byCategory = { product: 'box', tool: 'box', library: 'book', play: 'die' };
   return bySlug[project.slug] ?? byCategory[project.category] ?? 'box';
 }
-export const shapes = { keyboard, robot, pick, die, book, box, drawer, notebook, folder, sheet, mug, pencil, idcard, lamp };
+export const shapes = { keyboard, robot, pick, die, book, box, drawer, notebook, notebookPages, bag, folder, sheet, mug, pencil, idcard, lampBase, lampHead, lampGlow };

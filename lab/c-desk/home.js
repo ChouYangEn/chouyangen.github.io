@@ -1,22 +1,25 @@
 // Home: the desk. Objects come from the content API; this file only decides how they sit on the desk and how they move.
+// Everything is a real control (button or link) that works with a click or the keyboard; dragging, tossing, shaking and
+// knocking things about is the bonus. The simulation only runs while something moves and sleeps the moment everything rests.
 import { loadSite, reducedMotion } from '../../core/site.js';
-import { renderHeader, renderFooter, copy, el, projectSheet, introSheet, mountBlocks, customPages, CORE_PAGES } from './desk.js';
+import { renderHeader, renderFooter, copy, el, projectSheet, introSheet, mountBlocks, customPages } from './desk.js';
 import { shapes, shapeFor } from './objects.js';
 
 const site = await loadSite();
 const desk = document.querySelector('.desk');
+const wrap = document.querySelector('.desk-wrap');
 const main = document.querySelector('main');
 const status = document.querySelector('.desk-edge .status');
-const STORE = 'desk-c-positions';
+const STORE = 'desk-c-scene';
 const GRID = matchMedia('(max-width: 719px)');
+const still = () => reducedMotion();
 
 /* resting places, as fractions of the desk, plus a resting tilt */
 const HOME = {
-  idcard: { x: .05, y: .16, r: -6 }, notebook: { x: .25, y: .07, r: 4 }, folder: { x: .69, y: .40, r: -3 },
-  keyboard: { x: .29, y: .52, r: -2 }, robot: { x: .53, y: .18, r: 3 }, pick: { x: .56, y: .72, r: 22 },
-  drawer: { x: .76, y: .91, r: 0 }, sheet: { x: .60, y: .02, r: 2 }, mug: { x: .88, y: .54, r: 0 }, pencil: { x: .05, y: .60, r: -14 },
+  idcard: { x: .04, y: .09, r: -6 }, notebook: { x: .25, y: .08, r: 4 }, bag: { x: .62, y: .24, r: 3 },
+  drawer: { x: .72, y: .72, r: 0 }, mug: { x: .48, y: .60, r: 0 }, pencil: { x: .06, y: .70, r: -14 },
 };
-const SPARE = [{ x: .10, y: .78, r: 5 }, { x: .40, y: .80, r: -4 }, { x: .62, y: .03, r: 2 }, { x: .74, y: .06, r: -3 }, { x: .86, y: .22, r: 4 }];
+const SPARE = [{ x: .18, y: .60, r: 5 }, { x: .40, y: .34, r: -4 }, { x: .30, y: .72, r: 2 }, { x: .52, y: .06, r: -3 }, { x: .86, y: .08, r: 4 }];
 let spare = 0; const taken = new Set();
 const slot = (key, shape) => {
   const k = HOME[key] ? key : HOME[shape] && !taken.has(shape) ? shape : null;
@@ -24,54 +27,88 @@ const slot = (key, shape) => {
   return SPARE[spare++ % SPARE.length];
 };
 
-/* what is on the desk */
+/* what is on the desk: a few things to start with; the featured work (first) and the other playable things wait in the backpack */
 const pageById = id => site.pages.find(p => p.id === id);
+const focusPage = pageById('focus');
+const inBag = [...site.projects.filter(p => p.focus), ...site.projects.filter(p => !p.focus && p.type !== 'repo')];
 const things = [
   { key: 'idcard', shape: 'idcard', kind: 'intro', label: () => site.t(copy.idCard) },
-  ...site.projects.filter(p => p.focus || p.type !== 'repo').map(p => ({
-    key: p.slug, shape: shapeFor(p), kind: 'project', project: p, label: () => site.t(p.title),
-  })),
-  pageById('gallery') && { key: 'drawer', shape: 'drawer', kind: 'link', page: pageById('gallery'), label: () => `${site.t(copy.drawer)} · ${site.t(pageById('gallery').label)}` },
   pageById('journey') && { key: 'notebook', shape: 'notebook', kind: 'link', page: pageById('journey'), label: () => `${site.t(copy.notebook)} · ${site.t(pageById('journey').label)}` },
-  pageById('focus') && { key: 'folder', shape: 'folder', kind: 'link', page: pageById('focus'), label: () => `${site.t(copy.folder)} · ${site.t(pageById('focus').label)}` },
+  { key: 'bag', shape: 'bag', kind: 'bag', page: focusPage,
+    label: () => bagEmpty() ? `${site.t(copy.bag)}：${site.t(copy.bagEmpty)}${focusPage ? ` · ${site.t(focusPage.label)}` : ''}` : `${site.t(copy.bag)}：${site.t('featured')} · ${site.t(copy.bagHint)}` },
+  pageById('gallery') && { key: 'drawer', shape: 'drawer', kind: 'link', page: pageById('gallery'), label: () => `${site.t(copy.drawer)} · ${site.t(pageById('gallery').label)}` },
   ...customPages(site).map(p => ({ key: `page-${p.id}`, shape: 'sheet', kind: 'link', page: p, label: () => `${site.t(copy.pinned)} · ${site.t(p.label)}` })),
+  ...inBag.map(p => ({ key: p.slug, shape: shapeFor(p), kind: 'project', project: p, inBag: true, label: () => site.t(p.title) })),
   { key: 'mug', shape: 'mug', kind: 'deco' }, { key: 'pencil', shape: 'pencil', kind: 'deco' },
 ].filter(Boolean);
-
+const bag = things.find(t => t.key === 'bag');
+const items = things.filter(t => t.inBag);
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(STORE) ?? '{}') ?? {}; } catch { saved = {}; }
+const out = new Set(Array.isArray(saved.out) ? saved.out : []);   // keys of the things that have come out of the bag
+const bagEmpty = () => items.every(t => out.has(t.key));
 
 for (const t of things) {
   const home = slot(t.key, t.shape);
   t.home = home;
-  t.pos = { ...(saved[t.key] ?? home) };
-  const tag = t.kind === 'link' ? 'a' : t.kind === 'deco' ? 'div' : 'button';
+  t.restR = home.r;
+  t.pos = { ...(saved.pos?.[t.key] ?? home) };
+  t.v = { x: 0, y: 0 }; t.z = 0; t.vz = 0;
+  const tag = t.kind === 'link' || (t.kind === 'bag' && t.page) ? 'a' : t.kind === 'deco' ? 'div' : 'button';
   t.node = el(tag, {
-    class: `obj obj-${t.shape}${t.kind === 'deco' ? ' deco' : ''}`, 'data-key': t.key,
+    class: `obj obj-${t.shape}${t.kind === 'deco' ? ' deco' : ''}${t.inBag ? ' item' : ''}`, 'data-key': t.key,
     type: tag === 'button' ? 'button' : null, href: t.page?.file ?? null, 'aria-hidden': t.kind === 'deco' ? 'true' : null,
+    draggable: 'false',   // links would otherwise start a native drag and cancel the pointer stream
   });
   const art = el('span', { class: 'obj-art', 'aria-hidden': 'true' });
-  art.innerHTML = shapes[t.shape]();
+  if (t.shape === 'notebook') {
+    art.append(el('span', { class: 'nb-pages' }), el('span', { class: 'nb-cover' }));
+    art.firstChild.innerHTML = shapes.notebookPages();
+    art.lastChild.innerHTML = shapes.notebook();
+  } else art.innerHTML = shapes[t.shape]();
   if (t.shape === 'idcard') {
     art.append(el('span', { class: 'obj-photo' }, site.photo ? el('img', { src: site.photo, alt: '' }) : el('span', { 'data-t': 'photo' })),
       el('span', { class: 'obj-name' }, site.name));
   }
-  if (t.kind === 'link') art.append(t.tag = el('span', { class: 'obj-tag' }));
+  if (t.page) (t.shape === 'notebook' ? art.lastChild : art).append(t.tag = el('span', { class: 'obj-tag' }));
   if (t.project?.focus) art.append(el('span', { class: 'obj-sticker' }, '★'));
   t.node.append(art);
   if (t.kind !== 'deco') t.node.append(t.labelNode = el('span', { class: 'obj-label' }));
+  if (t.inBag && !out.has(t.key)) t.node.hidden = true;
   t.node.addEventListener('click', e => onClick(t, e), true);
   if (t.kind !== 'deco') t.node.addEventListener('keydown', e => onKey(t, e));
   desk.append(t.node);
 }
 
-site.onLang(() => {
-  renderHeader(site); renderFooter(site); desk.setAttribute("aria-label", site.t(copy.deskLabel));
-  document.querySelector('.intro-line').replaceChildren(site.t(site.intro));
+/* the lamp: a toggle button; its head can be pulled and swings back. The light is a separate clipped layer that turns with it. */
+const lamp = { node: desk.querySelector('.lamp'), on: saved.lamp !== false, a: 0, w: 0, moving: false, drag: null };
+lamp.node.querySelector('.lamp-base').innerHTML = shapes.lampBase();
+lamp.node.querySelector('.lamp-head').innerHTML = shapes.lampHead();
+desk.querySelector('.lamp-glow').innerHTML = shapes.lampGlow();
+function setLamp(on, announce = false) {
+  lamp.on = on;
+  desk.classList.toggle('dark', !on);
+  lamp.node.setAttribute('aria-pressed', String(on));
+  if (announce) say(site.t(on ? copy.lampOn : copy.lampOff));
+}
+setLamp(lamp.on);
+
+function say(text) {
+  status.textContent = text;
+  clearTimeout(say.timer);
+  say.timer = setTimeout(() => { status.textContent = ''; }, 2400);
+}
+function labels() {
   for (const t of things) {
     if (t.labelNode) { t.labelNode.textContent = t.label(); t.node.setAttribute('aria-label', `${t.label()}${t.kind === 'project' ? ` · ${site.t(copy.openObj)}` : ''}`); }
     if (t.tag) t.tag.textContent = site.t(t.page.label);
   }
+  lamp.node.setAttribute('aria-label', `${site.t(copy.lamp)} · ${site.t(copy.lampHint)}`);
+}
+site.onLang(() => {
+  renderHeader(site); renderFooter(site); desk.setAttribute('aria-label', site.t(copy.deskLabel));
+  document.querySelector('.intro-line').replaceChildren(site.t(site.intro));
+  labels();
   document.querySelector('.desk-edge .hint').textContent = site.t(GRID.matches ? copy.hintTouch : copy.hint);
   document.querySelector('.desk-edge .kbd').textContent = GRID.matches ? '' : site.t(copy.nudge);
   document.querySelector('.tidy').textContent = site.t(copy.tidy);
@@ -79,23 +116,35 @@ site.onLang(() => {
 });
 
 /* ---------- placing ---------- */
-const size = t => ({ w: t.node.offsetWidth, h: t.node.offsetHeight });
+const MARGIN = 14;
+function measure(t) {
+  const art = t.node.firstElementChild;
+  t.w = art.offsetWidth; t.h = art.offsetHeight;
+  t.rad = Math.min(t.w, t.h) / 2 * .9 + Math.abs(t.w - t.h) / 8;   // a rough circle for bumping into things
+  t.mass = Math.max(.3, t.w * t.h / 10000);
+}
 function clampPos(t) {
-  const { w, h } = size(t);
   const W = desk.clientWidth, H = desk.clientHeight;
-  t.px = Math.min(Math.max(t.pos.x * W, -w * .15), W - w * .85);
-  t.py = Math.min(Math.max(t.pos.y * H, -h * .1), H - h * .55);
+  // a tilted thing is wider and taller than its box: keep the rotated corners on the desk too
+  const a = Math.abs(t.pos.r) * Math.PI / 180, sin = Math.sin(a), cos = Math.cos(a);
+  const ex = (t.w * cos + t.h * sin - t.w) / 2, ey = (t.w * sin + t.h * cos - t.h) / 2;
+  t.px = Math.min(Math.max(t.pos.x * W, MARGIN + ex), Math.max(MARGIN + ex, W - t.w - MARGIN - ex));
+  t.py = Math.min(Math.max(t.pos.y * H, MARGIN + ey), Math.max(MARGIN + ey, H - t.h - MARGIN - ey));
 }
 function place(t) {
   if (GRID.matches) return;
   clampPos(t);
-  t.node.style.setProperty('--x', `${t.px.toFixed(1)}px`);
-  t.node.style.setProperty('--y', `${t.py.toFixed(1)}px`);
-  t.node.style.setProperty('--r', `${t.pos.r.toFixed(2)}deg`);
+  const s = t.node.style;
+  s.setProperty('--x', `${t.px.toFixed(1)}px`);
+  s.setProperty('--y', `${t.py.toFixed(1)}px`);
+  s.setProperty('--r', `${t.pos.r.toFixed(2)}deg`);
+  s.setProperty('--z', `${t.z.toFixed(1)}px`);
+  const lifted = t.z > 2;
+  if (lifted !== t.lifted) { t.lifted = lifted; t.node.classList.toggle('lifted', lifted); }
 }
 function placeAll() {
   desk.classList.toggle('grid', GRID.matches);
-  things.forEach(place);
+  for (const t of things) { if (!t.node.hidden) { measure(t); place(t); } }
 }
 GRID.addEventListener('change', () => { placeAll(); site.setLang(site.lang); });
 addEventListener('resize', placeAll);
@@ -105,87 +154,217 @@ let saveTimer = 0;
 function save() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    const out = {}; for (const t of things) out[t.key] = t.pos;
-    try { localStorage.setItem(STORE, JSON.stringify(out)); } catch { /* fine */ }
+    const pos = {}; for (const t of things) pos[t.key] = t.pos;
+    try { localStorage.setItem(STORE, JSON.stringify({ pos, out: [...out], lamp: lamp.on })); } catch { /* fine */ }
   }, 300);
 }
 
+/* ---------- the desk tilts a little towards the pointer (one transform on one element, only while the pointer moves) ---------- */
+let tiltRaf = 0, tiltX = 0, tiltY = 0;
+const setTilt = () => { tiltRaf = 0; desk.style.setProperty('--ry', `${(tiltX * 3).toFixed(2)}deg`); desk.style.setProperty('--rx', `${(tiltY * -2).toFixed(2)}deg`); };
+wrap.addEventListener('pointermove', e => {
+  if (GRID.matches || still() || drag.t || lamp.drag || e.pointerType !== 'mouse') return;
+  const r = wrap.getBoundingClientRect();
+  tiltX = (e.clientX - r.left) / r.width - .5; tiltY = (e.clientY - r.top) / r.height - .5;
+  if (!tiltRaf) tiltRaf = requestAnimationFrame(setTilt);
+});
+wrap.addEventListener('pointerleave', () => { tiltX = tiltY = 0; if (!tiltRaf) tiltRaf = requestAnimationFrame(setTilt); });
+
 /* ---------- picking up, dragging, throwing ---------- */
 let zTop = 10;
-const drag = { t: null, pointer: 0, startX: 0, startY: 0, originX: 0, originY: 0, moved: false, samples: [] };
+const drag = { t: null, pointer: 0, startX: 0, startY: 0, originX: 0, originY: 0, moved: false, samples: [], scale: 1, shakes: 0, lastDir: 0, lastDrop: 0 };
 desk.addEventListener('pointerdown', e => {
   if (GRID.matches || e.button) return;
+  if (e.target.closest('.lamp')) return lampDown(e);
   const node = e.target.closest('.obj'); if (!node) return;
   const t = things.find(x => x.node === node); if (!t) return;
   stopMotion(t);
   drag.t = t; drag.pointer = e.pointerId; drag.moved = false; drag.samples = [{ t: e.timeStamp, x: e.clientX, y: e.clientY }];
   drag.startX = e.clientX; drag.startY = e.clientY; drag.originX = t.px; drag.originY = t.py;
+  drag.scale = desk.clientWidth / (desk.getBoundingClientRect().width || desk.clientWidth);   // the desk is drawn in perspective
+  drag.shakes = 0; drag.lastDir = 0;
   node.style.zIndex = ++zTop;
   node.setPointerCapture(e.pointerId);
 });
 desk.addEventListener('pointermove', e => {
+  if (lamp.drag) return lampMove(e);
   const t = drag.t; if (!t || e.pointerId !== drag.pointer) return;
-  const dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
-  if (!drag.moved && Math.hypot(dx, dy) > 5) { drag.moved = true; t.node.classList.add('held'); }
+  const dx = (e.clientX - drag.startX) * drag.scale, dy = (e.clientY - drag.startY) * drag.scale;
+  if (!drag.moved && Math.hypot(dx, dy) > 5) { drag.moved = true; t.node.classList.add('held'); if (!still()) { t.z = 44; t.vz = 0; } }
   if (!drag.moved) return;
   drag.samples.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
   if (drag.samples.length > 6) drag.samples.shift();
   const W = desk.clientWidth, H = desk.clientHeight;
   t.pos.x = (drag.originX + dx) / W; t.pos.y = (drag.originY + dy) / H;
   const v = velocity();
-  const tilt = reducedMotion() ? 0 : Math.max(-14, Math.min(14, v.x * 9));
-  t.pos.r = t.pos.r + (t.home.r + tilt - t.pos.r) * .25;
+  const tilt = still() ? 0 : Math.max(-14, Math.min(14, v.x * 9));
+  t.pos.r = t.pos.r + (t.restR + tilt - t.pos.r) * .25;
   place(t);
+  if (still()) return;
+  shove(t, v);
+  if (t === bag) {   // a quick back-and-forth is a shake: look at the very last movement, not the average
+    const s = drag.samples, a = s[s.length - 2], b = s[s.length - 1];
+    const vx = (b.x - a.x) / Math.max(1, b.t - a.t);
+    const dir = Math.abs(vx) > .4 ? Math.sign(vx) : 0;
+    if (dir && drag.lastDir && dir !== drag.lastDir && ++drag.shakes >= 2 && e.timeStamp - drag.lastDrop > 220) {
+      drag.shakes = 0; drag.lastDrop = e.timeStamp; shake(1);
+    }
+    if (dir) drag.lastDir = dir;
+  }
 });
 const release = e => {
+  if (lamp.drag) return lampUp(e);
   const t = drag.t; if (!t || e.pointerId !== drag.pointer) return;
   drag.t = null;
   t.node.classList.remove('held');
   if (!drag.moved) return;
   t.suppressClick = true; setTimeout(() => { t.suppressClick = false; }, 0);
   const v = velocity();
-  if (reducedMotion() || Math.hypot(v.x, v.y) < .25) { t.pos.r = t.home.r + (t.pos.r - t.home.r) * .5; place(t); save(); return; }
-  t.v = { x: Math.max(-2.2, Math.min(2.2, v.x)), y: Math.max(-2.2, Math.min(2.2, v.y)) };
+  if (still()) { t.pos.r = t.restR + (t.pos.r - t.restR) * .5; place(t); save(); return; }
+  t.v = Math.hypot(v.x, v.y) < .25 ? { x: 0, y: 0 } : { x: Math.max(-2.2, Math.min(2.2, v.x)), y: Math.max(-2.2, Math.min(2.2, v.y)) };
+  t.vz = 0;                       // let go: it drops back onto the desk
   startMotion(t);
 };
 desk.addEventListener('pointerup', release);
 desk.addEventListener('pointercancel', release);
+desk.addEventListener('dragstart', e => e.preventDefault());
 function velocity() {
   const s = drag.samples; if (s.length < 2) return { x: 0, y: 0 };
   const a = s[0], b = s[s.length - 1], dt = Math.max(16, b.t - a.t);
-  return { x: (b.x - a.x) / dt, y: (b.y - a.y) / dt };   // px per ms
+  return { x: (b.x - a.x) / dt * drag.scale, y: (b.y - a.y) / dt * drag.scale };   // desk px per ms
+}
+/** The thing being carried pushes whatever it runs into. */
+function shove(t, v) {
+  const speed = Math.max(.35, Math.min(1.6, Math.hypot(v.x, v.y)));
+  for (const o of things) {
+    if (o === t || o.node.hidden) continue;
+    const n = overlap(t, o); if (!n) continue;
+    o.px += n.x * n.depth; o.py += n.y * n.depth;
+    o.pos.x = o.px / desk.clientWidth; o.pos.y = o.py / desk.clientHeight;
+    o.v.x += n.x * speed * .6; o.v.y += n.y * speed * .6;
+    place(o); startMotion(o);
+  }
+}
+/** Circle overlap from a to b: unit normal pointing from a to b and how deep. */
+function overlap(a, b) {
+  const dx = (b.px + b.w / 2) - (a.px + a.w / 2), dy = (b.py + b.h / 2) - (a.py + a.h / 2);
+  const dist = Math.hypot(dx, dy), min = a.rad + b.rad;
+  if (dist >= min) return null;
+  if (dist < 1) return { x: 1, y: 0, depth: min };
+  return { x: dx / dist, y: dy / dist, depth: min - dist };
 }
 
+/* ---------- the simulation: runs only while something moves ---------- */
 const moving = new Set(); let raf = 0, last = 0;
-function startMotion(t) { moving.add(t); if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } }
+const G = .0028;   // px per ms²: how fast things fall back onto the desk
+function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } }
+function startMotion(t) { moving.add(t); wake(); }
 function stopMotion(t) { moving.delete(t); }
 function step(now) {
   const dt = Math.min(40, now - last); last = now;
   const W = desk.clientWidth, H = desk.clientHeight;
+  const k = Math.exp(-dt / 320);
   for (const t of moving) {
-    const { w, h } = size(t);
-    const k = Math.exp(-dt / 260);
+    const flying = t.z > 0;
     let x = t.px + t.v.x * dt, y = t.py + t.v.y * dt;
-    if (x < -w * .15) { x = -w * .15; t.v.x = -t.v.x * .35; }
-    if (x > W - w * .85) { x = W - w * .85; t.v.x = -t.v.x * .35; }
-    if (y < -h * .1) { y = -h * .1; t.v.y = -t.v.y * .35; }
-    if (y > H - h * .55) { y = H - h * .55; t.v.y = -t.v.y * .35; }
-    t.v.x *= k; t.v.y *= k;
-    t.pos.x = x / W; t.pos.y = y / H;
-    t.pos.r += t.v.x * dt * .09;
-    t.pos.r += (t.home.r - t.pos.r) * (1 - Math.exp(-dt / 500));
+    const maxX = W - t.w - MARGIN, maxY = H - t.h - MARGIN;
+    if (x < MARGIN) { x = MARGIN; t.v.x = -t.v.x * .4; }
+    if (x > maxX) { x = maxX; t.v.x = -t.v.x * .4; }
+    if (y < MARGIN) { y = MARGIN; t.v.y = -t.v.y * .4; }
+    if (y > maxY) { y = maxY; t.v.y = -t.v.y * .4; }
+    if (!flying) { t.v.x *= k; t.v.y *= k; }   // friction only once it is on the desk
+    t.px = x; t.py = y;
+    t.pos.r += t.v.x * dt * .08;
+    t.pos.r += (t.restR - t.pos.r) * (1 - Math.exp(-dt / 700));
+    if (flying || t.vz) {
+      t.vz -= G * dt; t.z += t.vz * dt;
+      if (t.z <= 0) { t.z = 0; t.vz = Math.abs(t.vz) > .25 ? -t.vz * .3 : 0; }
+    }
+    if (!flying) for (const o of things) {
+      if (o === t || o.node.hidden || o === drag.t || o.z > 0) continue;
+      const n = overlap(t, o); if (!n) continue;
+      const share = o.mass / (t.mass + o.mass);
+      t.px -= n.x * n.depth * share; t.py -= n.y * n.depth * share;
+      o.px += n.x * n.depth * (1 - share); o.py += n.y * n.depth * (1 - share);
+      const rel = (t.v.x - o.v.x) * n.x + (t.v.y - o.v.y) * n.y;
+      if (rel > 0) {
+        const j = (1.3 * rel) / (1 / t.mass + 1 / o.mass);
+        t.v.x -= j / t.mass * n.x; t.v.y -= j / t.mass * n.y;
+        o.v.x += j / o.mass * n.x; o.v.y += j / o.mass * n.y;
+        o.pos.r += (Math.random() - .5) * 6;
+      }
+      o.pos.x = o.px / W; o.pos.y = o.py / H;
+      place(o); moving.add(o);
+    }
+    t.pos.x = t.px / W; t.pos.y = t.py / H;
     place(t);
-    if (Math.hypot(t.v.x, t.v.y) < .02) { moving.delete(t); save(); }
+    if (!t.z && !t.vz && Math.hypot(t.v.x, t.v.y) < .02) { t.v.x = t.v.y = 0; moving.delete(t); save(); }
   }
-  raf = moving.size ? requestAnimationFrame(step) : 0;
+  if (lamp.moving) swing(dt);
+  raf = moving.size || lamp.moving ? requestAnimationFrame(step) : 0;
 }
 
+/* ---------- the lamp: switch with a click or Enter, pull its head and it swings back ---------- */
+const lampAngle = () => desk.style.setProperty('--la', `${lamp.a.toFixed(2)}deg`);
+function lampDown(e) {
+  if (!e.target.closest('.lamp-head') || still()) return;   // the switch on the stand just clicks
+  lamp.drag = { pointer: e.pointerId, startX: e.clientX, startA: lamp.a, moved: false, samples: [{ t: e.timeStamp, a: lamp.a }] };
+  lamp.moving = false;
+  lamp.node.setPointerCapture(e.pointerId);
+}
+function lampMove(e) {
+  const d = lamp.drag; if (e.pointerId !== d.pointer) return;
+  const dx = e.clientX - d.startX;
+  if (!d.moved && Math.abs(dx) > 4) { d.moved = true; lamp.node.classList.add('held'); }
+  if (!d.moved) return;
+  lamp.a = Math.max(-42, Math.min(42, d.startA + dx * .4));
+  d.samples.push({ t: e.timeStamp, a: lamp.a }); if (d.samples.length > 6) d.samples.shift();
+  lampAngle();
+}
+function lampUp(e) {
+  const d = lamp.drag; if (e.pointerId !== d.pointer) return;
+  lamp.drag = null; lamp.node.classList.remove('held');
+  if (!d.moved) return;
+  lamp.suppressClick = true; setTimeout(() => { lamp.suppressClick = false; }, 0);
+  const a = d.samples[0], b = d.samples[d.samples.length - 1];
+  lamp.w = Math.max(-.25, Math.min(.25, (b.a - a.a) / Math.max(16, b.t - a.t)));
+  lamp.moving = true; wake();
+}
+function swing(dt) {
+  lamp.w += (-lamp.a * .00004 - lamp.w * .003) * dt;
+  lamp.a += lamp.w * dt;
+  if (Math.abs(lamp.a) < .2 && Math.abs(lamp.w) < .0006) { lamp.a = 0; lamp.w = 0; lamp.moving = false; }
+  lampAngle();
+}
+function pushLamp(dir) {
+  if (still()) return;
+  lamp.w += dir * .09; lamp.moving = true; wake();
+}
+lamp.node.addEventListener('click', e => {
+  if (lamp.suppressClick) { e.preventDefault(); return; }
+  setLamp(!lamp.on, true); save();
+});
+lamp.node.addEventListener('keydown', e => {
+  const dir = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!dir) return;
+  e.preventDefault(); pushLamp(dir);
+});
+
 /* ---------- opening without dragging ---------- */
+const plain = e => !(e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey);
 function onClick(t, e) {
   if (t.suppressClick) { e.preventDefault(); e.stopImmediatePropagation(); return; }
   if (t.kind === 'project') projectSheet(site, t.project);
   else if (t.kind === 'intro') introSheet(site);
-  /* links navigate on their own */
+  else if (t.kind === 'bag') {
+    if (bagEmpty() && focusPage) return;                   // the emptied bag is the way to the focus page
+    e.preventDefault(); shake(2);
+  } else if (t.kind === 'link' && (t.shape === 'notebook' || t.shape === 'drawer') && plain(e) && !still() && !GRID.matches) {
+    e.preventDefault();                                      // open it first, then go
+    if (t.opening) return;
+    t.opening = true; t.node.classList.add('opening'); t.node.style.zIndex = ++zTop;
+    setTimeout(() => { location.href = t.node.href; }, t.shape === 'notebook' ? 650 : 520);
+  }
+  /* other links navigate on their own */
 }
 function onKey(t, e) {
   if (GRID.matches) return;
@@ -196,19 +375,71 @@ function onKey(t, e) {
   stopMotion(t);
   t.pos.x = (t.px + d[0] * stepPx) / desk.clientWidth; t.pos.y = (t.py + d[1] * stepPx) / desk.clientHeight;
   t.node.style.zIndex = ++zTop;
-  place(t); save();
+  place(t);
+  if (!still()) shove(t, { x: d[0] * .5, y: d[1] * .5 });
+  save();
 }
 
-/* ---------- tidy up ---------- */
+/* ---------- shaking the backpack: a few things tumble out each time (featured work first) ---------- */
+function shake(count) {
+  const next = items.filter(t => !out.has(t.key)).slice(0, count);
+  if (!next.length) return;
+  next.forEach(t => out.add(t.key));
+  if (!still() && !GRID.matches) {
+    bag.node.classList.remove('shaking'); void bag.node.offsetWidth; bag.node.classList.add('shaking');
+  }
+  if (GRID.matches) { next.forEach(t => { t.node.hidden = false; }); after(); return; }
+  // things come out of the top of the bag and hop onto the desk around it
+  const cx = bag.px + bag.w / 2, top = bag.py + 10;
+  next.forEach((t, i) => {
+    const show = () => {
+      t.node.hidden = false; measure(t);
+      t.node.style.zIndex = ++zTop;
+      t.restR = (Math.random() - .5) * 24;
+      const n = items.indexOf(t);
+      if (still()) {
+        t.pos = { x: (bag.px - t.w - 30 - (n % 2) * 160) / desk.clientWidth, y: (bag.py + Math.floor(n / 2) * 150 - 40) / desk.clientHeight, r: t.restR };
+        place(t); return;
+      }
+      t.pos = { x: (cx - t.w / 2) / desk.clientWidth, y: (top - t.h / 2) / desk.clientHeight, r: bag.pos.r };
+      t.z = 24; t.vz = .55 + Math.random() * .2;
+      place(t);
+      // fan out towards the open side of the desk (left of the bag), alternating up and down
+      const ang = Math.PI + (n % 2 ? 1 : -1) * (.3 + (n >> 1) * .45) + (Math.random() - .5) * .3;
+      const speed = .7 + Math.random() * .5;
+      t.v = { x: Math.cos(ang) * speed, y: Math.sin(ang) * speed };
+      startMotion(t);
+    };
+    still() ? show() : setTimeout(show, 120 + i * 150);
+  });
+  after();
+  function after() {
+    labels();
+    if (bagEmpty()) say(site.t(copy.spilled));
+    save();
+  }
+}
+
+/* ---------- tidy up: everything back where it lives, the bag refilled, the lamp back on ---------- */
 document.querySelector('.tidy').addEventListener('click', () => {
+  out.clear();
+  const cx = bag.home.x * desk.clientWidth + bag.w / 2, cy = bag.home.y * desk.clientHeight + bag.h / 2;
   for (const t of things) {
-    stopMotion(t);
-    t.node.classList.add('tidying');
-    t.pos = { ...t.home }; t.node.style.zIndex = '';
+    stopMotion(t); t.v = { x: 0, y: 0 }; t.z = 0; t.vz = 0;
+    t.node.classList.add('tidying'); t.node.classList.remove('opening', 'shaking'); t.opening = false;
+    t.restR = t.home.r;
+    t.pos = t.inBag && !t.node.hidden ? { x: (cx - t.w / 2) / desk.clientWidth, y: (cy - t.h / 2) / desk.clientHeight, r: 0 } : { ...t.home };
+    t.node.style.zIndex = t.inBag ? '1' : '';   // the items slide back underneath the bag
     place(t);
   }
+  bag.node.style.zIndex = '3';
+  lamp.a = 0; lamp.w = 0; lamp.moving = false; lampAngle(); setLamp(true);
   try { localStorage.removeItem(STORE); } catch { /* fine */ }
-  setTimeout(() => things.forEach(t => t.node.classList.remove('tidying')), 800);
-  status.textContent = site.t(copy.tidied);
-  setTimeout(() => { status.textContent = ''; }, 2400);
+  setTimeout(() => {
+    for (const t of things) { t.node.classList.remove('tidying'); if (t.inBag) { t.node.hidden = true; t.node.style.zIndex = ''; } }
+    bag.node.style.zIndex = '';
+    labels();
+  }, still() ? 0 : 750);
+  labels();
+  say(site.t(copy.tidied));
 });
