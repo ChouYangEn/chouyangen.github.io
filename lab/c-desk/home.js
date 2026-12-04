@@ -4,6 +4,7 @@
 import { loadSite, reducedMotion } from '../../core/site.js';
 import { renderHeader, renderFooter, copy, el, projectSheet, introSheet, mountBlocks, customPages } from './desk.js';
 import { shapes, shapeFor } from './objects.js';
+import { createDrawing } from './draw.js';
 
 const site = await loadSite();
 const desk = document.querySelector('.desk');
@@ -11,6 +12,7 @@ const wrap = document.querySelector('.desk-wrap');
 const main = document.querySelector('main');
 const status = document.querySelector('.desk-edge .status');
 const STORE = 'desk-c-scene';
+const EXPLORED = 'desk-c-explored';   // keys of the things the visitor has already opened, shaken, switched or used
 const PHONE = matchMedia('(max-width: 719px)');   // phones: the same scene, smaller; tap to open, wiggle the bag to shake it
 const still = () => reducedMotion();
 
@@ -44,14 +46,18 @@ const things = [
   pageById('gallery') && { key: 'drawer', shape: 'drawer', kind: 'link', page: pageById('gallery'), label: () => `${site.t(copy.drawer)} · ${site.t(pageById('gallery').label)}` },
   ...customPages(site).map(p => ({ key: `page-${p.id}`, shape: 'sheet', kind: 'link', page: p, label: () => `${site.t(copy.pinned)} · ${site.t(p.label)}` })),
   ...inBag.map(p => ({ key: p.slug, shape: shapeFor(p), kind: 'project', project: p, inBag: true, label: () => site.t(p.title) })),
-  { key: 'mug', shape: 'mug', kind: 'deco' }, { key: 'pencil', shape: 'pencil', kind: 'deco' },
+  { key: 'mug', shape: 'mug', kind: 'deco' },
+  { key: 'pencil', shape: 'pencil', kind: 'pencil', label: () => drawing?.active ? site.t(copy.putDown) : `${site.t(copy.pencil)} · ${site.t(copy.pencilHint)}` },
 ].filter(Boolean);
 const bag = things.find(t => t.key === 'bag');
+const pencil = things.find(t => t.key === 'pencil');
 const items = things.filter(t => t.inBag);
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(STORE) ?? '{}') ?? {}; } catch { saved = {}; }
 const out = new Set(Array.isArray(saved.out) ? saved.out : []);   // keys of the things that have come out of the bag
 const bagEmpty = () => items.every(t => out.has(t.key));
+let explored = new Set();
+try { const e = JSON.parse(localStorage.getItem(EXPLORED) ?? '[]'); if (Array.isArray(e)) explored = new Set(e); } catch { /* fine */ }
 
 for (const t of things) {
   t.slot = slot(t.key, t.shape);
@@ -63,6 +69,7 @@ for (const t of things) {
   t.node = el(tag, {
     class: `obj obj-${t.shape}${t.kind === 'deco' ? ' deco' : ''}${t.inBag ? ' item' : ''}`, 'data-key': t.key,
     type: tag === 'button' ? 'button' : null, href: t.page?.file ?? null, 'aria-hidden': t.kind === 'deco' ? 'true' : null,
+    'aria-pressed': t.kind === 'pencil' ? 'false' : null,
     draggable: 'false',   // links would otherwise start a native drag and cancel the pointer stream
   });
   const art = el('span', { class: 'obj-art', 'aria-hidden': 'true' });
@@ -98,22 +105,40 @@ function setLamp(on, announce = false) {
 }
 setLamp(lamp.on);
 
+/* the drawing layer and the pencil's "put down" button: the labels need them, so they come before the first render */
+const drawing = createDrawing(desk, desk.querySelector('canvas.draw'));
+const putDownBtn = document.querySelector('.putdown');
+
 function say(text) {
   status.textContent = text;
   clearTimeout(say.timer);
   say.timer = setTimeout(() => { status.textContent = ''; }, 2400);
 }
+/* "not yet explored": a yellow dashed ring on everything the visitor has not opened, shaken, switched or used yet */
+const fresh = key => !explored.has(key);
+function applyExplored() {
+  for (const t of things) if (t.kind !== 'deco') t.node.classList.toggle('unexplored', fresh(t.key));
+  lamp.node.classList.toggle('unexplored', fresh('lamp'));
+}
+function markExplored(key) {
+  if (explored.has(key)) return;
+  explored.add(key);
+  try { localStorage.setItem(EXPLORED, JSON.stringify([...explored])); } catch { /* fine */ }
+  applyExplored(); labels();
+}
 function labels() {
+  const tail = key => fresh(key) ? ` · ${site.t(copy.unexplored)}` : '';
   for (const t of things) {
-    if (t.labelNode) { t.labelNode.textContent = t.label(); t.node.setAttribute('aria-label', `${t.label()}${t.kind === 'project' ? ` · ${site.t(copy.openObj)}` : ''}`); }
+    if (t.labelNode) { t.labelNode.textContent = t.label(); t.node.setAttribute('aria-label', `${t.label()}${t.kind === 'project' ? ` · ${site.t(copy.openObj)}` : ''}${tail(t.key)}`); }
     if (t.tag) t.tag.textContent = site.t(t.page.label);
   }
-  lamp.node.setAttribute('aria-label', `${site.t(copy.lamp)} · ${site.t(copy.lampHint)}`);
+  lamp.node.setAttribute('aria-label', `${site.t(copy.lamp)} · ${site.t(copy.lampHint)}${tail('lamp')}`);
+  putDownBtn.textContent = site.t(copy.putDown);
 }
 site.onLang(() => {
   renderHeader(site); renderFooter(site); desk.setAttribute('aria-label', site.t(copy.deskLabel));
   document.querySelector('.intro-line').replaceChildren(site.t(site.intro));
-  labels();
+  labels(); applyExplored();
   document.querySelector('.desk-edge .hint').textContent = site.t(PHONE.matches ? copy.hintTouch : copy.hint);
   document.querySelector('.desk-edge .kbd').textContent = PHONE.matches ? '' : site.t(copy.nudge);
   document.querySelector('.tidy').textContent = site.t(copy.tidy);
@@ -196,7 +221,7 @@ function save() {
 let tiltRaf = 0, tiltX = 0, tiltY = 0;
 const setTilt = () => { tiltRaf = 0; desk.style.setProperty('--ry', `${(tiltX * 3).toFixed(2)}deg`); desk.style.setProperty('--rx', `${(tiltY * -2).toFixed(2)}deg`); };
 wrap.addEventListener('pointermove', e => {
-  if (PHONE.matches || still() || drag.t || lamp.drag || e.pointerType !== 'mouse') return;
+  if (PHONE.matches || still() || drag.t || lamp.drag || drawing.active || e.pointerType !== 'mouse') return;
   const r = wrap.getBoundingClientRect();
   tiltX = (e.clientX - r.left) / r.width - .5; tiltY = (e.clientY - r.top) / r.height - .5;
   if (!tiltRaf) tiltRaf = requestAnimationFrame(setTilt);
@@ -212,6 +237,7 @@ desk.addEventListener('pointerdown', e => {
   const node = e.target.closest('.obj'); if (!node) return;
   const t = things.find(x => x.node === node); if (!t) return;
   if (PHONE.matches && t !== bag) return;   // phones: tap to open; only the bag listens for a sideways wiggle
+  if (t === pencil && drawing.active) return;   // the pencil in hand stays where it is; a click puts it down
   stopMotion(t);
   drag.t = t; drag.pointer = e.pointerId; drag.moved = false; drag.samples = [{ t: e.timeStamp, x: e.clientX, y: e.clientY }];
   drag.startX = e.clientX; drag.startY = e.clientY; drag.originX = t.px; drag.originY = t.py;
@@ -365,6 +391,7 @@ function lampUp(e) {
   const a = d.samples[0], b = d.samples[d.samples.length - 1];
   lamp.w = Math.max(-.25, Math.min(.25, (b.a - a.a) / Math.max(16, b.t - a.t)));
   lamp.moving = true; wake();
+  markExplored('lamp');
 }
 function swing(dt) {
   lamp.w += (-lamp.a * .00004 - lamp.w * .003) * dt;
@@ -373,12 +400,13 @@ function swing(dt) {
   lampAngle();
 }
 function pushLamp(dir) {
+  markExplored('lamp');
   if (still()) return;
   lamp.w += dir * .09; lamp.moving = true; wake();
 }
 lamp.node.addEventListener('click', e => {
   if (lamp.suppressClick) { e.preventDefault(); return; }
-  setLamp(!lamp.on, true); save();
+  setLamp(!lamp.on, true); save(); markExplored('lamp');
 });
 lamp.node.addEventListener('keydown', e => {
   const dir = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!dir) return;
@@ -389,19 +417,42 @@ lamp.node.addEventListener('keydown', e => {
 const plain = e => !(e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey);
 function onClick(t, e) {
   if (t.suppressClick) { e.preventDefault(); e.stopImmediatePropagation(); return; }
-  if (t.kind === 'project') projectSheet(site, t.project);
-  else if (t.kind === 'intro') introSheet(site);
+  if (t.kind === 'project') { projectSheet(site, t.project); markExplored(t.key); }
+  else if (t.kind === 'intro') { introSheet(site); markExplored(t.key); }
+  else if (t.kind === 'pencil') { drawing.active ? putDown() : pickUp(); }
   else if (t.kind === 'bag') {
-    if (bagEmpty() && focusPage) return;                   // the emptied bag is the way to the focus page
+    if (bagEmpty() && focusPage) { markExplored(t.key); return; }   // the emptied bag is the way to the focus page
     e.preventDefault(); shake(2);
-  } else if (t.kind === 'link' && (t.shape === 'notebook' || t.shape === 'drawer') && plain(e) && !still()) {
-    e.preventDefault();                                      // open it first, then go
-    if (t.opening) return;
-    t.opening = true; t.node.classList.add('opening'); t.node.style.zIndex = ++zTop;
-    setTimeout(() => { location.href = t.node.href; }, t.shape === 'notebook' ? 650 : 520);
+  } else if (t.kind === 'link') {
+    markExplored(t.key);
+    if ((t.shape === 'notebook' || t.shape === 'drawer') && plain(e) && !still()) {
+      e.preventDefault();                                      // open it first, then go
+      if (t.opening) return;
+      t.opening = true; t.node.classList.add('opening'); t.node.style.zIndex = ++zTop;
+      setTimeout(() => { location.href = t.node.href; }, t.shape === 'notebook' ? 650 : 520);
+    }
   }
   /* other links navigate on their own */
 }
+
+/* ---------- the pencil: pick it up and the pointer draws on the desk; click it again, Escape or "Put down" to stop ---------- */
+function pickUp() {
+  stopMotion(pencil); pencil.v = { x: 0, y: 0 }; pencil.z = 0; pencil.vz = 0; place(pencil);
+  drawing.start();
+  pencil.node.classList.add('inhand'); pencil.node.setAttribute('aria-pressed', 'true'); pencil.node.style.zIndex = ++zTop;
+  putDownBtn.hidden = false;
+  desk.style.setProperty('--ry', '0deg'); desk.style.setProperty('--rx', '0deg');   // a steady desk to draw on
+  markExplored('pencil'); labels(); say(site.t(copy.pencilUp));
+}
+function putDown(quiet = false) {
+  if (!drawing.active) return;
+  drawing.stop();
+  pencil.node.classList.remove('inhand'); pencil.node.setAttribute('aria-pressed', 'false');
+  putDownBtn.hidden = true;
+  labels(); if (!quiet) say(site.t(copy.pencilDown));
+}
+putDownBtn.addEventListener('click', () => { putDown(); pencil.node.focus(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && drawing.active && !document.querySelector('dialog[open]')) { putDown(); pencil.node.focus(); } });
 function onKey(t, e) {
   const stepPx = e.shiftKey ? 48 : 16;
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
@@ -417,6 +468,7 @@ function onKey(t, e) {
 
 /* ---------- shaking the backpack: a few things tumble out each time (featured work first) ---------- */
 function shake(count) {
+  markExplored('bag');
   const next = items.filter(t => !out.has(t.key)).slice(0, count);
   if (!next.length) return;
   next.forEach(t => out.add(t.key));
@@ -455,6 +507,9 @@ function shake(count) {
 /* ---------- tidy up: everything back where it lives, the bag refilled, the lamp back on ---------- */
 document.querySelector('.tidy').addEventListener('click', () => {
   out.clear();
+  putDown(true); drawing.clear();                               // the pencil goes back, the drawing is rubbed out
+  explored.clear(); try { localStorage.removeItem(EXPLORED); } catch { /* fine */ }   // everything is new again
+  applyExplored();
   const cx = bag.home.x * desk.clientWidth + bag.w / 2, cy = bag.home.y * desk.clientHeight + bag.h / 2;
   for (const t of things) {
     stopMotion(t); t.v = { x: 0, y: 0 }; t.z = 0; t.vz = 0;
