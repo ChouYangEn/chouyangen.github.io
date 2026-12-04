@@ -5,7 +5,15 @@ export { el, linkAttrs, renderBlocks };
 /** Theme-only copy (room names, captions). Never project or profile text. */
 export const copy = {
   tagline: { zh: '夜裡的工作桌', en: 'A work desk, late at night' },
-  hint: { zh: '東西可以拿起來、丟著玩，或直接點開。', en: 'Pick things up and toss them around, or just open them.' },
+  hint: { zh: '搖一搖書包，東西會掉出來。桌上的東西都能點開，也能拿起來丟。', en: 'Shake the backpack and things tumble out. Everything opens with a click, and you can toss things about.' },
+  bag: { zh: '書包', en: 'Backpack' },
+  bagHint: { zh: '搖一搖', en: 'shake it' },
+  bagEmpty: { zh: '空了', en: 'empty' },
+  spilled: { zh: '都掉出來了。', en: 'Everything is out.' },
+  lamp: { zh: '檯燈', en: 'Desk lamp' },
+  lampHint: { zh: '點一下開關，拉一下燈頭會晃', en: 'click to switch it, pull the head to make it swing' },
+  lampOn: { zh: '燈開了。', en: 'Lamp on.' },
+  lampOff: { zh: '燈關了。', en: 'Lamp off.' },
   hintTouch: { zh: '點一下桌上的東西就能打開。', en: 'Tap anything on the desk to open it.' },
   tidy: { zh: '收拾桌面', en: 'Tidy up' },
   tidied: { zh: '收好了。', en: 'All tidy.' },
