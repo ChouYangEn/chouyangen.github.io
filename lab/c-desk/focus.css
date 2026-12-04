@@ -10,7 +10,23 @@
   display: grid; grid-template-columns: minmax(240px, 2fr) 3fr; grid-template-rows: auto auto; gap: 22px;
 }
 .folder .photo { grid-row: 1 / 3; margin: 0; position: relative; background: var(--cream); padding: 10px 10px 30px; box-shadow: 0 8px 14px -8px rgba(0,0,0,.6); transform: rotate(-1.5deg); align-self: start; }
-.folder .photo img, .folder .photo svg { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.folder .photo .preview-still { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block; transition: opacity .45s; }
+/* the photo is the preview: the clip sits over the still like a little screen, shown only while playing */
+.folder .photo .preview { position: relative; display: block; overflow: hidden; background: #1b1016; }
+.folder .photo .preview-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .45s; pointer-events: none; }
+.folder .photo .preview.is-playing .preview-video { opacity: 1; }
+.folder .photo .preview.is-playing .preview-still { opacity: .3; }
+/* the desk lamp: warm light pooled on the photo and spilling onto the folder; static, since the folder carries a drop-shadow filter and anything animating inside it would re-run that filter */
+.folder .photo::before { content: ''; position: absolute; inset: -12px; border-radius: 10px; box-shadow: 0 0 34px 10px rgba(255, 206, 112, .38); opacity: .5; transition: opacity .5s; pointer-events: none; }
+.folder .photo .preview::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 18% 0%, rgba(255, 224, 150, .34), transparent 58%); opacity: .65; transition: opacity .5s; pointer-events: none; }
+.folder .photo:has(.preview:hover)::before, .folder .photo:has(.preview:focus-visible)::before, .folder .photo:has(.is-loading)::before, .folder .photo:has(.is-playing)::before { opacity: 1; }
+.folder .photo:has(.preview:hover) .preview::after, .folder .photo:has(.preview:focus-visible) .preview::after { opacity: 1; }
+.folder .photo .preview.is-playing::after { opacity: 0; }
+.folder .photo .preview-badge { position: absolute; right: 10px; bottom: 10px; display: none; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: .75rem; }
+@media (hover: none) { .folder .photo .preview.has-preview .preview-badge { display: grid; } }
+.folder .photo .preview.needs-click .preview-badge { display: grid; }
+.folder .photo .preview.is-playing .preview-badge { display: none; }
+@media (prefers-reduced-motion: reduce) { .folder .photo::before, .folder .photo .preview::after, .folder .photo .preview-still, .folder .photo .preview-video { transition: none; } }
 .folder .clip { position: absolute; top: -18px; left: 24px; width: 26px; height: 60px; border: 3px solid #8e8e8e; border-radius: 12px; border-bottom-color: transparent; }
 .folder .brief { padding: 56px 30px 24px; }
 .folder .brief h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
