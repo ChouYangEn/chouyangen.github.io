@@ -71,20 +71,25 @@ button, input, select { font: inherit; color: inherit; }
   background: linear-gradient(180deg, var(--wall) 0, var(--floor) 30%, #030605 100%);
   border-top: 1px solid rgba(201,164,80,.22);
 }
+/* the warm pool of light sits under the content (on the wall), so it can never bleach a light picture */
+.walls-light {
+  position: absolute; left: 0; top: 0; width: 200vw; height: 200vh; margin: -100vh 0 0 -100vw;
+  background: radial-gradient(circle calc(var(--beam) * 0.55) at 50% 50%, rgba(239,215,143,.13), transparent 100%);
+  transform: translate3d(var(--fx), var(--fy), 0);
+  will-change: transform;
+}
 .beam { z-index: 3; }
 .beam-light {
   position: absolute; left: 0; top: 0; width: 200vw; height: 200vh; margin: -100vh 0 0 -100vw;
-  background:
-    radial-gradient(circle calc(var(--beam) * 0.5) at 50% 50%, rgba(239,215,143,.10), transparent 100%),
-    radial-gradient(circle calc(var(--beam) * 1.3) at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 38%, rgba(2,6,5,.5) 100%);
+  background: radial-gradient(circle calc(var(--beam) * 1.3) at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 38%, rgba(2,6,5,.5) 100%);
   transform: translate3d(var(--fx), var(--fy), 0);
   will-change: transform;
 }
 @media (prefers-reduced-motion: reduce) {
-  .beam-light { display: none; }
+  .beam-light, .walls-light { display: none; }
   .beam { background: radial-gradient(circle 70vmax at 50% 40%, rgba(0,0,0,0) 0, rgba(2,6,5,.30) 100%); }
 }
-@media (pointer: coarse) { .beam-light { display: none; } }
+@media (pointer: coarse) { .beam-light, .walls-light { display: none; } }
 body > :where(:not(.walls, .beam, .map, dialog)) { position: relative; z-index: 1; }   /* dialog 要留在畫面上（fixed），不然打開時整頁會捲到最上面 */
 
 /* ---------- Header: the floor plan ---------- */
@@ -411,6 +416,7 @@ a[data-external]::after { content: " \2197"; font-size: 0.8em; }
 @media (max-width: 600px) { .salon { columns: 1; } .salon .hang-small, .salon .hang-tall { width: 100%; margin-left: 0; } .salon .work { margin-bottom: 2.6rem; } .desk-row .chip { font-size: 0.85rem; } }
 
 /* ---------- Journey: three framed route maps ---------- */
+.route { scroll-margin-top: 6.5rem; }
 .routes { display: grid; gap: clamp(2rem, 4vw, 3.5rem) 2.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
 .route-plaque { display: block; margin: 0 0 1.2rem; width: max-content; max-width: 100%; }
 .route-plaque .room-no { margin-bottom: 0.2rem; }
@@ -501,3 +507,36 @@ a[data-external]::after { content: " \2197"; font-size: 0.8em; }
 .closed-mat { aspect-ratio: 16 / 9; display: grid; place-content: center; text-align: center; padding: 2rem; }
 .closed-mat h1 { margin: 0.4rem 0 0.8rem; font-weight: 500; font-size: clamp(1.8rem, 3vw, 2.8rem); }
 .closed-mat p { margin: 0; color: var(--ink-dim); font-style: italic; max-width: 40ch; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 899px) {
+  .room-statement, .room-glimpse, .doorways { grid-template-columns: 1fr; }
+  .room-glimpse { grid-template-areas: "head" "minis" "door"; gap: 1.5rem; }
+  .glimpse-door { margin-top: 0.5rem; }
+  .tablet { max-width: none; }
+  .ledger { justify-self: stretch; }
+  .minis { grid-template-columns: 1fr; gap: 1.2rem; }
+  .mini { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; }
+  .mini:nth-child(2) { margin-top: 0; }
+  .mini-plaque { margin: 0; text-align: left; }
+  .doorway { min-height: 11rem; }
+  .doorway-peek { padding-top: 1.8rem; }
+  .vitrine { width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; box-shadow: none; }
+  .vitrine-body { padding: 1rem; gap: 1.2rem; }
+  .vitrine-mat { min-height: 0; padding: 1.2rem; }
+  .vitrine .label-row { grid-template-columns: 1fr; gap: 0.2rem; }
+}
+@media (pointer: coarse) {
+  .stop-no, .path-stop .stop-no { width: 2.75rem; height: 2.75rem; }
+  .mini-stop { width: 1.6rem; height: 1.6rem; }
+  .path-stop, .path-btn, .chip, .app-dialog-bar a, .app-dialog-bar button, .lang { min-height: 44px; }
+  .app-dialog-bar a, .app-dialog-bar button { display: inline-flex; align-items: center; }
+  .plan nav a { padding: 0.5rem 0.2rem; }
+  .map button { width: 1rem; height: 1rem; }
+}
+@media (max-width: 600px) {
+  .plan nav a { font-size: 1rem; letter-spacing: 0.14em; }
+  :lang(zh-Hant) .plan nav a { font-size: 1.05rem; letter-spacing: 0.16em; }
+  .app-dialog-bar { flex-wrap: wrap; gap: 0.5rem 0.8rem; }
+  .app-dialog-bar strong { flex: 1 1 100%; }
+}
