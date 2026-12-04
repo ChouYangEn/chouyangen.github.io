@@ -11,21 +11,26 @@ const wrap = document.querySelector('.desk-wrap');
 const main = document.querySelector('main');
 const status = document.querySelector('.desk-edge .status');
 const STORE = 'desk-c-scene';
-const GRID = matchMedia('(max-width: 719px)');
+const PHONE = matchMedia('(max-width: 719px)');   // phones: the same scene, smaller; tap to open, wiggle the bag to shake it
 const still = () => reducedMotion();
 
-/* resting places, as fractions of the desk, plus a resting tilt */
+/* resting places, as fractions of the desk, plus a resting tilt; a second, taller arrangement for phones */
 const HOME = {
   idcard: { x: .04, y: .09, r: -6 }, notebook: { x: .25, y: .08, r: 4 }, bag: { x: .62, y: .24, r: 3 },
   drawer: { x: .72, y: .72, r: 0 }, mug: { x: .48, y: .60, r: 0 }, pencil: { x: .06, y: .70, r: -14 },
+};
+const HOME_PHONE = {
+  idcard: { x: .03, y: .03, r: -4 }, notebook: { x: .62, y: .30, r: 3 }, bag: { x: .06, y: .34, r: 2 },   // the lamp owns the top-right corner
+  drawer: { x: .50, y: .82, r: 0 }, mug: { x: .74, y: .60, r: 0 }, pencil: { x: .04, y: .93, r: -8 },
 };
 const SPARE = [{ x: .18, y: .60, r: 5 }, { x: .40, y: .34, r: -4 }, { x: .30, y: .72, r: 2 }, { x: .52, y: .06, r: -3 }, { x: .86, y: .08, r: 4 }];
 let spare = 0; const taken = new Set();
 const slot = (key, shape) => {
   const k = HOME[key] ? key : HOME[shape] && !taken.has(shape) ? shape : null;
-  if (k) { taken.add(k); return HOME[k]; }
+  if (k) { taken.add(k); return k; }
   return SPARE[spare++ % SPARE.length];
 };
+const homeOf = t => typeof t.slot === 'string' ? (PHONE.matches ? HOME_PHONE : HOME)[t.slot] : t.slot;
 
 /* what is on the desk: a few things to start with; the featured work (first) and the other playable things wait in the backpack */
 const pageById = id => site.pages.find(p => p.id === id);
@@ -49,8 +54,8 @@ const out = new Set(Array.isArray(saved.out) ? saved.out : []);   // keys of the
 const bagEmpty = () => items.every(t => out.has(t.key));
 
 for (const t of things) {
-  const home = slot(t.key, t.shape);
-  t.home = home;
+  t.slot = slot(t.key, t.shape);
+  const home = t.home = homeOf(t);
   t.restR = home.r;
   t.pos = { ...(saved.pos?.[t.key] ?? home) };
   t.v = { x: 0, y: 0 }; t.z = 0; t.vz = 0;
@@ -109,8 +114,8 @@ site.onLang(() => {
   renderHeader(site); renderFooter(site); desk.setAttribute('aria-label', site.t(copy.deskLabel));
   document.querySelector('.intro-line').replaceChildren(site.t(site.intro));
   labels();
-  document.querySelector('.desk-edge .hint').textContent = site.t(GRID.matches ? copy.hintTouch : copy.hint);
-  document.querySelector('.desk-edge .kbd').textContent = GRID.matches ? '' : site.t(copy.nudge);
+  document.querySelector('.desk-edge .hint').textContent = site.t(PHONE.matches ? copy.hintTouch : copy.hint);
+  document.querySelector('.desk-edge .kbd').textContent = PHONE.matches ? '' : site.t(copy.nudge);
   document.querySelector('.tidy').textContent = site.t(copy.tidy);
   mountBlocks(site, 'home', main);
 });
@@ -132,7 +137,6 @@ function clampPos(t) {
   t.py = Math.min(Math.max(t.pos.y * H, MARGIN + ey), Math.max(MARGIN + ey, H - t.h - MARGIN - ey));
 }
 function place(t) {
-  if (GRID.matches) return;
   clampPos(t);
   const s = t.node.style;
   s.setProperty('--x', `${t.px.toFixed(1)}px`);
@@ -143,12 +147,41 @@ function place(t) {
   if (lifted !== t.lifted) { t.lifted = lifted; t.node.classList.toggle('lifted', lifted); }
 }
 function placeAll() {
-  desk.classList.toggle('grid', GRID.matches);
+  desk.classList.toggle('phone', PHONE.matches);
   for (const t of things) { if (!t.node.hidden) { measure(t); place(t); } }
 }
-GRID.addEventListener('change', () => { placeAll(); site.setLang(site.lang); });
+PHONE.addEventListener('change', () => {
+  for (const t of things) {   // the arrangement differs by screen: whatever still sits at home moves to the new home
+    const atHome = t.pos.x === t.home.x && t.pos.y === t.home.y;
+    t.home = homeOf(t); t.restR = t.home.r;
+    if (atHome) t.pos = { ...t.home };
+  }
+  placeAll(); site.setLang(site.lang);
+});
 addEventListener('resize', placeAll);
 placeAll();
+
+/** A clear spot on the desk for `t`, near `from`: things that tumble out of the bag must not cover anything. */
+function freeSpot(t, from) {
+  const W = desk.clientWidth, H = desk.clientHeight, step = 36, CLEAR = 22;
+  const ln = lamp.node, lw = ln.offsetWidth;   // the lamp is not a thing, but nothing should land under its shade or stalk either
+  // things still in the air count where they are going to land, not where they are now
+  const others = [...things.filter(o => o !== t && !o.node.hidden).map(o => o.target ?? { cx: o.px + o.w / 2, cy: o.py + o.h / 2, rad: o.rad }),
+    { cx: ln.offsetLeft + lw * .3, cy: ln.offsetTop + lw * .3, rad: lw * .3 },
+    { cx: ln.offsetLeft + lw * .5, cy: ln.offsetTop + lw * .8, rad: lw * .32 }];
+  let best = null;
+  for (let y = MARGIN + t.h / 2; y <= H - MARGIN - t.h / 2; y += step) {
+    for (let x = MARGIN + t.w / 2; x <= W - MARGIN - t.w / 2; x += step) {
+      let room = Infinity;   // the clearance the tightest neighbour leaves
+      for (const o of others) room = Math.min(room, Math.hypot(o.cx - x, o.cy - y) - o.rad - t.rad);
+      const d = Math.hypot(x - from.x, y - from.y);
+      if (d < 60) continue;                                            // not right where it came from
+      const score = room >= CLEAR ? d : 4000 + (CLEAR - room) * 30 + d;   // a clear spot nearby beats a cramped one
+      if (!best || score < best.score) best = { x: x - t.w / 2, y: y - t.h / 2, score };
+    }
+  }
+  return best ?? { x: from.x - t.w / 2, y: from.y - t.h / 2 };
+}
 
 let saveTimer = 0;
 function save() {
@@ -163,7 +196,7 @@ function save() {
 let tiltRaf = 0, tiltX = 0, tiltY = 0;
 const setTilt = () => { tiltRaf = 0; desk.style.setProperty('--ry', `${(tiltX * 3).toFixed(2)}deg`); desk.style.setProperty('--rx', `${(tiltY * -2).toFixed(2)}deg`); };
 wrap.addEventListener('pointermove', e => {
-  if (GRID.matches || still() || drag.t || lamp.drag || e.pointerType !== 'mouse') return;
+  if (PHONE.matches || still() || drag.t || lamp.drag || e.pointerType !== 'mouse') return;
   const r = wrap.getBoundingClientRect();
   tiltX = (e.clientX - r.left) / r.width - .5; tiltY = (e.clientY - r.top) / r.height - .5;
   if (!tiltRaf) tiltRaf = requestAnimationFrame(setTilt);
@@ -174,10 +207,11 @@ wrap.addEventListener('pointerleave', () => { tiltX = tiltY = 0; if (!tiltRaf) t
 let zTop = 10;
 const drag = { t: null, pointer: 0, startX: 0, startY: 0, originX: 0, originY: 0, moved: false, samples: [], scale: 1, shakes: 0, lastDir: 0, lastDrop: 0 };
 desk.addEventListener('pointerdown', e => {
-  if (GRID.matches || e.button) return;
+  if (e.button) return;
   if (e.target.closest('.lamp')) return lampDown(e);
   const node = e.target.closest('.obj'); if (!node) return;
   const t = things.find(x => x.node === node); if (!t) return;
+  if (PHONE.matches && t !== bag) return;   // phones: tap to open; only the bag listens for a sideways wiggle
   stopMotion(t);
   drag.t = t; drag.pointer = e.pointerId; drag.moved = false; drag.samples = [{ t: e.timeStamp, x: e.clientX, y: e.clientY }];
   drag.startX = e.clientX; drag.startY = e.clientY; drag.originX = t.px; drag.originY = t.py;
@@ -190,18 +224,20 @@ desk.addEventListener('pointermove', e => {
   if (lamp.drag) return lampMove(e);
   const t = drag.t; if (!t || e.pointerId !== drag.pointer) return;
   const dx = (e.clientX - drag.startX) * drag.scale, dy = (e.clientY - drag.startY) * drag.scale;
-  if (!drag.moved && Math.hypot(dx, dy) > 5) { drag.moved = true; t.node.classList.add('held'); if (!still()) { t.z = 44; t.vz = 0; } }
+  if (!drag.moved && Math.hypot(dx, dy) > 5) { drag.moved = true; if (!PHONE.matches) { t.node.classList.add('held'); if (!still()) { t.z = 44; t.vz = 0; } } }
   if (!drag.moved) return;
   drag.samples.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
   if (drag.samples.length > 6) drag.samples.shift();
-  const W = desk.clientWidth, H = desk.clientHeight;
-  t.pos.x = (drag.originX + dx) / W; t.pos.y = (drag.originY + dy) / H;
   const v = velocity();
-  const tilt = still() ? 0 : Math.max(-14, Math.min(14, v.x * 9));
-  t.pos.r = t.pos.r + (t.restR + tilt - t.pos.r) * .25;
-  place(t);
+  if (!PHONE.matches) {   // on phones the bag stays put: the wiggle only shakes it
+    const W = desk.clientWidth, H = desk.clientHeight;
+    t.pos.x = (drag.originX + dx) / W; t.pos.y = (drag.originY + dy) / H;
+    const tilt = still() ? 0 : Math.max(-14, Math.min(14, v.x * 9));
+    t.pos.r = t.pos.r + (t.restR + tilt - t.pos.r) * .25;
+    place(t);
+  }
   if (still()) return;
-  shove(t, v);
+  if (!PHONE.matches) shove(t, v);
   if (t === bag) {   // a quick back-and-forth is a shake: look at the very last movement, not the average
     const s = drag.samples, a = s[s.length - 2], b = s[s.length - 1];
     const vx = (b.x - a.x) / Math.max(1, b.t - a.t);
@@ -220,7 +256,7 @@ const release = e => {
   if (!drag.moved) return;
   t.suppressClick = true; setTimeout(() => { t.suppressClick = false; }, 0);
   const v = velocity();
-  if (still()) { t.pos.r = t.restR + (t.pos.r - t.restR) * .5; place(t); save(); return; }
+  if (still() || PHONE.matches) { t.pos.r = t.restR + (t.pos.r - t.restR) * .5; place(t); save(); return; }
   t.v = Math.hypot(v.x, v.y) < .25 ? { x: 0, y: 0 } : { x: Math.max(-2.2, Math.min(2.2, v.x)), y: Math.max(-2.2, Math.min(2.2, v.y)) };
   t.vz = 0;                       // let go: it drops back onto the desk
   startMotion(t);
@@ -298,7 +334,7 @@ function step(now) {
     }
     t.pos.x = t.px / W; t.pos.y = t.py / H;
     place(t);
-    if (!t.z && !t.vz && Math.hypot(t.v.x, t.v.y) < .02) { t.v.x = t.v.y = 0; moving.delete(t); save(); }
+    if (!t.z && !t.vz && Math.hypot(t.v.x, t.v.y) < .02) { t.v.x = t.v.y = 0; t.target = null; moving.delete(t); save(); }
   }
   if (lamp.moving) swing(dt);
   raf = moving.size || lamp.moving ? requestAnimationFrame(step) : 0;
@@ -358,7 +394,7 @@ function onClick(t, e) {
   else if (t.kind === 'bag') {
     if (bagEmpty() && focusPage) return;                   // the emptied bag is the way to the focus page
     e.preventDefault(); shake(2);
-  } else if (t.kind === 'link' && (t.shape === 'notebook' || t.shape === 'drawer') && plain(e) && !still() && !GRID.matches) {
+  } else if (t.kind === 'link' && (t.shape === 'notebook' || t.shape === 'drawer') && plain(e) && !still()) {
     e.preventDefault();                                      // open it first, then go
     if (t.opening) return;
     t.opening = true; t.node.classList.add('opening'); t.node.style.zIndex = ++zTop;
@@ -367,7 +403,6 @@ function onClick(t, e) {
   /* other links navigate on their own */
 }
 function onKey(t, e) {
-  if (GRID.matches) return;
   const stepPx = e.shiftKey ? 48 : 16;
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (!d) return;
@@ -385,29 +420,26 @@ function shake(count) {
   const next = items.filter(t => !out.has(t.key)).slice(0, count);
   if (!next.length) return;
   next.forEach(t => out.add(t.key));
-  if (!still() && !GRID.matches) {
+  if (!still()) {
     bag.node.classList.remove('shaking'); void bag.node.offsetWidth; bag.node.classList.add('shaking');
   }
-  if (GRID.matches) { next.forEach(t => { t.node.hidden = false; }); after(); return; }
-  // things come out of the top of the bag and hop onto the desk around it
+  // things come out of the top of the bag and hop to a clear spot on the desk, so nothing gets covered
   const cx = bag.px + bag.w / 2, top = bag.py + 10;
   next.forEach((t, i) => {
     const show = () => {
       t.node.hidden = false; measure(t);
       t.node.style.zIndex = ++zTop;
       t.restR = (Math.random() - .5) * 24;
-      const n = items.indexOf(t);
-      if (still()) {
-        t.pos = { x: (bag.px - t.w - 30 - (n % 2) * 160) / desk.clientWidth, y: (bag.py + Math.floor(n / 2) * 150 - 40) / desk.clientHeight, r: t.restR };
-        place(t); return;
-      }
-      t.pos = { x: (cx - t.w / 2) / desk.clientWidth, y: (top - t.h / 2) / desk.clientHeight, r: bag.pos.r };
+      const W = desk.clientWidth, H = desk.clientHeight;
+      const spot = freeSpot(t, { x: cx, y: top });
+      t.target = { cx: spot.x + t.w / 2, cy: spot.y + t.h / 2, rad: t.rad };
+      if (still()) { t.pos = { x: spot.x / W, y: spot.y / H, r: t.restR }; t.target = null; place(t); return; }
+      t.pos = { x: (cx - t.w / 2) / W, y: (top - t.h / 2) / H, r: bag.pos.r };
       t.z = 24; t.vz = .55 + Math.random() * .2;
       place(t);
-      // fan out towards the open side of the desk (left of the bag), alternating up and down
-      const ang = Math.PI + (n % 2 ? 1 : -1) * (.3 + (n >> 1) * .45) + (Math.random() - .5) * .3;
-      const speed = .7 + Math.random() * .5;
-      t.v = { x: Math.cos(ang) * speed, y: Math.sin(ang) * speed };
+      // a hop of 2·vz/G ms, then about 320 ms of sliding to rest: aim so it lands on the spot
+      const flight = 2 * t.vz / G + 320;
+      t.v = { x: (spot.x - t.px) / flight, y: (spot.y - t.py) / flight };
       startMotion(t);
     };
     still() ? show() : setTimeout(show, 120 + i * 150);

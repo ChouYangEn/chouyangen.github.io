@@ -136,21 +136,32 @@
 .desk-edge .spacer { flex: 1; }
 .desk-edge .kbd { font-size: .72rem; opacity: .75; }
 
-/* phones: a composed arrangement, nothing to drag, no perspective */
-.desk-wrap.flat, .desk.grid { perspective: none; }
-.desk.grid { height: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px 14px; padding: 34px 16px 28px; touch-action: auto; transform: none; transform-style: flat; transition: none; }
-.desk.grid .lamp, .desk.grid .desk-shade, .desk.grid .desk-light, .desk.grid .desk-front { display: none; }
-.desk.grid .obj { position: static; transform: none !important; cursor: pointer; touch-action: auto; width: 100%; filter: drop-shadow(0 8px 6px rgba(0,0,0,.4)); }
-.desk.grid .obj.deco { display: none; }
-.desk.grid .obj-art { width: 100%; height: auto; display: grid; place-items: center; perspective: none; }
-.desk.grid .obj-art svg { width: auto; max-width: 100%; height: auto; max-height: 150px; }
-.desk.grid .obj-notebook .nb-pages { display: none; }
-.desk.grid .obj-notebook .nb-cover { position: static; }
-.desk.grid .obj-label { position: static; opacity: 1; transform: none; white-space: normal; text-align: center; display: block; margin: 6px auto 0; max-width: none; }
-.desk.grid .obj-idcard { grid-column: 1 / -1; }
-.desk.grid .obj-idcard .obj-art svg { max-height: 130px; }
-.desk.grid .obj-idcard .obj-photo, .desk.grid .obj-name, .desk.grid .obj-tag { display: none; }
-.desk.grid .obj-sticker { top: 4px; right: 12px; }
+/* phones: the same desk, taller and with smaller things. Tap opens; vertical swipes still scroll the page (touch-action: pan-y),
+   so only a sideways wiggle reaches the bag as a shake. The lamp's whole box is tappable (its stalk is too thin for a finger). */
+/* flat on phones: touch target adjustment does not see into a 3D-transformed plane, so taps would miss the things */
+.desk.phone { height: clamp(520px, 150vw, 720px); transform: none; transform-style: flat; transition: none; box-shadow: 0 1px 0 rgba(255,255,255,.1) inset, 0 30px 50px -30px rgba(0,0,0,.9); }
+.desk.phone .desk-front { display: none; }
+.desk.phone .obj, .desk.phone .lamp { touch-action: pan-y; }
+.desk.phone .obj { cursor: pointer; }
+.desk.phone .obj-art svg { height: auto; }
+.desk.phone .obj-idcard svg { width: 128px; } .desk.phone .obj-notebook svg { width: 104px; } .desk.phone .obj-bag svg { width: 110px; }
+.desk.phone .obj-drawer svg { width: 158px; } .desk.phone .obj-mug svg { width: 64px; } .desk.phone .obj-pencil svg { width: 136px; }
+.desk.phone .obj-sheet svg { width: 90px; } .desk.phone .obj-keyboard svg { width: 152px; } .desk.phone .obj-robot svg { width: 88px; }
+.desk.phone .obj-die svg { width: 50px; } .desk.phone .obj-pick svg { width: 44px; } .desk.phone .obj-book svg { width: 62px; } .desk.phone .obj-box svg { width: 70px; }
+.desk.phone .obj-notebook .obj-art { width: 104px; height: 132px; }
+.desk.phone .obj-photo { left: 8px; top: 19px; width: 42px; height: 49px; font-size: .45rem; padding: 2px; }
+.desk.phone .obj-name { left: 61px; top: 20px; font-size: .62rem; }
+.desk.phone .obj-notebook .obj-tag { left: 23px; top: 33px; font-size: .5rem; }
+.desk.phone .obj-bag .obj-tag { top: 65px; font-size: .5rem; }
+.desk.phone .obj-drawer .obj-tag { top: 27px; font-size: .5rem; }
+.desk.phone .obj-sheet .obj-tag { left: 15px; top: 15px; font-size: .5rem; }
+.desk.phone .obj-sticker { width: 18px; height: 18px; font-size: .6rem; top: -6px; right: -6px; }
+.desk.phone .obj-label { font-size: .64rem; max-width: 70vw; }
+.desk.phone .lamp, .desk.phone .lamp-glow { right: 10px; width: 132px; height: 156px; transform-origin: 66px 72px; }
+.desk.phone .lamp { pointer-events: auto; }
+.desk.phone .lamp-base svg, .desk.phone .lamp-head svg, .desk.phone .lamp-glow svg { width: 132px; height: 156px; }
+.desk.phone .lamp-head { transform-origin: 66px 72px; }
+.desk.phone .desk-front { height: 14px; }
 
 @media (prefers-reduced-motion: reduce) {
   .obj, .obj.tidying, .obj-art, .obj-label, .nb-cover, .dr-front, .dr-cards, .desk-shade, .lamp-glow, .desk { transition: none !important; }

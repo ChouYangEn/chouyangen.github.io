@@ -14,7 +14,7 @@ export const copy = {
   lampHint: { zh: '點一下開關，拉一下燈頭會晃', en: 'click to switch it, pull the head to make it swing' },
   lampOn: { zh: '燈開了。', en: 'Lamp on.' },
   lampOff: { zh: '燈關了。', en: 'Lamp off.' },
-  hintTouch: { zh: '點一下桌上的東西就能打開。', en: 'Tap anything on the desk to open it.' },
+  hintTouch: { zh: '點一下或左右搖書包，東西會掉出來；點桌上的東西就能打開。', en: 'Tap or wiggle the backpack and things tumble out; tap anything to open it.' },
   tidy: { zh: '收拾桌面', en: 'Tidy up' },
   tidied: { zh: '收好了。', en: 'All tidy.' },
   deskLabel: { zh: '桌面上的東西', en: 'Things on the desk' },
