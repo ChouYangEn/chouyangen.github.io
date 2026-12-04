@@ -1,5 +1,5 @@
 // Focus: each featured project is an opened folder. Only facts in the data; the rest are labelled placeholders.
-import { loadSite } from '../../core/site.js';
+import { loadSite, previewMedia } from '../../core/site.js';
 import { renderHeader, renderFooter, copy, el, linkAttrs, stampArt, mountBlocks } from './desk.js';
 
 const site = await loadSite();
@@ -22,7 +22,8 @@ function folder(p, i) {
     el('div', { class: 'tab' }, el('span', { class: 'eyebrow' }, category ? site.t(category.label) : p.category)),
     el('div', { class: 'inside' },
       el('figure', { class: 'photo' },
-        p.cover ? el('img', { src: p.cover, alt: '', loading: 'lazy' }) : stampArt(site, p),
+        // the photo is the preview: hover plays the clip like a little screen in the folder, click opens the project
+        previewMedia(site, p, { cover: p.cover ? undefined : stampArt(site, p) }),
         el('span', { class: 'clip', 'aria-hidden': 'true' })),
       el('div', { class: 'brief paper redline' },
         el('h2', {}, site.t(p.title)),
