@@ -179,7 +179,7 @@ export function card(site, project, { reflection = false, size, longText = true 
 
 /** 頁面骨架：牆、手電筒、樓層平面圖（選單）。回傳 main。 */
 export function shell(site, pageId, { hall = false } = {}) {
-  document.body.prepend(el('div', { class: 'walls', 'aria-hidden': 'true' }), el('div', { class: 'beam', 'aria-hidden': 'true' }, el('div', { class: 'beam-light' })));
+  document.body.prepend(el('div', { class: 'walls', 'aria-hidden': 'true' }, el('div', { class: 'walls-light' })), el('div', { class: 'beam', 'aria-hidden': 'true' }, el('div', { class: 'beam-light' })));
   const header = el('header', { class: 'plan' },
     el('a', { class: 'plan-name', href: 'index.html' }, el('small', { 'data-theme-t': 'museum' }, site.t(T.museum)), site.name),
     el('nav', { 'aria-label': 'Rooms' }));
@@ -203,7 +203,7 @@ export function shell(site, pageId, { hall = false } = {}) {
  */
 export function flashlight() {
   if (reducedMotion() || !matchMedia('(pointer: fine)').matches) return;
-  const beam = document.querySelector('.beam-light');
+  const lights = document.querySelectorAll('.beam-light, .walls-light');   // the dark ring above the content and the warm pool under it
   let x = innerWidth / 2, y = innerHeight * 0.42, queued = false, frames = null;
   const dirty = () => { frames = null; };
   new MutationObserver(dirty).observe(document.body, { childList: true, subtree: true });
@@ -221,8 +221,7 @@ export function flashlight() {
       if (lit !== f.lit) next.push([f, lit]);
     }
     // 再寫
-    beam?.style.setProperty('--fx', `${x}px`);
-    beam?.style.setProperty('--fy', `${y}px`);
+    for (const light of lights) { light.style.setProperty('--fx', `${x}px`); light.style.setProperty('--fy', `${y}px`); }
     const mx = ((x / innerWidth) * 2 - 1).toFixed(3), my = ((y / innerHeight) * 2 - 1).toFixed(3);
     for (const node of document.querySelectorAll('.parallax')) { node.style.setProperty('--mx', mx); node.style.setProperty('--my', my); }
     for (const [f, lit] of next) { f.lit = lit; f.node.style.setProperty('--lit', lit); }

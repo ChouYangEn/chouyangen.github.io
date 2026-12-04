@@ -138,3 +138,9 @@ site.onLang(() => {
     colophon(site, T.guardHome));
   if (open) openVitrine(site.journeyGroups.find(g => g.track.id === open.trackId), current.get(open.trackId) ?? 0);
 });
+
+// A link into one route (journey.html#route-<track>): the routes are drawn after the data loads, so jump once they exist.
+const jump = () => { const m = /^#route-[a-z0-9-]+$/.exec(location.hash); const node = m && document.querySelector(m[0]); if (node) node.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'instant' : 'smooth' }); };
+jump();
+addEventListener('hashchange', jump);
+
