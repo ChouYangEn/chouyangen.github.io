@@ -101,16 +101,20 @@ h2.display { font-size: clamp(2rem, 4.6vw, 4.2rem); }
 .btn.solid:hover { background: var(--ink); border-color: var(--ink); }
 
 /* ----- home ----- */
-.hero { min-height: 92vh; display: grid; align-content: end; padding-bottom: clamp(4rem, 12vh, 9rem); padding-top: 6vh; position: relative; }
+/* overflow: clip — the magnified orbit rings (3D-rotated) would otherwise count as scrollable width; the hero is full-width, so this only clips at the viewport edges */
+.hero { min-height: 92vh; display: grid; align-content: end; padding-bottom: clamp(4rem, 12vh, 9rem); padding-top: 6vh; position: relative; overflow: clip; }
 .hero .wrap { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
 .hero h1 { text-shadow: 0 2px 30px rgba(0,0,0,.45); }
 .hero .lede { margin: 1.5rem 0 0; text-shadow: 0 1px 12px rgba(0,0,0,.5); }
-/* the portrait: a small translucent disc the ridges cross behind; pointing at it magnifies it like a lens */
-.portrait-wrap { position: relative; width: clamp(132px, 16vw, 210px); aspect-ratio: 1; justify-self: end; z-index: 2; }
-.portrait { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--line); background: radial-gradient(circle at 40% 35%, rgba(244,234,217,.16), rgba(8,9,18,.7) 70%); display: grid; place-items: center; text-align: center; color: var(--ink-soft); font-size: .85rem; padding: 1rem; overflow: hidden; box-shadow: 0 0 0 10px rgba(242,182,90,.06), 0 0 60px rgba(242,182,90,.12); cursor: zoom-in; transform-origin: 100% 100%; transition: transform .6s cubic-bezier(.2,.8,.2,1), box-shadow .6s, border-color .6s; }
+/* the portrait: a small translucent disc the ridges cross behind; pointing at it magnifies it like a lens.
+   The lens scale sits on the wrapper, so the two orbit rings and their lights grow with the disc (they belong to it).
+   The origin is past the right edge so the magnified outer ring stays inside the viewport instead of being cut off. */
+.portrait-wrap { position: relative; width: clamp(132px, 16vw, 210px); aspect-ratio: 1; justify-self: end; z-index: 2; transform-origin: 155% 100%; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.portrait-wrap:hover, .portrait-wrap:focus-within, .portrait-wrap:has(.zoomed) { transform: scale(1.9); }
+.portrait { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--line); background: radial-gradient(circle at 40% 35%, rgba(244,234,217,.16), rgba(8,9,18,.7) 70%); display: grid; place-items: center; text-align: center; color: var(--ink-soft); font-size: .85rem; padding: 1rem; overflow: hidden; box-shadow: 0 0 0 10px rgba(242,182,90,.06), 0 0 60px rgba(242,182,90,.12); cursor: zoom-in; transition: box-shadow .6s, border-color .6s; }
 .portrait img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
 .portrait::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 22%, rgba(255,255,255,.22), transparent 32%); opacity: 0; transition: opacity .6s; pointer-events: none; }
-.portrait-wrap:hover .portrait, .portrait:focus, .portrait.zoomed { transform: scale(1.9); border-color: rgba(242,182,90,.7); box-shadow: 0 0 0 6px rgba(242,182,90,.14), 0 0 0 7px rgba(242,182,90,.5), 0 24px 70px rgba(0,0,0,.55); outline-offset: 10px; }
+.portrait-wrap:hover .portrait, .portrait:focus, .portrait.zoomed { border-color: rgba(242,182,90,.7); box-shadow: 0 0 0 6px rgba(242,182,90,.14), 0 0 0 7px rgba(242,182,90,.5), 0 24px 70px rgba(0,0,0,.55); outline-offset: 10px; }
 .portrait-wrap:hover .portrait img, .portrait:focus img, .portrait.zoomed img { transform: scale(1.12); }
 .portrait-wrap:hover .portrait::after, .portrait:focus::after, .portrait.zoomed::after { opacity: 1; }
 .portrait.zoomed { cursor: zoom-out; }
@@ -124,7 +128,7 @@ h2.display { font-size: clamp(2rem, 4.6vw, 4.2rem); }
 .orbit-ring::before { content: ''; position: absolute; left: 50%; top: -3px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #ffd98a; box-shadow: 0 0 8px 2px rgba(255,217,138,.6); }
 @keyframes orbit { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .portrait, .portrait img, .portrait::after { transition: none; }
+  .portrait-wrap, .portrait, .portrait img, .portrait::after { transition: none; }
   .orbit-ring { animation: none; }
 }
 .scroll-hint { position: absolute; left: var(--gutter); bottom: 1.4rem; font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-dim); margin: 0; }
@@ -335,8 +339,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
 /* ----- small screens ----- */
 @media (max-width: 760px) {
   .hero .wrap { grid-template-columns: 1fr; }
-  .portrait-wrap { order: -1; width: 120px; justify-self: start; margin-left: 1.5rem; }
-  .portrait { transform-origin: 0 100%; }
+  .portrait-wrap { order: -1; width: 120px; justify-self: start; margin-left: 1.5rem; transform-origin: -5% 100%; }   /* the lens ends up centred on a phone */
   .scroll-hint { display: none; }
   .place, .place:nth-child(even) { grid-template-columns: 1fr; }
   .place:nth-child(even) .place-art { order: 0; }
