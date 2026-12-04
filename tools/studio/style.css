@@ -53,7 +53,7 @@ button.danger { color: var(--error); border-color: #e8c9c6; }
 button.danger:hover { background: var(--error-soft); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-input[type="text"], input[type="date"], input:not([type]), select, textarea {
+input[type="text"], input[type="date"], input[type="number"], input:not([type]), select, textarea {
   font: inherit; color: var(--ink); background: #fff; border: 1px solid #d6d3cc; border-radius: 8px;
   padding: .45rem .65rem; width: 100%; min-width: 0;
 }
@@ -180,3 +180,9 @@ details.side-box[open] summary { margin-bottom: .25rem; }
   .picker { flex-direction: column; }
 }
 .field > button { align-self: flex-start; }
+
+/* 預覽影片 */
+.preview-grid { display: grid; grid-template-columns: 1fr minmax(0, 320px); gap: 1rem; align-items: start; margin-top: .5rem; }
+.preview-try { display: flex; flex-direction: column; gap: .5rem; }
+.preview-test { width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; background: #000; display: block; }
+@media (max-width: 760px) { .preview-grid { grid-template-columns: 1fr; } }

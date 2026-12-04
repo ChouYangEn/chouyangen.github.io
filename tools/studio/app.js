@@ -2,10 +2,13 @@
 // 規則（什麼算填好）都在 tools/content.mjs，這裡不重複；存檔時伺服器檢查，錯誤顯示在存檔按鈕旁邊。
 import { el } from '/core/site.js';
 import { sortJourney, period, DATE, NOW } from '/core/journey.js';
+import { clipRange, pastEnd } from '/core/preview.js';
 
 const token = document.querySelector('meta[name="studio-token"]').content;
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 const IMAGE_ACCEPT = '.png,.jpg,.jpeg,.webp,.gif,.avif';
+const VIDEO_ACCEPT = '.mp4,.webm';
+const MAX_VIDEO = 100 * 1024 * 1024;
 const TABS = [['projects', '作品'], ['import', '匯入作品'], ['text', '網站文字'], ['journey', '經歷'], ['pages', '頁面與板塊'], ['publish', '檢查與發布']];
 const TYPE_NAMES = [['hosted', '放在網站裡的作品'], ['external', '外部網站'], ['repo', '只有原始碼'], ['game', '小遊戲']];
 const OPEN_NAMES = [['page', '整頁打開'], ['embed', '在網站裡的小視窗打開']];
@@ -200,8 +203,76 @@ function projectForm(p) {
       { placeholder: '例如：Python, 遊戲' }), '用逗號分開。'),
     el('div', { class: 'field' }, el('span', { class: 'label' }, '封面'),
       imagePicker(p.cover, v => { p.cover = v; }, '沒有封面（版型會自己畫一張）')),
+    previewBox(p),
     checkbox(p.focus, v => { p.focus = v; }, '放在首頁的主要作品'),
     el('div', { class: 'card-foot' }, button('從清單移除', () => removeProject(p), { class: 'danger' })));
+}
+
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/** 預覽短片：挑網站裡已有的影片或上傳一支，選靜態圖、要播的那一段，在這裡先播一次看看。不要了按「清除」。 */
+function previewBox(p) {
+  const clip = p.preview;
+  const status = el('span', { class: 'hint' });
+  const setSrc = src => {
+    if (src) p.preview = Object.assign({ src, poster: null, start: 0, end: null }, p.preview, { src });
+    else delete p.preview;
+    touch();
+    render();
+  };
+  const options = [['', '沒有預覽影片'], ...S.videos.map(v => [v, v])];
+  if (clip?.src && !S.videos.includes(clip.src)) options.push([clip.src, clip.src]);
+  const file = el('input', { type: 'file', accept: VIDEO_ACCEPT, hidden: true, onchange: async e => {
+    const chosen = e.target.files[0];
+    if (!chosen) return;
+    if (chosen.size > MAX_VIDEO) { note = { kind: 'error', text: '這支影片超過 100 MB，GitHub 放不下。剪短一點或壓小一點再試。' }; render(); return; }
+    status.textContent = `上傳中…（${sizeText(chosen.size)}）`;
+    try {
+      const { path } = await api(`/api/upload-video?name=${encodeURIComponent(chosen.name)}&slug=${encodeURIComponent(p.slug)}`, chosen, 'application/octet-stream');
+      await refreshLists();
+      note = { kind: 'ok', text: `影片放好了：${path}` };
+      setSrc(path);
+    } catch (error) { note = { kind: 'error', text: error.message }; render(); }
+  } });
+  const choose = el('div', { class: 'picker-controls' },
+    el('div', { class: 'inline' },
+      select(clip?.src ?? '', options, setSrc, { 'aria-label': '選一支預覽影片' }),
+      button('上傳影片', () => file.click()),
+      clip ? button('清除', () => setSrc(null), { class: 'quiet' }) : null),
+    file, status,
+    el('span', { class: 'hint' }, 'mp4 或 webm，一支 100 MB 以內。放在網站裡的作品存到 apps/代號/media/，其他存到 assets/previews/。' +
+      '主要作品的頁面上，滑鼠停在作品上就會播這一段（靜音）。'));
+  const box = (...children) => el('div', { class: 'field preview-box' }, el('span', { class: 'label' }, '預覽影片'), ...children);
+  if (!clip) return box(choose);
+
+  const seconds = (value, set, attrs) => el('input', { type: 'number', min: 0, step: 0.1, value: value ?? '', ...attrs,
+    oninput: e => { set(e.target.value === '' ? null : Number(e.target.value)); touch(); } });
+  const remote = /^https:/i.test(clip.src);
+  const video = remote ? null : el('video', { class: 'preview-test', src: `${S.preview}/${clip.src}`, muted: true, playsinline: true,
+    preload: 'metadata', 'aria-label': '預覽影片' });
+  const length = el('span', { class: 'hint' }, remote ? '網路上的影片，這裡不能試播。' : '');
+  let range = null;
+  if (video) {
+    video.muted = true;
+    video.addEventListener('loadedmetadata', () => { length.textContent = `影片長度 ${clock(video.duration)}（${Math.round(video.duration)} 秒）`; });
+    video.addEventListener('error', () => { length.textContent = '這支影片打不開。'; });
+    video.addEventListener('timeupdate', () => { if (range && !video.paused && pastEnd(video.currentTime, range)) video.pause(); });
+  }
+  const test = video && button('播放這一段', () => {
+    range = clipRange(clip, video.duration);
+    video.currentTime = range.start;
+    video.play().catch(() => { length.textContent = '這支影片打不開。'; });
+  });
+  return box(choose,
+    el('div', { class: 'preview-grid' },
+      el('div', {},
+        el('div', { class: 'grid two' },
+          field('從第幾秒開始', seconds(clip.start, v => { clip.start = v ?? 0; })),
+          field('播到第幾秒', seconds(clip.end, v => { clip.end = v; }, { placeholder: '影片結尾' }), '空著就播到結尾。')),
+        el('div', { class: 'field' }, el('span', { class: 'label' }, '靜態圖'),
+          el('span', { class: 'hint' }, '沒在播的時候顯示這張；挑短片開頭那一格最順。'),
+          imagePicker(clip.poster, v => { clip.poster = v; }, '沒有（用作品的封面）'))),
+      el('div', { class: 'preview-try' }, video, el('div', { class: 'inline' }, test, length))));
 }
 
 function removeProject(p) {
