@@ -314,11 +314,30 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
 .case.is-lit .lamp .glass { fill: #2a2010; }
 .lamp-btn:hover .lamp .flame { opacity: .45; }
 @keyframes flicker { from { transform: scaleY(1) scaleX(1); } 50% { transform: scaleY(1.14) scaleX(.94) translateY(-.5px); } to { transform: scaleY(.96) scaleX(1.05); } }
-.case-cover { position: relative; }
+.case-cover { position: relative; isolation: isolate; }
 .case-cover::after { content: ''; position: absolute; inset: 0; border-radius: 14px; background: rgba(5,6,11,.5); transition: opacity .8s; pointer-events: none; }
 .case.is-lit .case-cover::after { opacity: 0; }
-.case-cover img, .case-cover svg { transition: transform 1s cubic-bezier(.2,.8,.2,1); }
-.case.is-lit .case-cover img, .case.is-lit .case-cover svg { transform: scale(1.02); }
+.case-cover .preview { transition: transform 1s cubic-bezier(.2,.8,.2,1); }
+.case.is-lit .case-cover .preview { transform: scale(1.02); }
+/* the lamp's light is the glow: it comes up with the lit case, then breathes slowly (opacity on one pseudo-element; paused when the tab is hidden) */
+.case-cover::before { content: ''; position: absolute; inset: 0; border-radius: 14px; pointer-events: none; z-index: -1; opacity: 0; transition: opacity 1s;
+  box-shadow: 0 0 40px 6px rgba(242,182,90,.26), 0 0 110px 30px rgba(242,182,90,.12); }
+.case.is-lit .case-cover::before { opacity: 1; animation: lamplight 6s ease-in-out 1s infinite; }
+@keyframes lamplight { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+.tab-hidden .case-cover::before { animation-play-state: paused; }
+.case-cover:has(.preview:hover)::before, .case-cover:has(.preview:focus-visible)::before, .case-cover:has(.is-loading)::before, .case-cover:has(.is-playing)::before {
+  animation: none; opacity: 1; box-shadow: 0 0 52px 10px rgba(242,182,90,.36), 0 0 140px 40px rgba(242,182,90,.16); }
+/* the picture is the preview: the still in the case, the clip over it only while playing */
+.case-cover .preview { position: relative; display: block; width: 100%; border-radius: 14px; border: 1px solid var(--line); overflow: hidden; background: #0a0c16; }
+.case-cover .preview-still { display: block; width: 100%; height: auto; transition: opacity .45s; }
+.case-cover .preview-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .45s; pointer-events: none; }
+.case-cover .preview.is-playing .preview-video { opacity: 1; }
+.case-cover .preview.is-playing .preview-still { opacity: .35; }
+.case-cover .preview-badge { position: absolute; right: .8rem; bottom: .8rem; display: none; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%;
+  background: rgba(8, 9, 18, .8); color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); font-size: .8rem; }
+@media (hover: none) { .case-cover .preview.has-preview .preview-badge { display: grid; } }
+.case-cover .preview.needs-click .preview-badge { display: grid; }
+.case-cover .preview.is-playing .preview-badge { display: none; }
 .case-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
 .case h2 { font-family: var(--display); font-weight: 300; font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.05; margin: 0 0 1rem; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin: 1.5rem 0; padding: 0; list-style: none; }
@@ -328,10 +347,11 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
 .story .step { border-left: 2px solid var(--line); padding: .25rem 0 .25rem 1rem; }
 .story .step b { display: block; color: var(--ink); font-weight: 500; }
 .story .step span { color: var(--ink-dim); font-style: italic; }
-.case-cover img, .case-cover svg { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; height: auto; }
+.case-cover svg { width: 100%; display: block; height: auto; }
 @media (prefers-reduced-motion: reduce) {
   .case { opacity: 1; transition: none; } .case .lamp .flame, .case .lamp .halo { opacity: 1; animation: none; }
-  .case::before, .case-cover::after { display: none; } .case-cover img, .case-cover svg { transition: none; transform: none; }
+  .case::before, .case-cover::after { display: none; } .case-cover .preview { transition: none; transform: none; }
+  .case-cover::before { animation: none; transition: none; } .case-cover .preview-still, .case-cover .preview-video { transition: none; }
 }
 
 /* ----- owner-made blocks ----- */
