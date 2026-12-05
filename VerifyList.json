@@ -14,8 +14,8 @@
       "needs": [],
       "since": "2026-12-03",
       "status": "pass",
-      "last_run": "2026-12-04",
-      "last_result": "ok: 11 projects, 24 pages"
+      "last_run": "2026-12-05",
+      "last_result": "ok: 11 projects, 29 pages"
     },
     {
       "id": "core-tests",
@@ -31,8 +31,48 @@
       "needs": [],
       "since": "2026-12-03",
       "status": "pass",
-      "last_run": "2026-12-04",
-      "last_result": "47 pass"
+      "last_run": "2026-12-05",
+      "last_result": "68 pass"
+    },
+    {
+      "id": "activity-tests",
+      "what": "最近動態：資料格式與允許清單檢查、tools/activity.mjs（假 fetch：private 略過、翻頁、日曆、token 只在 Actions 帶）、core 的 site.activity（過期、沒資料、藏起來／釘選）、studio 的重新抓一次",
+      "run": [
+        "node",
+        "--test",
+        "tests/activity-content.test.mjs",
+        "tests/activity-fetch.test.mjs",
+        "tests/activity.test.mjs"
+      ],
+      "cwd": ".",
+      "env": {},
+      "expect": "exit 0",
+      "needs": [],
+      "since": "2026-12-05",
+      "status": "pass",
+      "last_run": "2026-12-05",
+      "last_result": "18 tests pass"
+    },
+    {
+      "id": "activity-local-fetch",
+      "what": "真的抓一次 GitHub 公開活動（不帶 token），寫到暫存檔並通過格式檢查",
+      "run": [
+        "node",
+        "tools/activity.mjs",
+        "--local",
+        "--out",
+        "activity-trial.json"
+      ],
+      "cwd": ".",
+      "env": {},
+      "expect": "exit 0，印出「activity: 更新好了：…」；跑完刪掉 activity-trial.json",
+      "needs": [
+        "network"
+      ],
+      "since": "2026-12-05",
+      "status": "pending",
+      "last_run": null,
+      "last_result": null
     }
   ]
 }
