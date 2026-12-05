@@ -1,10 +1,10 @@
 // Chapters — home: the whole story in five stages. Start (who, now, a count), Work (one big, one medium, a row of small),
-// Lately (a heat map of additions, the latest items, big numbers), Path (experience and tools), Goal (contact and footer).
+// Lately (a heat map, this week, the latest items, big numbers: from GitHub via site.activity, else from the additions), Path (experience and tools), Goal (contact and footer).
 // Everything comes from the shared data; where the owner has not filled something in, the tile says so instead of inventing.
 import { loadSite, previewMedia } from '../../core/site.js';
 import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, stageTag, reveal, heatMap, drawnCover, iconBox, miniTile, blocksFor, goalStage, isTodo, latestFirst, extra, categoryOf, currentTheme, onTheme, themeClick } from './chapters.js';
 
-const site = await loadSite();
+const site = await loadSite({ activity: true });
 mountChrome(site, { pageId: 'home' });
 const main = document.getElementById('main');
 const page = site.page('home');
@@ -12,6 +12,8 @@ const page = site.page('home');
 function render() {
   const t = (k, v) => site.t(k, v);
   const x = extra(site);
+  const act = site.activity;                     // GitHub activity and the owner's notes; status 'missing' means: draw it as before
+  const gh = act.status !== 'missing';
   const nf = n => n.toLocaleString(site.lang === 'zh' ? 'zh-Hant-TW' : 'en');
   const byDate = [...site.projects].sort(latestFirst);
   const dated = site.projects.filter(p => p.added).sort(latestFirst);
@@ -23,8 +25,9 @@ function render() {
   /* ---- stage 1: start ---- */
   // the status line: the owner's "now" when written; otherwise the latest addition, which is a fact the data holds
   const latest = dated[0];
-  const doing = x.now
-    ? el('span', { class: 'k doing' }, el('span', { class: 'dot live' }), el('span', { class: 'doing-text' }, `${t(copy.nowLabel)} · ${t(x.now)}`))
+  const nowText = act.now?.text ?? x.now;          // the studio "now" (until it expires), then the older site.now
+  const doing = nowText
+    ? el('span', { class: 'k doing' }, el('span', { class: 'dot live' }), el('span', { class: 'doing-text' }, `${t(copy.nowLabel)} · ${t(nowText)}`))
     : latest ? el('a', { class: 'k doing', ...linkAttrs(site, latest) }, el('span', { class: 'dot live' }), el('span', { class: 'doing-text' }, `${t(copy.latestAdded)} · ${t(latest.title)} · ${latest.added}`)) : null;
   const intro = t(site.intro).split(/(?<=[。.!?])\s*/).filter(Boolean);
   const hero = el('section', { class: 't c2 r2 hero', 'aria-labelledby': 'hero-h' },
@@ -98,19 +101,36 @@ function render() {
     ...small.slice(2).map(p => miniTile(site, p)))] });
 
   /* ---- stage 3: lately ---- */
-  const heat = heatMap(site, dated.map(p => p.added), { weeks: 12 });
+  // GitHub data when there is some: the heat map counts real activity and ends today; otherwise the additions, as before
+  const ghHeat = gh && act.heat.source !== 'added';
+  const heat = ghHeat
+    ? heatMap(site, act.heat.days, { weeks: 12, end: act.heat.end, label: t(copy.ghHeatLabel, { weeks: 12 }) })
+    : heatMap(site, dated.map(p => p.added), { weeks: 12 });
   heat?.grid.classList.add('heat-lg');
+  const heatNote = !ghHeat ? t(copy.logNote)
+    : t(act.heat.source === 'repos' ? copy.ghNoteRepos : act.heat.private === true ? copy.ghNotePrivate : act.heat.private === false ? copy.ghNotePublic : copy.ghNoteProfile, { date: act.updated });
+  const week = act.week(0);                        // null when there is nothing true to say about this week
+  const weekRow = week && el('div', { class: 'li' }, el('span', { class: 'icon-box xs', 'aria-hidden': 'true' }, 'W'),
+    el('span', { class: 'entry' }, [week.note && t(week.note), week.auto && t(copy.weekNums, { commits: nf(week.commits), releases: nf(week.releases) })].filter(Boolean).join(' · ')),
+    el('span', { class: 'k' }, t(copy.thisWeek)));
+  const latestRows = gh && act.items.length
+    ? act.items.slice(0, weekRow ? 2 : 3).map(i => el('div', { class: 'li' },
+      i.project ? iconBox(site, i.project, 'xs') : el('span', { class: 'icon-box xs', 'aria-hidden': 'true' }, t(i.name).trim().charAt(0).toUpperCase()),
+      el('span', { class: 'entry' }, t(i.text)), el('span', { class: 'k' }, i.date)))
+    : dated.slice(0, weekRow ? 2 : 3).map(p => el('div', { class: 'li' }, iconBox(site, p, 'xs'), el('span', { class: 'entry' }, t(p.title), ' · ', t(p.summary)), el('span', { class: 'k' }, p.added)));
   const logTile = heat && el('a', { class: 't c2 log', href: 'gallery.html?sort=newest' },
-    el('div', { class: 'row between' }, el('b', { class: 'tt' }, t(copy.logTitle)), el('span', { class: 'k' }, t(copy.logRange, { from: heat.from, to: heat.to, weeks: heat.weeks }))),
+    el('div', { class: 'row between' }, el('b', { class: 'tt' }, t(ghHeat ? copy.ghTitle : copy.logTitle)), el('span', { class: 'k' }, t(copy.logRange, { from: heat.from, to: heat.to, weeks: heat.weeks }))),
     heat.grid,
-    el('div', { class: 'row between' }, el('span', { class: 'k', style: 'font-weight:500' }, t(copy.logNote)),
+    el('div', { class: 'row between' }, el('span', { class: 'k', style: 'font-weight:500' }, heatNote),
       el('span', { class: 'heat-legend' }, t(copy.less), el('span', { class: 'hc' }), el('span', { class: 'hc l1' }), el('span', { class: 'hc l2' }), el('span', { class: 'hc l3' }), el('span', { class: 'hc l4' }), t(copy.more))),
-    el('div', {}, dated.slice(0, 3).map(p => el('div', { class: 'li' }, iconBox(site, p, 'xs'), el('span', { class: 'entry' }, t(p.title), ' · ', t(p.summary)), el('span', { class: 'k' }, p.added)))));
+    el('div', {}, weekRow, latestRows));
   const hereTile = hosted.length ? el('div', { class: 't here-list' },
     el('b', { class: 'tt' }, t(copy.hereTitle)), el('span', { class: 'k' }, t(copy.hereNote)),
     el('div', { class: 'list' }, hosted.slice(0, 3).map(p => el('a', { class: 'li', ...linkAttrs(site, p) }, iconBox(site, p, 'sm'), el('b', {}, t(p.title)))))) : null;
-  const figures = [[site.projects.length, copy.nProjects], [site.categories.length, copy.nCategories], [hosted.length, copy.nHosted], clips.length && [clips.length, copy.nClips]].filter(Boolean).slice(0, 3);
-  const statsTile = el('div', { class: 't stats' }, figures.map(([n, k]) => el('div', {}, el('div', { class: 'num', 'data-count': String(n), style: 'font-size:40px' }, nf(n)), el('div', { class: 'k' }, t(k)))));
+  // big numbers: GitHub totals (the hint says what is counted) when there is data; otherwise counts from the project list
+  const figures = gh && act.totals.length ? act.totals.slice(0, 3).map(f => [f.n, f.label, f.hint])
+    : [[site.projects.length, copy.nProjects], [site.categories.length, copy.nCategories], [hosted.length, copy.nHosted], clips.length && [clips.length, copy.nClips]].filter(Boolean).slice(0, 3);
+  const statsTile = el('div', { class: 't stats' }, figures.map(([n, k, hint]) => el('div', { title: hint ? t(hint) : null }, el('div', { class: 'num', 'data-count': String(n), style: 'font-size:40px' }, nf(n)), el('div', { class: 'k' }, t(k)))));
   const s3 = stage(3, { id: 'lv-3', children: [el('div', { class: 'grid' },
     el('div', { class: 'sec-h lv-sec' }, el('div', { class: 'stack' }, stageTag(site, 3, names[2]), el('h2', { class: 'h-sec' }, t(copy.latelyTitle)))),
     logTile, hereTile, statsTile)] });
