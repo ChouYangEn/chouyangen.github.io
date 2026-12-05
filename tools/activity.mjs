@@ -1,6 +1,6 @@
 // 抓 GitHub 上公開的活動，寫成 data/activity.json（「最近在做什麼」用）。只對外連到 GitHub，不開任何埠，不裝套件。
 // 用法：node tools/activity.mjs [--local] [--out <檔案>]
-//   --local：一律不帶 token（就算環境變數裡有也不帶），未登入每小時 60 次，一次大約用 30 次。
+//   --local：一律不帶 token（就算環境變數裡有也不帶），未登入每小時 60 次，一次大約用 30～50 次（所以一小時大約只能抓一次）。
 //   只有在 GitHub Actions 裡（GITHUB_ACTIONS=true）而且沒加 --local 時，才讀 GITHUB_TOKEN。
 // 範圍：允許清單裡的公開 repo（commit 只看預設分支、不算機器人）（作品的 repo − activity.exclude ＋ activity.repos），抓的當下不是公開的就整個略過、不寫名字。
 // 不寫 commit 訊息、作者、時間（只有日期）、下載次數。紀錄只印數量。結束碼一律是 0；沒寫檔時會印原因，原本的檔案留著。

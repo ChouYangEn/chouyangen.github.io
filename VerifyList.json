@@ -70,9 +70,9 @@
         "network"
       ],
       "since": "2026-12-05",
-      "status": "pending",
-      "last_run": null,
-      "last_result": null
+      "status": "pass",
+      "last_run": "2026-12-05",
+      "last_result": "9/9 repos, 0 failed, calendar profile, 48 calls (via studio refresh)"
     }
   ]
 }

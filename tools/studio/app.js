@@ -788,7 +788,7 @@ function itemsCard(a) {
     el('p', { class: 'hint' }, file ? `本機資料日期 ${file.generated ?? '不明'}（${file.source === 'actions' ? 'GitHub Actions 產生' : '這台電腦產生'}），${Object.keys(file.repos ?? {}).length} 個 repo。`
       : '本機還沒有 data/activity.json。按「重新抓一次」，或等每天的自動更新後 git pull。'),
     el('div', { class: 'inline' }, go, status),
-    el('p', { class: 'hint' }, '只連到 GitHub、不帶任何 token；未登入每小時 60 次，一次大約用 30 次。用的是已經存檔的設定（改了要列的 repo 先存檔）。'),
+    el('p', { class: 'hint' }, '只連到 GitHub、不帶任何 token；未登入每小時 60 次，一次大約用 30～50 次（所以一小時大約只能抓一次）。用的是已經存檔的設定（改了要列的 repo 先存檔）。'),
     file?.items?.length ? el('ul', { class: 'activity-items' }, file.items.map(i => el('li', {},
       el('span', {}, `${i.date} · ${i.repo.split('/')[1]} · ${i.type === 'release' ? `發布 ${i.tag}` : `${i.count} 個 ${ITEM_TYPES.commits}`}`), ' ',
       checkbox(hide.has(i.id), on => toggle('hide', i.id, on), '藏起來'), ' ',
