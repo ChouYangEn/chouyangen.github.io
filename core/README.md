@@ -2,8 +2,9 @@
 
 - `data/site.json`：個人介紹、選單、經歷、介面文字（中英）
 - `data/lab-projects.json`：作品清單
+- `data/activity.json`：GitHub 上的公開活動（機器產生，見「最近在做什麼」）
 - `core/site.js`：讀內容、雙語、經歷、Gallery、開啟作品、預覽短片、捲動位置（沒有樣式）
-- `core/gallery.js`、`core/journey.js`、`core/preview.js`：上面用到的純邏輯（不碰畫面，`node --test` 測得到）
+- `core/gallery.js`、`core/journey.js`、`core/preview.js`、`core/activity.js`：上面用到的純邏輯（不碰畫面，`node --test` 測得到）
 - `lab/<版型>/`：只有畫面，內容一律從 core 拿
 
 ```js
@@ -62,6 +63,57 @@ site.period(entry)         // 目前語言的時間文字：「2019 – 2023」�
 - `org`、`summary`、`link`、`period(entry)` 是 `null`，或 `placeholder` 是 `true`，代表待補，畫面要顯示 `site.t('todo')` 之類的待補樣子。
 - 中英文要兩個都填，或兩個都空著（`null`）；開始時間不能晚於結束時間。`node tools/check-site.mjs` 和 studio 存檔時會檢查。
 - 舊的格式（`kind`、`period`、`text`）不再支援，檢查會說明要改成上面的格式。
+
+## 最近在做什麼（activity）
+
+三個來源，只有一個是手寫的：
+
+| 檔案 | 誰寫 | 內容 |
+|---|---|---|
+| `data/activity.json` | 機器：`tools/activity.mjs`（每天由 GitHub Actions 跑，或 studio 的「重新抓一次」） | GitHub 上的公開活動：每天的數量、最新項目、各 repo 的星星／最新版本／最後更新、貢獻日曆 |
+| `data/site.json` 的 `activity` | 擁有者（studio 的「最近動態」分頁） | 「正在做」、每週一句話、藏起來／釘選的項目、要列哪些 repo |
+| `data/lab-projects.json` 的 `repo` | 擁有者 | 允許清單的來源 |
+
+```jsonc
+// data/site.json（整個 activity 可以不寫）
+"activity": {
+  "repos": [],                       // 額外要列的公開 repo，寫成 "帳號/名稱"。注意：site.json 是公開的，名字會被看到
+  "exclude": [],                     // 作品裡有、但不要列的 repo（只能是作品的 repo）
+  "now": { "text": { "zh": "…", "en": "…" }, "since": "2026-12-01", "until": "2026-12-21" },   // until 過了就不顯示；null＝不會過期
+  "weeks": [{ "week": "2026-W49", "text": { "zh": "…", "en": "…" } }],                          // ISO 週，週一開始
+  "hide": ["commits:帳號/名稱:2026-12-03"],   // 自動項目的 id
+  "pin": ["release:帳號/名稱:v0.3.1"]
+}
+```
+
+```js
+const site = await loadSite({ activity: true });   // 要用的版型才加；沒加時不多抓檔案，site.activity 的 status 是 'missing'
+
+site.activity.status        // 'fresh'（3 天內）、'stale'（4～30 天）、'missing'（沒檔案、格式不對、超過 30 天）
+site.activity.updated       // 資料日期 'YYYY-MM-DD' 或 null，畫「資料日期 …」用
+site.activity.heat          // { source, private, days, end }：熱圖用
+                            //   source 'calendar'＝GitHub 貢獻日曆；private true＝含私人 repo 的次數（只有數字）、false＝只有公開的、null＝不知道（讀的是公開個人頁）
+                            //   source 'repos'＝網站列出的公開 repo 的 commit＋release；'added'＝退回作品的加入日期（跟以前一樣）
+                            //   days：Map<'YYYY-MM-DD', 次數>；end：窗口結束的日子（fresh 是今天、stale 是資料日期、added 是 null＝最後一個有資料的日子）
+site.activity.items         // 最新項目（新的在前，釘選的最前面，藏起來的拿掉）：{ id, type: 'release'|'commits', repo, date, url, project, name {zh,en}, text {zh,en}, tag | count }
+site.activity.week(0)       // 這週（n＝幾週前）：{ week, from, to, commits, releases, contributions, private, repos [{zh,en}], note {zh,en}|null, auto: true }
+                            //   資料沒涵蓋那一週時只回手寫的 { week, from, to, note, auto: false }；連手寫都沒有就是 null。不會憑空說「這週 0 個 commit」
+site.activity.now           // 有效的「正在做」{ text, since, until } 或 null
+site.activity.totals        // [{ key, n, label {zh,en}, hint {zh,en} }]：近 30 天 commit、近 90 天發布、近 30 天有動的專案、公開的程式庫；missing 時是空的
+project.live                // { stars, pushedAt, archived, url, release: { tag, url, date } | null, updated } 或 null
+```
+
+- 「一天」「一週」用台灣時間（Asia/Taipei）切。貢獻日曆的日子是 GitHub 自己切的（【推測】UTC），所以跟 repo 的日子可能差一天。
+- 版型只讀 `site.activity` 與 `project.live`，**不要在瀏覽器裡呼叫 GitHub API**（未登入每個 IP 每小時只有 60 次）。
+- status 是 'missing' 時照以前的方式畫（作品數、加入日期），'stale' 時要寫出資料日期、不要說「這週」。
+
+### 隱私
+
+- 只抓允許清單：作品的 `repo`（`https://github.com/<帳號>/<名稱>`）－ `exclude` ＋ `repos`。不是「抓全部再過濾」。
+- 抓的當下不是公開的、或抓不到的 repo 整個略過，名字不寫進任何地方（`errors` 只有數量）。core 讀檔時再用允許清單過濾一次；`check-site` 也會擋掉清單外的名字和多出來的欄位。
+- 不寫 commit 訊息、作者、分支、時間（只有日期）、下載次數。commit 只看預設分支，機器人的不算。
+- 熱圖的私人貢獻**只有每天的次數**，而且只有在擁有者到 GitHub 個人頁設定打開「Private contributions」時才會算進去；畫面照 `heat.private` 寫清楚。
+- `--local`（studio 的「重新抓一次」也是）一律不帶 token；只有 GitHub Actions 裡才用 `GITHUB_TOKEN`。紀錄只印數量。
 
 ## 會長大的設計：作品的固定位置
 

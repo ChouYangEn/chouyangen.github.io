@@ -1,7 +1,8 @@
-// 所有版型共用的 API：載入內容、雙語、經歷、Gallery 狀態、開啟作品、預覽短片、捲動位置。只給資料和行為，不帶任何樣式。說明見 core/README.md。
+// 所有版型共用的 API：載入內容、雙語、經歷、最近動態、Gallery 狀態、開啟作品、預覽短片、捲動位置。只給資料和行為，不帶任何樣式。說明見 core/README.md。
 import { defaults, readState, writeState, query, tagsOf, readView, withView, scrollKey } from './gallery.js';
 import { sortJourney, groupJourney, period } from './journey.js';
 import { clipRange, pastEnd, decide, frugal } from './preview.js';
+import { buildActivity } from './activity.js';
 
 const ROOT = new URL('../', import.meta.url);
 const LANG_KEY = 'site-lang';
@@ -41,12 +42,17 @@ async function getJson(path) {
   return response.json();
 }
 
-/** 載入全站內容。失敗時在 <main> 放一行提示，並把錯誤丟出來。 */
-export async function loadSite() {
+/**
+ * 載入全站內容。失敗時在 <main> 放一行提示，並把錯誤丟出來。
+ * activity: true 時多讀 data/activity.json（可以失敗：沒有檔案、格式不對、太舊都退回作品的加入日期），給 site.activity 與 project.live。
+ * 沒給時不多抓任何檔案，site.activity 一樣在（status 是 'missing'）。
+ */
+export async function loadSite({ activity: withActivity = false } = {}) {
   import('./style-switcher.js').catch(() => {}); // 暫時：挑設計用的側邊清單
-  let info, data;
+  let info, data, activityRaw = null;
   try {
-    [info, data] = await Promise.all([getJson('data/site.json'), getJson('data/lab-projects.json')]);
+    [info, data, activityRaw] = await Promise.all([getJson('data/site.json'), getJson('data/lab-projects.json'),
+      withActivity ? getJson('data/activity.json').catch(() => null) : null]);
   } catch (error) {
     document.querySelector('main')?.append(el('p', { class: 'load-error', role: 'alert' }, '內容沒有載入成功，請重新整理。 The content did not load. Please refresh.'));
     throw error;
@@ -59,6 +65,8 @@ export async function loadSite() {
       poster: p.preview.poster ? new URL(p.preview.poster, ROOT).href : null } : null,
     external: isExternal(p.url),
   }));
+  const activity = buildActivity(activityRaw, info.activity, projects, { today: new Date() });
+  for (const p of projects) p.live = activity.liveFor(p);   // { stars, pushedAt, archived, url, release, updated } 或 null
   const listeners = new Set();
   info.ui = { ...UI_DEFAULTS, ...info.ui };
   const tracks = info.tracks ?? [];
@@ -71,6 +79,8 @@ export async function loadSite() {
     journeyGroups: groupJourney(tracks, info.journey ?? []),
     /** 一筆經歷的時間，用目前的語言：「2019 – 2023」「2021 年 9 月 – 至今」；沒有時間回傳 null。 */
     period: entry => period(entry, site.lang),
+    /** 最近在做什麼（GitHub 活動＋手寫的「正在做」與每週一句話）。說明見 core/README.md。 */
+    activity,
     photo: info.photo && new URL(info.photo, ROOT).href,
     projects,
     featured: projects.filter(p => p.focus),

@@ -192,7 +192,8 @@ export function buildActivity(raw, settings, projects = [], { today = new Date()
       const week = isoWeek(addDays(todayDay, -7 * n));
       const { from, to } = weekRange(week);
       const note = weeks.find(w => isObject(w) && w.week === week && both(w.text))?.text ?? null;
-      const covered = status === 'fresh' || (status === 'stale' && to <= updated);
+      // 資料要在那一週開始之後才產生；還沒過完的週，只有資料是新的（fresh）時才算
+      const covered = status !== 'missing' && updated >= from && (to <= updated || status === 'fresh');
       if (!covered) return note ? { week, from, to, note, auto: false } : null;
       let commits = 0, releases = 0, contributions = calendar ? 0 : null;
       const repos = new Set();
