@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#131a2b">
-<meta name="description" content="Chou YangEn — a personal portfolio told in chapters: a maker's notebook opened at night.">
+<meta name="theme-color" content="#111214">
+<meta name="description" content="Chou YangEn — a portfolio told in five stages: start, work, lately, path, goal.">
 <title>Chou YangEn — Chapters</title>
-<script>try{var t=localStorage.getItem('chapters-theme');if(t==='light'){document.documentElement.dataset.theme='light';}}catch(e){}</script>
+<script>(function(){try{var t=localStorage.getItem('chapters-theme');if(t==='light')document.documentElement.dataset.theme='light';var s=new URLSearchParams(location.search).get('theme');if(s)sessionStorage.setItem('chapters-skin',s);s=s||sessionStorage.getItem('chapters-skin');if(s&&s!=='a')document.documentElement.dataset.skin=s;}catch(e){}if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('anim');setTimeout(function(){if(!window.__motion)document.documentElement.classList.remove('anim');},2500);}setTimeout(function(){var m=document.getElementById('main');if(m&&!m.firstChild){m.textContent='內容沒有載入成功，請重新整理。 The content did not load. Please refresh.';m.style.cssText='padding:2rem;font:16px system-ui';}},2500);})();</script>
 <link rel="modulepreload" href="home.js">
 <link rel="modulepreload" href="chapters.js">
 <link rel="modulepreload" href="../../core/site.js">
@@ -17,8 +17,9 @@
 <link rel="preload" as="fetch" crossorigin href="../../data/lab-projects.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&family=Noto+Serif+TC:wght@400;600&family=Noto+Sans+TC:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@400;600;700&family=Sora:wght@400;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Noto+Serif+TC:wght@500;600&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="chapters.css">
+<link rel="stylesheet" href="skins.css">
 <script defer src="../../core/file-notice.js"></script>
 </head>
 <body>
