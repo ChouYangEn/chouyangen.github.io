@@ -1,11 +1,11 @@
 {
   "schema": "activity/1",
   "generated": "2026-12-05",
-  "source": "local",
+  "source": "actions",
   "window": { "from": "2026-09-06", "to": "2026-12-05" },
   "calendar": {
-    "from": "profile",
-    "private": null,
+    "from": "graphql",
+    "private": false,
     "days": [
       { "date": "2026-09-07", "count": 1 },
       { "date": "2026-09-08", "count": 4 },
@@ -58,7 +58,7 @@
       { "date": "2026-12-02", "count": 284 },
       { "date": "2026-12-03", "count": 31 },
       { "date": "2026-12-04", "count": 292 },
-      { "date": "2026-12-05", "count": 22 }
+      { "date": "2026-12-05", "count": 33 }
     ]
   },
   "days": [
