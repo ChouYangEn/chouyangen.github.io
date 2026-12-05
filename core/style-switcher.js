@@ -13,7 +13,10 @@ const STYLES = [
   ['10', '夜間展館 Night Museum', 'lab/b-nightmuseum/index.html'],
   ['11', '工作桌 Work Desk', 'lab/c-desk/index.html'],
   ['12', '黃昏到黎明 Dusk to Dawn', 'lab/d-duskdawn/index.html'],
-  ['13', '章節 Chapters', 'lab/e-chapters/index.html'],
+  ['13A', '基本 Base', 'lab/e-chapters/index.html?theme=a'],
+  ['13B', '石墨 Graphite', 'lab/e-chapters/index.html?theme=b'],
+  ['13C', '紙與墨 Paper & Ink', 'lab/e-chapters/index.html?theme=c'],
+  ['13D', '薄荷 Studio Mint', 'lab/e-chapters/index.html?theme=d'],
 ];
 
 const host = document.createElement('div');
@@ -38,13 +41,17 @@ root.innerHTML = `<style>
 const button = root.querySelector('button');
 const nav = root.querySelector('nav');
 const here = location.href.replace(/[?#].*$/, '').replace(/\/$/, '/index.html');
+// one folder can hold several themes (?theme=); the current one is the parameter in the URL, else the one the page remembered
+let skin = null;
+try { skin = new URLSearchParams(location.search).get('theme') || sessionStorage.getItem('chapters-skin') || 'a'; } catch { skin = 'a'; }
 
 const link = (number, name, file, out = false) => {
   const a = document.createElement('a');
   const href = new URL(file, ROOT).href;
-  const folder = file.startsWith('lab/') ? href.replace(/index\.html$/, '') : href;
+  const [path, theme] = file.split('?theme=');
+  const folder = path.startsWith('lab/') ? new URL(path, ROOT).href.replace(/index\.html$/, '') : href;
   a.href = href;
-  if (here.startsWith(folder)) a.setAttribute('aria-current', 'true');
+  if (here.startsWith(folder) && (!theme || theme === skin)) a.setAttribute('aria-current', 'true');
   const no = document.createElement('span');
   no.textContent = number;
   a.append(no, out ? Object.assign(document.createElement('s'), { textContent: name }) : name);
