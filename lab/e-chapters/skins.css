@@ -141,3 +141,193 @@ html.anim[data-skin="d"] .bg-1 { animation: floatBlob 28s ease-in-out infinite; 
 html.anim[data-skin="d"] .bg-2 { animation: floatBlob 34s ease-in-out -10s infinite reverse; }
 html.anim[data-skin="d"] .bg-3 { animation: floatBlob 40s ease-in-out -20s infinite; }
 :root[data-skin="d"] .lv-credits .mono { color: var(--acc); }
+
+/* ========== E · 星空 Starmap: the site's own style 09 — ink-black night, amber, paper text, a serif display face; constellations in the background ========== */
+:root[data-skin="e"] {
+  --bg: #070b15; --tile: #0c1322; --soft: #121b2e; --ink: #ebe3d1; --mute: #a9a292; --faint: #6f6a5f; --line: rgb(222 170 92 / .22);
+  --acc: #e2a94f; --acc-t: #f6cf86; --on-acc: #15110a; --inv: #ebe3d1; --on-inv: #070b15;
+  --chip: rgb(12 19 34 / .86); --shadow: 0 0 0 1px rgb(222 170 92 / .14), 0 10px 30px rgb(0 0 0 / .45); --shadow-up: 0 0 0 1px rgb(222 170 92 / .3), 0 18px 40px rgb(0 0 0 / .5);
+  --h1: #4a3a1f; --h2: #7a5a26; --h3: #b1812f; --h4: #e2a94f;
+  --r: 16px; --r-sm: 10px;
+  --sans: "Noto Serif TC", "Cormorant Garamond", Georgia, "PMingLiU", serif;
+  --serif: "Cormorant Garamond", "Noto Serif TC", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+:root[data-skin="e"][data-theme="light"] {
+  --bg: #efe8d8; --tile: #faf5ea; --soft: #efe8d8; --ink: #1a1710; --mute: #665f4e; --faint: #8a8270; --line: rgb(166 122 55 / .3);
+  --acc: #a67a37; --acc-t: #7d5a22; --on-acc: #ffffff; --inv: #1a1710; --on-inv: #faf5ea;
+  --chip: rgb(250 245 234 / .9); --shadow: 0 0 0 1px rgb(166 122 55 / .18), 0 10px 30px rgb(80 60 20 / .1); --shadow-up: 0 0 0 1px rgb(166 122 55 / .3), 0 18px 40px rgb(80 60 20 / .14);
+  --h1: #ead9b4; --h2: #d9b878; --h3: #c0954a; --h4: #a67a37;
+}
+:root[data-skin="e"] h1, :root[data-skin="e"] h2, :root[data-skin="e"] h3, :root[data-skin="e"] .h-hero, :root[data-skin="e"] .h-page, :root[data-skin="e"] .h-sec, :root[data-skin="e"] .tt, :root[data-skin="e"] .num, :root[data-skin="e"] .logo, :root[data-skin="e"] .name { font-family: var(--serif); font-weight: 600; letter-spacing: .01em; }
+:root[data-skin="e"] .num { font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
+:root[data-skin="e"] .k, :root[data-skin="e"] .lv-tag .mono, :root[data-skin="e"] .tag, :root[data-skin="e"] .chip, :root[data-skin="e"] .elev-item .n { font-family: var(--mono); letter-spacing: .08em; text-transform: uppercase; font-size: 11.5px; }
+:root[data-skin="e"] .lv-tag { background: transparent; color: var(--acc-t); box-shadow: inset 0 0 0 1px var(--line); border-radius: 999px; font-family: var(--serif); font-weight: 600; letter-spacing: .06em; }
+:root[data-skin="e"] .lv-tag b { color: var(--ink); }
+:root[data-skin="e"] .sec-h > h2, :root[data-skin="e"] .stack > h2 { border-radius: 8px; }
+:root[data-skin="e"] .pill, :root[data-skin="e"] .chip, :root[data-skin="e"] .tag, :root[data-skin="e"] .st, :root[data-skin="e"] .logo, :root[data-skin="e"] .navp, :root[data-skin="e"] .navp a, :root[data-skin="e"] .header-tools, :root[data-skin="e"] .search, :root[data-skin="e"] .select { border-radius: 999px; }
+:root[data-skin="e"] .pill-line { box-shadow: inset 0 0 0 1px var(--line); }
+:root[data-skin="e"] .icon-box, :root[data-skin="e"] .avatar, :root[data-skin="e"] .avatar-ph, :root[data-skin="e"] .cap { border-radius: 8px; }
+:root[data-skin="e"] .hc { border-radius: 50%; }
+:root[data-skin="e"] .dot.live { background: var(--acc); }
+/* scenes E: a star chart — star points of three sizes, one constellation per stage drawn with thin amber segments, a faint amber ring as the chart's compass. The chart drifts very slowly. */
+:root[data-skin="e"] .lv { --sky: var(--bg); }
+:root[data-skin="e"] .bg-1 { inset: 0; background-image: none; background: radial-gradient(1.6px 1.6px at 12% 22%, #fff 99%, transparent), radial-gradient(1px 1px at 28% 64%, #fff 99%, transparent), radial-gradient(2px 2px at 41% 18%, var(--acc-t) 99%, transparent), radial-gradient(1px 1px at 57% 48%, #fff 99%, transparent), radial-gradient(1.4px 1.4px at 66% 12%, #fff 99%, transparent), radial-gradient(1px 1px at 78% 36%, #fff 99%, transparent), radial-gradient(1.6px 1.6px at 89% 70%, #fff 99%, transparent), radial-gradient(1px 1px at 8% 80%, #fff 99%, transparent), radial-gradient(2px 2px at 94% 14%, var(--acc-t) 99%, transparent), radial-gradient(1px 1px at 48% 86%, #fff 99%, transparent), radial-gradient(1.2px 1.2px at 20% 40%, #fff 99%, transparent), radial-gradient(1px 1px at 72% 58%, #fff 99%, transparent); background-size: 720px 460px; opacity: .8; }
+:root[data-skin="e"] .bg-2 { width: 520px; height: 380px; max-width: none; max-height: none; border-radius: 0; left: var(--c-left, 60%); top: var(--c-top, 80px); background:
+  linear-gradient(var(--c-a, 20deg), transparent calc(50% - .6px), rgb(226 169 79 / .45) calc(50% - .6px) calc(50% + .6px), transparent calc(50% + .6px)) 0 0 / 46% 40% no-repeat,
+  linear-gradient(var(--c-b, -35deg), transparent calc(50% - .6px), rgb(226 169 79 / .45) calc(50% - .6px) calc(50% + .6px), transparent calc(50% + .6px)) 100% 0 / 54% 44% no-repeat,
+  linear-gradient(var(--c-c, 70deg), transparent calc(50% - .6px), rgb(226 169 79 / .45) calc(50% - .6px) calc(50% + .6px), transparent calc(50% + .6px)) 20% 100% / 50% 56% no-repeat,
+  radial-gradient(3px 3px at 4% 4%, var(--acc-t) 99%, transparent), radial-gradient(3px 3px at 46% 36%, var(--acc-t) 99%, transparent), radial-gradient(3px 3px at 100% 3%, var(--acc-t) 99%, transparent), radial-gradient(3px 3px at 22% 100%, var(--acc-t) 99%, transparent), radial-gradient(3px 3px at 70% 100%, var(--acc-t) 99%, transparent);
+  animation: none; }
+:root[data-skin="e"] .bg-3 { display: none; }
+:root[data-skin="e"] .orb { display: block; width: 320px; height: 320px; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1px var(--line), inset 0 0 0 24px transparent, inset 0 0 0 25px rgb(222 170 92 / .12); top: var(--orb-top, -120px); right: var(--orb-right, calc(50% - 760px)); }
+:root[data-skin="e"] .lv-1 { --c-left: 58%; --c-top: 60px; --c-a: 15deg; --c-b: -40deg; --c-c: 65deg; }
+:root[data-skin="e"] .lv-2 { --c-left: -4%; --c-top: 120px; --c-a: -20deg; --c-b: 50deg; --c-c: 100deg; --orb-top: auto; --orb-right: calc(50% - 720px); }
+:root[data-skin="e"] .lv-2 .orb { bottom: -140px; }
+:root[data-skin="e"] .lv-3 { --c-left: 62%; --c-top: 200px; --c-a: 40deg; --c-b: -15deg; --c-c: 80deg; --orb-right: auto; }
+:root[data-skin="e"] .lv-3 .orb { left: calc(50% - 760px); }
+:root[data-skin="e"] .lv-4 { --c-left: 8%; --c-top: 40px; --c-a: -5deg; --c-b: 35deg; --c-c: 120deg; }
+:root[data-skin="e"] .lv-5 { --c-left: 55%; --c-top: 100px; --c-a: 25deg; --c-b: -50deg; --c-c: 60deg; }
+:root[data-skin="e"][data-theme="light"] .bg-1 { opacity: 0; }
+:root[data-skin="e"][data-theme="light"] .bg-2 { filter: saturate(.8) brightness(.7); }
+:root[data-skin="e"] .lv + .lv { box-shadow: inset 0 1px 0 var(--line); }
+:root[data-skin="e"] .lv-credits .mono { color: var(--acc-t); }
+@keyframes chart { to { transform: translate(-30px, 12px); } }
+html.anim[data-skin="e"] .bg-1 { animation: chart 120s linear infinite alternate; }
+
+/* ========== F · 黃昏到黎明 Dusk to Dawn: the site's own style 12 — a sky that goes dusk → night → dawn across the stages, lamp warmth, gold and ember on cream ========== */
+:root[data-skin="f"] {
+  --bg: #0b0c16; --tile: rgb(13 14 28 / .9); --soft: #1c1826; --ink: #f4ead9; --mute: #b8ad9a; --faint: #8a8070; --line: rgb(244 234 217 / .16);
+  --acc: #f2b65a; --acc-t: #f6cf86; --on-acc: #1a1206; --inv: #f4ead9; --on-inv: #0b0c16;
+  --chip: rgb(8 9 18 / .78); --shadow: 0 0 0 1px rgb(244 234 217 / .08), 0 12px 32px rgb(0 0 0 / .45); --shadow-up: 0 0 0 1px rgb(244 234 217 / .16), 0 20px 44px rgb(0 0 0 / .5);
+  --h1: #4a3520; --h2: #7a5324; --h3: #c98a2e; --h4: #f2b65a;
+  --r: 20px; --r-sm: 12px;
+  --sans: "Fraunces", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --serif: "Fraunces", "Noto Serif TC", "PMingLiU", Georgia, serif;
+}
+:root[data-skin="f"][data-theme="light"] {
+  --bg: #f4ead9; --tile: rgb(255 251 244 / .92); --soft: #efe2cc; --ink: #1c1826; --mute: #6a5f52; --faint: #8a7f70; --line: rgb(28 24 38 / .14);
+  --acc: #c98a2e; --acc-t: #8f5f14; --on-acc: #ffffff; --inv: #1c1826; --on-inv: #f4ead9;
+  --chip: rgb(255 251 244 / .86); --shadow: 0 0 0 1px rgb(28 24 38 / .08), 0 12px 32px rgb(80 50 20 / .12); --shadow-up: 0 0 0 1px rgb(28 24 38 / .14), 0 20px 44px rgb(80 50 20 / .16);
+  --h1: #f3dfb8; --h2: #e8c07a; --h3: #d59c40; --h4: #c98a2e;
+}
+:root[data-skin="f"] h1, :root[data-skin="f"] h2, :root[data-skin="f"] h3, :root[data-skin="f"] .h-hero, :root[data-skin="f"] .h-page, :root[data-skin="f"] .h-sec, :root[data-skin="f"] .num, :root[data-skin="f"] .logo { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; font-variation-settings: "opsz" 144, "SOFT" 30; }
+:root[data-skin="f"] .h-hero, :root[data-skin="f"] .h-page, :root[data-skin="f"] .h-sec, :root[data-skin="f"] .num { font-weight: 300; }
+:root[data-skin="f"] .lv-tag { background: rgb(8 9 18 / .78); color: var(--acc-t); box-shadow: inset 0 0 0 1px var(--line); border-radius: 999px; font-family: var(--serif); font-weight: 400; letter-spacing: .08em; }
+:root[data-skin="f"] .lv-tag b { color: #f4ead9; }
+:root[data-skin="f"] .sec-h > h2, :root[data-skin="f"] .stack > h2 { border-radius: 14px; }
+:root[data-skin="f"] .pill-line { box-shadow: inset 0 0 0 1px var(--line); }
+:root[data-skin="f"] .t { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+:root[data-skin="f"] .dot.live { background: #e07a4a; }
+/* scenes F: dusk (1) → night (2, 3) → first light (4) → dawn (5). A horizon band low in each stage, two dark ridge shapes, and a warm lamp glow that moves across the stages. The daylight variant runs dawn → morning. */
+:root[data-skin="f"] .lv-1 { --sky: linear-gradient(#151a36 0, #46304f 55%, #c9703d 100%); --lamp-left: 72%; --lamp-bottom: 120px; --ridge: #1c1826; }
+:root[data-skin="f"] .lv-2 { --sky: linear-gradient(#0b0c16 0, #151a36 60%, #2a2133 100%); --lamp-left: 14%; --lamp-bottom: 90px; --ridge: #0b0c16; }
+:root[data-skin="f"] .lv-3 { --sky: linear-gradient(#07070f 0, #0b0c16 50%, #1c1826 100%); --lamp-left: 80%; --lamp-bottom: 160px; --ridge: #07070f; --stars: 1; }
+:root[data-skin="f"] .lv-4 { --sky: linear-gradient(#1c1826 0, #3a2d3f 50%, #4a3a4a 100%); --lamp-left: 20%; --lamp-bottom: 70px; --ridge: #1c1826; }
+:root[data-skin="f"] .lv-5 { --sky: linear-gradient(#46304f 0, #c9703d 55%, #f2b65a 100%); --lamp-left: 66%; --lamp-bottom: 140px; --ridge: #3a2d3f; }
+:root[data-skin="f"][data-theme="light"] .lv-1 { --sky: linear-gradient(#46304f 0, #c9703d 50%, #f2b65a 100%); --ridge: #3a2d3f; }
+:root[data-skin="f"][data-theme="light"] .lv-2 { --sky: linear-gradient(#c9703d 0, #e8a56a 50%, #f4ead9 100%); --ridge: #8a5a3a; }
+:root[data-skin="f"][data-theme="light"] .lv-3 { --sky: linear-gradient(#e8b07a 0, #f2cf9a 50%, #f4ead9 100%); --ridge: #a3754a; --stars: 0; }
+:root[data-skin="f"][data-theme="light"] .lv-4 { --sky: linear-gradient(#d8c9b3 0, #efe2cc 60%, #f4ead9 100%); --ridge: #b39878; }
+:root[data-skin="f"][data-theme="light"] .lv-5 { --sky: linear-gradient(#e9d9c0 0, #f4ead9 100%); --ridge: #b39878; }
+:root[data-skin="f"] .bg-1 { inset: auto; left: 0; right: 0; bottom: 0; height: 46%; background: linear-gradient(transparent, rgb(201 112 61 / .22)); }
+:root[data-skin="f"] .bg-2 { width: 120vw; height: 60vw; max-width: none; max-height: none; border-radius: 50%; left: -40%; top: auto; bottom: -48vw; background: var(--ridge); opacity: .9; animation: none; }
+:root[data-skin="f"] .bg-3 { display: block; width: 110vw; height: 50vw; border-radius: 50%; left: 20%; bottom: -42vw; background: var(--ridge); opacity: .6; }
+:root[data-skin="f"] .orb { display: block; width: 14px; height: 14px; border-radius: 50%; background: #ffd9a0; box-shadow: 0 0 0 10px rgb(242 182 90 / .18), 0 0 60px 30px rgb(242 182 90 / .28), 0 0 160px 80px rgb(224 122 74 / .18); top: auto; right: auto; left: var(--lamp-left, 70%); bottom: var(--lamp-bottom, 100px); }
+:root[data-skin="f"] .stars { display: block; opacity: var(--stars, .35); background-image: radial-gradient(1.5px 1.5px at 12% 22%, #fff 99%, transparent), radial-gradient(1px 1px at 28% 64%, #fff 99%, transparent), radial-gradient(1px 1px at 41% 18%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 57% 48%, #fff 99%, transparent), radial-gradient(1px 1px at 66% 12%, #fff 99%, transparent), radial-gradient(1px 1px at 78% 36%, #fff 99%, transparent), radial-gradient(1px 1px at 89% 70%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 94% 14%, #fff 99%, transparent); background-size: 640px 420px; height: 60%; left: 0; right: 0; top: 0; }
+:root[data-skin="f"] .lv-1 .stars, :root[data-skin="f"] .lv-5 .stars { opacity: .15; }
+:root[data-skin="f"][data-theme="light"] .stars { display: none; }
+:root[data-skin="f"][data-theme="light"] .orb { box-shadow: 0 0 0 10px rgb(255 255 255 / .3), 0 0 60px 30px rgb(255 230 180 / .5); }
+:root[data-skin="f"] .lv + .lv { box-shadow: none; }
+:root[data-skin="f"] .lv-credits { color: var(--mute); } :root[data-skin="f"] .lv-5 .lv-credits a { color: var(--ink); } :root[data-skin="f"] .lv-credits .mono { color: var(--acc-t); }
+@keyframes lamp { 50% { opacity: .75; } }
+html.anim[data-skin="f"] .orb { animation: lamp 5s ease-in-out infinite; }
+
+/* ========== G · 畫廊白 Gallery White: light by default — white walls, charcoal text, one cobalt accent; a crisp frame line and a colour bar per stage ========== */
+:root[data-skin="g"] {
+  --bg: #1a1a1c; --tile: #242426; --soft: #2e2e31; --ink: #f6f6f4; --mute: #a9a9ad; --faint: #808085; --line: #39393d;
+  --acc: #4f7bff; --acc-t: #8fabff; --on-acc: #ffffff; --inv: #f6f6f4; --on-inv: #1a1a1c;
+  --chip: rgb(36 36 38 / .88); --shadow: 0 0 0 1px rgb(255 255 255 / .05); --shadow-up: 0 0 0 1px rgb(255 255 255 / .1), 0 14px 30px rgb(0 0 0 / .35);
+  --h1: #22304f; --h2: #2b4a9a; --h3: #3b64d6; --h4: #4f7bff;
+  --r: 6px; --r-sm: 4px;
+  --sans: "Archivo", "Noto Sans TC", -apple-system, "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+:root[data-skin="g"][data-theme="light"] {
+  --bg: #f4f4f2; --tile: #ffffff; --soft: #efefed; --ink: #141416; --mute: #5d5d63; --faint: #7c7c82; --line: #e2e2e0;
+  --acc: #1f4fe0; --acc-t: #1a40b8; --on-acc: #ffffff; --inv: #141416; --on-inv: #ffffff;
+  --chip: rgb(255 255 255 / .9); --shadow: 0 0 0 1px rgb(20 20 22 / .08); --shadow-up: 0 0 0 1px rgb(20 20 22 / .12), 0 14px 30px rgb(20 20 22 / .1);
+  --h1: #d6e0ff; --h2: #a9bcff; --h3: #6b8cf0; --h4: #1f4fe0;
+}
+:root[data-skin="g"] .h-hero, :root[data-skin="g"] .h-page, :root[data-skin="g"] .h-sec { font-weight: 600; letter-spacing: -.035em; }
+:root[data-skin="g"] .lv-tag { background: var(--acc); color: var(--on-acc); border-radius: 0; font-weight: 700; letter-spacing: .06em; }
+:root[data-skin="g"] .lv-tag b { color: inherit; }
+:root[data-skin="g"] .sec-h > h2, :root[data-skin="g"] .stack > h2 { border-radius: 0; backdrop-filter: none; -webkit-backdrop-filter: none; background: transparent; padding: 0; }
+:root[data-skin="g"] .pill, :root[data-skin="g"] .chip, :root[data-skin="g"] .tag, :root[data-skin="g"] .st, :root[data-skin="g"] .logo, :root[data-skin="g"] .navp, :root[data-skin="g"] .navp a, :root[data-skin="g"] .header-tools, :root[data-skin="g"] .search, :root[data-skin="g"] .select, :root[data-skin="g"] .lang-switch, :root[data-skin="g"] .theme-toggle { border-radius: 2px; }
+:root[data-skin="g"] .navp, :root[data-skin="g"] .logo, :root[data-skin="g"] .header-tools { box-shadow: 0 0 0 1px var(--line); }
+:root[data-skin="g"] .pill-line { box-shadow: inset 0 0 0 1.5px var(--ink); }
+:root[data-skin="g"] .pill-dark { background: var(--acc); color: var(--on-acc) !important; }
+:root[data-skin="g"] .icon-box, :root[data-skin="g"] .avatar, :root[data-skin="g"] .avatar-ph, :root[data-skin="g"] .cap { border-radius: 2px; }
+:root[data-skin="g"] .hc { border-radius: 0; }
+:root[data-skin="g"] .elev { border-radius: 2px; } :root[data-skin="g"] .elev-item .n { border-radius: 0; }
+:root[data-skin="g"] .t.todo-tile, :root[data-skin="g"] .wide.is-todo { box-shadow: inset 0 0 0 1px var(--line); background: transparent; }
+/* scenes G: a gallery wall — flat wall colour, one thin frame line inset from the edges, a tall accent bar whose height and side change per stage, and a small plaque dot. Nothing moves. */
+:root[data-skin="g"] .lv { --sky: var(--bg); }
+:root[data-skin="g"] .bg-1 { inset: 24px; background: none; box-shadow: inset 0 0 0 1px var(--line); }
+:root[data-skin="g"] .bg-2 { width: 10px; height: var(--bar-h, 40%); max-width: none; max-height: none; border-radius: 0; left: var(--bar-left, 0); right: var(--bar-right, auto); top: var(--bar-top, 0); background: var(--acc); animation: none; }
+:root[data-skin="g"] .bg-3 { display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--acc); left: var(--dot-left, 48px); top: var(--dot-top, 60%); }
+:root[data-skin="g"] .orb { display: none; }
+:root[data-skin="g"] .lv-1 { --bar-h: 55%; --bar-left: 0; --bar-top: 0; --dot-left: 92%; --dot-top: 70%; }
+:root[data-skin="g"] .lv-2 { --bar-h: 35%; --bar-left: auto; --bar-right: 0; --bar-top: 30%; --dot-left: 5%; --dot-top: 20%; }
+:root[data-skin="g"] .lv-3 { --bar-h: 70%; --bar-left: 0; --bar-top: 20%; --dot-left: 94%; --dot-top: 15%; }
+:root[data-skin="g"] .lv-4 { --bar-h: 45%; --bar-left: auto; --bar-right: 0; --bar-top: 0; --dot-left: 6%; --dot-top: 80%; }
+:root[data-skin="g"] .lv-5 { --bar-h: 100%; --bar-left: 0; --bar-top: 0; --dot-left: 90%; --dot-top: 30%; }
+:root[data-skin="g"] .lv + .lv { box-shadow: inset 0 1px 0 var(--line); }
+:root[data-skin="g"] .lv-credits .mono { color: var(--acc-t); }
+
+/* ========== H · 色塊 Colour Block: light by default — a different flat colour per stage with cream tiles, bold geometric shapes, a chunky display face ========== */
+:root[data-skin="h"] {
+  --bg: #17161a; --tile: #211f26; --soft: #2c2a33; --ink: #f7f3ea; --mute: #b3aea4; --faint: #8a857c; --line: #3a3741;
+  --acc: #ffb02e; --acc-t: #ffc766; --on-acc: #1a1206; --inv: #f7f3ea; --on-inv: #17161a;
+  --chip: rgb(33 31 38 / .86); --shadow: 0 8px 0 rgb(0 0 0 / .35); --shadow-up: 0 14px 0 rgb(0 0 0 / .3);
+  --h1: #5a4a1f; --h2: #8f7224; --h3: #c99a2a; --h4: #ffb02e;
+  --r: 24px; --r-sm: 14px;
+  --sans: "Syne", "Noto Sans TC", -apple-system, "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+:root[data-skin="h"][data-theme="light"] {
+  --bg: #f2c14e; --tile: #fff8ec; --soft: #f6ebd4; --ink: #1a1a1a; --mute: #5c574d; --faint: #7a7468; --line: #e7dcc4;
+  --acc: #1a1a1a; --acc-t: #1a1a1a; --on-acc: #fff8ec; --inv: #1a1a1a; --on-inv: #fff8ec;
+  --chip: rgb(255 248 236 / .86); --shadow: 0 8px 0 rgb(0 0 0 / .18); --shadow-up: 0 14px 0 rgb(0 0 0 / .16);
+  --h1: #d7cfbf; --h2: #9f958a; --h3: #5c574d; --h4: #1a1a1a;
+}
+:root[data-skin="h"] .h-hero, :root[data-skin="h"] .h-page, :root[data-skin="h"] .h-sec, :root[data-skin="h"] .tt, :root[data-skin="h"] .num, :root[data-skin="h"] .logo { font-weight: 800; letter-spacing: -.02em; }
+:root[data-skin="h"] .lv-tag { background: var(--tile); color: var(--ink); border-radius: 0; box-shadow: 4px 4px 0 var(--ink); font-weight: 800; }
+:root[data-skin="h"] .lv-tag b { color: inherit; }
+:root[data-skin="h"] .sec-h > h2, :root[data-skin="h"] .stack > h2 { border-radius: 0; box-shadow: 4px 4px 0 var(--ink); background: var(--tile); backdrop-filter: none; -webkit-backdrop-filter: none; }
+:root[data-skin="h"] .t { box-shadow: 0 0 0 2px var(--ink), 8px 8px 0 var(--ink); }
+:root[data-skin="h"] a.t:hover, :root[data-skin="h"] button.t:hover, :root[data-skin="h"] .t.is-peeking { box-shadow: 0 0 0 2px var(--ink), 14px 14px 0 var(--ink); }
+:root[data-skin="h"] .t-inv { background: var(--ink); color: var(--tile); }
+:root[data-skin="h"] .pill, :root[data-skin="h"] .chip, :root[data-skin="h"] .st, :root[data-skin="h"] .tag { border-radius: 0; }
+:root[data-skin="h"] .pill-line { box-shadow: inset 0 0 0 2px var(--ink); }
+:root[data-skin="h"] .navp, :root[data-skin="h"] .logo, :root[data-skin="h"] .header-tools { box-shadow: 0 0 0 2px var(--ink); }
+:root[data-skin="h"] .icon-box, :root[data-skin="h"] .avatar, :root[data-skin="h"] .avatar-ph { border-radius: 0; box-shadow: inset 0 0 0 2px var(--ink); }
+:root[data-skin="h"] .hc { border-radius: 0; }
+:root[data-skin="h"] .elev { box-shadow: 0 0 0 2px var(--ink); } :root[data-skin="h"] .elev-item .n { border-radius: 0; }
+:root[data-skin="h"] .dot.live { background: #1fae6f; }
+:root[data-skin="h"] .t.todo-tile, :root[data-skin="h"] .wide.is-todo { box-shadow: 0 0 0 2px var(--ink); background: transparent; }
+:root[data-skin="h"][data-theme="light"] .lv-credits, :root[data-skin="h"][data-theme="light"] .lv-credits a, :root[data-skin="h"][data-theme="light"] .lv-credits .mono { color: #1a1a1a; }
+/* scenes H: colour blocks — each stage is one flat colour; a big second-colour shape (circle, quarter, bar) sits off the edge. Nothing moves. */
+:root[data-skin="h"][data-theme="light"] .lv-1 { --sky: #f2c14e; --blk: #f26b5b; } :root[data-skin="h"][data-theme="light"] .lv-2 { --sky: #f26b5b; --blk: #2f5bea; } :root[data-skin="h"][data-theme="light"] .lv-3 { --sky: #2f5bea; --blk: #2fbf8f; }
+:root[data-skin="h"][data-theme="light"] .lv-4 { --sky: #2fbf8f; --blk: #f2c14e; } :root[data-skin="h"][data-theme="light"] .lv-5 { --sky: #6b3fa0; --blk: #f2c14e; }
+:root[data-skin="h"] .lv-1 { --sky: #2a2415; --blk: #f2c14e; } :root[data-skin="h"] .lv-2 { --sky: #2b1a18; --blk: #f26b5b; } :root[data-skin="h"] .lv-3 { --sky: #151c33; --blk: #2f5bea; }
+:root[data-skin="h"] .lv-4 { --sky: #14291f; --blk: #2fbf8f; } :root[data-skin="h"] .lv-5 { --sky: #1f1428; --blk: #6b3fa0; }
+:root[data-skin="h"] .bg-1 { inset: 0; background: none; }
+:root[data-skin="h"] .bg-2 { width: 46vw; height: 46vw; max-width: 640px; max-height: 640px; border-radius: 50%; left: auto; right: -12vw; top: var(--blk-top, -10%); background: var(--blk); animation: none; opacity: var(--blk-o, 1); }
+:root[data-skin="h"] .lv-2 .bg-2 { border-radius: 0 0 0 100%; right: auto; left: -8vw; top: -10%; }
+:root[data-skin="h"] .lv-3 .bg-2 { border-radius: 0; width: 18vw; height: 100%; right: 6vw; top: 0; }
+:root[data-skin="h"] .lv-4 .bg-2 { border-radius: 100% 0 0 0; right: -6vw; top: auto; bottom: -10%; }
+:root[data-skin="h"] .lv-5 .bg-2 { right: auto; left: 30%; top: 40%; width: 30vw; height: 30vw; }
+:root[data-skin="h"] .lv { --blk-o: .35; } :root[data-skin="h"][data-theme="light"] .lv { --blk-o: 1; }
+:root[data-skin="h"] .bg-3 { display: none; } :root[data-skin="h"] .orb { display: none; }
+:root[data-skin="h"][data-theme="light"] .lv-3 .lv-tag, :root[data-skin="h"][data-theme="light"] .lv-5 .lv-tag { box-shadow: 4px 4px 0 #fff8ec; }
+:root[data-skin="h"][data-theme="light"] .lv-3 .lv-credits, :root[data-skin="h"][data-theme="light"] .lv-5 .lv-credits, :root[data-skin="h"][data-theme="light"] .lv-5 .lv-credits a, :root[data-skin="h"][data-theme="light"] .lv-5 .lv-credits .mono { color: #fff8ec; }
+:root[data-skin="h"] .lv + .lv { box-shadow: none; }
