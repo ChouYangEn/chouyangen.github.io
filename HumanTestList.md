@@ -32,11 +32,12 @@
 - [ ] 2026-12-04 · studio 預覽影片 · studio 作品分頁選一件作品，在「預覽影片」上傳一支自己錄的 mp4，改開始／結束秒數、按「播放這一段」，存檔；再按「清除」存檔 · 影片放進 apps/代號/media/（或 assets/previews/），試播只播那一段；存檔後設定檔有 preview，清除後不見
 - [ ] 2026-12-05 · 13A–13D 四個主題 · 從「看 Style」側清單依序點 13A、13B、13C、13D，各自從頭捲到尾，切日夜、切中英、換分頁 · 每一款的背景都不同、沒有遊戲場景小物；換分頁和切中英後主題不變；13A 會回到基本版
 - [ ] 2026-12-05 · 13 號手機版 · 用手機開 13A–13D 的首頁與作品頁，點作品卡 · 底部有關卡列；點卡片會從下面滑出介紹；沒有左右亂跑
-- [ ] 2026-12-05 · 每天的 GitHub 活動更新（合併後）· 推上 main 後到 repo 的 Actions 分頁 → 「Refresh activity」→「Run workflow」，跑完看紀錄 · 綠勾；紀錄只有數量；`data/activity.json` 多一個 github-actions[bot] 的 commit（沒變就沒有 commit）
-- [ ] 2026-12-05 · Pages 重建請求（待實測）· 同一次執行的「Ask Pages to rebuild」那一步，再看 Settings → Pages 或 Actions 裡的 pages-build-deployment · 有一次新的建置，幾分鐘後網站的「最近」那一段資料日期變成今天；若那一步只留黃色警告，代表 GITHUB_TOKEN 不能叫這個端點，回報
-- [ ] 2026-12-05 · 貢獻日曆用 GraphQL（待實測）· 打開上面那次執行後線上的 `data/activity.json`，看 `calendar.from` · 是 `graphql`（GITHUB_TOKEN 讀得到日曆）；若是 `profile` 代表退回公開個人頁，也能用但不知道有沒有含私人次數
 - [ ] 2026-12-05 · 私人貢獻的次數（待實測）· 想讓熱圖含私人 repo 的次數：GitHub 右上頭像 → Settings → Public profile → 勾「Include private contributions on my profile」，再手動跑一次 workflow · `calendar.private` 變成 true（那段期間有私人貢獻時），style 13 熱圖下面寫「含私人 repo 的次數（只有數字）」；沒打開時寫「只算公開的」
 - [ ] 2026-12-05 · style 13「最近」那一段 · 開 13A–13H 任一款首頁，捲到第 3 關，切中英 · 熱圖下面寫資料日期；有「這週」一行（寫了每週一句話就會出現那句）；最新項目是 GitHub 的發布與 commit 數，沒有 commit 訊息；大數字滑鼠停上去有說明
 - [ ] 2026-12-05 · studio 最近動態 · studio 的「最近動態」分頁：寫「正在做」、寫這週的一句話、取消勾一個 repo、藏起一個項目，存檔；按「重新抓一次」 · 存檔成功；style 13 首頁第一行變成「正在做 · …」；藏起來的項目不見；重新抓完出現「更新好了」，「檢查與發布」的 git add 多了 data/activity.json
 
 ## 測過了
+
+- [x] 2026-12-05 · 每天的 GitHub 活動更新（合併後）· 推上 main 後到 repo 的 Actions 分頁 → 「Refresh activity」→「Run workflow」，跑完看紀錄 · 綠勾；紀錄只有數量；`data/activity.json` 多一個 github-actions[bot] 的 commit（沒變就沒有 commit） · 結果：2026-12-05 手動跑一次：綠勾，9/9 個 repo，紀錄只有數字；bot 送出「Refresh activity data」
+- [x] 2026-12-05 · Pages 重建請求（待實測）· 同一次執行的「Ask Pages to rebuild」那一步，再看 Settings → Pages 或 Actions 裡的 pages-build-deployment · 有一次新的建置，幾分鐘後網站的「最近」那一段資料日期變成今天；若那一步只留黃色警告，代表 GITHUB_TOKEN 不能叫這個端點，回報 · 結果：2026-12-05 那一步沒有警告，Pages 隨即開始重建那個 commit
+- [x] 2026-12-05 · 貢獻日曆用 GraphQL（待實測）· 打開上面那次執行後線上的 `data/activity.json`，看 `calendar.from` · 是 `graphql`（GITHUB_TOKEN 讀得到日曆）；若是 `profile` 代表退回公開個人頁，也能用但不知道有沒有含私人次數 · 結果：2026-12-05 線上檔案 calendar.from 是 graphql
