@@ -18,8 +18,10 @@
   --h1: #bcd3f5; --h2: #86b0ea; --h3: #4b86d9; --h4: #2b5fd9;
   color-scheme: light;
 }
+/* 1024–1280: a little less padding and type, and the elevator moves to the bottom bar before it can crowd the content */
+@media (max-width: 1280px) { :root { --pad: 22px; } .box { padding: 0 24px; } .h-hero { font-size: 38px; } .h-sec { font-size: 30px; } .contact-h { font-size: 32px; } .big .shot { width: 240px; top: 32px; right: 22px; } .big-text, .big .tags { max-width: calc(100% - 270px); } .stats .num, .counts .num { font-size: 34px; } }
 @media (max-width: 960px) { :root { --hdr: 76px; } }
-@media (max-width: 600px) { :root { --r: 22px; --pad: 20px; } }
+@media (max-width: 600px) { :root { --r: 22px; --pad: 20px; --hdr: 118px; } }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
@@ -106,7 +108,9 @@ a.li:hover b, a.mk:hover b { color: var(--acc-t); }
 .theme-toggle svg { width: 18px; height: 18px; }
 .lang-switch:hover, .theme-toggle:hover { background: var(--soft); }
 @media (max-width: 600px) {
-  .header-inner { gap: 8px; }
+  /* the three pills do not fit one row on a phone: logo and tools first, the nav on its own row */
+  .header-inner { gap: 8px; flex-wrap: wrap; height: auto; padding: 12px 0 8px; }
+  .navp { order: 3; width: 100%; justify-content: center; }
   .logo { padding: 8px 12px; font-size: 16px; }
   .navp a { padding: 7px 10px; font-size: 13px; }
   .lang-switch { padding: 0 9px; min-width: 32px; }
@@ -175,6 +179,7 @@ main > .lv:first-child { margin-top: calc(var(--hdr) * -1); padding-top: var(--h
 .bg-3 { display: block; right: var(--n-right, 2%); bottom: -4%; font: 800 clamp(160px, 30vw, 440px)/1 var(--sans); letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px var(--line); opacity: .9; }
 .lv-1 .bg-3::before { content: "01"; } .lv-2 .bg-3::before { content: "02"; } .lv-3 .bg-3::before { content: "03"; } .lv-4 .bg-3::before { content: "04"; } .lv-5 .bg-3::before { content: "05"; }
 .lv-2 .bg-3, .lv-4 .bg-3 { right: auto; left: 2%; }
+.lv.lv-plain .bg-3::before { content: none; }
 .orb { display: none; }
 .lv { --sky: var(--bg); --spot: rgb(124 176 255 / .10); }
 .lv-1 { --spot-left: 45%; --spot-top: -45%; } .lv-2 { --spot-left: -30%; --spot-top: -20%; --spot: rgb(124 176 255 / .08); } .lv-3 { --spot-left: 50%; --spot-top: 10%; --spot: rgb(255 255 255 / .06); }
@@ -217,7 +222,7 @@ html.paused * { animation-play-state: paused !important; }
 .elev-item.on .n { background: var(--acc); color: var(--on-acc); transform: scale(1.12); }
 .elev-item .name { position: absolute; left: calc(100% + 16px); top: 50%; translate: -6px -50%; white-space: nowrap; pointer-events: none; padding: 6px 11px; border-radius: 10px; background: #17181b; color: #fff; font-size: 13px; font-weight: 800; opacity: 0; transition: opacity .2s, translate .25s; }
 .elev-item:hover .name, .elev-item:focus-visible .name, .elev-item.flash .name { opacity: 1; translate: 0 -50%; }
-@media (max-width: 1200px) {
+@media (max-width: 1280px) {
   .elev { left: 50%; top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); flex-direction: row; gap: 12px; padding: 6px 8px 6px 16px; translate: 0 24px; }
   .elev.is-shown { translate: 0 0; }
   .elev-track { inset: 50% 22px auto 90px; width: auto; height: 2px; translate: 0 -50%; background-image: linear-gradient(90deg, var(--line) 50%, transparent 50%); background-size: 6px 2px; }
@@ -320,12 +325,14 @@ a.doing:hover .doing-text { color: var(--ink); }
 .goal-ring:nth-child(1) { width: 160px; height: 160px; } .goal-ring:nth-child(2) { width: 104px; height: 104px; border-color: var(--acc); opacity: .5; } .goal-ring:nth-child(3) { width: 40px; height: 40px; background: var(--acc); border: 0; }
 @keyframes ring { from { transform: scale(.9); opacity: .2; } to { transform: scale(1.04); opacity: 1; } }
 .anim .goal-ring:nth-child(1) { animation: ring 6s ease-in-out infinite alternate; }
-@media (max-width: 600px) { .contact { padding: 28px; } .contact-h { font-size: 30px; } }
-.site-footer .lv-in { padding-top: 56px; }
-.site-footer #contact { margin-bottom: 16px; }
+@media (max-width: 600px) { .contact { padding: 28px; margin-bottom: 20px; } .contact-h { font-size: 30px; } }
+.lv-5 .contact { margin-bottom: 32px; }
+#site-footer .lv-in { padding-top: 56px; padding-bottom: 48px; }
+.footer-mail { font-size: 13px; color: var(--mute); align-self: center; margin-left: 4px; }
+.footer-mail:hover { color: var(--acc-t); }
 .footer-brand { gap: 14px; }
 .footer-brand .logo { font-size: 24px; padding: 0; background: transparent; box-shadow: none; }
-.footer-social { display: flex; gap: 8px; margin-top: auto; }
+.footer-social { display: flex; gap: 8px; margin-top: auto; align-items: center; flex-wrap: wrap; min-width: 0; }
 .footer-social a { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink); }
 .footer-social a svg { width: 18px; height: 18px; }
 .footer-social a:hover { background: var(--soft); }
@@ -449,7 +456,9 @@ html.peek-lock { overflow: hidden; }
 .case { gap: 14px; padding: 30px; }
 .case-pic { padding: 0; min-height: 320px; }
 .case-pic .preview { position: absolute; inset: 0; border-radius: 0; }
-.case-pic .preview-still, .case-pic .preview-video { height: 100%; aspect-ratio: auto; object-position: 0 0; }
+.case-pic .preview { background: transparent; }
+.case-pic .preview-still, .case-pic .preview-video { height: 100%; aspect-ratio: auto; object-fit: contain; object-position: 50% 50%; }
+.case-pic .drawn { height: 100%; }
 @media (max-width: 600px) { .case-pic { min-height: 0; aspect-ratio: 16 / 10; } }
 .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14.5px; }
 .facts li { display: grid; grid-template-columns: 6rem 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }

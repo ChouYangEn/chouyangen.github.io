@@ -158,7 +158,7 @@ function render() {
     ...blocksFor(site, page))] });
 
   /* ---- stage 5: goal + footer ---- */
-  const s5 = goalStage(site, { home: true });
+  const s5 = goalStage(site);
 
   main.replaceChildren(s1, s2, s3, s4);
   document.querySelector('footer.lv')?.remove();

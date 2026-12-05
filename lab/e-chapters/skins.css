@@ -73,23 +73,24 @@ html.anim[data-skin="b"] .orb { animation: pulse 4s ease-in-out infinite; }
 :root[data-skin="c"] .icon-box, :root[data-skin="c"] .avatar, :root[data-skin="c"] .avatar-ph, :root[data-skin="c"] .cap { border-radius: 6px; }
 :root[data-skin="c"] .hc { border-radius: 2px; }
 :root[data-skin="c"] .dot.live { background: var(--acc); }
-/* scenes C: printed paper — a paper tone with a faint grain, one ink-wash band per stage (a different height and tint each), a hairline rule, and a small vermilion seal. Nothing moves. */
-:root[data-skin="c"] .lv { --sky: var(--bg); }
+/* scenes C: one sheet of printed paper — a faint grain the whole way down, a single soft ink wash per stage that stays well inside the stage
+   (so the sheet never shows a seam), and a small vermilion seal that moves. Nothing moves. */
+:root[data-skin="c"] .lv { --sky: var(--bg); --wash: rgb(120 130 170 / .16); }
 :root[data-skin="c"] .stars { display: none; }
 :root[data-skin="c"] .bg-1 { inset: 0; height: auto; background-image: repeating-linear-gradient(0deg, rgb(255 255 255 / .018) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(0 0 0 / .05) 0 1px, transparent 1px 7px); }
-:root[data-skin="c"] .bg-2 { width: auto; height: var(--wash-h, 260px); max-width: none; max-height: none; border-radius: 0; left: 0; right: 0; top: var(--wash-top, 120px); background: linear-gradient(180deg, transparent, var(--wash) 30%, var(--wash) 70%, transparent); opacity: .9; animation: none; }
-:root[data-skin="c"] .bg-3 { display: block; left: 0; right: 0; top: var(--rule-top, 88px); height: 1px; background: var(--line); }
+:root[data-skin="c"] .bg-2 { width: 90vw; height: min(90vw, 72%); max-width: 1300px; max-height: none; border-radius: 50%; left: var(--wash-left, 20%); top: var(--wash-top, 50%); translate: 0 -50%; background: radial-gradient(ellipse at 50% 50%, var(--wash) 0, transparent 68%); opacity: 1; animation: none; }
+:root[data-skin="c"] .bg-3 { display: none; }
 :root[data-skin="c"] .orb { width: 34px; height: 34px; border-radius: 6px; background: var(--acc); box-shadow: inset 0 0 0 2px rgb(255 255 255 / .35), inset 0 0 0 4px var(--acc); top: var(--orb-top, 110px); right: var(--orb-right, calc(50% - 620px)); }
-:root[data-skin="c"] .lv-1 { --wash: rgb(120 130 170 / .3); --wash-h: 320px; --wash-top: 200px; --rule-top: 96px; --orb-top: 112px; }
-:root[data-skin="c"] .lv-2 { --wash: rgb(90 150 150 / .28); --wash-h: 220px; --wash-top: 60px; --rule-top: 32px; --orb-top: 60px; --orb-right: calc(50% - 560px); }
-:root[data-skin="c"] .lv-3 { --wash: rgb(200 110 80 / .3); --wash-h: 400px; --wash-top: 160px; --rule-top: 40px; --orb-top: 300px; }
-:root[data-skin="c"] .lv-4 { --wash: rgb(140 110 170 / .3); --wash-h: 260px; --wash-top: 300px; --rule-top: 36px; --orb-top: 70px; --orb-right: calc(50% - 600px); }
-:root[data-skin="c"] .lv-5 { --wash: rgb(60 70 110 / .4); --wash-h: 320px; --wash-top: 80px; --rule-top: 40px; --orb-top: 120px; }
+:root[data-skin="c"] .lv-1 { --wash-left: 30%; --wash-top: 42%; --orb-top: 112px; }
+:root[data-skin="c"] .lv-2 { --wash-left: -30%; --wash-top: 55%; --wash: rgb(150 125 110 / .14); --orb-top: 60px; --orb-right: calc(50% - 560px); }
+:root[data-skin="c"] .lv-3 { --wash-left: 40%; --wash-top: 50%; --orb-top: 300px; }
+:root[data-skin="c"] .lv-4 { --wash-left: -20%; --wash-top: 46%; --wash: rgb(150 125 110 / .14); --orb-top: 70px; --orb-right: calc(50% - 600px); }
+:root[data-skin="c"] .lv-5 { --wash-left: 25%; --wash-top: 50%; --orb-top: 120px; }
 :root[data-skin="c"] .lv-5 .lv-credits { color: var(--mute); } :root[data-skin="c"] .lv-5 .lv-credits a { color: var(--ink); }
 :root[data-skin="c"][data-theme="light"] .bg-1 { background-image: repeating-linear-gradient(0deg, rgb(0 0 0 / .02) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(0 0 0 / .03) 0 1px, transparent 1px 7px); }
-:root[data-skin="c"][data-theme="light"] .lv-1 { --wash: rgb(120 130 170 / .18); } :root[data-skin="c"][data-theme="light"] .lv-2 { --wash: rgb(90 150 150 / .18); }
-:root[data-skin="c"][data-theme="light"] .lv-3 { --wash: rgb(200 110 80 / .16); } :root[data-skin="c"][data-theme="light"] .lv-4 { --wash: rgb(140 110 170 / .16); } :root[data-skin="c"][data-theme="light"] .lv-5 { --wash: rgb(60 70 110 / .14); }
-:root[data-skin="c"] .lv + .lv { box-shadow: inset 0 1px 0 var(--line); }
+:root[data-skin="c"][data-theme="light"] .lv { --wash: rgb(120 130 170 / .12); }
+:root[data-skin="c"][data-theme="light"] .lv-2, :root[data-skin="c"][data-theme="light"] .lv-4 { --wash: rgb(150 125 110 / .12); }
+:root[data-skin="c"] .lv + .lv { box-shadow: none; }
 :root[data-skin="c"] .t.todo-tile, :root[data-skin="c"] .wide.is-todo { box-shadow: inset 0 0 0 1.5px var(--line); background: transparent; }
 :root[data-skin="c"] .lv-credits .mono { color: var(--acc-t); }
 
@@ -117,25 +118,23 @@ html.anim[data-skin="b"] .orb { animation: pulse 4s ease-in-out infinite; }
 :root[data-skin="d"] .hc { border-radius: 50%; }
 :root[data-skin="d"] .elev-item .n { border-radius: 50%; }
 :root[data-skin="d"] .dot.live { background: var(--acc); }
-/* scenes D: soft rounded shapes — three large gradient blobs per stage in mint, peach and lavender, floating very slowly. */
-:root[data-skin="d"] .lv { --sky: var(--bg); }
+/* scenes D: soft rounded shapes — the same three tints (mint, peach, lavender) on every stage, each blob kept inside its stage with room to spare,
+   so the page reads as one surface; they drift very slowly. */
+:root[data-skin="d"] .lv { --sky: var(--bg); --b1: rgb(79 209 176 / .18); --b2: rgb(255 170 140 / .13); --b3: rgb(170 150 230 / .13); }
 :root[data-skin="d"] .stars { display: none; }
-:root[data-skin="d"] .bg { border-radius: 50%; animation: none; }
-:root[data-skin="d"] .bg-1 { inset: auto; width: 56vw; height: 56vw; max-width: 760px; max-height: 760px; left: var(--b1-left, -15%); top: var(--b1-top, -20%); background: radial-gradient(circle at 40% 40%, var(--b1) 0, transparent 68%); }
-:root[data-skin="d"] .bg-2 { width: 44vw; height: 44vw; max-width: 600px; max-height: 600px; left: var(--b2-left, 60%); top: var(--b2-top, 10%); background: radial-gradient(circle at 50% 50%, var(--b2) 0, transparent 68%); }
-:root[data-skin="d"] .bg-3 { display: block; width: 36vw; height: 36vw; max-width: 480px; max-height: 480px; left: var(--b3-left, 30%); top: var(--b3-top, 50%); background: radial-gradient(circle at 50% 50%, var(--b3) 0, transparent 68%); }
+:root[data-skin="d"] .bg { border-radius: 50%; animation: none; max-width: none; max-height: none; translate: 0 -50%; }
+:root[data-skin="d"] .bg-1 { inset: auto; width: min(56vw, 760px); height: min(56vw, 760px, 64%); left: var(--b1-left, -15%); top: var(--b1-top, 40%); background: radial-gradient(ellipse at 50% 50%, var(--b1) 0, transparent 68%); }
+:root[data-skin="d"] .bg-2 { width: min(44vw, 600px); height: min(44vw, 600px, 56%); left: var(--b2-left, 60%); top: var(--b2-top, 50%); background: radial-gradient(ellipse at 50% 50%, var(--b2) 0, transparent 68%); }
+:root[data-skin="d"] .bg-3 { display: block; width: min(36vw, 480px); height: min(36vw, 480px, 48%); left: var(--b3-left, 30%); top: var(--b3-top, 66%); background: radial-gradient(ellipse at 50% 50%, var(--b3) 0, transparent 68%); }
 :root[data-skin="d"] .orb { display: none; }
-:root[data-skin="d"] .lv-1 { --b1: rgb(79 209 176 / .22); --b2: rgb(255 170 140 / .16); --b3: rgb(170 150 230 / .16); --b1-left: -10%; --b1-top: -25%; --b2-left: 62%; --b2-top: 0%; --b3-left: 35%; --b3-top: 55%; }
-:root[data-skin="d"] .lv-2 { --b1: rgb(120 200 230 / .2); --b2: rgb(79 209 176 / .16); --b3: rgb(255 210 120 / .14); --b1-left: 55%; --b1-top: -30%; --b2-left: -15%; --b2-top: 30%; --b3-left: 50%; --b3-top: 60%; }
-:root[data-skin="d"] .lv-3 { --b1: rgb(255 170 140 / .22); --b2: rgb(255 210 120 / .16); --b3: rgb(79 209 176 / .14); --b1-left: -20%; --b1-top: 10%; --b2-left: 65%; --b2-top: -20%; --b3-left: 40%; --b3-top: 40%; }
-:root[data-skin="d"] .lv-4 { --b1: rgb(170 150 230 / .22); --b2: rgb(255 170 190 / .16); --b3: rgb(79 209 176 / .14); --b1-left: 50%; --b1-top: -10%; --b2-left: -10%; --b2-top: 20%; --b3-left: 20%; --b3-top: 60%; }
-:root[data-skin="d"] .lv-5 { --b1: rgb(79 209 176 / .18); --b2: rgb(120 200 230 / .14); --b3: rgb(170 150 230 / .14); --b1-left: -15%; --b1-top: -20%; --b2-left: 60%; --b2-top: 20%; --b3-left: 30%; --b3-top: 50%; }
-:root[data-skin="d"][data-theme="light"] .lv-1 { --b1: rgb(79 209 176 / .4); --b2: rgb(255 170 140 / .32); --b3: rgb(170 150 230 / .3); }
-:root[data-skin="d"][data-theme="light"] .lv-2 { --b1: rgb(120 200 230 / .4); --b2: rgb(79 209 176 / .3); --b3: rgb(255 210 120 / .3); }
-:root[data-skin="d"][data-theme="light"] .lv-3 { --b1: rgb(255 170 140 / .4); --b2: rgb(255 210 120 / .3); --b3: rgb(79 209 176 / .28); }
-:root[data-skin="d"][data-theme="light"] .lv-4 { --b1: rgb(170 150 230 / .4); --b2: rgb(255 170 190 / .3); --b3: rgb(79 209 176 / .28); }
-:root[data-skin="d"][data-theme="light"] .lv-5 { --b1: rgb(79 209 176 / .36); --b2: rgb(120 200 230 / .3); --b3: rgb(170 150 230 / .3); }
+:root[data-skin="d"] .lv-1 { --b1-left: -10%; --b1-top: 36%; --b2-left: 62%; --b2-top: 30%; --b3-left: 35%; --b3-top: 68%; }
+:root[data-skin="d"] .lv-2 { --b1-left: 55%; --b1-top: 34%; --b2-left: -15%; --b2-top: 60%; --b3-left: 50%; --b3-top: 70%; }
+:root[data-skin="d"] .lv-3 { --b1-left: -20%; --b1-top: 50%; --b2-left: 65%; --b2-top: 32%; --b3-left: 40%; --b3-top: 64%; }
+:root[data-skin="d"] .lv-4 { --b1-left: 50%; --b1-top: 36%; --b2-left: -10%; --b2-top: 60%; --b3-left: 20%; --b3-top: 70%; }
+:root[data-skin="d"] .lv-5 { --b1-left: -15%; --b1-top: 40%; --b2-left: 60%; --b2-top: 56%; --b3-left: 30%; --b3-top: 66%; }
+:root[data-skin="d"][data-theme="light"] .lv { --b1: rgb(79 209 176 / .34); --b2: rgb(255 170 140 / .26); --b3: rgb(170 150 230 / .26); }
 :root[data-skin="d"] .lv-5 .lv-credits { color: var(--mute); } :root[data-skin="d"] .lv-5 .lv-credits a { color: var(--ink); }
+:root[data-skin="d"] .lv + .lv { box-shadow: none; }
 @keyframes floatBlob { 50% { transform: translate(24px, -18px) scale(1.04); } }
 html.anim[data-skin="d"] .bg-1 { animation: floatBlob 28s ease-in-out infinite; }
 html.anim[data-skin="d"] .bg-2 { animation: floatBlob 34s ease-in-out -10s infinite reverse; }
@@ -170,9 +169,11 @@ html.anim[data-skin="d"] .bg-3 { animation: floatBlob 40s ease-in-out -20s infin
 :root[data-skin="e"] .icon-box, :root[data-skin="e"] .avatar, :root[data-skin="e"] .avatar-ph, :root[data-skin="e"] .cap { border-radius: 8px; }
 :root[data-skin="e"] .hc { border-radius: 50%; }
 :root[data-skin="e"] .dot.live { background: var(--acc); }
-/* scenes E: a star chart — star points of three sizes, one constellation per stage drawn with thin amber segments, a faint amber ring as the chart's compass. The chart drifts very slowly. */
-:root[data-skin="e"] .lv { --sky: var(--bg); }
-:root[data-skin="e"] .bg-1 { inset: 0; background-image: none; background: radial-gradient(1.6px 1.6px at 12% 22%, #fff 99%, transparent), radial-gradient(1px 1px at 28% 64%, #fff 99%, transparent), radial-gradient(2px 2px at 41% 18%, var(--acc-t) 99%, transparent), radial-gradient(1px 1px at 57% 48%, #fff 99%, transparent), radial-gradient(1.4px 1.4px at 66% 12%, #fff 99%, transparent), radial-gradient(1px 1px at 78% 36%, #fff 99%, transparent), radial-gradient(1.6px 1.6px at 89% 70%, #fff 99%, transparent), radial-gradient(1px 1px at 8% 80%, #fff 99%, transparent), radial-gradient(2px 2px at 94% 14%, var(--acc-t) 99%, transparent), radial-gradient(1px 1px at 48% 86%, #fff 99%, transparent), radial-gradient(1.2px 1.2px at 20% 40%, #fff 99%, transparent), radial-gradient(1px 1px at 72% 58%, #fff 99%, transparent); background-size: 720px 460px; opacity: .8; }
+/* scenes E: a star chart — one star field tiled over the whole body (so it is one sky across every stage, with no seam and nothing pinned to the viewport),
+   one constellation per stage drawn with thin amber segments, a faint amber ring as the chart's compass. Nothing moves but the ring's slow drift. */
+:root[data-skin="e"] { background: var(--bg); }
+:root[data-skin="e"]:not([data-theme="light"]) body { min-height: 100vh; background: radial-gradient(1.6px 1.6px at 12% 22%, rgb(255 255 255 / .8) 99%, transparent), radial-gradient(1px 1px at 28% 64%, rgb(255 255 255 / .8) 99%, transparent), radial-gradient(2px 2px at 41% 18%, rgb(246 207 134 / .8) 99%, transparent), radial-gradient(1px 1px at 57% 48%, rgb(255 255 255 / .8) 99%, transparent), radial-gradient(1.4px 1.4px at 66% 12%, rgb(255 255 255 / .8) 99%, transparent), radial-gradient(1px 1px at 78% 36%, rgb(255 255 255 / .8) 99%, transparent), radial-gradient(1.6px 1.6px at 89% 70%, rgb(255 255 255 / .8) 99%, transparent), radial-gradient(1px 1px at 8% 80%, rgb(255 255 255 / .8) 99%, transparent), radial-gradient(2px 2px at 94% 14%, rgb(246 207 134 / .8) 99%, transparent), radial-gradient(1px 1px at 48% 86%, rgb(255 255 255 / .8) 99%, transparent), radial-gradient(1.2px 1.2px at 20% 40%, rgb(255 255 255 / .8) 99%, transparent), radial-gradient(1px 1px at 72% 58%, rgb(255 255 255 / .8) 99%, transparent); background-color: var(--bg); background-size: 720px 460px; }
+:root[data-skin="e"] .lv { --sky: transparent; }
 :root[data-skin="e"] .bg-2 { width: 520px; height: 380px; max-width: none; max-height: none; border-radius: 0; left: var(--c-left, 60%); top: var(--c-top, 80px); background:
   linear-gradient(var(--c-a, 20deg), transparent calc(50% - .6px), rgb(226 169 79 / .45) calc(50% - .6px) calc(50% + .6px), transparent calc(50% + .6px)) 0 0 / 46% 40% no-repeat,
   linear-gradient(var(--c-b, -35deg), transparent calc(50% - .6px), rgb(226 169 79 / .45) calc(50% - .6px) calc(50% + .6px), transparent calc(50% + .6px)) 100% 0 / 54% 44% no-repeat,
@@ -188,12 +189,12 @@ html.anim[data-skin="d"] .bg-3 { animation: floatBlob 40s ease-in-out -20s infin
 :root[data-skin="e"] .lv-3 .orb { left: calc(50% - 760px); }
 :root[data-skin="e"] .lv-4 { --c-left: 8%; --c-top: 40px; --c-a: -5deg; --c-b: 35deg; --c-c: 120deg; }
 :root[data-skin="e"] .lv-5 { --c-left: 55%; --c-top: 100px; --c-a: 25deg; --c-b: -50deg; --c-c: 60deg; }
-:root[data-skin="e"][data-theme="light"] .bg-1 { opacity: 0; }
+:root[data-skin="e"] .bg-1 { display: none; }
 :root[data-skin="e"][data-theme="light"] .bg-2 { filter: saturate(.8) brightness(.7); }
-:root[data-skin="e"] .lv + .lv { box-shadow: inset 0 1px 0 var(--line); }
+:root[data-skin="e"] .lv + .lv { box-shadow: none; }
 :root[data-skin="e"] .lv-credits .mono { color: var(--acc-t); }
 @keyframes chart { to { transform: translate(-30px, 12px); } }
-html.anim[data-skin="e"] .bg-1 { animation: chart 120s linear infinite alternate; }
+html.anim[data-skin="e"] .orb { animation: chart 120s linear infinite alternate; }
 
 /* ========== F · 黃昏到黎明 Dusk to Dawn: the site's own style 12 — a sky that goes dusk → night → dawn across the stages, lamp warmth, gold and ember on cream ========== */
 :root[data-skin="f"] {
@@ -219,22 +220,21 @@ html.anim[data-skin="e"] .bg-1 { animation: chart 120s linear infinite alternate
 :root[data-skin="f"] .pill-line { box-shadow: inset 0 0 0 1px var(--line); }
 :root[data-skin="f"] .t { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 :root[data-skin="f"] .dot.live { background: #e07a4a; }
-/* scenes F: dusk (1) → night (2, 3) → first light (4) → dawn (5). A horizon band low in each stage, two dark ridge shapes, and a warm lamp glow that moves across the stages. The daylight variant runs dawn → morning. */
-:root[data-skin="f"] .lv-1 { --sky: linear-gradient(#151a36 0, #46304f 55%, #c9703d 100%); --lamp-left: 72%; --lamp-bottom: 120px; --ridge: #1c1826; }
-:root[data-skin="f"] .lv-2 { --sky: linear-gradient(#0b0c16 0, #151a36 60%, #2a2133 100%); --lamp-left: 14%; --lamp-bottom: 90px; --ridge: #0b0c16; }
-:root[data-skin="f"] .lv-3 { --sky: linear-gradient(#07070f 0, #0b0c16 50%, #1c1826 100%); --lamp-left: 80%; --lamp-bottom: 160px; --ridge: #07070f; --stars: 1; }
-:root[data-skin="f"] .lv-4 { --sky: linear-gradient(#1c1826 0, #3a2d3f 50%, #4a3a4a 100%); --lamp-left: 20%; --lamp-bottom: 70px; --ridge: #1c1826; }
-:root[data-skin="f"] .lv-5 { --sky: linear-gradient(#46304f 0, #c9703d 55%, #f2b65a 100%); --lamp-left: 66%; --lamp-bottom: 140px; --ridge: #3a2d3f; }
-:root[data-skin="f"][data-theme="light"] .lv-1 { --sky: linear-gradient(#46304f 0, #c9703d 50%, #f2b65a 100%); --ridge: #3a2d3f; }
-:root[data-skin="f"][data-theme="light"] .lv-2 { --sky: linear-gradient(#c9703d 0, #e8a56a 50%, #f4ead9 100%); --ridge: #8a5a3a; }
-:root[data-skin="f"][data-theme="light"] .lv-3 { --sky: linear-gradient(#e8b07a 0, #f2cf9a 50%, #f4ead9 100%); --ridge: #a3754a; --stars: 0; }
-:root[data-skin="f"][data-theme="light"] .lv-4 { --sky: linear-gradient(#d8c9b3 0, #efe2cc 60%, #f4ead9 100%); --ridge: #b39878; }
-:root[data-skin="f"][data-theme="light"] .lv-5 { --sky: linear-gradient(#e9d9c0 0, #f4ead9 100%); --ridge: #b39878; }
-:root[data-skin="f"] .bg-1 { inset: auto; left: 0; right: 0; bottom: 0; height: 46%; background: linear-gradient(transparent, rgb(201 112 61 / .22)); }
-:root[data-skin="f"] .bg-2 { width: 120vw; height: 60vw; max-width: none; max-height: none; border-radius: 50%; left: -40%; top: auto; bottom: -48vw; background: var(--ridge); opacity: .9; animation: none; }
-:root[data-skin="f"] .bg-3 { display: block; width: 110vw; height: 50vw; border-radius: 50%; left: 20%; bottom: -42vw; background: var(--ridge); opacity: .6; }
+/* scenes F: one sky for the whole page — dusk at the top, night through the middle, first light and dawn at the end — painted once on the body,
+   so it runs under every stage without a seam. Each stage keeps its lamp (a warm glow that moves) and a few stars that fade out before the stage ends.
+   The daylight variant runs dawn → morning. */
+:root[data-skin="f"] { background: var(--bg); }
+:root[data-skin="f"] body { min-height: 100vh; background: linear-gradient(180deg, #2a2133 0, #151a36 10%, #0b0c16 30%, #07070f 48%, #0b0c16 62%, #1c1826 74%, #3a2d3f 84%, #6e4538 93%, #b06a3d 100%); }
+:root[data-skin="f"][data-theme="light"] body { background: linear-gradient(180deg, #46304f 0, #c9703d 12%, #e8a56a 28%, #f2cf9a 45%, #f4ead9 62%, #efe2cc 80%, #e9d9c0 100%); }
+:root[data-skin="f"] .lv { --sky: transparent; }
+:root[data-skin="f"] .lv-1 { --lamp-left: 72%; --lamp-bottom: 120px; }
+:root[data-skin="f"] .lv-2 { --lamp-left: 14%; --lamp-bottom: 90px; }
+:root[data-skin="f"] .lv-3 { --lamp-left: 80%; --lamp-bottom: 160px; --stars: .7; }
+:root[data-skin="f"] .lv-4 { --lamp-left: 20%; --lamp-bottom: 70px; }
+:root[data-skin="f"] .lv-5 { --lamp-left: 66%; --lamp-bottom: 140px; }
+:root[data-skin="f"] .bg-1, :root[data-skin="f"] .bg-2, :root[data-skin="f"] .bg-3 { display: none; }
 :root[data-skin="f"] .orb { display: block; width: 14px; height: 14px; border-radius: 50%; background: #ffd9a0; box-shadow: 0 0 0 10px rgb(242 182 90 / .18), 0 0 60px 30px rgb(242 182 90 / .28), 0 0 160px 80px rgb(224 122 74 / .18); top: auto; right: auto; left: var(--lamp-left, 70%); bottom: var(--lamp-bottom, 100px); }
-:root[data-skin="f"] .stars { display: block; opacity: var(--stars, .35); background-image: radial-gradient(1.5px 1.5px at 12% 22%, #fff 99%, transparent), radial-gradient(1px 1px at 28% 64%, #fff 99%, transparent), radial-gradient(1px 1px at 41% 18%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 57% 48%, #fff 99%, transparent), radial-gradient(1px 1px at 66% 12%, #fff 99%, transparent), radial-gradient(1px 1px at 78% 36%, #fff 99%, transparent), radial-gradient(1px 1px at 89% 70%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 94% 14%, #fff 99%, transparent); background-size: 640px 420px; height: 60%; left: 0; right: 0; top: 0; }
+:root[data-skin="f"] .stars { display: block; opacity: var(--stars, .35); background-image: radial-gradient(1.5px 1.5px at 12% 22%, #fff 99%, transparent), radial-gradient(1px 1px at 28% 64%, #fff 99%, transparent), radial-gradient(1px 1px at 41% 18%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 57% 48%, #fff 99%, transparent), radial-gradient(1px 1px at 66% 12%, #fff 99%, transparent), radial-gradient(1px 1px at 78% 36%, #fff 99%, transparent), radial-gradient(1px 1px at 89% 70%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 94% 14%, #fff 99%, transparent); background-size: 640px 420px; height: 70%; left: 0; right: 0; top: 0; -webkit-mask-image: linear-gradient(#000 30%, transparent 96%); mask-image: linear-gradient(#000 30%, transparent 96%); }
 :root[data-skin="f"] .lv-1 .stars, :root[data-skin="f"] .lv-5 .stars { opacity: .15; }
 :root[data-skin="f"][data-theme="light"] .stars { display: none; }
 :root[data-skin="f"][data-theme="light"] .orb { box-shadow: 0 0 0 10px rgb(255 255 255 / .3), 0 0 60px 30px rgb(255 230 180 / .5); }
@@ -270,18 +270,19 @@ html.anim[data-skin="f"] .orb { animation: lamp 5s ease-in-out infinite; }
 :root[data-skin="g"] .hc { border-radius: 0; }
 :root[data-skin="g"] .elev { border-radius: 2px; } :root[data-skin="g"] .elev-item .n { border-radius: 0; }
 :root[data-skin="g"] .t.todo-tile, :root[data-skin="g"] .wide.is-todo { box-shadow: inset 0 0 0 1px var(--line); background: transparent; }
-/* scenes G: a gallery wall — flat wall colour, one thin frame line inset from the edges, a tall accent bar whose height and side change per stage, and a small plaque dot. Nothing moves. */
+/* scenes G: one gallery wall — a flat wall colour the whole way down, a single thin cobalt rule along the left edge of every stage (one line down the page),
+   and a small plaque dot that moves. Nothing moves. */
 :root[data-skin="g"] .lv { --sky: var(--bg); }
-:root[data-skin="g"] .bg-1 { inset: 24px; background: none; box-shadow: inset 0 0 0 1px var(--line); }
-:root[data-skin="g"] .bg-2 { width: 10px; height: var(--bar-h, 40%); max-width: none; max-height: none; border-radius: 0; left: var(--bar-left, 0); right: var(--bar-right, auto); top: var(--bar-top, 0); background: var(--acc); animation: none; }
-:root[data-skin="g"] .bg-3 { display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--acc); left: var(--dot-left, 48px); top: var(--dot-top, 60%); }
+:root[data-skin="g"] .bg-1 { display: none; }
+:root[data-skin="g"] .bg-2 { width: 6px; height: 100%; max-width: none; max-height: none; border-radius: 0; left: 0; top: 0; background: var(--acc); animation: none; }
+:root[data-skin="g"] .bg-3 { display: block; width: 12px; height: 12px; border-radius: 50%; background: var(--acc); left: var(--dot-left, 48px); top: var(--dot-top, 60%); }
 :root[data-skin="g"] .orb { display: none; }
-:root[data-skin="g"] .lv-1 { --bar-h: 55%; --bar-left: 0; --bar-top: 0; --dot-left: 92%; --dot-top: 70%; }
-:root[data-skin="g"] .lv-2 { --bar-h: 35%; --bar-left: auto; --bar-right: 0; --bar-top: 30%; --dot-left: 5%; --dot-top: 20%; }
-:root[data-skin="g"] .lv-3 { --bar-h: 70%; --bar-left: 0; --bar-top: 20%; --dot-left: 94%; --dot-top: 15%; }
-:root[data-skin="g"] .lv-4 { --bar-h: 45%; --bar-left: auto; --bar-right: 0; --bar-top: 0; --dot-left: 6%; --dot-top: 80%; }
-:root[data-skin="g"] .lv-5 { --bar-h: 100%; --bar-left: 0; --bar-top: 0; --dot-left: 90%; --dot-top: 30%; }
-:root[data-skin="g"] .lv + .lv { box-shadow: inset 0 1px 0 var(--line); }
+:root[data-skin="g"] .lv-1 { --dot-left: 92%; --dot-top: 70%; }
+:root[data-skin="g"] .lv-2 { --dot-left: 5%; --dot-top: 20%; }
+:root[data-skin="g"] .lv-3 { --dot-left: 94%; --dot-top: 15%; }
+:root[data-skin="g"] .lv-4 { --dot-left: 6%; --dot-top: 80%; }
+:root[data-skin="g"] .lv-5 { --dot-left: 90%; --dot-top: 30%; }
+:root[data-skin="g"] .lv + .lv { box-shadow: none; }
 :root[data-skin="g"] .lv-credits .mono { color: var(--acc-t); }
 
 /* ========== H · 色塊 Colour Block: light by default — a different flat colour per stage with cream tiles, bold geometric shapes, a chunky display face ========== */
@@ -315,19 +316,16 @@ html.anim[data-skin="f"] .orb { animation: lamp 5s ease-in-out infinite; }
 :root[data-skin="h"] .dot.live { background: #1fae6f; }
 :root[data-skin="h"] .t.todo-tile, :root[data-skin="h"] .wide.is-todo { box-shadow: 0 0 0 2px var(--ink); background: transparent; }
 :root[data-skin="h"][data-theme="light"] .lv-credits, :root[data-skin="h"][data-theme="light"] .lv-credits a, :root[data-skin="h"][data-theme="light"] .lv-credits .mono { color: #1a1a1a; }
-/* scenes H: colour blocks — each stage is one flat colour; a big second-colour shape (circle, quarter, bar) sits off the edge. Nothing moves. */
-:root[data-skin="h"][data-theme="light"] .lv-1 { --sky: #f2c14e; --blk: #f26b5b; } :root[data-skin="h"][data-theme="light"] .lv-2 { --sky: #f26b5b; --blk: #2f5bea; } :root[data-skin="h"][data-theme="light"] .lv-3 { --sky: #2f5bea; --blk: #2fbf8f; }
-:root[data-skin="h"][data-theme="light"] .lv-4 { --sky: #2fbf8f; --blk: #f2c14e; } :root[data-skin="h"][data-theme="light"] .lv-5 { --sky: #6b3fa0; --blk: #f2c14e; }
-:root[data-skin="h"] .lv-1 { --sky: #2a2415; --blk: #f2c14e; } :root[data-skin="h"] .lv-2 { --sky: #2b1a18; --blk: #f26b5b; } :root[data-skin="h"] .lv-3 { --sky: #151c33; --blk: #2f5bea; }
-:root[data-skin="h"] .lv-4 { --sky: #14291f; --blk: #2fbf8f; } :root[data-skin="h"] .lv-5 { --sky: #1f1428; --blk: #6b3fa0; }
-:root[data-skin="h"] .bg-1 { inset: 0; background: none; }
-:root[data-skin="h"] .bg-2 { width: 46vw; height: 46vw; max-width: 640px; max-height: 640px; border-radius: 50%; left: auto; right: -12vw; top: var(--blk-top, -10%); background: var(--blk); animation: none; opacity: var(--blk-o, 1); }
-:root[data-skin="h"] .lv-2 .bg-2 { border-radius: 0 0 0 100%; right: auto; left: -8vw; top: -10%; }
-:root[data-skin="h"] .lv-3 .bg-2 { border-radius: 0; width: 18vw; height: 100%; right: 6vw; top: 0; }
-:root[data-skin="h"] .lv-4 .bg-2 { border-radius: 100% 0 0 0; right: -6vw; top: auto; bottom: -10%; }
-:root[data-skin="h"] .lv-5 .bg-2 { right: auto; left: 30%; top: 40%; width: 30vw; height: 30vw; }
-:root[data-skin="h"] .lv { --blk-o: .35; } :root[data-skin="h"][data-theme="light"] .lv { --blk-o: 1; }
+/* scenes H: colour blocks — one flat colour for the whole page (mustard by day, near-black by night) and one big flat shape of another colour per stage,
+   hung off the left or right edge but never across a stage's top or bottom, so the page reads as one sheet with shapes on it. Nothing moves. */
+:root[data-skin="h"] .lv { --sky: var(--bg); --blk-o: .35; } :root[data-skin="h"][data-theme="light"] .lv { --blk-o: 1; }
+:root[data-skin="h"] .lv-1 { --blk: #f26b5b; } :root[data-skin="h"] .lv-2 { --blk: #2f5bea; } :root[data-skin="h"] .lv-3 { --blk: #2fbf8f; }
+:root[data-skin="h"] .lv-4 { --blk: #6b3fa0; } :root[data-skin="h"] .lv-5 { --blk: #f26b5b; }
+:root[data-skin="h"] .bg-1 { display: none; }
+:root[data-skin="h"] .bg-2 { width: min(46vw, 640px); height: min(46vw, 640px, 70%); max-width: none; max-height: none; border-radius: 50%; left: auto; right: -14vw; top: 50%; translate: 0 -50%; background: var(--blk); animation: none; opacity: var(--blk-o); }
+:root[data-skin="h"] .lv-2 .bg-2 { right: auto; left: -16vw; top: 46%; }
+:root[data-skin="h"] .lv-3 .bg-2 { border-radius: 0; width: min(18vw, 240px); height: 60%; right: 6vw; }
+:root[data-skin="h"] .lv-4 .bg-2 { right: auto; left: -12vw; top: 56%; }
+:root[data-skin="h"] .lv-5 .bg-2 { right: auto; left: 32%; width: min(30vw, 420px); height: min(30vw, 420px, 60%); top: 54%; }
 :root[data-skin="h"] .bg-3 { display: none; } :root[data-skin="h"] .orb { display: none; }
-:root[data-skin="h"][data-theme="light"] .lv-3 .lv-tag, :root[data-skin="h"][data-theme="light"] .lv-5 .lv-tag { box-shadow: 4px 4px 0 #fff8ec; }
-:root[data-skin="h"][data-theme="light"] .lv-3 .lv-credits, :root[data-skin="h"][data-theme="light"] .lv-5 .lv-credits, :root[data-skin="h"][data-theme="light"] .lv-5 .lv-credits a, :root[data-skin="h"][data-theme="light"] .lv-5 .lv-credits .mono { color: #fff8ec; }
 :root[data-skin="h"] .lv + .lv { box-shadow: none; }

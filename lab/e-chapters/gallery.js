@@ -1,7 +1,7 @@
 // Chapters — gallery, the works wall: an intro tile, the counts per category, chips to filter (state in the URL via core createGallery),
 // then one tile per project. Resting on a tile shows a closer look (the peek); on touch the peek is a sheet.
 import { loadSite, createGallery } from '../../core/site.js';
-import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, peekCard, mountPeek, blocksFor, goalStage, categoryOf } from './chapters.js';
+import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, peekCard, mountPeek, blocksFor, footerStage, categoryOf } from './chapters.js';
 
 const site = await loadSite();
 mountChrome(site, { pageId: 'gallery' });
@@ -26,9 +26,9 @@ const tools = el('div', { class: 'sec-h', style: 'padding-top:28px' },
       el('span', { class: 'search' }, icons.search(), searchLabel, input), tagLabel, tagSel, sortLabel, sortSel)),
   el('div', { class: 'wall-tools' }, el('span', { class: 'row gap-10' }, status, resetBtn), hint));
 const wall = el('div', { class: 'grid', id: 'wall' });
-main.append(stage(2, { id: 'lv-2', children: [el('div', { class: 'grid', style: 'padding-top:24px' }, intro, counts, tools), wall, ...blocksFor(site, page).length ? [el('div', { class: 'grid', style: 'margin-top:16px' }, ...blocksFor(site, page))] : []] }));
+main.append(stage(2, { id: 'wall-stage', plain: true, children: [el('div', { class: 'grid', style: 'padding-top:24px' }, intro, counts, tools), wall, ...blocksFor(site, page).length ? [el('div', { class: 'grid', style: 'margin-top:16px' }, ...blocksFor(site, page))] : []] }));
 document.querySelector('footer.lv')?.remove();
-main.after(goalStage(site, { home: false }));
+main.after(footerStage(site));
 
 const tile = p => {
   const t = (k, v) => site.t(k, v), title = t(p.title);

@@ -1,7 +1,7 @@
 // Chapters — focus: one pair of tiles per featured project. The picture is the preview (rest on it to play the clip, click to open);
 // beside it the facts and the case notes (problem, approach, result), which say "to be added" until the owner writes them.
 import { loadSite, previewMedia } from '../../core/site.js';
-import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, blocksFor, goalStage, categoryOf } from './chapters.js';
+import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, blocksFor, footerStage, categoryOf } from './chapters.js';
 
 const site = await loadSite();
 mountChrome(site, { pageId: 'focus' });
@@ -32,8 +32,8 @@ site.onLang(() => {
         p.repo && el('a', { class: 'pill pill-line pill-sm', ...linkAttrs(site, p.repo) }, t(copy.source), el('span', { class: 'ext-mark' }))));
     return [picture, text];
   };
-  main.replaceChildren(stage(2, { id: 'lv-2', children: [el('div', { class: 'grid', style: 'padding-top:24px' }, intro, ...site.featured.flatMap(caseOf), ...blocksFor(site, page))] }));
+  main.replaceChildren(stage(2, { id: 'focus-stage', plain: true, children: [el('div', { class: 'grid', style: 'padding-top:24px' }, intro, ...site.featured.flatMap(caseOf), ...blocksFor(site, page))] }));
   document.querySelector('footer.lv')?.remove();
-  main.after(goalStage(site, { home: false }));
+  main.after(footerStage(site));
   reveal(document);
 });

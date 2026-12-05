@@ -182,11 +182,12 @@ export function mountChrome(site, { pageId } = {}) {
 /* ---------- the scene behind a stage: all our own. A sky, a few abstract layers (.bg-1/.bg-2/.bg-3) and one orb;
    what they look like is decided per theme in chapters.css / skins.css (a: a sky travelling night → morning, b: technical drawing,
    c: printed paper, d: soft blobs). Cheap: gradients and transforms only, paused while hidden, still under reduced motion. ---------- */
-export function stage(n, { id, tag = 'section', children = [], label } = {}) {
+/** n picks the scene (1–5). Only the home story numbers its stages; the other pages pass plain: true and borrow a scene without the stage numeral. */
+export function stage(n, { id, tag = 'section', children = [], label, plain = false } = {}) {
   const sky = el('div', { class: 'lv-sky', 'aria-hidden': 'true' },
     el('div', { class: 'stars' }, el('i')),
     el('span', { class: 'orb' }), el('span', { class: 'bg bg-1' }), el('span', { class: 'bg bg-2' }), el('span', { class: 'bg bg-3' }));
-  return el(tag, { class: `lv lv-${n}`, id, 'aria-label': label }, sky, el('div', { class: 'lv-in' }, el('div', { class: 'box' }, ...children)));
+  return el(tag, { class: `lv lv-${n}${plain ? ' lv-plain' : ''}`, id, 'aria-label': label }, sky, el('div', { class: 'lv-in' }, el('div', { class: 'box' }, ...children)));
 }
 /** The chosen theme (a is the default and is never written into links). */
 export const skin = () => { try { return sessionStorage.getItem('chapters-skin') || 'a'; } catch { return 'a'; } };
@@ -415,10 +416,36 @@ export const blocksFor = (site, page) => {
   return blocks.length ? blocks.map(b => el('div', { class: 't c4 grid-auto-tile' }, b)) : [];
 };
 
-/* ---------- stage 5: the goal, then the footer tiles (GitHub only; email only when the owner has filled one in) ---------- */
-export function goalStage(site, { home = true } = {}) {
+/* ---------- the ending. Home gets the full stage 5: the tag, the contact card, the footer tiles and the credits.
+   Every other page gets footerStage: the same footer tiles (brand with GitHub and email, the page links) and the credits, with no
+   stage tag and no contact card, so a visitor always has a way to reach the owner without the story's ending being repeated. ---------- */
+const ownerMail = site => { const x = extra(site); return typeof x.contact?.email === 'string' && x.contact.email.includes('@') ? x.contact.email : null; };
+function footerTiles(site) {
+  const t = (k, v) => site.t(k, v), mail = ownerMail(site);
+  return el('div', { class: 'grid grid-auto footer-grid' },
+    el('div', { class: 't c2 footer-brand' },
+      el('a', { class: 'logo', href: 'index.html' }, site.name, el('span', { class: 'dot-mark' }, '.')),
+      el('p', { class: 'p' }, t(copy.brandLine)),
+      el('div', { class: 'footer-social' },
+        el('a', { ...linkAttrs(site, site.github), 'aria-label': 'GitHub' }, icons.github()),
+        mail && el('a', { class: 'footer-mail mono', href: `mailto:${mail}` }, mail))),
+    el('nav', { class: 't c2 footer-links', 'aria-label': t(copy.pages) },
+      el('div', {}, el('span', { class: 'k' }, t(copy.pages)), ...site.pages.map(p => el('a', { href: p.file }, t(p.label)))),
+      el('div', {}, el('span', { class: 'k' }, t(copy.elsewhere)), el('a', { ...linkAttrs(site, site.github) }, 'GitHub', el('span', { class: 'ext-mark' }))),
+      el('div', {}, el('span', { class: 'k' }, t(copy.thisSite)), el('a', { href: '../index.html' }, t(copy.otherStyles)), el('a', { href: '../../index.html' }, t(copy.mainSite)))));
+}
+/** The light footer for every page but home. */
+export function footerStage(site) {
   const t = (k, v) => site.t(k, v);
-  const x = extra(site), mail = typeof x.contact?.email === 'string' && x.contact.email.includes('@') ? x.contact.email : null;
+  const credits = el('div', { class: 'lv-credits' },
+    el('span', {}, t(copy.colophon)),
+    el('a', { href: 'index.html' }, t(copy.backHome), ' ↑'));
+  return stage(5, { id: 'site-footer', tag: 'footer', plain: true, children: [footerTiles(site), credits] });
+}
+/** Home's stage 5: the goal (contact card), then the footer. */
+export function goalStage(site) {
+  const t = (k, v) => site.t(k, v);
+  const x = extra(site), mail = ownerMail(site);
   const scene = el('div', { class: 'goal-mark hide-m', 'aria-hidden': 'true' }, el('span', { class: 'goal-ring' }), el('span', { class: 'goal-ring' }), el('span', { class: 'goal-ring' }));
   const contactTile = el('section', { class: 't contact', id: 'contact', 'aria-labelledby': 'contact-h' },
     el('div', { class: 'col' },
@@ -430,19 +457,10 @@ export function goalStage(site, { home = true } = {}) {
         mail && el('button', { class: 'pill pill-line pill-lg', type: 'button', onclick(e) { navigator.clipboard?.writeText(mail).then(() => { e.currentTarget.textContent = t(copy.copied); }).catch(() => { location.href = `mailto:${mail}`; }); } }, t(copy.copyMail)),
         ...(Array.isArray(x.contact?.links) ? x.contact.links.filter(l => l?.url && l?.label).map(l => el('a', { class: 'pill pill-line pill-lg', ...linkAttrs(site, l.url) }, t(l.label), el('span', { class: 'ext-mark' }))) : []))),
     scene);
-  const grid = el('div', { class: 'grid grid-auto' },
-    el('div', { class: 't c2 footer-brand' },
-      el('a', { class: 'logo', href: 'index.html' }, site.name, el('span', { class: 'dot-mark' }, '.')),
-      el('p', { class: 'p' }, t(copy.brandLine)),
-      el('div', { class: 'footer-social' }, el('a', { ...linkAttrs(site, site.github), 'aria-label': 'GitHub' }, icons.github()))),
-    el('nav', { class: 't c2 footer-links', 'aria-label': t(copy.pages) },
-      el('div', {}, el('span', { class: 'k' }, t(copy.pages)), ...site.pages.map(p => el('a', { href: p.file }, t(p.label)))),
-      el('div', {}, el('span', { class: 'k' }, t(copy.elsewhere)), el('a', { ...linkAttrs(site, site.github) }, 'GitHub', el('span', { class: 'ext-mark' }))),
-      el('div', {}, el('span', { class: 'k' }, t(copy.thisSite)), el('a', { href: '../index.html' }, t(copy.otherStyles)), el('a', { href: '../../index.html' }, t(copy.mainSite)))));
   const credits = el('div', { class: 'lv-credits' },
     el('span', {}, el('span', { class: 'mono' }, t(copy.thanks).toUpperCase()), ' · ', t(copy.colophon)),
-    el('a', { href: home ? '#lv-1' : 'index.html' }, t(copy.backToStart), ' ↑'));
+    el('a', { href: '#lv-1' }, t(copy.backToStart), ' ↑'));
   return stage(5, { id: 'lv-5', tag: 'footer', children: [
     el('div', { class: 'sec-h lv-sec goal-h' }, stageTag(site, 5, t(copy.s5))),
-    contactTile, grid, credits] });
+    contactTile, footerTiles(site), credits] });
 }

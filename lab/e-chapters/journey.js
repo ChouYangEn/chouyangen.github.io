@@ -1,7 +1,7 @@
 // Chapters — journey, the longer introduction: who (hero, photo, two counts, where to find me), then one wide tile per
 // experience entry grouped by track, then what the projects use and what has been made. Unwritten entries keep their place.
 import { loadSite } from '../../core/site.js';
-import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, iconBox, blocksFor, goalStage, isTodo, extra, categoryOf, latestFirst } from './chapters.js';
+import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, iconBox, blocksFor, footerStage, isTodo, extra, categoryOf, latestFirst } from './chapters.js';
 
 const site = await loadSite();
 mountChrome(site, { pageId: 'journey' });
@@ -57,14 +57,14 @@ site.onLang(() => {
     el('div', { class: 'made-grid' }, [...site.projects].sort(latestFirst).slice(0, 8).map(p => el('a', { class: 'mk', ...linkAttrs(site, p) }, iconBox(site, p, 'sm'), el('span', {}, el('b', {}, t(p.title)), el('span', { class: 'k' }, categoryOf(site, p)))))),
     el('p', { class: 'note' }, el('a', { href: 'gallery.html' }, t(copy.allN, { n: site.projects.length }))));
 
-  main.replaceChildren(stage(1, { id: 'lv-1', children: [el('div', { class: 'me' }, el('div', { class: 'grid' },
+  main.replaceChildren(stage(4, { id: 'journey', plain: true, children: [el('div', { class: 'me' }, el('div', { class: 'grid' },
     hero, photo, stats, find,
     ...groups,
     el('div', { class: 'sec-h' }, el('h2', { class: 'h-sec' }, t(copy.made))),
     skills, made,
     ...blocksFor(site, page)))] }));
   document.querySelector('footer.lv')?.remove();
-  main.after(goalStage(site, { home: false }));
+  main.after(footerStage(site));
   reveal(document);
 });
 
