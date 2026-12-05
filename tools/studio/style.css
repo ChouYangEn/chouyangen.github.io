@@ -186,3 +186,5 @@ details.side-box[open] summary { margin-bottom: .25rem; }
 .preview-try { display: flex; flex-direction: column; gap: .5rem; }
 .preview-test { width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; background: #000; display: block; }
 @media (max-width: 760px) { .preview-grid { grid-template-columns: 1fr; } }
+.activity-items { margin: .6rem 0 0; padding: 0; list-style: none; }
+.activity-items li { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .9rem; padding: .35rem 0; border-top: 1px solid var(--line); }

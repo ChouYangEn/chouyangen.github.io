@@ -1,5 +1,6 @@
 // studio：在瀏覽器裡改網站內容的本機小工具。用法：node tools/studio.mjs [port]（預設 8010），或雙擊 studio.cmd。
-// 只綁 127.0.0.1。會改檔的只有三個動作：save、import、upload。不會 commit、不會 push。
+// 只綁 127.0.0.1。會改檔的只有這幾個動作：save、import、upload、upload-video、refresh-activity。不會 commit、不會 push。
+// refresh-activity 只對外連到 GitHub（不帶任何 token），把結果寫進 data/activity.json；不開新的埠。
 // 預覽（含 apps/ 和 lab/）開在另一個埠，匯入的頁面讀不到這裡的通行碼。
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, readdirSync, statSync, renameSync, rmSync, realpathSync, createWriteStream, copyFileSync } from 'node:fs';
@@ -8,6 +9,7 @@ import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { once } from 'node:events';
 import { FILES, SLUG, IMAGE_EXT, VIDEO_EXT, MAX_FILE, reserved, format, write, writeAtomic, validate, hostableBytes, newEntry, inside, brokenLinks } from './content.mjs';
 import { staticHandler, hostAllowed, TYPES } from './serve.mjs';
+import { refresh as refreshActivity } from './activity.mjs';
 
 const UI = join(import.meta.dirname, 'studio');
 const CORE = join(import.meta.dirname, '..', 'core');
@@ -95,8 +97,11 @@ function reader(req) {
   };
 }
 
-/** 開 studio。root 是網站資料夾；port 給 0 會自動選空的埠；maxVideo 是預覽影片的上限（測試用，平常是 100 MB）。回傳 {studio, preview, token, url, previewUrl, close}。 */
-export async function startStudio({ root = '.', port = 8010, previewPort, maxVideo = MAX_FILE } = {}) {
+/**
+ * 開 studio。root 是網站資料夾；port 給 0 會自動選空的埠；maxVideo 是預覽影片的上限（測試用，平常是 100 MB）；
+ * fetch 是「重新抓一次」對外連線用的（測試換成假的）。回傳 {studio, preview, token, url, previewUrl, close}。
+ */
+export async function startStudio({ root = '.', port = 8010, previewPort, maxVideo = MAX_FILE, fetch = globalThis.fetch } = {}) {
   root = realpathSync.native(resolve(root));
   const token = randomBytes(24).toString('hex');
   const backups = join(root, '.studio-backup');
@@ -124,9 +129,22 @@ export async function startStudio({ root = '.', port = 8010, previewPort, maxVid
       .filter(d => d.isDirectory() && !d.name.startsWith('.') && existsSync(join(lab, d.name, 'index.html')))
       .map(d => ({ name: d.name, files: readdirSync(join(lab, d.name)).filter(f => f.endsWith('.html')) })) : [];
     const apps = existsSync(join(root, 'apps')) ? readdirSync(join(root, 'apps')).filter(f => SLUG.test(f)) : [];
-    return { site: site.data, projects: projects.data, versions: { site: site.version, projects: projects.version },
+    return { site: site.data, projects: projects.data, versions: { site: site.version, projects: projects.version }, activity: localActivity(),
       errors: validate(site.data, projects.data, root), apps, images, videos, designs, preview: previewUrl, changed: [...changed],
       nojekyll: existsSync(join(root, '.nojekyll')) };
+  }
+
+  /** 本機的 data/activity.json（給「最近動態」分頁列自動項目）；沒有或壞了就是 null。 */
+  function localActivity() {
+    try { return JSON.parse(readFileSync(join(root, FILES.activity), 'utf8')); } catch { return null; }
+  }
+
+  /** 重新抓一次 GitHub 的公開活動：用已經存檔的設定，一律不帶 token，只對外連線。 */
+  async function refreshActivityAction(req) {
+    await body(req, 1024);
+    const result = await refreshActivity({ root, local: true, fetch });
+    if (result.written) changed.add(FILES.activity);
+    return { written: result.written, message: result.message, activity: localActivity(), changed: [...changed] };
   }
 
   function backup(name, text) {
@@ -279,7 +297,8 @@ export async function startStudio({ root = '.', port = 8010, previewPort, maxVid
     }
   }
 
-  const actions = { '/api/save': save, '/api/import': importApp, '/api/upload': upload, '/api/upload-video': uploadVideo };
+  const actions = { '/api/save': save, '/api/import': importApp, '/api/upload': upload, '/api/upload-video': uploadVideo,
+    '/api/refresh-activity': refreshActivityAction };
   const previewOrigins = `${previewUrl} ${previewUrl.replace('127.0.0.1', 'localhost')}`;
   const security = {
     'Content-Security-Policy': `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; ` +
