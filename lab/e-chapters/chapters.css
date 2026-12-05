@@ -153,8 +153,8 @@ a.t:hover, button.t:hover, .t.is-peeking { transform: translateY(-6px); box-shad
   .hide-m { display: none !important; }
 }
 
-/* ---------- the scene (theme A, "Base"): one sky that travels from deep night to morning across the five stages.
-   Layers: .stars (two drifting star fields, fade out as the night ends), .orb (moon, then sun), .bg-1 horizon glow, .bg-2 a soft haze, .bg-3 unused here. */
+/* ---------- the scene (theme A, "Base"): a neutral studio wall. No sky: a flat slate tone, a very fine diagonal weave,
+   one large outlined stage numeral low in a corner, and a soft spotlight that sits somewhere different on each stage. ---------- */
 .lv { position: relative; overflow: hidden; isolation: isolate; background: var(--sky); }
 main > .lv:first-child { margin-top: calc(var(--hdr) * -1); padding-top: var(--hdr); }
 .lv-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
@@ -162,52 +162,29 @@ main > .lv:first-child { margin-top: calc(var(--hdr) * -1); padding-top: var(--h
 .lv-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0 16px; }
 .lv-tag { display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 16px 0 14px; background: #17181b; color: #fff; font-size: 14px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; border-radius: 10px 10px 10px 4px; }
 .lv-tag .mono { font-size: 11px; opacity: .9; }
-.lv-tag b { color: #9cc3ff; font-weight: 700; }
+.lv-tag b { color: var(--acc-t); font-weight: 700; }
 .lv-credits { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px 20px; padding: 26px 8px 0; font-size: 13.5px; color: var(--mute); }
 .lv-credits .mono { color: var(--acc-t); font-size: 11px; font-weight: 700; }
 .lv-credits a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 600px) { .lv-in { padding-bottom: 56px; } .lv-credits { flex-direction: column; align-items: flex-start; } }
-.lv + .lv { box-shadow: inset 0 1px 0 rgb(255 255 255 / .06); }
+.lv + .lv { box-shadow: inset 0 1px 0 var(--line); }
 .bg, .orb, .stars { position: absolute; pointer-events: none; }
-.stars { left: 0; right: 0; top: 0; height: 100%; opacity: var(--stars, 0);
-  background-image: radial-gradient(1.5px 1.5px at 12% 22%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 28% 64%, #fff 99%, transparent), radial-gradient(1px 1px at 41% 18%, #fff 99%, transparent),
-    radial-gradient(1.5px 1.5px at 57% 48%, #fff 99%, transparent), radial-gradient(1px 1px at 66% 12%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 78% 36%, #fff 99%, transparent),
-    radial-gradient(1px 1px at 89% 70%, #fff 99%, transparent), radial-gradient(1px 1px at 8% 80%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 94% 14%, #fff 99%, transparent), radial-gradient(1px 1px at 48% 86%, #fff 99%, transparent);
-  background-size: 640px 420px; }
-.stars i { position: absolute; inset: 0; background-image: radial-gradient(1px 1px at 20% 40%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 35% 10%, #fff 99%, transparent), radial-gradient(1px 1px at 52% 70%, #fff 99%, transparent),
-    radial-gradient(1px 1px at 72% 58%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 84% 22%, #fff 99%, transparent), radial-gradient(1px 1px at 4% 50%, #fff 99%, transparent), radial-gradient(1px 1px at 61% 30%, #fff 99%, transparent);
-  background-size: 520px 340px; }
-.orb { width: var(--orb-size, 90px); height: var(--orb-size, 90px); border-radius: 50%; background: var(--orb, transparent); box-shadow: var(--orb-glow, none); top: var(--orb-top, 60px); right: var(--orb-right, calc(50% - 640px)); left: auto; }
-.bg-1 { left: -10%; right: -10%; bottom: -20%; height: 60%; background: var(--glow, none); }
-.bg-2 { width: 70vw; height: 70vw; max-width: 900px; max-height: 900px; border-radius: 50%; left: var(--haze-left, -20%); top: var(--haze-top, -30%); background: var(--haze, none); }
-.bg-3 { display: none; }
-.lv-1 { --sky: linear-gradient(#070a18 0, #0d1330 420px, #141c40 100%); --stars: 1; --orb: #eef0f6; --orb-glow: inset -16px -10px 0 0 #c3c8d8, 0 0 50px 8px rgb(220 230 255 / .22); --orb-size: 84px; --orb-top: 54px;
-  --glow: radial-gradient(60% 70% at 50% 100%, rgb(60 80 160 / .35), transparent 70%); --haze: radial-gradient(circle, rgb(90 110 200 / .16), transparent 65%); --haze-left: 55%; --haze-top: 10%; }
-.lv-2 { --sky: linear-gradient(#0b1536 0, #13224f 420px, #1b2d62 100%); --stars: .75; --orb: #eef0f6; --orb-glow: inset -16px -10px 0 0 #c3c8d8, 0 0 50px 8px rgb(220 230 255 / .18); --orb-size: 64px; --orb-top: 90px; --orb-right: calc(50% - 560px);
-  --glow: radial-gradient(60% 70% at 50% 100%, rgb(80 100 190 / .35), transparent 70%); --haze: radial-gradient(circle, rgb(120 150 230 / .14), transparent 65%); --haze-left: -25%; --haze-top: 20%; }
-.lv-3 { --sky: linear-gradient(#1c1840 0, #33265c 420px, #4a3470 100%); --stars: .4; --orb: transparent;
-  --glow: radial-gradient(60% 70% at 50% 100%, rgb(190 110 140 / .4), transparent 70%); --haze: radial-gradient(circle, rgb(220 140 170 / .16), transparent 65%); --haze-left: 50%; --haze-top: 30%; }
-.lv-4 { --sky: linear-gradient(#3a2f63 0, #7a5577 420px, #c98f86 100%); --stars: .15; --orb: #ffd9a0; --orb-glow: 0 0 0 16px rgb(255 220 170 / .16), 0 0 80px 20px rgb(255 190 130 / .35); --orb-size: 110px; --orb-top: auto; --orb-right: calc(50% - 520px);
-  --glow: radial-gradient(60% 70% at 50% 100%, rgb(255 190 140 / .5), transparent 70%); --haze: radial-gradient(circle, rgb(255 200 170 / .2), transparent 65%); --haze-left: -20%; --haze-top: 40%; }
-.lv-4 .orb { bottom: 40px; }
-.lv-5 { --sky: linear-gradient(#8fb6de 0, #bfd6ec 420px, #f3e2d0 100%); --stars: 0; --orb: #fff1c2; --orb-glow: 0 0 0 18px rgb(255 255 255 / .25), 0 0 90px 24px rgb(255 230 170 / .5); --orb-size: 130px; --orb-top: 40px; --orb-right: calc(50% - 600px);
-  --glow: radial-gradient(60% 70% at 50% 100%, rgb(255 255 255 / .5), transparent 70%); --haze: radial-gradient(circle, rgb(255 255 255 / .35), transparent 65%); --haze-left: 40%; --haze-top: 20%; }
-.lv-5 .lv-tag { background: #17181b; }
-.lv-5 .lv-credits { color: #4a5668; } .lv-5 .lv-credits a { color: #17181b; } .lv-5 .lv-credits .mono { color: #1f4fc0; }
-/* daylight: the same journey, one step later — dawn to full day */
-:root[data-theme="light"] .lv-1 { --sky: linear-gradient(#2a2f6a 0, #5c5a98 420px, #a98aa5 100%); --stars: .35; --orb: #eef0f6; --orb-glow: inset -16px -10px 0 0 #c3c8d8; }
-:root[data-theme="light"] .lv-2 { --sky: linear-gradient(#6e78b8 0, #a9a7cf 420px, #e5c9c0 100%); --stars: .12; --orb: #ffd9a0; --orb-glow: 0 0 0 16px rgb(255 220 170 / .18), 0 0 80px 20px rgb(255 190 130 / .3); --orb-size: 90px; }
-:root[data-theme="light"] .lv-3 { --sky: linear-gradient(#c98f86 0, #e7b9a2 420px, #f6ddc5 100%); --stars: 0; --orb: #ffe6b0; --orb-glow: 0 0 0 16px rgb(255 255 255 / .2), 0 0 80px 20px rgb(255 210 150 / .4); --orb-size: 110px; }
-:root[data-theme="light"] .lv-4 { --sky: linear-gradient(#9fc4e6 0, #c8dff1 420px, #f1e6d8 100%); --stars: 0; --orb: #fff1c2; --orb-glow: 0 0 0 18px rgb(255 255 255 / .3), 0 0 90px 24px rgb(255 230 170 / .5); }
-:root[data-theme="light"] .lv-5 { --sky: linear-gradient(#78b2ea 0, #a9cdf2 420px, #e3eef8 100%); --stars: 0; }
-@media (max-width: 1240px) { .orb { right: 24px; } .lv-4 .orb { right: 24px; } }
-@media (max-width: 600px) { .orb { width: calc(var(--orb-size, 90px) * .6); height: calc(var(--orb-size, 90px) * .6); right: 14px; top: 20px; } .lv-4 .orb { top: auto; bottom: 20px; } }
-/* motion: a slow drift of the two star fields and a breathing haze, transforms only */
-@keyframes drift { to { transform: translateX(var(--drift, 40px)); } }
-@keyframes breathe { 50% { transform: scale(1.08); } }
-.anim .stars { animation: drift 90s linear infinite alternate; }
-.anim .stars i { --drift: -30px; animation: drift 70s linear infinite alternate; }
-.anim .bg-2 { animation: breathe 24s ease-in-out infinite; }
+.stars { display: none; }
+.bg-1 { inset: 0; background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / .025) 0 1px, transparent 1px 9px); }
+.bg-2 { width: 80vw; height: 80vw; max-width: 1100px; max-height: 1100px; border-radius: 50%; left: var(--spot-left, 40%); top: var(--spot-top, -40%); background: radial-gradient(circle, var(--spot) 0, transparent 62%); }
+.bg-3 { display: block; right: var(--n-right, 2%); bottom: -4%; font: 800 clamp(160px, 30vw, 440px)/1 var(--sans); letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px var(--line); opacity: .9; }
+.lv-1 .bg-3::before { content: "01"; } .lv-2 .bg-3::before { content: "02"; } .lv-3 .bg-3::before { content: "03"; } .lv-4 .bg-3::before { content: "04"; } .lv-5 .bg-3::before { content: "05"; }
+.lv-2 .bg-3, .lv-4 .bg-3 { right: auto; left: 2%; }
+.orb { display: none; }
+.lv { --sky: var(--bg); --spot: rgb(124 176 255 / .10); }
+.lv-1 { --spot-left: 45%; --spot-top: -45%; } .lv-2 { --spot-left: -30%; --spot-top: -20%; --spot: rgb(124 176 255 / .08); } .lv-3 { --spot-left: 50%; --spot-top: 10%; --spot: rgb(255 255 255 / .06); }
+.lv-4 { --spot-left: -25%; --spot-top: 20%; --spot: rgb(124 176 255 / .08); } .lv-5 { --spot-left: 30%; --spot-top: -30%; --spot: rgb(124 176 255 / .12); }
+:root[data-theme="light"] .bg-1 { background-image: repeating-linear-gradient(135deg, rgb(0 0 0 / .035) 0 1px, transparent 1px 9px); }
+:root[data-theme="light"] .lv { --spot: rgb(43 95 217 / .09); }
+:root[data-theme="light"] .lv-3 { --spot: rgb(0 0 0 / .04); }
+/* motion: the spotlight breathes, nothing else moves */
+@keyframes breathe { 50% { transform: scale(1.06); } }
+.anim .bg-2 { animation: breathe 26s ease-in-out infinite; }
 html.paused * { animation-play-state: paused !important; }
 
 /* ---------- reveal: hidden until seen, then a pop in reading order ---------- */
@@ -515,6 +492,6 @@ html.peek-lock { overflow: hidden; }
   html { scroll-behavior: auto; }
   .t, .pill, .chip, .peek, .peek.is-sheet, .elev, .elev-track i, .elev-item .n, .elev-item .name, .preview-video { transition: none; }
   .peek, .peek.is-sheet { transform: none; }
-  .stars, .stars i, .bg, .goal-ring { animation: none !important; }
+  .stars, .stars i, .bg, .orb, .goal-ring { animation: none !important; }
 }
 @media print { .site-header, .elev, .lv-sky, .skip { display: none; } }
