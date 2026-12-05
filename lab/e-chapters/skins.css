@@ -1,2 +1,141 @@
-/* Chapters — alternative theme token sets (stage B). Picked with ?theme=b / ?theme=c / ?theme=d; the default (no parameter, or a) is chapters.css.
-   Each skin only replaces tokens; the structure, motion and scene layering stay the same. Filled in after stage A. */
+/* Chapters — theme proposals (stage B). Picked with ?theme=b / ?theme=c / ?theme=d (remembered for the session); no parameter, or ?theme=a,
+   is the stage A default in chapters.css. A skin only replaces tokens and the treatment of the scene layers; structure and motion stay. */
+
+/* ========== B · Graphite & Signal: near-monochrome graphite, one warm signal accent, sharper corners, duotone scenes ========== */
+:root[data-skin="b"] {
+  --bg: #0f1012; --tile: #19191c; --soft: #232326; --ink: #f3f2ef; --mute: #a9a8a3; --faint: #7d7c78; --line: #2b2b2f;
+  --acc: #ff7a3d; --acc-t: #ffa177; --on-acc: #1a0d06; --inv: #f3f2ef; --on-inv: #0f1012;
+  --chip: rgb(25 25 28 / .86); --shadow: 0 1px 0 rgb(255 255 255 / .04) inset, 0 8px 24px rgb(0 0 0 / .35); --shadow-up: 0 1px 0 rgb(255 255 255 / .06) inset, 0 16px 36px rgb(0 0 0 / .4);
+  --h1: #5a3a2a; --h2: #9a4f2b; --h3: #d96a35; --h4: #ff7a3d;
+  --r: 18px; --r-sm: 12px;
+  --sans: "Space Grotesk", "Noto Sans TC", -apple-system, "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+:root[data-skin="b"][data-theme="light"] {
+  --bg: #e9e8e4; --tile: #f8f7f4; --soft: #ecebe7; --ink: #151517; --mute: #5f5e5a; --faint: #7c7b76; --line: #d9d8d3;
+  --acc: #e4571a; --acc-t: #b8430f; --on-acc: #ffffff; --inv: #151517; --on-inv: #f8f7f4;
+  --chip: rgb(248 247 244 / .88); --shadow: 0 1px 2px rgb(0 0 0 / .05), 0 8px 24px rgb(20 20 22 / .08); --shadow-up: 0 2px 4px rgb(0 0 0 / .06), 0 16px 36px rgb(20 20 22 / .12);
+  --h1: #fbd3c0; --h2: #f5a27a; --h3: #ea733e; --h4: #e4571a;
+}
+:root[data-skin="b"] .lv-tag { background: var(--acc); color: var(--on-acc); border-radius: 6px; }
+:root[data-skin="b"] .lv-tag b { color: inherit; }
+:root[data-skin="b"] .t { box-shadow: var(--shadow), inset 0 0 0 1px var(--line); }
+:root[data-skin="b"] .sec-h > h2, :root[data-skin="b"] .stack > h2 { border-radius: 10px; }
+:root[data-skin="b"] .elev, :root[data-skin="b"] .elev-item .n, :root[data-skin="b"] .pill, :root[data-skin="b"] .chip, :root[data-skin="b"] .tag, :root[data-skin="b"] .st, :root[data-skin="b"] .logo, :root[data-skin="b"] .navp, :root[data-skin="b"] .navp a, :root[data-skin="b"] .header-tools, :root[data-skin="b"] .search, :root[data-skin="b"] .select { border-radius: 8px; }
+:root[data-skin="b"] .elev-item .n { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+:root[data-skin="b"] .elev-item.on .n { background: var(--acc); box-shadow: none; }
+:root[data-skin="b"] .icon-box, :root[data-skin="b"] .avatar, :root[data-skin="b"] .avatar-ph { border-radius: 8px; }
+:root[data-skin="b"] .cap { border-radius: 10px; }
+:root[data-skin="b"] .hc { border-radius: 2px; }
+/* scenes: duotone — every sky is a graphite ramp with a faint tint; props and hills go grey, the signal colour is kept for sun and lamp */
+:root[data-skin="b"] .lv-1 { --sky: linear-gradient(#1b1c22 0, #24252c 420px, #2e2a28 100%); --far: #2a2b31; --far-2: #202126; --gnd: #2b2c31; --sun: #ff7a3d; --cloud: #35363c;
+  --prop-trunk: #3a3a3f; --prop-leaf: #4a4b52; --prop-leaf-2: #5a5b63; --prop-rock: #4a4a4f; --prop-flower: #ff7a3d; --prop-cactus: #4a4b52; --prop-boat: #4a4a4f; }
+:root[data-skin="b"] .lv-2 { --sky: linear-gradient(#17191e 0, #202228 420px, #2a2b30 100%); --far: #2a2b31; --far-2: #202126; --gnd: #2b2c31; --sun: #ff7a3d; --cloud: #35363c;
+  --prop-trunk: #3a3a3f; --prop-leaf: #4a4b52; --prop-leaf-2: #5a5b63; --prop-rock: #4a4a4f; --prop-flower: #ff7a3d; --prop-cactus: #4a4b52; --prop-boat: #4a4a4f; }
+:root[data-skin="b"] .lv-3 { --sky: linear-gradient(#211a18 0, #2b211d 420px, #332924 100%); --far: #3a2d28; --far-2: #2d2320; --gnd: #3a302b; --sun: #ff7a3d; --cloud: #3f332e;
+  --prop-trunk: #3a3a3f; --prop-leaf: #4a4b52; --prop-leaf-2: #5a5b63; --prop-rock: #4a4a4f; --prop-flower: #ff7a3d; --prop-cactus: #4a4b52; --prop-boat: #4a4a4f; }
+:root[data-skin="b"] .lv-4 { --sky: linear-gradient(#17171e 0, #202029 420px, #2a2a33 100%); --far: #2a2a35; --far-2: #202029; --gnd: #2b2b33; --sun: #ff7a3d; --cloud: #35353f;
+  --prop-trunk: #3a3a3f; --prop-leaf: #4a4b52; --prop-leaf-2: #5a5b63; --prop-rock: #4a4a4f; --prop-flower: #ff7a3d; --prop-cactus: #4a4b52; --prop-boat: #4a4a4f; }
+:root[data-skin="b"] .lv-5 { --sky: linear-gradient(#0f1012 0, #17181c 420px, #202126 100%); --far: #1c1d22; --far-2: #15161a; --gnd: #202126;
+  --prop-trunk: #3a3a3f; --prop-leaf: #4a4b52; --prop-leaf-2: #5a5b63; --prop-rock: #4a4a4f; --prop-flower: #ff7a3d; --prop-cactus: #4a4b52; --prop-boat: #4a4a4f; }
+:root[data-skin="b"][data-theme="light"] .lv-1 { --sky: linear-gradient(#d9d8d3 0, #e6e5e0 420px, #f1e3d8 100%); --far: #c4c3bd; --far-2: #b3b2ac; --gnd: #b9b8b2; --cloud: #ffffff; }
+:root[data-skin="b"][data-theme="light"] .lv-2 { --sky: linear-gradient(#cfd0cf 0, #dedfdd 420px, #ebebe8 100%); --far: #c4c3bd; --far-2: #b3b2ac; --gnd: #b9b8b2; --cloud: #ffffff; }
+:root[data-skin="b"][data-theme="light"] .lv-3 { --sky: linear-gradient(#e9cdbd 0, #efdacd 420px, #f3e6dc 100%); --far: #d2b7a5; --far-2: #c2a28e; --gnd: #cdb6a4; --cloud: #fff4ec; }
+:root[data-skin="b"][data-theme="light"] .lv-4 { --sky: linear-gradient(#c9c7d0 0, #d8d6de 420px, #e8e2e4 100%); --far: #b5b3c0; --far-2: #a4a2b0; --gnd: #aba8a3; --cloud: #f4f2f7; }
+:root[data-skin="b"][data-theme="light"] .lv-5 { --sky: linear-gradient(#1c1d22 0, #26272d 420px, #303138 100%); --far: #2a2b31; --far-2: #202126; --gnd: #2b2c31; }
+:root[data-skin="b"] .lv:not(.lv-5) .prop svg { filter: none; }
+:root[data-skin="b"] .sun { box-shadow: 0 0 0 10px rgb(255 122 61 / .12); }
+:root[data-skin="b"] .moon { background: #d9d9de; box-shadow: inset -14px -8px 0 0 #a9a9b3; }
+:root[data-skin="b"] .lv-ground { background-image: linear-gradient(90deg, rgb(255 255 255 / .07) 0 1px, transparent 1px 48px); box-shadow: inset 0 2px 0 rgb(255 255 255 / .08); }
+:root[data-skin="b"] .lv-credits { color: #b7b6b1; } :root[data-skin="b"] .lv-credits .mono { color: var(--acc); }
+
+/* ========== C · Paper & Ink: warm paper and deep ink, a vermilion seal, serif headings, printed scenes with inked outlines ========== */
+:root[data-skin="c"] {
+  --bg: #15171f; --tile: #1e2029; --soft: #2a2c37; --ink: #f1ebdf; --mute: #b5ad9c; --faint: #857f71; --line: #343644;
+  --acc: #e0643a; --acc-t: #f0a07f; --on-acc: #ffffff; --inv: #f1ebdf; --on-inv: #15171f;
+  --chip: rgb(30 32 41 / .86); --shadow: 0 0 0 1px rgb(255 255 255 / .05), 0 10px 26px rgb(0 0 0 / .32); --shadow-up: 0 0 0 1px rgb(255 255 255 / .08), 0 18px 36px rgb(0 0 0 / .4);
+  --h1: #5a3a30; --h2: #8f4a33; --h3: #c25834; --h4: #e0643a;
+  --r: 14px; --r-sm: 10px;
+  --sans: "Noto Sans TC", -apple-system, "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --serif: "Fraunces", "Noto Serif TC", Georgia, "Songti TC", serif;
+}
+:root[data-skin="c"][data-theme="light"] {
+  --bg: #efe8da; --tile: #faf6ee; --soft: #efe8da; --ink: #1f1c17; --mute: #655e51; --faint: #8a8375; --line: #ddd3c1;
+  --acc: #c8502a; --acc-t: #a6401f; --on-acc: #ffffff; --inv: #1f1c17; --on-inv: #faf6ee;
+  --chip: rgb(250 246 238 / .9); --shadow: 0 0 0 1px rgb(31 28 23 / .08), 0 10px 26px rgb(80 60 30 / .1); --shadow-up: 0 0 0 1px rgb(31 28 23 / .1), 0 18px 36px rgb(80 60 30 / .14);
+  --h1: #f4cdbd; --h2: #ea9a7c; --h3: #d96d45; --h4: #c8502a;
+}
+:root[data-skin="c"] h1, :root[data-skin="c"] h2, :root[data-skin="c"] h3, :root[data-skin="c"] .h-hero, :root[data-skin="c"] .h-page, :root[data-skin="c"] .h-sec, :root[data-skin="c"] .tt, :root[data-skin="c"] .num, :root[data-skin="c"] .logo, :root[data-skin="c"] .name { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; }
+:root[data-skin="c"] .num { font-weight: 500; letter-spacing: -.02em; }
+:root[data-skin="c"] .lv-tag { background: var(--acc); color: #fff; border-radius: 4px; font-family: var(--serif); font-weight: 600; }
+:root[data-skin="c"] .lv-tag b { color: inherit; } :root[data-skin="c"] .lv-tag .mono { opacity: .8; }
+:root[data-skin="c"] .sec-h > h2, :root[data-skin="c"] .stack > h2 { border-radius: 8px; }
+:root[data-skin="c"] .pill, :root[data-skin="c"] .chip, :root[data-skin="c"] .tag, :root[data-skin="c"] .st, :root[data-skin="c"] .logo, :root[data-skin="c"] .navp, :root[data-skin="c"] .navp a, :root[data-skin="c"] .header-tools, :root[data-skin="c"] .search, :root[data-skin="c"] .select, :root[data-skin="c"] .elev { border-radius: 6px; }
+:root[data-skin="c"] .elev-item .n { border-radius: 4px; font-family: var(--serif); }
+:root[data-skin="c"] .icon-box, :root[data-skin="c"] .avatar, :root[data-skin="c"] .avatar-ph, :root[data-skin="c"] .cap { border-radius: 6px; }
+:root[data-skin="c"] .hc { border-radius: 2px; }
+:root[data-skin="c"] .dot.live { background: var(--acc); }
+/* scenes: printed — muted inks, a paper-coloured sun, hills and ground with a fine inked rule */
+:root[data-skin="c"] .lv-1 { --sky: linear-gradient(#1a1d2b 0, #232738 420px, #2f2a33 100%); --far: #2c3146; --far-2: #232738; --gnd: #2c3a30; --sun: #f1d9a8; --cloud: #ffffff;
+  --prop-trunk: #4a3a2e; --prop-leaf: #3f6b4b; --prop-leaf-2: #4f7f5a; --prop-rock: #6a675f; --prop-flower: #e0643a; --prop-cactus: #3f6b4b; --prop-boat: #7a4a30; }
+:root[data-skin="c"] .lv-2 { --sky: linear-gradient(#17222b 0, #1f2d36 420px, #26353e 100%); --far: #27404a; --far-2: #1f333b; --gnd: #2c3a30; --sun: #f1d9a8; --cloud: #ffffff;
+  --prop-trunk: #4a3a2e; --prop-leaf: #3f6b4b; --prop-leaf-2: #4f7f5a; --prop-rock: #6a675f; --prop-flower: #e0a63a; --prop-cactus: #3f6b4b; --prop-boat: #7a4a30; }
+:root[data-skin="c"] .lv-3 { --sky: linear-gradient(#2b1f22 0, #37282a 420px, #433330 100%); --far: #4a3634; --far-2: #3a2b2a; --gnd: #4a3f2e; --sun: #e0643a; --cloud: #fbe7dd;
+  --prop-trunk: #4a3a2e; --prop-leaf: #3f6b4b; --prop-leaf-2: #4f7f5a; --prop-rock: #7a6a58; --prop-flower: #e0643a; --prop-cactus: #3f6b4b; --prop-boat: #7a4a30; }
+:root[data-skin="c"] .lv-4 { --sky: linear-gradient(#1b1a2e 0, #26253d 420px, #332f4a 100%); --far: #2f2d4e; --far-2: #25233e; --gnd: #3a2d22; --sun: #f1d9a8; --cloud: #e9dbe6;
+  --prop-trunk: #4a3a2e; --prop-leaf: #3f6b4b; --prop-leaf-2: #4f7f5a; --prop-rock: #5f5d6e; --prop-flower: #d08aa6; --prop-cactus: #3f6b4b; --prop-boat: #9a5a38; }
+:root[data-skin="c"] .lv-5 { --sky: linear-gradient(#12141f 0, #1a1e30 420px, #252a44 100%); --far: #1f2440; --far-2: #171b31; --gnd: #253226;
+  --prop-trunk: #3a2d22; --prop-leaf: #2d5f3c; --prop-leaf-2: #3a7349; --prop-rock: #4b4f62; --prop-flower: #c86a86; --prop-cactus: #2d5f3c; --prop-boat: #5a3321; }
+:root[data-skin="c"][data-theme="light"] .lv-1 { --sky: linear-gradient(#cfdbe6 0, #e3e8e9 420px, #f3e3d2 100%); --far: #a9bb9e; --far-2: #8fa587; --gnd: #7fa36d; --cloud: #fffdf8; }
+:root[data-skin="c"][data-theme="light"] .lv-2 { --sky: linear-gradient(#a9c6d9 0, #cadde6 420px, #e9eee8 100%); --far: #9eb596; --far-2: #83a07f; --gnd: #7fa36d; --cloud: #fffdf8; }
+:root[data-skin="c"][data-theme="light"] .lv-3 { --sky: linear-gradient(#e6b79a 0, #ecc9b1 420px, #f2dfcc 100%); --far: #cfa57c; --far-2: #b98d66; --gnd: #d1b58a; --cloud: #fbeadf; }
+:root[data-skin="c"][data-theme="light"] .lv-4 { --sky: linear-gradient(#8f8ab3 0, #b6a9cc 420px, #e4c9cf 100%); --far: #75719e; --far-2: #5e5a85; --gnd: #8a6a4a; --cloud: #f1e3ea; }
+:root[data-skin="c"][data-theme="light"] .lv-5 { --sky: linear-gradient(#1a1d30 0, #262b48 420px, #343a60 100%); --far: #2a2f52; --far-2: #202543; --gnd: #253226; }
+:root[data-skin="c"] .lv-ground { box-shadow: inset 0 2px 0 rgb(0 0 0 / .25); }
+:root[data-skin="c"] .lv-far .hill { stroke: rgb(0 0 0 / .25); stroke-width: 2; }
+:root[data-skin="c"] .sun { box-shadow: 0 0 0 8px rgb(255 255 255 / .1); }
+:root[data-skin="c"] .t.todo-tile, :root[data-skin="c"] .wide.is-todo { box-shadow: inset 0 0 0 1.5px var(--line); background: transparent; }
+:root[data-skin="c"] .lv-credits .mono { color: var(--acc-t); }
+
+/* ========== D · Studio Mint: cool mint accent, soft pastel skies, extra-round tiles with a hairline, friendly geometric type ========== */
+:root[data-skin="d"] {
+  --bg: #0f1413; --tile: #171d1c; --soft: #212928; --ink: #eef4f2; --mute: #a3b1ad; --faint: #7b8884; --line: #283230;
+  --acc: #4fd1b0; --acc-t: #8ae6cd; --on-acc: #06211a; --inv: #eef4f2; --on-inv: #0f1413;
+  --chip: rgb(23 29 28 / .84); --shadow: 0 0 0 1px rgb(255 255 255 / .05), 0 8px 0 rgb(0 0 0 / .18); --shadow-up: 0 0 0 1px rgb(255 255 255 / .08), 0 14px 0 rgb(0 0 0 / .16);
+  --h1: #1f4a40; --h2: #2a7a65; --h3: #3aa98b; --h4: #4fd1b0;
+  --r: 32px; --r-sm: 20px;
+  --sans: "Sora", "Noto Sans TC", -apple-system, "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+:root[data-skin="d"][data-theme="light"] {
+  --bg: #e8efec; --tile: #ffffff; --soft: #eef4f1; --ink: #14201d; --mute: #5c6b67; --faint: #7a8985; --line: #dbe5e1;
+  --acc: #159f7e; --acc-t: #0f7d63; --on-acc: #ffffff; --inv: #14201d; --on-inv: #ffffff;
+  --chip: rgb(255 255 255 / .86); --shadow: 0 0 0 1px rgb(20 32 29 / .06), 0 8px 0 rgb(20 32 29 / .06); --shadow-up: 0 0 0 1px rgb(20 32 29 / .08), 0 14px 0 rgb(20 32 29 / .07);
+  --h1: #bfeadf; --h2: #7fd4bd; --h3: #3db898; --h4: #159f7e;
+}
+:root[data-skin="d"] .h-hero, :root[data-skin="d"] .h-page, :root[data-skin="d"] .h-sec { font-weight: 700; letter-spacing: -.02em; }
+:root[data-skin="d"] .lv-tag { background: var(--tile); color: var(--ink); border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--acc); }
+:root[data-skin="d"] .lv-tag b { color: var(--acc-t); }
+:root[data-skin="d"] .sec-h > h2, :root[data-skin="d"] .stack > h2 { border-radius: 999px; padding: 10px 24px; }
+:root[data-skin="d"] .icon-box { border-radius: 16px; }
+:root[data-skin="d"] .cap { border-radius: 24px; }
+:root[data-skin="d"] .hc { border-radius: 50%; }
+:root[data-skin="d"] .elev-item .n { border-radius: 50%; }
+:root[data-skin="d"] .dot.live { background: var(--acc); }
+/* scenes: pastel — soft skies in mint, sand and lavender; rounder, lighter props */
+:root[data-skin="d"] .lv-1 { --sky: linear-gradient(#13221f 0, #1a2f2a 420px, #263a35 100%); --far: #1f3a33; --far-2: #182d28; --gnd: #1f4a3a; --sun: #ffe3a3; --cloud: #ffffff;
+  --prop-trunk: #5c4a3e; --prop-leaf: #3fa883; --prop-leaf-2: #5fc29f; --prop-rock: #8a9a95; --prop-flower: #f7a8c4; --prop-cactus: #3fa883; --prop-boat: #8a5a3e; }
+:root[data-skin="d"] .lv-2 { --sky: linear-gradient(#10252a 0, #173338 420px, #1f4044 100%); --far: #1c3f42; --far-2: #163236; --gnd: #1f4a3a; --sun: #ffe3a3; --cloud: #ffffff;
+  --prop-trunk: #5c4a3e; --prop-leaf: #3fa883; --prop-leaf-2: #5fc29f; --prop-rock: #8a9a95; --prop-flower: #ffd37a; --prop-cactus: #3fa883; --prop-boat: #8a5a3e; }
+:root[data-skin="d"] .lv-3 { --sky: linear-gradient(#26201f 0, #33292a 420px, #403532 100%); --far: #4a3b36; --far-2: #3a2e2b; --gnd: #4a3f2e; --sun: #ffb27a; --cloud: #ffe6d9;
+  --prop-trunk: #5c4a3e; --prop-leaf: #3fa883; --prop-leaf-2: #5fc29f; --prop-rock: #a08e7a; --prop-flower: #ff8f6a; --prop-cactus: #3fa883; --prop-boat: #8a5a3e; }
+:root[data-skin="d"] .lv-4 { --sky: linear-gradient(#1b1d30 0, #262a44 420px, #323652 100%); --far: #2a2f55; --far-2: #202445; --gnd: #3a2d22; --sun: #ffe3a3; --cloud: #e8d9ee;
+  --prop-trunk: #5c4a3e; --prop-leaf: #3fa883; --prop-leaf-2: #5fc29f; --prop-rock: #7d7a90; --prop-flower: #f7a8c4; --prop-cactus: #3fa883; --prop-boat: #a35a36; }
+:root[data-skin="d"] .lv-5 { --sky: linear-gradient(#0f1413 0, #15201f 420px, #1d2c2a 100%); --far: #182c28; --far-2: #12221f; --gnd: #1b3a2e;
+  --prop-trunk: #3a2d22; --prop-leaf: #2d7a5c; --prop-leaf-2: #3a8f6c; --prop-rock: #4b5a57; --prop-flower: #c86a86; --prop-cactus: #2d7a5c; --prop-boat: #5a3321; }
+:root[data-skin="d"][data-theme="light"] .lv-1 { --sky: linear-gradient(#c7e9df 0, #e0f2ec 420px, #fbe8d8 100%); --far: #9fd3bf; --far-2: #7fbfa8; --gnd: #6cc29c; --cloud: #ffffff; }
+:root[data-skin="d"][data-theme="light"] .lv-2 { --sky: linear-gradient(#9fd9e6 0, #c6e8ef 420px, #e6f4f6 100%); --far: #9fd3bf; --far-2: #7fbfa8; --gnd: #6cc29c; --cloud: #ffffff; }
+:root[data-skin="d"][data-theme="light"] .lv-3 { --sky: linear-gradient(#f7c6ab 0, #fadbc8 420px, #fcecdf 100%); --far: #e6b78f; --far-2: #d6a077; --gnd: #ead1a5; --cloud: #fff0e6; }
+:root[data-skin="d"][data-theme="light"] .lv-4 { --sky: linear-gradient(#aaa6dc 0, #cbbfe6 420px, #f1d2dc 100%); --far: #8d87c6; --far-2: #7570b0; --gnd: #a98567; --cloud: #f6e3ef; }
+:root[data-skin="d"][data-theme="light"] .lv-5 { --sky: linear-gradient(#152a28 0, #1f3b38 420px, #2a4a46 100%); --far: #1f3f3a; --far-2: #17312d; --gnd: #1b3a2e; }
+:root[data-skin="d"] .lv-ground { background-image: radial-gradient(circle at 24px 10px, rgb(255 255 255 / .14) 0 5px, transparent 6px); background-size: 48px 54px; }
+:root[data-skin="d"] .sun { box-shadow: 0 0 0 16px rgb(255 255 255 / .16), 0 0 70px 14px rgb(255 230 160 / .3); }
+:root[data-skin="d"] .lv-credits .mono { color: var(--acc); }
