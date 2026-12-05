@@ -3,13 +3,14 @@
 import { el } from '/core/site.js';
 import { sortJourney, period, DATE, NOW } from '/core/journey.js';
 import { clipRange, pastEnd } from '/core/preview.js';
+import { allowList, isoWeek, dayIn, addDays, weekRange } from '/core/activity.js';
 
 const token = document.querySelector('meta[name="studio-token"]').content;
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 const IMAGE_ACCEPT = '.png,.jpg,.jpeg,.webp,.gif,.avif';
 const VIDEO_ACCEPT = '.mp4,.webm';
 const MAX_VIDEO = 100 * 1024 * 1024;
-const TABS = [['projects', '作品'], ['import', '匯入作品'], ['text', '網站文字'], ['journey', '經歷'], ['pages', '頁面與板塊'], ['publish', '檢查與發布']];
+const TABS = [['projects', '作品'], ['import', '匯入作品'], ['text', '網站文字'], ['journey', '經歷'], ['pages', '頁面與板塊'], ['activity', '最近動態'], ['publish', '檢查與發布']];
 const TYPE_NAMES = [['hosted', '放在網站裡的作品'], ['external', '外部網站'], ['repo', '只有原始碼'], ['game', '小遊戲']];
 const OPEN_NAMES = [['page', '整頁打開'], ['embed', '在網站裡的小視窗打開']];
 const BLOCK_NAMES = { text: '文字', projects: '作品', links: '連結', image: '圖片', embed: '嵌入頁面' };
@@ -141,7 +142,7 @@ function render() {
   document.querySelector('#tabs').replaceChildren(...TABS.map(([id, label]) =>
     button(label, () => { view.tab = id; note = null; history.replaceState(null, '', `#${id}`); render(); },
       { class: 'tab', 'aria-current': view.tab === id ? 'page' : null })));
-  const tabs = { projects: projectsTab, import: importTab, text: textTab, journey: journeyTab, pages: pagesTab, publish: publishTab };
+  const tabs = { projects: projectsTab, import: importTab, text: textTab, journey: journeyTab, pages: pagesTab, activity: activityTab, publish: publishTab };
   document.querySelector('#main').replaceChildren(...[noteBox(), tabs[view.tab](),
     el('datalist', { id: 'app-urls' }, S.apps.map(a => el('option', { value: `apps/${a}/` })))].filter(Boolean));
   renderBar();
@@ -705,6 +706,93 @@ function blockBody(b) {
       '通常是網站裡的作品，例如 apps/guitar/。外面的網站不一定允許被嵌入。');
   }
   return el('p', { class: 'hint' }, 'studio 不認得這種板塊，會原樣保留。');
+}
+
+// ---- 最近動態 ----
+
+/** site.json 的 activity；第一次改的時候才建立，沒改過就不會多出這個欄位。 */
+const act = () => (docs.site.activity ??= {});
+const ITEM_TYPES = { release: '發布', commits: 'commit' };
+
+function activityTab() {
+  const a = docs.site.activity ?? {};
+  const today = dayIn(new Date());
+  const thisWeek = isoWeek(today);
+  return el('div', { class: 'stack narrow' },
+    el('h2', { class: 'page-title' }, '最近動態'),
+    el('p', { class: 'hint' }, 'style 13 的「最近」那一段。GitHub 上的公開活動每天自動更新（data/activity.json）；這裡寫的是手寫的部分，改完按下面的「存檔」。'),
+    nowCard(a, today), weeksCard(a, thisWeek), reposCard(a), itemsCard(a));
+}
+
+function nowCard(a, today) {
+  const now = a.now;
+  const card = (...children) => el('section', { class: 'card' }, el('h3', {}, '正在做'),
+    el('p', { class: 'hint' }, '首頁最上面那一行。過了到期日就自動不顯示。'), ...children);
+  if (!now) return card(button('寫一個「正在做」', () => {
+    act().now = { text: { zh: '', en: '' }, since: today, until: addDays(today, 14) };
+    touch(); render();
+  }));
+  return card(pair('在做什麼', now, 'text'),
+    el('div', { class: 'grid two' },
+      field('開始日', input(now.since, v => { now.since = v || null; }, { type: 'date' })),
+      field('到期日', input(now.until, v => { now.until = v || null; }, { type: 'date' }), '空著就不會過期。')),
+    now.until && now.until < today ? el('p', { class: 'hint is-warn' }, '已經過了到期日，網站上不會顯示。') : null,
+    el('div', { class: 'card-foot' }, button('拿掉', () => { delete act().now; touch(); render(); }, { class: 'quiet' })));
+}
+
+function weeksCard(a, thisWeek) {
+  const weeks = [...(a.weeks ?? [])].sort((x, y) => x.week < y.week ? 1 : -1);
+  const range = w => { const r = weekRange(w); return r ? `${r.from} ～ ${r.to}` : '週的格式不對'; };
+  return el('section', { class: 'card' }, el('h3', {}, '每週一句話'),
+    el('p', { class: 'hint' }, '寫一句這週在做什麼，網站的「這週」會顯示。可以只寫幾週。'),
+    weeks.some(w => w.week === thisWeek) ? null : button(`寫這週的一句話（${thisWeek}）`, () => {
+      (act().weeks ??= []).push({ week: thisWeek, text: { zh: '', en: '' } });
+      touch(); render();
+    }),
+    weeks.map(w => el('div', { class: 'sub-card' },
+      el('div', { class: 'sub-head' }, el('span', { class: 'label' }, `${w.week}（${range(w.week)}）`),
+        button('刪除', () => { act().weeks = act().weeks.filter(x => x !== w); touch(); render(); }, { class: 'quiet' })),
+      pair('這週', w, 'text'))));
+}
+
+function reposCard(a) {
+  const list = allowList(a, docs.projects.projects);
+  const excluded = new Set((a.exclude ?? []).map(r => r.toLowerCase()));
+  return el('section', { class: 'card' }, el('h3', {}, '要列哪些 repo'),
+    el('p', { class: 'hint' }, '作品的「原始碼」是 GitHub repo 的會自動列進來；取消勾選就不列。只會抓公開的 repo。'),
+    list.fromProjects.length ? el('div', { class: 'checks' }, list.fromProjects.map(r => checkbox(!excluded.has(r.toLowerCase()), on => {
+      const rest = (act().exclude ?? []).filter(x => x.toLowerCase() !== r.toLowerCase());
+      act().exclude = on ? rest : [...rest, r];
+    }, r.split('/')[1]))) : el('p', { class: 'empty' }, '還沒有作品填 GitHub 的原始碼網址。'),
+    field('額外的公開 repo', input((a.repos ?? []).join(', '), v => { act().repos = v.split(/[,，、\s]+/).map(x => x.trim()).filter(Boolean); },
+      { placeholder: '帳號/名稱, 帳號/名稱' }),
+      '用逗號分開。注意：這裡的名字會寫進公開的 data/site.json，只填公開的 repo；作品已經有的不用寫。'));
+}
+
+function itemsCard(a) {
+  const file = S.activity;
+  const hide = new Set(a.hide ?? []), pin = new Set(a.pin ?? []);
+  const status = el('span', { class: 'hint' });
+  const toggle = (key, id, on) => { const rest = (act()[key] ?? []).filter(x => x !== id); act()[key] = on ? [...rest, id] : rest; };
+  const go = button('重新抓一次', async () => {
+    go.disabled = true;
+    status.textContent = '抓取中…（大約十幾秒）';
+    try {
+      const result = await api('/api/refresh-activity', '');
+      Object.assign(S, { activity: result.activity, changed: result.changed });
+      note = { kind: result.written ? 'ok' : 'warn', text: result.message + (result.written ? ' data/activity.json 要跟著 commit 才會上網站。' : '') };
+    } catch (error) { note = { kind: 'error', text: error.message }; }
+    render();
+  });
+  return el('section', { class: 'card' }, el('h3', {}, '自動項目'),
+    el('p', { class: 'hint' }, file ? `本機資料日期 ${file.generated ?? '不明'}（${file.source === 'actions' ? 'GitHub Actions 產生' : '這台電腦產生'}），${Object.keys(file.repos ?? {}).length} 個 repo。`
+      : '本機還沒有 data/activity.json。按「重新抓一次」，或等每天的自動更新後 git pull。'),
+    el('div', { class: 'inline' }, go, status),
+    el('p', { class: 'hint' }, '只連到 GitHub、不帶任何 token；未登入每小時 60 次，一次大約用 30～50 次（所以一小時大約只能抓一次）。用的是已經存檔的設定（改了要列的 repo 先存檔）。'),
+    file?.items?.length ? el('ul', { class: 'activity-items' }, file.items.map(i => el('li', {},
+      el('span', {}, `${i.date} · ${i.repo.split('/')[1]} · ${i.type === 'release' ? `發布 ${i.tag}` : `${i.count} 個 ${ITEM_TYPES.commits}`}`), ' ',
+      checkbox(hide.has(i.id), on => toggle('hide', i.id, on), '藏起來'), ' ',
+      checkbox(pin.has(i.id), on => toggle('pin', i.id, on), '釘選在最前面')))) : null);
 }
 
 // ---- 檢查與發布 ----

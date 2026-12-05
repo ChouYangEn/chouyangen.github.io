@@ -38,6 +38,15 @@ export const copy = {
   logRange: { zh: '{from} 到 {to}，{weeks} 週', en: '{from} to {to}, {weeks} weeks' },
   logNote: { zh: '有新作品加入這個網站的日子（依作品的加入日期）。', en: 'Days a project was added to this site (by its added date).' },
   heatLabel: { zh: '最近 {weeks} 週有作品加入的日子', en: 'Days with a project added in the last {weeks} weeks' },
+  // stage 3 with GitHub data (data/activity.json); the labels say exactly what is counted
+  ghTitle: { zh: 'GitHub 上的動態', en: 'On GitHub' },
+  ghHeatLabel: { zh: '最近 {weeks} 週在 GitHub 的每日活動', en: 'Daily GitHub activity in the last {weeks} weeks' },
+  ghNotePrivate: { zh: '每天的 GitHub 貢獻，含私人 repo 的次數（只有數字）· 資料日期 {date}', en: 'Daily GitHub contributions, private ones as counts only · data as of {date}' },
+  ghNotePublic: { zh: '每天的 GitHub 貢獻，只算公開的 · 資料日期 {date}', en: 'Daily public GitHub contributions · data as of {date}' },
+  ghNoteProfile: { zh: '每天的 GitHub 貢獻（私人的算不算，依個人頁設定）· 資料日期 {date}', en: 'Daily GitHub contributions (private ones if the profile shares them) · data as of {date}' },
+  ghNoteRepos: { zh: '列出的公開 repo 每天的 commit 與發布 · 資料日期 {date}', en: 'Commits and releases per day in the listed public repositories · data as of {date}' },
+  thisWeek: { zh: '這週', en: 'This week' },
+  weekNums: { zh: '{commits} 個 commit · {releases} 個發布', en: '{commits} commits · {releases} releases' },
   less: { zh: '少', en: 'Less' }, more: { zh: '多', en: 'More' },
   hereTitle: { zh: '在這裡就能打開', en: 'Opens right here' },
   hereNote: { zh: '放在這個網站上的作品', en: 'Projects hosted on this site' },
@@ -268,11 +277,17 @@ function countUp(node) {
 /* ---------- the heat map: one cell per day, 7 per column, from real dates only ---------- */
 const dayMs = 86400000;
 const iso = d => d.toISOString().slice(0, 10);
-/** dates: ['YYYY-MM-DD', …]. The window ends on the latest date (so it is never empty) and covers `weeks` weeks. */
-export function heatMap(site, dates, { weeks = 8 } = {}) {
+/**
+ * dates: ['YYYY-MM-DD', …] (one per event) or a Map of 'YYYY-MM-DD' → count (site.activity.heat.days).
+ * The window covers `weeks` weeks and ends on `end` when given (today for fresh GitHub data, so quiet weeks show),
+ * otherwise on the latest date (so it is never empty). `label` replaces the default aria-label.
+ */
+export function heatMap(site, dates, { weeks = 8, end: endDay = null, label = null } = {}) {
   const counts = new Map();
-  for (const d of dates) if (/^\d{4}-\d{2}-\d{2}$/.test(d)) counts.set(d, (counts.get(d) ?? 0) + 1);
-  const latest = [...counts.keys()].sort().pop();
+  const isDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
+  if (dates instanceof Map) { for (const [d, n] of dates) if (isDay(d) && n > 0) counts.set(d, n); }
+  else for (const d of dates) if (isDay(d)) counts.set(d, (counts.get(d) ?? 0) + 1);
+  const latest = endDay && isDay(endDay) ? endDay : [...counts.keys()].sort().pop();
   if (!latest) return null;
   const end = new Date(latest + 'T00:00:00Z');
   const endDow = end.getUTCDay();
@@ -288,8 +303,9 @@ export function heatMap(site, dates, { weeks = 8 } = {}) {
     c.style.setProperty('--c', String(Math.floor(i / 7) * 3 + i % 7));
     cells.push(c);
   }
-  const grid = el('div', { class: 'heat', role: 'img', 'aria-label': site.t(copy.heatLabel, { weeks }) }, ...cells);
-  return { grid, from: iso(first), to: latest, weeks, total: dates.filter(d => d >= iso(first) && d <= latest).length };
+  const grid = el('div', { class: 'heat', role: 'img', 'aria-label': label ?? site.t(copy.heatLabel, { weeks }) }, ...cells);
+  const total = [...counts].reduce((sum, [d, n]) => d >= iso(first) && d <= latest ? sum + n : sum, 0);
+  return { grid, from: iso(first), to: latest, weeks, total };
 }
 
 /* ---------- drawn pictures for projects without a cover: a big initial on a soft tile with a cut shape ---------- */

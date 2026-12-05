@@ -6,7 +6,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, exis
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { startStudio } from '../tools/studio.mjs';
-import { read } from '../tools/content.mjs';
+import { read, validateActivity } from '../tools/content.mjs';
+import { allowList } from '../core/activity.js';
 
 const root = mkdtempSync(join(tmpdir(), 'studio-test-'));
 const outside = mkdtempSync(join(tmpdir(), 'studio-outside-'));
@@ -22,7 +23,18 @@ put('_inbox/note.txt', 'private');
 put('PRIVATE.txt', 'private');
 put('.hidden/secret.txt', 'private');
 
-const studio = await startStudio({ root, port: 0, maxVideo: 1024 * 1024 });   // 影片上限縮到 1 MB，測得到「太大」
+// 「重新抓一次」用的假 GitHub：每個 repo 都公開、一個 commit；個人頁日曆抓不到。記下每次呼叫。
+const githubCalls = [];
+async function fakeGitHub(url, init = {}) {
+  githubCalls.push({ url, headers: init.headers ?? {} });
+  const path = new URL(url).pathname;
+  const reply = (status, body) => ({ ok: status < 300, status, headers: new Headers(), json: async () => body, text: async () => '' });
+  if (!url.startsWith('https://api.github.com/')) return reply(404, {});
+  if (path.endsWith('/releases')) return reply(200, []);
+  if (path.endsWith('/commits')) return reply(200, [{ commit: { author: { date: new Date().toISOString() } } }]);
+  return reply(200, { private: false, visibility: 'public', stargazers_count: 1, pushed_at: new Date().toISOString(), archived: false });
+}
+const studio = await startStudio({ root, port: 0, maxVideo: 1024 * 1024, fetch: fakeGitHub });   // 影片上限縮到 1 MB，測得到「太大」
 const port = studio.studio.address().port;
 const previewPort = studio.preview.address().port;
 test.after(async () => {
@@ -114,7 +126,7 @@ test('state and actions need the token and the studio Origin', async () => {
     { origin: 'http://evil.example', 'x-studio-token': studio.token },
   ];
   for (const headers of cases) {
-    for (const action of ['/api/save', '/api/import?slug=x', '/api/upload?name=a.png', '/api/upload-video?name=a.mp4&slug=synox']) {
+    for (const action of ['/api/save', '/api/import?slug=x', '/api/upload?name=a.png', '/api/upload-video?name=a.mp4&slug=synox', '/api/refresh-activity']) {
       assert.equal((await call(action, { method: 'POST', headers, body })).status, 403, `${action} ${JSON.stringify(headers)}`);
     }
   }
@@ -122,6 +134,22 @@ test('state and actions need the token and the studio Origin', async () => {
   assert.equal((await call('/api/write?path=x', { method: 'POST', headers: auth() })).status, 404);
   assert.ok(!existsSync(join(root, 'apps', 'x')));
   assert.ok(!existsSync(join(root, 'assets', 'previews')) && !existsSync(join(root, 'apps', 'synox', 'media', 'a.mp4')));
+  assert.ok(!existsSync(join(root, 'data', 'activity.json')) && githubCalls.length === 0, 'refused refreshes never reach GitHub');
+});
+
+test('refresh-activity fetches without a token, writes data/activity.json and lists it as changed', async () => {
+  assert.equal((await state()).activity, null);
+  assert.equal((await call('/api/refresh-activity', { headers: { 'x-studio-token': studio.token } })).status, 404, 'GET is not an action');
+  const res = await call('/api/refresh-activity', { method: 'POST', headers: auth() });
+  assert.equal(res.status, 200);
+  assert.equal(res.json.written, true);
+  assert.ok(res.json.changed.includes('data/activity.json'));
+  assert.ok(githubCalls.length > 0 && githubCalls.every(c => !c.headers.Authorization), 'never sends a token');
+  const file = JSON.parse(readFileSync(join(root, 'data', 'activity.json'), 'utf8'));
+  assert.equal(file.source, 'local');
+  assert.deepEqual(res.json.activity, file);
+  assert.deepEqual(validateActivity(file, allowList(read('site').activity, read('projects').projects).repos), []);
+  assert.deepEqual((await state()).activity, file);
 });
 
 test('save writes the change, keeps a backup and unknown fields', async () => {
