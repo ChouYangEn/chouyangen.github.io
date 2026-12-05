@@ -20,6 +20,16 @@ studio 是只在自己電腦上跑的編輯小工具：在瀏覽器裡填表單�
 
 不用 studio 也可以：`node tools/import-app.mjs <html 或資料夾> <代號>` 匯入作品、`node tools/check-site.mjs` 檢查設定、`node --test "tests/*.test.mjs"` 跑測試。
 
+## 最近在做什麼（GitHub 活動）
+
+style 13 的「最近」那一段讀 `data/activity.json`：GitHub 上公開 repo 的 commit、發布、星星，加上個人頁的貢獻日曆。
+
+- **自動更新**：`.github/workflows/activity.yml` 每天跑一次（也可以在 Actions 分頁按「Run workflow」），檔案有變才由 github-actions[bot] commit，接著請 Pages 重建。
+- **排程被停用時**：公開 repo 60 天沒有活動，GitHub 會自動停用排程。網站不會壞（資料超過 30 天就退回作品的加入日期）。要重新打開：Actions 分頁 → 左邊「Refresh activity」→「Enable workflow」，或 `gh workflow enable activity.yml`。
+- **手動抓一次**：studio 的「最近動態」分頁按「重新抓一次」，或 `node tools/activity.mjs --local`（不帶任何 token，只連到 GitHub，未登入每小時 60 次）。
+- **私人 repo**：只會算進貢獻日曆的「次數」，而且要你到 GitHub 個人頁設定打開「Private contributions」；名稱、訊息一律不會出現。
+- 「正在做」、每週一句話、要藏起來或釘選的項目、要列哪些 repo，都在 studio 的「最近動態」分頁改。格式說明在 `core/README.md`。
+
 ## Preview locally
 
 Because the pages load JSON with `fetch()`, do not open them directly as `file://`. Start the loopback preview server in this folder:

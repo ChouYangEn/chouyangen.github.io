@@ -1,0 +1,58 @@
+# 每天抓一次 GitHub 上的公開活動，更新 data/activity.json（網站「最近在做什麼」用），有變才 commit。
+# Pages 照舊從 main 分支部署；用 GITHUB_TOKEN 推的 commit 不會觸發 Pages，所以推完再請 Pages 重建一次。
+# 這個排程在公開 repo 60 天沒有活動時會被 GitHub 自動停用；網站會照樣運作（資料太舊時退回作品的加入日期）。
+# 要重新打開：repo 的 Actions 分頁 → 左邊「Refresh activity」→「Enable workflow」，或執行 gh workflow enable activity.yml。
+name: Refresh activity
+
+on:
+  schedule:
+    - cron: "17 19 * * *"   # 每天一次（UTC 19:17＝台灣 03:17）；排程忙的時候可能延後或被跳過
+  workflow_dispatch: {}      # 手動按
+
+permissions:
+  contents: write            # commit data/activity.json
+  pages: write               # 請 Pages 重建
+
+concurrency:
+  group: activity
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Fetch activity (prints counts only)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node tools/activity.mjs
+
+      - name: Check the site and the new data
+        run: node tools/check-site.mjs
+
+      - name: Commit if the file changed
+        id: commit
+        run: |
+          if git diff --quiet -- data/activity.json && [ -z "$(git ls-files --others --exclude-standard -- data/activity.json)" ]; then
+            echo "activity: no change"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/activity.json
+          git commit -q -m "Refresh activity data"
+          git pull -q --rebase origin "${GITHUB_REF_NAME}"
+          git push -q origin "HEAD:${GITHUB_REF_NAME}"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # 待實測：GITHUB_TOKEN（pages: write）能不能呼叫這個端點。失敗只留警告，下次有人推 main 時網站一樣會更新。
+      - name: Ask Pages to rebuild
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" --silent || echo "::warning::Pages build request failed; the new data goes live with the next push to main"
