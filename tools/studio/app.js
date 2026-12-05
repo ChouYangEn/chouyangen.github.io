@@ -763,7 +763,7 @@ function reposCard(a) {
     list.fromProjects.length ? el('div', { class: 'checks' }, list.fromProjects.map(r => checkbox(!excluded.has(r.toLowerCase()), on => {
       const rest = (act().exclude ?? []).filter(x => x.toLowerCase() !== r.toLowerCase());
       act().exclude = on ? rest : [...rest, r];
-    }, r))) : el('p', { class: 'empty' }, '還沒有作品填 GitHub 的原始碼網址。'),
+    }, r.split('/')[1]))) : el('p', { class: 'empty' }, '還沒有作品填 GitHub 的原始碼網址。'),
     field('額外的公開 repo', input((a.repos ?? []).join(', '), v => { act().repos = v.split(/[,，、\s]+/).map(x => x.trim()).filter(Boolean); },
       { placeholder: '帳號/名稱, 帳號/名稱' }),
       '用逗號分開。注意：這裡的名字會寫進公開的 data/site.json，只填公開的 repo；作品已經有的不用寫。'));
