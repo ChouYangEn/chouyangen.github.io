@@ -1,0 +1,506 @@
+{
+  "schema": "activity/1",
+  "generated": "2026-12-05",
+  "source": "local",
+  "window": { "from": "2026-09-06", "to": "2026-12-05" },
+  "calendar": {
+    "from": "profile",
+    "private": null,
+    "days": [
+      { "date": "2026-09-07", "count": 1 },
+      { "date": "2026-09-08", "count": 4 },
+      { "date": "2026-09-11", "count": 4 },
+      { "date": "2026-09-16", "count": 3 },
+      { "date": "2026-09-17", "count": 11 },
+      { "date": "2026-09-18", "count": 3 },
+      { "date": "2026-09-20", "count": 1 },
+      { "date": "2026-09-22", "count": 4 },
+      { "date": "2026-09-29", "count": 4 },
+      { "date": "2026-09-30", "count": 24 },
+      { "date": "2026-10-01", "count": 59 },
+      { "date": "2026-10-02", "count": 33 },
+      { "date": "2026-10-03", "count": 6 },
+      { "date": "2026-10-05", "count": 5 },
+      { "date": "2026-10-06", "count": 15 },
+      { "date": "2026-10-07", "count": 69 },
+      { "date": "2026-10-08", "count": 52 },
+      { "date": "2026-10-09", "count": 24 },
+      { "date": "2026-10-12", "count": 5 },
+      { "date": "2026-10-13", "count": 22 },
+      { "date": "2026-10-14", "count": 2 },
+      { "date": "2026-10-15", "count": 28 },
+      { "date": "2026-10-19", "count": 20 },
+      { "date": "2026-10-20", "count": 5 },
+      { "date": "2026-10-22", "count": 17 },
+      { "date": "2026-10-27", "count": 6 },
+      { "date": "2026-10-28", "count": 4 },
+      { "date": "2026-11-02", "count": 20 },
+      { "date": "2026-11-03", "count": 4 },
+      { "date": "2026-11-04", "count": 6 },
+      { "date": "2026-11-06", "count": 37 },
+      { "date": "2026-11-09", "count": 246 },
+      { "date": "2026-11-10", "count": 60 },
+      { "date": "2026-11-12", "count": 354 },
+      { "date": "2026-11-13", "count": 103 },
+      { "date": "2026-11-14", "count": 121 },
+      { "date": "2026-11-15", "count": 8 },
+      { "date": "2026-11-16", "count": 92 },
+      { "date": "2026-11-17", "count": 110 },
+      { "date": "2026-11-18", "count": 115 },
+      { "date": "2026-11-19", "count": 181 },
+      { "date": "2026-11-22", "count": 1 },
+      { "date": "2026-11-23", "count": 145 },
+      { "date": "2026-11-24", "count": 77 },
+      { "date": "2026-11-25", "count": 148 },
+      { "date": "2026-11-26", "count": 20 },
+      { "date": "2026-11-27", "count": 15 },
+      { "date": "2026-12-01", "count": 57 },
+      { "date": "2026-12-02", "count": 284 },
+      { "date": "2026-12-03", "count": 31 },
+      { "date": "2026-12-04", "count": 292 },
+      { "date": "2026-12-05", "count": 22 }
+    ]
+  },
+  "days": [
+    { "date": "2026-09-12", "commits": 12, "releases": 0, "repos": ["ChouYangEn/PersonalToolZoo"] },
+    { "date": "2026-09-28", "commits": 8, "releases": 0, "repos": ["ChouYangEn/PersonalToolZoo"] },
+    { "date": "2026-10-01", "commits": 57, "releases": 0, "repos": ["ChouYangEn/shunda-ime"] },
+    { "date": "2026-10-02", "commits": 25, "releases": 0, "repos": ["ChouYangEn/shunda-ime"] },
+    {
+      "date": "2026-10-05",
+      "commits": 92,
+      "releases": 1,
+      "repos": ["ChouYangEn/PersonalToolZoo", "ChouYangEn/shunda-ime"]
+    },
+    { "date": "2026-10-06", "commits": 9, "releases": 0, "repos": ["ChouYangEn/PersonalToolZoo"] },
+    { "date": "2026-10-07", "commits": 31, "releases": 0, "repos": ["ChouYangEn/shunda-ime"] },
+    { "date": "2026-10-08", "commits": 34, "releases": 0, "repos": ["ChouYangEn/shunda-ime"] },
+    { "date": "2026-10-09", "commits": 6, "releases": 0, "repos": ["ChouYangEn/shunda-ime"] },
+    { "date": "2026-10-12", "commits": 5, "releases": 0, "repos": ["ChouYangEn/shunda-ime"] },
+    {
+      "date": "2026-10-13",
+      "commits": 22,
+      "releases": 0,
+      "repos": ["ChouYangEn/MegaStringComparingToolKit", "ChouYangEn/shunda-ime"]
+    },
+    { "date": "2026-10-14", "commits": 2, "releases": 0, "repos": ["ChouYangEn/shunda-ime"] },
+    { "date": "2026-10-15", "commits": 15, "releases": 0, "repos": ["ChouYangEn/shunda-ime"] },
+    { "date": "2026-10-19", "commits": 20, "releases": 0, "repos": ["ChouYangEn/shunda-ime"] },
+    { "date": "2026-10-20", "commits": 3, "releases": 1, "repos": ["ChouYangEn/shunda-ime"] },
+    { "date": "2026-10-22", "commits": 17, "releases": 0, "repos": ["ChouYangEn/shunda-ime"] },
+    { "date": "2026-10-23", "commits": 23, "releases": 0, "repos": ["ChouYangEn/PersonalToolZoo"] },
+    { "date": "2026-10-27", "commits": 28, "releases": 0, "repos": ["ChouYangEn/PersonalToolZoo"] },
+    { "date": "2026-10-28", "commits": 4, "releases": 0, "repos": ["ChouYangEn/MegaStringComparingToolKit"] },
+    { "date": "2026-11-03", "commits": 4, "releases": 1, "repos": ["ChouYangEn/MegaStringComparingToolKit"] },
+    { "date": "2026-11-04", "commits": 3, "releases": 0, "repos": ["ChouYangEn/MegaStringComparingToolKit"] },
+    { "date": "2026-11-06", "commits": 35, "releases": 1, "repos": ["ChouYangEn/usbtether"] },
+    {
+      "date": "2026-11-09",
+      "commits": 118,
+      "releases": 1,
+      "repos": ["ChouYangEn/MegaStringComparingToolKit", "ChouYangEn/SYNOX"]
+    },
+    { "date": "2026-11-10", "commits": 30, "releases": 0, "repos": ["ChouYangEn/SYNOX"] },
+    {
+      "date": "2026-11-12",
+      "commits": 240,
+      "releases": 0,
+      "repos": ["ChouYangEn/PersonalToolZoo", "ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"]
+    },
+    {
+      "date": "2026-11-13",
+      "commits": 104,
+      "releases": 11,
+      "repos": ["ChouYangEn/PersonalToolZoo", "ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"]
+    },
+    {
+      "date": "2026-11-14",
+      "commits": 162,
+      "releases": 0,
+      "repos": ["ChouYangEn/PersonalToolZoo", "ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"]
+    },
+    { "date": "2026-11-15", "commits": 18, "releases": 0, "repos": ["ChouYangEn/SYNOX"] },
+    { "date": "2026-11-16", "commits": 67, "releases": 0, "repos": ["ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"] },
+    {
+      "date": "2026-11-17",
+      "commits": 71,
+      "releases": 1,
+      "repos": ["ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs", "ChouYangEn/shunda-ime"]
+    },
+    {
+      "date": "2026-11-18",
+      "commits": 122,
+      "releases": 2,
+      "repos": ["ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs", "ChouYangEn/shunda-ime", "ChouYangEn/usbtether"]
+    },
+    { "date": "2026-11-19", "commits": 156, "releases": 2, "repos": ["ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"] },
+    { "date": "2026-11-23", "commits": 82, "releases": 0, "repos": ["ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"] },
+    {
+      "date": "2026-11-24",
+      "commits": 77,
+      "releases": 1,
+      "repos": ["ChouYangEn/EasyTasksSheet", "ChouYangEn/SYNOX_Libs", "ChouYangEn/shunda-ime"]
+    },
+    {
+      "date": "2026-11-25",
+      "commits": 151,
+      "releases": 0,
+      "repos": ["ChouYangEn/EasyTasksSheet", "ChouYangEn/SYNOX_Libs", "ChouYangEn/shunda-ime"]
+    },
+    {
+      "date": "2026-11-26",
+      "commits": 33,
+      "releases": 0,
+      "repos": ["ChouYangEn/EasyTasksSheet", "ChouYangEn/SYNOX_Libs"]
+    },
+    {
+      "date": "2026-12-01",
+      "commits": 52,
+      "releases": 0,
+      "repos": ["ChouYangEn/EasyTasksSheet", "ChouYangEn/PersonalToolZoo", "ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"]
+    },
+    {
+      "date": "2026-12-02",
+      "commits": 197,
+      "releases": 0,
+      "repos": ["ChouYangEn/EasyTasksSheet", "ChouYangEn/SYNOX_Libs"]
+    },
+    { "date": "2026-12-03", "commits": 12, "releases": 0, "repos": ["ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"] },
+    {
+      "date": "2026-12-04",
+      "commits": 141,
+      "releases": 0,
+      "repos": ["ChouYangEn/PersonalToolZoo", "ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"]
+    },
+    { "date": "2026-12-05", "commits": 9, "releases": 0, "repos": ["ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"] }
+  ],
+  "items": [
+    {
+      "id": "commits:ChouYangEn/SYNOX:2026-12-05",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX",
+      "count": 6,
+      "url": "https://github.com/ChouYangEn/SYNOX/commits",
+      "date": "2026-12-05"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX_Libs:2026-12-05",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX_Libs",
+      "count": 3,
+      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
+      "date": "2026-12-05"
+    },
+    {
+      "id": "commits:ChouYangEn/PersonalToolZoo:2026-12-04",
+      "type": "commits",
+      "repo": "ChouYangEn/PersonalToolZoo",
+      "count": 2,
+      "url": "https://github.com/ChouYangEn/PersonalToolZoo/commits",
+      "date": "2026-12-04"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX:2026-12-04",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX",
+      "count": 128,
+      "url": "https://github.com/ChouYangEn/SYNOX/commits",
+      "date": "2026-12-04"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX_Libs:2026-12-04",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX_Libs",
+      "count": 11,
+      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
+      "date": "2026-12-04"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX:2026-12-03",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX",
+      "count": 4,
+      "url": "https://github.com/ChouYangEn/SYNOX/commits",
+      "date": "2026-12-03"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX_Libs:2026-12-03",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX_Libs",
+      "count": 8,
+      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
+      "date": "2026-12-03"
+    },
+    {
+      "id": "commits:ChouYangEn/EasyTasksSheet:2026-12-02",
+      "type": "commits",
+      "repo": "ChouYangEn/EasyTasksSheet",
+      "count": 87,
+      "url": "https://github.com/ChouYangEn/EasyTasksSheet/commits",
+      "date": "2026-12-02"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX_Libs:2026-12-02",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX_Libs",
+      "count": 110,
+      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
+      "date": "2026-12-02"
+    },
+    {
+      "id": "commits:ChouYangEn/EasyTasksSheet:2026-12-01",
+      "type": "commits",
+      "repo": "ChouYangEn/EasyTasksSheet",
+      "count": 31,
+      "url": "https://github.com/ChouYangEn/EasyTasksSheet/commits",
+      "date": "2026-12-01"
+    },
+    {
+      "id": "commits:ChouYangEn/PersonalToolZoo:2026-12-01",
+      "type": "commits",
+      "repo": "ChouYangEn/PersonalToolZoo",
+      "count": 5,
+      "url": "https://github.com/ChouYangEn/PersonalToolZoo/commits",
+      "date": "2026-12-01"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX:2026-12-01",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX",
+      "count": 6,
+      "url": "https://github.com/ChouYangEn/SYNOX/commits",
+      "date": "2026-12-01"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX_Libs:2026-12-01",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX_Libs",
+      "count": 10,
+      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
+      "date": "2026-12-01"
+    },
+    {
+      "id": "commits:ChouYangEn/EasyTasksSheet:2026-11-26",
+      "type": "commits",
+      "repo": "ChouYangEn/EasyTasksSheet",
+      "count": 15,
+      "url": "https://github.com/ChouYangEn/EasyTasksSheet/commits",
+      "date": "2026-11-26"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX_Libs:2026-11-26",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX_Libs",
+      "count": 18,
+      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
+      "date": "2026-11-26"
+    },
+    {
+      "id": "commits:ChouYangEn/EasyTasksSheet:2026-11-25",
+      "type": "commits",
+      "repo": "ChouYangEn/EasyTasksSheet",
+      "count": 85,
+      "url": "https://github.com/ChouYangEn/EasyTasksSheet/commits",
+      "date": "2026-11-25"
+    },
+    {
+      "id": "commits:ChouYangEn/shunda-ime:2026-11-25",
+      "type": "commits",
+      "repo": "ChouYangEn/shunda-ime",
+      "count": 15,
+      "url": "https://github.com/ChouYangEn/shunda-ime/commits",
+      "date": "2026-11-25"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX_Libs:2026-11-25",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX_Libs",
+      "count": 51,
+      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
+      "date": "2026-11-25"
+    },
+    {
+      "id": "release:ChouYangEn/shunda-ime:v0.10.1",
+      "type": "release",
+      "repo": "ChouYangEn/shunda-ime",
+      "tag": "v0.10.1",
+      "url": "https://github.com/ChouYangEn/shunda-ime/releases/tag/v0.10.1",
+      "date": "2026-11-24"
+    },
+    {
+      "id": "commits:ChouYangEn/EasyTasksSheet:2026-11-24",
+      "type": "commits",
+      "repo": "ChouYangEn/EasyTasksSheet",
+      "count": 23,
+      "url": "https://github.com/ChouYangEn/EasyTasksSheet/commits",
+      "date": "2026-11-24"
+    },
+    {
+      "id": "commits:ChouYangEn/shunda-ime:2026-11-24",
+      "type": "commits",
+      "repo": "ChouYangEn/shunda-ime",
+      "count": 37,
+      "url": "https://github.com/ChouYangEn/shunda-ime/commits",
+      "date": "2026-11-24"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX_Libs:2026-11-24",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX_Libs",
+      "count": 17,
+      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
+      "date": "2026-11-24"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX:2026-11-23",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX",
+      "count": 38,
+      "url": "https://github.com/ChouYangEn/SYNOX/commits",
+      "date": "2026-11-23"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX_Libs:2026-11-23",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX_Libs",
+      "count": 44,
+      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
+      "date": "2026-11-23"
+    },
+    {
+      "id": "release:ChouYangEn/SYNOX:v0.2.2-alpha.2",
+      "type": "release",
+      "repo": "ChouYangEn/SYNOX",
+      "tag": "v0.2.2-alpha.2",
+      "url": "https://github.com/ChouYangEn/SYNOX/releases/tag/v0.2.2-alpha.2",
+      "date": "2026-11-19"
+    },
+    {
+      "id": "release:ChouYangEn/SYNOX:v0.2.2-alpha.1",
+      "type": "release",
+      "repo": "ChouYangEn/SYNOX",
+      "tag": "v0.2.2-alpha.1",
+      "url": "https://github.com/ChouYangEn/SYNOX/releases/tag/v0.2.2-alpha.1",
+      "date": "2026-11-19"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX:2026-11-19",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX",
+      "count": 91,
+      "url": "https://github.com/ChouYangEn/SYNOX/commits",
+      "date": "2026-11-19"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX_Libs:2026-11-19",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX_Libs",
+      "count": 65,
+      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
+      "date": "2026-11-19"
+    },
+    {
+      "id": "release:ChouYangEn/shunda-ime:v0.10.0-beta.1",
+      "type": "release",
+      "repo": "ChouYangEn/shunda-ime",
+      "tag": "v0.10.0-beta.1",
+      "url": "https://github.com/ChouYangEn/shunda-ime/releases/tag/v0.10.0-beta.1",
+      "date": "2026-11-18"
+    },
+    {
+      "id": "release:ChouYangEn/usbtether:v0.3.0",
+      "type": "release",
+      "repo": "ChouYangEn/usbtether",
+      "tag": "v0.3.0",
+      "url": "https://github.com/ChouYangEn/usbtether/releases/tag/v0.3.0",
+      "date": "2026-11-18"
+    }
+  ],
+  "repos": {
+    "ChouYangEn/SYNOX": {
+      "url": "https://github.com/ChouYangEn/SYNOX",
+      "stars": 0,
+      "pushedAt": "2026-12-05",
+      "archived": false,
+      "release": {
+        "tag": "v0.2.2-alpha.2",
+        "url": "https://github.com/ChouYangEn/SYNOX/releases/tag/v0.2.2-alpha.2",
+        "date": "2026-11-19"
+      }
+    },
+    "ChouYangEn/shunda-ime": {
+      "url": "https://github.com/ChouYangEn/shunda-ime",
+      "stars": 0,
+      "pushedAt": "2026-11-26",
+      "archived": false,
+      "release": {
+        "tag": "v0.10.1",
+        "url": "https://github.com/ChouYangEn/shunda-ime/releases/tag/v0.10.1",
+        "date": "2026-11-24"
+      }
+    },
+    "ChouYangEn/SYNOX_Libs": {
+      "url": "https://github.com/ChouYangEn/SYNOX_Libs",
+      "stars": 0,
+      "pushedAt": "2026-12-05",
+      "archived": false,
+      "release": null
+    },
+    "ChouYangEn/Python-Infinity-Treeview": {
+      "url": "https://github.com/ChouYangEn/Python-Infinity-Treeview",
+      "stars": 0,
+      "pushedAt": "2026-06-29",
+      "archived": false,
+      "release": null
+    },
+    "ChouYangEn/MegaStringComparingToolKit": {
+      "url": "https://github.com/ChouYangEn/MegaStringComparingToolKit",
+      "stars": 0,
+      "pushedAt": "2026-11-04",
+      "archived": false,
+      "release": {
+        "tag": "v0.4.10a1",
+        "url": "https://github.com/ChouYangEn/MegaStringComparingToolKit/releases/tag/v0.4.10a1",
+        "date": "2026-11-09"
+      }
+    },
+    "ChouYangEn/DesignPatternPalace": {
+      "url": "https://github.com/ChouYangEn/DesignPatternPalace",
+      "stars": 0,
+      "pushedAt": "2026-01-28",
+      "archived": false,
+      "release": null
+    },
+    "ChouYangEn/PersonalToolZoo": {
+      "url": "https://github.com/ChouYangEn/PersonalToolZoo",
+      "stars": 0,
+      "pushedAt": "2026-12-04",
+      "archived": false,
+      "release": {
+        "tag": "VideoDownloader_v2.1.1",
+        "url": "https://github.com/ChouYangEn/PersonalToolZoo/releases/tag/VideoDownloader_v2.1.1",
+        "date": "2026-11-13"
+      }
+    },
+    "ChouYangEn/EasyTasksSheet": {
+      "url": "https://github.com/ChouYangEn/EasyTasksSheet",
+      "stars": 0,
+      "pushedAt": "2026-12-02",
+      "archived": false,
+      "release": null
+    },
+    "ChouYangEn/usbtether": {
+      "url": "https://github.com/ChouYangEn/usbtether",
+      "stars": 0,
+      "pushedAt": "2026-11-18",
+      "archived": false,
+      "release": {
+        "tag": "v0.3.0",
+        "url": "https://github.com/ChouYangEn/usbtether/releases/tag/v0.3.0",
+        "date": "2026-11-18"
+      }
+    }
+  },
+  "totals": { "commits30": 1877, "releases90": 22, "activeRepos30": 7, "repos": 9, "partial": false },
+  "errors": 0
+}
