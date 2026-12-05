@@ -1,5 +1,5 @@
 // Chapters — shared view code for this design. Content and behaviour come from core/site.js; this file only draws.
-// The story is told stage by stage: each stage is a layered scene (sky, far hills, props, ground) carrying a bento grid of tiles.
+// The story is told stage by stage: each stage is a scene of our own (a sky and a few abstract layers, styled per theme) carrying a bento grid of tiles.
 // An elevator on the side marks the stage you are on. Night by default; a toggle opens a circle of daylight from where you clicked.
 import { el, linkAttrs, renderBlocks, reducedMotion } from '../../core/site.js';
 export { el, linkAttrs, reducedMotion };
@@ -170,42 +170,27 @@ export function mountChrome(site, { pageId } = {}) {
   return header;
 }
 
-/* ---------- the scene behind a stage: sky (sun/moon/clouds/stars), far hills, props on the ground, the ground ---------- */
-const hills = (n, h) => {
-  const seed = n * 7919;
-  const pts = Array.from({ length: 9 }, (_, i) => `${i * 40},${h - 10 - ((seed * (i + 3)) % 23)}`).join(' ');
-  const pts2 = Array.from({ length: 9 }, (_, i) => `${i * 40 + 20},${h - 2 - ((seed * (i + 5)) % 15)}`).join(' ');
-  return svg(`0 0 320 ${h}`, `<polyline class="hill" points="0,${h} ${pts} 320,${h}"/><polyline class="hill-2" points="-20,${h} ${pts2} 340,${h}"/>`, { preserveAspectRatio: 'none' });
-};
-const PROPS = {
-  tree: () => svg('0 0 60 90', '<rect class="trunk" x="26" y="58" width="8" height="32" rx="2"/><polygon class="leaf" points="30,4 56,54 4,54"/><polygon class="leaf-2" points="30,22 50,56 10,56"/>'),
-  tree2: () => svg('0 0 60 90', '<rect class="trunk" x="27" y="52" width="6" height="38" rx="2"/><circle class="leaf" cx="30" cy="34" r="26"/><circle class="leaf-2" cx="40" cy="28" r="12"/>'),
-  flowers: () => svg('0 0 80 40', '<rect class="stem" x="12" y="18" width="3" height="22"/><rect class="stem" x="38" y="12" width="3" height="28"/><rect class="stem" x="62" y="20" width="3" height="20"/><circle class="flower" cx="13.5" cy="14" r="7"/><circle class="flower" cx="39.5" cy="8" r="8"/><circle class="flower" cx="63.5" cy="16" r="6"/>'),
-  rock: () => svg('0 0 40 24', '<path class="rock" d="M2 24 Q6 6 18 4 Q32 2 38 24 Z"/>'),
-  cactus: () => svg('0 0 40 70', '<rect class="cactus" x="14" y="4" width="12" height="66" rx="6"/><rect class="cactus" x="2" y="26" width="8" height="22" rx="4"/><rect class="cactus" x="2" y="40" width="14" height="8" rx="4"/><rect class="cactus" x="30" y="16" width="8" height="26" rx="4"/><rect class="cactus" x="24" y="34" width="14" height="8" rx="4"/>'),
-  boat: () => svg('0 0 60 44', '<path class="boat" d="M2 32 L58 32 L50 44 L10 44 Z"/><rect class="trunk" x="29" y="4" width="3" height="28"/><polygon class="sail" points="32,6 52,28 32,28"/>'),
-  reeds: () => svg('0 0 60 70', '<rect class="reed" x="10" y="10" width="3" height="60" rx="1"/><rect class="reed" x="24" y="0" width="3" height="70" rx="1"/><rect class="reed" x="40" y="16" width="3" height="54" rx="1"/><ellipse class="trunk" cx="11.5" cy="12" rx="3" ry="8"/><ellipse class="trunk" cx="25.5" cy="4" rx="3" ry="8"/><ellipse class="trunk" cx="41.5" cy="18" rx="3" ry="8"/>'),
-  lamp: () => svg('0 0 30 90', '<rect class="post" x="13" y="14" width="4" height="76"/><rect class="post" x="6" y="8" width="18" height="8" rx="2"/><circle class="lamp" cx="15" cy="12" r="6"/>'),
-};
-const prop = (kind, style, extraClass = '') => el('span', { class: `prop prop-${kind} ${extraClass}`.trim(), style }, PROPS[kind]());
-const SCENES = {
-  1: { body: el => el('span', { class: 'sun sun-rise' }), clouds: ['width:210px;left:3%;top:120px', 'width:120px;left:21%;top:48px', 'width:180px;left:78%;top:40px', 'width:100px;left:52%;top:26px'],
-    on: [['tree', 'width:150px;left:calc(50% - 712px)'], ['flowers', 'width:96px;right:calc(50% - 700px)'], ['rock', 'width:42px;left:calc(50% + 120px)'], ['flowers', 'width:80px;left:calc(50% - 330px)'], ['flowers', 'width:60px;right:14px', 'lv-m']] },
-  2: { body: el => el('span', { class: 'sun sun-noon' }), clouds: ['width:130px;left:8%;top:60px', 'width:170px;left:70%;top:150px', 'width:90px;left:40%;top:30px'],
-    on: [['tree2', 'width:136px;right:calc(50% - 734px)'], ['flowers', 'width:100px;left:calc(50% - 700px)'], ['flowers', 'width:70px;left:calc(50% + 180px)'], ['flowers', 'width:64px;left:14px', 'lv-m']] },
-  3: { body: el => el('span', { class: 'sun sun-set' }), clouds: ['width:120px;left:12%;top:70px', 'width:150px;left:58%;top:40px'],
-    on: [['cactus', 'width:48px;left:calc(50% - 680px)'], ['cactus', 'width:40px;right:calc(50% - 650px)'], ['rock', 'width:42px;left:calc(50% + 120px)'], ['cactus', 'width:32px;right:18px', 'lv-m']] },
-  4: { body: el => el('span', { class: 'moon moon-dusk' }), clouds: ['width:150px;left:6%;top:50px', 'width:120px;left:64%;top:90px'],
-    on: [['boat', 'width:60px;right:calc(50% - 690px);bottom:14px'], ['reeds', 'width:72px;left:calc(50% - 700px)'], ['reeds', 'width:48px;left:12px', 'lv-m']] },
-  5: { body: el => el('span', { class: 'moon moon-night' }), clouds: [],
-    on: [['lamp', 'width:30px;left:calc(50% - 640px)'], ['tree', 'width:120px;right:calc(50% - 720px)'], ['lamp', 'width:24px;right:16px', 'lv-m']] },
-};
-/** A stage: <section class="lv lv-n"> with its scene layers around the content. */
+/* ---------- the scene behind a stage: all our own. A sky, a few abstract layers (.bg-1/.bg-2/.bg-3) and one orb;
+   what they look like is decided per theme in chapters.css / skins.css (a: a sky travelling night → morning, b: technical drawing,
+   c: printed paper, d: soft blobs). Cheap: gradients and transforms only, paused while hidden, still under reduced motion. ---------- */
 export function stage(n, { id, tag = 'section', children = [], label } = {}) {
-  const s = SCENES[n] ?? SCENES[1];
-  const sky = el('div', { class: 'lv-sky' }, el('div', { class: 'stars' }, el('i')), s.body(el), ...s.clouds.map(style => el('span', { class: 'cloud', style })), el('div', { class: 'lv-far' }, hills(n, 240)));
-  const on = el('div', { class: 'lv-on' }, ...s.on.map(([kind, style, cls]) => prop(kind, style, cls)));
-  return el(tag, { class: `lv lv-${n}`, id, 'aria-label': label }, sky, el('div', { class: 'lv-in' }, el('div', { class: 'box' }, ...children)), on, el('div', { class: 'lv-ground' }));
+  const sky = el('div', { class: 'lv-sky', 'aria-hidden': 'true' },
+    el('div', { class: 'stars' }, el('i')),
+    el('span', { class: 'orb' }), el('span', { class: 'bg bg-1' }), el('span', { class: 'bg bg-2' }), el('span', { class: 'bg bg-3' }));
+  return el(tag, { class: `lv lv-${n}`, id, 'aria-label': label }, sky, el('div', { class: 'lv-in' }, el('div', { class: 'box' }, ...children)));
+}
+/** The chosen theme (a is the default and is never written into links). */
+export const skin = () => { try { return sessionStorage.getItem('chapters-skin') || 'a'; } catch { return 'a'; } };
+/** Same-folder page links carry ?theme= so the pick survives the tabs, the language switch and sharing. */
+export function keepTheme(root = document) {
+  const s = skin();
+  if (s === 'a') return;
+  for (const a of root.querySelectorAll('a[href]')) {
+    const href = a.getAttribute('href');
+    if (!/^[a-z]+\.html(\?|#|$)/.test(href) || /[?&]theme=/.test(href)) continue;
+    const [path, hash = ''] = href.split('#');
+    a.setAttribute('href', path + (path.includes('?') ? '&' : '?') + 'theme=' + s + (hash ? '#' + hash : ''));
+  }
 }
 /** The "STAGE n · name" tag that heads each stage. */
 export const stageTag = (site, n, name) => el('span', { class: 'lv-tag' }, el('span', { class: 'mono' }, `${site.t(copy.stage)} ${n}`), el('b', {}, name));
@@ -248,6 +233,7 @@ export function mountElevator(site, stages) {
 /* ---------- reveal: tiles pop in reading order (top, then left), heat cells scale in, numbers count up ---------- */
 let revealIO = null;
 export function reveal(root = document) {
+  keepTheme(root);
   const targets = [...root.querySelectorAll('.lv .t, .lv .lv-tag, .lv .stack > h2, .heat, [data-count]')].filter(x => !x.classList.contains('is-in') && !x.dataset.seen);
   if (!document.documentElement.classList.contains('anim')) { targets.forEach(x => { x.classList.add('is-in', 'is-done'); x.dataset.seen = '1'; }); return; }
   revealIO ??= new IntersectionObserver(entries => {
@@ -265,6 +251,7 @@ export function reveal(root = document) {
   }, { rootMargin: '0px 0px -6% 0px', threshold: .01 });
   targets.forEach(x => revealIO.observe(x));
 }
+
 function countUp(node) {
   const target = Number(node.dataset.count);
   if (!Number.isFinite(target) || target <= 0) return;
@@ -416,8 +403,7 @@ export const blocksFor = (site, page) => {
 export function goalStage(site, { home = true } = {}) {
   const t = (k, v) => site.t(k, v);
   const x = extra(site), mail = typeof x.contact?.email === 'string' && x.contact.email.includes('@') ? x.contact.email : null;
-  const scene = el('div', { class: 'goal-scene hide-m', 'aria-hidden': 'true' },
-    svg('0 0 300 180', '<rect class="plat" x="30" y="150" width="240" height="30" rx="8"/><rect class="plat-2" x="60" y="140" width="180" height="12" rx="6"/><rect class="flag-pole" x="150" y="40" width="4" height="102" rx="2"/><path class="flag" d="M154 44 L214 58 L154 72 Z"/><circle class="plat-2" cx="100" cy="130" r="12"/><circle class="plat-2" cx="200" cy="134" r="8"/>'));
+  const scene = el('div', { class: 'goal-mark hide-m', 'aria-hidden': 'true' }, el('span', { class: 'goal-ring' }), el('span', { class: 'goal-ring' }), el('span', { class: 'goal-ring' }));
   const contactTile = el('section', { class: 't contact', id: 'contact', 'aria-labelledby': 'contact-h' },
     el('div', { class: 'col' },
       el('h2', { class: 'h-sec contact-h', id: 'contact-h' }, t(copy.goalTitle)),

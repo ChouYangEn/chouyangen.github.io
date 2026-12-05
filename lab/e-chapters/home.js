@@ -108,7 +108,7 @@ function render() {
     el('div', {}, dated.slice(0, 3).map(p => el('div', { class: 'li' }, iconBox(site, p, 'xs'), el('span', { class: 'entry' }, t(p.title), ' · ', t(p.summary)), el('span', { class: 'k' }, p.added)))));
   const hereTile = hosted.length ? el('div', { class: 't here-list' },
     el('b', { class: 'tt' }, t(copy.hereTitle)), el('span', { class: 'k' }, t(copy.hereNote)),
-    el('div', { style: 'margin-top:auto' }, hosted.slice(0, 3).map(p => el('a', { class: 'li', ...linkAttrs(site, p) }, iconBox(site, p, 'xs'), el('b', {}, t(p.title)))))) : null;
+    el('div', { class: 'list' }, hosted.slice(0, 3).map(p => el('a', { class: 'li', ...linkAttrs(site, p) }, iconBox(site, p, 'sm'), el('b', {}, t(p.title)))))) : null;
   const figures = [[site.projects.length, copy.nProjects], [site.categories.length, copy.nCategories], [hosted.length, copy.nHosted], clips.length && [clips.length, copy.nClips]].filter(Boolean).slice(0, 3);
   const statsTile = el('div', { class: 't stats' }, figures.map(([n, k]) => el('div', {}, el('div', { class: 'num', 'data-count': String(n), style: 'font-size:40px' }, nf(n)), el('div', { class: 'k' }, t(k)))));
   const s3 = stage(3, { id: 'lv-3', children: [el('div', { class: 'grid' },
