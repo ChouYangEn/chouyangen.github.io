@@ -17,6 +17,10 @@ const STYLES = [
   ['13B', '石墨 Graphite', 'lab/e-chapters/index.html?theme=b'],
   ['13C', '紙與墨 Paper & Ink', 'lab/e-chapters/index.html?theme=c'],
   ['13D', '薄荷 Studio Mint', 'lab/e-chapters/index.html?theme=d'],
+  ['13E', '星空 Starmap', 'lab/e-chapters/index.html?theme=e'],
+  ['13F', '黃昏到黎明 Dusk to Dawn', 'lab/e-chapters/index.html?theme=f'],
+  ['13G', '畫廊白 Gallery White', 'lab/e-chapters/index.html?theme=g'],
+  ['13H', '色塊 Colour Block', 'lab/e-chapters/index.html?theme=h'],
 ];
 
 const host = document.createElement('div');
