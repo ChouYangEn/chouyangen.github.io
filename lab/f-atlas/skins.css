@@ -1,0 +1,50 @@
+/* Atlas — the second look, copied from style 13B. Picked with ?theme=b (remembered for the session); no parameter, or ?theme=a,
+   is the default look in chapters.css. A skin only replaces tokens and the treatment of the scene layers; structure and motion stay. */
+
+/* ========== B · Graphite & Signal: near-monochrome graphite, one warm signal accent, sharper corners, duotone scenes ========== */
+:root[data-skin="b"] {
+  --bg: #0f1012; --tile: #19191c; --soft: #232326; --ink: #f3f2ef; --mute: #a9a8a3; --faint: #7d7c78; --line: #2b2b2f;
+  --acc: #ff7a3d; --acc-t: #ffa177; --on-acc: #1a0d06; --inv: #f3f2ef; --on-inv: #0f1012;
+  --chip: rgb(25 25 28 / .86); --shadow: 0 1px 0 rgb(255 255 255 / .04) inset, 0 8px 24px rgb(0 0 0 / .35); --shadow-up: 0 1px 0 rgb(255 255 255 / .06) inset, 0 16px 36px rgb(0 0 0 / .4);
+  --h1: #5a3a2a; --h2: #9a4f2b; --h3: #d96a35; --h4: #ff7a3d;
+  --r: 18px; --r-sm: 12px;
+  --sans: "Space Grotesk", "Noto Sans TC", -apple-system, "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+:root[data-skin="b"][data-theme="light"] {
+  --bg: #e9e8e4; --tile: #f8f7f4; --soft: #ecebe7; --ink: #151517; --mute: #5f5e5a; --faint: #7c7b76; --line: #d9d8d3;
+  --acc: #e4571a; --acc-t: #b8430f; --on-acc: #ffffff; --inv: #151517; --on-inv: #f8f7f4;
+  --chip: rgb(248 247 244 / .88); --shadow: 0 1px 2px rgb(0 0 0 / .05), 0 8px 24px rgb(20 20 22 / .08); --shadow-up: 0 2px 4px rgb(0 0 0 / .06), 0 16px 36px rgb(20 20 22 / .12);
+  --h1: #fbd3c0; --h2: #f5a27a; --h3: #ea733e; --h4: #e4571a;
+}
+:root[data-skin="b"] .lv-tag { background: var(--acc); color: var(--on-acc); border-radius: 6px; }
+:root[data-skin="b"] .lv-tag b { color: inherit; }
+:root[data-skin="b"] .t { box-shadow: var(--shadow), inset 0 0 0 1px var(--line); }
+:root[data-skin="b"] .sec-h > h2, :root[data-skin="b"] .stack > h2 { border-radius: 10px; }
+:root[data-skin="b"] .elev, :root[data-skin="b"] .elev-item .n, :root[data-skin="b"] .pill, :root[data-skin="b"] .chip, :root[data-skin="b"] .tag, :root[data-skin="b"] .st, :root[data-skin="b"] .logo, :root[data-skin="b"] .navp, :root[data-skin="b"] .navp a, :root[data-skin="b"] .header-tools, :root[data-skin="b"] .search, :root[data-skin="b"] .select { border-radius: 8px; }
+:root[data-skin="b"] .elev-item .n { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+:root[data-skin="b"] .elev-item.on .n { background: var(--acc); box-shadow: none; }
+:root[data-skin="b"] .icon-box, :root[data-skin="b"] .avatar, :root[data-skin="b"] .avatar-ph { border-radius: 8px; }
+:root[data-skin="b"] .cap { border-radius: 10px; }
+:root[data-skin="b"] .hc { border-radius: 2px; }
+/* scenes B: a technical drawing — a fine grid on graphite, contour lines that shift per stage, a few signal markers. Quiet; nothing moves but one marker's pulse. */
+:root[data-skin="b"] .lv { --sky: var(--bg); }
+:root[data-skin="b"] .stars { display: none; }
+:root[data-skin="b"] .bg-1 { inset: 0; height: auto; background-image: linear-gradient(rgb(255 255 255 / .045) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .045) 1px, transparent 1px); background-size: 48px 48px; background-position: center top; }
+:root[data-skin="b"] .bg-2 { width: 1200px; height: 1200px; max-width: none; max-height: none; border-radius: 50%; left: var(--c-left, 55%); top: var(--c-top, -40%); background: repeating-radial-gradient(circle at 50% 50%, transparent 0 38px, rgb(255 255 255 / .06) 38px 39px); animation: none; }
+:root[data-skin="b"] .bg-3 { display: block; inset: 0; background-image: linear-gradient(var(--acc), var(--acc)), linear-gradient(var(--acc), var(--acc)), linear-gradient(var(--acc), var(--acc)), linear-gradient(var(--acc), var(--acc)); background-repeat: no-repeat;
+  background-size: 14px 1.5px, 1.5px 14px, 14px 1.5px, 1.5px 14px; background-position: var(--m1, 12% 40%), var(--m1, 12% 40%), var(--m2, 86% 70%), var(--m2, 86% 70%); }
+:root[data-skin="b"] .orb { width: 10px; height: 10px; background: var(--acc); box-shadow: 0 0 0 6px color-mix(in srgb, var(--acc) 18%, transparent); top: var(--orb-top, 120px); right: var(--orb-right, calc(50% - 560px)); }
+:root[data-skin="b"] .lv-1 { --c-left: 60%; --c-top: -45%; --m1: 10% 70%; --m2: 90% 30%; --orb-top: 140px; }
+:root[data-skin="b"] .lv-2 { --c-left: -40%; --c-top: -20%; --m1: 8% 30%; --m2: 92% 80%; --orb-top: 80px; --orb-right: calc(50% - 640px); }
+:root[data-skin="b"] .lv-3 { --c-left: 40%; --c-top: 20%; --m1: 6% 60%; --m2: 94% 20%; --orb-top: 200px; }
+:root[data-skin="b"] .lv-4 { --c-left: -30%; --c-top: 30%; --m1: 10% 20%; --m2: 88% 60%; --orb-top: 60px; --orb-right: calc(50% - 600px); }
+:root[data-skin="b"] .lv-5 { --c-left: 50%; --c-top: -30%; --m1: 8% 80%; --m2: 90% 40%; --orb-top: 100px; }
+:root[data-skin="b"] .lv-6 { --c-left: -35%; --c-top: -25%; --m1: 12% 75%; --m2: 88% 35%; --orb-top: 90px; --orb-right: calc(50% - 620px); }
+:root[data-skin="b"] #lv-goal .lv-credits { color: var(--mute); } :root[data-skin="b"] #lv-goal .lv-credits a { color: var(--ink); } :root[data-skin="b"] #lv-goal .lv-credits .mono { color: var(--acc-t); }
+:root[data-skin="b"][data-theme="light"] .bg-1 { background-image: linear-gradient(rgb(0 0 0 / .06) 1px, transparent 1px), linear-gradient(90deg, rgb(0 0 0 / .06) 1px, transparent 1px); }
+:root[data-skin="b"][data-theme="light"] .bg-2 { background: repeating-radial-gradient(circle at 50% 50%, transparent 0 38px, rgb(0 0 0 / .07) 38px 39px); }
+:root[data-skin="b"] .lv + .lv { box-shadow: inset 0 1px 0 var(--line); }
+@keyframes pulse { 50% { transform: scale(1.5); opacity: .5; } }
+html.anim[data-skin="b"] .orb { animation: pulse 4s ease-in-out infinite; }
+:root[data-skin="b"] .lv-credits .mono { color: var(--acc); }
+

@@ -31,7 +31,3 @@ const notes = posts.filter(p => p.kind === 'note');
 ```
 
 A related planned post: [How should an AI agent be structured?](post:agent-architecture) (still planned).
-
----
-
-If the author would like this taken down or changed, please get in touch.

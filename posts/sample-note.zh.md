@@ -31,7 +31,3 @@ const notes = posts.filter(p => p.kind === 'note');
 ```
 
 相關的規劃文章：[Agent 架構怎麼設計？](post:agent-architecture)（還在規劃中）。
-
----
-
-作者若希望撤下或修改，請來信。
