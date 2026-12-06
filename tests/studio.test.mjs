@@ -98,6 +98,10 @@ test('apps, lab and data are not served on the studio port, only on the preview 
     assert.ok(!res.text.includes(studio.token));
   }
   for (const path of ['/core/site.js', '/core/gallery.js', '/core/journey.js', '/core/preview.js']) assert.equal((await call(path)).status, 200, path);
+  // 畫面 import core/site.js，它再 import 的檔案也要拿得到，不然整個 studio 打不開
+  const imports = [...readFileSync('core/site.js', 'utf8').matchAll(/^import .* from '\.\/([a-z-]+\.js)';/gm)].map(m => m[1]);
+  assert.ok(imports.length >= 8);
+  for (const file of imports) assert.equal((await call(`/core/${file}`)).status, 200, file);
   assert.equal((await call('/apps/synox/', { to: previewPort })).status, 200);
   assert.equal((await call('/lab/demo/', { to: previewPort })).status, 200);
   assert.ok(!(await call('/', { to: previewPort })).text.includes(studio.token));

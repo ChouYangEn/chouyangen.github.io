@@ -1,8 +1,12 @@
-// 所有版型共用的 API：載入內容、雙語、經歷、最近動態、Gallery 狀態、開啟作品、預覽短片、捲動位置。只給資料和行為，不帶任何樣式。說明見 core/README.md。
+// 所有版型共用的 API：載入內容、雙語、經歷、最近動態、主題、文章、日誌、Gallery 狀態、開啟作品、預覽短片、捲動位置。只給資料和行為，不帶任何樣式。說明見 core/README.md。
 import { defaults, readState, writeState, query, tagsOf, readView, withView, scrollKey } from './gallery.js';
 import { sortJourney, groupJourney, period } from './journey.js';
 import { clipRange, pastEnd, decide, frugal } from './preview.js';
 import { buildActivity } from './activity.js';
+import { buildPosts, filterPosts, bodyFile, yearsOf } from './posts.js';
+import { buildLog } from './log.js';
+import { buildTopics } from './topics.js';
+import { parseMarkdown, renderMarkdown } from './markdown.js';
 
 const ROOT = new URL('../', import.meta.url);
 const LANG_KEY = 'site-lang';
@@ -36,6 +40,9 @@ function initialLang() {
   return 'zh';
 }
 
+/** 這個版型看得到的頁：show 是 true，而且沒寫 needs，或 needs 在版型的 supports 裡（沒有那一頁的版型就不會畫出壞連結）。 */
+export const pageListed = (page, supports = []) => Boolean(page?.show) && (!page.needs || new Set(supports).has(page.needs));
+
 async function getJson(path) {
   const response = await fetch(new URL(path, ROOT));
   if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
@@ -46,13 +53,19 @@ async function getJson(path) {
  * 載入全站內容。失敗時在 <main> 放一行提示，並把錯誤丟出來。
  * activity: true 時多讀 data/activity.json（可以失敗：沒有檔案、格式不對、太舊都退回作品的加入日期），給 site.activity 與 project.live。
  * 沒給時不多抓任何檔案，site.activity 一樣在（status 是 'missing'）。
+ * posts: true 時多讀 data/posts.json（site.posts、site.post()、site.postsBy()、site.postBody()）；log: true 時多讀 data/log.json
+ * 與 data/activity.json（site.log）。兩個都可以失敗：檔案不在就是空的清單。沒給時不多抓檔案：site.posts 是空的，site.log 也是空的時間線。
+ * supports：這個版型有哪些頁（例如 ['writing', 'log']）。pages 裡寫了 needs 的頁，只有 needs 在 supports 裡才會出現在 site.pages，
+ * 所以沒有那一頁的版型不會畫出壞掉的連結。沒寫 needs 的頁照舊。
  */
-export async function loadSite({ activity: withActivity = false } = {}) {
+export async function loadSite({ activity: withActivity = false, posts: withPosts = false, log: withLog = false, supports = [] } = {}) {
   import('./style-switcher.js').catch(() => {}); // 暫時：挑設計用的側邊清單
-  let info, data, activityRaw = null;
+  let info, data, activityRaw = null, postsRaw = null, logRaw = null;
   try {
-    [info, data, activityRaw] = await Promise.all([getJson('data/site.json'), getJson('data/lab-projects.json'),
-      withActivity ? getJson('data/activity.json').catch(() => null) : null]);
+    [info, data, activityRaw, postsRaw, logRaw] = await Promise.all([getJson('data/site.json'), getJson('data/lab-projects.json'),
+      withActivity || withLog ? getJson('data/activity.json').catch(() => null) : null,
+      withPosts ? getJson('data/posts.json').catch(() => null) : null,
+      withLog ? getJson('data/log.json').catch(() => null) : null]);
   } catch (error) {
     document.querySelector('main')?.append(el('p', { class: 'load-error', role: 'alert' }, '內容沒有載入成功，請重新整理。 The content did not load. Please refresh.'));
     throw error;
@@ -70,6 +83,12 @@ export async function loadSite({ activity: withActivity = false } = {}) {
   const listeners = new Set();
   info.ui = { ...UI_DEFAULTS, ...info.ui };
   const tracks = info.tracks ?? [];
+  const can = new Set(Array.isArray(supports) ? supports : []);
+  const listed = p => pageListed(p, can);
+  const posts = buildPosts(postsRaw);
+  const log = buildLog({ raw: logRaw, activity: withLog ? activity : null, weeks: info.activity?.weeks,
+    topicsOf: p => Array.isArray(p.topics) ? p.topics : [] });
+  const topics = buildTopics(info.topics, { projects, posts, entries: log.entries });
   const site = {
     ...info,
     tracks,
@@ -85,9 +104,41 @@ export async function loadSite({ activity: withActivity = false } = {}) {
     projects,
     featured: projects.filter(p => p.focus),
     categories: Object.entries(data.categories).map(([id, label]) => ({ id, label })),
-    pages: info.pages.filter(p => p.show),
-    /** 依 id 找頁面；自訂頁用 page.html?id=xxx，沒給 id 就看網址。找不到或沒公開回傳 undefined。 */
-    page: (id = new URLSearchParams(location.search).get('id')) => info.pages.find(p => p.id === id && p.show),
+    pages: info.pages.filter(listed),
+    /** 依 id 找頁面；自訂頁用 page.html?id=xxx，沒給 id 就看網址。找不到、沒公開、或這個版型沒有那一頁（needs）回傳 undefined。 */
+    page: (id = new URLSearchParams(location.search).get('id')) => info.pages.find(p => p.id === id && listed(p)),
+    /** 版型宣告有的頁（loadSite 的 supports）。 */
+    supports: can,
+    /** 主題：每個主題的作品、文章、日誌與要不要公開（public）。說明見 core/README.md。 */
+    topics,
+    topic: id => topics.find(t => t.id === id),
+    /** 文章（published 與 planned，已排好）；loadSite({ posts: true }) 才有。 */
+    posts,
+    post: id => posts.find(p => p.id === id),
+    /** 篩選文章：{ topic, kind, status, year, sample }。 */
+    postsBy: query => filterPosts(posts, query),
+    postYears: () => yearsOf(posts),
+    /**
+     * 讀一篇文章的正文並轉成元素：{ status: 'ok'|'missing'|'planned', lang, fallback, nodes }。
+     * 目前語言沒有正文就用另一個語言（fallback: true，畫面要標出來）；檔案不在是 'missing'，畫面寫「內容還沒放上來」。
+     * postUrl(id) 是版型的文章網址，正文裡寫 [文字](post:<id>) 就會連過去。
+     */
+    async postBody(post, { postUrl = null } = {}) {
+      const pick = bodyFile(post, site.lang);
+      if (!pick) return { status: 'planned', lang: site.lang, fallback: false, nodes: [] };
+      const missing = { status: 'missing', lang: pick.lang, fallback: pick.fallback, nodes: [] };
+      let text;
+      try {
+        const response = await fetch(new URL(pick.file, ROOT));
+        if (!response.ok) return missing;
+        text = await response.text();
+      } catch { return missing; }
+      const nodes = renderMarkdown(parseMarkdown(text), { h: el, post: postUrl,
+        link: url => url.startsWith('#') ? { href: url } : linkAttrs(site, url), image: url => new URL(url, ROOT).href });
+      return { status: 'ok', lang: pick.lang, fallback: pick.fallback, nodes };
+    },
+    /** 日誌：{ entries, weeks, latest(n) }；loadSite({ log: true }) 才有手寫紀錄與 GitHub 項目。說明見 core/README.md。 */
+    log,
     lang: initialLang(),
     /** 取目前語言的文字：t('search')、t('count', {shown, total})，或直接給 {zh, en}。 */
     t(key, values = {}) {

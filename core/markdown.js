@@ -230,11 +230,12 @@ export const headings = blocks => blocks.flatMap(b => b.type === 'heading' ? [pl
 /* ---------- 建元素 ---------- */
 
 /**
- * 區塊 → 元素陣列。h 是 core 的 el()；link(url) 回傳 <a> 的屬性（例如 linkAttrs），image(url) 回傳完整網址。
+ * 區塊 → 元素陣列。h 是 core 的 el()；link(url) 回傳 <a> 的屬性（例如 linkAttrs），image(url) 回傳完整網址，
+ * post(id) 回傳另一篇文章的網址（正文裡寫 [文字](post:<id>)；沒給就只留文字）。
  * 網址不安全的連結只留文字、不安全的圖片只留說明文字。正文的 # 與 ## 都畫成 <h2>（頁面的 <h1> 是文章標題）。
  * class：.md-table（表格外面一層，窄的時候可以左右捲）、.md-code（<pre>）、程式碼語言在 data-lang。
  */
-export function renderMarkdown(blocks, { h, link = url => ({ href: url }), image = url => url } = {}) {
+export function renderMarkdown(blocks, { h, link = url => ({ href: url }), image = url => url, post = null } = {}) {
   const inline = nodes => nodes.map(n => {
     switch (n.type) {
       case 'text': return n.text;
@@ -243,7 +244,12 @@ export function renderMarkdown(blocks, { h, link = url => ({ href: url }), image
       case 'strong': return h('strong', {}, inline(n.children));
       case 'em': return h('em', {}, inline(n.children));
       case 'del': return h('del', {}, inline(n.children));
-      case 'link': { const href = safeHref(n.url); return href ? h('a', link(href), inline(n.children)) : h('span', {}, inline(n.children)); }
+      case 'link': {
+        const other = n.url.match(/^post:([a-z0-9][a-z0-9-]*)$/);   // [另一篇](post:<id>)：連到網站上的另一篇文章，網址由版型決定
+        if (other) return post ? h('a', { href: post(other[1]) }, inline(n.children)) : h('span', {}, inline(n.children));
+        const href = safeHref(n.url);
+        return href ? h('a', link(href), inline(n.children)) : h('span', {}, inline(n.children));
+      }
       case 'image': { const src = safeSrc(n.url); return src ? h('img', { src: image(src), alt: n.alt, loading: 'lazy', decoding: 'async' }) : n.alt ? `[${n.alt}]` : ''; }
       default: return '';
     }
