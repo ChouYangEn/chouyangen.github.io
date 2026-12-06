@@ -1,8 +1,8 @@
 {
   "schema": "activity/1",
-  "generated": "2026-12-05",
+  "generated": "2026-12-06",
   "source": "actions",
-  "window": { "from": "2026-09-06", "to": "2026-12-05" },
+  "window": { "from": "2026-09-07", "to": "2026-12-06" },
   "calendar": {
     "from": "graphql",
     "private": false,
@@ -58,7 +58,8 @@
       { "date": "2026-12-02", "count": 284 },
       { "date": "2026-12-03", "count": 31 },
       { "date": "2026-12-04", "count": 292 },
-      { "date": "2026-12-05", "count": 33 }
+      { "date": "2026-12-05", "count": 34 },
+      { "date": "2026-12-06", "count": 4 }
     ]
   },
   "days": [
@@ -501,6 +502,6 @@
       }
     }
   },
-  "totals": { "commits30": 1877, "releases90": 22, "activeRepos30": 7, "repos": 9, "partial": false },
+  "totals": { "commits30": 1842, "releases90": 22, "activeRepos30": 7, "repos": 9, "partial": false },
   "errors": 0
 }
