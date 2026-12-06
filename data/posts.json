@@ -1,0 +1,147 @@
+{
+  "posts": [
+    {
+      "id": "sample-note",
+      "kind": "note",
+      "status": "published",
+      "sample": true,
+      "title": { "zh": "範例筆記：精選筆記長這樣", "en": "Sample note: what a curated note looks like" },
+      "summary": {
+        "zh": "範例，不是真的筆記：示範來源卡、重點、短引文與「我的看法」怎麼排。",
+        "en": "A sample, not a real note: shows how the source card, key points, a short quote and \"My take\" are laid out."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["sample"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["agent-architecture"] },
+      "source": {
+        "title": "Sample article title (example)",
+        "author": "Sample Author",
+        "site": "example.com",
+        "url": "https://example.com/sample-article",
+        "published": null,
+        "accessed": "2026-12-07",
+        "license": null
+      }
+    },
+    {
+      "id": "sample-note-zh",
+      "kind": "note",
+      "status": "published",
+      "sample": true,
+      "title": { "zh": "範例筆記：只有中文的一篇", "en": null },
+      "summary": { "zh": "範例：英文頁會顯示中文正文，上方標「這篇目前只有中文」。", "en": null },
+      "date": "2026-12-06",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["sample"],
+      "langs": ["zh"],
+      "refs": { "projects": [], "posts": [] },
+      "source": {
+        "title": "Another sample article (example)",
+        "author": "Sample Author",
+        "site": "example.com",
+        "url": "https://example.com/another-sample",
+        "published": null,
+        "accessed": "2026-12-07",
+        "license": null
+      }
+    },
+    {
+      "id": "agent-architecture",
+      "kind": "article",
+      "status": "planned",
+      "title": { "zh": "Agent 架構怎麼設計？", "en": "How should an AI agent be structured?" },
+      "summary": null,
+      "date": null,
+      "updated": null,
+      "topics": ["ai"],
+      "tags": [],
+      "langs": [],
+      "refs": { "projects": [], "posts": [] },
+      "series": { "id": "ai-path", "order": 1 }
+    },
+    {
+      "id": "mcp-basics",
+      "kind": "tutorial",
+      "status": "planned",
+      "title": { "zh": "MCP 是什麼、怎麼把自己的工具接上去？", "en": "What is MCP, and how do you connect your own tools?" },
+      "summary": null,
+      "date": null,
+      "updated": null,
+      "topics": ["ai"],
+      "tags": [],
+      "langs": [],
+      "refs": { "projects": [], "posts": [] },
+      "series": { "id": "ai-path", "order": 2 }
+    },
+    {
+      "id": "design-patterns-path",
+      "kind": "article",
+      "status": "planned",
+      "title": { "zh": "設計模式要怎麼學？一條學習路線", "en": "How to learn design patterns: a path" },
+      "summary": null,
+      "date": null,
+      "updated": null,
+      "topics": ["ai", "code"],
+      "tags": [],
+      "langs": [],
+      "refs": { "projects": ["design-pattern-palace"], "posts": [] },
+      "series": { "id": "ai-path", "order": 3 }
+    },
+    {
+      "id": "server-setup-notes",
+      "kind": "tutorial",
+      "status": "planned",
+      "title": { "zh": "伺服器怎麼架？架設筆記", "en": "How to set up a server: notes" },
+      "summary": null,
+      "date": null,
+      "updated": null,
+      "topics": ["code"],
+      "tags": [],
+      "langs": [],
+      "refs": { "projects": [], "posts": [] }
+    },
+    {
+      "id": "bugs-met",
+      "kind": "tutorial",
+      "status": "planned",
+      "title": { "zh": "遇過的 bug 與怎麼解", "en": "Bugs met, and how they were fixed" },
+      "summary": null,
+      "date": null,
+      "updated": null,
+      "topics": ["code"],
+      "tags": [],
+      "langs": [],
+      "refs": { "projects": [], "posts": [] }
+    },
+    {
+      "id": "conventions",
+      "kind": "article",
+      "status": "planned",
+      "title": { "zh": "我寫程式的慣例", "en": "The conventions I code by" },
+      "summary": null,
+      "date": null,
+      "updated": null,
+      "topics": ["code"],
+      "tags": [],
+      "langs": [],
+      "refs": { "projects": [], "posts": [] }
+    },
+    {
+      "id": "useful-tools",
+      "kind": "article",
+      "status": "planned",
+      "title": { "zh": "好用的工具", "en": "Useful tools" },
+      "summary": null,
+      "date": null,
+      "updated": null,
+      "topics": ["code"],
+      "tags": [],
+      "langs": [],
+      "refs": { "projects": [], "posts": [] }
+    }
+  ]
+}

@@ -7,7 +7,15 @@
     { "id": "journey", "file": "journey.html", "label": { "zh": "經歷", "en": "Journey" }, "show": true },
     { "id": "gallery", "file": "gallery.html", "label": { "zh": "作品", "en": "Gallery" }, "show": true },
     { "id": "focus", "file": "focus.html", "label": { "zh": "專注", "en": "Focus" }, "show": true },
-    { "id": "notes", "file": "notes.html", "label": { "zh": "筆記", "en": "Notes" }, "show": false }
+    { "id": "notes", "file": "notes.html", "label": { "zh": "筆記", "en": "Notes" }, "show": false },
+    {
+      "id": "writing",
+      "file": "writing.html",
+      "label": { "zh": "寫作", "en": "Writing" },
+      "show": true,
+      "needs": "writing"
+    },
+    { "id": "log", "file": "log.html", "label": { "zh": "日誌", "en": "Log" }, "show": true, "needs": "log" }
   ],
   "intro": {
     "zh": "我喜歡把複雜的想法，變成真正能運作的東西。從系統架構、AI agent，到一些只是因為「這應該很好玩」而開始的小作品。",
@@ -153,5 +161,76 @@
     "loadError": { "zh": "內容沒有載入成功，請重新整理。", "en": "The content did not load. Please refresh." },
     "language": { "zh": "English", "en": "中文" },
     "newTab": { "zh": "（在新分頁開啟）", "en": "(opens in a new tab)" }
-  }
+  },
+  "identity": {
+    "text": { "zh": "我把判斷做成會自己跑的系統。", "en": "I turn judgement into systems that run on their own." },
+    "draft": true
+  },
+  "topics": [
+    {
+      "id": "ai",
+      "label": { "zh": "AI 研究", "en": "AI research" },
+      "intro": {
+        "zh": "草稿：讓 agent 自己判斷、自己做事——agent 怎麼架構、MCP 怎麼把工具接上去、哪些設計模式真的用得上。這段待擁有者改寫。",
+        "en": "Draft: agents that decide and act on their own: how to structure them, how MCP connects the tools, which design patterns earn their place. To be rewritten by the owner."
+      },
+      "line": { "zh": "讓 agent 自己判斷、自己做事。", "en": "Agents that decide and act on their own." },
+      "path": ["agent-architecture", "mcp-basics", "design-patterns-path"],
+      "show": "auto",
+      "draft": true
+    },
+    {
+      "id": "trading",
+      "label": { "zh": "交易", "en": "Trading" },
+      "intro": {
+        "zh": "草稿：讓策略自己判斷、自己下單——量化與回測。這段待擁有者改寫；有第一件內容之前，這個主題不會出現在網站上。",
+        "en": "Draft: strategies that decide and place orders on their own: quant work and backtests. To be rewritten by the owner; the topic stays hidden until its first piece of content."
+      },
+      "line": { "zh": "讓策略自己判斷、自己下單。", "en": "Strategies that decide and trade on their own." },
+      "path": [],
+      "show": "auto",
+      "draft": true
+    },
+    {
+      "id": "code",
+      "label": { "zh": "程式與工具", "en": "Code & tools" },
+      "intro": {
+        "zh": "草稿：把重複的判斷做成工具——函式庫、小工具、慣例與踩過的坑。這段待擁有者改寫。",
+        "en": "Draft: turning repeated judgement into tools: libraries, small utilities, conventions and the pitfalls met on the way. To be rewritten by the owner."
+      },
+      "line": { "zh": "把重複的判斷做成工具。", "en": "Repeated judgement, turned into tools." },
+      "path": ["design-patterns-path", "conventions", "bugs-met"],
+      "show": "auto",
+      "draft": true
+    }
+  ],
+  "capabilities": [
+    { "id": "engineering", "label": { "zh": "工程", "en": "Engineering" }, "text": null, "placeholder": true },
+    { "id": "leading", "label": { "zh": "帶團隊", "en": "Leading teams" }, "text": null, "placeholder": true },
+    { "id": "founding", "label": { "zh": "創業", "en": "Founding" }, "text": null, "placeholder": true },
+    { "id": "trading", "label": { "zh": "交易", "en": "Trading" }, "text": null, "placeholder": true }
+  ],
+  "play": [
+    {
+      "id": "game-1",
+      "label": { "zh": "小遊戲 1（待補）", "en": "Small game 1 (to be added)" },
+      "text": null,
+      "url": null,
+      "placeholder": true
+    },
+    {
+      "id": "game-2",
+      "label": { "zh": "小遊戲 2（待補）", "en": "Small game 2 (to be added)" },
+      "text": null,
+      "url": null,
+      "placeholder": true
+    },
+    {
+      "id": "game-3",
+      "label": { "zh": "小遊戲 3（待補）", "en": "Small game 3 (to be added)" },
+      "text": null,
+      "url": null,
+      "placeholder": true
+    }
+  ]
 }
