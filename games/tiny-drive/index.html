@@ -623,7 +623,9 @@ const carMesh = (() => {
   g.box(-0.53, 0.17, 0.76, 0.53, 0.33, 0.92, C.bumper); g.box(-0.53, 0.17, -0.92, 0.53, 0.33, -0.76, C.bumper);
   g.box(-0.42, 0.6, -0.58, 0.42, 0.66, 0.34, C.roof);
   g.box(-0.40, 0.66, -0.54, 0.40, 0.9, 0.30, C.glass);
-  g.box(-0.45, 0.9, -0.6, 0.45, 1.0, 0.36, C.roof);
+  g.box(-0.45, 0.9, -0.6, 0.45, 1.0, 0.36, C.body);
+  g.box(-0.12, 1.0, -0.6, 0.12, 1.02, 0.36, C.roof);
+  g.box(-0.13, 0.56, 0.2, 0.13, 0.62, 0.82, C.roof);
   g.box(-0.40, 0.38, 0.81, -0.18, 0.52, 0.86, C.lamp); g.box(0.18, 0.38, 0.81, 0.40, 0.52, 0.86, C.lamp);
   g.box(-0.43, 0.38, -0.86, -0.26, 0.48, -0.81, C.tail); g.box(0.26, 0.38, -0.86, 0.43, 0.48, -0.81, C.tail);
   g.box(0.26, 1.0, -0.46, 0.3, 1.36, -0.42, C.steel); g.ico(0.28, 1.42, -0.44, 0.08, 0.08, 0.08, C.gold);
@@ -1252,11 +1254,12 @@ function stepCamera(dt, boosting) {
   let target = car.h;
   if (speed > 3 && car.vf > 0) target = car.h + wrapA(velA - car.h) * 0.55;
   cam.yaw += wrapA(target - cam.yaw) * (1 - Math.exp(-3.2 * dt));
-  const dist = 6.4 + speed * 0.07 + (boosting ? 1 : 0), height = 3.5 + speed * 0.05;
+  const tall = Hh > W ? 1 : 0;   // portrait: sit higher and further back so the road ahead shows
+  const dist = 6.4 + tall * 2.2 + speed * 0.07 + (boosting ? 1 : 0), height = 3.5 + tall * 4.6 + speed * 0.05;
   const tx = car.x - Math.sin(cam.yaw) * dist, tz = car.z - Math.cos(cam.yaw) * dist, ty = car.y * 0.85 + height;
   cam.x = damp(cam.x, tx, 7, dt); cam.z = damp(cam.z, tz, 7, dt); cam.y = damp(cam.y, ty, 5, dt);
   const fx = Math.sin(car.h), fz = Math.cos(car.h);
-  cam.lx = damp(cam.lx, car.x + fx * 2, 12, dt); cam.lz = damp(cam.lz, car.z + fz * 2, 12, dt); cam.ly = damp(cam.ly, car.y + 0.5, 8, dt);
+  cam.lx = damp(cam.lx, car.x + fx * (2 + tall * 0.8), 12, dt); cam.lz = damp(cam.lz, car.z + fz * (2 + tall * 0.8), 12, dt); cam.ly = damp(cam.ly, car.y + 0.5, 8, dt);
   const fovT = 54 + speed * (RM ? 0.2 : 0.55) + (boosting && !RM ? 8 : 0);
   cam.fov = damp(cam.fov, fovT, 4, dt);
   cam.shake = damp(cam.shake, 0, 7, dt);
@@ -1353,7 +1356,7 @@ function frame(now) {
     perf.ms = ms; perf.frames = 0; perf.acc = 0;
   }
 }
-window.tinyDrive = { car, perf, get stars() { return got; } };
+window.tinyDrive = { car, perf, springs, hills, starList: stars, get stars() { return got; }, get time() { return gameTime; } };
 cam.lx = car.x; cam.lz = car.z;
 raf = requestAnimationFrame(frame);
 </script>
