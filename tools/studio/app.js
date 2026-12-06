@@ -10,7 +10,7 @@ const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 const IMAGE_ACCEPT = '.png,.jpg,.jpeg,.webp,.gif,.avif';
 const VIDEO_ACCEPT = '.mp4,.webm';
 const MAX_VIDEO = 100 * 1024 * 1024;
-const TABS = [['projects', '作品'], ['import', '匯入作品'], ['text', '網站文字'], ['journey', '經歷'], ['pages', '頁面與板塊'], ['activity', '最近動態'], ['publish', '檢查與發布']];
+const TABS = [['projects', '作品'], ['import', '匯入作品'], ['text', '網站文字'], ['journey', '經歷'], ['topics', '主題'], ['pages', '頁面與板塊'], ['activity', '最近動態'], ['publish', '檢查與發布']];
 const TYPE_NAMES = [['hosted', '放在網站裡的作品'], ['external', '外部網站'], ['repo', '只有原始碼'], ['game', '小遊戲']];
 const OPEN_NAMES = [['page', '整頁打開'], ['embed', '在網站裡的小視窗打開']];
 const BLOCK_NAMES = { text: '文字', projects: '作品', links: '連結', image: '圖片', embed: '嵌入頁面' };
@@ -142,7 +142,7 @@ function render() {
   document.querySelector('#tabs').replaceChildren(...TABS.map(([id, label]) =>
     button(label, () => { view.tab = id; note = null; history.replaceState(null, '', `#${id}`); render(); },
       { class: 'tab', 'aria-current': view.tab === id ? 'page' : null })));
-  const tabs = { projects: projectsTab, import: importTab, text: textTab, journey: journeyTab, pages: pagesTab, activity: activityTab, publish: publishTab };
+  const tabs = { projects: projectsTab, import: importTab, text: textTab, journey: journeyTab, topics: topicsTab, pages: pagesTab, activity: activityTab, publish: publishTab };
   document.querySelector('#main').replaceChildren(...[noteBox(), tabs[view.tab](),
     el('datalist', { id: 'app-urls' }, S.apps.map(a => el('option', { value: `apps/${a}/` })))].filter(Boolean));
   renderBar();
@@ -206,6 +206,13 @@ function projectForm(p) {
       imagePicker(p.cover, v => { p.cover = v; }, '沒有封面（版型會自己畫一張）')),
     previewBox(p),
     checkbox(p.focus, v => { p.focus = v; }, '放在首頁的主要作品'),
+    docs.site.topics?.length ? el('div', { class: 'field' }, el('span', { class: 'label' }, '主題'),
+      el('div', { class: 'checks' }, docs.site.topics.map(tp => checkbox(p.topics?.includes(tp.id), on => {
+        const next = new Set(p.topics ?? []);
+        on ? next.add(tp.id) : next.delete(tp.id);
+        if (next.size) p.topics = docs.site.topics.map(x => x.id).filter(id => next.has(id)); else delete p.topics;
+      }, zhOf(tp.label) || tp.id))),
+      el('span', { class: 'hint' }, '這件作品屬於哪個領域（在「主題」分頁管理）。現在只有 style 14 會用到。')) : null,
     el('div', { class: 'card-foot' }, button('從清單移除', () => removeProject(p), { class: 'danger' })));
 }
 
@@ -476,6 +483,50 @@ function textTab() {
         el('div', { class: 'pair' },
           input(page.label?.zh, v => { page.label = { ...page.label, zh: v }; }, { 'aria-label': `${page.id} 的中文名稱`, lang: 'zh-Hant' }),
           input(page.label?.en, v => { page.label = { ...page.label, en: v }; }, { 'aria-label': `${page.id} 的英文名稱`, lang: 'en' }))))));
+}
+
+// ---- 主題 ----
+
+const SHOW_NAMES = [['auto', '有內容才公開（建議）'], ['true', '一定公開'], ['false', '不公開']];
+
+/** site.json 的 topics：AI、交易、程式這種領域。文章（data/posts.json）與日誌（data/log.json）還沒有表單，欄位說明在 core/README.md。 */
+function topicsTab() {
+  const s = docs.site;
+  s.topics ??= [];
+  const used = id => docs.projects.projects.some(p => p.topics?.includes(id));
+  return el('div', { class: 'stack narrow' },
+    el('h2', { class: 'page-title' }, '主題'),
+    el('p', { class: 'hint' }, '作品、文章、日誌用 topics 指到這裡的代號。「有內容才公開」的主題，要等有作品、已發表的文章或日誌（範例不算）才會出現在網站上。現在只有 style 14 會用到。'),
+    el('p', { class: 'hint' }, '文章與日誌還沒有表單：直接改 data/posts.json、posts/<代號>.<zh|en>.md、data/log.json（欄位說明在 core/README.md），再用「檢查與發布」檢查。'),
+    s.topics.map((tp, i) => el('section', { class: 'card' },
+      el('div', { class: 'sub-head' }, el('h3', {}, zhOf(tp.label) || tp.id, ' ', el('code', {}, tp.id)),
+        rowTools(s.topics, i, () => {
+          if (used(tp.id) && !confirm(`還有作品用到「${zhOf(tp.label) || tp.id}」，刪掉後存檔會被擋下來，要先把作品的主題拿掉。還是要刪嗎？`)) return;
+          s.topics.splice(i, 1); touch(); render();
+        })),
+      pair('名稱', tp, 'label'),
+      pair('首頁那一句', tp, 'line', { optional: true, hint: '英文可以空著，英文頁會顯示中文。' }),
+      pair('介紹', tp, 'intro', { multi: true, optional: true, hint: '主題頁最上面那段。' }),
+      el('div', { class: 'grid two' },
+        field('什麼時候公開', select(String(tp.show ?? 'auto'), SHOW_NAMES, v => { tp.show = v === 'auto' ? 'auto' : v === 'true'; })),
+        field('學習路線', input((tp.path ?? []).join(', '), v => { tp.path = v.split(/[,，、\s]+/).filter(Boolean); }, { placeholder: '例如：agent-architecture, mcp-basics' }),
+          '文章代號（data/posts.json 的 id），照順序，用逗號分開。')),
+      checkbox(tp.draft, v => { tp.draft = v; }, '介紹還是草稿（網站上會標「草稿」）'))),
+    newTopicForm());
+}
+
+function newTopicForm() {
+  const s = docs.site;
+  const id = el('input', { type: 'text', placeholder: '代號，例如 trading', 'aria-label': '新主題的代號' });
+  const hint = el('span', { class: 'hint' }, '小寫英文、數字和 -；之後不要改，作品和文章靠它指過來。');
+  return el('form', { class: 'card', onsubmit(e) {
+    e.preventDefault();
+    const v = id.value.trim();
+    if (!SLUG.test(v)) { hint.textContent = '代號只能用小寫英文、數字和 -，而且要用英文或數字開頭。'; return; }
+    if (s.topics.some(t => t.id === v)) { hint.textContent = `「${v}」已經有了。`; return; }
+    s.topics.push({ id: v, label: { zh: '', en: '' }, intro: null, line: null, path: [], show: 'auto', draft: true });
+    touch(); render();
+  } }, el('h3', {}, '新增主題'), el('div', { class: 'inline' }, id, el('button', { type: 'submit' }, '新增')), hint);
 }
 
 // ---- 經歷 ----

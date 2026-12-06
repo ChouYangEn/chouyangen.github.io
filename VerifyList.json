@@ -3,7 +3,7 @@
   "items": [
     {
       "id": "check-site",
-      "what": "設定檔格式、本地檔案與連結、apps 沒有平台殘留（含作品的 preview 影片與靜態圖）",
+      "what": "設定檔格式、本地檔案與連結、apps 沒有平台殘留（含作品的 preview 影片與靜態圖）；文章、正文檔與日誌（data/posts.json、posts/、data/log.json）",
       "run": [
         "node",
         "tools/check-site.mjs"
@@ -14,8 +14,8 @@
       "needs": [],
       "since": "2026-12-03",
       "status": "pass",
-      "last_run": "2026-12-05",
-      "last_result": "ok: 11 projects, 29 pages"
+      "last_run": "2026-12-07",
+      "last_result": "ok: 11 projects, 38 pages, 9 posts"
     },
     {
       "id": "core-tests",
@@ -31,8 +31,8 @@
       "needs": [],
       "since": "2026-12-03",
       "status": "pass",
-      "last_run": "2026-12-05",
-      "last_result": "68 pass"
+      "last_run": "2026-12-07",
+      "last_result": "90 pass（studio 測試偶爾在 Windows 失敗一次，重跑通過）"
     },
     {
       "id": "activity-tests",
@@ -73,6 +73,45 @@
       "status": "pass",
       "last_run": "2026-12-05",
       "last_result": "9/9 repos, 0 failed, calendar profile, 48 calls (via studio refresh)"
+    },
+    {
+      "id": "posts-log-topics",
+      "what": "Markdown 轉換器（含惡意輸入）、文章／日誌／主題的整理、pages needs、文章與日誌的檢查規則、真的資料通過檢查",
+      "run": [
+        "node",
+        "--test",
+        "tests/markdown.test.mjs",
+        "tests/posts.test.mjs",
+        "tests/posts-content.test.mjs"
+      ],
+      "cwd": ".",
+      "env": {},
+      "expect": "exit 0",
+      "needs": [],
+      "since": "2026-12-07",
+      "status": "pass",
+      "last_run": "2026-12-07",
+      "last_result": "21 pass"
+    },
+    {
+      "id": "atlas-browser",
+      "what": "style 14 每一頁在 1440／390、中英文沒有溢出與主控台錯誤；09–13 沒有出現新頁的連結（無頭 Chrome，只綁 127.0.0.1）",
+      "run": [
+        "node",
+        "tools/serve.mjs",
+        "0"
+      ],
+      "cwd": ".",
+      "env": {},
+      "expect": "manual: 開 lab/f-atlas/ 各頁與 lab/a–e 的首頁，主控台沒有錯誤、沒有左右捲動；看完結束 serve 程序",
+      "needs": [
+        "port",
+        "heavy"
+      ],
+      "since": "2026-12-07",
+      "status": "pass",
+      "last_run": "2026-12-07",
+      "last_result": "14 頁 × 1440/390 × 中英 無溢出、無錯誤（只有瀏覽器自動要的 favicon 404）；09–13 無新頁連結"
     }
   ]
 }

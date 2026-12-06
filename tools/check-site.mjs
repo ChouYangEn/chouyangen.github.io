@@ -1,10 +1,13 @@
-// 靜態檢查：設定檔格式、最近動態的資料（data/activity.json，有才檢查）、本地檔案存在、頁面內的相對連結、apps/ 沒有平台執行環境。用法：node tools/check-site.mjs
+// 靜態檢查：設定檔格式、最近動態的資料（data/activity.json，有才檢查）、文章與日誌（data/posts.json、posts/、data/log.json，有才檢查）、
+// 本地檔案存在、頁面內的相對連結、apps/ 沒有平台執行環境。用法：node tools/check-site.mjs
+// 錯誤要修好（結束代碼 1）；提醒（例如精選筆記的引文太長）只印出來，不擋。
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { read, validate, validateActivity, brokenLinks, FILES } from './content.mjs';
+import { read, validate, validateActivity, validatePosts, validateLog, brokenLinks, FILES } from './content.mjs';
 import { allowList } from '../core/activity.js';
 
 const errors = [];
+const warnings = [];
 const data = read('projects');
 const site = read('site');
 errors.push(...validate(site, data));
@@ -12,6 +15,24 @@ if (existsSync(FILES.activity)) {
   let raw = null;
   try { raw = read('activity'); } catch { errors.push(`${FILES.activity}: 格式壞了，重新跑一次 node tools/activity.mjs --local`); }
   if (raw) errors.push(...validateActivity(raw, allowList(site.activity, data.projects).repos).map(e => `${FILES.activity}: ${e}`));
+}
+let posts = null;
+if (existsSync(FILES.posts)) {
+  try { posts = read('posts'); } catch { errors.push(`${FILES.posts}: 格式壞了（不是正確的 JSON）`); }
+  if (posts) {
+    const result = validatePosts(posts, site, data);
+    errors.push(...result.errors.map(e => `${FILES.posts}: ${e}`));
+    warnings.push(...result.warnings.map(e => `${FILES.posts}: ${e}`));
+    // 沒有 .nojekyll 時 GitHub Pages 會先跑 Jekyll，posts/*.md 上線後的樣子就不一定跟本機預覽一樣
+    if (Array.isArray(posts.posts) && posts.posts.some(p => p?.status === 'published') && !existsSync('.nojekyll')) {
+      errors.push('.nojekyll: 有已發表的文章，根目錄要有 .nojekyll（空檔案），上線的正文才會跟本機一樣');
+    }
+  }
+}
+if (existsSync(FILES.log)) {
+  let raw = null;
+  try { raw = read('log'); } catch { errors.push(`${FILES.log}: 格式壞了（不是正確的 JSON）`); }
+  if (raw) errors.push(...validateLog(raw, site, data, posts).map(e => `${FILES.log}: ${e}`));
 }
 const walk = d => existsSync(d) ? readdirSync(d).flatMap(f => {
   const p = join(d, f);
@@ -25,5 +46,7 @@ for (const f of pages) {
   if (leftovers.test(html)) errors.push(`${f}: platform leftovers`);
   for (const url of brokenLinks(html, f)) errors.push(`${f}: broken link ${url}`);
 }
+if (warnings.length) console.warn(warnings.map(w => `提醒 ${w}`).join('\n'));
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-console.log(`ok: ${data.projects.length} projects, ${pages.length} pages`);
+const n = Array.isArray(posts?.posts) ? posts.posts.length : null;
+console.log(`ok: ${data.projects.length} projects, ${pages.length} pages${n != null ? `, ${n} posts` : ''}`);

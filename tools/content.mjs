@@ -1,13 +1,20 @@
 // 設定檔的讀寫、驗證與匯入規則。import-app、check-site、studio 共用這一份。
 // 函式的 root 是網站資料夾，預設是目前的資料夾。
-import { readFileSync, writeFileSync, existsSync, renameSync, rmSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, renameSync, rmSync, statSync, readdirSync } from 'node:fs';
 import { join, resolve, dirname, sep } from 'node:path';
 import { isUtf8 } from 'node:buffer';
 import { randomBytes } from 'node:crypto';
 import { DATE, NOW, inOrder } from '../core/journey.js';
 import { SCHEMA, DAY, REPO, ITEM_ID, MAX_ITEMS, weekRange, repoOf } from '../core/activity.js';
+import { KINDS, STATUSES, LANGS } from '../core/posts.js';
+import { SHOW } from '../core/topics.js';
+import { parseMarkdown, quotedText, headings, textLength, safeHref, safeSrc } from '../core/markdown.js';
 
-export const FILES = { site: 'data/site.json', projects: 'data/lab-projects.json', activity: 'data/activity.json' };
+export const FILES = { site: 'data/site.json', projects: 'data/lab-projects.json', activity: 'data/activity.json', posts: 'data/posts.json', log: 'data/log.json' };
+/** 文章正文放這裡：posts/<id>.<lang>.md，不寫檔頭。 */
+export const POSTS_DIR = 'posts';
+/** 精選筆記裡引文（> 開頭）合計超過這麼多字就提醒（中文一字算一，英文一個字算一）。 */
+export const QUOTE_LIMIT = 150;
 export const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 export const BLOCK_TYPES = ['text', 'projects', 'links', 'image', 'embed'];
 export const TYPES = ['hosted', 'external', 'repo', 'game'];
@@ -93,6 +100,7 @@ export function validate(site, data, root = '.') {
     bad(both(label), `分類「${id}」：中文和英文名稱都要填`);
   }
   const slugs = new Set();
+  const topicIds = topicIdsOf(site);
   for (const p of data.projects) {
     if (!isObject(p)) { errors.push('作品清單裡有一筆格式壞了'); continue; }
     const at = `作品${name(p)}`;
@@ -102,6 +110,10 @@ export function validate(site, data, root = '.') {
     bad(both(p.title), `${at}：中文和英文標題都要填`);
     bad(both(p.summary), `${at}：中文和英文簡介都要填`);
     bad(Object.hasOwn(data.categories, p.category ?? ''), `${at}：要選一個分類`);
+    if (p.topics !== undefined) {
+      if (!Array.isArray(p.topics)) errors.push(`${at}：主題要是一個清單`);
+      else for (const id of p.topics) bad(topicIds.has(id), `${at}：主題「${id}」不在網站的 topics 裡`);
+    }
     bad(Array.isArray(p.tags) && p.tags.every(t => typeof t === 'string' && t.trim()), `${at}：標籤格式不對`);
     bad(TYPES.includes(p.type), `${at}：要選作品類型`);
     bad(OPEN.includes(p.open), `${at}：要選打開方式`);
@@ -118,6 +130,8 @@ export function validate(site, data, root = '.') {
   if (site.photo) local(site.photo, '照片');
   validateJourney(site, errors, local);
   validateActivitySettings(site, data, errors);
+  validateTopics(site, errors);
+  validateExtras(site, errors, local);
 
   const pages = new Set();
   for (const page of site.pages) {
@@ -127,6 +141,7 @@ export function validate(site, data, root = '.') {
     pages.add(page.id);
     bad(both(page.label), `${at}：中文和英文名稱都要填`);
     bad(typeof page.file === 'string' && /^[a-z0-9-]+\.html(\?id=[a-z0-9-]+)?$/.test(page.file), `${at}：檔名格式不對`);
+    if (page.needs !== undefined) bad(typeof page.needs === 'string' && SLUG.test(page.needs), `${at}：needs 要是一個小寫英文的名字，例如 writing`);
     for (const [i, b] of list(page.blocks).entries()) {
       const where = `${at}第 ${i + 1} 個板塊`;
       if (!isObject(b)) { errors.push(`${where}：格式壞了`); continue; }
@@ -269,6 +284,211 @@ function validateActivitySettings(site, data, errors) {
       bad(ITEM_ID.test(id), `最近動態：${key === 'hide' ? '藏起來' : '釘選'}的項目「${id.slice(0, 80)}」格式不對`);
     }
   }
+}
+
+/* ---------- 主題、文章、日誌（新的網站結構；格式說明在 core/README.md） ---------- */
+
+/** 中文一定要有、英文可以是 null 的兩格（文章標題、日誌、主題介紹）。optional 是 true 時整個 null 也可以。 */
+const zhFirst = (v, optional = false) => v == null ? optional
+  : isObject(v) && typeof v.zh === 'string' && v.zh.trim() !== '' && (v.en == null || typeof v.en === 'string');
+const topicIdsOf = site => new Set(list(site?.topics).filter(t => isObject(t) && typeof t.id === 'string').map(t => t.id));
+/** 網站裡的相對路徑要找得到檔案（資料夾就找 index.html）；https:// 不檢查。 */
+const localChecker = (root, errors) => (url, at) => {
+  if (!safeUrl(url)) return errors.push(`${at}：網址「${String(url ?? '').slice(0, 100)}」不能用，要是 https:// 開頭或網站裡的相對路徑`);
+  if (isRemote(url)) return;
+  const file = join(root, fileOf(url));
+  if (!existsSync(fileOf(url).endsWith('/') ? join(file, 'index.html') : file)) errors.push(`${at}：找不到檔案 ${url}`);
+};
+
+/** site.json 的 topics：AI、交易、程式這種「領域」。作品、文章、日誌用 topics: [id] 指過來。 */
+function validateTopics(site, errors) {
+  if (site.topics === undefined) return;
+  if (!Array.isArray(site.topics)) return errors.push('主題：topics 要是一個清單');
+  const bad = (ok, message) => { if (!ok) errors.push(message); };
+  const ids = new Set();
+  for (const [i, t] of site.topics.entries()) {
+    if (!isObject(t)) { errors.push(`主題第 ${i + 1} 個：格式壞了`); continue; }
+    const at = `主題「${zhOr(t.label, t.id ?? `第 ${i + 1} 個`)}」`;
+    bad(SLUG.test(t.id ?? '') && !ids.has(t.id), `${at}：代號要是獨一無二的小寫英文、數字和 -`);
+    ids.add(t.id);
+    bad(both(t.label), `${at}：中文和英文名稱都要填`);
+    bad(zhFirst(t.intro, true), `${at}：介紹要有中文（英文可以是 null），或整個是 null`);
+    bad(zhFirst(t.line, true), `${at}：首頁那一句要有中文（英文可以是 null），或整個是 null`);
+    if (t.path !== undefined) bad(Array.isArray(t.path) && t.path.every(id => typeof id === 'string' && SLUG.test(id)), `${at}：學習路線（path）要是文章代號的清單`);
+    bad(t.show === undefined || SHOW.includes(t.show), `${at}：show 只能是 true、false 或 "auto"（有內容才公開）`);
+    bad(t.draft === undefined || typeof t.draft === 'boolean', `${at}：draft（文字還是草稿）只能是 true 或 false`);
+  }
+}
+
+/** site.json 裡給新版型用的選填欄位：identity（主線一句）、capabilities（能力）、play（小遊戲區的位置）。 */
+function validateExtras(site, errors, local) {
+  const bad = (ok, message) => { if (!ok) errors.push(message); };
+  if (site.identity != null) {
+    const v = site.identity;
+    if (!isObject(v)) errors.push('主線一句（identity）：格式壞了，要像 { "text": { "zh": "…", "en": "…" }, "draft": true }');
+    else {
+      bad(both(v.text), '主線一句（identity）：中文和英文都要填');
+      bad(v.draft === undefined || typeof v.draft === 'boolean', '主線一句（identity）：draft 只能是 true 或 false');
+    }
+  }
+  for (const [key, name] of [['capabilities', '能力'], ['play', '小遊戲區']]) {
+    const items = site[key];
+    if (items === undefined) continue;
+    if (!Array.isArray(items)) { errors.push(`${name}（${key}）：要是一個清單`); continue; }
+    const ids = new Set();
+    for (const [i, c] of items.entries()) {
+      if (!isObject(c)) { errors.push(`${name}第 ${i + 1} 個：格式壞了`); continue; }
+      const at = `${name}「${zhOr(c.label, c.id ?? `第 ${i + 1} 個`)}」`;
+      bad(SLUG.test(c.id ?? '') && !ids.has(c.id), `${at}：代號要是獨一無二的小寫英文、數字和 -`);
+      ids.add(c.id);
+      bad(both(c.label), `${at}：中文和英文名稱都要填`);
+      bad(zhFirst(c.text, true), `${at}：說明要有中文（英文可以是 null），或整個是 null`);
+      if (c.url != null) local(c.url, `${at}的連結`);
+      bad(c.placeholder === undefined || typeof c.placeholder === 'boolean', `${at}：「待補」只能是 true 或 false`);
+    }
+  }
+}
+
+const walkInline = nodes => nodes.flatMap(n => [n, ...walkInline(n.children ?? [])]);
+/** 正文裡所有的行內節點（連結、圖片……）。 */
+const inlineNodes = blocks => blocks.flatMap(b =>
+  b.type === 'quote' ? inlineNodes(b.children) : b.type === 'list' ? b.items.flatMap(inlineNodes)
+  : b.type === 'table' ? [b.head, ...b.rows].flat().flatMap(walkInline) : walkInline(b.children ?? []));
+
+/**
+ * data/posts.json 與 posts/ 裡的正文。回傳 { errors, warnings }：errors 要修好才能發布，warnings 是提醒（例如精選筆記的引文太長）。
+ * site／data 是 site.json 與 lab-projects.json（主題、作品代號要對得上）。格式說明在 core/README.md。
+ */
+export function validatePosts(raw, site, data, root = '.') {
+  const errors = [], warnings = [];
+  if (!isObject(raw) || !Array.isArray(raw.posts)) return { errors: ['格式壞了：要是 { "posts": [ … ] }'], warnings };
+  const bad = (ok, message) => { if (!ok) errors.push(message); };
+  const warn = (ok, message) => { if (!ok) warnings.push(message); };
+  const local = localChecker(root, errors);
+  const topics = topicIdsOf(site);
+  const projects = new Set(list(data?.projects).filter(isObject).map(p => p.slug));
+  const ids = new Set(raw.posts.filter(isObject).map(p => p.id));
+  const seen = new Set();
+  for (const [i, p] of raw.posts.entries()) {
+    if (!isObject(p)) { errors.push(`第 ${i + 1} 篇文章：格式壞了`); continue; }
+    const at = `文章「${zhOr(p.title, p.id ?? `第 ${i + 1} 篇`)}」`;
+    bad(typeof p.id === 'string' && SLUG.test(p.id) && !reserved(p.id) && p.id.length <= 80 && !seen.has(p.id), `${at}：代號要是獨一無二的小寫英文、數字和 -（它也是正文的檔名）`);
+    seen.add(p.id);
+    bad(KINDS.includes(p.kind), `${at}：類型要是 article（原創）、tutorial（教學）或 note（精選筆記）`);
+    if (p.status === 'draft') errors.push(`${at}：草稿不要放進 posts.json（這個檔案是公開的）。還沒寫好就先改成 planned（只顯示標題），寫好再改成 published`);
+    else bad(STATUSES.includes(p.status), `${at}：狀態要是 published（公開）或 planned（規劃中，只顯示標題）`);
+    bad(zhFirst(p.title), `${at}：標題要有中文（英文可以是 null）`);
+    bad(zhFirst(p.summary, true), `${at}：摘要要有中文（英文可以是 null），或整個是 null`);
+    const published = p.status === 'published';
+    if (published) bad(isDay(p.date), `${at}：已發表的文章要有日期，像 2026-12-06`);
+    else bad(p.date == null || isDay(p.date), `${at}：日期要像 2026-12-06，或是 null`);
+    bad(p.updated == null || isDay(p.updated), `${at}：更新日期要像 2026-12-06，或是 null`);
+    if (isDay(p.date) && isDay(p.updated)) bad(p.date <= p.updated, `${at}：更新日期 ${p.updated} 早於發表日期 ${p.date}`);
+    if (p.topics !== undefined && !Array.isArray(p.topics)) errors.push(`${at}：主題要是一個清單`);
+    else for (const id of list(p.topics)) bad(topics.has(id), `${at}：主題「${id}」不在網站的 topics 裡`);
+    bad(p.tags === undefined || Array.isArray(p.tags) && p.tags.every(t => typeof t === 'string' && t.trim()), `${at}：標籤格式不對`);
+    const langs = p.langs ?? [];
+    if (!Array.isArray(langs) || !langs.every(l => LANGS.includes(l)) || new Set(langs).size !== langs.length) errors.push(`${at}：langs 只能列 "zh"、"en"，不能重複`);
+    else if (published) {
+      bad(langs.length > 0, `${at}：已發表的文章要至少有一個語言的正文（langs）`);
+      for (const lang of langs) body(p, lang, at);
+    }
+    if (p.refs != null) {
+      if (!isObject(p.refs)) errors.push(`${at}：相關（refs）要像 { "projects": [], "posts": [] }`);
+      else {
+        for (const s of list(p.refs.projects)) bad(projects.has(s), `${at}：相關作品「${s}」不存在`);
+        for (const id of list(p.refs.posts)) bad(ids.has(id) && id !== p.id, `${at}：相關文章「${id}」不存在`);
+      }
+    }
+    if (p.series != null) bad(isObject(p.series) && SLUG.test(p.series.id ?? '') && Number.isSafeInteger(p.series.order) && p.series.order >= 1, `${at}：系列要像 { "id": "agent-path", "order": 1 }`);
+    if (p.tested != null) bad(isObject(p.tested) && (p.tested.env == null || typeof p.tested.env === 'string') && (p.tested.on == null || isDay(p.tested.on)), `${at}：適用環境要像 { "env": "Node 24", "on": "2026-12-01" }`);
+    bad(p.sample === undefined || typeof p.sample === 'boolean', `${at}：sample（範例）只能是 true 或 false`);
+    if (p.kind === 'note') validateSource(p.source, at, errors);
+    else bad(p.source == null, `${at}：只有精選筆記（note）才有來源（source）`);
+  }
+  for (const t of list(site?.topics)) {
+    if (isObject(t)) for (const id of list(t.path)) bad(ids.has(id), `主題「${zhOr(t.label, t.id)}」的學習路線：找不到文章「${id}」`);
+  }
+  const dir = join(root, POSTS_DIR);
+  if (existsSync(dir)) {
+    for (const f of readdirSync(dir)) {
+      if (f.startsWith('.')) continue;
+      const m = f.match(/^([a-z0-9][a-z0-9-]*)\.(zh|en)\.md$/);
+      if (!m) { warnings.push(`${POSTS_DIR}/${f}：檔名要像 <代號>.zh.md 或 <代號>.en.md，網站不會讀它`); continue; }
+      const post = raw.posts.find(p => isObject(p) && p.id === m[1]);
+      warn(post?.status === 'published' && list(post.langs).includes(m[2]), `${POSTS_DIR}/${f}：posts.json 裡這篇沒有公開這個語言（status、langs），網站不會顯示它`);
+    }
+  }
+  return { errors, warnings };
+
+  function body(p, lang, at) {
+    const rel = `${POSTS_DIR}/${p.id}.${lang}.md`;
+    const file = join(root, rel);
+    if (!existsSync(file)) return errors.push(`${at}：找不到正文 ${rel}`);
+    const text = readFileSync(file, 'utf8');
+    if (/^﻿?---\s*$/.test(text.split(/\r?\n/, 1)[0])) errors.push(`${at}：${rel} 不要寫檔頭（--- 開頭的那一段）；標題、日期都寫在 posts.json`);
+    const blocks = parseMarkdown(text);
+    for (const node of inlineNodes(blocks)) {
+      if (node.type === 'image') {
+        const src = safeSrc(node.url);
+        if (!src) errors.push(`${at}：${rel} 的圖片網址「${node.url.slice(0, 100)}」不能用（只收 https:// 或網站裡的相對路徑）`);
+        else if (!isRemote(src)) local(src, `${at}：${rel} 的圖片`);
+      }
+      if (node.type === 'link') {
+        const other = node.url.match(/^post:(.*)$/);
+        if (other) bad(ids.has(other[1]), `${at}：${rel} 連到的文章「${other[1]}」不存在`);
+        else if (!safeHref(node.url)) warnings.push(`${at}：${rel} 的連結「${node.url.slice(0, 80)}」不能用，網站上只會留文字`);
+        else if (!/^(https?:|mailto:|#)/i.test(node.url.trim())) local(node.url.trim(), `${at}：${rel} 的連結`);
+      }
+    }
+    if (p.kind === 'note') {
+      const n = textLength(quotedText(blocks));
+      warn(n <= QUOTE_LIMIT, `${at}：${rel} 的引文合計約 ${n} 字，超過 ${QUOTE_LIMIT}；請少引一點、多用自己的話（規則見 core/README.md「精選筆記」）`);
+      warn(headings(blocks).some(h => /我的看法|my take/i.test(h)), `${at}：${rel} 沒有「我的看法」（My take）段落；只有摘要、沒有自己看法的筆記不要發`);
+    }
+  }
+}
+
+/** 精選筆記的來源卡：原文標題、作者、網址（https）、讀的日期一定要有。 */
+function validateSource(s, at, errors) {
+  const bad = (ok, message) => { if (!ok) errors.push(message); };
+  if (!isObject(s)) return errors.push(`${at}：精選筆記一定要有來源（source）：原文標題、作者、網址、讀的日期`);
+  const text = v => typeof v === 'string' && v.trim() !== '';
+  bad(text(s.title), `${at}：來源要寫原文標題（source.title）`);
+  bad(text(s.author), `${at}：來源要寫作者或組織（source.author）`);
+  bad(isRemote(s.url), `${at}：來源網址（source.url）要是 https:// 開頭`);
+  bad(isDay(s.accessed), `${at}：來源要寫讀的日期（source.accessed），像 2026-12-06`);
+  bad(s.site == null || typeof s.site === 'string', `${at}：出處（source.site）要是文字或 null`);
+  bad(s.published == null || isDay(s.published), `${at}：原文日期（source.published）要像 2026-11-20，或是 null`);
+  bad(s.license == null || text(s.license), `${at}：授權（source.license）要是文字（例如 "CC BY 4.0"）或 null`);
+}
+
+/** data/log.json：手寫的日誌。一條一句，中文一定要有、英文可以是 null。posts 是 data/posts.json（文章代號要對得上），沒有就不檢查。 */
+export function validateLog(raw, site, data, posts = null) {
+  if (!isObject(raw) || !Array.isArray(raw.entries)) return ['格式壞了：要是 { "entries": [ … ] }'];
+  const errors = [];
+  const bad = (ok, message) => { if (!ok) errors.push(message); };
+  const topics = topicIdsOf(site);
+  const projects = new Set(list(data?.projects).filter(isObject).map(p => p.slug));
+  const postIds = isObject(posts) ? new Set(list(posts.posts).filter(isObject).map(p => p.id)) : null;
+  for (const [i, e] of raw.entries.entries()) {
+    if (!isObject(e)) { errors.push(`日誌第 ${i + 1} 條：格式壞了`); continue; }
+    const at = `日誌第 ${i + 1} 條（${typeof e.date === 'string' ? e.date.slice(0, 10) : '沒有日期'}）`;
+    bad(isDay(e.date), `${at}：日期要像 2026-12-06`);
+    bad(zhFirst(e.text), `${at}：要有中文（英文可以是 null）`);
+    if (e.topics !== undefined && !Array.isArray(e.topics)) errors.push(`${at}：主題要是一個清單`);
+    else for (const id of list(e.topics)) bad(topics.has(id), `${at}：主題「${id}」不在網站的 topics 裡`);
+    if (e.refs != null) {
+      if (!isObject(e.refs)) errors.push(`${at}：相關（refs）要像 { "projects": [], "posts": [] }`);
+      else {
+        for (const s of list(e.refs.projects)) bad(projects.has(s), `${at}：相關作品「${s}」不存在`);
+        if (postIds) for (const id of list(e.refs.posts)) bad(postIds.has(id), `${at}：相關文章「${id}」不存在`);
+      }
+    }
+    bad(e.pin === undefined || typeof e.pin === 'boolean', `${at}：釘選（pin）只能是 true 或 false`);
+    bad(e.sample === undefined || typeof e.sample === 'boolean', `${at}：sample（範例）只能是 true 或 false`);
+  }
+  return errors;
 }
 
 /**

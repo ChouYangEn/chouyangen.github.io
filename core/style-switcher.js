@@ -21,7 +21,11 @@ const STYLES = [
   ['13F', '黃昏到黎明 Dusk to Dawn', 'lab/e-chapters/index.html?theme=f'],
   ['13G', '畫廊白 Gallery White', 'lab/e-chapters/index.html?theme=g'],
   ['13H', '色塊 Colour Block', 'lab/e-chapters/index.html?theme=h'],
+  ['14A', '地圖 Atlas', 'lab/f-atlas/index.html?theme=a'],
+  ['14B', '地圖・石墨 Atlas Graphite', 'lab/f-atlas/index.html?theme=b'],
 ];
+// a folder with several looks remembers its pick per session under its own key
+const SKIN_KEYS = { 'lab/f-atlas/': 'atlas-skin' };
 
 const host = document.createElement('div');
 const root = host.attachShadow({ mode: 'open' });   // 跟各款的樣式互不影響
@@ -46,8 +50,9 @@ const button = root.querySelector('button');
 const nav = root.querySelector('nav');
 const here = location.href.replace(/[?#].*$/, '').replace(/\/$/, '/index.html');
 // one folder can hold several themes (?theme=); the current one is the parameter in the URL, else the one the page remembered
+const skinKey = Object.entries(SKIN_KEYS).find(([folder]) => here.startsWith(new URL(folder, ROOT).href))?.[1] ?? 'chapters-skin';
 let skin = null;
-try { skin = new URLSearchParams(location.search).get('theme') || sessionStorage.getItem('chapters-skin') || 'a'; } catch { skin = 'a'; }
+try { skin = new URLSearchParams(location.search).get('theme') || sessionStorage.getItem(skinKey) || 'a'; } catch { skin = 'a'; }
 
 const link = (number, name, file, out = false) => {
   const a = document.createElement('a');

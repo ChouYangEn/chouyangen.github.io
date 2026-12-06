@@ -98,6 +98,10 @@ test('apps, lab and data are not served on the studio port, only on the preview 
     assert.ok(!res.text.includes(studio.token));
   }
   for (const path of ['/core/site.js', '/core/gallery.js', '/core/journey.js', '/core/preview.js']) assert.equal((await call(path)).status, 200, path);
+  // 畫面 import core/site.js，它再 import 的檔案也要拿得到，不然整個 studio 打不開
+  const imports = [...readFileSync('core/site.js', 'utf8').matchAll(/^import .* from '\.\/([a-z-]+\.js)';/gm)].map(m => m[1]);
+  assert.ok(imports.length >= 8);
+  for (const file of imports) assert.equal((await call(`/core/${file}`)).status, 200, file);
   assert.equal((await call('/apps/synox/', { to: previewPort })).status, 200);
   assert.equal((await call('/lab/demo/', { to: previewPort })).status, 200);
   assert.ok(!(await call('/', { to: previewPort })).text.includes(studio.token));
@@ -195,6 +199,26 @@ test('invalid data is refused with readable errors and nothing is written', asyn
   assert.match(res.json.errors[0], /^作品「SYNOX」：中文和英文標題都要填/);
   assert.equal(readFileSync(join(root, 'data/site.json'), 'utf8'), site);
   assert.equal((await call('/api/save', { method: 'POST', headers: auth(), body: 'not json' })).status, 400);
+});
+
+test('topics, page needs and project topics survive a save; a topic nobody defined is refused', async () => {
+  const s = await state();
+  assert.ok(s.site.topics.length >= 3 && s.site.pages.some(p => p.needs === 'writing'));
+  s.site.topics.push({ id: 'games', label: { zh: '遊戲', en: 'Games' }, intro: null, line: { zh: '只有中文', en: '' }, path: [], show: false, draft: true });
+  s.projects.projects.at(-1).topics = ['games'];
+  const res = await save(s.site, s.projects, s.versions);
+  assert.equal(res.status, 200, res.text);
+  const site = read('site', root), projects = read('projects', root);
+  assert.deepEqual(site.topics.at(-1), { id: 'games', label: { zh: '遊戲', en: 'Games' }, intro: null, line: { zh: '只有中文', en: '' }, path: [], show: false, draft: true });
+  assert.deepEqual(site.topics.slice(0, -1), s.site.topics.slice(0, -1));
+  assert.deepEqual(site.pages, s.site.pages);
+  assert.deepEqual(site.identity, s.site.identity);
+  assert.deepEqual(projects.projects.at(-1).topics, ['games']);
+  const again = await state();
+  again.projects.projects[0].topics = ['nobody'];
+  const refused = await save(again.site, again.projects, again.versions);
+  assert.equal(refused.status, 422);
+  assert.match(refused.json.errors.join('\n'), /主題「nobody」不在網站的 topics 裡/);
 });
 
 test('importing one page places it verbatim and suggests an entry', async () => {
