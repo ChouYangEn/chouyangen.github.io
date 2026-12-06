@@ -3,8 +3,9 @@
 - `data/site.json`：個人介紹、選單、經歷、介面文字（中英）
 - `data/lab-projects.json`：作品清單
 - `data/activity.json`：GitHub 上的公開活動（機器產生，見「最近在做什麼」）
+- `data/posts.json`＋`posts/<id>.<lang>.md`：文章的清單與正文；`data/log.json`：手寫的日誌（見「主題、文章、日誌」）
 - `core/site.js`：讀內容、雙語、經歷、Gallery、開啟作品、預覽短片、捲動位置（沒有樣式）
-- `core/gallery.js`、`core/journey.js`、`core/preview.js`、`core/activity.js`：上面用到的純邏輯（不碰畫面，`node --test` 測得到）
+- `core/gallery.js`、`core/journey.js`、`core/preview.js`、`core/activity.js`、`core/posts.js`、`core/log.js`、`core/topics.js`、`core/markdown.js`：上面用到的純邏輯（不碰畫面，`node --test` 測得到）
 - `lab/<版型>/`：只有畫面，內容一律從 core 拿
 
 ```js
@@ -263,3 +264,125 @@ main.append(...renderBlocks(site, page, project => card(project)));   // 放在 
 | `embed` | `url` |
 
 內容平常用 studio 改（雙擊 `studio.cmd`，說明在根目錄的 README；經歷在「經歷」分頁）。命令列也可以：`node tools/import-app.mjs <html 或資料夾> <代號>`，再改 `data/lab-projects.json` 那一筆。
+
+## 主題、文章、日誌（新的網站結構）
+
+目前只有 style 14（`lab/f-atlas/`）用到；其他版型看不到、也不會多抓檔案。原則跟上面一樣：只加不改、缺了一律有樣子、core 給資料不給樣式。
+
+### 只在有那一頁的版型出現：`pages[].needs` 與 `loadSite({ supports })`
+
+```jsonc
+{ "id": "writing", "file": "writing.html", "label": { "zh": "寫作", "en": "Writing" }, "show": true, "needs": "writing" }
+```
+
+```js
+const site = await loadSite({ posts: true, log: true, supports: ['writing', 'log', 'topic', 'post'] });
+```
+
+- 寫了 `needs` 的頁，只有版型的 `supports` 有那個名字才會出現在 `site.pages`（和 `site.page(id)`）；沒有那一頁的版型就不會畫出壞連結。沒寫 `needs` 的頁照舊。
+
+### 主題（`data/site.json` 的 `topics`）
+
+```jsonc
+"topics": [
+  { "id": "ai",                                   // 小寫英文、數字和 -；作品、文章、日誌用 topics: ["ai"] 指過來
+    "label": { "zh": "AI 研究", "en": "AI research" },   // 兩個都要填
+    "line":  { "zh": "…", "en": null },           // 首頁磁貼那一句；中文要有，英文可以是 null（英文頁顯示中文）；整個可以是 null
+    "intro": { "zh": "…", "en": null },           // 主題頁開場，同上
+    "path": ["agent-architecture", "mcp-basics"], // 學習路線：文章 id，照順序
+    "show": "auto",                               // "auto"（有內容才公開）| true | false
+    "draft": true }                               // 文字還是草稿，畫面標「草稿」
+]
+```
+
+作品（`data/lab-projects.json`）可以多一個 `"topics": ["ai"]`。`category` 是作品是什麼、`tags` 是技術、`topics` 是屬於哪個領域。
+
+```js
+site.topics        // [{ id, label, line, intro, show, draft, projects, posts（已發表）, planned, path（文章，照順序）, entries（日誌）, latest, count, public }]
+site.topic('ai')
+```
+
+- `public`：`show` 是 `"auto"` 時，作品＋已發表文章＋日誌（含 GitHub 自動項目）合計大於 0 才是 `true`。範例（`sample: true`）不算，免得空主題被範例撐起來。
+- 要算得準，版型要 `loadSite({ posts: true, log: true })`；沒載時只算作品。
+
+### 文章（`data/posts.json`＋`posts/<id>.<lang>.md`）
+
+```jsonc
+{ "posts": [
+  { "id": "mcp-basics",                 // 小寫英文、數字和 -；也是正文檔名 posts/mcp-basics.zh.md
+    "kind": "tutorial",                 // article（原創）| tutorial（教學）| note（精選筆記）
+    "status": "published",              // published | planned（只顯示標題，淡色、不能點）。草稿不要放進這個檔：它是公開的，check-site 會擋
+    "title": { "zh": "…", "en": null }, // 中文一定要有，英文可以是 null
+    "summary": { "zh": "…", "en": null },        // 一句，可以是 null
+    "date": "2026-12-06",               // 已發表的一定要有；planned 可以是 null
+    "updated": null,
+    "topics": ["ai"], "tags": ["MCP"],
+    "langs": ["zh"],                    // 有哪幾個語言的正文檔；已發表的至少一個
+    "refs": { "projects": ["synox"], "posts": [] },
+    "series": { "id": "ai-path", "order": 2 },          // 選填
+    "tested": { "env": "Node 24", "on": "2026-12-01" },  // 選填：教學的適用環境、最後驗證日
+    "source": null,                     // 只有 note 才有，見下面
+    "sample": false }                   // 範例：畫面標「範例」，不算進主題與文章數
+] }
+```
+
+- 正文是 Markdown，**不寫檔頭**（標題、日期都在 posts.json）。根目錄有 `.nojekyll`，GitHub Pages 會照原樣放上去。
+- 支援：`##` 標題（`#` 也畫成 `<h2>`，頁面的 `<h1>` 是文章標題）、段落、清單（可以有層次）、`>` 引文、``` 程式碼區塊、`---`、表格、`` `行內碼` ``、粗體、斜體、刪除線、連結、圖片。原始 HTML 照字面顯示。
+- 連結只收 `https:`、`http:`、`mailto:`、`#錨點`、網站裡的相對路徑（從網站根目錄算，例如 `apps/guitar/`）；連到另一篇寫 `[文字](post:<id>)`。圖片只收 `https:` 與相對路徑，建議放 `assets/posts/<id>/`。
+- `node tools/check-site.mjs` 會檢查：正文檔在、沒有檔頭、圖片和相對連結找得到、`post:` 指得到、主題與作品代號對得上、學習路線的文章存在。
+
+```js
+site.posts                           // published＋planned（已發表的新到舊，再來規劃中照檔案順序）
+site.post(id)
+site.postsBy({ topic, kind, status, year, sample })
+site.postYears()
+await site.postBody(post, { postUrl: id => `post.html?id=${id}` })
+                                     // { status: 'ok'|'missing'|'planned', lang, fallback, nodes }：nodes 是已建好的元素（用 el()，沒有 innerHTML）
+                                     // 目前語言沒有正文就用另一個（fallback: true，畫面要寫「這篇目前只有中文」）
+```
+
+`title`、`summary` 的英文是 null 時，core 會用中文補上並加 `enMissing: true`，`site.t(post.title)` 照常可用。
+
+#### 精選筆記（`kind: "note"`）
+
+```jsonc
+"source": { "title": "原文標題", "author": "作者或組織", "site": "出處", "url": "https://…",
+            "published": "2026-11-20", "accessed": "2026-12-06", "license": null }
+```
+
+- `title`、`author`、`url`（https）、`accessed` 一定要有，沒有就擋。
+- 規則【推測：依台灣著作權法第 52、64 條的一般理解整理，沒有核對條文，不是法律意見】：重點用自己的話寫，不整段翻譯；引文每則一兩句、全篇合計約 150 字內（check-site 超過會提醒）；一定要有「我的看法」（My take）段落（沒有會提醒）；不複製原文的圖表與大段程式碼；標題用自己的（例如「讀後筆記：…」）；付費內容只寫看法與連結。
+- 有 `contact.email` 時，style 14 的筆記頁尾會多一句「作者若希望撤下或修改，請來信」。
+
+### 日誌（`data/log.json`）
+
+```jsonc
+{ "entries": [
+  { "date": "2026-12-06",                        // 一天可以多條
+    "text": { "zh": "…", "en": null },           // 一句，動詞開頭的完成事項；中文一定要有，英文可以是 null
+    "topics": ["ai"],
+    "refs": { "projects": ["synox"], "posts": ["mcp-basics"] },
+    "pin": false,                                // 首頁優先顯示
+    "sample": false }                            // 範例
+] }
+```
+
+這個檔是公開的，寫進去的都會被看到。為什麼不寫進 `activity.json`：那個檔每天被機器整份重寫。每週一句、「正在做」照舊寫在 `site.json` 的 `activity`。
+
+```js
+site.log.entries     // 手寫＋GitHub 自動項目，新到舊（同一天手寫的在前）：{ date, source: 'owner'|'github', text, topics, refs, url, pin, sample, project? }
+site.log.weeks       // 按 ISO 週分組，新的週在前：[{ week, from, to, note（每週一句）, numbers（{ commits, releases }，資料涵蓋那週才有）, entries }]
+site.log.latest(3)   // 首頁用：手寫的優先（釘選的最前面），不夠再補 GitHub 項目
+```
+
+GitHub 項目屬於哪個主題，看它的作品的 `topics`。
+
+### 其他選填欄位（`data/site.json`）
+
+| 欄位 | 格式 | 用在 |
+|---|---|---|
+| `identity` | `{ "text": { "zh", "en" }, "draft": true }` | 首頁的主線一句；`draft` 時標「草稿」 |
+| `capabilities` | `[{ "id", "label": { "zh", "en" }, "text": { "zh", "en" } 或 null, "placeholder": true }]` | 關於頁「能做的事」；`placeholder` 或沒有 `text` 時畫成待補 |
+| `play` | `[{ "id", "label", "text", "url": null, "placeholder": true }]` | 作品頁的小遊戲區；`url` 是 null 或 `placeholder` 時不連結 |
+
+studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日誌目前直接改 JSON 和 `.md`，再跑 `node tools/check-site.mjs`。
