@@ -2382,6 +2382,179 @@
           }
         ]
       }
+    },
+    {
+      "id": "col-itv-1-design",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "只建畫面上那幾格：Infinity Treeview 怎麼設計",
+        "en": "Build only the cells on screen: how Infinity Treeview is designed"
+      },
+      "summary": {
+        "zh": "ttk.Treeview 一百萬列要 7 秒、多吃近 700 MB；Infinity Treeview 只建「可見列 × 欄」個 Label，捲動只改一個起始索引，再加上一套動作前可改寫或取消的 Hook 管線。欄沒有虛擬化，這是它的代價。",
+        "en": "A million rows take ttk.Treeview 7 seconds and almost 700 MB more; Infinity Treeview builds only visible rows × columns Labels, scrolling changes one start index, and every action passes a hook pipeline that can rewrite or cancel it. Columns are not virtualised, and that is the cost."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["Tkinter", "Python", "virtual scrolling", "pandas", "plugin design"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["infinity-treeview"], "posts": ["col-itv-2-landscape"] },
+      "series": { "id": "infinity-treeview", "order": 1 },
+      "adr": {
+        "context": {
+          "zh": "桌面程式要在 Tkinter 裡瀏覽幾十萬列起跳的 DataFrame。ttk.Treeview 一列一個項目，實測一百萬列建表 7.15 秒、多用 694 MB、捲一列 62 ms；舊的表格元件用 mixin 疊功能，各自計算格線座標，加功能就互相弄亂版面，也無法給別的專案用。",
+          "en": "A desktop application had to browse DataFrames of a few hundred thousand rows and up in Tkinter. ttk.Treeview keeps one item per row; measured, a million rows took 7.15 s to build, 694 MB more memory and 62 ms per one-row scroll. The old table widget stacked features as mixins that each computed grid coordinates, so adding a feature broke the layout, and nothing could be reused elsewhere."
+        },
+        "options": [
+          {
+            "name": { "zh": "全部插進 ttk.Treeview", "en": "Insert everything into ttk.Treeview" },
+            "tradeoff": {
+              "zh": "原生外觀與樹狀結構都有；成本隨列數線性成長。",
+              "en": "Native look and tree structure included; cost grows linearly with rows."
+            }
+          },
+          {
+            "name": { "zh": "分頁（例如 ttkbootstrap Tableview）", "en": "Paginate (e.g. ttkbootstrap Tableview)" },
+            "tradeoff": {
+              "zh": "改動最小；使用者要翻頁，選取和捲動跨頁就斷。",
+              "en": "Smallest change; users turn pages, and selection and scrolling break across pages."
+            }
+          },
+          {
+            "name": {
+              "zh": "在 Canvas 上只畫看得到的格子（tksheet、pandastable 的做法）",
+              "en": "Draw only visible cells on a Canvas (as tksheet and pandastable do)"
+            },
+            "tradeoff": {
+              "zh": "列和欄都能虛擬化；文字、框線、選取、點擊判定都要自己畫、自己算。",
+              "en": "Rows and columns both virtualised; text, borders, selection and hit-testing all hand-drawn."
+            }
+          },
+          {
+            "name": { "zh": "固定數量的 Label，捲動時換字", "en": "A fixed pool of Labels whose text changes on scroll" },
+            "tradeoff": {
+              "zh": "每格是真的 Tk 元件，沿用舊元件的做法；欄沒有虛擬化，每次捲動要對每格呼叫 config。",
+              "en": "Every cell is a real Tk widget, carried over from the old widget; columns are not virtualised and each scroll calls config per cell."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "固定 visible_rows × 欄數 個 Label，狀態只有 start_index；所有可攔截的動作走同一種 before 管線（None 放行、新值改寫、False 取消），after 只通知；外掛以組合掛上，格線座標只由渲染層計算一次並交給外掛。",
+          "en": "A fixed pool of visible_rows × columns Labels with start_index as the only state; every interceptable action goes through the same before pipeline (None passes, a value rewrites, False cancels), after hooks only observe; plugins attach by composition, and grid coordinates are computed once by the renderer and handed to plugins."
+        },
+        "consequences": {
+          "zh": "好處：一百萬列建表 0.04 秒、捲一列 2.8 ms，記憶體不再隨列數增加；應用邏輯不必改元件原始碼。代價：欄數 200 時捲一列 113 ms（tksheet 約 4 ms）；沒有編輯、排序、篩選、鍵盤操作；False 不能當改寫值；例外預設被吞；資料重排後選取可能指到別筆。",
+          "en": "Gains: a million rows built in 0.04 s, 2.8 ms per one-row scroll, memory no longer grows with rows; application logic never edits the widget. Costs: 113 ms per scroll at 200 columns (tksheet about 4 ms); no editing, sorting, filtering or keyboard handling; False cannot be a rewrite value; exceptions are swallowed by default; after a reorder the selection may point at other records."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "原始碼：ChouYangEn/Python-Infinity-Treeview",
+              "en": "Source: ChouYangEn/Python-Infinity-Treeview"
+            },
+            "url": "https://github.com/ChouYangEn/Python-Infinity-Treeview"
+          },
+          {
+            "label": { "zh": "渲染層與格線座標：core/view.py", "en": "Renderer and grid coordinates: core/view.py" },
+            "url": "https://github.com/ChouYangEn/Python-Infinity-Treeview/blob/master/src/infinity_treeview/core/view.py"
+          },
+          {
+            "label": { "zh": "Hook 管線：core/hooks.py", "en": "Hook pipeline: core/hooks.py" },
+            "url": "https://github.com/ChouYangEn/Python-Infinity-Treeview/blob/master/src/infinity_treeview/core/hooks.py"
+          }
+        ]
+      }
+    },
+    {
+      "id": "col-itv-2-landscape",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "我是第一個嗎？Tkinter 虛擬表格的前人與一份誠實比較",
+        "en": "Was I first? Prior art for virtual Tkinter tables, and an honest comparison"
+      },
+      "summary": {
+        "zh": "不是。只畫看得到的格子，Tktable 在 1997 年、pandastable 在 2014 年、tksheet 在 2019 年就做到了，tksheet 連欄都虛擬化。我的版本站得住的不同在擴充方式：一套規則管所有動作、外掛不碰座標、對 pandas 順手、環狀捲動。",
+        "en": "No. Drawing only the visible cells was done by Tktable in 1997, pandastable in 2014 and tksheet in 2019, and tksheet virtualises columns too. What holds up as different in mine is how it is extended: one set of rules for every action, plugins that never touch coordinates, pandas-friendly access, circular scrolling."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["Tkinter", "Python", "prior art", "tksheet", "pandastable"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["infinity-treeview"], "posts": ["col-itv-1-design"] },
+      "series": { "id": "infinity-treeview", "order": 2 },
+      "adr": {
+        "context": {
+          "zh": "我原本的說法是：沒有人做過能無限捲動的 Tkinter 表格，類似的東西在介面可調整性、API 設計、資料存取上都不如我的。查 git 歷史、PyPI 與當年的程式碼後，Tktable（1997）、tkintertable（2013）、pandastable（2014）、tksheet（2019）都已經只畫看得到的格子。",
+          "en": "My original claim: nobody had built a Tkinter table that scrolls without limit, and similar things were worse in adjustability, API design and data access. Checking git histories, PyPI and the code of the time, Tktable (1997), tkintertable (2013), pandastable (2014) and tksheet (2019) all already drew only the visible cells."
+        },
+        "options": [
+          {
+            "name": { "zh": "照原本的說法寫「第一個做到」", "en": "Write it up as \"the first to do it\"" },
+            "tradeoff": {
+              "zh": "故事好聽；一查就被推翻，連帶讓其他說法也不可信。",
+              "en": "A better story; overturned by one search, taking the other claims down with it."
+            }
+          },
+          {
+            "name": { "zh": "放棄自製，改用 tksheet", "en": "Drop it and use tksheet" },
+            "tradeoff": {
+              "zh": "功能多、兩個方向都虛擬化；要改寫既有程式，攔截規則要自己包，而且它已停止開發。",
+              "en": "More features, virtualised both ways; existing code must be rewritten, interception has to be wrapped by hand, and its development has stopped."
+            }
+          },
+          {
+            "name": {
+              "zh": "保留，照實定位：pandas 原生、唯讀瀏覽、動作前可攔截的小元件",
+              "en": "Keep it, positioned honestly: a small pandas-native, read-only browser with interception before every action"
+            },
+            "tradeoff": {
+              "zh": "說法站得住；要公開承認前人更完整、自己的欄沒有虛擬化。",
+              "en": "The claim holds up; it means stating openly that the prior work is more complete and that my columns are not virtualised."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "選第三條。對外的說法改成：只畫看得到那幾格的 Tkinter 表格前人早有；Infinity Treeview 的不同在擴充方式（同一套 before／after 規則、外掛不碰座標）、pandas 的標籤與位置存取、環狀捲動。新專案建議先評估 tksheet 或 pandastable。",
+          "en": "The third. The public claim becomes: Tkinter tables drawing only the visible cells existed long before; what differs in Infinity Treeview is how it is extended (one before/after rule set, plugins that never touch coordinates), pandas label and position access, and circular scrolling. For new projects, evaluate tksheet or pandastable first."
+        },
+        "consequences": {
+          "zh": "好處：每一句都有出處，剩下的「不同」範圍標清楚（只到查過的專案）。代價：放棄「第一個」與「比較好」的說法；比較的量測只各跑一次、在雲端虛擬顯示上，只能看數量級。",
+          "en": "Gains: every sentence has a source, and the remaining \"different\" points are scoped (only to the projects checked). Costs: the \"first\" and \"better\" claims are dropped; the comparative measurements are single runs on a cloud virtual display and only show order of magnitude."
+        },
+        "evidence": [
+          {
+            "label": { "zh": "tksheet（第一個 commit 2019-04-20）", "en": "tksheet (first commit 2019-04-20)" },
+            "url": "https://github.com/ragardner/tksheet"
+          },
+          {
+            "label": { "zh": "pandastable（第一個 commit 2014-02-11）", "en": "pandastable (first commit 2014-02-11)" },
+            "url": "https://github.com/dmnfarrell/pandastable"
+          },
+          {
+            "label": { "zh": "tkintertable（大型表格繪製 2013-02-21）", "en": "tkintertable (large-table drawing, 2013-02-21)" },
+            "url": "https://github.com/dmnfarrell/tkintertable"
+          },
+          {
+            "label": {
+              "zh": "Tktable 原始碼鏡像（ChangeLog：-command 於 v1.4，1997-02-02）",
+              "en": "Tktable source mirror (ChangeLog: -command in v1.4, 1997-02-02)"
+            },
+            "url": "https://github.com/wjoye/tktable"
+          },
+          {
+            "label": { "zh": "Tcl wiki：Virtual Scrolling", "en": "Tcl wiki: Virtual Scrolling" },
+            "url": "https://wiki.tcl-lang.org/page/Virtual+Scrolling"
+          },
+          {
+            "label": { "zh": "tksheet 在 PyPI 的發佈紀錄", "en": "tksheet release history on PyPI" },
+            "url": "https://pypi.org/project/tksheet/#history"
+          }
+        ]
+      }
     }
   ]
 }
