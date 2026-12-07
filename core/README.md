@@ -454,3 +454,46 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
 - 不認得的欄位會被 `node tools/check-site.mjs` 擋下（通常是打錯字）。`evidence` 的相對路徑要找得到檔案。
 - 其他版型看不到 `deep`，也不會因為它多抓檔案；studio 存檔會原樣保留這個欄位。
 - 版型只讀 `project.deep`，缺哪一欄就畫 `site.t('todo')`。
+
+## 旅行地圖（`data/travel.json`）
+
+目前只有 style 14 的 `lab/f-atlas/travel.html` 用（入口在頁尾「關於」欄的「旅行地圖」）。是擁有者自己的旅行地圖：想去的地方、去過的地方，各有故事和心得；不是給訪客玩的遊戲。
+
+為什麼是獨立的檔、不寫進 `site.json`：跟文章、日誌一樣是一整組自己的內容，只有這一頁要；其他版型不會多抓，也不會跟 `site.json` 的其他修改互相打架。
+
+```jsonc
+{ "places": [
+  { "id": "kyoto-2025",                        // 小寫英文、數字和 -，不能重複；也是網址 travel.html?place=<id>
+    "country": "JP",                           // ISO 3166-1 兩個大寫字母（TW、JP、PT…）；國名由瀏覽器依語言自己翻
+    "city": { "zh": "京都", "en": "Kyoto" },   // 選填；有城市就一定要有 lat、lon
+    "lat": 35.0116, "lon": 135.7681,           // 選填：圖釘插在這；沒有就只把整個國家塗色，飛過去時對準國家中間
+    "status": "wish",                          // "wish"（想去）| "visited"（去過）。去過之後只要改這一個值
+    "title": { "zh": "…", "en": "…" },         // 兩個都要填
+    "story": { "zh": "…", "en": null },        // 故事：中文一定要有，英文可以是 null（英文頁顯示中文並標「只有中文」）；整個可以是 null（畫成待補）
+    "reflection": { "zh": "…", "en": null },   // 心得，同上
+    "from": "2025-04", "to": "2025-04",        // 選填："YYYY" 或 "YYYY-MM"（跟經歷一樣）
+    "photos": [{ "src": "assets/travel/kyoto-1.jpg", "alt": { "zh": "…", "en": "…" }, "caption": null }],   // 選填，規則跟經歷的 images 一樣（不收 svg、alt 要填）
+    "refs": { "projects": ["synox"], "posts": ["mcp-basics"] },   // 選填：相關作品與文章
+    "sample": false }                          // 示意：畫面標「示意／Sample」，給擁有者換掉
+] }
+```
+
+- 段落：`story`、`reflection` 裡空一行就是新的一段。文字只寫「待補」時畫成待補的樣子。
+- 照片建議放 `assets/travel/`。不要放示意或別人的照片：沒有就不寫 `photos`。
+- 不認得的欄位、不存在的國家代碼、座標超出範圍、作品或文章代號對不上，`node tools/check-site.mjs` 會擋；地圖上沒有形狀的小國（例如梵蒂岡、摩納哥）只提醒，照樣畫圖釘，記得給 `lat`、`lon`。
+
+```js
+import { loadTravel, groupPlaces, countryStatus } from '../../core/travel.js';
+const travel = await loadTravel();   // { status: 'ok'|'missing', places, countries, source }
+travel.places                        // 照檔案順序：{ id, country, city, lat, lon, status, title, story, reflection, from, to, period(lang), photos [{ slug, src（完整網址）, alt, caption }], refs, sample }
+groupPlaces(travel.places)           // [{ status: 'visited', places }, { status: 'wish', places }]
+countryStatus(travel.places)         // Map<國家代碼, 'visited'|'wish'>：一國有一處去過就算去過
+```
+
+`core/travel.js` 也有地球的數學（`viewMatrix`、`project`、`unproject`、`countryAt`、`countryCenter`），不碰畫面，`node --test` 測得到。
+
+### 國界形狀（`assets/geo/countries.json`）
+
+- 來源：[Natural Earth](https://www.naturalearthdata.com/) 1:50m 國界（公有領域），取自 npm 套件 `world-atlas` 2.0.2（ISC，© Michael Bostock）的 `countries-50m.json`。授權與出處寫在 `assets/geo/README.md`，頁面清單下方也有一行出處。
+- 用 `node tools/travel-geo.mjs <countries-50m.json>` 重做（說明在檔案開頭）：Douglas–Peucker 簡化（約 7 公里）、丟掉很小的島（每國至少留一塊）、整數差分編碼，約 138 KB。
+- 頁面執行時不連任何外部網址：形狀、資料都在網站裡，也不載入網路字型。
