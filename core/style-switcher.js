@@ -17,19 +17,17 @@ const STYLES = [
   ['13A', '基本 Base', 'lab/e-chapters/index.html?theme=a', true],
   ['13B', '石墨 Graphite', 'lab/e-chapters/index.html?theme=b', true],
   ['13C', '紙與墨 Paper & Ink', 'lab/e-chapters/index.html?theme=c', true],
-  ['13D', '薄荷 Studio Mint', 'lab/e-chapters/index.html?theme=d'],
-  ['13E', '星空 Starmap', 'lab/e-chapters/index.html?theme=e'],
-  ['13F', '黃昏到黎明 Dusk to Dawn', 'lab/e-chapters/index.html?theme=f'],
-  ['13G', '畫廊白 Gallery White', 'lab/e-chapters/index.html?theme=g'],
-  ['13H', '色塊 Colour Block', 'lab/e-chapters/index.html?theme=h', true],
-  ['14A', '地圖 Atlas', 'lab/f-atlas/index.html?theme=a'],
-  ['14B', '地圖・石墨 Atlas Graphite', 'lab/f-atlas/index.html?theme=b'],
-  ['14C', '地圖・藍圖薄荷 Atlas Blueprint Mint', 'lab/f-atlas/index.html?theme=c'],
-  ['14D', '地圖・暮色指數 Atlas Dusk Index', 'lab/f-atlas/index.html?theme=d'],
-  ['14E', '地圖・觀測站 Atlas Observatory', 'lab/f-atlas/index.html?theme=e'],
+  ['13G', '畫廊白 Gallery White', 'lab/f-atlas/index.html?theme=gallery'],
+  ['13D', '薄荷 Studio Mint', 'lab/f-atlas/index.html?theme=mint'],
+  ['13E', '星空 Starmap', 'lab/f-atlas/index.html?theme=starmap'],
+  ['13F', '黃昏到黎明 Dusk to Dawn', 'lab/f-atlas/index.html?theme=dusk'],
+  ['14A', '地圖 Atlas', 'lab/f-atlas/index.html?theme=atlas'],
+  ['14B', '石墨 Graphite', 'lab/f-atlas/index.html?theme=graphite'],
+  ['14C', '藍圖薄荷 Blueprint Mint', 'lab/f-atlas/index.html?theme=blueprint'],
+  ['14E', '觀測站 Observatory', 'lab/f-atlas/index.html?theme=observatory'],
 ];
 // a folder with several looks remembers its pick per session under its own key
-const SKIN_KEYS = { 'lab/f-atlas/': 'atlas-skin' };
+const SKIN_KEYS = { 'lab/f-atlas/': 'site-theme' };
 
 const host = document.createElement('div');
 const root = host.attachShadow({ mode: 'open' });   // 跟各款的樣式互不影響
@@ -58,7 +56,7 @@ const here = location.href.replace(/[?#].*$/, '').replace(/\/$/, '/index.html');
 // one folder can hold several themes (?theme=); the current one is the parameter in the URL, else the one the page remembered
 const skinKey = Object.entries(SKIN_KEYS).find(([folder]) => here.startsWith(new URL(folder, ROOT).href))?.[1] ?? 'chapters-skin';
 let skin = null;
-try { skin = new URLSearchParams(location.search).get('theme') || sessionStorage.getItem(skinKey) || 'a'; } catch { skin = 'a'; }
+try { skin = new URLSearchParams(location.search).get('theme') || sessionStorage.getItem(skinKey) || 'gallery'; } catch { skin = 'gallery'; }
 
 const link = (number, name, file, out = false) => {
   const a = document.createElement('a');

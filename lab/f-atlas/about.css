@@ -1,5 +1,5 @@
 /* Atlas — About: ability cards, radar charts and the languages-and-tools table (about-cards.js). Only the page's existing tokens are used,
-   so every look (a–e, skins.css) and both day and night keep their own colours. States are never colour alone: "learning" tags are dashed,
+   so every theme (themes.css) and both day and night keep their own colours. States are never colour alone: "learning" tags are dashed,
    placeholder radar shapes are dashed and stamped "illustrative", missing levels say "to be added". */
 
 /* ---------- the cards ---------- */

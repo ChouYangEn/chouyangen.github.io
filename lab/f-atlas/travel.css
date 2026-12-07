@@ -1,16 +1,22 @@
-/* Atlas — the travel map (travel.html only). Built on the skins' colour variables; nothing here changes a colour theme.
-   Visited uses the skin's accent; wish gets a second colour per skin, picked so it never looks like the accent, and is also drawn
+/* The travel map (travel.html only). Built on the themes' colour variables (themes.css); nothing here changes a theme.
+   Visited uses the skin's accent; wish gets a second colour per theme, picked so it never looks like the accent, and is also drawn
    hollow (pins) and striped (countries) so the two never differ by colour alone. */
 :root { --tv-wish: #f2b45a; }
 :root[data-theme="light"] { --tv-wish: #a35800; }
-:root[data-skin="b"] { --tv-wish: #6cc3ff; }
-:root[data-skin="b"][data-theme="light"] { --tv-wish: #1f6fb8; }
-:root[data-skin="c"] { --tv-wish: #ff9a84; }
-:root[data-skin="c"][data-theme="light"] { --tv-wish: #b5422a; }
-:root[data-skin="d"] { --tv-wish: #6fd3d0; }
-:root[data-skin="d"][data-theme="light"] { --tv-wish: #116b68; }
-:root[data-skin="e"] { --tv-wish: #a9b8ff; }
-:root[data-skin="e"][data-theme="light"] { --tv-wish: #3d55c4; }
+:root[data-skin="gallery"] { --tv-wish: #ff8a4c; }
+:root[data-skin="gallery"][data-theme="light"] { --tv-wish: #b8470f; }
+:root[data-skin="mint"] { --tv-wish: #ffaa8c; }
+:root[data-skin="mint"][data-theme="light"] { --tv-wish: #b04d28; }
+:root[data-skin="starmap"] { --tv-wish: #8fb8ff; }
+:root[data-skin="starmap"][data-theme="light"] { --tv-wish: #2f5fb3; }
+:root[data-skin="dusk"] { --tv-wish: #b9a4ff; }
+:root[data-skin="dusk"][data-theme="light"] { --tv-wish: #6a4fc4; }
+:root[data-skin="graphite"] { --tv-wish: #6cc3ff; }
+:root[data-skin="graphite"][data-theme="light"] { --tv-wish: #1f6fb8; }
+:root[data-skin="blueprint"] { --tv-wish: #ff9a84; }
+:root[data-skin="blueprint"][data-theme="light"] { --tv-wish: #b5422a; }
+:root[data-skin="observatory"] { --tv-wish: #a9b8ff; }
+:root[data-skin="observatory"][data-theme="light"] { --tv-wish: #3d55c4; }
 .tv { --tv-visited: var(--acc); }
 
 .tv-sample-note { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 0; font-size: 14px; font-weight: 600; color: var(--mute); }

@@ -5,15 +5,22 @@
 import { el, linkAttrs, renderBlocks, reducedMotion } from '../../core/site.js';
 export { el, linkAttrs, reducedMotion };
 
-const THEME_KEY = 'chapters-theme';   // day/night is a visitor preference, shared with style 13 on purpose
-const SKIN_KEY = 'atlas-skin';        // the look (a–e) is this design's own
-/** The looks this design has (?theme=<id>, drawn in chapters.css for a and skins.css for the rest); a is the default and is never written into links. */
-export const SKINS = [
-  { id: 'a', label: { zh: '地圖', en: 'Atlas' } },
-  { id: 'b', label: { zh: '石墨', en: 'Graphite' } },
-  { id: 'c', label: { zh: '藍圖薄荷', en: 'Blueprint Mint' } },
-  { id: 'd', label: { zh: '暮色指數', en: 'Dusk Index' } },
-  { id: 'e', label: { zh: '觀測站', en: 'Observatory' } }];
+const THEME_KEY = 'chapters-theme';   // day/night, a visitor preference remembered across visits (the key keeps its old name so earlier choices stay)
+/**
+ * The site's themes (?theme=<id>; boot.js sets <html data-skin> before the page paints, remembered for the visit). atlas is the base look in
+ * chapters.css, the rest are in themes.css. The first one is the default (gallery, chosen 2026-12-07) and is never written into links.
+ * Keep the ids in step with boot.js and the table at the top of themes.css.
+ */
+export const THEMES = [
+  { id: 'gallery', label: { zh: '畫廊白', en: 'Gallery White' } },
+  { id: 'mint', label: { zh: '薄荷', en: 'Studio Mint' } },
+  { id: 'starmap', label: { zh: '星空', en: 'Starmap' } },
+  { id: 'dusk', label: { zh: '黃昏到黎明', en: 'Dusk to Dawn' } },
+  { id: 'atlas', label: { zh: '地圖', en: 'Atlas' } },
+  { id: 'graphite', label: { zh: '石墨', en: 'Graphite' } },
+  { id: 'blueprint', label: { zh: '藍圖薄荷', en: 'Blueprint Mint' } },
+  { id: 'observatory', label: { zh: '觀測站', en: 'Observatory' } }];
+export const DEFAULT_THEME = THEMES[0].id;
 /** The pages this design has; core only lists pages whose needs are in here (see core/README.md). */
 export const SUPPORTS = ['writing', 'log', 'topic', 'post'];
 /** What every page of this design loads: posts and the log too, so whether a topic is public (header, footer, About) is the same on every page. */
@@ -29,7 +36,7 @@ export const copy = {
   stages: { zh: '關卡', en: 'Stages' },
   stage: { zh: 'STAGE', en: 'STAGE' },
   toLight: { zh: '切成白天', en: 'Switch to day' }, toDark: { zh: '切成晚上', en: 'Switch to night' },
-  look: { zh: '外觀', en: 'Look' }, lookPick: { zh: '換成「{name}」外觀', en: 'Switch to the {name} look' },
+  look: { zh: '主題', en: 'Theme' }, lookPick: { zh: '換成「{name}」主題', en: 'Switch to the {name} theme' },
   themeTileLight: { zh: '按這格，把關卡切成白天。', en: 'Tap here to turn the stages to day.' },
   themeTileDark: { zh: '按這格，把關卡切成晚上。', en: 'Tap here to turn the stages to night.' },
   // stage names (home order: start, topics, works, writing, lately, goal; a stage with nothing to show is left out)
@@ -324,8 +331,8 @@ function homeReturn(site, isHome) {
 }
 
 /* ---------- the scene behind a stage: all our own. A sky, a few abstract layers (.bg-1/.bg-2/.bg-3) and one orb;
-   what they look like is decided per theme in chapters.css / skins.css (a: a sky travelling night → morning, b: technical drawing,
-   c: printed paper, d: soft blobs). Cheap: gradients and transforms only, paused while hidden, still under reduced motion. ---------- */
+   what they look like is decided per theme in chapters.css (atlas) and themes.css (gallery wall, mint blobs, a star chart, a dusk-to-dawn sky with
+   blueprint rulers, a technical drawing, a blueprint sheet, an observatory). Cheap: gradients and transforms only, paused while hidden, still under reduced motion. ---------- */
 /** n picks the scene (1–6). Only the home story numbers its stages; the other pages pass plain: true and borrow a scene without the stage numeral. */
 export function stage(n, { id, tag = 'section', children = [], label, plain = false } = {}) {
   const sky = el('div', { class: 'lv-sky', 'aria-hidden': 'true' },
@@ -333,25 +340,24 @@ export function stage(n, { id, tag = 'section', children = [], label, plain = fa
     el('span', { class: 'orb' }), el('span', { class: 'bg bg-1' }), el('span', { class: 'bg bg-2' }), el('span', { class: 'bg bg-3' }));
   return el(tag, { class: `lv lv-${n}${plain ? ' lv-plain' : ''}`, id, 'aria-label': label }, sky, el('div', { class: 'lv-in' }, el('div', { class: 'box' }, ...children)));
 }
-/** The chosen theme (a is the default and is never written into links). */
-export const skin = () => { try { const s = sessionStorage.getItem(SKIN_KEY); return SKINS.some(x => x.id === s) ? s : 'a'; } catch { return 'a'; } };
-/** The look picker in the credits: one small link per skin to this same page with ?theme=<id>, the current one marked. */
+/** The theme on this page (boot.js put it on <html data-skin>). */
+export const skin = () => { const s = document.documentElement.dataset.skin; return THEMES.some(x => x.id === s) ? s : DEFAULT_THEME; };
+/** The theme picker in the credits: one link per theme, by name, to this same page with ?theme=<id>; the current one marked. */
 export function skinPicker(site) {
   const here = location.pathname.split('/').pop() || 'index.html';
   const q = new URLSearchParams(location.search);
   const current = skin();
   return el('span', { class: 'skin-pick', role: 'group', 'aria-label': site.t(copy.look) },
     el('span', { class: 'k' }, site.t(copy.look)),
-    ...SKINS.map(x => {
+    ...THEMES.map(x => {
       q.set('theme', x.id);
-      const name = site.t(copy.lookPick, { name: site.t(x.label) });
-      return el('a', { href: here + '?' + q, 'data-skin': x.id, 'aria-current': x.id === current ? 'true' : null, title: name, 'aria-label': name }, x.id.toUpperCase());
+      return el('a', { href: here + '?' + q, 'data-skin': x.id, 'aria-current': x.id === current ? 'true' : null, title: site.t(copy.lookPick, { name: site.t(x.label) }) }, site.t(x.label));
     }));
 }
 /** Same-folder page links carry ?theme= so the pick survives the tabs, the language switch and sharing. */
 export function keepTheme(root = document) {
   const s = skin();
-  if (s === 'a') return;
+  if (s === DEFAULT_THEME) return;
   for (const a of root.querySelectorAll('a[href]')) {
     const href = a.getAttribute('href');
     if (!/^[a-z]+\.html(\?|#|$)/.test(href) || /[?&]theme=/.test(href)) continue;
