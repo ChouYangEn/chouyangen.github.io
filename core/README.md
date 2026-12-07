@@ -366,7 +366,7 @@ site.topic('ai')
     "topics": ["ai"], "tags": ["MCP"],
     "langs": ["zh"],                    // 有哪幾個語言的正文檔；已發表的至少一個
     "refs": { "projects": ["synox"], "posts": [] },
-    "series": { "id": "ai-path", "order": 2 },          // 選填
+    "series": { "id": "ai-harness", "order": 2 },       // 選填：只給專欄系列的單集（見「專欄」）
     "tested": { "env": "Node 24", "on": "2026-12-01" },  // 選填：教學的適用環境、最後驗證日
     "source": null,                     // 只有 note 才有，見下面
     "sample": false }                   // 範例：畫面標「範例」，不算進主題與文章數
@@ -403,7 +403,7 @@ await site.postBody(post, { postUrl: id => `post.html?id=${id}` })
 
 #### 研究專欄（`kind: "research"`）
 
-針對一個主題的深入理解，寫到決策紀錄（ADR）的程度。它是寫作裡的一種文章類型，不是另一個分頁：網站的寫作頁把已發表的研究置頂成「研究專欄」區（卡片較大、標 ADR），篩選多一個「研究」（`writing.html?kind=research`）。之後內容多了，要升級成獨立分頁，只要在選單加一個連到 `writing.html?kind=research` 的項目，不用搬資料。
+針對一個主題的深入理解，寫到決策紀錄（ADR）的程度。它是文章的一種類型：網站的寫作頁把已發表的研究置頂成「研究專欄」區（卡片較大、標 ADR），篩選多一個「研究」（`writing.html?kind=research`）。要照順序連載的研究，另外排進專欄系列（`column.html`，見「專欄」），資料不用搬。作者流程：`docs/column-authoring.md`。
 
 ```jsonc
 "kind": "research",
@@ -629,7 +629,8 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
 ] }
 ```
 
-- 每一集的文章要寫 `"series": { "id": "<系列代號>", "order": <在 episodes 的位置，從 1 算> }`；反過來，`series.id` 是某個系列的文章一定要列在它的 `episodes`。一篇只能在一個系列。`check-site` 都會擋（`validateColumns`）。`series.id` 不是專欄系列的（例如學習路線 `ai-path`）不受影響。
+- 每一集的文章要寫 `"series": { "id": "<系列代號>", "order": <在 episodes 的位置，從 1 算> }`；反過來，`series.id` 是某個系列的文章一定要列在它的 `episodes`。一篇只能在一個系列。`check-site` 都會擋（`validateColumns`）。`series` 只用在專欄：指到 `columns.json` 沒有的系列也擋（主題的學習路線是 `site.json` 的 `topics[].path`，不用 `series`）。
+- 寫一集／開新系列的步驟：`docs/column-authoring.md`。
 - 規劃中的單集在專欄頁淡色、不能點；寫好正文把 `status` 改成 `published`、填 `date`、`langs` 就會變成連結。
 - 文章頁：屬於某個系列的文章在標題下多一條系列列（系列名連回 `column.html#<id>`、「第 N 篇，共 M 篇」、上一篇／下一篇），導覽亮「專欄」。
 - 這些文章照舊也出現在寫作頁。

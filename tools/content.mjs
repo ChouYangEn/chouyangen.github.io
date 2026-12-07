@@ -750,7 +750,7 @@ export function validatePosts(raw, site, data, root = '.') {
 
 /**
  * 專欄（data/columns.json）：系列的代號、文字、狀態，單集都要是 posts.json 裡的文章，而且那篇的 series 指回這個系列、order 是它的位置（從 1 算）。
- * 反過來，series.id 是某個系列的文章一定要列在那個系列的 episodes 裡。posts 是 posts.json 的原始內容。回傳錯誤清單。說明在 core/README.md「專欄」。
+ * 反過來，寫了 series 的文章一定要列在那個系列的 episodes 裡；series 只用在專欄，指到不存在的系列也擋。posts 是 posts.json 的原始內容。回傳錯誤清單。說明在 core/README.md「專欄」。
  */
 export function validateColumns(raw, posts) {
   const errors = [];
@@ -780,7 +780,9 @@ export function validateColumns(raw, posts) {
     }
   }
   for (const p of byId.values()) {
-    if (isObject(p.series) && seen.has(p.series.id)) bad(listed.get(p.id) === p.series.id, `文章「${zhOr(p.title, p.id)}」：series 指到系列「${p.series.id}」，但那個系列的 episodes 沒有列它`);
+    if (!isObject(p.series)) continue;
+    if (!seen.has(p.series.id)) errors.push(`文章「${zhOr(p.title, p.id)}」：series 只用在專欄，data/columns.json 沒有系列「${p.series.id}」（主題的學習路線寫在 site.json 的 topics[].path）`);
+    else bad(listed.get(p.id) === p.series.id, `文章「${zhOr(p.title, p.id)}」：series 指到系列「${p.series.id}」，但那個系列的 episodes 沒有列它`);
   }
   return errors;
 }

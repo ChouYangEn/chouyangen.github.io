@@ -1,0 +1,67 @@
+# 寫一篇專欄／文章（作者流程）
+
+完整規格在 `core/README.md` 的「文章」「研究專欄」「專欄」三節；這一頁只放照著做的步驟。範例：系列 `ai-harness`（`col-ai-1-sdk` … `col-ai-5-system`）、單篇研究 `local-llm-behind-a-tunnel`。
+
+## 三個概念
+
+| 名稱 | 是什麼 | 資料 |
+| --- | --- | --- |
+| 文章 | 寫作頁上的一篇；`kind` 是 `article`（原創）、`tutorial`（教學）、`note`（精選筆記，要 `source`）、`research`（研究，可寫 `adr`） | `data/posts.json` ＋ `posts/<id>.<zh\|en>.md` |
+| 研究 | `kind: "research"`：寫到決策紀錄的深度；寫作頁置頂、有 `adr` 就在正文前畫 ADR 卡 | 同上，加 `adr` |
+| 專欄系列 | 一組照順序讀的文章（通常是研究）；專欄頁 `column.html` 列出、文章頁多一條「第 N 篇」系列列 | `data/columns.json` ＋ 每一集文章的 `series` |
+
+`series` 只用在專欄；主題頁的「學習路線」是另一件事，寫在 `data/site.json` 的 `topics[].path`。
+
+## 加一集到現有系列
+
+1. 定代號 `<id>`（小寫英文、數字、`-`；系列單集慣例 `col-<系列縮寫>-<n>-<主題>`），寫正文 `posts/<id>.zh.md`、`posts/<id>.en.md`。
+   - 不寫檔頭（標題、日期在 posts.json），從內文直接開始，段落用 `##`。
+   - 研究建議段落：問題、比較過的選項、決定與理由、後果／代價、還沒驗證的。數字帶出處，沒量過的寫明是推測；不寫沒做過的事。
+   - 連到另一篇用 `[文字](post:<id>)`；圖片放 `assets/posts/<id>/`。
+2. 在 `data/posts.json` 的 `posts` 加一筆（位置不影響顯示；已發表的照日期新到舊排）：
+
+   ```jsonc
+   { "id": "<id>", "kind": "research", "status": "published",
+     "title":   { "zh": "…", "en": "…" },
+     "summary": { "zh": "一句", "en": "One line" },
+     "date": "YYYY-MM-DD", "updated": null,
+     "topics": ["ai"],                 // data/site.json 的 topics[].id
+     "tags": ["…"],
+     "langs": ["zh", "en"],            // 有哪幾個正文檔
+     "refs": { "projects": ["<作品 slug>"], "posts": ["<上一集 id>"] },
+     "series": { "id": "<系列 id>", "order": <n> },   // n = 在 episodes 的位置，從 1 算
+     "adr": { "context": {…}, "options": [{ "name": {…}, "tradeoff": {…} }, …], "decision": {…},
+              "consequences": {…}, "evidence": [{ "label": {…}, "url": "https://…" }] } }   // 選填，有寫就整張中英都填、options 至少兩個
+   ```
+
+3. 在 `data/columns.json` 那個系列的 `episodes` 尾端加 `"<id>"`。插在中間要把後面每一集的 `series.order` 一起改。
+4. 還沒寫好的集數可以先放：`"status": "planned"`、`"date": null`、`"langs": []`、不寫正文檔；專欄頁會淡色、不能點。寫好再改成 `published`、填 `date`、`langs`。
+
+## 開一個新系列
+
+在 `data/columns.json` 的 `series` 加：
+
+```jsonc
+{ "id": "<系列 id>",                       // 也是錨點 column.html#<系列 id>
+  "title": { "zh": "…", "en": "…" },
+  "dek":   { "zh": "…", "en": "…" },       // 副標，可 null
+  "intro": { "zh": "…", "en": "…" },       // 一段介紹，可 null
+  "status": "ongoing",                     // ongoing | done
+  "episodes": ["<id1>", "<id2>"] }
+```
+
+然後每一集照上面寫 `series: { id, order }`。至少要有一集在 posts.json（可以是 planned）系列才會顯示。
+
+## 單篇（不屬於系列）
+
+照「加一集」的 1–2 步，不寫 `series`、不動 `columns.json`。`kind` 照內容選；`note` 另外要 `source` 與「我的看法」段落（規則見 `core/README.md`「精選筆記」）。
+
+## 檢查與發布
+
+```sh
+node tools/check-site.mjs            # 要印 ok:；會擋：缺欄位、正文檔不在或有檔頭、series 與 episodes 對不上、order 錯、ADR 不完整
+node --test "tests/*.test.mjs"       # 全過；studio.test 偶爾不穩，只有它壞就重跑一次
+node tools/serve.mjs 0               # 本機預覽：看 writing.html、column.html、post.html?id=<id>（中英都切），看完關掉
+```
+
+中英兩份正文的段落要對得上；英文暫缺時 `title.en` / `summary.en` 可以是 `null`、`langs` 只寫 `["zh"]`（研究的 `adr` 例外，一律中英都填）。

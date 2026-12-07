@@ -225,8 +225,7 @@
       "topics": ["ai"],
       "tags": [],
       "langs": [],
-      "refs": { "projects": [], "posts": [] },
-      "series": { "id": "ai-path", "order": 1 }
+      "refs": { "projects": [], "posts": [] }
     },
     {
       "id": "mcp-basics",
@@ -239,8 +238,7 @@
       "topics": ["ai"],
       "tags": [],
       "langs": [],
-      "refs": { "projects": [], "posts": [] },
-      "series": { "id": "ai-path", "order": 2 }
+      "refs": { "projects": [], "posts": [] }
     },
     {
       "id": "design-patterns-path",
@@ -253,8 +251,7 @@
       "topics": ["ai", "code"],
       "tags": [],
       "langs": [],
-      "refs": { "projects": ["design-pattern-palace"], "posts": [] },
-      "series": { "id": "ai-path", "order": 3 }
+      "refs": { "projects": ["design-pattern-palace"], "posts": [] }
     },
     {
       "id": "server-setup-notes",

@@ -45,6 +45,9 @@ test('the checker wants episodes that exist and point back to their series in or
   for (const part of ['代號要是獨一無二', '標題要中英文都填', '狀態要是 ongoing', '不認得的欄位 extra', '「b」：這篇文章的 series 要寫 \\{ "id": "s", "order": 2 \\}',
     '「zz」：posts.json 裡沒有這篇文章', '一篇只能在一個系列', '文章「第 4 篇」：series 指到系列「s」']) assert.match(errors, new RegExp(part));
   assert.match(validateColumns({ series: [series({ episodes: [] })] }, raw()).join('\n'), /單集（episodes）要是一個不空/);
+  const orphan = raw();
+  orphan.posts.push(post('e', 1, { series: { id: 'ai-path', order: 1 } }));
+  assert.match(validateColumns({ series: [series()] }, orphan).join('\n'), /文章「第 1 篇」：series 只用在專欄，data\/columns\.json 沒有系列「ai-path」/);
 });
 
 test('the site\'s own columns.json is valid, formatted, and its page sits right after writing', () => {

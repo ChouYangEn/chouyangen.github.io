@@ -4,9 +4,10 @@ A responsive, static personal portfolio for GitHub Pages. Built with plain HTML,
 
 ## 網站的樣子：一種版面、八種主題
 
-- 頁面是根目錄的 `*.html`（首頁 `index.html`、作品 `gallery.html`、寫作、日誌、關於 `journey.html`，加上主題頁、文章頁、作品頁、旅行地圖），程式和樣式在 `layout/`，資料與共用邏輯在 `data/`、`core/`。
+- 頁面是根目錄的 `*.html`（首頁 `index.html`、作品 `gallery.html`、寫作、專欄 `column.html`、日誌、關於 `journey.html`，加上主題頁、文章頁、作品頁、旅行地圖），程式和樣式在 `layout/`，資料與共用邏輯在 `data/`、`core/`。
 - 主題用網址的 `?theme=<代號>` 選，每一頁最下面也能換：`gallery` 畫廊白（預設，2026-12-07 定）、`mint` 薄荷、`starmap` 星空、`dusk` 黃昏到黎明、`atlas` 地圖、`graphite` 石墨、`blueprint` 藍圖薄荷、`observatory` 觀測站。每個主題都有白天和晚上。
 - 細節（加主題要改哪裡、日夜怎麼記）在 `core/README.md` 的「版面與主題」。
+- 寫文章、研究、專欄系列（`data/posts.json`、`posts/`、`data/columns.json`）的步驟：`docs/column-authoring.md`。
 - 作品的展示卡（首頁精選那兩種）與標誌（icon）的規格：`docs/design/showcase-card-template.md`。`index_style.html` 是八種主題的一覽。
 - 小遊戲在 `games/<代號>/`、可以玩的筆記與模擬在 `playground/<代號>/`；`games/index.html` 是遊戲總覽（從資料列出全部，含介紹頁與外部遊戲）。
   加一個遊戲照 `core/README.md` 的「加一個遊戲」清單做；作品頁的預設排序把遊戲穿插在作品之間，規則也寫在那裡。
