@@ -650,6 +650,17 @@
       "url": "playground/crazy-game/",
       "placeholder": false,
       "icon": "star"
+    },
+    {
+      "id": "sprout-crew",
+      "label": { "zh": "芽芽小隊", "en": "Sprout Crew" },
+      "text": {
+        "zh": "像即時戰略遊戲那樣用滑鼠框選、右鍵指揮五隻圓滾滾的小芽，在浮空的格子花園裡把 12 顆發光種子搬回小屋。走過的地磚會下壓回彈、發光；滑過地板就用點線和浮起的地磚預覽 A* 路線。小芽能展開葉子滑翔過樹籬和池塘，但比較慢、耗能量。一局 2 分鐘，單一檔案 WebGL2。",
+        "en": "Box-select and right-click like a real-time strategy game to lead five round little sprouts across a floating tile garden and carry 12 glowing seeds home. Tiles dip, spring back and glow where they walk; hovering previews the A* route with dots and lifted tiles. Sprouts can glide over hedges and the pond on their leaves, slower and at an energy cost. Two-minute rounds, one file of WebGL2."
+      },
+      "url": "games/sprout-crew/",
+      "placeholder": false,
+      "icon": "sprout"
     }
   ]
 }
