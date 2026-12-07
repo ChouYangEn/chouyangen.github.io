@@ -4,7 +4,7 @@
 // Published research posts whose refs.projects names this project are listed at the end of the engineer view; with none, the tile is left out.
 import { loadSite, previewMedia } from '../core/site.js';
 import { isPlay } from '../core/gallery.js';
-import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, footerStage, categoryOf, LOAD, badge, keepTheme, miniTile, researchCard, showcaseBleed } from './chapters.js';
+import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, footerStage, categoryOf, LOAD, badge, keepTheme, miniTile, researchCard, showcaseBleed, ratingBadge, withRating, markRow } from './chapters.js';
 
 const site = await loadSite(LOAD);
 mountChrome(site, { pageId: 'gallery' });
@@ -40,7 +40,7 @@ function render() {
   document.title = `${site.name} — ${title}`;
   const openLabel = p.type === 'game' ? t(copy.play) : t(copy.openIt);
   const head = el('section', { class: 't c4 post-head proj-head', 'aria-labelledby': 'proj-h' },
-    el('div', { class: 'row' }, iconBox(site, p), el('span', { class: 'k' }, categoryOf(site, p), ' · ', p.external ? t(copy.external) : t(copy.hosted), p.added ? ` · ${p.added.slice(0, 4)}` : '')),
+    el('div', { class: 'row' }, iconBox(site, p), el('span', { class: 'k' }, categoryOf(site, p), ' · ', p.external ? t(copy.external) : t(copy.hosted), p.added ? ` · ${p.added.slice(0, 4)}` : ''), ratingBadge(site, p)),
     el('h1', { class: 'h-page', id: 'proj-h' }, title, p.focus ? badge(site, 'featuredBadge') : null),
     el('p', { class: 'lead' }, t(p.summary)),
     el('div', { class: 'tags' }, p.tags.map(s => el('span', { class: 'tag' }, s))),
@@ -74,8 +74,8 @@ function render() {
   const memberTiles = members.length ? [
     el('div', { class: 'sec-h', id: 'members' }, el('div', { class: 'stack' }, el('h2', { class: 'h-sec' }, t(words.members, { n: members.length }))), el('span', { class: 'k' }, t(words.membersLead))),
     ...members.filter(m => m.cover).map(m => showcaseBleed(site, m, { meta: [m.version, (m.tags ?? []).join(' / ')].filter(Boolean).join(' · ') })),
-    ...members.filter(m => !m.cover).map(m => el('a', { class: 't mini member', ...linkAttrs(site, m), 'aria-label': `${t(copy.source)}：${t(m.title)}` },
-      iconBox(site, m), el('b', {}, t(m.title)), el('span', { class: 'p' }, el('span', { class: 'ver' }, m.version ?? ''), m.version ? ' · ' : '', t(m.summary)))),
+    ...members.filter(m => !m.cover).map(m => el('a', { class: 't mini member', ...linkAttrs(site, m), 'aria-label': withRating(site, m, `${t(copy.source)}：${t(m.title)}`) },
+      markRow(site, m), el('b', {}, t(m.title)), el('span', { class: 'p' }, el('span', { class: 'ver' }, m.version ?? ''), m.version ? ' · ' : '', t(m.summary)))),
     // each member that has a GitHub release: one pill to its release page (the cards above are whole links, so the pills cannot live inside them)
     members.some(m => m.download) ? el('article', { class: 't c2 member-downloads' },
       el('span', { class: 'k' }, t(words.downloads)),
@@ -87,7 +87,7 @@ function render() {
     picture, facts,
     ...memberTiles,
     others.length ? el('div', { class: 'sec-h' }, el('h2', { class: 'h-sec' }, t(words.others))) : null,
-    ...others.map(x => el('a', { class: 't mini', href: `project.html?id=${x.slug}` }, iconBox(site, x), el('b', {}, t(x.title)), el('span', { class: 'p' }, categoryOf(site, x), ' · ', t(x.summary)))));
+    ...others.map(x => el('a', { class: 't mini', href: `project.html?id=${x.slug}`, 'aria-label': withRating(site, x, t(x.title)) }, markRow(site, x), el('b', {}, t(x.title)), el('span', { class: 'p' }, categoryOf(site, x), ' · ', t(x.summary)))));
 
   /* ---- for engineers ---- */
   const todo = () => el('span', { class: 'todo-note' }, t(copy.todo));

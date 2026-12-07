@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { defaults, readState, writeState, query, tagsOf, readView, withView, scrollKey, unfiltered, moods, firstSentence, techTags, interleave, isPlay, PLAY_EVERY } from '../core/gallery.js';
+import { defaults, readState, writeState, query, tagsOf, readView, withView, scrollKey, unfiltered, moods, firstSentence, techTags, interleave, isPlay, PLAY_EVERY, ratingOf, RATING_MAX } from '../core/gallery.js';
 
 const { projects } = JSON.parse(readFileSync(new URL('../data/lab-projects.json', import.meta.url), 'utf8'));
 const ids = (patch, lang) => query(projects, { ...defaults, ...patch }, lang).items.map(p => p.slug);
@@ -158,4 +158,10 @@ test('tech tags drop what repeats the type or category and keep at most n', () =
   assert.deepEqual(techTags({ type: 'repo', category: 'tool', tags: ['Python', 'FastAPI', 'LINE'] }), ['Python', 'FastAPI']);
   assert.deepEqual(techTags({ type: 'repo', category: 'tool', tags: ['Python', 'FastAPI', 'LINE'] }, 3), ['Python', 'FastAPI', 'LINE']);
   assert.deepEqual(techTags({ type: 'repo' }), []);
+});
+test('the owner\'s rating is a whole number of stars from 1 to RATING_MAX, otherwise nothing is drawn', () => {
+  assert.equal(RATING_MAX, 5);
+  for (const n of [1, 3, 5]) assert.equal(ratingOf({ rating: n }), n);
+  for (const bad of [undefined, null, 0, 6, 2.5, '4', -1]) assert.equal(ratingOf({ rating: bad }), null, `rating ${bad}`);
+  assert.equal(ratingOf(null), null);
 });

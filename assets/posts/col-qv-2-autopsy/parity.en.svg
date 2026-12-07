@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 700" width="720" height="700" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Leave the old engine alone: prove the move, then correct</title>
+<desc id="d">The old engine has 15 known problems and more than 70 dependent files, and is not modified; the new core in compatibility mode reproduces the old engine bit for bit on 2,148 cells, with 0 divergences at the 1.0.0 freeze; only the new mode uses correct fill, cost and margin semantics, with one self-test per difference; 3.x versions run only a fast subset and fixed hashes, and the full comparison is still to be made up</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3d4756"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="a-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#566173"/></marker></defs>
+<rect x="1" y="1" width="718" height="698" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="360" y="40" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">Leave the old engine alone: prove the move, then correct</text>
+<rect x="30" y="70" width="230" height="130" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="145" y="107.2" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Old engine</text>
+<text x="145" y="130.7" font-size="16" text-anchor="middle" fill="#3d4756">15 known problems</text>
+<text x="145" y="153.4" font-size="16" text-anchor="middle" fill="#3d4756">70+ dependent files</text>
+<text x="145" y="176.1" font-size="16" text-anchor="middle" fill="#3d4756">not modified</text>
+<rect x="460" y="70" width="230" height="130" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="575" y="118.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">New core · compat</text>
+<text x="575" y="142" font-size="16" text-anchor="middle" fill="#3d4756">reproduces the old</text>
+<text x="575" y="164.7" font-size="16" text-anchor="middle" fill="#3d4756">errors included</text>
+<path d="M264,135 L456,135" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a-blue)" marker-start="url(#a-blue)"/>
+<text x="360" y="104" font-size="16" text-anchor="middle" fill="#1d4ed8" font-weight="700">bit for bit</text>
+<text x="360" y="126" font-size="16" text-anchor="middle" fill="#1d4ed8" font-weight="700">2,148 cells</text>
+<text x="360" y="232" font-size="16" text-anchor="middle" fill="#15803d" font-weight="700">1.0.0 freeze: 0 divergences</text>
+<path d="M575,200 L575,262 L360,262 L360,288" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="110" y="290" width="500" height="104" rx="10" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+<text x="360" y="325.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">New core · new mode</text>
+<text x="360" y="349" font-size="16" text-anchor="middle" fill="#3d4756">correct fill, cost and margin semantics</text>
+<text x="360" y="371.7" font-size="16" text-anchor="middle" fill="#3d4756">one self-test per semantic difference</text>
+<path d="M360,394 L360,422" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="110" y="426" width="500" height="104" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="360" y="461.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Look-ahead guards</text>
+<text x="360" y="485" font-size="16" text-anchor="middle" fill="#3d4756">as-of audit · shuffled-order audit</text>
+<text x="360" y="507.7" font-size="16" text-anchor="middle" fill="#3d4756">6 canary tests</text>
+<rect x="110" y="566" width="500" height="104" rx="10" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="360" y="601.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">3.x versions</text>
+<text x="360" y="625" font-size="16" text-anchor="middle" fill="#3d4756">fast subset and fixed hashes only</text>
+<text x="360" y="647.7" font-size="16" text-anchor="middle" fill="#3d4756">full comparison still to do</text>
+</svg>

@@ -5,13 +5,13 @@
 // card is opened straight from the lists (its card is the intro); an external game opens only after a leave-the-site confirm.
 // The page lives one folder down and sets <base href="../">, so every relative address resolves from the site root like on the other pages;
 // in-page anchors (#main) are rewritten to this page's own address for the same reason.
-// A game with a local scoreboard shows the visitor's personal best on its card and intro (read-only from this browser's storage, see
-// games/shared/scores.js); nothing is shown before a first finished run.
+// A game with a local scoreboard shows the visitor's personal best on its card, and a small board beside the intro (the player's name, best,
+// today's best and the top runs; read-only from this browser's storage, see games/shared/scores.js). Nothing is shown before a first finished run.
 import { loadSite } from '../core/site.js';
 import { gamesOf, playTarget, introHref, readGame, externalHost, leaveText, openArgs, HUB } from '../core/games.js';
 import { copy, el, linkAttrs, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, keepTheme } from './chapters.js';
 import { playArt } from './play-art.js';
-import { configOf, readBest, formatScore } from '../games/shared/scores.js';
+import { configOf, modesOf, readBest, formatScore, load, bestOf, todayOf, loadName, ago } from '../games/shared/scores.js';
 
 const site = await loadSite(LOAD);
 mountChrome(site, { pageId: 'games' });
@@ -32,6 +32,12 @@ const words = {
   notFound: { zh: '找不到這個遊戲。', en: 'This game is not here.' },
   count: { zh: '{n} 個', en: '{n}' },
   best: { zh: '你的最佳', en: 'Your best' },
+  board: { zh: '你在這台裝置的紀錄', en: 'Your scores on this device' },
+  player: { zh: '玩家', en: 'Player' },
+  noName: { zh: '還沒取名字（在遊戲的計分板裡可以留）', en: 'No name yet (add one from the game\'s scores)' },
+  today: { zh: '今日最佳', en: 'Best today' },
+  top: { zh: '歷來前 3', en: 'Top 3 all-time' },
+  boardNote: { zh: '只存在這個瀏覽器，別人看不到；日期以 UTC 計。', en: 'Kept in this browser only; nobody else sees it. Days follow UTC.' },
   shotAlt: { zh: '遊戲畫面截圖', en: 'gameplay screenshot' },
   kindGame: { zh: '小遊戲', en: 'Game' },
   kindPlay: { zh: '互動模擬', en: 'Playground' },
@@ -40,10 +46,39 @@ const t = (k, v) => site.t(k, v);
 const games = gamesOf(site.play, site.projects);
 const storage = (() => { try { return window.localStorage; } catch { return null; } })();   // a blocked frame throws on access
 
-/** "Your best" from this browser's scoreboard, or nothing when the game has no board or no run yet. */
+/** "Your best" from this browser's scoreboard, or nothing when the game has no board or no run yet. A game with modes (Sky Hop) shows
+ * the best of each mode played, with the mode's name. */
 function bestLine(g) {
-  const config = configOf(g.id), best = config && readBest(storage, g.id);
-  return best ? el('span', { class: 'game-best' }, el('span', { class: 'k' }, t(words.best)), el('span', { class: 'game-best-v' }, formatScore(config, best, site.lang))) : null;
+  const lines = modesOf(g.id).map(m => {
+    const config = configOf(m), best = readBest(storage, m);
+    return best ? el('span', { class: 'game-best' }, el('span', { class: 'k' }, config.mode ? `${t(words.best)} · ${t(config.mode)}` : t(words.best)),
+      el('span', { class: 'game-best-v' }, formatScore(config, best, site.lang))) : null;
+  }).filter(Boolean);
+  return lines.length ? lines : null;
+}
+
+/** The small board beside a game's intro: this browser's name, best, today's best and top 3, or nothing before a first run.
+ * A game with modes gets the same rows for each mode played, under the mode's name. */
+function boardTile(g) {
+  const played = modesOf(g.id).map(m => ({ config: configOf(m), board: load(storage, m) })).filter(b => bestOf(b.board));
+  if (!played.length) return null;
+  const who = loadName(storage);
+  const row = (k, v) => el('div', { class: 'game-board-row' }, el('span', { class: 'k' }, k), el('b', {}, v));
+  const part = ({ config, board }) => {
+    const best = bestOf(board), today = todayOf(board)[0], fmt = e => formatScore(config, e, site.lang);
+    return [
+      config.mode ? el('h3', { class: 'game-board-mode' }, t(config.mode)) : null,
+      row(t(words.best), fmt(best)),
+      today ? row(t(words.today), fmt(today)) : null,
+      el('p', { class: 'k game-board-sub' }, t(words.top)),
+      el('ol', { class: 'game-board-list' }, ...board.all.slice(0, 3).map(e => el('li', {}, el('b', {}, fmt(e)),
+        el('span', { class: 'k' }, [e.n, ago(e.at, Date.now(), site.lang)].filter(Boolean).join(' · ')))))];
+  };
+  return el('section', { class: 'game-board', 'aria-labelledby': 'game-board-h' },
+    el('h2', { class: 'game-board-h', id: 'game-board-h' }, t(words.board)),
+    row(t(words.player), who || t(words.noName)),
+    ...played.flatMap(part),
+    el('p', { class: 'k game-board-note' }, t(words.boardNote)));
 }
 
 /** "Start playing": an external game asks first; a site game opens in the project viewer (Ctrl/middle click as a normal link). */
@@ -114,7 +149,7 @@ function introView(g) {
       el('h1', { class: 'h-page', id: 'game-h' }, title),
       el('p', { class: 'lead' }, t(g.project.summary)),
       el('p', { class: 'game-controls' }, el('span', { class: 'k' }, t(words.controls)), el('span', {}, t(s.controls))),
-      bestLine(g),
+      boardTile(g),
       el('div', { class: 'actions mt-auto' }, startLink(g, 'pill pill-dark pill-lg'),
         g.external ? el('span', { class: 'k' }, t(words.external), ' · ', externalHost(g.url, location.origin) ?? '') : null)),
     s.text ? el('section', { class: 't c4 game-text' }, el('p', { class: 'p' }, t(s.text))) : null)];

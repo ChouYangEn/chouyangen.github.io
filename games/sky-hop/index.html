@@ -2170,6 +2170,6 @@ if (new URLSearchParams(location.search).has('test')) window.__skyhop.test = { g
   foe(type, d, u, drop = -1) { const f = spawnFoe(type, d, u); if (f) { f.p0 = type === RIVAL ? Math.sign(u) : d; f.vu = type === RIVAL ? -Math.sign(u) * 4.5 : 0; f.p1 = u; f.drop = drop; f.vd = -1; f.fire = 99; } }, boss(type) { PT.phase = 'boss'; startBoss(type); }, item(type) { spawnItem(PL.d + 6, PL.u, type); } };
 </script>
 <script type="module" src="../shared/promo.js" data-corner="tr" data-x="150"></script>
-<script type="module" src="../shared/scoreboard.js" data-game="sky-hop" data-lang="doc" data-legacy="skyhop.best"></script>
+<script type="module" src="../shared/scoreboard.js" data-game="sky-hop" data-board-pill="(pointer: coarse)" data-lang="doc" data-legacy="skyhop.best"></script>
 </body>
 </html>

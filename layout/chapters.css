@@ -552,6 +552,20 @@ html.peek-lock { overflow: hidden; }
 .badge.soft { background: var(--soft); color: var(--mute); }
 .badge.dashed { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--mute); }
 .h-hero .badge, .h-page .badge, .tt .badge { margin-left: 10px; position: relative; top: -.2em; }
+/* the owner's rating (ratingBadge in chapters.js): a small gold pill, "Pick" + a row of stars, the unlit ones dimmed. Night colours by default,
+   day colours on light themes; the full-bleed card is always dark, so it keeps the night colours in every theme. */
+.rating { --r-star: #fbbf24; --r-bg: rgb(251 191 36 / .13); --r-ring: rgb(251 191 36 / .42); --r-ink: var(--ink);
+  display: inline-flex; align-items: center; gap: 5px; flex: none; height: 22px; padding: 0 8px 0 7px; border-radius: 999px; white-space: nowrap;
+  background: var(--r-bg); box-shadow: inset 0 0 0 1px var(--r-ring); color: var(--r-ink); font-size: 11px; font-weight: 800; letter-spacing: .04em; line-height: 1; cursor: help; }
+:root[data-theme="light"] .rating { --r-star: #d97706; --r-bg: rgb(245 158 11 / .12); --r-ring: rgb(180 83 9 / .32); }
+.shot-tile .rating { --r-star: #fbbf24; --r-bg: rgb(20 20 24 / .55); --r-ring: rgb(251 191 36 / .5); --r-ink: #f4f4f5; }
+.rating-stars { color: var(--r-star); font-size: 11.5px; letter-spacing: 0; }
+.rating-stars .off { color: var(--r-ink); opacity: .22; }
+:root:not([data-theme="light"]) .rating-stars, .shot-tile .rating-stars { text-shadow: 0 0 6px rgb(251 191 36 / .45); }
+:root:not([data-theme="light"]) .rating-stars .off, .shot-tile .rating-stars .off { text-shadow: none; }
+.mark-row { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.shot-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.showcase-intro .col .rating { align-self: flex-start; }
 
 /* lists of posts */
 .post-list { display: flex; flex-direction: column; min-width: 0; }
@@ -729,3 +743,19 @@ a.log-page:hover { color: var(--ink); }
 .job-thumb .preview { border-radius: var(--r-sm); overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
 .job-thumb .preview-still { display: block; width: 96px; height: 72px; object-fit: cover; }
 .job-thumb figcaption { font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+
+/* home: "your game activity" at the end of Works (layout/play-activity.js): this browser's latest runs and bests, or an invitation */
+.play-activity { gap: 12px; }
+.play-activity .row { gap: 12px; flex-wrap: wrap; }
+.play-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; }
+.play-sub { margin: 0; }
+.play-activity .li { color: inherit; text-decoration: none; padding: 9px 0; gap: 12px; }
+.play-activity a.li:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.play-activity .li .grow > .k { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.play-activity .when { white-space: nowrap; }
+.play-best { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pa-badge { width: 34px; height: 34px; flex: none; border-radius: 10px; overflow: hidden; background: var(--soft); display: block; }
+.pa-badge svg { width: 100%; height: 100%; display: block; }
+.play-note { margin: 0; font-weight: 500; }
+.play-activity.is-empty .p { margin: 0; max-width: 60ch; }
+@media (max-width: 760px) { .play-cols { grid-template-columns: minmax(0, 1fr); } }

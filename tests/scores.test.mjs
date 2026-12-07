@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   GAMES, MAX, MAX_BYTES, KEY_PREFIX, configOf, keyOf, dayKey, hashString, dailySeed, mulberry32, cleanEntry, compare, parseBoard, serialize,
   emptyBoard, addRun, todayOf, bestOf, load, save, record, clear, readBest, importLegacy, formatScore, modesOf,
+  RECENT, NAME_KEY, NAME_MAX, cleanName, loadName, saveName, recentOf, countUnnamed, claimRuns, activity, ago, gameOf,
 } from '../games/shared/scores.js';
 import { gamesOf } from '../core/games.js';
 
@@ -237,8 +238,130 @@ test('every score game on the hub has a board, playgrounds none; each loads the 
 });
 
 test('the scoreboard code builds no HTML from strings and makes no network requests', () => {
-  for (const path of ['games/shared/scores.js', 'games/shared/scoreboard.js']) {
+  for (const path of ['games/shared/scores.js', 'games/shared/scoreboard.js', 'layout/play-activity.js']) {
     const code = read(path).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');   // code only, not the comments
     assert.doesNotMatch(code, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|fetch\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource|import\(/, path);
   }
+});
+
+test('player names: cleaned to plain text of at most 20 characters, kept on the device, written on each run', () => {
+  assert.equal(cleanName('  Lee   Mu\tJou  '), 'Lee Mu Jou');
+  assert.equal(cleanName('Tester\u202e\u200b\u0000\n'), 'Tester', 'bidi overrides, zero-width and control characters go');
+  assert.equal(cleanName('慕'.repeat(30)), '慕'.repeat(NAME_MAX));
+  assert.equal([...cleanName('😀'.repeat(25))].length, NAME_MAX, 'counted in characters, not UTF-16 units');
+  for (const bad of [null, 7, {}, '   ', '\u200b']) assert.equal(cleanName(bad), '');
+  const store = memory();
+  assert.equal(loadName(store), '');
+  assert.equal(saveName(store, '  Mochi  '), 'Mochi');
+  assert.equal(store.m.get(NAME_KEY), 'Mochi');
+  assert.equal(loadName(store), 'Mochi');
+  const r = record(store, 'paper-boat', { score: 120, name: loadName(store) }, DEC7);
+  assert.equal(r.entry.n, 'Mochi');
+  assert.equal(load(store, 'paper-boat').all[0].n, 'Mochi', 'the name survives a reload');
+  assert.equal(saveName(store, ''), '', 'an empty name forgets it');
+  assert.equal(store.m.has(NAME_KEY), false);
+  assert.equal(record(store, 'paper-boat', { score: 90 }, DEC7 + 1000).entry.n, undefined, 'a run without a name has none');
+  assert.equal(saveName(memory(true), 'x'), null, 'blocked storage');
+  assert.equal(loadName(memory(true)), '');
+  // a damaged name in storage is cleaned on the way out
+  store.setItem(NAME_KEY, 'A\u202eB'); assert.equal(loadName(store), 'AB');
+  assert.deepEqual(cleanEntry({ s: 5, at: DEC7, n: '<b>\u202ehi' }, points), { s: 5, at: DEC7, day: '2026-12-07', n: '<b>hi' }, 'kept as text; pages use textContent');
+});
+
+test('recent runs: the last 5 whatever their score, newest first; older boards fall back to their dated runs', () => {
+  let board = emptyBoard();
+  for (let i = 0; i < 12; i++) board = addRun(board, points, { score: 100 - i }, DEC7 + i * 1000).board;
+  assert.equal(board.recent.length, RECENT);
+  assert.deepEqual(board.recent.map(e => e.s), [89, 90, 91, 92, 93]);
+  const low = addRun(board, points, { score: 1 }, DEC7 + 60000);
+  assert.equal(low.rankAll, 0, 'not in the top 10…');
+  assert.equal(low.board.recent[0].s, 1, '…but it is the latest run');
+  assert.deepEqual(parseBoard(serialize(low.board), points).recent, low.board.recent, 'round-trips');
+  // a board saved before the recent list existed
+  const old = parseBoard(JSON.stringify({ v: 1, all: [{ s: 50, at: DEC7 }, { s: 70, at: DEC7 + 5 }, { s: 9, at: 0 }], day: { key: '', list: [] } }), points);
+  assert.deepEqual(old.recent, []);
+  assert.deepEqual(recentOf(old).map(e => e.s), [70, 50], 'the carried-in legacy best (at 0) has no date and is not "recent"');
+  assert.deepEqual(parseBoard(JSON.stringify({ v: 1, all: [], day: { key: '', list: [] }, recent: 'x' }), points).recent, []);
+});
+
+test('putting a name on earlier unnamed runs only touches this device\'s runs without a name', () => {
+  const store = memory();
+  record(store, 'snack-train', { score: 40 }, DEC7);
+  record(store, 'snack-train', { score: 60, name: 'Kai' }, DEC7 + 1000);
+  record(store, 'sky-hop', { score: 80.5 }, DEC7 + 2000);
+  assert.equal(countUnnamed(store), 2, 'one run in several lists counts once');
+  assert.equal(claimRuns(store, '   '), 0);
+  assert.equal(claimRuns(store, 'Mochi'), 2);
+  assert.equal(countUnnamed(store), 0);
+  const snack = load(store, 'snack-train');
+  assert.deepEqual(snack.all.map(e => [e.s, e.n]), [[60, 'Kai'], [40, 'Mochi']], 'a run that already had a name keeps it');
+  assert.deepEqual(snack.recent.map(e => e.n), ['Kai', 'Mochi']);
+  assert.equal(load(store, 'sky-hop').day.list[0].n, 'Mochi');
+});
+
+test('activity across games: the latest runs newest first and one best per game, most recently played first', () => {
+  const store = memory();
+  assert.deepEqual(activity(store), { recent: [], bests: [] });
+  record(store, 'paper-boat', { score: 300, name: 'Mochi' }, DEC7);
+  record(store, 'sky-hop', { score: 61.2 }, DEC7 + 60000);
+  record(store, 'paper-boat', { score: 120, name: 'Mochi' }, DEC7 + 120000);
+  const a = activity(store, 2);
+  assert.deepEqual(a.recent.map(r => [r.slug, r.entry.s]), [['paper-boat', 120], ['sky-hop', 61.2]]);
+  assert.deepEqual(a.bests.map(r => [r.slug, r.entry.s, r.entry.n ?? '']), [['paper-boat', 300, 'Mochi'], ['sky-hop', 61.2, '']]);
+  assert.equal(activity(memory(true)).recent.length, 0, 'blocked storage reads as nothing played');
+});
+
+test('names, recent runs and units together: a board keeps its unit, names and latest runs; old-unit runs never surface', () => {
+  const store = memory();
+  // a Tiny Drive board of best times saved before the unit changed, with a name and a recent list (as a merged-in older page could leave)
+  store.setItem(keyOf('tiny-drive'), JSON.stringify({ v: 1, all: [{ s: 62, at: DEC7, n: 'Old' }], day: { key: '2026-12-07', list: [] }, recent: [{ s: 62, at: DEC7, n: 'Old' }] }));
+  assert.equal(countUnnamed(store), 0, 'old-unit runs are not offered for a name');
+  assert.equal(claimRuns(store, 'Mochi'), 0);
+  assert.deepEqual(activity(store), { recent: [], bests: [] }, 'old best times are not shown as points on the home page');
+  const r = record(store, 'tiny-drive', { score: 480, time: 95.5, name: 'Mochi' }, DEC7 + 1000);
+  assert.equal(r.rankAll, 1);
+  const saved = JSON.parse(store.getItem(keyOf('tiny-drive')));
+  assert.equal(saved.u, 'points');
+  assert.deepEqual(saved.recent.map(e => [e.s, e.n]), [[480, 'Mochi']], 'the recent list is saved with the unit, without the old time');
+  assert.deepEqual(load(store, 'tiny-drive').recent.map(e => e.n), ['Mochi']);
+  record(store, 'sprout-crew', { score: 30 }, DEC7 + 2000);
+  assert.equal(claimRuns(store, 'Mochi'), 1, 'an unnamed run in the new unit can be named');
+  assert.equal(JSON.parse(store.getItem(keyOf('sprout-crew'))).u, 'points', 'claiming keeps the unit mark');
+  assert.equal(load(store, 'sprout-crew').all[0].n, 'Mochi');
+});
+
+test('a game with modes: each board shows up in the activity under its game, with the mode named', () => {
+  const store = memory();
+  record(store, 'sky-hop', { score: 61.5, name: 'Mochi' }, DEC7);
+  record(store, 'sky-hop-patrol', { score: 12400, combo: 31, daily: true, name: 'Mochi' }, DEC7 + 1000);
+  const a = activity(store);
+  assert.deepEqual(a.recent.map(r => [r.slug, gameOf(r.slug), r.entry.s]), [['sky-hop-patrol', 'sky-hop', 12400], ['sky-hop', 'sky-hop', 61.5]]);
+  assert.deepEqual(a.bests.map(r => [r.slug, r.config.mode?.en]), [['sky-hop-patrol', 'Sky Patrol'], ['sky-hop', 'Ring Run']]);
+  assert.equal(gameOf('snack-train'), 'snack-train');
+  for (const slug of Object.keys(GAMES)) if (modesOf(gameOf(slug)).length > 1) assert.ok(GAMES[slug].mode?.zh && GAMES[slug].mode?.en, `${slug} names its mode`);
+  assert.match(read('layout/play-activity.js'), /gameOf\(slug\)/, 'the home tile links a mode board to its game');
+  assert.match(read('layout/games.js'), /modesOf\(g\.id\)/, 'the hub shows every mode board of a game');
+});
+
+test('how long ago, in both languages', () => {
+  const now = DEC7;
+  assert.equal(ago(now - 5000, now), 'just now');
+  assert.equal(ago(now - 5 * 60000, now, 'zh'), '5 分鐘前');
+  assert.equal(ago(now - 3 * 3600000, now), '3 h ago');
+  assert.equal(ago(now - 30 * 3600000, now, 'zh'), '昨天');
+  assert.equal(ago(now - 4 * 86400000, now), '4 days ago');
+  assert.equal(ago(now - 40 * 86400000, now), '2026-10-28');
+  assert.equal(ago(0, now, 'zh'), '更早');
+  assert.equal(ago(now + 9999, now), 'just now', 'a clock a little ahead is not negative');
+});
+
+test('the side board: every game page places it in a valid corner; the home page and the hub read this browser only', () => {
+  for (const g of gamesOf(site.play, projects).filter(x => configOf(x.id))) {
+    const tag = readFileSync(new URL(`${g.url}index.html`, root), 'utf8').match(/<script[^>]*shared\/scoreboard\.js"[^>]*>/)[0];
+    const corner = tag.match(/data-board="([a-z]+)"/)?.[1];
+    if (corner) assert.ok(['tl', 'tr', 'bl', 'br'].includes(corner), `${g.id}: data-board ${corner}`);
+  }
+  assert.match(read('layout/home.js'), /playActivityTile\(site\)/, 'the home page shows the activity tile');
+  assert.match(read('layout/play-activity.js'), /activity\(storage\(\)/, 'from this browser\'s scoreboards');
+  assert.match(read('layout/games.js'), /boardTile\(g\)/, 'the hub intro shows the small board');
 });

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 790" width="720" height="790" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">同一份設定跑兩邊，逐格比對</title>
+<desc id="d">同一份 JSON 案例分別交給舊系統的無畫面命令列工具與 Python 重製，各出一張表，逐格比對後分成五種狀態，只有 PASS 算綠燈</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3d4756"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="a-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#566173"/></marker></defs>
+<rect x="1" y="1" width="718" height="788" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="360" y="40" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">同一份設定跑兩邊，逐格比對</text>
+<rect x="210" y="62" width="300" height="74" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="360" y="93.9" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">同一份 JSON 案例</text>
+<text x="360" y="117.4" font-size="16" text-anchor="middle" fill="#3d4756">對象 · 篩選 · 指標</text>
+<path d="M300,136 L300,156 L185,156 L185,180" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<path d="M420,136 L420,156 L535,156 L535,180" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="30" y="182" width="310" height="104" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="185" y="217.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">舊系統（分析程式不改）</text>
+<text x="185" y="241" font-size="16" text-anchor="middle" fill="#3d4756">無畫面命令列工具</text>
+<text x="185" y="263.7" font-size="16" text-anchor="middle" fill="#3d4756">走和畫面同一個進入點</text>
+<rect x="380" y="182" width="310" height="104" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="535" y="217.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Python 重製</text>
+<text x="535" y="241" font-size="16" text-anchor="middle" fill="#3d4756">核心：產生 SQL＋計算</text>
+<text x="535" y="263.7" font-size="16" text-anchor="middle" fill="#3d4756">未移植 → 明確丟例外</text>
+<path d="M185,286 L185,314" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<path d="M535,286 L535,314" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="75" y="318" width="220" height="50" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="185" y="349.3" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">CSV 基準檔</text>
+<rect x="425" y="318" width="220" height="50" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="535" y="349.3" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">結果表</text>
+<path d="M185,368 L185,392 L300,392 L300,416" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<path d="M535,368 L535,392 L420,392 L420,416" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="60" y="418" width="600" height="104" rx="10" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+<text x="360" y="453.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">逐格比對</text>
+<text x="360" y="477" font-size="16" text-anchor="middle" fill="#3d4756">對齊列序，回報原始列號</text>
+<text x="360" y="499.7" font-size="16" text-anchor="middle" fill="#3d4756">整數精確 · 小數才給容差 · 文字精確</text>
+<path d="M200,522 L200,556" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#a-green)"/>
+<path d="M500,522 L500,556" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#a-red)"/>
+<rect x="60" y="558" width="230" height="110" rx="10" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+<text x="175" y="596.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">PASS</text>
+<text x="175" y="620" font-size="16" text-anchor="middle" fill="#3d4756">兩邊逐格一致</text>
+<text x="175" y="642.7" font-size="16" text-anchor="middle" fill="#3d4756">唯一的綠燈</text>
+<rect x="320" y="558" width="340" height="110" rx="10" fill="#fdecec" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="490" y="596.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">不算綠燈</text>
+<text x="490" y="620" font-size="16" text-anchor="middle" fill="#3d4756">FAIL 做錯 · XFAIL 還沒做</text>
+<text x="490" y="642.7" font-size="16" text-anchor="middle" fill="#3d4756">MISSING_GOLDEN 沒基準 · ERROR</text>
+<rect x="110" y="700" width="500" height="54" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="360" y="732.6" font-size="16" text-anchor="middle" fill="#1c2430">目前雙向打勾：4 個指標 × 10 年＝40 格</text>
+</svg>

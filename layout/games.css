@@ -43,3 +43,14 @@
 .game-meta .game-best { padding: 0; font-size: 13px; }
 .game-body .actions { align-items: center; padding-top: 4px; }
 .game-play { padding-inline: 22px; font-weight: 700; }
+
+/* the small board beside a game's intro: this browser's name, best, today's best and top 3 (layout/games.js boardTile) */
+.game-board { display: grid; gap: 6px; padding: 12px 14px; border-radius: var(--r-sm); border: 1px solid var(--line); color: var(--ink); font-size: 14px; }
+.game-board-h { margin: 0 0 2px; font-size: 15px; font-weight: 800; }
+.game-board-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.game-board-row b { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-align: right; }
+.game-board-sub, .game-board-note { margin: 4px 0 0; }
+.game-board-mode { margin: 6px 0 0; font-size: 13px; font-weight: 800; }
+.game-board-list { margin: 0; padding-left: 1.4em; display: grid; gap: 2px; }
+.game-board-list li { font-variant-numeric: tabular-nums; }
+.game-board-list li .k { margin-left: 8px; }

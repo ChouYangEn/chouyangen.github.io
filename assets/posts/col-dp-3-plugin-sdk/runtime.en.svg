@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 628" width="720" height="628" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">An external project at run time</title>
+<desc id="d">The platform writes a command file, a child shell starts, their run function runs, results come back; only JSON, stdout, environment variables and files cross the boundary</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ars" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="aas" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b45309"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ags" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#8a94a3"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="aos" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#15803d"/></marker></defs>
+<rect x="1" y="1" width="718" height="626" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="360" y="40" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">At run time, only JSON, stdout,</text>
+<text x="360" y="67" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">environment variables and files cross over</text>
+<rect x="60" y="96" width="600" height="66" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="360" y="122.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">The platform writes a command file</text>
+<text x="360" y="145.5" font-size="15" text-anchor="middle" fill="#566173">JSON: parameters, paths; least credentials, as declared</text>
+<polyline points="360,162 360,190" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<rect x="60" y="190" width="600" height="66" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="360" y="216.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Child shell</text>
+<text x="360" y="239.5" font-size="15" text-anchor="middle" fill="#566173">standard library only, shipped in by the platform</text>
+<polyline points="360,256 360,284" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<rect x="60" y="284" width="600" height="66" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="360" y="310.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Their run function</text>
+<text x="360" y="333.5" font-size="15" text-anchor="middle" fill="#566173">runs in their own venv, with their own code</text>
+<polyline points="360,350 360,378" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<rect x="60" y="378" width="600" height="66" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="360" y="404.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Back to the platform</text>
+<text x="360" y="427.5" font-size="15" text-anchor="middle" fill="#566173">stdout marker lines · exit code · result files</text>
+<polyline points="360,444 360,472" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<rect x="60" y="472" width="600" height="66" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="360" y="498.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Like a built-in feature</text>
+<text x="360" y="521.5" font-size="15" text-anchor="middle" fill="#566173">progress, three panels, usable as a flow node</text>
+<text x="360" y="580" font-size="15" text-anchor="middle" fill="#566173">The colleague’s code never enters the platform process,</text>
+<text x="360" y="602" font-size="15" text-anchor="middle" fill="#566173">and the platform never edits their algorithms</text>
+</svg>
