@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="330" viewBox="0 0 440 330" role="img" aria-labelledby="t d">
+<title id="t">Event bus (publish–subscribe) — UML class diagram</title>
+<desc id="d">OrderService depends only on EventBus and calls publish(topic, event). EventBus keeps, per topic, a list of handlers (aggregation, 0..*). send_receipt and reserve_stock are handlers registered with subscribe(); the publisher never references them.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<rect class="box" x="10" y="20" width="150" height="53" rx="2"/>
+<text class="m" x="85" y="39" font-size="14" text-anchor="middle" font-weight="700">OrderService</text>
+<line class="ln" x1="10" y1="48" x2="160" y2="48"/>
+<text class="m" x="18" y="65" font-size="12.5">+ place(order)</text>
+<rect class="box" x="220" y="10" width="210" height="95" rx="2"/>
+<text class="m" x="325" y="29" font-size="14" text-anchor="middle" font-weight="700">EventBus</text>
+<line class="ln" x1="220" y1="38" x2="430" y2="38"/>
+<text class="m" x="228" y="55" font-size="12.5">- handlers: dict</text>
+<line class="ln" x1="220" y1="63" x2="430" y2="63"/>
+<text class="m" x="228" y="80" font-size="12.5">+ subscribe(topic, fn)</text>
+<text class="m" x="228" y="97" font-size="12.5">+ publish(topic, event)</text>
+<rect class="box" x="220" y="170" width="210" height="65" rx="2"/>
+<text class="m" x="325" y="185" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="325" y="202" font-size="14" text-anchor="middle" font-weight="700">Handler</text>
+<line class="ln" x1="220" y1="210" x2="430" y2="210"/>
+<text class="m" x="228" y="227" font-size="12.5" font-style="italic">+ __call__(event)</text>
+<rect class="box" x="150" y="270" width="130" height="28" rx="2"/>
+<text class="m" x="215" y="289" font-size="14" text-anchor="middle" font-weight="700">send_receipt</text>
+<rect class="box" x="300" y="270" width="130" height="28" rx="2"/>
+<text class="m" x="365" y="289" font-size="14" text-anchor="middle" font-weight="700">reserve_stock</text>
+<polyline class="ln dash" points="160,45 220,45"/>
+<polyline class="ln" points="210,50 220,45 210,40"/>
+<text class="m" x="190" y="38" font-size="11.5" text-anchor="middle">publish</text>
+<polyline class="ln" points="325,122 325,170"/>
+<polyline class="ln" points="320,160 325,170 330,160"/>
+<polygon class="head-hollow" points="325,105 320,113.5 325,122 330,113.5"/>
+<text class="m" x="331" y="150" font-size="11.5">0..* per topic</text>
+<polyline class="ln dash" points="215,270 215,250 304,250 304,248"/>
+<polygon class="head-hollow" points="304,235 310.5,248 297.5,248"/>
+<polyline class="ln dash" points="365,270 365,250 304,250 304,248"/>
+<polygon class="head-hollow" points="304,235 310.5,248 297.5,248"/>
+<path class="note" d="M10,80 H205 L215,90 V124 H10 Z"/><polyline class="ln" points="205,80 205,90 215,90"/>
+<text class="m" x="18" y="98" font-size="12">for fn in handlers[topic]:</text>
+<text class="m" x="18" y="114" font-size="12" xml:space="preserve">    fn(event)</text>
+<line class="ln dash2" x1="215" y1="100" x2="220" y2="100"/>
+</svg>

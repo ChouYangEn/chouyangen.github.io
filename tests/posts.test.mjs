@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildPosts, filterPosts, bodyFile, bilingual, yearsOf, buildAdr } from '../core/posts.js';
-import { buildLog, ownerEntries, buildCategories, pageWeeks, PAGE_SIZE } from '../core/log.js';
+import { buildLog, ownerEntries, buildCategories, pageWeeks, PAGE_SIZE, foldMonths, collapseCommits } from '../core/log.js';
 import { buildTopics } from '../core/topics.js';
 import { buildActivity } from '../core/activity.js';
 import { pageListed } from '../core/site.js';
@@ -162,4 +162,31 @@ test('log pages: at most n entries a page, weeks kept in order, a week split acr
   assert.equal(pageWeeks(weeks, -2, 3).page, 1);
   assert.deepEqual(pageWeeks([], 1), { page: 1, pages: 1, total: 0, weeks: [] }, 'nothing: one empty page');
   assert.equal(pageWeeks([week('W9', PAGE_SIZE + 1)]).pages, 2, `the default is ${PAGE_SIZE} a page`);
+});
+
+test('approx entries keep their flag; foldMonths groups by year then month, newest first', () => {
+  const raw = { entries: [
+    { date: '2026-07-01', approx: true, text: { zh: '約七月', en: null } },
+    { date: '2026-06-30', text: { zh: '六月底', en: null } },
+    { date: '2025-04-01', approx: true, text: { zh: '去年', en: null } }] };
+  const log = buildLog({ raw });
+  assert.equal(log.entries[0].approx, true);
+  assert.equal(log.entries[1].approx, false);
+  const years = foldMonths(log.weeks);
+  assert.deepEqual(years.map(y => [y.year, y.n]), [['2026', 2], ['2025', 1]]);
+  assert.deepEqual(years[0].months.map(m => m.month), ['2026-07', '2026-06'], 'a week across two months is split by entry date');
+  assert.deepEqual(foldMonths([]), []);
+});
+
+test('collapseCommits: one row per repo per month, hand-written entries untouched', () => {
+  const gh = (date, count) => ({ date, source: 'github', type: 'commits', repo: 'me/synox', count, name: { zh: 'SYNOX', en: 'SYNOX' }, text: {}, refs: { projects: [], posts: [] } });
+  const own = { date: '2026-12-01', source: 'owner', text: { zh: '手寫', en: 'mine' }, refs: { projects: [], posts: [] } };
+  const out = collapseCommits([gh('2026-12-03', 2), own, gh('2026-12-05', 3)], '2026-12');
+  assert.equal(out.length, 2);
+  const row = out.find(e => e.collapsed);
+  assert.equal(row.count, 5);
+  assert.equal(row.date, '2026-12-05');
+  assert.match(row.text.zh, /本月 5 個 commit/);
+  assert.equal(row.url, 'https://github.com/me/synox/commits');
+  assert.ok(out.includes(own));
 });

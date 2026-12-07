@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="564" viewBox="0 0 460 564" role="img" aria-labelledby="t d">
+<title id="t">Telling Template Method, Command, State and Strategy apart</title>
+<desc id="d">Starting from "a piece of behaviour varies": if subclasses override steps, it is Template Method; if the held object stands for one request to queue, log or undo, it is Command; if the object swaps its own behaviour according to its current state, it is State; otherwise the caller picks and injects it: Strategy.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<rect class="fc term" x="37" y="12" width="234" height="46" rx="23"/>
+<text class="t" x="154" y="39.9" font-size="14" text-anchor="middle">A piece of behaviour varies</text>
+<polygon class="fc dec" points="154,84 301,138 154,192 7,138"/>
+<text class="t" x="154" y="125.7" font-size="13.5" text-anchor="middle">Do subclasses override</text>
+<text class="t" x="154" y="142.7" font-size="13.5" text-anchor="middle">some steps to vary it</text>
+<text class="t" x="154" y="159.7" font-size="13.5" text-anchor="middle">(inheritance)?</text>
+<polyline class="fl" points="154,58 154,75"/>
+<polygon class="head-filled" points="154,84 150,75 158,75"/>
+<rect class="fc pre" x="333" y="113" width="124" height="50"/><line class="fcl" x1="342" y1="113" x2="342" y2="163"/><line class="fcl" x1="448" y1="113" x2="448" y2="163"/>
+<text class="t" x="395" y="134.1" font-size="13" text-anchor="middle" font-weight="700">Template</text>
+<text class="t" x="395" y="151.1" font-size="13" text-anchor="middle" font-weight="700">Method</text>
+<polyline class="fl" points="301,138 324,138"/>
+<polygon class="head-filled" points="333,138 324,142 324,134"/>
+<text class="t lbl" x="307" y="131" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<polygon class="fc dec" points="154,218 301,272 154,326 7,272"/>
+<text class="t" x="154" y="259.7" font-size="13.5" text-anchor="middle">Does the held object</text>
+<text class="t" x="154" y="276.7" font-size="13.5" text-anchor="middle">stand for one request to</text>
+<text class="t" x="154" y="293.7" font-size="13.5" text-anchor="middle">queue, log or undo?</text>
+<polyline class="fl" points="154,192 154,209"/>
+<polygon class="head-filled" points="154,218 150,209 158,209"/>
+<text class="t lbl" x="162" y="207" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+<rect class="fc pre" x="333" y="249" width="124" height="46"/><line class="fcl" x1="342" y1="249" x2="342" y2="295"/><line class="fcl" x1="448" y1="249" x2="448" y2="295"/>
+<text class="t" x="395" y="276.6" font-size="13" text-anchor="middle" font-weight="700">Command</text>
+<polyline class="fl" points="301,272 324,272"/>
+<polygon class="head-filled" points="333,272 324,276 324,268"/>
+<text class="t lbl" x="307" y="265" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<polygon class="fc dec" points="154,352 301,406 154,460 7,406"/>
+<text class="t" x="154" y="393.7" font-size="13.5" text-anchor="middle">Does the object swap</text>
+<text class="t" x="154" y="410.7" font-size="13.5" text-anchor="middle">its own behaviour by</text>
+<text class="t" x="154" y="427.7" font-size="13.5" text-anchor="middle">its current state?</text>
+<polyline class="fl" points="154,326 154,343"/>
+<polygon class="head-filled" points="154,352 150,343 158,343"/>
+<text class="t lbl" x="162" y="341" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+<rect class="fc pre" x="333" y="383" width="124" height="46"/><line class="fcl" x1="342" y1="383" x2="342" y2="429"/><line class="fcl" x1="448" y1="383" x2="448" y2="429"/>
+<text class="t" x="395" y="410.6" font-size="13" text-anchor="middle" font-weight="700">State</text>
+<polyline class="fl" points="301,406 324,406"/>
+<polygon class="head-filled" points="333,406 324,410 324,402"/>
+<text class="t lbl" x="307" y="399" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<rect class="fc term" x="4" y="486" width="300" height="56" rx="28"/>
+<text class="t" x="154" y="518.6" font-size="13" text-anchor="middle">Strategy: the caller picks and injects it</text>
+<polyline class="fl" points="154,460 154,477"/>
+<polygon class="head-filled" points="154,486 150,477 158,477"/>
+<text class="t lbl" x="162" y="475" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+</svg>

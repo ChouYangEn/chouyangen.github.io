@@ -11,6 +11,7 @@ import { loadSite } from '../core/site.js';
 import { gamesOf, playTarget, introHref, readGame, externalHost, leaveText, openArgs, HUB } from '../core/games.js';
 import { copy, el, linkAttrs, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, keepTheme } from './chapters.js';
 import { playArt } from './play-art.js';
+import { upcomingSection } from './upcoming.js';
 import { configOf, modesOf, readBest, formatScore, load, bestOf, todayOf, loadName, ago } from '../games/shared/scores.js';
 
 const site = await loadSite(LOAD);
@@ -131,7 +132,8 @@ function listView() {
       el('h1', { class: 'h-page', id: 'games-h' }, t(words.title)),
       el('p', { class: 'lead' }, t(words.lead))),
     ...group('game', words.games, words.gamesLead),
-    ...group('playground', words.playgrounds, words.playgroundsLead))];
+    ...group('playground', words.playgrounds, words.playgroundsLead),
+    ...upcomingSection(site, { headingId: 'games-upcoming' }))];
 }
 
 function introView(g) {

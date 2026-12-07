@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="1100" viewBox="0 0 460 1100" role="img" aria-labelledby="t d">
+<title id="t">Structural decision flow</title>
+<desc id="d">Starting from "I need to connect or wrap existing things", ask in order: interface does not match means Adapter; one simple entry to a whole subsystem means Facade; same interface but controlled access means Proxy; same interface with stackable added behaviour means Decorator; a part-whole tree treated uniformly means Composite; two dimensions that vary independently and would give m×n subclasses means Bridge; huge numbers of similar small objects means Flyweight; otherwise hold a field and delegate.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<rect class="fc term" x="4" y="12" width="300" height="46" rx="23"/>
+<text class="t" x="154" y="39.6" font-size="13" text-anchor="middle">I need to connect or wrap existing things</text>
+<polygon class="fc dec" points="154,84 301,138 154,192 7,138"/>
+<text class="t" x="154" y="125.7" font-size="13.5" text-anchor="middle">Does an existing class's</text>
+<text class="t" x="154" y="142.7" font-size="13.5" text-anchor="middle">interface not match</text>
+<text class="t" x="154" y="159.7" font-size="13.5" text-anchor="middle">the one you need?</text>
+<polyline class="fl" points="154,58 154,75"/>
+<polygon class="head-filled" points="154,84 150,75 158,75"/>
+<rect class="fc pre" x="333" y="115" width="124" height="46"/><line class="fcl" x1="342" y1="115" x2="342" y2="161"/><line class="fcl" x1="448" y1="115" x2="448" y2="161"/>
+<text class="t" x="395" y="142.6" font-size="13" text-anchor="middle" font-weight="700">Adapter</text>
+<polyline class="fl" points="301,138 324,138"/>
+<polygon class="head-filled" points="333,138 324,142 324,134"/>
+<text class="t lbl" x="307" y="131" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<polygon class="fc dec" points="154,218 301,272 154,326 7,272"/>
+<text class="t" x="154" y="259.7" font-size="13.5" text-anchor="middle">Do you want one simple</text>
+<text class="t" x="154" y="276.7" font-size="13.5" text-anchor="middle">entry point to a</text>
+<text class="t" x="154" y="293.7" font-size="13.5" text-anchor="middle">whole subsystem?</text>
+<polyline class="fl" points="154,192 154,209"/>
+<polygon class="head-filled" points="154,218 150,209 158,209"/>
+<text class="t lbl" x="162" y="207" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+<rect class="fc pre" x="333" y="249" width="124" height="46"/><line class="fcl" x1="342" y1="249" x2="342" y2="295"/><line class="fcl" x1="448" y1="249" x2="448" y2="295"/>
+<text class="t" x="395" y="276.6" font-size="13" text-anchor="middle" font-weight="700">Facade</text>
+<polyline class="fl" points="301,272 324,272"/>
+<polygon class="head-filled" points="333,272 324,276 324,268"/>
+<text class="t lbl" x="307" y="265" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<polygon class="fc dec" points="154,352 301,406 154,460 7,406"/>
+<text class="t" x="154" y="393.7" font-size="13.5" text-anchor="middle">Same interface, but</text>
+<text class="t" x="154" y="410.7" font-size="13.5" text-anchor="middle">control access (lazy, auth,</text>
+<text class="t" x="154" y="427.7" font-size="13.5" text-anchor="middle">cache, remote)?</text>
+<polyline class="fl" points="154,326 154,343"/>
+<polygon class="head-filled" points="154,352 150,343 158,343"/>
+<text class="t lbl" x="162" y="341" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+<rect class="fc pre" x="333" y="383" width="124" height="46"/><line class="fcl" x1="342" y1="383" x2="342" y2="429"/><line class="fcl" x1="448" y1="383" x2="448" y2="429"/>
+<text class="t" x="395" y="410.6" font-size="13" text-anchor="middle" font-weight="700">Proxy</text>
+<polyline class="fl" points="301,406 324,406"/>
+<polygon class="head-filled" points="333,406 324,410 324,402"/>
+<text class="t lbl" x="307" y="399" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<polygon class="fc dec" points="154,486 301,540 154,594 7,540"/>
+<text class="t" x="154" y="527.7" font-size="13.5" text-anchor="middle">Same interface, add</text>
+<text class="t" x="154" y="544.7" font-size="13.5" text-anchor="middle">behaviour in layers</text>
+<text class="t" x="154" y="561.7" font-size="13.5" text-anchor="middle">you can combine freely?</text>
+<polyline class="fl" points="154,460 154,477"/>
+<polygon class="head-filled" points="154,486 150,477 158,477"/>
+<text class="t lbl" x="162" y="475" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+<rect class="fc pre" x="333" y="517" width="124" height="46"/><line class="fcl" x1="342" y1="517" x2="342" y2="563"/><line class="fcl" x1="448" y1="517" x2="448" y2="563"/>
+<text class="t" x="395" y="544.6" font-size="13" text-anchor="middle" font-weight="700">Decorator</text>
+<polyline class="fl" points="301,540 324,540"/>
+<polygon class="head-filled" points="333,540 324,544 324,536"/>
+<text class="t lbl" x="307" y="533" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<polygon class="fc dec" points="154,620 301,674 154,728 7,674"/>
+<text class="t" x="154" y="661.7" font-size="13.5" text-anchor="middle">A part-whole tree where</text>
+<text class="t" x="154" y="678.7" font-size="13.5" text-anchor="middle">one item and a group</text>
+<text class="t" x="154" y="695.7" font-size="13.5" text-anchor="middle">are treated alike?</text>
+<polyline class="fl" points="154,594 154,611"/>
+<polygon class="head-filled" points="154,620 150,611 158,611"/>
+<text class="t lbl" x="162" y="609" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+<rect class="fc pre" x="333" y="651" width="124" height="46"/><line class="fcl" x1="342" y1="651" x2="342" y2="697"/><line class="fcl" x1="448" y1="651" x2="448" y2="697"/>
+<text class="t" x="395" y="678.6" font-size="13" text-anchor="middle" font-weight="700">Composite</text>
+<polyline class="fl" points="301,674 324,674"/>
+<polygon class="head-filled" points="333,674 324,678 324,670"/>
+<text class="t lbl" x="307" y="667" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<polygon class="fc dec" points="154,754 301,808 154,862 7,808"/>
+<text class="t" x="154" y="795.7" font-size="13.5" text-anchor="middle">Two dimensions vary</text>
+<text class="t" x="154" y="812.7" font-size="13.5" text-anchor="middle">independently; inheritance</text>
+<text class="t" x="154" y="829.7" font-size="13.5" text-anchor="middle">would give m×n classes?</text>
+<polyline class="fl" points="154,728 154,745"/>
+<polygon class="head-filled" points="154,754 150,745 158,745"/>
+<text class="t lbl" x="162" y="743" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+<rect class="fc pre" x="333" y="785" width="124" height="46"/><line class="fcl" x1="342" y1="785" x2="342" y2="831"/><line class="fcl" x1="448" y1="785" x2="448" y2="831"/>
+<text class="t" x="395" y="812.6" font-size="13" text-anchor="middle" font-weight="700">Bridge</text>
+<polyline class="fl" points="301,808 324,808"/>
+<polygon class="head-filled" points="333,808 324,812 324,804"/>
+<text class="t lbl" x="307" y="801" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<polygon class="fc dec" points="154,888 301,942 154,996 7,942"/>
+<text class="t" x="154" y="929.7" font-size="13.5" text-anchor="middle">Many similar small objects</text>
+<text class="t" x="154" y="946.7" font-size="13.5" text-anchor="middle">eat memory; state splits</text>
+<text class="t" x="154" y="963.7" font-size="13.5" text-anchor="middle">into shared + extrinsic?</text>
+<polyline class="fl" points="154,862 154,879"/>
+<polygon class="head-filled" points="154,888 150,879 158,879"/>
+<text class="t lbl" x="162" y="877" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+<rect class="fc pre" x="333" y="919" width="124" height="46"/><line class="fcl" x1="342" y1="919" x2="342" y2="965"/><line class="fcl" x1="448" y1="919" x2="448" y2="965"/>
+<text class="t" x="395" y="946.6" font-size="13" text-anchor="middle" font-weight="700">Flyweight</text>
+<polyline class="fl" points="301,942 324,942"/>
+<polygon class="head-filled" points="333,942 324,946 324,938"/>
+<text class="t lbl" x="307" y="935" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<rect class="fc term" x="39" y="1022" width="230" height="56" rx="28"/>
+<text class="t" x="154" y="1054.6" font-size="13" text-anchor="middle">Hold a field and delegate</text>
+<polyline class="fl" points="154,996 154,1013"/>
+<polygon class="head-filled" points="154,1022 150,1013 158,1013"/>
+<text class="t lbl" x="162" y="1011" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+</svg>

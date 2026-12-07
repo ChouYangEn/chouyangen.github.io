@@ -49,6 +49,53 @@
       "episodes": ["col-ai-1-sdk", "col-ai-2-login", "col-ai-3-timer", "col-ai-4-mvp", "col-ai-5-system"]
     },
     {
+      "id": "dp-practice",
+      "title": {
+        "zh": "為什麼要懂設計模式：從做到、做穩到團隊不壞",
+        "en": "Why design patterns matter: from working, to reliable, to not breaking the team"
+      },
+      "dek": {
+        "zh": "不重教寫法。五篇講模式為什麼存在、原則怎麼讀、Python／C++／C# 的物件壽命怎麼改變實作、什麼時候一個函式加一個字典就夠，以及它在團隊裡實際出問題的樣子。",
+        "en": "Not another tutorial. Five episodes on why patterns exist, how to read the principles, how object lifetime in Python, C++ and C# changes an implementation, when one function plus one dictionary is enough, and how patterns actually go wrong in a team."
+      },
+      "intro": {
+        "zh": "模式的寫法我是跟別人學的，網路上到處都有，這個系列不再抄一遍。它要回答的是另一個問題：一個工程師為什麼非懂這些不可。主軸是一句話：每個模式都是拿掉一份知識、換來一層間接，只有那份知識真的會變時才划算。引用的例子來自我的筆記 DesignPatternPalace（全是 Python 的學習筆記，不是上線的系統）；C++ 與 C# 的片段是為了對照寫的，文中的程式片段都實際編譯或執行過，沒有量測的地方照實標明。",
+        "en": "I learned the implementations from other people and they are everywhere online, so this series does not copy them out again. It answers a different question: why an engineer cannot get by without understanding them. The spine is one sentence: every pattern removes one piece of knowledge and adds one level of indirection, and that only pays when the knowledge really will change. The examples cited come from my notes, DesignPatternPalace (Python study notes, not a production system); the C++ and C# snippets were written for comparison, the code snippets in the articles were actually compiled or run, and anything unmeasured is labelled as such."
+      },
+      "status": "done",
+      "episodes": [
+        "col-dpp-1-three-levels",
+        "col-dpp-2-principles",
+        "col-dpp-3-lifetime",
+        "col-dpp-4-drivers",
+        "col-dpp-5-practice"
+      ]
+    },
+    {
+      "id": "dp-atlas",
+      "title": {
+        "zh": "設計模式圖鑑：遇到什麼情境，該想到哪個 pattern",
+        "en": "A design-pattern atlas: which pattern to reach for, in which situation"
+      },
+      "dek": {
+        "zh": "從痛點查到 pattern：每一個都寫意圖、什麼時候用、治哪種壞味道、什麼時候不該用（以及更簡單的替代），再附一張最小的結構圖。",
+        "en": "Look a pattern up by the pain it treats: each one gets its intent, when to use it, the smell it cures, when not to (and the simpler alternative), and one minimal structure diagram."
+      },
+      "intro": {
+        "zh": "六篇，是一本查表用的圖鑑而不是從頭讀到尾的教學：第一篇是總決策流程與症狀索引，接著建立型、結構型、行為型、GoF 之外的常用 pattern，最後一篇把長得像的分開、再談組合。類別圖用標準 UML 記號、流程圖用標準流程圖記號，圖例在第一篇。範例對照 DesignPatternPalace 的學習筆記；筆記與 GoF 原意有出入的地方，照實註明。",
+        "en": "Six episodes, an atlas to look things up in rather than a course to read front to back: the first is the master flowchart and a symptom index, then creational, structural, behavioural and the common patterns beyond GoF, and the last separates the look-alikes and then discusses combinations. Class diagrams use standard UML notation and the flowcharts standard flowchart symbols; the legend is in episode 1. Examples follow the DesignPatternPalace study notes; where a note differs from the GoF intent, that is said plainly."
+      },
+      "status": "done",
+      "episodes": [
+        "col-dpa-1-map",
+        "col-dpa-2-creational",
+        "col-dpa-3-structural",
+        "col-dpa-4-behavioral",
+        "col-dpa-5-beyond",
+        "col-dpa-6-lookalikes"
+      ]
+    },
+    {
       "id": "legacy-modernization",
       "title": { "zh": "接手一套不敢動的舊系統", "en": "Taking over a legacy system nobody dares touch" },
       "dek": {

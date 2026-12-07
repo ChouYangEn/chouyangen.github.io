@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="300" viewBox="0 0 440 300" role="img" aria-labelledby="t d">
+<title id="t">Specification — UML class diagram</title>
+<desc id="d">Specification is an interface with is_satisfied_by(x) and combinators and_, or_ and not_. InStock and PriceBelow are leaf specifications. AndSpec implements Specification and owns two child specifications (composition, multiplicity 2), so rules combine into a tree.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<rect class="box" x="120" y="10" width="230" height="116" rx="2"/>
+<text class="m" x="235" y="25" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="235" y="42" font-size="14" text-anchor="middle" font-weight="700">Specification</text>
+<line class="ln" x1="120" y1="50" x2="350" y2="50"/>
+<text class="m" x="128" y="67" font-size="12.5" font-style="italic">+ is_satisfied_by(x): bool</text>
+<text class="m" x="128" y="84" font-size="12.5">+ and_(other)</text>
+<text class="m" x="128" y="101" font-size="12.5">+ or_(other)</text>
+<text class="m" x="128" y="118" font-size="12.5">+ not_()</text>
+<rect class="box" x="10" y="200" width="165" height="53" rx="2"/>
+<text class="m" x="92.5" y="219" font-size="14" text-anchor="middle" font-weight="700">InStock</text>
+<line class="ln" x1="10" y1="228" x2="175" y2="228"/>
+<text class="m" x="18" y="245" font-size="12.5">+ is_satisfied_by(x)</text>
+<rect class="box" x="185" y="200" width="115" height="78" rx="2"/>
+<text class="m" x="242.5" y="219" font-size="14" text-anchor="middle" font-weight="700">PriceBelow</text>
+<line class="ln" x1="185" y1="228" x2="300" y2="228"/>
+<text class="m" x="193" y="245" font-size="12.5">- limit</text>
+<line class="ln" x1="185" y1="253" x2="300" y2="253"/>
+<text class="m" x="193" y="270" font-size="12.5">+ is_sat…(x)</text>
+<rect class="box" x="310" y="200" width="120" height="78" rx="2"/>
+<text class="m" x="370" y="219" font-size="14" text-anchor="middle" font-weight="700">AndSpec</text>
+<line class="ln" x1="310" y1="228" x2="430" y2="228"/>
+<text class="m" x="318" y="245" font-size="12.5">- left, right</text>
+<line class="ln" x1="310" y1="253" x2="430" y2="253"/>
+<text class="m" x="318" y="270" font-size="12.5">+ is_sat…(x)</text>
+<polyline class="ln dash" points="92.5,200 92,175 235,175 235,139"/>
+<polygon class="head-hollow" points="235,126 241.5,139 228.5,139"/>
+<polyline class="ln dash" points="242.5,200 242,175 235,175 235,139"/>
+<polygon class="head-hollow" points="235,126 241.5,139 228.5,139"/>
+<polyline class="ln dash" points="346,200 346,175 235,175 235,139"/>
+<polygon class="head-hollow" points="235,126 241.5,139 228.5,139"/>
+<polyline class="ln" points="447,223.4 436,223.4 436,44.8 350,44.8"/>
+<polyline class="ln" points="360,39.8 350,44.8 360,49.8"/>
+<polygon class="head-filled" points="430,223.4 438.5,228.4 447,223.4 438.5,218.4"/>
+<text class="m" x="430" y="62.8" font-size="11.5" text-anchor="end">2</text>
+<path class="note" d="M10,10 H100 L110,20 V54 H10 Z"/><polyline class="ln" points="100,10 100,20 110,20"/>
+<text class="m" x="18" y="28" font-size="12">rules form</text>
+<text class="m" x="18" y="44" font-size="12">a tree</text>
+</svg>
