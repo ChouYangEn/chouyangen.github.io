@@ -13,6 +13,20 @@
       },
       "status": "ongoing",
       "episodes": ["col-ai-1-sdk", "col-ai-2-login", "col-ai-3-timer", "col-ai-4-mvp", "col-ai-5-system"]
+    },
+    {
+      "id": "legacy-modernization",
+      "title": { "zh": "接手一套不敢動的舊系統", "en": "Taking over a legacy system nobody dares touch" },
+      "dek": {
+        "zh": "約 16.5 萬行、42 個分析、幾乎沒有測試的舊版計量系統：先編號與救援，再做出標準答案與逐格比對，最後把近三百個選項收成一份規格。",
+        "en": "A legacy bibliometrics system of about 165,000 lines and 42 analyses with almost no tests: IDs and a rescue first, then reference answers and a cell-by-cell comparison, and finally nearly three hundred options folded into one specification."
+      },
+      "intro": {
+        "zh": "三篇照做的順序寫，回答三個問題：先動哪裡、搬對了沒、要搬的到底有幾樣。先講邊界：遷移本身沒有完成，沒有任何舊流程下線；做完並交接出去的是盤點、救援、標準答案工具、比對框架與規格。數字都帶出處，分清楚哪些是數出來的、哪些是專案自己的紀錄。文中不寫內部代號、主機、資料庫與同事姓名。程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責；舊的分析邏輯是前人寫的，我沒有修改。",
+        "en": "Three episodes in the order the work was done, answering three questions: where to move first, whether a port is correct, and how many things there really are to port. The boundary first: the migration itself is not finished and no legacy workflow has been retired; what was finished and handed over is the inventory, the rescue, the reference-answer tool, the comparison harness and the specification. Numbers come with their source, separating what was counted from what is the project's own record. Internal codenames, hosts, databases and colleagues' names are left out. Much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine; the old analysis logic was written by my predecessors and I did not modify it."
+      },
+      "status": "ongoing",
+      "episodes": ["col-lm-1-inventory", "col-lm-2-oracle", "col-lm-3-spec"]
     }
   ]
 }
