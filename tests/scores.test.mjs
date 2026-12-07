@@ -18,7 +18,7 @@ function memory(broken = false) {
   return { m, getItem: k => (guard(), m.has(k) ? m.get(k) : null), setItem: (k, v) => (guard(), m.set(k, String(v))), removeItem: k => (guard(), m.delete(k)) };
 }
 const DEC7 = Date.UTC(2026, 11, 7, 10, 0, 0), DEC8 = Date.UTC(2026, 11, 8, 0, 30, 0);
-const points = GAMES['snack-train'], time = GAMES['sky-hop'], seeds = GAMES['sprout-crew'];
+const points = GAMES['snack-train'], time = GAMES['sky-hop'], seeds = { order: 'high', unit: 'seeds', daily: false };   // the seeds unit (sprout-crew used it before its colony mode)
 
 test('days follow UTC; the daily seed is the same for everyone on a day and differs by game and by day', () => {
   assert.equal(dayKey(DEC7), '2026-12-07');

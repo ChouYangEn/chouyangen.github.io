@@ -32,7 +32,7 @@ export const GAMES = {
   'paper-boat': { order: 'high', unit: 'points', daily: false },
   'snack-train': { order: 'high', unit: 'points', daily: true },
   'catch-star': { order: 'high', unit: 'points', daily: true },
-  'sprout-crew': { order: 'high', unit: 'seeds', daily: false },
+  'sprout-crew': { order: 'high', unit: 'points', daily: false },
   'sky-hop-patrol': { order: 'high', unit: 'points', daily: true, of: 'sky-hop' },
 };
 export const configOf = slug => (Object.hasOwn(GAMES, slug) ? GAMES[slug] : null);
