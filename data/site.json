@@ -336,6 +336,17 @@
       "url": "playground/crazy-game/",
       "placeholder": false,
       "icon": "star"
+    },
+    {
+      "id": "robot-arm",
+      "label": { "zh": "機械手臂小筆記", "en": "Robot Arm Notes" },
+      "text": {
+        "zh": "我感興趣、邊玩邊學的筆記：手臂跟著游標走、可以夾方塊疊起來；底下把順運動學、Jacobian、奇異點、幾種反運動學解法和 τ = Jᵀ F 一步步推一次。單檔 Canvas 2D。",
+        "en": "Learning notes on something I'm curious about: an arm that follows your cursor and stacks blocks, with forward kinematics, the Jacobian, singularities, a few IK methods and τ = Jᵀ F derived step by step below. One file of Canvas 2D."
+      },
+      "url": "playground/robot-arm/",
+      "placeholder": false,
+      "icon": "arm"
     }
   ]
 }
