@@ -12,10 +12,11 @@
 //   const round = window.GameScores?.round();        // at the start of each round → { daily, seed, random }; random is Math.random unless
 //                                                     // the daily switch is on, then a generator seeded by today's date and the game
 //   window.GameScores?.record({ score, time?, combo?, daily: round?.daily })   // once per finished round
+//   window.GameScores?.mode?.(slug, label)          // games with modes (GAMES rows with `of: <data-game>`): which board is in use from now on
 // The "⋯" corner menu (promo.js) gets a "Scores" button that opens the same panel.
 // Only this device keeps the scores, and the panel says so. A later online board would be called from record() below, after the local
 // save, through the adapter described at the end of scores.js; there is none now.
-import { configOf, dailySeed, mulberry32, dayKey, load, record as recordRun, clear, todayOf, bestOf, formatScore, importLegacy } from './scores.js';
+import { configOf, modesOf, dailySeed, mulberry32, dayKey, load, record as recordRun, clear, todayOf, bestOf, formatScore, importLegacy } from './scores.js';
 import { addMenuItem, pickLang, ownKey } from './promo.js';
 
 export const words = {
@@ -55,6 +56,7 @@ const CSS = `
 .gs-daily[aria-pressed="true"]{opacity:1}
 .gs-daily[aria-pressed="true"]::before{background:currentColor;box-shadow:inset 0 0 0 2px rgba(255,255,255,.85)}
 .gs-dwrap{display:grid;gap:4px;justify-items:center;margin-top:10px;font:500 12px/1.35 system-ui,sans-serif}
+.gs-dwrap[hidden]{display:none}
 .gs-dwrap p{margin:0;opacity:.8}
 .gs-dwrap p[hidden]{display:none}
 .gs-dlg{width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;margin:auto;padding:16px;border:0;border-radius:16px;
@@ -91,8 +93,10 @@ const store = () => { try { return window.localStorage; } catch { return null; }
 
 function mount() {
   const script = document.querySelector('script[src*="shared/scoreboard.js"]');
-  const slug = script?.dataset.game ?? '', config = configOf(slug);
+  const base = script?.dataset.game ?? '', modes = modesOf(base);
+  let slug = base, config = configOf(slug), label = '';
   if (!config) return;
+  const anyDaily = modes.some(m => configOf(m).daily);
   const followDoc = script.dataset.lang === 'doc';
   const lang = () => {
     if (followDoc) return /^zh/i.test(document.documentElement.lang) ? 'zh' : 'en';
@@ -137,25 +141,26 @@ function mount() {
     const hint = make('p', { hidden: !dailyOn });
     button.addEventListener('click', () => { dailyOn = !dailyOn; paintSwitches(); });
     const wrap = isolate(make('div', { class: 'gs-dwrap' }, button, hint));
-    dailySwitches.push({ button, hint });
+    dailySwitches.push({ button, hint, wrap });
     return wrap;
   }
   function paintSwitches() {
-    for (const { button, hint } of dailySwitches) {
+    for (const { button, hint, wrap } of dailySwitches) {
+      wrap.hidden = !config.daily;
       button.textContent = t('daily');
       button.setAttribute('aria-pressed', String(dailyOn));
       hint.textContent = t('dailyHint', { day: dayKey() });
       hint.hidden = !dailyOn;
     }
   }
-  if (config.daily) for (const spot of document.querySelectorAll('[data-daily]')) spot.append(dailySwitch());
+  if (anyDaily) for (const spot of document.querySelectorAll('[data-daily]')) spot.append(dailySwitch());
 
   /* ---------- the line on the end card ---------- */
   const endBlocks = [...document.querySelectorAll('[data-scores]')].map(card => {
     const line = make('div', { 'aria-live': 'polite' });
     const open = make('button', { type: 'button', class: 'gs-btn', 'aria-haspopup': 'dialog' });
     open.addEventListener('click', () => openPanel('today', open));
-    const block = isolate(make('div', { class: 'gs-end' }, line, open, config.daily ? dailySwitch() : null));
+    const block = isolate(make('div', { class: 'gs-end' }, line, open, anyDaily ? dailySwitch() : null));
     const row = [...card.children].find(n => n.classList?.contains('gp-row'));   // above the promo links
     card.insertBefore(block, row ?? null);
     return { line, open };
@@ -168,7 +173,7 @@ function mount() {
       line.replaceChildren(parts.length ? make('p', { class: 'gs-line' }, make('b', {}, parts.join(' · '))) : '', r && !r.saved ? make('p', { class: 'gs-line' }, t('notSaved')) : '');
       open.textContent = t('scores');
     }
-    if (config.daily) paintSwitches();
+    if (anyDaily) paintSwitches();
   }
 
   /* ---------- the panel ---------- */
@@ -226,11 +231,11 @@ function mount() {
       if (!armed) { armed = setTimeout(() => { armed = 0; if (dialog?.open) paintPanel(); }, 4000); paintPanel(); dialog.querySelector('.gs-clear').focus(); return; }
       clearTimeout(armed); armed = 0;
       clear(store(), slug); lastResult = null;
-      if (script.dataset.legacy) try { localStorage.removeItem(script.dataset.legacy); } catch { /* blocked */ }   // the game's own older best too
+      if (script.dataset.legacy && slug === base) try { localStorage.removeItem(script.dataset.legacy); } catch { /* blocked */ }   // the game's own older best too
       paintPanel(t('cleared')); paintEnd(); dialog.querySelector('.gs-clear').focus();
     });
     dialog.replaceChildren(
-      make('h2', { id: 'gs-h' }, t('scores')),
+      make('h2', { id: 'gs-h' }, label ? `${t('scores')} · ${label}` : t('scores')),
       make('p', { class: 'gs-best' }, `${t('best')} `, best ? make('b', {}, formatScore(config, best, lang())) : '—'),
       close, list,
       pane('today', today, 'emptyToday', `${dayKey()} (UTC)`),
@@ -245,7 +250,7 @@ function mount() {
   paintEnd();
 
   window.GameScores = Object.freeze({
-    slug,
+    get slug() { return slug; },
     get daily() { return config.daily && dailyOn; },
     /** At the start of each round: { daily, seed, random } — random draws today's level when the daily switch is on. */
     round() {
@@ -262,6 +267,14 @@ function mount() {
       return lastResult;
     },
     open: which => openPanel(which, document.activeElement),
+    /** A game with modes picks the board in use: its own slug or a GAMES row with `of` pointing at it; label names it in the panel. */
+    mode(m, name = '') {
+      if (!modes.includes(m)) return slug;
+      if (m !== slug) lastResult = null;
+      slug = m; config = configOf(m); label = name;
+      paintEnd(); if (dialog?.open) paintPanel();
+      return slug;
+    },
   });
 }
 

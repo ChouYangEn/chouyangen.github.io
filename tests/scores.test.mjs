@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   GAMES, MAX, MAX_BYTES, KEY_PREFIX, configOf, keyOf, dayKey, hashString, dailySeed, mulberry32, cleanEntry, compare, parseBoard, serialize,
-  emptyBoard, addRun, todayOf, bestOf, load, save, record, clear, readBest, importLegacy, formatScore,
+  emptyBoard, addRun, todayOf, bestOf, load, save, record, clear, readBest, importLegacy, formatScore, modesOf,
 } from '../games/shared/scores.js';
 import { gamesOf } from '../core/games.js';
 
@@ -166,6 +166,18 @@ test('an older per-game best is carried in once, only into an empty board', () =
   assert.equal(importLegacy(store, 'nope', { score: 3 }), false);
 });
 
+test('a game with modes keeps a board per mode', () => {
+  assert.deepEqual(modesOf('sky-hop'), ['sky-hop', 'sky-hop-patrol']);
+  assert.deepEqual(modesOf('snack-train'), ['snack-train']);
+  assert.deepEqual(modesOf('nope'), []);
+  const store = memory();
+  record(store, 'sky-hop', { score: 61.5 }, DEC7);
+  record(store, 'sky-hop-patrol', { score: 12400, combo: 31, daily: true }, DEC7);
+  assert.deepEqual(load(store, 'sky-hop').all.map(e => e.s), [61.5], 'the ring time stays on its own board');
+  assert.deepEqual(load(store, 'sky-hop-patrol').all.map(e => [e.s, e.x?.combo, e.daily]), [[12400, 31, true]]);
+  assert.notEqual(dailySeed('sky-hop-patrol', DEC7), dailySeed('sky-hop', DEC7));
+});
+
 test('how scores read', () => {
   assert.equal(formatScore(points, { s: 1240 }), '1,240');
   assert.equal(formatScore(time, { s: 83.44 }), '1:23.4');
@@ -178,7 +190,16 @@ test('how scores read', () => {
 test('every score game on the hub has a board, playgrounds none; each loads the panel and records its runs', () => {
   const games = gamesOf(site.play, projects);
   const scored = games.filter(g => configOf(g.id)).map(g => g.id);
-  assert.deepEqual(scored.sort(), Object.keys(GAMES).sort(), 'every configured game is a live game on the hub');
+  assert.deepEqual(scored.sort(), Object.keys(GAMES).filter(k => !GAMES[k].of).sort(), 'every configured game is a live game on the hub');
+  // a row with `of` is another mode of a hub game: its own board, picked on that game's page with GameScores.mode()
+  for (const [k, c] of Object.entries(GAMES).filter(([, c]) => c.of)) {
+    assert.ok(scored.includes(c.of) && !GAMES[c.of].of, `${k}: of names a hub game`);
+    assert.ok(modesOf(c.of).includes(k));
+    const html = readFileSync(new URL(`${games.find(g => g.id === c.of).url}index.html`, root), 'utf8');
+    assert.match(html, /GameScores\?\.mode\?\.\(/, `${c.of} switches boards`);
+    assert.ok(html.includes(`'${k}'`), `${c.of} names the ${k} board`);
+    if (c.daily) assert.match(html, /GameScores\?\.round\?\.\(|GameScores\?\.round\(/, `${c.of} asks for today's seed`);
+  }
   for (const g of games) {
     const file = new URL(`${g.url}index.html`, root), html = readFileSync(file, 'utf8');
     const tag = html.match(/<script type="module" src="([^"]*shared\/scoreboard\.js)" data-game="([a-z0-9-]+)"[^>]*><\/script>/);
