@@ -262,8 +262,8 @@
         },
         {
           "text": {
-            "zh": "AI CLI 封裝：把官方 AI 命令列工具包成固定輸出和五類結束碼；預設工具全關、用最便宜的模型。",
-            "en": "AI CLI wrappers: the official AI command-line tools wrapped with fixed output and five exit-code classes; by default tools are off and the cheapest model is used."
+            "zh": "ClaudeLogin：把官方 Claude Code（另有 Codex、Copilot 版）包成固定輸出和五類結束碼；預設工具全關、用最便宜的模型。",
+            "en": "ClaudeLogin: the official Claude Code (with Codex and Copilot variants) wrapped with fixed output and five exit-code classes; by default tools are off and the cheapest model is used."
           },
           "projects": ["ai-cli-wrappers"]
         },
@@ -621,16 +621,16 @@
           "ai-agents": {
             "value": 4,
             "basis": {
-              "zh": "AI 卡的 11 個技術標籤有 9 個在作品裡找得到（RAG、可觀測性還在學）；完成宣稱閘門用 116 則樣本標定；AI CLI 封裝有 195 個離線測試、5 類結束碼；LLM 閘道獨立複查 21 項、高風險 0。",
-              "en": "9 of the 11 skill tags on the AI card have project evidence (RAG and observability are still being learned); the claim gate is calibrated on 116 samples; the CLI wrappers have 195 offline tests and 5 exit-code classes; the gateway's independent review found 21 items, none high-risk."
+              "zh": "AI 卡的 11 個技術標籤有 9 個在作品裡找得到（RAG、可觀測性還在學）；完成宣稱閘門用 116 則樣本標定；ClaudeLogin 有 195 個離線測試、5 類結束碼；LLM 閘道獨立複查 21 項、高風險 0。",
+              "en": "9 of the 11 skill tags on the AI card have project evidence (RAG and observability are still being learned); the claim gate is calibrated on 116 samples; ClaudeLogin has 195 offline tests and 5 exit-code classes; the gateway's independent review found 21 items, none high-risk."
             },
             "projects": ["synox", "ai-cli-wrappers", "llm-gateway"]
           },
           "dev-tools": {
             "value": 4,
             "basis": {
-              "zh": "個人工具動物園 15 個工具、642 個測試函式，一個指令打包、冒煙測試、發布；順打輸入法 17,123 行、500 個測試函式；usbtether 192 個測試、CI 6 組；LINE 提醒平台 511 個測試函式。",
-              "en": "Personal Tool Zoo: 15 tools, 642 test functions, one command to package, smoke-test and release; Shunda IME: 17,123 lines and 500 test functions; usbtether: 192 tests on a 6-job CI matrix; the LINE reminders: 511 test functions."
+              "zh": "PersonalToolZoo 15 個工具、642 個測試函式，一個指令打包、冒煙測試、發布；順打輸入法 17,123 行、500 個測試函式；usbtether 192 個測試、CI 6 組；LINE 提醒平台 511 個測試函式。",
+              "en": "PersonalToolZoo: 15 tools, 642 test functions, one command to package, smoke-test and release; Shunda IME: 17,123 lines and 500 test functions; usbtether: 192 tests on a 6-job CI matrix; the LINE reminders: 511 test functions."
             },
             "projects": ["tool-zoo", "shunda", "usbtether", "line-reminders"]
           },
@@ -1094,6 +1094,22 @@
       "placeholder": false,
       "icon": "nest",
       "titleCard": true
+    }
+  ],
+  "upcomingWorks": [
+    {
+      "id": "mustisheet",
+      "title": { "zh": "Mustisheet 樂譜工作台（MST）", "en": "Mustisheet (MST)" },
+      "pitch": {
+        "zh": "一份純文字 .mst 譜，同時畫出五線譜、簡譜和吉他譜；紙本譜拍照由 AI 讀成文字、逐條驗證，再移調、夾 Capo、播伴奏來練習。",
+        "en": "One plain-text .mst score renders staff, numbered notation and guitar charts; a photo of a paper score is read into text by AI and checked line by line, then transposed, capo'd and played back for practice."
+      },
+      "genre": { "zh": "音樂工具", "en": "Music tool" },
+      "status": "in-development",
+      "target": null,
+      "reveal": false,
+      "cover": null,
+      "coverTodo": true
     }
   ]
 }

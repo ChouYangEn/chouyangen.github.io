@@ -196,3 +196,25 @@ test('projects and collection members may carry the owner\'s rating: a whole num
   assert.equal(errors.length, 3, errors.join('\n'));
   assert.ok(errors.every(e => e.includes('推薦（rating）要是 1 到 5 的整數')), errors.join('\n'));
 });
+test('a project may say what it is (positioning) and that its screenshots are still to come (coverTodo); works in progress share the upcoming format', () => {
+  const [site, data] = fresh();
+  const P = slug => data.projects.find(p => p.slug === slug);
+  for (const slug of ['synox', 'shunda', 'string-toolkit', 'synox-libs']) assert.ok(P(slug).positioning?.zh && P(slug).positioning?.en, `${slug} says what it is`);
+  assert.equal(P('ai-cli-wrappers').focus, false, 'ClaudeLogin is a small tool, not featured');
+  assert.equal(P('auto-strum').coverTodo, true);
+  assert.ok(site.upcomingWorks.some(u => u.id === 'mustisheet' && u.coverTodo === true && u.reveal === false));
+  const libs = P('synox-libs');
+  assert.ok(libs.focus && libs.members.length >= 20, 'SYNOX_Libs is featured and lists its packs');
+  for (const m of libs.members) assert.match(m.url, /^https:\/\/github\.com\/ChouYangEn\/SYNOX_Libs\/tree\/main\/packs\/[a-z0-9-]+$/, `${m.slug} links its pack folder`);
+  P('synox').positioning = { zh: '一'.repeat(31), en: 'x' };
+  P('shunda').positioning = { zh: '甲\n乙', en: 'x' };
+  P('guitar').positioning = { zh: '甲' };
+  P('auto-strum').coverTodo = 'yes';
+  P('string-toolkit').coverTodo = true; P('string-toolkit').cover = 'assets/covers/shunda-decode.png';
+  site.upcomingWorks = [...site.upcomingWorks, { ...site.upcomingWorks[0] }, { ...site.upcomingWorks[0], id: 'ninja' }];
+  const errors = validate(site, data);
+  for (const bit of ['定位（zh）太長了', '定位（zh）只能有一行', '定位（positioning）要中英文都填', '截圖待補（coverTodo）要寫 true 或 false', '已經有截圖（cover）了', '還在做的作品「Mustisheet 樂譜工作台（MST）」：id 重複了']) {
+    assert.ok(errors.some(e => e.includes(bit)), `missing error: ${bit}\n${errors.join('\n')}`);
+  }
+  assert.equal(errors.filter(e => e.includes('id 重複了')).length, 2, 'ids are unique across the upcoming games and the works in progress');
+});
