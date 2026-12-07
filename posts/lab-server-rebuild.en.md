@@ -26,7 +26,7 @@ I chose the second.
 
 ## Architecture
 
-![Target architecture of the lab server: one entry, three source fences, loopback-only backends, with supervision, an ops tool and backup](assets/posts/lab-server-rebuild/architecture.en.svg)
+[![Target architecture of the lab server: one entry, three source fences, loopback-only backends, with supervision, an ops tool and backup](assets/posts/lab-server-rebuild/architecture.en.svg)](assets/posts/lab-server-rebuild/architecture.en.svg)
 
 A request passes, from outside in:
 

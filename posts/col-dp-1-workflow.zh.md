@@ -30,7 +30,7 @@
 
 第一條買到的東西最多。續跑，就是「檔案還在，從沒做的那一格接」。單點重跑，就是「把這一格的產出丟掉再做一次」。人工換檔，就是「把另一份檔放到那個位置」。這三件事都不需要另外寫引擎。
 
-![研究資料平台的分層：瀏覽器、API 層、工作流層、執行協調層、背景工作核心、worker 進程與檔案](assets/posts/col-dp-1-workflow/architecture.zh.svg)
+[![研究資料平台的分層：瀏覽器、API 層、工作流層、執行協調層、背景工作核心、worker 進程與檔案](assets/posts/col-dp-1-workflow/architecture.zh.svg)](assets/posts/col-dp-1-workflow/architecture.zh.svg)
 
 ## 人做的步驟也是節點
 
@@ -62,7 +62,7 @@
 
 誰來呼叫它？job 結束時，背景工作核心的回呼把這次執行的代號丟進一個佇列，一條背景執行緒逐一 tick。服務啟動時，會把還在跑的執行重新排進去。所以關掉瀏覽器、登出，流程照走。
 
-![一次執行的生命週期：參數、人工上傳、鎖、背景工作、確認節點到下載產物](assets/posts/col-dp-1-workflow/lifecycle.zh.svg)
+[![一次執行的生命週期：參數、人工上傳、鎖、背景工作、確認節點到下載產物](assets/posts/col-dp-1-workflow/lifecycle.zh.svg)](assets/posts/col-dp-1-workflow/lifecycle.zh.svg)
 
 重跑一格時，預設連同所有下游一起打回「未執行」。理由只有一個：最危險的狀態是「看起來對，其實用了舊檔」。中途改參數也一樣，平台先列出哪幾格已經用舊值跑過，由人選重跑或維持。
 

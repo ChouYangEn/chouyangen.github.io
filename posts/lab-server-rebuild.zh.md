@@ -26,7 +26,7 @@
 
 ## 架構
 
-![實驗室伺服器的目標架構：單一入口、三層來源圍籬、只綁本機的後端，加上服務監管、維運工具與備份](assets/posts/lab-server-rebuild/architecture.zh.svg)
+[![實驗室伺服器的目標架構：單一入口、三層來源圍籬、只綁本機的後端，加上服務監管、維運工具與備份](assets/posts/lab-server-rebuild/architecture.zh.svg)](assets/posts/lab-server-rebuild/architecture.zh.svg)
 
 一個請求由外到內經過：
 

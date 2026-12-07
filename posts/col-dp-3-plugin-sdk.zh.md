@@ -47,7 +47,7 @@ SDK 裡有三類東西：
 
 ## 決定二：同事的程式在自己的進程裡跑
 
-![外部 repo 的接入路徑：同事在自己的 repo 自驗，平台以 git 取得、建獨立虛擬環境、過換版閘門、以子進程執行](assets/posts/col-dp-3-plugin-sdk/onboarding.zh.svg)
+[![外部 repo 的接入路徑：同事在自己的 repo 自驗並 push，平台以 git 取得、建獨立虛擬環境、過換版閘門，過了才出現表單](assets/posts/col-dp-3-plugin-sdk/onboarding.zh.svg)](assets/posts/col-dp-3-plugin-sdk/onboarding.zh.svg)
 
 平台用 git 把同事的 repo 取到自己這邊，釘在一個 commit 上，替它建一個獨立的虛擬環境。執行時：
 
@@ -55,6 +55,8 @@ SDK 裡有三類東西：
 2. 啟動一個子進程。子進程的那層殼是平台送進去的，只用標準函式庫，所以對方的 Python 或 SDK 是哪一版，都不影響格式。
 3. 對方的執行函式在自己的環境裡跑。進度、資料、對外呼叫的紀錄，以標準輸出上的標記行送回來。
 4. 平台讀標記行、結束碼與結果資料夾裡的檔案。
+
+[![外部專案在執行時：平台寫指令檔、子進程殼、對方的執行函式、回到平台；跨進程只走 JSON、標準輸出、環境變數與檔案](assets/posts/col-dp-3-plugin-sdk/runtime.zh.svg)](assets/posts/col-dp-3-plugin-sdk/runtime.zh.svg)
 
 跨進程的邊界上只有四樣東西：JSON、標準輸出、環境變數、檔案。在使用者看來，它跟內建功能一樣有進度、有三個面板，也可以被工作流的節點引用。
 

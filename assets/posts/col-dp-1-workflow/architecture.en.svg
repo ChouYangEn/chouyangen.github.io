@@ -1,68 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 800" width="960" height="800" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1150" width="720" height="1150" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
 <title id="t">Layers of the research data platform</title>
 <desc id="d">How the browser, API layer, workflow layer, runtime orchestrator, job kernel, worker processes and files relate</desc>
-<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ars" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="aas" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b45309"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ags" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#8a94a3"/></marker></defs>
-<rect x="1" y="1" width="958" height="798" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
-<text x="480" y="40" font-size="17" text-anchor="middle" fill="#1c2430" font-weight="700">Layers: one web service plus a worker process pool, with all state in files</text>
-<rect x="170" y="66" width="450" height="50" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
-<text x="395" y="86.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Browser</text>
-<text x="395" y="104.5" font-size="13" text-anchor="middle" fill="#566173">forms, flow chart, live progress (SSE)</text>
-<rect x="170" y="153" width="450" height="62" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
-<text x="395" y="179.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">API layer (one web service)</text>
-<text x="395" y="197.5" font-size="13" text-anchor="middle" fill="#566173">routes · role and source fences · SSE push</text>
-<rect x="170" y="250" width="450" height="62" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
-<text x="395" y="276.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Workflow layer</text>
-<text x="395" y="294.5" font-size="13" text-anchor="middle" fill="#566173">flow specs · tick() · state · gates</text>
-<rect x="170" y="348" width="450" height="62" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
-<text x="395" y="374.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Runtime orchestrator</text>
-<text x="395" y="392.5" font-size="13" text-anchor="middle" fill="#566173">feature registry · job bridge · external projects</text>
-<rect x="170" y="446" width="450" height="62" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
-<text x="395" y="472.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Job kernel</text>
-<text x="395" y="490.5" font-size="13" text-anchor="middle" fill="#566173">process pool · job records (SQLite) · event sink</text>
-<rect x="170" y="544" width="450" height="150" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="0"/>
-<text x="182" y="563" font-size="13" text-anchor="start" fill="#1d4ed8" font-weight="700">Worker process (one per job)</text>
-<rect x="186" y="576" width="190" height="100" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
-<text x="281" y="612.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Platform feature</text>
-<text x="281" y="630.5" font-size="13" text-anchor="middle" fill="#566173">declared inputs</text>
-<text x="281" y="648.5" font-size="13" text-anchor="middle" fill="#566173">+ one run function</text>
-<rect x="414" y="576" width="190" height="100" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="509" y="611.5" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="700">External subprocess</text>
-<text x="509" y="629.5" font-size="13" text-anchor="middle" fill="#566173">a colleague’s repo</text>
-<text x="509" y="647.5" font-size="13" text-anchor="middle" fill="#566173">+ its own venv</text>
-<polyline points="376,626 414,626" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
-<polyline points="395,116 395,153" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
-<text x="423" y="139" font-size="13" text-anchor="middle" fill="#566173">HTTP</text>
-<polyline points="395,214 395,250" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
-<text x="407" y="237" font-size="13" text-anchor="start" fill="#566173">create run, tick</text>
-<polyline points="395,312 395,348" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
-<text x="407" y="335" font-size="13" text-anchor="start" fill="#566173">start job</text>
-<polyline points="395,410 395,446" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
-<text x="407" y="433" font-size="13" text-anchor="start" fill="#566173">submit</text>
-<polyline points="395,508 395,544" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
-<text x="407" y="531" font-size="13" text-anchor="start" fill="#566173">run function(ctx)</text>
-<polyline points="170,477 146,477 146,281 170,281" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ab)"/>
-<text x="136" y="372" font-size="13" text-anchor="end" fill="#1d4ed8">on-done callback</text>
-<text x="136" y="390" font-size="13" text-anchor="end" fill="#1d4ed8">→ advance queue</text>
-<rect x="690" y="244" width="230" height="74" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
-<text x="805" y="267.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">run.json</text>
-<text x="805" y="285.5" font-size="13" text-anchor="middle" fill="#566173">the only state of a run</text>
-<text x="805" y="303.5" font-size="13" text-anchor="middle" fill="#566173">atomic write, API process only</text>
-<polyline points="620,281 690,281" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)" marker-start="url(#aks)"/>
-<rect x="690" y="446" width="230" height="62" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
-<text x="805" y="472.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">SQLite (WAL)</text>
-<text x="805" y="490.5" font-size="13" text-anchor="middle" fill="#566173">job metadata</text>
-<polyline points="620,477 690,477" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
-<rect x="690" y="566" width="230" height="92" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
-<text x="805" y="589.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">events.jsonl</text>
-<text x="805" y="607.5" font-size="13" text-anchor="middle" fill="#566173">one folder per job</text>
-<text x="805" y="625.5" font-size="13" text-anchor="middle" fill="#566173">worker appends lines</text>
-<text x="805" y="643.5" font-size="13" text-anchor="middle" fill="#566173">instead of a message queue</text>
-<polyline points="620,612 690,612" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
-<text x="655" y="604" font-size="13" text-anchor="middle" fill="#566173">append</text>
-<polyline points="920,612 942,612 942,183 620,183" fill="none" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#ab)"/>
-<text x="815" y="176" font-size="13" text-anchor="middle" fill="#1d4ed8">SSE tails the file</text>
-<rect x="40" y="728" width="880" height="46" rx="10" fill="#ffffff" stroke="#1c2430" stroke-width="2"/>
-<text x="480" y="755" font-size="14" text-anchor="middle" fill="#1c2430">SDK contract layer (zero third-party dependencies): features and external projects depend only on it, one way</text>
-<polyline points="281,694 281,728" fill="none" stroke="#8a94a3" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ag)"/>
-<polyline points="509,694 509,728" fill="none" stroke="#8a94a3" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ag)"/>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ars" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="aas" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b45309"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ags" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#8a94a3"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="aos" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#15803d"/></marker></defs>
+<rect x="1" y="1" width="718" height="1148" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="360" y="40" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">Layers: one web service + a worker process pool,</text>
+<text x="360" y="67" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">with all state in files</text>
+<rect x="150" y="96" width="320" height="86" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="310" y="122" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Browser</text>
+<text x="310" y="145" font-size="15" text-anchor="middle" fill="#566173">forms, flow chart</text>
+<text x="310" y="166" font-size="15" text-anchor="middle" fill="#566173">live progress (SSE)</text>
+<rect x="150" y="228" width="320" height="86" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="310" y="254" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">API layer (one web service)</text>
+<text x="310" y="277" font-size="15" text-anchor="middle" fill="#566173">routes · role and source fences</text>
+<text x="310" y="298" font-size="15" text-anchor="middle" fill="#566173">SSE push</text>
+<rect x="150" y="360" width="320" height="86" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="310" y="386" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Workflow layer</text>
+<text x="310" y="409" font-size="15" text-anchor="middle" fill="#566173">flow specs · tick()</text>
+<text x="310" y="430" font-size="15" text-anchor="middle" fill="#566173">state · gates</text>
+<rect x="150" y="492" width="320" height="86" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="310" y="518" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Runtime orchestrator</text>
+<text x="310" y="541" font-size="15" text-anchor="middle" fill="#566173">feature registry · job bridge</text>
+<text x="310" y="562" font-size="15" text-anchor="middle" fill="#566173">external projects</text>
+<rect x="150" y="624" width="320" height="86" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="310" y="650" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Job kernel</text>
+<text x="310" y="673" font-size="15" text-anchor="middle" fill="#566173">process pool · job records (SQLite)</text>
+<text x="310" y="694" font-size="15" text-anchor="middle" fill="#566173">event sink</text>
+<polyline points="310,182 310,228" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<text x="322" y="210" font-size="15" text-anchor="start" fill="#566173">HTTP</text>
+<polyline points="310,314 310,360" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<text x="322" y="342" font-size="15" text-anchor="start" fill="#566173">create run, tick</text>
+<polyline points="310,446 310,492" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<text x="322" y="474" font-size="15" text-anchor="start" fill="#566173">start job</text>
+<polyline points="310,578 310,624" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<text x="322" y="606" font-size="15" text-anchor="start" fill="#566173">submit</text>
+<rect x="150" y="756" width="290" height="250" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.6" stroke-dasharray="0"/>
+<text x="164" y="780" font-size="15" text-anchor="start" fill="#1d4ed8" font-weight="700">Worker process (one per job)</text>
+<polyline points="290,710 290,756" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<text x="302" y="738" font-size="15" text-anchor="start" fill="#566173">run function(ctx)</text>
+<rect x="180" y="796" width="244" height="86" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="302" y="822" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Platform feature</text>
+<text x="302" y="845" font-size="15" text-anchor="middle" fill="#566173">declared inputs</text>
+<text x="302" y="866" font-size="15" text-anchor="middle" fill="#566173">+ one run function</text>
+<rect x="180" y="918" width="244" height="86" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="302" y="944" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">External subprocess</text>
+<text x="302" y="967" font-size="15" text-anchor="middle" fill="#566173">a colleague’s repo</text>
+<text x="302" y="988" font-size="15" text-anchor="middle" fill="#566173">+ its own venv</text>
+<polyline points="302,882 302,918" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<rect x="24" y="1046" width="672" height="82" rx="10" fill="#ffffff" stroke="#1c2430" stroke-width="2"/>
+<text x="360" y="1080.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">SDK contract layer (zero third-party dependencies)</text>
+<text x="360" y="1103.5" font-size="15" text-anchor="middle" fill="#566173">features and external projects depend only on it, one way</text>
+<polyline points="180,839 164,839 164,1046" fill="none" stroke="#8a94a3" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ag)"/>
+<polyline points="302,1004 302,1046" fill="none" stroke="#8a94a3" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ag)"/>
+<polyline points="150,667 128,667 128,403 150,403" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ab)"/>
+<text x="118" y="480" font-size="15" text-anchor="end" fill="#1d4ed8">on-done</text>
+<text x="118" y="501" font-size="15" text-anchor="end" fill="#1d4ed8">callback</text>
+<text x="118" y="522" font-size="15" text-anchor="end" fill="#1d4ed8">→ advance</text>
+<text x="118" y="543" font-size="15" text-anchor="end" fill="#1d4ed8">queue</text>
+<rect x="500" y="348" width="196" height="110" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="598" y="375.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">run.json</text>
+<text x="598" y="398.5" font-size="15" text-anchor="middle" fill="#566173">the run’s only state</text>
+<text x="598" y="419.5" font-size="15" text-anchor="middle" fill="#566173">atomic writes</text>
+<text x="598" y="440.5" font-size="15" text-anchor="middle" fill="#566173">API process only</text>
+<polyline points="470,403 500,403" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)" marker-start="url(#aks)"/>
+<rect x="500" y="629" width="196" height="76" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="598" y="660.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">SQLite (WAL)</text>
+<text x="598" y="683.5" font-size="15" text-anchor="middle" fill="#566173">job metadata</text>
+<polyline points="470,667 500,667" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<rect x="500" y="773" width="196" height="132" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="598" y="801" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">events.jsonl</text>
+<text x="598" y="824" font-size="15" text-anchor="middle" fill="#566173">one folder per job</text>
+<text x="598" y="845" font-size="15" text-anchor="middle" fill="#566173">the worker appends</text>
+<text x="598" y="866" font-size="15" text-anchor="middle" fill="#566173">lines, instead of a</text>
+<text x="598" y="887" font-size="15" text-anchor="middle" fill="#566173">message queue</text>
+<polyline points="424,839 500,839" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<text x="470" y="830" font-size="15" text-anchor="middle" fill="#566173">append</text>
+<polyline points="696,839 708,839 708,271 470,271" fill="none" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#ab)"/>
+<text x="589" y="261" font-size="15" text-anchor="middle" fill="#1d4ed8">SSE tails the file</text>
 </svg>

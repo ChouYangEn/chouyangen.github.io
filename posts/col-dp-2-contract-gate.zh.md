@@ -43,7 +43,7 @@
 
 `block` 的條款一定要寫得出 `why`，而且要指得出下游哪一行會因此壞掉；驗證腳本會檢查有沒有寫。
 
-![輸入埠上的資料契約閘門：條款、檢查器、三個等級與五種結果](assets/posts/col-dp-2-contract-gate/gate.zh.svg)
+[![輸入埠上的資料契約閘門：條款、檢查器、三個等級與五種結果](assets/posts/col-dp-2-contract-gate/gate.zh.svg)](assets/posts/col-dp-2-contract-gate/gate.zh.svg)
 
 一把鎖寫起來像這樣（改寫過的通用例子，不是實際的流程）：
 

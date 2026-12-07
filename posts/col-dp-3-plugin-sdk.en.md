@@ -47,7 +47,7 @@ The SDK is now at 0.15.0: 28 top-level files plus one sub-package, 16,115 lines 
 
 ## Decision two: colleagues' code runs in its own process
 
-![How an external repo comes onto the platform: self-check in the colleague's repo, fetched by git, a separate venv, the version gate, executed as a subprocess](assets/posts/col-dp-3-plugin-sdk/onboarding.en.svg)
+[![How an external repo comes onto the platform: self-check and push in the colleague's repo, fetched by git, a separate venv, the version gate, and only then the form](assets/posts/col-dp-3-plugin-sdk/onboarding.en.svg)](assets/posts/col-dp-3-plugin-sdk/onboarding.en.svg)
 
 The platform fetches the colleague's repo with git, pins it to a commit and builds a separate virtual environment for it. At run time:
 
@@ -55,6 +55,8 @@ The platform fetches the colleague's repo with git, pins it to a commit and buil
 2. A subprocess starts. The shell of that subprocess is shipped in by the platform and uses only the standard library, so whichever Python or SDK version they have does not affect the format.
 3. Their run function executes in their environment. Progress, data and records of outbound calls come back as marker lines on standard output.
 4. The platform reads the marker lines, the exit code and the files in the result folder.
+
+[![An external project at run time: the platform writes a command file, a child shell, their run function, back to the platform; only JSON, stdout, environment variables and files cross the boundary](assets/posts/col-dp-3-plugin-sdk/runtime.en.svg)](assets/posts/col-dp-3-plugin-sdk/runtime.en.svg)
 
 Only four things cross the process boundary: JSON, standard output, environment variables and files. To the user it has progress and the three panels like a built-in feature, and a workflow node can refer to it.
 

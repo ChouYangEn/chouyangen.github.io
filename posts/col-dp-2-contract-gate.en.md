@@ -43,7 +43,7 @@ The third point decides almost everything that follows.
 
 A `block` clause must be able to state its `why`, pointing at the downstream line that would break; a validation script checks that it is there.
 
-![The data-contract gate on an input port: clauses, checkers, three levels and five outcomes](assets/posts/col-dp-2-contract-gate/gate.en.svg)
+[![The data-contract gate on an input port: clauses, checkers, three levels and five outcomes](assets/posts/col-dp-2-contract-gate/gate.en.svg)](assets/posts/col-dp-2-contract-gate/gate.en.svg)
 
 A lock looks like this when written down (a rewritten, generic example, not a real flow):
 

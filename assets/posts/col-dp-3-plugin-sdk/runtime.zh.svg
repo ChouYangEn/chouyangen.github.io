@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 628" width="720" height="628" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">外部專案在執行時</title>
+<desc id="d">平台寫指令檔、子進程殼、對方的執行函式、回到平台；跨進程只走 JSON、標準輸出、環境變數與檔案</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ars" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="aas" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b45309"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ags" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#8a94a3"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="aos" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#15803d"/></marker></defs>
+<rect x="1" y="1" width="718" height="626" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="360" y="40" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">執行時：跨進程只走 JSON、</text>
+<text x="360" y="67" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">標準輸出、環境變數與檔案</text>
+<rect x="60" y="96" width="600" height="66" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="360" y="122.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">平台寫指令檔</text>
+<text x="360" y="145.5" font-size="15" text-anchor="middle" fill="#566173">JSON：參數、路徑；依宣告只給最少的帳密</text>
+<polyline points="360,162 360,190" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<rect x="60" y="190" width="600" height="66" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="360" y="216.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">子進程殼</text>
+<text x="360" y="239.5" font-size="15" text-anchor="middle" fill="#566173">只用標準函式庫，由平台送進去</text>
+<polyline points="360,256 360,284" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<rect x="60" y="284" width="600" height="66" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="360" y="310.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">對方的執行函式</text>
+<text x="360" y="333.5" font-size="15" text-anchor="middle" fill="#566173">在自己的虛擬環境，跑自己的程式</text>
+<polyline points="360,350 360,378" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<rect x="60" y="378" width="600" height="66" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="360" y="404.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">回到平台</text>
+<text x="360" y="427.5" font-size="15" text-anchor="middle" fill="#566173">標準輸出的標記行 · 結束碼 · 產出檔</text>
+<polyline points="360,444 360,472" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<rect x="60" y="472" width="600" height="66" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="360" y="498.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">像內建功能一樣</text>
+<text x="360" y="521.5" font-size="15" text-anchor="middle" fill="#566173">有進度、三個面板，可以當工作流節點</text>
+<text x="360" y="580" font-size="15" text-anchor="middle" fill="#566173">同事的程式從頭到尾沒有進平台的進程；</text>
+<text x="360" y="602" font-size="15" text-anchor="middle" fill="#566173">平台也沒有改同事的演算法</text>
+</svg>

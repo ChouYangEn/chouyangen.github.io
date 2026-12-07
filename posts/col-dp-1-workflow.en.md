@@ -30,7 +30,7 @@ So scheduling was not the whole requirement. I wanted the steps that are not aut
 
 The first rule buys the most. Resuming is "the files are still there; continue from the step that is not done". Rerunning a single step is "throw away this step's output and do it again". Replacing a file by hand is "put a different file in that place". None of the three needs an engine of its own.
 
-![Layers of the research data platform: browser, API layer, workflow layer, runtime orchestrator, job kernel, worker processes and files](assets/posts/col-dp-1-workflow/architecture.en.svg)
+[![Layers of the research data platform: browser, API layer, workflow layer, runtime orchestrator, job kernel, worker processes and files](assets/posts/col-dp-1-workflow/architecture.en.svg)](assets/posts/col-dp-1-workflow/architecture.en.svg)
 
 ## Human steps are nodes too
 
@@ -62,7 +62,7 @@ There is no separate scheduler service. The engine is a function, `tick()`, that
 
 Who calls it? When a job ends, a callback in the job kernel puts the run's id into a queue, and one background thread ticks them one at a time. When the service starts, runs that were still going are queued again. So the flow keeps moving with the browser closed or the user logged out.
 
-![Lifecycle of one run: parameters, manual upload, locks, background jobs, confirm nodes, downloading the artifacts](assets/posts/col-dp-1-workflow/lifecycle.en.svg)
+[![Lifecycle of one run: parameters, manual upload, locks, background jobs, confirm nodes, downloading the artifacts](assets/posts/col-dp-1-workflow/lifecycle.en.svg)](assets/posts/col-dp-1-workflow/lifecycle.en.svg)
 
 Rerunning a step resets every downstream step to "not run" by default. There is one reason: the most dangerous state is "looks right but used the old file". Changing a parameter midway works the same way: the platform first lists which steps already ran with the old value, and a person chooses to rerun or keep them.
 
