@@ -558,40 +558,238 @@
   ],
   "radar": {
     "max": 5,
+    "draft": true,
+    "note": { "zh": "依專案與紀錄推估的初稿，持續更新", "en": "Draft estimated from projects and records" },
     "axes": [
-      { "id": "architecture", "label": { "zh": "架構", "en": "Architecture" } },
-      { "id": "ai-agents", "label": { "zh": "AI agents", "en": "AI agents" } },
-      { "id": "frontend-games", "label": { "zh": "前端／遊戲", "en": "Front end / games" } },
-      { "id": "data-quant", "label": { "zh": "資料與量化", "en": "Data and quant" } },
-      { "id": "leading", "label": { "zh": "帶隊與規範", "en": "Leading and conventions" } },
-      { "id": "automation", "label": { "zh": "自動化", "en": "Automation" } }
+      { "id": "architecture", "label": { "zh": "系統架構與平台 SDK", "en": "Architecture and platform SDKs" }, "short": { "zh": "架構與 SDK", "en": "Architecture" } },
+      { "id": "ai-agents", "label": { "zh": "AI agent 與自動化", "en": "AI agents and automation" }, "short": { "zh": "AI agent", "en": "AI agents" } },
+      { "id": "dev-tools", "label": { "zh": "程式工具與開發流程", "en": "Tools and the development workflow" }, "short": { "zh": "工具與流程", "en": "Tools & workflow" } },
+      { "id": "games", "label": { "zh": "遊戲與互動圖形", "en": "Games and interactive graphics" }, "short": { "zh": "遊戲與圖形", "en": "Games & graphics" } },
+      { "id": "data-quant", "label": { "zh": "資料與量化研究", "en": "Data and quant research" }, "short": { "zh": "資料與量化", "en": "Data & quant" } },
+      { "id": "leading", "label": { "zh": "團隊帶領與規範", "en": "Leading teams and conventions" }, "short": { "zh": "帶隊與規範", "en": "Team & rules" } },
+      { "id": "frontend", "label": { "zh": "前端與產品呈現", "en": "Front end and presentation" }, "short": { "zh": "前端呈現", "en": "Front end" } },
+      { "id": "learning", "label": { "zh": "研究與學習", "en": "Research and learning" }, "short": { "zh": "研究與學習", "en": "Research" } }
     ],
-    "charts": [
+    "layers": [
       {
         "id": "ability",
-        "label": { "zh": "能力取向", "en": "Where my skills lean" },
-        "values": {
-          "architecture": 3,
-          "ai-agents": 3,
-          "frontend-games": 3,
-          "data-quant": 3,
-          "leading": 3,
-          "automation": 3
+        "label": { "zh": "能力", "en": "Ability" },
+        "hint": { "zh": "做得多好：看深潛、成果數字、測試和規模。", "en": "How strong: deep dives, measured results, tests and scale." },
+        "scores": {
+          "architecture": {
+            "value": 4,
+            "basis": {
+              "zh": "SYNOX 核心 46 份、工具庫 18 份 ADR；工具從安裝到呼叫有 5 道關卡，25 個工具過同一組閘門；三個 repo 共 4,753 個測試函式。還在 alpha、沒有外部使用者的數字，所以不給 5。",
+              "en": "SYNOX: 46 ADRs in the core and 18 in the tool library; 5 gates from install to call, all 25 tools behind the same gates; 4,753 test functions across three repos. Still alpha with no outside-user numbers, so not a 5."
+            },
+            "projects": ["synox", "synox-libs"]
+          },
+          "ai-agents": {
+            "value": 4,
+            "basis": {
+              "zh": "AI 卡的 11 個技術標籤有 9 個在作品裡找得到（RAG、可觀測性還在學）；完成宣稱閘門用 116 則樣本標定；AI CLI 封裝有 195 個離線測試、5 類結束碼；LLM 閘道獨立複查 21 項、高風險 0。",
+              "en": "9 of the 11 skill tags on the AI card have project evidence (RAG and observability are still being learned); the claim gate is calibrated on 116 samples; the CLI wrappers have 195 offline tests and 5 exit-code classes; the gateway's independent review found 21 items, none high-risk."
+            },
+            "projects": ["synox", "ai-cli-wrappers", "llm-gateway"]
+          },
+          "dev-tools": {
+            "value": 4,
+            "basis": {
+              "zh": "個人工具動物園 15 個工具、642 個測試函式，一個指令打包、冒煙測試、發布；順打輸入法 17,123 行、500 個測試函式；usbtether 192 個測試、CI 6 組；LINE 提醒平台 511 個測試函式。",
+              "en": "Personal Tool Zoo: 15 tools, 642 test functions, one command to package, smoke-test and release; Shunda IME: 17,123 lines and 500 test functions; usbtether: 192 tests on a 6-job CI matrix; the LINE reminders: 511 test functions."
+            },
+            "projects": ["tool-zoo", "shunda", "usbtether", "line-reminders"]
+          },
+          "games": {
+            "value": 3,
+            "basis": {
+              "zh": "6 款遊戲都是單檔、不用函式庫的 WebGL2 或 Canvas 2D；整座小鎮一次繪製、上千格一次 instanced 繪製；接住小星星每幀約 1 ms。但還沒有深潛，各裝置的幀率待補。",
+              "en": "6 games, each one file of plain WebGL2 or Canvas 2D with no libraries; a whole town in one draw call, a thousand tiles in one instanced draw; Catch the Little Star takes about 1 ms a frame. No deep dives yet, and per-device frame rates are still to be added."
+            },
+            "projects": ["sky-hop", "tiny-drive", "catch-star"]
+          },
+          "data-quant": {
+            "value": 3,
+            "basis": {
+              "zh": "量化卡寫了做法：事先登錄、跟隨機進場比、多重檢定校正、逐年 walk-forward、最後一次 lockbox、重寫回測核心後逐位元比對；但程式沒公開。公開的：字串比對工具箱 400 組固定種子變體、測試 325→637；AutoStrum 刷點 F1 76%→98.7%（合成資料）。",
+              "en": "The quant card states the method: pre-registration, a random-entry null, multiple-testing correction, yearly walk-forward, a one-shot lockbox, bit-for-bit checks after a rebuild; the code is not public. In public: 400 seeded variants and 325→637 tests in the string toolkit; stroke F1 76%→98.7% (synthetic) in AutoStrum."
+            },
+            "projects": ["string-toolkit", "auto-strum"]
+          },
+          "leading": {
+            "value": 3,
+            "basis": {
+              "zh": "團隊卡寫了在新創和實驗室帶過隊（team lead／PL），但職稱、年份、人數待補；規範有證據：ADR 46＋18 份、兩個下游系統用需求單交辦、LLM 閘道合併前的 26 項取捨表。",
+              "en": "The team card says I have led teams in a startup and a lab (team lead / PL), but title, years and size are still to be added; the conventions have evidence: 46 + 18 ADRs, request sheets from two downstream systems, a 26-item trade-off table before a merge."
+            },
+            "projects": ["synox", "string-toolkit", "llm-gateway"]
+          },
+          "frontend": {
+            "value": 3,
+            "basis": {
+              "zh": "吉他和弦全書是一個 5,054 行的 HTML，792 個和弦、2,004 條按法依規則重算 0 條不合；投影片產生器有 144 組 Python／JavaScript 排版一致性案例；這個網站中英雙語、8 種主題。",
+              "en": "The guitar chord book: one 5,054-line HTML file, 792 chords and 2,004 voicings recomputed with 0 failures; the slide maker: 144 Python/JavaScript layout parity cases; this site: bilingual, 8 themes."
+            },
+            "projects": ["guitar", "slide-maker"]
+          },
+          "learning": {
+            "value": 3,
+            "basis": {
+              "zh": "平衡小機器人從受力圖推到 Riccati 方程、比較 PID 和 LQR；機械手臂推到 Jacobian、奇異點和 τ = Jᵀ F；AutoStrum 98% 的字起點誤差在 120 ms 內（合成歌）。是學習筆記的程度，不是發表的研究。",
+              "en": "The balance-bot notes go from a free-body diagram to the Riccati equation and compare PID with LQR; the robot-arm notes derive the Jacobian, singularities and τ = Jᵀ F; AutoStrum puts 98% of word onsets within 120 ms (synthetic song). Learning-note level, not published research."
+            },
+            "projects": ["balance-bot", "robot-arm", "auto-strum"]
+          }
+        }
+      },
+      {
+        "id": "time",
+        "label": { "zh": "投入時間", "en": "Time invested" },
+        "hint": {
+          "zh": "花了多少時間：作品的件數和大小，加上近 90 天公開 repo 的活動天數（data/activity.json，有紀錄的 41 天）。",
+          "en": "How much time: how many projects and how big, plus active days in public repos over the last 90 days (data/activity.json, 41 recorded days)."
         },
-        "placeholder": true
+        "scores": {
+          "architecture": {
+            "value": 4,
+            "basis": {
+              "zh": "6 件作品；近 90 天有紀錄的 41 天裡，SYNOX 有 15 天、SYNOX_Libs 有 16 天。",
+              "en": "6 projects; of the 41 recorded days in the last 90, SYNOX was active on 15 and SYNOX_Libs on 16."
+            },
+            "projects": ["synox", "synox-libs", "infinity-treeview", "string-toolkit", "llm-gateway", "design-pattern-palace"]
+          },
+          "ai-agents": {
+            "value": 5,
+            "basis": {
+              "zh": "近 90 天最常動的就是 SYNOX 和 SYNOX_Libs（41 天裡 15、16 天）；主題標 AI 的作品有 5 件。",
+              "en": "SYNOX and SYNOX_Libs lead the last 90 days (15 and 16 of 41 recorded days); 5 projects carry the AI topic."
+            },
+            "projects": ["synox", "synox-libs", "ai-cli-wrappers", "auto-strum", "llm-gateway"]
+          },
+          "dev-tools": {
+            "value": 5,
+            "basis": {
+              "zh": "7 件作品；近 90 天 shunda-ime 有 17 天、PersonalToolZoo 11 天、EasyTasksSheet 5 天、usbtether 2 天，加起來是各類裡最多的。",
+              "en": "7 projects; in the last 90 days shunda-ime was active on 17 days, PersonalToolZoo on 11, EasyTasksSheet on 5 and usbtether on 2, the most of any area."
+            },
+            "projects": ["shunda", "tool-zoo", "easy-tasks", "usbtether", "ai-cli-wrappers", "journal-writer", "slide-maker"]
+          },
+          "games": {
+            "value": 3,
+            "basis": {
+              "zh": "件數多（6 款遊戲加四維切片機共 7 件），但每件都小；這個網站的 repo 不在 activity.json 裡，算不到天數。",
+              "en": "Many pieces (6 games plus the 4D slicer, 7 in all), but each one is small; this site's repo is not in activity.json, so there is no active-day count."
+            },
+            "projects": ["sky-hop", "tiny-drive", "catch-star", "paper-boat", "snack-train", "sprout-crew", "4d-slicer"]
+          },
+          "data-quant": {
+            "value": 2,
+            "basis": {
+              "zh": "公開紀錄看不太出來：量化研究的程式沒公開，activity.json 沒有對應的 repo，日誌的「交易」分類還沒有真的條目；公開的相關作品只有 2 件。",
+              "en": "Hard to see in public records: the quant code is private, activity.json has no matching repo and the trading log category has no real entries yet; only 2 related public projects."
+            },
+            "projects": ["string-toolkit", "auto-strum"]
+          },
+          "leading": {
+            "value": 3,
+            "basis": {
+              "zh": "帶隊的期間還沒寫（待補）；14 篇深潛裡有 10 篇寫了規範。",
+              "en": "The team periods are not written yet (to be added); 10 of the 14 deep dives have a conventions section."
+            },
+            "projects": ["synox", "shunda", "infinity-treeview", "string-toolkit", "tool-zoo", "usbtether", "ai-cli-wrappers", "journal-writer", "auto-strum", "llm-gateway"]
+          },
+          "frontend": {
+            "value": 2,
+            "basis": {
+              "zh": "4 件作品，前端多半是大專案裡的一部分；EasyTasksSheet 還沒有深潛。",
+              "en": "4 projects; the front end is mostly one part of a larger project; EasyTasksSheet has no deep dive yet."
+            },
+            "projects": ["guitar", "slide-maker", "easy-tasks", "journal-writer"]
+          },
+          "learning": {
+            "value": 2,
+            "basis": {
+              "zh": "3 份互動筆記加 AutoStrum；文章有 7 篇還在計畫中，已發布的 3 篇是範例。",
+              "en": "3 interactive notes plus AutoStrum; 7 posts are still planned and the 3 published ones are samples."
+            },
+            "projects": ["balance-bot", "robot-arm", "4d-slicer", "auto-strum"]
+          }
+        }
       },
       {
         "id": "interest",
-        "label": { "zh": "興趣取向", "en": "Where my interest leans" },
-        "values": {
-          "architecture": 3,
-          "ai-agents": 3,
-          "frontend-games": 3,
-          "data-quant": 3,
-          "leading": 3,
-          "automation": 3
+        "label": { "zh": "興趣偏好", "en": "Interest" },
+        "inferred": true,
+        "hint": {
+          "zh": "我自己一再選擇去做的東西：自己開的作品、遊戲、工具和筆記。這一層是推測。",
+          "en": "What I keep choosing to build on my own: side projects, games, tools and notes. This layer is an inference."
         },
-        "placeholder": true
+        "scores": {
+          "architecture": {
+            "value": 4,
+            "basis": {
+              "zh": "自我介紹寫在意的是「把邊界切對」；兩個函式庫（Infinity Treeview、字串比對工具箱）是從較大的程式裡抽出來的；自己主導的專案也照樣寫 ADR。",
+              "en": "The About text says what matters is cutting the boundaries in the right place; two libraries were extracted from larger apps; projects I lead alone still get ADRs."
+            },
+            "projects": ["infinity-treeview", "string-toolkit", "synox"]
+          },
+          "ai-agents": {
+            "value": 5,
+            "basis": {
+              "zh": "首頁那句是「我把判斷做成會自己跑的系統」；自己寫過 agent 迴圈；寫程式時同時開好幾個 coding agent。",
+              "en": "The home page line is 'I turn judgement into systems that run on their own'; I wrote an agent loop myself and run several coding agents at once."
+            },
+            "projects": ["synox", "auto-strum"]
+          },
+          "dev-tools": {
+            "value": 4,
+            "basis": {
+              "zh": "15 個桌面工具是做給自己用的；投影片產生器和 LINE 提醒是為教會做的。",
+              "en": "The 15 desktop tools were built for my own use; the slide maker and the LINE reminders were made for my church."
+            },
+            "projects": ["tool-zoo", "slide-maker", "line-reminders"]
+          },
+          "games": {
+            "value": 5,
+            "basis": {
+              "zh": "「好玩的」分類有 9 件，和「小工具」並列最多；遊戲卡寫「我喜歡做打開就能玩的小東西」；自我介紹說有些東西是因為「應該很好玩」才開始。",
+              "en": "Play has 9 entries, tied with Tools for the most; the games card says I like making small things you can play the moment they open; the intro mentions things begun because they sounded fun."
+            },
+            "projects": ["sky-hop", "tiny-drive", "paper-boat", "snack-train", "sprout-crew", "catch-star"]
+          },
+          "data-quant": {
+            "value": 4,
+            "basis": {
+              "zh": "自我介紹寫下班做量化研究，是自己挑的時間；它有一張自己的卡和一個日誌分類。",
+              "en": "The intro says quant research is what I do after hours, in time I choose; it has its own card and log category."
+            },
+            "projects": []
+          },
+          "leading": {
+            "value": 3,
+            "basis": {
+              "zh": "團隊卡說最在意讓大家好對齊、好上手；自己主導的專案也分人工和機器兩份待測清單。但公開紀錄裡看不到主動去帶人的事。",
+              "en": "The team card says what I care about most is that people can align and get started easily; projects I lead alone still keep separate human and machine check lists. The public record shows nothing about seeking out leading roles."
+            },
+            "projects": ["synox"]
+          },
+          "frontend": {
+            "value": 3,
+            "basis": {
+              "zh": "自己做了吉他和弦全書和作品介紹頁；其他作品的前端多半是附帶的。",
+              "en": "I made the guitar chord book and the project intro pages myself; elsewhere the front end mostly comes along with the project."
+            },
+            "projects": ["guitar"]
+          },
+          "learning": {
+            "value": 4,
+            "basis": {
+              "zh": "筆記開頭就寫「我好奇……」，是自己想弄懂才做的；計畫中的文章有 7 篇。",
+              "en": "The notes open with 'I was curious why…': made to understand something for myself; 7 posts are planned."
+            },
+            "projects": ["balance-bot", "robot-arm", "4d-slicer"]
+          }
+        }
       }
     ]
   },

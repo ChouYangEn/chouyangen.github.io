@@ -438,9 +438,12 @@ function validateGames(site, data, errors, root) {
 export const SKILL_STATUS = ['known', 'learning'];
 export const ROW_KINDS = ['language', 'framework', 'tool'];
 export const ROW_LEVELS = ['fluent', 'working', 'basic', 'learning'];
+/** 雷達圖最多幾層：疊在同一張圖上，顏色只有三個同時通過色盲與對比檢查（layout/about.css 的 --radar-1..3）。軸太多在手機上擠不下。 */
+export const RADAR_MAX_LAYERS = 3;
+export const RADAR_MAX_AXES = 10;
 
 /**
- * 關於頁的能力卡（capabilities 的選填欄位 how、examples、skills、todo、deep、rows）與雷達圖（radar）。
+ * 關於頁的能力卡（capabilities 的選填欄位 how、examples、skills、todo、deep、rows）與雷達圖（radar：一張圖疊幾層，每個分數都寫依據）。
  * 格式說明在 core/README.md「關於頁：能力卡與雷達圖」。基本欄位（id、label、text、url、placeholder）由 validateExtras 檢查。
  */
 function validateAbout(site, data, errors) {
@@ -501,9 +504,14 @@ function validateAbout(site, data, errors) {
   if (site.radar === undefined) return;
   const r = site.radar;
   if (!isObject(r)) return errors.push('雷達圖（radar）：格式壞了，照 core/README.md 的格式填');
-  bad(typeof r.max === 'number' && Number.isFinite(r.max) && r.max > 0, '雷達圖（radar）：max 要是大於 0 的數字');
+  const max = typeof r.max === 'number' && Number.isFinite(r.max) && r.max > 0 ? r.max : null;
+  bad(max !== null, '雷達圖（radar）：max 要是大於 0 的數字');
+  bad(r.draft === undefined || typeof r.draft === 'boolean', '雷達圖（radar）：draft（初稿）只能是 true 或 false');
+  if (r.note !== undefined) bad(both(r.note), '雷達圖（radar）：說明（note）的中文和英文都要填');
+  else bad(r.draft !== true, '雷達圖（radar）：draft 是 true 時要寫說明（note），畫面上會顯示，例如「依專案與紀錄推估的初稿」');
+  bad(r.charts === undefined, '雷達圖（radar）：舊格式的 charts 已經換成 layers（一張圖疊幾層），照 core/README.md 改');
   const axes = Array.isArray(r.axes) ? r.axes : [];
-  bad(axes.length >= 3, '雷達圖（radar）：至少要有 3 個軸（axes）');
+  bad(axes.length >= 3 && axes.length <= RADAR_MAX_AXES, `雷達圖（radar）：軸（axes）要有 3 到 ${RADAR_MAX_AXES} 個`);
   const axisIds = new Set();
   for (const [i, a] of axes.entries()) {
     const at = `雷達圖第 ${i + 1} 個軸`;
@@ -511,22 +519,28 @@ function validateAbout(site, data, errors) {
     bad(SLUG.test(a.id ?? '') && !axisIds.has(a.id), `${at}：代號要是獨一無二的小寫英文、數字和 -`);
     axisIds.add(a.id);
     bad(both(a.label), `${at}：中文和英文名稱都要填`);
+    if (a.short !== undefined) bad(both(a.short), `${at}：圖上的短名稱（short）中文和英文都要填，或整個拿掉`);
   }
-  if (!Array.isArray(r.charts) || !r.charts.length) return errors.push('雷達圖（radar）：charts 要是至少一張圖的清單');
-  const chartIds = new Set();
-  for (const [i, c] of r.charts.entries()) {
-    if (!isObject(c)) { errors.push(`雷達圖第 ${i + 1} 張：格式壞了`); continue; }
-    const at = `雷達圖「${zhOr(c.label, c.id ?? `第 ${i + 1} 張`)}」`;
-    bad(SLUG.test(c.id ?? '') && !chartIds.has(c.id), `${at}：代號要是獨一無二的小寫英文、數字和 -`);
-    chartIds.add(c.id);
-    bad(both(c.label), `${at}：中文和英文名稱都要填`);
-    bad(c.placeholder === undefined || typeof c.placeholder === 'boolean', `${at}：placeholder（示意）只能是 true 或 false`);
-    if (!isObject(c.values)) { errors.push(`${at}：values 要像 { "軸代號": 數字 }`); continue; }
+  if (!Array.isArray(r.layers) || !r.layers.length) return errors.push('雷達圖（radar）：layers 要是至少一層的清單');
+  bad(r.layers.length <= RADAR_MAX_LAYERS, `雷達圖（radar）：最多 ${RADAR_MAX_LAYERS} 層（顏色只有 ${RADAR_MAX_LAYERS} 個通過檢查）`);
+  const layerIds = new Set();
+  for (const [i, l] of r.layers.entries()) {
+    if (!isObject(l)) { errors.push(`雷達圖第 ${i + 1} 層：格式壞了`); continue; }
+    const at = `雷達圖「${zhOr(l.label, l.id ?? `第 ${i + 1} 層`)}」`;
+    bad(SLUG.test(l.id ?? '') && !layerIds.has(l.id), `${at}：代號要是獨一無二的小寫英文、數字和 -`);
+    layerIds.add(l.id);
+    bad(both(l.label), `${at}：中文和英文名稱都要填`);
+    if (l.hint !== undefined) bad(both(l.hint), `${at}：這層怎麼估（hint）的中文和英文都要填`);
+    bad(l.inferred === undefined || typeof l.inferred === 'boolean', `${at}：inferred（推測）只能是 true 或 false`);
+    if (!isObject(l.scores)) { errors.push(`${at}：scores 要像 { "軸代號": { "value": 3, "basis": { "zh", "en" } } }`); continue; }
     for (const id of axisIds) {
-      const v = c.values[id];
-      bad(typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= r.max, `${at}：軸「${id}」的值要是 0 到 ${r.max} 的數字`);
+      const s = l.scores[id];
+      if (!isObject(s)) { errors.push(`${at}：軸「${id}」沒有分數（要寫 value 和依據 basis）`); continue; }
+      bad(typeof s.value === 'number' && Number.isFinite(s.value) && s.value >= 0 && (max === null || s.value <= max), `${at}：軸「${id}」的值要是 0 到 ${max ?? 'max'} 的數字`);
+      bad(both(s.basis), `${at}：軸「${id}」要寫依據（basis，中英文），指出是哪些作品或紀錄`);
+      refs(s.projects, `${at}軸「${id}」的依據`);
     }
-    for (const id of Object.keys(c.values)) bad(axisIds.has(id), `${at}：values 裡的「${id}」不是任何一個軸`);
+    for (const id of Object.keys(l.scores)) bad(axisIds.has(id), `${at}：scores 裡的「${id}」不是任何一個軸`);
   }
 }
 
