@@ -166,6 +166,25 @@
       "refs": { "projects": [], "posts": ["gates-over-agent-count"] }
     },
     {
+      "id": "tradeoff-not-perfection",
+      "kind": "article",
+      "status": "published",
+      "title": {
+        "zh": "最好的實作不是最完美的：我學到的 trade-off",
+        "en": "The Best Implementation Is Not the Most Perfect One: What I Learned About Trade-offs"
+      },
+      "summary": {
+        "zh": "我曾經一直想寫出完美的架構，後來才承認工程是技術、時間、成本、團隊能力之間的取捨。一個 function 加一個 dictionary 夠用時，就不必寫 event bus。",
+        "en": "I used to chase the perfect architecture, then accepted that engineering is a trade-off between technology, time, cost and team capability. When one function and one dictionary are enough, there is no need for an event bus."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["architecture", "design patterns", "trade-offs"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["design-pattern-palace"], "posts": [] }
+    },
+    {
       "id": "sample-note",
       "kind": "note",
       "status": "published",
