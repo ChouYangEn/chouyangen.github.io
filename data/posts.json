@@ -61,6 +61,41 @@
       "refs": { "projects": [], "posts": [] }
     },
     {
+      "id": "gates-over-agent-count",
+      "kind": "article",
+      "status": "published",
+      "title": { "zh": "閘門比 agent 數量重要", "en": "Gates Matter More Than Agent Count" },
+      "summary": {
+        "zh": "多開 agent 會多出產出，不會多出信心。測試基準、驗收清單、「沒全過不准合併」，以及 pass^k 為什麼讓我不再相信只過一次的檢查。",
+        "en": "More agents add output, not confidence. Baselines, acceptance checklists, \"not all green, not merged\", and why pass^k made me stop trusting a check that passed once."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["agents", "evals", "workflow"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["one-worktree-per-agent"] }
+    },
+    {
+      "id": "own-agent-loop",
+      "kind": "article",
+      "status": "published",
+      "title": {
+        "zh": "自己寫 agent loop 之後，我才懂框架在藏什麼",
+        "en": "What Writing My Own Agent Loop Taught Me About Frameworks"
+      },
+      "summary": {
+        "zh": "迴圈本身很短，藏在裡面的決定不少：什麼時候停、錯誤怎麼處理、回覆要長什麼樣子、模型該想多久。",
+        "en": "The loop itself is short; the decisions inside it are not: when to stop, what to do with errors, what shape a reply must have, and how long the model should think."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["agents", "structured outputs"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["gates-over-agent-count"] }
+    },
+    {
       "id": "sample-note",
       "kind": "note",
       "status": "published",
