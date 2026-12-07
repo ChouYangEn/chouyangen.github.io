@@ -5,51 +5,75 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sprout Crew · 芽芽小隊</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cellipse cx=%228%22 cy=%2210.5%22 rx=%225.5%22 ry=%224.5%22 fill=%22%23ff8a6b%22/%3E%3Cpath d=%22M8 6V2.5M8 4C6 2 4 3 4 3s2 2 4 1M8 3.5c2-2 4-1 4-1s-2 2-4 1%22 stroke=%22%235bb57a%22 stroke-width=%221.4%22 fill=%22%235bb57a%22/%3E%3C/svg%3E">
-<meta name="description" content="Point, drag and right-click to guide a crew of little sprouts across a springy tile garden and bring the glowing seeds home.">
+<meta name="description" content="Guide a crew of little sprouts across a springy tile garden, then grow a colony in an endless world of seas, cliffs and lava.">
 <style>
-  :root { --ink: #47395a; --coral: #ff7a59; --leaf: #5bb57a; --cream: #fff7ec; --gold: #ffb938; --shadow: rgba(71,57,90,.2); }
+  :root { --ink: #47395a; --coral: #ff7a59; --leaf: #5bb57a; --cream: #fff7ec; --gold: #ffb938; --sky: #63c7e8; --shadow: rgba(71,57,90,.2); }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #fde2cf; color: var(--ink);
     font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
   button { font-family: inherit; color: inherit; }
+  [hidden] { display: none !important; }
   #hud { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 10px; right: 10px; display: flex; gap: 8px; align-items: center; pointer-events: none; }
   .pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,247,236,.92); border-radius: 999px; padding: 6px 14px;
     font-weight: 800; font-size: 16px; box-shadow: 0 3px 0 var(--shadow); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .pill svg { width: 18px; height: 18px; flex: none; }
   .pill.bump { animation: bump .4s ease-out; }
+  #timePill { position: relative; overflow: hidden; }
   #timePill.low { color: #e0473a; }
+  body.colony #timePill::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 3px; height: 3px; border-radius: 3px;
+    background: linear-gradient(90deg, var(--gold) var(--p, 0%), rgba(71,57,90,.12) var(--p, 0%)); }
+  body.colony #timePill.nite { background: rgba(62,52,96,.92); color: #f2ecff; }
+  body.colony #timePill.nite::after { background: linear-gradient(90deg, #b9a8f0 var(--p, 0%), rgba(255,255,255,.18) var(--p, 0%)); }
+  #seedTot, #resPills, #scorePill { display: none; }
+  body:not(.colony) #seedTot { display: inline; }
+  body.colony #resPills { display: contents; }
+  #resPills .pill { padding: 6px 11px; }
   @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
   .spacer { flex: 1; }
   .rbtn { pointer-events: auto; border: 0; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 999px; background: rgba(255,247,236,.92);
     box-shadow: 0 3px 0 var(--shadow); font-weight: 800; font-size: 15px; line-height: 1; cursor: pointer; white-space: nowrap; }
   .rbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
   #mute.off { opacity: .5; text-decoration: line-through; }
+  /* the crew bar: everyone's round button, then the actions; scrolls sideways when the colony grows */
   #crew { position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 8px; align-items: flex-end;
-    padding: 8px 10px; border-radius: 999px; background: rgba(255,247,236,.72); box-shadow: 0 4px 0 var(--shadow); }
-  .mate { position: relative; width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(255,255,255,.9); background: var(--c);
+    padding: 8px 10px; border-radius: 999px; background: rgba(255,247,236,.72); box-shadow: 0 4px 0 var(--shadow); max-width: calc(100vw - 16px); }
+  #mates { display: flex; gap: 8px; align-items: flex-end; overflow-x: auto; overflow-y: visible; padding: 14px 4px 12px; margin: -14px -4px -12px; scrollbar-width: none; min-width: 0; }
+  #mates::-webkit-scrollbar { display: none; }
+  .mate { position: relative; flex: none; width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(255,255,255,.9); background: var(--c);
     box-shadow: 0 3px 0 rgba(71,57,90,.28); font-weight: 900; font-size: 15px; color: rgba(71,57,90,.85); cursor: pointer; padding: 0;
     transition: transform .18s cubic-bezier(.3,1.6,.5,1); }
   .mate::before { content: ""; position: absolute; left: 50%; top: -9px; width: 10px; height: 10px; margin-left: -5px; border-radius: 10px 0;
     background: var(--leaf); transform: rotate(45deg); }
   .mate.sel { transform: translateY(-6px); border-color: #fff; box-shadow: 0 0 0 3px var(--ink), 0 6px 0 rgba(71,57,90,.28); }
   .mate .seed { position: absolute; right: -5px; top: -5px; width: 16px; height: 16px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-    background: radial-gradient(circle at 40% 35%, #fff4c4, var(--gold) 60%); box-shadow: 0 0 8px #ffcf5a; display: none; }
+    background: radial-gradient(circle at 40% 35%, #fff4c4, var(--cc, var(--gold)) 60%); box-shadow: 0 0 8px #ffcf5a; display: none; }
   .mate.carry .seed { display: block; }
-  .cbtn { height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer;
+  .mate .tr { position: absolute; left: -6px; top: -6px; display: flex; flex-direction: column; gap: 1px; }
+  .mate .tr svg { width: 17px; height: 17px; background: #fff; border-radius: 50%; padding: 1.5px; box-shadow: 0 1px 0 rgba(71,57,90,.3); }
+  .mate .hp { position: absolute; left: 6px; right: 6px; bottom: -15px; height: 4px; border-radius: 4px; background: rgba(71,57,90,.18); overflow: hidden; display: none; }
+  .mate .hp i { display: block; height: 100%; width: 100%; border-radius: 4px; background: #ff7383; transform-origin: left center; }
+  body.colony .mate .hp { display: block; }
+  .mate.hurt { animation: hurt 1s ease-in-out infinite alternate; }
+  @keyframes hurt { to { border-color: #ff9aa6; } }
+  .cbtn { flex: none; height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer;
     box-shadow: 0 3px 0 rgba(71,57,90,.35); white-space: nowrap; }
   .cbtn.home { background: var(--coral); }
+  .cbtn.alt { background: #fff; color: var(--ink); box-shadow: 0 3px 0 rgba(71,57,90,.25); }
+  .cbtn.alt svg { width: 17px; height: 17px; vertical-align: -3px; margin-right: 4px; }
+  .colonly { display: none; }
+  body.colony .colonly { display: inline-block; }
   .cbtn:active, .mate:active { transform: translateY(2px); }
   #box { position: fixed; display: none; border: 2px dashed #fff; background: rgba(255,255,255,.16); border-radius: 6px; pointer-events: none;
     box-shadow: 0 0 0 1px rgba(71,57,90,.35); }
   #toast { position: fixed; left: 50%; top: 62px; transform: translateX(-50%); pointer-events: none; text-align: center;
     background: rgba(71,57,90,.86); color: #fff; padding: 7px 16px; border-radius: 999px; font-weight: 700; font-size: 15px;
-    opacity: 0; transition: opacity .3s; white-space: nowrap; max-width: 94vw; overflow: hidden; text-overflow: ellipsis; }
+    opacity: 0; transition: opacity .3s; white-space: nowrap; max-width: 94vw; overflow: hidden; text-overflow: ellipsis; z-index: 3; }
   #toast.show { opacity: 1; }
   .mate .en { position: absolute; left: 6px; right: 6px; bottom: -9px; height: 5px; border-radius: 5px; background: rgba(71,57,90,.18); overflow: hidden; }
-  .mate .en i { display: block; height: 100%; width: 100%; border-radius: 5px; background: #63c7e8; transform-origin: left center; }
-  .mate.fly { box-shadow: 0 0 0 3px #63c7e8, 0 6px 0 rgba(71,57,90,.28); }
+  .mate .en i { display: block; height: 100%; width: 100%; border-radius: 5px; background: var(--sky); transform-origin: left center; }
+  .mate.fly { box-shadow: 0 0 0 3px var(--sky), 0 6px 0 rgba(71,57,90,.28); }
   /* side panel: planner, minimap, legend */
   #side { position: fixed; left: 12px; bottom: max(12px, env(safe-area-inset-bottom)); width: 236px; background: rgba(255,247,236,.94); border-radius: 18px;
     padding: 12px 12px 10px; box-shadow: 0 4px 0 var(--shadow), 0 14px 30px rgba(71,57,90,.14); font-size: 13px; }
@@ -71,16 +95,64 @@
   #mini { display: block; width: 100%; height: auto; margin-top: 8px; border-radius: 10px; cursor: pointer; background: #f3dcc8; touch-action: none; }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 7px; font-size: 11.5px; font-weight: 700; opacity: .85; }
   .legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; background: var(--c); }
+  body.colony .legend { display: none; }
   #hint { margin-top: 7px; font-size: 11.5px; font-weight: 700; opacity: .62; line-height: 1.45; }
   body.touch #hint { display: none; }
   #sideBtn { display: none; }
+  /* missions (colony only), under the top bar on the left */
+  #missions { position: fixed; left: 12px; top: calc(max(10px, env(safe-area-inset-top)) + 48px); width: 248px; display: none; background: rgba(255,247,236,.94);
+    border-radius: 16px; padding: 9px 11px 8px; box-shadow: 0 4px 0 var(--shadow); font-size: 13px; }
+  body.colony #missions { display: block; }
+  #misHead { display: flex; align-items: baseline; gap: 6px; width: 100%; border: 0; background: none; padding: 0; margin: 0 0 4px; font-weight: 900; font-size: 13.5px; cursor: pointer; text-align: left; }
+  #misHead small { font-weight: 700; opacity: .55; font-size: 11.5px; }
+  #misHead .score { margin-left: auto; color: var(--coral); font-variant-numeric: tabular-nums; }
+  #misHead .caret { display: none; }
+  #misList { list-style: none; margin: 0; padding: 0; }
+  #misList li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 5px 0 6px; border-top: 1px dashed rgba(71,57,90,.16); font-weight: 700; line-height: 1.3; }
+  #misList li.go { cursor: pointer; }
+  #misList li.go .mt::after { content: " ➜"; color: var(--coral); }
+  .mr { grid-row: 1; grid-column: 2; display: flex; gap: 3px; justify-self: end; }
+  .mp { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; }
+  .mb { flex: 1; height: 5px; border-radius: 5px; background: rgba(71,57,90,.14); overflow: hidden; }
+  .mb i { display: block; height: 100%; background: var(--leaf); transform-origin: left center; transform: scaleX(0); transition: transform .3s; }
+  .mc { font-size: 11px; opacity: .6; font-variant-numeric: tabular-nums; }
+  .chip { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 800; background: #fff; border-radius: 999px; padding: 1px 6px 1px 3px; font-variant-numeric: tabular-nums; }
+  .chip svg { width: 14px; height: 14px; }
+  .chip.short { color: #d6453a; background: #ffe7e3; }
+  /* the hint bubble that explains a mechanic the first time it shows up */
+  #tip { position: fixed; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 78px); transform: translate(-50%, 12px); width: min(430px, calc(100vw - 20px));
+    background: #fff; border-radius: 18px; padding: 11px 14px 11px 46px; font-size: 14px; font-weight: 700; line-height: 1.45; box-shadow: 0 5px 0 var(--shadow), 0 14px 30px rgba(71,57,90,.2);
+    opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; display: flex; gap: 10px; align-items: center; z-index: 2; }
+  #tip.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  #tip::before { content: ""; position: absolute; left: 13px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 22px 0; background: var(--leaf); transform: rotate(45deg); }
+  #tipText { flex: 1; }
+  #tipOk { flex: none; border: 0; background: var(--leaf); color: #fff; font-weight: 800; font-size: 13px; padding: 7px 12px; border-radius: 999px; cursor: pointer; box-shadow: 0 3px 0 #3d8a55; }
+  /* a pointer at the edge of the screen toward an off-screen mission target */
+  #arrow { position: fixed; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%; border: 0; padding: 0; background: var(--gold); box-shadow: 0 3px 0 #d6952a; cursor: pointer; z-index: 1; }
+  #arrow i { position: absolute; inset: 0; display: block; }
+  #arrow i::after { content: ""; position: absolute; left: 13px; top: 12px; border: 8px solid transparent; border-left: 13px solid #fff; border-right: 0; }
+  /* placing a building */
+  #placeBar { position: fixed; left: 50%; top: calc(max(10px, env(safe-area-inset-top)) + 50px); transform: translateX(-50%); display: none; align-items: center; gap: 10px;
+    background: var(--ink); color: #fff; border-radius: 999px; padding: 6px 6px 6px 16px; font-weight: 800; font-size: 14px; box-shadow: 0 4px 0 rgba(71,57,90,.3); z-index: 2; max-width: calc(100vw - 16px); }
+  #placeBar.show { display: flex; }
+  #placeBar button { border: 0; background: #fff; color: var(--ink); font-weight: 800; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
   @media (max-width: 900px), (max-height: 600px) {
-    #side { display: none; left: 10px; right: auto; top: calc(max(10px, env(safe-area-inset-top)) + 46px); bottom: auto; width: min(236px, calc(100vw - 20px)); }
+    #side { display: none; left: 10px; right: auto; top: calc(max(10px, env(safe-area-inset-top)) + 46px); bottom: auto; width: min(236px, calc(100vw - 20px)); z-index: 2; }
     body.side #side { display: block; }
     #sideBtn { display: inline-block; }
+    #missions { width: auto; max-width: min(300px, calc(100vw - 70px)); padding: 6px 11px; }
+    #misHead { margin: 0; }
+    #misHead .caret { display: inline; opacity: .6; }
+    #misList { display: none; }
+    body.misOpen #misList { display: block; margin-top: 4px; }
+    body.side #missions { display: none; }
+    /* the resource pills get their own row under the top bar */
+    body.colony #resPills { position: fixed; top: calc(max(10px, env(safe-area-inset-top)) + 44px); left: 8px; right: 60px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none; }
+    #resPills .pill { padding: 3px 8px; font-size: 13px; gap: 3px; } #resPills .pill svg { width: 15px; height: 15px; }
+    body.colony.hasres #missions { top: calc(max(10px, env(safe-area-inset-top)) + 80px); }
   }
-  /* floating info card on things in the garden */
-  #card { position: fixed; left: 0; top: 0; width: 220px; display: none; background: var(--cream); border-radius: 16px; padding: 11px 13px 12px;
+  /* floating info card on things in the world */
+  #card { position: fixed; left: 0; top: 0; width: 232px; display: none; background: var(--cream); border-radius: 16px; padding: 11px 13px 12px; z-index: 2;
     box-shadow: 0 5px 0 var(--shadow), 0 14px 30px rgba(71,57,90,.22); font-size: 13px; line-height: 1.45; }
   #card.show { display: block; }
   #card::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 16px; height: 16px; margin-left: -8px; background: var(--cream); transform: rotate(45deg); border-radius: 0 0 4px 0; }
@@ -88,12 +160,34 @@
   #card .tag { display: inline-block; font-size: 11px; font-weight: 800; color: #fff; background: var(--leaf); border-radius: 999px; padding: 1px 8px; margin-bottom: 4px; }
   #card p { margin: 0 0 8px; opacity: .85; }
   #card .x { position: absolute; right: 8px; top: 8px; border: 0; background: none; font-size: 16px; font-weight: 900; cursor: pointer; opacity: .55; }
-  #card .act { border: 0; background: var(--coral); color: #fff; font-weight: 800; font-size: 13px; padding: 7px 13px; border-radius: 999px; cursor: pointer; box-shadow: 0 3px 0 #d65a3d; }
-  #card .act:empty { display: none; }
-  .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 16px;
+  #card .act, #card .act2 { border: 0; background: var(--coral); color: #fff; font-weight: 800; font-size: 13px; padding: 7px 13px; border-radius: 999px; cursor: pointer; box-shadow: 0 3px 0 #d65a3d; margin: 0 4px 4px 0; }
+  #card .act2 { background: var(--ink); box-shadow: 0 3px 0 #2c2238; }
+  #card .act:disabled, #card .act2:disabled { opacity: .45; cursor: default; }
+  /* the skills / build panel */
+  #panel { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 14px; background: rgba(71,57,90,.28); z-index: 4; }
+  #panel.show { display: flex; }
+  .pbox { position: relative; background: var(--cream); border-radius: 24px; padding: 16px 16px 14px; width: min(560px, 100%); max-height: calc(100% - 10px); overflow: auto;
+    box-shadow: 0 8px 0 rgba(71,57,90,.22), 0 20px 50px rgba(71,57,90,.25); }
+  .pbox h2 { margin: 0; font-size: 22px; font-weight: 900; color: var(--coral); }
+  .pbox .psub { margin: 2px 0 10px; font-weight: 700; opacity: .7; font-size: 13px; }
+  .pbox .x { position: absolute; right: 12px; top: 12px; }
+  #pWho { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 12px; padding-top: 8px; }
+  .mate.mini { width: 38px; height: 38px; font-size: 13px; }
+  #pGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 8px; }
+  .opt { display: flex; gap: 10px; align-items: flex-start; text-align: left; border: 0; background: #fff; border-radius: 16px; padding: 10px; cursor: pointer; box-shadow: 0 3px 0 var(--shadow); }
+  .opt:hover { box-shadow: 0 3px 0 var(--shadow), inset 0 0 0 2px var(--gold); }
+  .opt[aria-disabled="true"] { opacity: .55; }
+  .opt.owned { box-shadow: 0 3px 0 var(--shadow), inset 0 0 0 2px var(--leaf); opacity: 1; }
+  .oi svg { width: 36px; height: 36px; }
+  .ob { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .ob b { font-size: 14.5px; } .ob small { font-size: 12px; font-weight: 700; opacity: .72; line-height: 1.35; }
+  .pcost { display: flex; flex-wrap: wrap; gap: 4px; } .pcost .chip { background: #fff3e2; }
+  .pstate { font-size: 12px; font-weight: 800; opacity: .6; } .pstate.on { color: var(--leaf); opacity: 1; }
+  .pnote { grid-column: 1 / -1; margin: 0; font-weight: 800; color: #b5473a; }
+  .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 16px; z-index: 5;
     background: radial-gradient(ellipse at center, rgba(255,240,226,.25), rgba(71,57,90,.32)); }
   .overlay.show { display: flex; }
-  .card { position: relative; background: var(--cream); border-radius: 26px; padding: 22px 24px 20px; max-width: 400px; width: 100%; text-align: center;
+  .card { position: relative; background: var(--cream); border-radius: 26px; padding: 22px 24px 20px; max-width: 420px; width: 100%; text-align: center; max-height: calc(100% - 8px); overflow: auto;
     box-shadow: 0 8px 0 rgba(71,57,90,.22), 0 20px 50px rgba(71,57,90,.25); }
   .logo { font-weight: 900; font-size: 42px; line-height: .98; letter-spacing: .02em; color: var(--coral); text-shadow: 0 4px 0 #ffd5c4; }
   .logo span { display: block; color: var(--leaf); text-shadow: 0 4px 0 #cfeedb; }
@@ -104,27 +198,37 @@
   body.touch .deskkeys { display: none; }
   body.touch .touchkeys { display: block; }
   .goal { font-weight: 800; font-size: 14px; margin: 8px 0 14px; }
-  .go { border: 0; background: var(--coral); color: #fff; font-weight: 900; font-size: 18px; line-height: 1; padding: 13px 30px; border-radius: 999px;
+  .go { border: 0; background: var(--coral); color: #fff; font-weight: 900; font-size: 18px; line-height: 1.1; padding: 13px 30px; border-radius: 999px;
     box-shadow: 0 5px 0 #d65a3d; cursor: pointer; }
   .go:active { transform: translateY(3px); box-shadow: 0 2px 0 #d65a3d; }
+  .go2 { display: block; margin: 12px auto 0; border: 0; background: none; color: var(--ink); font-weight: 800; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; opacity: .8; }
+  .go2.warn { color: #c8412f; opacity: 1; }
+  .note { margin: 12px 0 0; font-size: 11.5px; font-weight: 700; opacity: .55; line-height: 1.4; }
+  .note.bad { opacity: 1; color: #c8412f; font-size: 12.5px; }
   .langbtn { position: absolute; right: 12px; top: 12px; }
   .big { font-size: 40px; font-weight: 900; margin: 4px 0; color: var(--gold); text-shadow: 0 3px 0 #f7d9a0; }
   .stars { font-size: 30px; letter-spacing: 6px; color: #e8d9c8; margin: 2px 0 4px; }
+  .stars:empty { display: none; }
   .stars .on { color: var(--gold); }
   .rows { margin: 6px auto 14px; font-weight: 700; font-size: 15px; line-height: 1.7; }
+  .rows small { display: block; font-size: 13px; opacity: .75; line-height: 1.4; margin-top: 4px; }
+  .card.over .rows { font-size: 14px; line-height: 1.6; }
   #fallback { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 30px; }
   @media (max-width: 480px) {
-    .pill { font-size: 14px; padding: 5px 10px; } .logo { font-size: 36px; } #hud { gap: 6px; left: 8px; right: 8px; }
-    .rbtn { font-size: 13px; padding: 0 9px; min-width: 34px; height: 34px; } #langHud { display: none; }
-    #crew { gap: 6px; padding: 6px 8px; } .mate { width: 40px; height: 40px; } .cbtn { height: 38px; padding: 0 11px; font-size: 13px; }
+    .pill { font-size: 14px; padding: 5px 10px; } .logo { font-size: 36px; } #hud { gap: 5px; left: 8px; right: 8px; }
+    .rbtn { font-size: 13px; padding: 0 9px; min-width: 34px; height: 34px; } #langHud, body.colony #viewBtn { display: none; }
+    #crew { gap: 6px; padding: 6px 8px; } #mates { gap: 6px; } .mate { width: 40px; height: 40px; } .cbtn { height: 38px; padding: 0 11px; font-size: 13px; }
+    .cbtn.alt svg { margin-right: 0; } .cbtn.alt span { display: none; }
+    #tip { font-size: 13px; }
   }
-  @media (prefers-reduced-motion: reduce) { .mate, .pill.bump { transition: none; animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .mate, .pill.bump, .mate.hurt { transition: none; animation: none; } #tip { transition: none; } }
 </style>
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="Sprout Crew game view"></canvas>
 <div id="hud">
-  <div class="pill" id="seedPill"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="12" rx="6" ry="7" fill="#ffb938"/><ellipse cx="8" cy="10" rx="2" ry="2.6" fill="#fff4c4"/><path d="M10 5C9 2 6 2 6 2s0 3 4 3m0 0c1-3 4-3 4-3s0 3-4 3" fill="#5bb57a"/></svg><span id="seeds">0</span>/<span id="seedTotal">0</span></div>
+  <div class="pill" id="seedPill"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="12" rx="6" ry="7" fill="#ffb938"/><ellipse cx="8" cy="10" rx="2" ry="2.6" fill="#fff4c4"/><path d="M10 5C9 2 6 2 6 2s0 3 4 3m0 0c1-3 4-3 4-3s0 3-4 3" fill="#5bb57a"/></svg><span><span id="seeds">0</span><span id="seedTot">/<span id="seedTotal">0</span></span></span></div>
+  <div id="resPills"></div>
   <div class="pill" id="timePill">2:00</div>
   <div class="spacer"></div>
   <button class="rbtn" id="sideBtn" data-i="sideBtn"></button>
@@ -134,6 +238,10 @@
   <button class="rbtn" id="pauseBtn" aria-label="Pause" title="P">II</button>
 </div>
 <div id="toast" role="status"></div>
+<div id="missions">
+  <button id="misHead"><span data-i="missions"></span><small id="misCount"></small><span class="score" id="scoreVal"></span><span class="caret">▾</span></button>
+  <ul id="misList"></ul>
+</div>
 <div id="side">
   <h3><span data-i="planner"></span><small id="planFor"></small></h3>
   <table class="plan">
@@ -152,9 +260,27 @@
   </div>
   <div id="hint" data-i="hint"></div>
 </div>
-<div id="card" role="dialog"><button class="x" aria-label="close">&times;</button><span class="tag"></span><b></b><p></p><button class="act"></button></div>
-<div id="crew" aria-label="crew"></div>
+<div id="card" role="dialog"><button class="x" aria-label="close">&times;</button><span class="tag"></span><b></b><p></p><button class="act"></button><button class="act2"></button></div>
+<div id="tip" role="status"><span id="tipText"></span><button id="tipOk" data-i="tipOk"></button></div>
+<button id="arrow" hidden aria-label="mission"><i></i></button>
+<div id="placeBar"><span id="placeText"></span><button id="placeCancel" data-i="cancel"></button></div>
+<div id="crew" aria-label="crew">
+  <button class="cbtn" id="allBtn" data-i="all"></button>
+  <div id="mates"></div>
+  <button class="cbtn home" id="homeBtn" data-i="home"></button>
+  <button class="cbtn alt colonly" id="skillBtn" title="U"></button>
+  <button class="cbtn alt colonly" id="buildBtn" title="B"></button>
+</div>
 <div id="box"></div>
+<div id="panel" role="dialog" aria-modal="true">
+  <div class="pbox">
+    <button class="rbtn x" aria-label="close">&times;</button>
+    <h2 id="pTitle"></h2>
+    <p class="psub" id="pSub"></p>
+    <div id="pWho"></div>
+    <div id="pGrid"></div>
+  </div>
+</div>
 <div class="overlay show" id="title">
   <div class="card">
     <button class="rbtn langbtn" id="langTitle" aria-label="中文 / English">EN</button>
@@ -166,15 +292,21 @@
     <ul class="keys touchkeys">
       <li data-i="t1"></li><li data-i="t2"></li><li data-i="t4"></li><li data-i="t3"></li>
     </ul>
-    <p class="goal" data-i="goal"></p>
-    <button class="go" id="go" data-i="go"></button>
+    <p class="goal" id="titleGoal"></p>
+    <button class="go" id="go"></button>
+    <button class="go" id="cont" hidden></button>
+    <button class="go2" id="newc" hidden></button>
+    <button class="go2" id="tutBtn"></button>
+    <p class="note bad" id="saveMsg" hidden></p>
+    <p class="note" id="saveNote"></p>
   </div>
 </div>
 <div class="overlay" id="pause">
   <div class="card" data-promo>
     <div class="logo" style="font-size:32px" data-i="paused"></div>
-    <p class="goal" data-i="goal"></p>
+    <p class="goal" id="pauseInfo"></p>
     <button class="go" id="resume" data-i="resume"></button>
+    <button class="go2" id="retire" hidden></button>
   </div>
 </div>
 <div class="overlay" id="done">
@@ -184,1438 +316,17 @@
     <div class="big" id="doneSeeds"></div>
     <div class="rows" id="doneRows"></div>
     <button class="go" id="again" data-i="again"></button>
+    <button class="go2" id="again2" hidden></button>
   </div>
 </div>
 <div id="fallback"><p>This little game needs WebGL 2. Try a recent Chrome, Edge, Firefox or Safari.<br>這個小遊戲需要支援 WebGL 2 的瀏覽器。</p></div>
 <script type="module">
-// Sprout Crew: guide a crew of little sprouts over a springy tile garden. Plain WebGL2, no libraries.
-'use strict';
-const $ = s => document.querySelector(s);
-const canvas = $('#c');
-const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
-if (!gl) { $('#fallback').style.display = 'flex'; $('#title').classList.remove('show'); throw new Error('no webgl2'); }
-
-const mqRM = matchMedia('(prefers-reduced-motion: reduce)');
-let RM = mqRM.matches;
-mqRM.addEventListener?.('change', e => { RM = e.matches; });
-const COARSE = matchMedia('(pointer: coarse)').matches;
-if (COARSE) document.body.classList.add('touch');
-
-// ---------- words (zh / en) ----------
-const WORDS = {
-  zh: {
-    logo: '芽芽<span>小隊</span>', sub: '帶小芽們把發光的種子搬回家',
-    k1: '<b>左鍵</b> 點選，拖曳 <b>框選</b>', k2: '<b>右鍵</b> 點地板：走過去', k3: '<b>W A S D</b> 移動鏡頭 · <b>滾輪</b> 縮放',
-    k4: '<b>1–5</b> 選隊員 · <b>Ctrl+數字</b> 存編隊 · <b>Q</b> 全員 · <b>H</b> 回家',
-    t1: '點 <b>小芽</b> 或下方按鈕選隊員', t2: '點 <b>地板</b>：走過去', t3: '單指拖曳移動鏡頭 · 雙指縮放',
-    goal: '2 分鐘內把 {n} 顆種子都搬回小屋前的金色地磚。', go: '出發！', paused: '休息一下', resume: '繼續',
-    again: '再玩一次', all: '全員', home: '回家', hint: '左鍵選 · 右鍵走 · WASD 鏡頭 · Q 全員 · H 回家',
-    win: '全部到家！', timeup: '時間到', seedsOf: '{a} / {b} 顆種子', timeUsed: '用時 {t}', best: '最佳：{s} 顆 · {t}', newBest: '新紀錄！',
-    pickHint: '先選一隻小芽（點牠，或按下方按鈕）', rightHint: '右鍵點地板讓牠們走過去', got: '撿到種子！帶回小屋', home1: '種子到家 +1',
-    blocked: '那裡走不過去', group: '編隊 {n} 已存', crew: '隊員',
-    k5: '樹籬、石頭、池塘：小芽能展開葉子 <b>滑翔</b> 過去（耗葉子能量）· <b>G</b> 換路線 · <b>V</b> 視角',
-    t4: '樹籬和池塘可以 <b>滑翔</b> 過去，會用掉葉子能量',
-    sideBtn: '規劃', planner: '路線規劃', colTime: '時間', colEnergy: '能量', pMix: '混合', pWalk: '只走路', pGlide: '只滑翔',
-    saveE: '省力', saveT: '省時', lgWalked: '走過', lgRoute: '預定路線', lgHome: '金色地磚', lgGlide: '滑翔',
-    planNone: '指一格地板看看', planFor: '{n} 號', noEnergy: '葉子能量不夠，改走路', tooFar: '能量不夠飛過去',
-    vAngle: '斜看', vTop: '俯視', vFollow: '跟隨', viewIs: '視角：{v}', policy: '路線：{p}',
-    cHut: '種子小屋', cHutTag: '基地', cHutText: '已經收了 {a} / {b} 顆。站在金色地磚上，小芽的葉子能量會很快補滿。', cHutAct: '全員回家',
-    cSeed: '發光種子', cSeedTag: '收集', cSeedText: '小芽走到這格就會撿起來，一次只能拿一顆。', cSeedAct: '派最近的小芽',
-    cHedge: '樹籬', cRock: '圓石頭', cPond: '小池塘', cMush: '跳跳菇', cBlockTag: '障礙',
-    cBlockText: '走不過去，但小芽可以展開葉子滑翔過去（慢一點、耗能量）。',
-    cTree: '大樹', cTreeText: '太高了，滑翔也飛不過去，只能繞路。', cAct: '派選中的小芽到旁邊',
-  },
-  en: {
-    logo: 'SPROUT<span>CREW</span>', sub: 'Lead the little sprouts and carry the glowing seeds home',
-    k1: '<b>Left-click</b> to pick, drag to <b>box-select</b>', k2: '<b>Right-click</b> the floor to walk there', k3: '<b>W A S D</b> move the camera · <b>wheel</b> zoom',
-    k4: '<b>1–5</b> pick a sprout · <b>Ctrl+number</b> save a group · <b>Q</b> all · <b>H</b> home',
-    t1: 'Tap a <b>sprout</b> or a button below to pick it', t2: 'Tap the <b>floor</b> to walk there', t3: 'Drag with one finger to move · pinch to zoom',
-    goal: 'Bring all {n} seeds to the golden tiles by the hut in 2 minutes.', go: 'Let’s go!', paused: 'Taking a break', resume: 'Resume',
-    again: 'Play again', all: 'All', home: 'Home', hint: 'Left pick · right walk · WASD camera · Q all · H home',
-    win: 'Everyone’s home!', timeup: 'Time’s up', seedsOf: '{a} / {b} seeds', timeUsed: 'Time {t}', best: 'Best: {s} seeds · {t}', newBest: 'New best!',
-    pickHint: 'Pick a sprout first (tap it or a button below)', rightHint: 'Right-click the floor to send them', got: 'Got a seed! Bring it home', home1: 'Seed home +1',
-    blocked: 'Can’t walk there', group: 'Group {n} saved', crew: 'Crew',
-    k5: 'Hedges, rocks, the pond: sprouts can <b>glide</b> over on their leaves (uses leaf energy) · <b>G</b> route · <b>V</b> view',
-    t4: 'Sprouts can <b>glide</b> over hedges and the pond, using leaf energy',
-    sideBtn: 'Plan', planner: 'Route planner', colTime: 'time', colEnergy: 'energy', pMix: 'Mixed', pWalk: 'Walk only', pGlide: 'Glide only',
-    saveE: 'Save energy', saveT: 'Save time', lgWalked: 'walked', lgRoute: 'planned route', lgHome: 'home tiles', lgGlide: 'glide',
-    planNone: 'point at a tile', planFor: 'sprout {n}', noEnergy: 'Not enough leaf energy, walking instead', tooFar: 'Not enough energy to glide there',
-    vAngle: 'Angled', vTop: 'Top', vFollow: 'Follow', viewIs: 'View: {v}', policy: 'Route: {p}',
-    cHut: 'Seed hut', cHutTag: 'home', cHutText: '{a} of {b} seeds are home. Standing on the golden tiles refills leaf energy fast.', cHutAct: 'Everyone home',
-    cSeed: 'Glowing seed', cSeedTag: 'collect', cSeedText: 'A sprout picks it up when it steps on this tile. One seed at a time.', cSeedAct: 'Send the nearest sprout',
-    cHedge: 'Hedge', cRock: 'Round rock', cPond: 'Little pond', cMush: 'Bouncy mushroom', cBlockTag: 'obstacle',
-    cBlockText: 'Too solid to walk through, but sprouts can glide over on their leaves (slower, uses energy).',
-    cTree: 'Big tree', cTreeText: 'Too tall even for gliding. Walk around it.', cAct: 'Send the picked sprouts next to it',
-  },
-};
-function initialLang() {
-  const asked = new URLSearchParams(location.search).get('lang');
-  if (asked === 'zh' || asked === 'en') return asked;
-  try { const s = localStorage.getItem('site-lang'); if (s === 'zh' || s === 'en') return s; } catch { }
-  try { const l = window.parent !== window && window.parent.document.documentElement.lang; if (l) return /^zh/i.test(l) ? 'zh' : 'en'; } catch { } // embedded in the site's viewer
-  return /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
-}
-let lang = initialLang();
-const tr = (k, v = {}) => WORDS[lang][k].replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
-function applyLang() {
-  document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
-  for (const e of document.querySelectorAll('[data-i]')) e.innerHTML = tr(e.dataset.i, { n: seeds.length });
-  for (const b of [$('#langHud'), $('#langTitle')]) b.textContent = lang === 'zh' ? 'EN' : '中';
-  $('#allBtn').textContent = tr('all'); $('#homeBtn').textContent = tr('home');
-  $('#crew').setAttribute('aria-label', tr('crew'));
-  $('#viewBtn').textContent = tr(VIEWS[view].id); $('#planFor').textContent = tr('planNone');
-  fillCard();
-  if (state === 'done') fillDone();
-}
-function toggleLang() { lang = lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('site-lang', lang); } catch { } applyLang(); }
-
-// ---------- small math ----------
-const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const TAU = Math.PI * 2;
-const damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt);
-const wrapA = a => { a %= TAU; if (a > Math.PI) a -= TAU; else if (a < -Math.PI) a += TAU; return a; };
-function rng(seed) {
-  return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-}
-function perspective(out, fovy, aspect, near, far) {
-  const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
-  out.fill(0); out[0] = f / aspect; out[5] = f; out[10] = (far + near) * nf; out[11] = -1; out[14] = 2 * far * near * nf;
-  return out;
-}
-const camS = [1, 0, 0], camU = [0, 1, 0], camF = [0, 0, -1], camEye = [0, 10, 10];
-function lookAt(out, e, t) {
-  let fx = t[0] - e[0], fy = t[1] - e[1], fz = t[2] - e[2], l = Math.hypot(fx, fy, fz); fx /= l; fy /= l; fz /= l;
-  let sx = -fz, sz = fx; l = Math.hypot(sx, sz); sx /= l; sz /= l; // s = f x up
-  const ux = -sz * fy, uy = sz * fx - sx * fz, uz = sx * fy;     // u = s x f (s.y = 0)
-  out[0] = sx; out[4] = 0; out[8] = sz; out[1] = ux; out[5] = uy; out[9] = uz; out[2] = -fx; out[6] = -fy; out[10] = -fz;
-  out[3] = out[7] = out[11] = 0; out[12] = -(sx * e[0] + sz * e[2]); out[13] = -(ux * e[0] + uy * e[1] + uz * e[2]); out[14] = fx * e[0] + fy * e[1] + fz * e[2]; out[15] = 1;
-  camS[0] = sx; camS[1] = 0; camS[2] = sz; camU[0] = ux; camU[1] = uy; camU[2] = uz; camF[0] = fx; camF[1] = fy; camF[2] = fz;
-  return out;
-}
-function mul4(out, a, b) {
-  for (let c = 0; c < 4; c++) {
-    const b0 = b[c * 4], b1 = b[c * 4 + 1], b2 = b[c * 4 + 2], b3 = b[c * 4 + 3];
-    for (let r = 0; r < 4; r++) out[c * 4 + r] = a[r] * b0 + a[4 + r] * b1 + a[8 + r] * b2 + a[12 + r] * b3;
-  }
-  return out;
-}
-// M = T * Ry(yaw) * S; local +z faces (sin yaw, 0, cos yaw)
-function model(out, x, y, z, yaw, sx, sy, sz) {
-  const c = Math.cos(yaw), s = Math.sin(yaw);
-  out[0] = c * sx; out[1] = 0; out[2] = -s * sx; out[3] = 0; out[4] = 0; out[5] = sy; out[6] = 0; out[7] = 0;
-  out[8] = s * sz; out[9] = 0; out[10] = c * sz; out[11] = 0; out[12] = x; out[13] = y; out[14] = z; out[15] = 1;
-  return out;
-}
-
-// ---------- shaders ----------
-const SHADE = `
-precision highp float;
-uniform vec3 uSun;
-vec3 shade(vec3 b, vec3 w) {
-  vec3 n = normalize(cross(dFdx(w), dFdy(w)));
-  float d = max(dot(n, uSun), 0.0), h = n.y * 0.5 + 0.5;
-  vec3 amb = mix(vec3(0.66, 0.50, 0.62), vec3(0.88, 0.86, 0.94), h);
-  return b * (amb * 0.70 + vec3(1.0, 0.90, 0.76) * d * 0.46);
-}`;
-const MESH_VS = `#version 300 es
-layout(location=0) in vec3 aPos; layout(location=1) in vec3 aCol;
-uniform mat4 uVP, uM; out vec3 vW; out vec3 vC;
-void main() { vec4 w = uM * vec4(aPos, 1.0); vW = w.xyz; vC = aCol; gl_Position = uVP * w; }`;
-const MESH_FS = `#version 300 es
-${SHADE}
-uniform vec3 uBody; uniform float uEmis; uniform float uLift; uniform float uAlpha; in vec3 vW; in vec3 vC; out vec4 o;
-void main() {
-  vec3 b = vC; float em = uEmis;
-  bool body = vC.r < -0.5 && vC.r > -1.5;
-  if (vC.r < -1.5) b = uBody * 0.72; else if (body) b = uBody;
-  else if (vC.r > 1.01) { b = vC * 0.62; em = 1.0; }
-  vec3 c = shade(b, vW) * (0.78 + 0.22 * smoothstep(-0.05, 0.35, vW.y));
-  c = mix(c, b * 1.05, em) + uLift;
-  if (body) c = mix(c, b * 1.08, 0.28);
-  o = vec4(c, uAlpha);
-}`;
-const TILE_VS = `#version 300 es
-layout(location=0) in vec3 aPos; layout(location=1) in float aPart;
-layout(location=2) in vec4 iA;  // x, z, baseY, kind
-layout(location=3) in vec4 iB;  // top colour, pop amp
-layout(location=4) in vec4 iC;  // pop start, walk time, plan start, plan on (1 walk, 2 glide)
-layout(location=5) in vec4 iD;  // walk tint
-uniform mat4 uVP; uniform float uTime; uniform float uRM;
-out vec3 vW; out vec3 vTop; out vec3 vTint; out vec2 vL; out float vPart; out float vGlow; out float vFoot; out float vFlash; out float vPlan; flat out float vPlanK; flat out vec3 vCell;
-void main() {
-  float dt = uTime - iC.x, pop = 0.0, flash = 0.0;
-  if (dt > 0.0 && dt < 2.5) { float e = exp(-dt * 4.6); pop = -sin(dt * 15.0) * e * iB.w; flash = e; }
-  vec3 p = aPos;
-  int k = int(iA.w + 0.5);
-  float wy = k == 3 ? sin(iA.x * 1.3 + uTime * 1.6) * 0.03 + cos(iA.y * 1.1 - uTime * 1.2) * 0.03 : 0.0;
-  float plan = iC.w > 0.5 ? (uRM > 0.5 ? 1.0 : smoothstep(0.0, 0.22, uTime - iC.z)) : 0.0;
-  float lift = plan * (k == 3 ? 0.0 : 0.075) * (1.0 - uRM) * (iC.w > 1.5 ? 0.0 : 1.0);
-  if (p.y > -0.3) { p.y += iA.z + pop + wy + lift; p.xz *= 1.0 - flash * 0.07 * step(0.001, iB.w); }
-  vPlan = plan; vPlanK = iC.w;
-  vec3 w = vec3(iA.x + p.x, p.y, iA.y + p.z);
-  float wt = uTime - iC.y;
-  vGlow = iC.y > 0.0 && wt > 0.0 ? exp(-wt * 1.1) : 0.0;
-  vFoot = iC.y > 0.0 && wt > 0.0 ? exp(-wt * 0.07) : 0.0;
-  vW = w; vTop = iB.rgb; vTint = iD.rgb; vL = aPos.xz; vPart = aPart; vFlash = flash; vCell = vec3(iA.x, iA.y, iA.w);
-  gl_Position = uVP * vec4(w, 1.0);
-}`;
-const TILE_FS = `#version 300 es
-${SHADE}
-uniform float uTime; uniform vec4 uHover; uniform vec3 uHoverCol;
-in vec3 vW; in vec3 vTop; in vec3 vTint; in vec2 vL; in float vPart; in float vGlow; in float vFoot; in float vFlash; in float vPlan; flat in float vPlanK; flat in vec3 vCell; out vec4 o;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
-void main() {
-  int k = int(vCell.z + 0.5);
-  vec3 b; float em = 0.0;
-  if (vPart > 0.9) {
-    b = vTop;
-    if (k == 3) { // pond
-      float s = sin(vW.x * 3.1 + uTime * 1.7) * sin(vW.z * 2.7 - uTime * 1.3);
-      b = mix(b, vec3(0.80, 0.97, 1.0), smoothstep(0.55, 0.95, s) * 0.5); em = 0.2;
-    } else if (k == 4) { // home pad
-      float r = length(vL); b = mix(b, vec3(1.0, 0.93, 0.62), 0.45 * step(0.5, fract(r * 5.0 - uTime * 0.8)) * step(r, 0.42)); em = 0.25;
-    } else if (k == 6) { // bridge planks
-      b *= 0.9 + 0.1 * step(0.5, fract(vL.x * 4.0 + 0.5));
-    } else if (k == 7) { // flowers
-      vec2 q = vL * 4.0; vec2 id = floor(q); vec2 f = fract(q) - 0.5; float h = hash(id + vCell.xy * 7.0);
-      if (h > 0.55 && length(f) < 0.2) b = h > 0.8 ? vec3(1.0, 0.98, 0.94) : h > 0.68 ? vec3(1.0, 0.66, 0.70) : vec3(1.0, 0.84, 0.36);
-    }
-    float edge = max(abs(vL.x), abs(vL.y));
-    b = mix(b, vTint * 1.12 + 0.06, clamp(vGlow * 0.75 + vFoot * 0.22, 0.0, 0.85));
-    em = max(em, vGlow * 0.6);
-    b += vFlash * 0.10;
-    if (vPlan > 0.0) {   // planned route: a soft rounded glowing inset
-      vec2 q = abs(vL) - 0.27; float rr = length(max(q, 0.0)) - 0.1;
-      vec3 pc = vPlanK > 1.5 ? vec3(0.72, 0.92, 1.0) : vec3(1.0, 0.97, 0.90);
-      b = mix(b, pc, vPlan * (0.32 + 0.38 * (1.0 - smoothstep(-0.02, 0.03, rr)))); em = max(em, vPlan * 0.45);
-    }
-    if (abs(vCell.x - uHover.x) < 0.1 && abs(vCell.y - uHover.y) < 0.1) b = mix(b, uHoverCol, smoothstep(0.33, 0.39, edge) * uHover.w);
-  } else if (vPart > 0.4) b = vTop * 0.88;
-  else b = mix(vec3(0.62, 0.42, 0.36), vec3(0.86, 0.62, 0.46), smoothstep(-0.95, -0.1, vW.y));
-  vec3 c = shade(b, vW);
-  o = vec4(mix(c, b, em), 1.0);
-}`;
-const SKY_VS = `#version 300 es
-const vec2 P[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
-out vec2 vN; void main() { vN = P[gl_VertexID]; gl_Position = vec4(vN, 0.999, 1.0); }`;
-const SKY_FS = `#version 300 es
-precision highp float;
-in vec2 vN; out vec4 o; uniform float uAsp;
-void main() {
-  vec3 c = mix(vec3(0.98, 0.80, 0.74), vec3(1.0, 0.95, 0.88), smoothstep(-1.0, 1.0, vN.y));
-  float r = length(vec2(vN.x * uAsp, vN.y + 0.2));
-  c = mix(c, vec3(0.90, 0.76, 0.84), smoothstep(0.9, 2.2, r) * 0.55);
-  o = vec4(c, 1.0);
-}`;
-// flat decals on the floor (dots, rings, shadows) and camera-facing sparkles, all in one instanced pass
-const DEC_VS = `#version 300 es
-layout(location=0) in vec2 aQ;
-layout(location=1) in vec4 iP; layout(location=2) in vec4 iC; layout(location=3) in vec4 iK;
-uniform mat4 uVP; uniform vec3 uR; uniform vec3 uU;
-out vec2 vQ; out vec4 vC; flat out vec2 vK;
-void main() {
-  vec3 w = iK.x < 3.5 ? iP.xyz + vec3(aQ.x, 0.0, aQ.y) * iP.w : iP.xyz + (uR * aQ.x + uU * aQ.y) * iP.w;
-  vQ = aQ; vC = iC; vK = iK.xy; gl_Position = uVP * vec4(w, 1.0);
-}`;
-const DEC_FS = `#version 300 es
-precision highp float;
-in vec2 vQ; in vec4 vC; flat in vec2 vK; out vec4 o;
-void main() {
-  float r = length(vQ), a = 0.0; int k = int(vK.x + 0.5);
-  if (k == 0) a = 1.0 - smoothstep(0.55, 1.0, r);                         // soft disc
-  else if (k == 1) a = smoothstep(1.0 - vK.y - 0.08, 1.0 - vK.y, r) * (1.0 - smoothstep(0.92, 1.0, r)); // ring
-  else if (k == 2) a = (1.0 - smoothstep(0.15, 1.0, r)) * 0.9;            // shadow blob
-  else if (k == 3) a = 1.0 - smoothstep(0.78, 1.0, r);                    // crisp dot
-  else if (k == 4) { float s = max(1.0 - abs(vQ.x * vQ.y) * 14.0 - r * 0.6, 0.0); a = clamp(s * s + (1.0 - smoothstep(0.0, 0.45, r)), 0.0, 1.0); } // sparkle
-  else a = 1.0 - smoothstep(0.7, 1.0, r);                                // billboard disc
-  if (a < 0.003) discard;
-  o = vec4(vC.rgb, vC.a * a);
-}`;
-function program(vs, fs) {
-  const p = gl.createProgram();
-  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
-    const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
-    gl.attachShader(p, sh);
-  }
-  gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-  const u = {};
-  for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) {
-    const info = gl.getActiveUniform(p, i); u[info.name.replace('[0]', '')] = gl.getUniformLocation(p, info.name);
-  }
-  return { p, u };
-}
-const progMesh = program(MESH_VS, MESH_FS), progTile = program(TILE_VS, TILE_FS), progSky = program(SKY_VS, SKY_FS), progDec = program(DEC_VS, DEC_FS);
-
-// ---------- geometry ----------
-const ICO = (() => {
-  const t = (1 + Math.sqrt(5)) / 2;
-  let v = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]];
-  let f = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
-    [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
-  const norm = p => { const l = Math.hypot(...p); return p.map(c => c / l); };
-  v = v.map(norm);
-  const lo = { v, f };
-  const cache = new Map(), v2 = v.slice();
-  const mid = (a, b) => { const key = a < b ? a * 64 + b : b * 64 + a; if (!cache.has(key)) { v2.push(norm([0, 1, 2].map(i => (v[a][i] + v[b][i]) / 2))); cache.set(key, v2.length - 1); } return cache.get(key); };
-  const f2 = [];
-  for (const [a, b, c] of f) { const ab = mid(a, b), bc = mid(b, c), ca = mid(c, a); f2.push([a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]); }
-  return { lo, hi: { v: v2, f: f2 } };
-})();
-class Geo {
-  constructor() { this.v = []; }
-  tri(a, b, c, col) { for (const p of [a, b, c]) this.v.push(p[0], p[1], p[2], col[0], col[1], col[2]); }
-  quad(a, b, c, d, col) { this.tri(a, b, c, col); this.tri(a, c, d, col); }
-  box(x0, y0, z0, x1, y1, z1, col) {
-    const p = (x, y, z) => [x ? x1 : x0, y ? y1 : y0, z ? z1 : z0];
-    this.quad(p(0, 1, 0), p(1, 1, 0), p(1, 1, 1), p(0, 1, 1), col); this.quad(p(0, 0, 0), p(1, 0, 0), p(1, 0, 1), p(0, 0, 1), col);
-    this.quad(p(0, 0, 1), p(1, 0, 1), p(1, 1, 1), p(0, 1, 1), col); this.quad(p(0, 0, 0), p(1, 0, 0), p(1, 1, 0), p(0, 1, 0), col);
-    this.quad(p(1, 0, 0), p(1, 0, 1), p(1, 1, 1), p(1, 1, 0), col); this.quad(p(0, 0, 0), p(0, 0, 1), p(0, 1, 1), p(0, 1, 0), col);
-    return this;
-  }
-  cyl(cx, cz, y0, y1, r0, r1, seg, col, a0 = 0) {
-    for (let k = 0; k < seg; k++) {
-      const a = a0 + k / seg * TAU, b = a0 + (k + 1) / seg * TAU;
-      const p0 = [cx + Math.cos(a) * r0, y0, cz + Math.sin(a) * r0], p1 = [cx + Math.cos(b) * r0, y0, cz + Math.sin(b) * r0];
-      const q0 = [cx + Math.cos(a) * r1, y1, cz + Math.sin(a) * r1], q1 = [cx + Math.cos(b) * r1, y1, cz + Math.sin(b) * r1];
-      if (r1 > 0) { this.quad(p0, p1, q1, q0, col); this.tri([cx, y1, cz], q0, q1, col); } else this.tri(p0, p1, [cx, y1, cz], col);
-      this.tri([cx, y0, cz], p1, p0, col);
-    }
-    return this;
-  }
-  ball(cx, cy, cz, rx, ry, rz, col, { hi = false, jit = 0, R = Math.random, cj = 0.05 } = {}) {
-    const m = hi ? ICO.hi : ICO.lo;
-    const vs = m.v.map(v => { const j = 1 + (R() - 0.5) * jit; return [cx + v[0] * rx * j, cy + v[1] * ry * j, cz + v[2] * rz * j]; });
-    for (const f of m.f) { const k = 1 + (R() - 0.5) * cj; this.tri(vs[f[0]], vs[f[1]], vs[f[2]], col.map(c => c < 0 || c > 1 ? c : Math.min(1, c * k))); }
-    return this;
-  }
-  mesh() {
-    const data = new Float32Array(this.v), vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
-    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
-    gl.bindVertexArray(null); return { vao, n: data.length / 6 };
-  }
-}
-
-// ---------- palette ----------
-const C = {
-  grass: [0.70, 0.86, 0.55], grass2: [0.64, 0.82, 0.52], sand: [0.98, 0.86, 0.64], water: [0.47, 0.78, 0.90], wood: [0.85, 0.62, 0.42],
-  pad: [1.0, 0.80, 0.42], base: [0.62, 0.78, 0.50],
-  leaf: [0.40, 0.72, 0.46], leaf2: [0.55, 0.80, 0.45], blossom: [1.0, 0.72, 0.74], blossom2: [1.0, 0.84, 0.80], trunk: [0.62, 0.42, 0.34],
-  rock: [0.80, 0.74, 0.82], rock2: [0.70, 0.64, 0.76], hedge: [0.42, 0.70, 0.50], cap: [1.0, 0.45, 0.40], stem: [1.0, 0.95, 0.86],
-  wall: [1.0, 0.94, 0.84], roof: [0.92, 0.48, 0.38], roof2: [0.98, 0.60, 0.46], door: [0.48, 0.34, 0.40], glow: [1.7, 1.45, 0.75],
-  eye: [0.20, 0.16, 0.26], white: [1.0, 1.0, 1.0], cheek: [1.0, 0.62, 0.66], sprout: [0.38, 0.74, 0.42], sprout2: [0.55, 0.85, 0.48],
-  seed: [1.0, 0.76, 0.24], cloud: [1.6, 1.56, 1.54], seedHi: [1.0, 0.95, 0.70], soil: [0.66, 0.46, 0.38], soil2: [0.56, 0.38, 0.34],
-};
-// the five crew colours (coral, mint, butter, lilac, sky)
-const CREW = [[1.0, 0.56, 0.45], [0.44, 0.82, 0.70], [1.0, 0.82, 0.36], [0.74, 0.62, 0.96], [0.50, 0.74, 1.0]];
-const CREW_CSS = ['#ff8f73', '#70d1b3', '#ffd15c', '#bd9ef5', '#80bdff'];
-
-// ---------- the garden ----------
-// . grass  : sand path  f flowers  ~ pond  = bridge  T tree  B blossom tree  r rock  h hedge  m mushroom  H hut  N home pad  s seed  S seed on sand
-const MAP = [
-  'TT..f..r....hhhh..B.TT',
-  'T..s........h.s.h.s..T',
-  '.....rr.....hhhh......',
-  'B.......~~~~.....rr...',
-  '.HHN...~~~~~~.....S...',
-  '.HHN::=~~~~~~=:::::...',
-  '.NNN:.~~~~s~~~.f..:.s.',
-  '.NN.:..~~~~~~..m..:...',
-  '..s.:...~~~.....f.:hh.',
-  '....:::...s.....r.:...',
-  '.r....::::::::::::::..',
-  '...hhhh.......r....B..',
-  '.f.h.sh..f.......TT...',
-  '...hhhh...rr.m......s.',
-  'T.........S......s...T',
-  'TT..r..B..f....m...TTT',
-];
-const GW = MAP[0].length, GH = MAP.length, NC = GW * GH;
-const K = { GRASS: 0, GRASS2: 1, SAND: 2, WATER: 3, PAD: 4, BASE: 5, BRIDGE: 6, FLOWER: 7 };
-const kind = new Int8Array(NC), walk = new Uint8Array(NC), baseY = new Float32Array(NC), fly = new Uint8Array(NC);
-const cx = i => i - GW / 2 + 0.5, cz = j => j - GH / 2 + 0.5;
-const cellAt = (x, z) => { const i = Math.floor(x + GW / 2), j = Math.floor(z + GH / 2); return i < 0 || j < 0 || i >= GW || j >= GH ? -1 : j * GW + i; };
-const seedCells = [], padCells = [], props = [];
-for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
-  const ch = MAP[j][i], c = j * GW + i;
-  let k = (i + j) % 2 ? K.GRASS2 : K.GRASS, w = 1, y = 0;
-  if (ch === ':' || ch === 'S') k = K.SAND;
-  else if (ch === 'f') k = K.FLOWER;
-  else if (ch === '~') { k = K.WATER; w = 0; y = -0.24; }
-  else if (ch === '=') { k = K.BRIDGE; y = 0.04; }
-  else if (ch === 'N') k = K.PAD;
-  else if ('TBrhmH'.includes(ch)) { k = K.BASE; w = 0; if (ch !== 'H') props.push({ ch, i, j }); }
-  if (ch === 's' || ch === 'S') seedCells.push(c);
-  if (ch === 'N') padCells.push(c);
-  kind[c] = k; walk[c] = w; baseY[c] = y; fly[c] = w || '~hrm'.includes(ch) ? 1 : 0;
-}
-// hut sits on the 2x2 block of H cells
-const hutCells = []; for (let c = 0; c < NC; c++) if (MAP[(c / GW) | 0][c % GW] === 'H') hutCells.push(c);
-const hut = { x: hutCells.reduce((s, c) => s + cx(c % GW), 0) / hutCells.length, z: hutCells.reduce((s, c) => s + cz((c / GW) | 0), 0) / hutCells.length, pulse: -9 };
-
-// ---------- path finding (A* on the grid, 8 directions, no corner cutting) ----------
-const DIRS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]];
-const gScore = new Float32Array(NC), fromC = new Int32Array(NC), stamp = new Uint32Array(NC), closed = new Uint32Array(NC);
-let gen = 0;
-const heap = { a: new Int32Array(NC * 8), f: new Float32Array(NC * 8), n: 0 };
-function hpush(c, f) {
-  let i = heap.n++; heap.a[i] = c; heap.f[i] = f;
-  while (i > 0) { const p = (i - 1) >> 1; if (heap.f[p] <= heap.f[i]) break; [heap.a[p], heap.a[i]] = [heap.a[i], heap.a[p]]; [heap.f[p], heap.f[i]] = [heap.f[i], heap.f[p]]; i = p; }
-}
-function hpop() {
-  const top = heap.a[0]; heap.n--;
-  if (heap.n > 0) {
-    heap.a[0] = heap.a[heap.n]; heap.f[0] = heap.f[heap.n]; let i = 0;
-    for (;;) { const l = i * 2 + 1, r = l + 1; let m = i;
-      if (l < heap.n && heap.f[l] < heap.f[m]) m = l; if (r < heap.n && heap.f[r] < heap.f[m]) m = r; if (m === i) break;
-      [heap.a[m], heap.a[i]] = [heap.a[i], heap.a[m]]; [heap.f[m], heap.f[i]] = [heap.f[i], heap.f[m]]; i = m; }
-  }
-  return top;
-}
-const octile = (a, b) => { const dx = Math.abs(a % GW - b % GW), dz = Math.abs(((a / GW) | 0) - ((b / GW) | 0)); return Math.max(dx, dz) + (Math.SQRT2 - 1) * Math.min(dx, dz); };
-const passable = (i, j) => i >= 0 && j >= 0 && i < GW && j < GH && walk[j * GW + i] === 1;
-/** Cells from start (excluded) to goal (included), or null when there is no way. */
-function astar(start, goal) {
-  if (start === goal) return [];
-  if (!walk[goal]) return null;
-  gen++; heap.n = 0;
-  stamp[start] = gen; gScore[start] = 0; fromC[start] = -1; hpush(start, octile(start, goal));
-  while (heap.n) {
-    const c = hpop();
-    if (closed[c] === gen) continue;
-    closed[c] = gen;
-    if (c === goal) { const out = []; for (let k = goal; k !== start; k = fromC[k]) out.push(k); return out.reverse(); }
-    const i = c % GW, j = (c / GW) | 0;
-    for (const [di, dj, cost] of DIRS) {
-      const ni = i + di, nj = j + dj;
-      if (!passable(ni, nj)) continue;
-      if (di && dj && (!passable(i + di, j) || !passable(i, j + dj))) continue;
-      const n = nj * GW + ni, g = gScore[c] + cost;
-      if (closed[n] === gen) continue;
-      if (stamp[n] !== gen || g < gScore[n]) { stamp[n] = gen; gScore[n] = g; fromC[n] = c; hpush(n, g + octile(n, goal)); }
-    }
-  }
-  return null;
-}
-/** Walkable cells around a goal in rings (breadth first over walkable ground), skipping the ones in `skip`. */
-function spread(goal, count, skip) {
-  const out = [], seen = new Uint8Array(NC), q = [goal]; seen[goal] = 1;
-  for (let h = 0; h < q.length && out.length < count; h++) {
-    const c = q[h]; if (walk[c] && !skip.has(c)) out.push(c);
-    const i = c % GW, j = (c / GW) | 0;
-    for (const [di, dj] of DIRS) { const ni = i + di, nj = j + dj; if (ni < 0 || nj < 0 || ni >= GW || nj >= GH) continue; const n = nj * GW + ni; if (fly[n] && !seen[n]) { seen[n] = 1; q.push(n); } }
-  }
-  return out;
-}
-
-// ---------- route planner over (cell, mode): mode 0 walks, mode 1 glides on the leaves ----------
-// Gliding crosses hedges, rocks, mushrooms and the pond, but is slower and costs leaf energy; taking off costs a moment and energy.
-const SPEED_WALK = 2.7, SPEED_CARRY = 2.35, SPEED_GLIDE = 1.85, TAKEOFF_T = 0.4, LAND_T = 0.2, GLIDE_E = 7, TAKEOFF_E = 4, MAX_E = 100;
-const NS = NC * 2;
-const pg = new Float32Array(NS), pt = new Float32Array(NS), pe = new Float32Array(NS), pfrom = new Int32Array(NS), pstamp = new Uint32Array(NS), pclosed = new Uint32Array(NS);
-const pheap = { a: new Int32Array(NS * 10), f: new Float32Array(NS * 10), n: 0 };
-let pgen = 0, lastStates = 0;
-function ppush(c, f) {
-  const h = pheap; let i = h.n++; h.a[i] = c; h.f[i] = f;
-  while (i > 0) { const p = (i - 1) >> 1; if (h.f[p] <= h.f[i]) break; [h.a[p], h.a[i]] = [h.a[i], h.a[p]]; [h.f[p], h.f[i]] = [h.f[i], h.f[p]]; i = p; }
-}
-function ppop() {
-  const h = pheap, top = h.a[0]; h.n--;
-  if (h.n > 0) {
-    h.a[0] = h.a[h.n]; h.f[0] = h.f[h.n]; let i = 0;
-    for (;;) { const l = i * 2 + 1, r = l + 1; let m = i;
-      if (l < h.n && h.f[l] < h.f[m]) m = l; if (r < h.n && h.f[r] < h.f[m]) m = r; if (m === i) break;
-      [h.a[m], h.a[i]] = [h.a[i], h.a[m]]; [h.f[m], h.f[i]] = [h.f[i], h.f[m]]; i = m; }
-  }
-  return top;
-}
-const canMode = (m, i, j) => i >= 0 && j >= 0 && i < GW && j < GH && (m ? fly[j * GW + i] : walk[j * GW + i]) === 1;
-/**
- * Plan from cell `start` (in mode `m0`) to land on `goal`.
- * policy: 'walk' (mode 0 only), 'glide' (take off at once, land only at the goal) or 'mix' (both, cost = time + lambda * energy).
- * Returns { cells, modes, time, energy } (modes[k] is the mode used to reach cells[k]) or null.
- */
-function plan(start, goal, policy, lambda, carry, m0 = 0) {
-  if (!walk[goal]) return null;
-  const vw = carry ? SPEED_CARRY : SPEED_WALK, hmul = 1 / vw;
-  pgen++; pheap.n = 0; lastStates = 0;
-  const s0 = start * 2 + m0;
-  pstamp[s0] = pgen; pg[s0] = 0; pt[s0] = 0; pe[s0] = 0; pfrom[s0] = -1; ppush(s0, octile(start, goal) * hmul);
-  const relax = (from, to, dt, de) => {
-    if (pclosed[to] === pgen) return;
-    const g = pg[from] + dt + lambda * de;
-    if (pstamp[to] !== pgen || g < pg[to] - 1e-6) {
-      pstamp[to] = pgen; pg[to] = g; pt[to] = pt[from] + dt; pe[to] = pe[from] + de; pfrom[to] = from;
-      ppush(to, g + octile(to >> 1, goal) * hmul);
-    }
-  };
-  while (pheap.n) {
-    const st = ppop();
-    if (pclosed[st] === pgen) continue;
-    pclosed[st] = pgen; lastStates++;
-    const c = st >> 1, m = st & 1;
-    if (c === goal && m === 0) {
-      const cells = [], modes = []; let k = st;
-      while (pfrom[k] >= 0) { const f = pfrom[k]; if ((f >> 1) !== (k >> 1)) { cells.push(k >> 1); modes.push(k & 1); } k = f; }
-      return { cells: cells.reverse(), modes: modes.reverse(), time: pt[st], energy: pe[st] };
-    }
-    // switch mode in place (only on open ground)
-    if (walk[c]) {
-      if (m === 0 && policy !== 'walk' && (policy === 'mix' || c === start)) relax(st, st + 1, TAKEOFF_T, TAKEOFF_E);
-      if (m === 1 && (policy !== 'glide' || c === goal)) relax(st, st - 1, LAND_T, 0);
-    }
-    if (policy === 'glide' && m === 0) continue;
-    const i = c % GW, j = (c / GW) | 0, v = m ? SPEED_GLIDE : vw;
-    for (const [di, dj, d] of DIRS) {
-      const ni = i + di, nj = j + dj;
-      if (!canMode(m, ni, nj)) continue;
-      if (di && dj && (!canMode(m, i + di, j) || !canMode(m, i, j + dj))) continue;
-      relax(st, (nj * GW + ni) * 2 + m, d / v, m ? GLIDE_E * d : 0);
-    }
-  }
-  return null;
-}
-/** Nearest walkable cell to any cell (the clicked one may be a rock or the pond). */
-function nearestWalkable(c) {
-  if (walk[c]) return c;
-  let best = -1, bd = 1e9;
-  for (let n = 0; n < NC; n++) if (walk[n]) { const d = octile(c, n); if (d < bd) { bd = d; best = n; } }
-  return best;
-}
-
-// ---------- tiles (one instanced draw) ----------
-const tileGeo = (() => {
-  const v = [], T = 0.405, B = 0.475, Y1 = -0.09, Y2 = -0.95;
-  const push = (p, part) => v.push(p[0], p[1], p[2], part);
-  const quad = (a, b, c, d, part) => { for (const p of [a, b, c, a, c, d]) push(p, part); };
-  quad([-T, 0, -T], [-T, 0, T], [T, 0, T], [T, 0, -T], 1);
-  const ring = (r, y) => [[-r, y, -r], [-r, y, r], [r, y, r], [r, y, -r]];
-  const top = ring(T, 0), mid = ring(B, Y1), bot = ring(B, Y2);
-  for (let s = 0; s < 4; s++) { const n = (s + 1) % 4; quad(top[s], mid[s], mid[n], top[n], 0.6); quad(mid[s], bot[s], bot[n], mid[n], 0); }
-  const data = new Float32Array(v), vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 16, 0);
-  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 16, 12);
-  const inst = new Float32Array(NC * 16), buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, inst.byteLength, gl.DYNAMIC_DRAW);
-  for (let a = 0; a < 4; a++) { gl.enableVertexAttribArray(2 + a); gl.vertexAttribPointer(2 + a, 4, gl.FLOAT, false, 64, a * 16); gl.vertexAttribDivisor(2 + a, 1); }
-  gl.bindVertexArray(null);
-  return { vao, n: data.length / 4, inst, buf, dirty: true };
-})();
-const TOP = { [K.GRASS]: C.grass, [K.GRASS2]: C.grass2, [K.SAND]: C.sand, [K.WATER]: C.water, [K.PAD]: C.pad, [K.BASE]: C.base, [K.BRIDGE]: C.wood, [K.FLOWER]: C.grass };
-const R0 = rng(20261207);
-for (let c = 0; c < NC; c++) {
-  const o = c * 16, k = kind[c], col = TOP[k], jit = 1 + (R0() - 0.5) * 0.04;
-  tileGeo.inst.set([cx(c % GW), cz((c / GW) | 0), baseY[c], k, col[0] * jit, col[1] * jit, col[2] * jit, walk[c] ? 0.13 : 0, -9, -99, 0, 0, 1, 1, 1, 0], o);
-}
-function popTile(c, t0, amp, tint) {
-  const o = c * 16, I = tileGeo.inst;
-  if (!walk[c]) return;
-  I[o + 7] = RM ? 0 : (kind[c] === K.WATER ? 0 : amp); I[o + 8] = t0;
-  if (tint) { I[o + 9] = t0; I[o + 12] = tint[0]; I[o + 13] = tint[1]; I[o + 14] = tint[2]; }
-  tileGeo.dirty = true;
-}
-function ripple(x, z, rad, amp, tint) {
-  for (let c = 0; c < NC; c++) {
-    const d = Math.hypot(cx(c % GW) - x, cz((c / GW) | 0) - z);
-    if (d < rad) popTile(c, clock + d * 0.07, amp * (1 - d / rad * 0.6), tint);
-  }
-}
-
-// ---------- static scenery ----------
-const scene = new Geo();
-{
-  const R = rng(7);
-  // the plateau underneath the tiles: a soil slab and a rocky underside so it floats
-  scene.box(-GW / 2 + 0.02, -1.0, -GH / 2 + 0.02, GW / 2 - 0.02, -0.45, GH / 2 - 0.02, C.soil2);
-  const ux = GW / 2 + 0.2, uz = GH / 2 + 0.2;
-  const lay = (y0, y1, s0, s1, col) => {
-    const P = (s, y) => [[-ux * s, y, -uz * s], [ux * s, y, -uz * s], [ux * s, y, uz * s], [-ux * s, y, uz * s]];
-    const a = P(s0, y0), b = P(s1, y1);
-    for (let k = 0; k < 4; k++) { const n = (k + 1) % 4; scene.quad(a[k], a[n], b[n], b[k], col); }
-  };
-  lay(-0.95, -2.2, 0.98, 0.78, C.soil2); lay(-2.2, -3.6, 0.78, 0.45, C.soil); lay(-3.6, -4.6, 0.45, 0.12, C.soil2);
-  for (const p of props) {
-    const x = cx(p.i), z = cz(p.j), j = () => (R() - 0.5) * 0.12;
-    if (p.ch === 'T' || p.ch === 'B') {
-      const bl = p.ch === 'B';
-      scene.cyl(x, z, 0, 0.55, 0.11, 0.08, 6, C.trunk);
-      const h = 0.9 + R() * 0.3;
-      scene.ball(x + j(), h, z + j(), 0.46, 0.42, 0.46, bl ? C.blossom : C.leaf, { jit: 0.25, R });
-      scene.ball(x + 0.16 + j(), h + 0.3, z - 0.08 + j(), 0.3, 0.28, 0.3, bl ? C.blossom2 : C.leaf2, { jit: 0.25, R });
-    } else if (p.ch === 'r') {
-      scene.ball(x + j(), 0.16, z + j(), 0.36, 0.3, 0.32, C.rock, { jit: 0.35, R, cj: 0.1 });
-      scene.ball(x + 0.22, 0.08, z + 0.2, 0.16, 0.14, 0.15, C.rock2, { jit: 0.3, R });
-    } else if (p.ch === 'h') {
-      scene.ball(x, 0.28, z, 0.5, 0.36, 0.5, C.hedge, { jit: 0.18, R, cj: 0.12 });
-    } else if (p.ch === 'm') {
-      scene.cyl(x, z, 0, 0.34, 0.1, 0.09, 7, C.stem);
-      scene.ball(x, 0.38, z, 0.32, 0.18, 0.32, C.cap, { jit: 0.1, R });
-      for (let k = 0; k < 4; k++) { const a = k * 1.7 + 0.4; scene.ball(x + Math.cos(a) * 0.18, 0.5, z + Math.sin(a) * 0.18, 0.05, 0.03, 0.05, C.stem, { R }); }
-    }
-  }
-  // soft clouds drifting below the edge of the plateau
-  for (let k = 0; k < 10; k++) {
-    const a = k / 10 * TAU + R() * 0.4, rx = GW / 2 + 1.5 + R() * 2.5, rz = GH / 2 + 1.2 + R() * 2.2, x = Math.cos(a) * rx, z = Math.sin(a) * rz, y = -1.6 - R() * 1.8;
-    for (let n = 0; n < 3; n++) scene.ball(x + (n - 1) * 0.7, y + (n === 1 ? 0.25 : 0), z + R() * 0.3, 0.7 + R() * 0.3, 0.45, 0.6, C.cloud, { jit: 0.2, R, cj: 0.03 });
-  }
-  // the hut: round walls, a pointy roof, a warm window and a round door facing the pads
-  const hx = hut.x, hz = hut.z;
-  scene.cyl(hx, hz, 0, 0.95, 0.78, 0.74, 10, C.wall, 0.31);
-  scene.cyl(hx, hz, 0.9, 1.95, 1.05, 0, 10, C.roof, 0.31);
-  scene.cyl(hx, hz, 0.88, 1.0, 1.08, 1.02, 10, C.roof2, 0.31);
-  scene.box(hx + 0.62, 0.02, hz + 0.25, hx + 0.8, 0.62, hz + 0.65, C.door);
-  scene.box(hx + 0.12, 0.38, hz + 0.7, hx + 0.42, 0.66, hz + 0.8, C.glow);
-  scene.cyl(hx - 0.3, hz - 0.35, 1.3, 2.1, 0.1, 0.1, 6, C.wall);
-  scene.ball(hx + 0.2, 2.02, hz, 0.12, 0.12, 0.12, C.glow, { R });
-}
-const sceneMesh = scene.mesh();
-
-// the sprout: a round body, big eyes, pink cheeks, little feet and a two-leaf sprout on top (body colour comes from a uniform)
-const BODY = [-1, 0, 0], FOOT = [-2, 0, 0];
-const sproutMesh = (() => {
-  const g = new Geo(), R = rng(3);
-  g.ball(0, 0.34, 0, 0.34, 0.3, 0.32, BODY, { hi: true, R, cj: 0.03 });
-  g.ball(-0.15, 0.07, 0.04, 0.1, 0.07, 0.12, FOOT, { R }); g.ball(0.15, 0.07, 0.04, 0.1, 0.07, 0.12, FOOT, { R });
-  for (const s of [-1, 1]) {
-    g.ball(s * 0.11, 0.39, 0.285, 0.06, 0.075, 0.04, C.eye, { R, cj: 0 });
-    g.ball(s * 0.11 + 0.02, 0.415, 0.315, 0.022, 0.022, 0.015, C.white, { R, cj: 0 });
-    g.ball(s * 0.2, 0.3, 0.26, 0.055, 0.035, 0.03, C.cheek, { R, cj: 0 });
-  }
-  g.box(-0.018, 0.6, -0.018, 0.018, 0.8, 0.018, C.sprout);
-  return g.mesh();
-})();
-// the two leaves on top: drawn on their own so they can spin like a little rotor while gliding
-const leafMesh = (() => {
-  const g = new Geo();
-  const leaf = (s, col) => { const b = [0, 0, 0], t = [s * 0.27, 0.11, 0], m1 = [s * 0.135, 0.08, 0.085], m2 = [s * 0.135, 0.04, -0.085];
-    g.tri(b, m1, t, col); g.tri(b, t, m2, col); g.tri(b, t, m1, col); g.tri(b, m2, t, col); };
-  leaf(1, C.sprout2); leaf(-1, C.sprout);
-  return g.mesh();
-})();
-const seedMesh = (() => {
-  const g = new Geo(), R = rng(5);
-  g.ball(0, 0.2, 0, 0.15, 0.2, 0.15, C.seed, { hi: true, R, cj: 0.04 });
-  g.ball(-0.05, 0.27, 0.09, 0.05, 0.07, 0.04, C.seedHi, { R, cj: 0 });
-  g.tri([0, 0.38, 0], [0.14, 0.5, 0.02], [0.05, 0.47, -0.04], C.sprout2); g.tri([0, 0.38, 0], [-0.12, 0.48, 0.03], [-0.04, 0.46, 0.05], C.sprout);
-  g.tri([0, 0.38, 0], [0.05, 0.47, -0.04], [0.14, 0.5, 0.02], C.sprout2); g.tri([0, 0.38, 0], [-0.04, 0.46, 0.05], [-0.12, 0.48, 0.03], C.sprout);
-  return g.mesh();
-})();
-
-// ---------- decals & sparkles (one dynamic instanced buffer) ----------
-const MAXD = 1400;
-const dec = (() => {
-  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
-  const data = new Float32Array(MAXD * 12), buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
-  for (let a = 0; a < 3; a++) { gl.enableVertexAttribArray(1 + a); gl.vertexAttribPointer(1 + a, 4, gl.FLOAT, false, 48, a * 16); gl.vertexAttribDivisor(1 + a, 1); }
-  gl.bindVertexArray(null);
-  return { vao, buf, data, n: 0 };
-})();
-function decal(x, y, z, size, r, g, b, a, kind, param = 0) {
-  if (dec.n >= MAXD) return;
-  const d = dec.data, o = dec.n++ * 12;
-  d[o] = x; d[o + 1] = y; d[o + 2] = z; d[o + 3] = size; d[o + 4] = r; d[o + 5] = g; d[o + 6] = b; d[o + 7] = a; d[o + 8] = kind; d[o + 9] = param; d[o + 10] = 0; d[o + 11] = 0;
-}
-const parts = Array.from({ length: 160 }, () => ({ life: 0 }));
-let partI = 0;
-function burst(x, y, z, n, col, speed = 1.6, size = 0.12) {
-  if (RM) n = Math.ceil(n / 3);
-  for (let k = 0; k < n; k++) {
-    const p = parts[partI++ % parts.length], a = Math.random() * TAU, s = speed * (0.4 + Math.random() * 0.6);
-    p.x = x; p.y = y; p.z = z; p.vx = Math.cos(a) * s; p.vz = Math.sin(a) * s; p.vy = 1.2 + Math.random() * 1.6;
-    p.life = p.max = 0.6 + Math.random() * 0.5; p.size = size * (0.7 + Math.random() * 0.6); p.col = col;
-  }
-}
-const rings = Array.from({ length: 24 }, () => ({ t: -1 }));
-let ringI = 0;
-function ringFx(x, z, col, size = 0.9) { const r = rings[ringI++ % rings.length]; r.x = x; r.z = z; r.t = 0; r.col = col; r.size = size; }
-
-// ---------- game state ----------
-let clock = 0;          // advances only while the loop runs (stops when the tab is hidden)
-let state = 'title';    // title | play | paused | done
-let timeLeft = 120, playTime = 0, delivered = 0, finishedWin = false;
-const ROUND = 120;
-const units = CREW.map((col, k) => ({ k, col, x: 0, z: 0, cell: 0, yaw: 0, path: [], modes: [], pi: 0, goal: -1, carry: null, sel: false,
-  hop: 0, hopY: 0, moving: false, squash: 0, wander: 3 + k * 1.3, lift: 0, mode: 0, flyV: 0, morph: 0, en: MAX_E, spin: 0 }));
-const seeds = seedCells.map(c => ({ c, held: null, home: false, bob: Math.random() * TAU }));
-const groups = Array.from({ length: 10 }, () => []);
-let policy = 'mix', tradeoff = 50;
-const lambda = () => (1 - tradeoff / 100) * 0.12;   // seconds one unit of leaf energy is worth
-function resetRound() {
-  const starts = spread(padCells[0], units.length + 2, new Set());
-  units.forEach((u, n) => { const c = starts[n + 1] ?? starts[0]; Object.assign(u, { cell: c, x: cx(c % GW), z: cz((c / GW) | 0), path: [], modes: [], pi: 0, goal: -1, carry: null, yaw: 0.6, moving: false, sel: false, mode: 0, flyV: 0, morph: 0, en: MAX_E }); });
-  for (const s of seeds) { s.held = null; s.home = false; }
-  timeLeft = ROUND; playTime = 0; delivered = 0;
-  for (const g of groups) g.length = 0;
-  previewKey = -2; setPreview([]);
-  for (let c = 0; c < NC; c++) { tileGeo.inst[c * 16 + 9] = -99; }
-  tileGeo.dirty = true;
-  updateCrewBar(); hudSeeds();
-}
-
-// ---------- orders ----------
-function selected() { return units.filter(u => u.sel); }
-function planFor(u, goal, pol = policy) { return plan(u.cell, goal, pol, lambda(), !!u.carry, u.mode); }
-/** [{ u, goal, p, short }] for the sprouts in list heading to target; each gets its own cell near it. */
-function assign(list, target, pol = policy) {
-  let goal = target;
-  const home = hutCells.includes(goal) || kind[goal] === K.PAD;
-  if (home) goal = padCells[0];
-  goal = nearestWalkable(goal);
-  if (goal < 0) return [];
-  const skip = new Set(units.filter(u => !list.includes(u)).map(u => u.moving ? u.goal : u.cell));
-  // going home: take free golden tiles first, so carried seeds really get delivered
-  const spots = home ? [...padCells.filter(c => !skip.has(c)), ...spread(goal, list.length + padCells.length, skip).filter(c => kind[c] !== K.PAD)].slice(0, list.length)
-    : spread(goal, list.length, skip);
-  const out = [], free = list.slice();
-  for (const s of spots) {
-    let bi = 0, bd = 1e9;
-    free.forEach((u, n) => { const d = octile(u.cell, s); if (d < bd) { bd = d; bi = n; } });
-    const u = free.splice(bi, 1)[0]; if (!u) break;
-    let p = planFor(u, s, pol), short = false;
-    if (p && p.energy > u.en + 0.01) { short = true; p = pol === 'glide' ? null : planFor(u, s, 'walk'); }
-    out.push({ u, goal: s, p, short });
-  }
-  return out;
-}
-function order(list, target) {
-  if (!list.length) return false;
-  const plans = assign(list, target);
-  let any = false, short = false;
-  for (const { u, goal, p, short: sh } of plans) {
-    short ||= sh;
-    if (!p) continue;
-    const back = Math.hypot(u.x - cx(u.cell % GW), u.z - cz((u.cell / GW) | 0)) > 0.08;
-    u.path = back ? [u.cell, ...p.cells] : p.cells; u.modes = back ? [u.mode, ...p.modes] : p.modes;
-    u.pi = 0; u.goal = goal; u.morph = 0; u.moving = u.path.length > 0 || u.mode === 1; any = true;
-    if (!u.moving) arrive(u);
-  }
-  if (short) toast(tr(policy === 'glide' ? 'tooFar' : 'noEnergy'), 1.8);
-  if (any) {
-    const g = plans[0].goal; ringFx(cx(g % GW), cz((g / GW) | 0), [1, 1, 1], 0.8);
-    sfx.order(); previewKey = -2; showPlanTable(plans[0].u, plans[0].goal);
-    closeCard();
-  }
-  return any;
-}
-function sendHome(list) { order(list.length ? list : units.filter(u => u.carry), padCells[0]); }
-function arrive(u) {
-  u.moving = false; u.squash = 1; ringFx(u.x, u.z, u.col, 0.7);
-  if (!RM) burst(u.x, 0.4, u.z, 5, u.col, 1.0, 0.08);
-}
-function enterCell(u, c) {
-  u.cell = c;
-  popTile(c, clock, u.mode ? 0 : 0.13, u.col);
-  const s = seeds.find(s => s.c === c && !s.held && !s.home);
-  if (s && !u.carry && state === 'play') {
-    s.held = u; u.carry = s; u.lift = 1; sfx.pick(u.k); burst(u.x, 0.5 + u.flyV * 0.6, u.z, 10, C.seedHi, 1.4, 0.1); toast(tr('got'), 1.4); updateCrewBar();
-  }
-  if (kind[c] === K.PAD && u.carry && state === 'play') {
-    u.carry.home = true; u.carry.held = null; u.carry = null; delivered++;
-    hut.pulse = clock; ripple(cx(c % GW), cz((c / GW) | 0), 4.5, 0.18, C.pad);
-    burst(hut.x, 1.8, hut.z, 16, C.seedHi, 2.0, 0.13); sfx.home(); hudSeeds(true); updateCrewBar();
-    if (delivered === seeds.length) finish(true);
-  }
-}
-
-// ---------- camera: angled overview, top-down, or following the picked sprout ----------
-const VIEWS = [{ id: 'vAngle', pitch: 0.93, yaw: 0.24 }, { id: 'vTop', pitch: 1.4, yaw: 0 }, { id: 'vFollow', pitch: 0.78, yaw: 0.24 }];
-let view = 0;
-const cam = { x: 0, z: 0.6, d: 22, tx: 0, tz: 0.6, td: 22, yaw: 0.24, pitch: 0.93, fov: 0.66, fit: 22 };
-function fitCamera(jump) {
-  const asp = innerWidth / innerHeight, portrait = asp < 0.8;
-  cam.fov = portrait ? 0.92 : 0.66;
-  const save = { x: cam.x, z: cam.z, d: cam.d, pitch: cam.pitch, yaw: cam.yaw };
-  if (portrait) { cam.fit = 20; cam.tx = -4.2; cam.tz = 0.8; }
-  else {
-    // fit the plateau into the free part of the screen (right of the side panel, between the top bar and the crew bar)
-    const side = innerWidth > 900 && innerHeight > 600 ? 262 : 12;
-    const L = side * 0.55, R = innerWidth - 16, T = 58, B = innerHeight - 92;
-    Object.assign(cam, { x: 0, z: 0, d: 24, pitch: VIEWS[0].pitch, yaw: VIEWS[0].yaw });
-    resize();
-    for (let it = 0; it < 14; it++) {
-      setupCamera();
-      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-      for (const [x, y, z] of [[-GW / 2, 0, -GH / 2], [GW / 2, 0, -GH / 2], [GW / 2, 0, GH / 2], [-GW / 2, 0, GH / 2], [-GW / 2, -1, GH / 2], [GW / 2, -1, GH / 2], [0, 2, -GH / 2]]) {
-        const [sx, sy] = toScreen(x, y, z); x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
-      }
-      const f = Math.max((x1 - x0) / (R - L), (y1 - y0) / (B - T));
-      const a = toGround((x0 + x1) / 2, (y0 + y1) / 2), b = toGround((L + R) / 2, (T + B) / 2);
-      if (a && b) { cam.x += a[0] - b[0]; cam.z += a[1] - b[1]; }
-      cam.d = clamp(cam.d * Math.pow(f, 0.8), 8, 40);
-    }
-    cam.fit = cam.d; cam.tx = cam.x; cam.tz = cam.z;
-  }
-  Object.assign(cam, save);
-  if (view !== 2) cam.td = cam.fit;
-  if (jump) { cam.x = cam.tx; cam.z = cam.tz; cam.d = cam.td; }
-}
-function setView(v) {
-  view = v; cam.td = v === 2 ? clamp(cam.fit * 0.55, 9, 13) : cam.fit;
-  $('#viewBtn').textContent = tr(VIEWS[v].id);
-  if (state === 'play') toast(tr('viewIs', { v: tr(VIEWS[v].id) }), 1.2);
-}
-function panBy(dx, dz) { cam.tx = clamp(cam.tx + dx, -GW / 2, GW / 2); cam.tz = clamp(cam.tz + dz, -GH / 2, GH / 2 + 1); }
-function zoomBy(f) { cam.td = clamp(cam.td * f, 7, 34); }
-// ground basis on screen: moving the view right/up in world units
-const groundRight = () => [Math.cos(cam.yaw), -Math.sin(cam.yaw)];
-const groundUp = () => [-Math.sin(cam.yaw), -Math.cos(cam.yaw)];
-
-// ---------- rendering ----------
-const VP = new Float32Array(16), PROJ = new Float32Array(16), VIEW = new Float32Array(16), M = new Float32Array(16);
-const SUN = (() => { const v = [0.45, 0.85, 0.3], l = Math.hypot(...v); return v.map(c => c / l); })();
-let dpr = Math.min(devicePixelRatio || 1, 1.75), W = 0, Hh = 0;
-function resize() {
-  const w = Math.max(1, Math.round(innerWidth * dpr)), h = Math.max(1, Math.round(innerHeight * dpr));
-  if (w !== W || h !== Hh) { W = canvas.width = w; Hh = canvas.height = h; }
-}
-function setupCamera() {
-  const e = camEye, ty = 0;
-  e[0] = cam.x + Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.d; e[1] = Math.sin(cam.pitch) * cam.d; e[2] = cam.z + Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.d;
-  perspective(PROJ, cam.fov, W / Hh, 0.5, 120); lookAt(VIEW, e, [cam.x, ty, cam.z]); mul4(VP, PROJ, VIEW);
-}
-/** World point to CSS pixels: [x, y, pixels per world unit]. */
-function toScreen(x, y, z) {
-  const w = VP[3] * x + VP[7] * y + VP[11] * z + VP[15];
-  const sx = (VP[0] * x + VP[4] * y + VP[8] * z + VP[12]) / w, sy = (VP[1] * x + VP[5] * y + VP[9] * z + VP[13]) / w;
-  return [(sx * 0.5 + 0.5) * innerWidth, (0.5 - sy * 0.5) * innerHeight, PROJ[5] * innerHeight * 0.5 / w];
-}
-/** CSS pixels to the floor (y = 0). */
-function toGround(px, py) {
-  const nx = px / innerWidth * 2 - 1, ny = 1 - py / innerHeight * 2, tanY = Math.tan(cam.fov / 2), tanX = tanY * innerWidth / innerHeight;
-  const dx = camF[0] + nx * tanX * camS[0] + ny * tanY * camU[0], dy = camF[1] + nx * tanX * camS[1] + ny * tanY * camU[1], dz = camF[2] + nx * tanX * camS[2] + ny * tanY * camU[2];
-  if (dy > -1e-4) return null;
-  const t = -camEye[1] / dy; return [camEye[0] + dx * t, camEye[2] + dz * t];
-}
-function unitAt(px, py, slack) {
-  let best = null, bd = 1e9;
-  for (const u of units) {
-    const [sx, sy, s] = toScreen(u.x, 0.45 + u.hopY + u.flyV * 0.6, u.z), r = Math.max(slack, s * 0.55), d = Math.hypot(sx - px, sy - py);
-    if (d < r && d < bd) { bd = d; best = u; }
-  }
-  return best;
-}
-
-let hoverCell = -1, previewKey = -2, ghostT = 0;
-const previews = [];   // [{ u, p }]: the plan each picked sprout would follow to the hovered tile
-const planned = [];    // tiles lifted for the preview
-/** Lift and light the tiles along the previewed routes (one buffer upload when the preview changes). */
-function setPreview(list) {
-  const I = tileGeo.inst;
-  for (const c of planned) I[c * 16 + 11] = 0;
-  planned.length = 0; previews.length = 0;
-  for (const it of list) {
-    previews.push(it);
-    if (!it.p) continue;
-    it.p.cells.forEach((c, n) => { if (I[c * 16 + 11] === 0) { I[c * 16 + 10] = clock + n * 0.035; I[c * 16 + 11] = it.p.modes[n] ? 2 : 1; planned.push(c); } });
-  }
-  tileGeo.dirty = true; ghostT = 0;
-}
-function dots(pts, modes, col, alpha, size, march) {
-  // dotted line along the polyline pts = [x0, z0, x1, z1, ...]; gliding legs are drawn as small hollow rings in sky blue
-  const gap = 0.3; let carry = march;
-  for (let k = 0, seg = 0; k + 3 < pts.length; k += 2, seg++) {
-    const ax = pts[k], az = pts[k + 1], bx = pts[k + 2], bz = pts[k + 3], len = Math.hypot(bx - ax, bz - az), g = modes && modes[seg];
-    let s = carry;
-    while (s < len) {
-      const f = s / len, x = ax + (bx - ax) * f, z = az + (bz - az) * f;
-      if (g) decal(x, 0.05, z, size * 1.5, 0.39, 0.78, 0.91, alpha, 1, 0.35); else decal(x, 0.05, z, size, col[0], col[1], col[2], alpha, 3);
-      s += gap;
-    }
-    carry = s - len;
-  }
-}
-const pathPts = [];
-function polyFrom(x, z, path, from) {
-  pathPts.length = 0; pathPts.push(x, z);
-  for (let k = from; k < path.length; k++) pathPts.push(cx(path[k] % GW), cz((path[k] / GW) | 0));
-  return pathPts;
-}
-const ghost = { on: false, x: 0, z: 0, y: 0, yaw: 0, u: null };
-function placeGhost() {
-  ghost.on = false;
-  const it = previews[0];
-  if (!it || !it.p || !it.p.cells.length || RM) return;
-  const pts = polyFrom(it.u.x, it.u.z, it.p.cells, 0);
-  let s = (ghostT * 3.4) % (it.p.cells.length + 3);
-  for (let k = 0, seg = 0; k + 3 < pts.length; k += 2, seg++) {
-    const ax = pts[k], az = pts[k + 1], bx = pts[k + 2], bz = pts[k + 3], len = Math.hypot(bx - ax, bz - az);
-    if (s <= len || k + 4 >= pts.length) {
-      const f = Math.min(1, s / Math.max(len, 1e-4));
-      Object.assign(ghost, { on: true, x: ax + (bx - ax) * f, z: az + (bz - az) * f, y: it.p.modes[seg] ? 0.55 : Math.abs(Math.sin(s * Math.PI)) * 0.1, yaw: Math.atan2(bx - ax, bz - az), u: it.u });
-      return;
-    }
-    s -= len;
-  }
-}
-function buildDecals() {
-  dec.n = 0;
-  // blob shadows (they stay on the floor while a sprout glides, so you can see where it is)
-  for (const u of units) { const h = u.hopY + u.flyV * 0.6; decal(u.x, 0.012, u.z, 0.52 - h * 0.18, 0.35, 0.22, 0.3, 0.3 - h * 0.12, 2); }
-  for (const s of seeds) if (!s.held && !s.home) { const x = cx(s.c % GW), z = cz((s.c / GW) | 0); decal(x, 0.012, z, 0.28, 0.35, 0.22, 0.3, 0.25, 2);
-    decal(x, 0.03, z, 0.46 + Math.sin(clock * 3 + s.bob) * 0.04 * (RM ? 0 : 1), 1.0, 0.82, 0.35, 0.8, 1, 0.12); }
-  // selection rings
-  for (const u of units) if (u.sel) { decal(u.x, 0.04, u.z, 0.6, 1, 1, 1, 0.95, 1, 0.14); decal(u.x, 0.035, u.z, 0.7, u.col[0], u.col[1], u.col[2], 0.5, 1, 0.1); }
-  // live paths and goal markers
-  const march = RM ? 0 : (clock * 0.6) % 0.3;
-  for (const u of units) if (u.moving && u.goal >= 0) {
-    if (u.pi < u.path.length) dots(polyFrom(u.x, u.z, u.path, u.pi), u.modes.slice(u.pi), u.col.map(c => c * 0.8), 0.95, 0.075, 0.3 - march);
-    const gx = cx(u.goal % GW), gz = cz((u.goal / GW) | 0), p = RM ? 0 : Math.sin(clock * 6) * 0.05;
-    decal(gx, 0.05, gz, 0.4 + p, u.col[0], u.col[1], u.col[2], 0.95, 1, 0.22);
-    decal(gx, 0.05, gz, 0.1, u.col[0] * 0.8, u.col[1] * 0.8, u.col[2] * 0.8, 1, 3);
-  }
-  // the preview: white dots, a target ring at the hovered tile
-  for (const it of previews) if (it.p) dots(polyFrom(it.u.x, it.u.z, it.p.cells, 0), it.p.modes, [1, 1, 1], 0.95, 0.085, 0.3 - march);
-  if (previews.length && hoverCell >= 0) { const x = cx(hoverCell % GW), z = cz((hoverCell / GW) | 0), p = RM ? 0 : Math.sin(clock * 5) * 0.04; decal(x, 0.06, z, 0.44 + p, 1, 1, 1, 0.9, 1, 0.16); }
-  // expanding rings
-  for (const r of rings) if (r.t >= 0) { const f = r.t / 0.6; decal(r.x, 0.06, r.z, r.size * (0.4 + f), r.col[0], r.col[1], r.col[2], (1 - f) * 0.9, 1, 0.1); }
-  // particles
-  for (const p of parts) if (p.life > 0) { const f = p.life / p.max; decal(p.x, p.y, p.z, p.size * (0.4 + f), p.col[0], p.col[1], p.col[2], Math.min(1, f * 1.5), 4); }
-}
-const SPROUT_SCALE = 1.28;
-function drawSprout(u, x, y, z, yaw, sq, spin, flyV) {
-  const sy = 1 - sq * 0.22 + (u.moving && !RM && !flyV ? Math.sin(u.hop * 2) * 0.03 : 0), sxz = 1 + sq * 0.16;
-  const S = SPROUT_SCALE;
-  model(M, x, y, z, yaw, sxz * S, sy * S, sxz * S); gl.uniformMatrix4fv(progMesh.u.uM, false, M); gl.uniform3fv(progMesh.u.uBody, u.col);
-  gl.bindVertexArray(sproutMesh.vao); gl.drawArrays(gl.TRIANGLES, 0, sproutMesh.n);
-  const ls = (1 + flyV * 0.9) * S;
-  model(M, x, y + 0.79 * sy * S, z, yaw + spin, ls, S, ls); gl.uniformMatrix4fv(progMesh.u.uM, false, M);
-  gl.bindVertexArray(leafMesh.vao); gl.drawArrays(gl.TRIANGLES, 0, leafMesh.n);
-}
-function render() {
-  resize();
-  gl.viewport(0, 0, W, Hh);
-  gl.clearColor(0.99, 0.88, 0.8, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  setupCamera();
-  gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
-  // sky
-  gl.useProgram(progSky.p); gl.uniform1f(progSky.u.uAsp, W / Hh); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthMask(true);
-  // tiles
-  gl.useProgram(progTile.p);
-  gl.uniformMatrix4fv(progTile.u.uVP, false, VP); gl.uniform1f(progTile.u.uTime, clock); gl.uniform3fv(progTile.u.uSun, SUN); gl.uniform1f(progTile.u.uRM, RM ? 1 : 0);
-  const hasSel = units.some(u => u.sel);
-  if (hoverCell >= 0 && lastPointer === 'mouse' && state === 'play') {
-    const ok = walk[hoverCell] || hutCells.includes(hoverCell);
-    gl.uniform4f(progTile.u.uHover, cx(hoverCell % GW), cz((hoverCell / GW) | 0), 0, hasSel ? 0.9 : 0.45);
-    gl.uniform3fv(progTile.u.uHoverCol, ok ? [1, 1, 1] : [1, 0.42, 0.4]);
-  } else gl.uniform4f(progTile.u.uHover, 999, 999, 0, 0);
-  gl.bindVertexArray(tileGeo.vao);
-  if (tileGeo.dirty) { gl.bindBuffer(gl.ARRAY_BUFFER, tileGeo.buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, tileGeo.inst); tileGeo.dirty = false; }
-  gl.drawArraysInstanced(gl.TRIANGLES, 0, tileGeo.n, NC);
-  // meshes
-  gl.useProgram(progMesh.p);
-  gl.uniformMatrix4fv(progMesh.u.uVP, false, VP); gl.uniform3fv(progMesh.u.uSun, SUN); gl.uniform1f(progMesh.u.uEmis, 0); gl.uniform1f(progMesh.u.uLift, 0);
-  gl.uniform1f(progMesh.u.uAlpha, 1); gl.uniform3f(progMesh.u.uBody, 1, 1, 1);
-  const hp = clamp(1 - (clock - hut.pulse) * 2, 0, 1);
-  model(M, 0, 0, 0, 0, 1, 1, 1);
-  gl.uniformMatrix4fv(progMesh.u.uM, false, M); gl.bindVertexArray(sceneMesh.vao); gl.drawArrays(gl.TRIANGLES, 0, sceneMesh.n);
-  gl.bindVertexArray(seedMesh.vao); gl.uniform1f(progMesh.u.uEmis, 0.45);
-  for (const s of seeds) {
-    if (s.home) continue;
-    let x, y, z, sc = 1.25;
-    if (s.held) { const u = s.held; x = u.x; z = u.z; y = 1.24 + u.hopY + u.flyV * 0.6 + Math.sin(clock * 5) * 0.03 * (RM ? 0 : 1); sc = 0.85 + u.lift * 0.3; }
-    else { x = cx(s.c % GW); z = cz((s.c / GW) | 0); y = 0.04 + (RM ? 0 : Math.sin(clock * 2.6 + s.bob) * 0.06); }
-    model(M, x, y, z, clock * 0.8 + s.bob, sc, sc, sc); gl.uniformMatrix4fv(progMesh.u.uM, false, M); gl.drawArrays(gl.TRIANGLES, 0, seedMesh.n);
-  }
-  gl.uniform1f(progMesh.u.uEmis, 0);
-  for (const u of units) {
-    gl.uniform1f(progMesh.u.uLift, u.sel ? 0.05 : 0);
-    drawSprout(u, u.x, u.hopY + u.flyV * 0.6, u.z, u.yaw, u.squash, u.spin, u.flyV);
-  }
-  gl.uniform1f(progMesh.u.uLift, 0);
-  // decals and sparkles
-  buildDecals();
-  if (hp > 0) decal(hut.x, 0.06, hut.z, 1.4 + (1 - hp) * 1.2, 1, 0.85, 0.4, hp * 0.8, 1, 0.12);
-  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-  gl.useProgram(progDec.p); gl.uniformMatrix4fv(progDec.u.uVP, false, VP); gl.uniform3fv(progDec.u.uR, camS); gl.uniform3fv(progDec.u.uU, camU);
-  gl.bindVertexArray(dec.vao); gl.bindBuffer(gl.ARRAY_BUFFER, dec.buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, dec.data, 0, dec.n * 12);
-  gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, dec.n);
-  // the ghost runs the previewed route ahead of the real sprout
-  placeGhost();
-  if (ghost.on) {
-    gl.useProgram(progMesh.p); gl.uniform1f(progMesh.u.uAlpha, 0.42); gl.uniform1f(progMesh.u.uLift, 0.12);
-    drawSprout(ghost.u, ghost.x, ghost.y, ghost.z, ghost.yaw, 0, clock * 12, ghost.y > 0.3 ? 1 : 0);
-    gl.uniform1f(progMesh.u.uAlpha, 1); gl.uniform1f(progMesh.u.uLift, 0);
-  }
-  gl.depthMask(true); gl.disable(gl.BLEND);
-  gl.bindVertexArray(null);
-}
-
-// ---------- update ----------
-function stepUnits(dt) {
-  for (const u of units) {
-    u.squash = damp(u.squash, 0, 9, dt); u.lift = damp(u.lift, 0, 5, dt);
-    if (u.moving) {
-      if (u.pi >= u.path.length) {             // gliding sprouts land at the end
-        u.morph += dt;
-        if (u.morph >= LAND_T || u.mode === 0) { u.mode = 0; u.morph = 0; u.path = []; u.modes = []; arrive(u); }
-      } else {
-        const want = u.modes[u.pi] ?? 0;
-        if (want !== u.mode) {                  // take off or land in place
-          u.morph += dt;
-          if (u.morph >= (want ? TAKEOFF_T : LAND_T)) {
-            u.mode = want; u.morph = 0;
-            if (want) { u.en = Math.max(0, u.en - TAKEOFF_E); sfx.takeoff(); burst(u.x, 0.6, u.z, 6, C.sprout2, 1.2, 0.08); }
-          }
-        } else {
-          const c = u.path[u.pi], tx = cx(c % GW), tz = cz((c / GW) | 0), dx = tx - u.x, dz = tz - u.z, d = Math.hypot(dx, dz);
-          const speed = u.mode ? SPEED_GLIDE : u.carry ? SPEED_CARRY : SPEED_WALK, step = Math.min(speed * dt, d + 1e-6);
-          if (d > 1e-4) { const yw = Math.atan2(dx, dz); u.yaw += wrapA(yw - u.yaw) * Math.min(1, dt * 14); }
-          if (u.mode) u.en = Math.max(0, u.en - GLIDE_E * step);
-          if (d <= speed * dt) { u.x = tx; u.z = tz; u.pi++; if (u.pi >= u.path.length && u.mode === 0) { u.path = []; u.modes = []; arrive(u); } }
-          else { u.x += dx / d * step; u.z += dz / d * step; }
-          u.hop += step * Math.PI * 1.25;
-          const c2 = cellAt(u.x, u.z); if (c2 >= 0 && c2 !== u.cell && walk[c2]) enterCell(u, c2);
-        }
-      }
-    } else {
-      u.hop = 0;
-      // the idle crew on the title screen wanders about a little
-      if (state === 'title') { u.wander -= dt; if (u.wander <= 0) { u.wander = 2.5 + Math.random() * 3; const s = spread(u.cell, 14, new Set())[(Math.random() * 14) | 0]; if (s != null && walk[s]) { const p = astar(u.cell, s); if (p && p.length) { u.path = p; u.modes = p.map(() => 0); u.pi = 0; u.goal = s; u.moving = true; } } } }
-    }
-    // leaf energy comes back slowly, and fast on the golden tiles
-    if (!u.mode) u.en = Math.min(MAX_E, u.en + (kind[u.cell] === K.PAD ? 40 : 2.5) * dt);
-    const flying = u.mode === 1 || (u.morph > 0 && u.modes[u.pi] === 1);
-    u.flyV = RM ? (u.mode ? 1 : 0) : damp(u.flyV, flying ? 1 : 0, 7, dt);
-    u.spin += dt * (u.flyV > 0.05 ? 22 * u.flyV : 0);
-    u.hopY = u.flyV > 0.05 ? (RM ? 0 : Math.sin(clock * 6 + u.k) * 0.04 * u.flyV)
-      : u.moving && !RM ? Math.abs(Math.sin(u.hop)) * 0.13 : (RM ? 0 : Math.max(0, Math.sin(clock * 2.2 + u.k)) * 0.015);
-  }
-}
-function stepFx(dt) {
-  for (const p of parts) if (p.life > 0) { p.life -= dt; p.vy -= 4.5 * dt; p.x += p.vx * dt; p.y = Math.max(0.05, p.y + p.vy * dt); p.z += p.vz * dt; }
-  for (const r of rings) if (r.t >= 0) { r.t += dt; if (r.t > 0.6) r.t = -1; }
-  ghostT += dt;
-}
-const keys = new Set();
-function stepCamera(dt) {
-  let mx = 0, my = 0;
-  if (keys.has('KeyA') || keys.has('ArrowLeft')) mx--; if (keys.has('KeyD') || keys.has('ArrowRight')) mx++;
-  if (keys.has('KeyW') || keys.has('ArrowUp')) my++; if (keys.has('KeyS') || keys.has('ArrowDown')) my--;
-  if (mx || my) {
-    if (view === 2) setView(0);
-    const r = groundRight(), u = groundUp(), s = cam.d * 0.9 * dt; panBy((r[0] * mx + u[0] * my) * s, (r[1] * mx + u[1] * my) * s);
-  }
-  if (view === 2) { const f = units.find(u => u.sel) || units[0]; cam.tx = f.x; cam.tz = f.z; }
-  const k = RM ? 30 : 8, v = VIEWS[view];
-  cam.x = damp(cam.x, cam.tx, k, dt); cam.z = damp(cam.z, cam.tz, k, dt); cam.d = damp(cam.d, cam.td, k, dt);
-  cam.pitch = damp(cam.pitch, v.pitch, k * 0.7, dt); cam.yaw = damp(cam.yaw, v.yaw, k * 0.7, dt);
-}
-function updatePreview() {
-  const sel = selected();
-  const key = (hoverCell * 64 + sel.reduce((m, u) => m | 1 << u.k, 0)) * 8 + ['mix', 'walk', 'glide'].indexOf(policy) + tradeoff * 1e7;
-  if (key === previewKey) return;
-  previewKey = key;
-  if (hoverCell < 0 || !sel.length || state !== 'play' || lastPointer !== 'mouse' || !(walk[hoverCell] || fly[hoverCell] || hutCells.includes(hoverCell))) { setPreview([]); return; }
-  const list = assign(sel, hoverCell);
-  setPreview(list);
-  if (list.length) showPlanTable(list[0].u, list[0].goal);
-}
-/** Fill the planner table: the three ways for one sprout to get to goal. */
-const planRows = [...document.querySelectorAll('.plan tr.row')];
-function showPlanTable(u, goal) {
-  $('#planFor').textContent = tr('planFor', { n: u.k + 1 });
-  for (const row of planRows) {
-    const pol = row.dataset.p, p = goal >= 0 ? planFor(u, goal, pol) : null, ok = p && p.energy <= u.en + 0.01;
-    row.querySelector('.t').textContent = p ? `${p.time.toFixed(1)} s` : '–';
-    row.querySelector('.e').textContent = p ? String(Math.round(p.energy)) : '–';
-    row.classList.toggle('na', !ok); row.classList.toggle('on', pol === policy);
-  }
-}
-function setPolicy(p) { policy = p; previewKey = -2; for (const row of planRows) row.classList.toggle('on', row.dataset.p === p); }
-
-// ---------- HUD ----------
-const fmt = s => { s = Math.max(0, Math.ceil(s)); return `${(s / 60) | 0}:${String(s % 60).padStart(2, '0')}`; };
-const fmtT = s => `${(s / 60) | 0}:${(s % 60).toFixed(1).padStart(4, '0')}`;
-let toastT = 0;
-function toast(msg, sec = 2) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); toastT = sec; }
-function hudSeeds(bump) {
-  $('#seeds').textContent = delivered; $('#seedTotal').textContent = seeds.length;
-  if (bump && !RM) { const p = $('#seedPill'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
-}
-const crewBar = $('#crew');
-const mateBtns = units.map(u => {
-  const b = document.createElement('button');
-  b.className = 'mate'; b.style.setProperty('--c', CREW_CSS[u.k]); b.innerHTML = `${u.k + 1}<span class="seed"></span><span class="en"><i></i></span>`;
-  b.setAttribute('aria-label', `${u.k + 1}`);
-  let lastTap = 0;
-  b.addEventListener('click', e => {
-    e.stopPropagation(); audio();
-    if (e.shiftKey || e.ctrlKey || e.metaKey) u.sel = !u.sel; else { units.forEach(v => v.sel = v === u); }
-    if (performance.now() - lastTap < 350) { cam.tx = u.x; cam.tz = u.z; }
-    lastTap = performance.now(); sfx.sel(u.k); updateCrewBar(); canvas.focus({ preventScroll: true });
-  });
-  crewBar.appendChild(b); return b;
-});
-const allBtn = document.createElement('button'); allBtn.className = 'cbtn'; allBtn.id = 'allBtn';
-allBtn.addEventListener('click', e => { e.stopPropagation(); audio(); selectAll(); canvas.focus({ preventScroll: true }); });
-const homeBtn = document.createElement('button'); homeBtn.className = 'cbtn home'; homeBtn.id = 'homeBtn';
-homeBtn.addEventListener('click', e => { e.stopPropagation(); audio(); if (state === 'play') sendHome(selected()); canvas.focus({ preventScroll: true }); });
-crewBar.prepend(allBtn); crewBar.append(homeBtn);
-function updateCrewBar() {
-  units.forEach((u, n) => { mateBtns[n].classList.toggle('sel', u.sel); mateBtns[n].classList.toggle('carry', !!u.carry); mateBtns[n].setAttribute('aria-pressed', String(u.sel)); });
-  previewKey = -2;
-}
-function selectAll() { units.forEach(u => u.sel = true); sfx.sel(2); updateCrewBar(); }
-const enBars = mateBtns.map(b => b.querySelector('.en i')), enShown = units.map(() => -1);
-function stepHud(dt) {
-  if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('#toast').classList.remove('show'); }
-  units.forEach((u, n) => {
-    const v = Math.round(u.en);
-    if (v !== enShown[n]) { enShown[n] = v; enBars[n].style.transform = `scaleX(${v / MAX_E})`; }
-    const f = u.mode === 1; if (mateBtns[n].classList.contains('fly') !== f) mateBtns[n].classList.toggle('fly', f);
-  });
-  placeCard();
-  miniT -= dt;
-  if (miniT <= 0 && mini.offsetParent) { miniT = 0.2; drawMini(); }
-  const tp = $('#timePill'), txt = fmt(timeLeft);
-  if (tp.textContent !== txt) tp.textContent = txt;
-  tp.classList.toggle('low', state === 'play' && timeLeft < 15);
-}
-
-// ---------- info cards on things in the garden ----------
-const cardEl = $('#card');
-let card = null;   // { type, c, x, y, z }
-function propAt(c) {
-  if (c < 0) return null;
-  const ch = MAP[(c / GW) | 0][c % GW];
-  if (ch === 'H' || ch === 'N') return { type: 'hut', c, x: hut.x, y: 2.2, z: hut.z };
-  const s = seeds.find(s => s.c === c && !s.held && !s.home);
-  if (s) return { type: 'seed', c, x: cx(c % GW), y: 0.7, z: cz((c / GW) | 0) };
-  const name = { h: 'cHedge', r: 'cRock', m: 'cMush', '~': 'cPond', T: 'cTree', B: 'cTree' }[ch];
-  return name ? { type: ch === 'T' || ch === 'B' ? 'tree' : 'block', name, c, x: cx(c % GW), y: ch === 'T' || ch === 'B' ? 1.6 : 0.7, z: cz((c / GW) | 0) } : null;
-}
-/** What sits under a screen point: the hut is tested by its drawn size, everything else by the tile under the cursor. */
-function propFromScreen(px, py) {
-  const [hx, hy, k] = toScreen(hut.x, 0.95, hut.z);
-  if (Math.hypot(px - hx, py - hy) < k * 1.05) return propAt(hutCells[0]);
-  return propAt(cellFromScreen(px, py));
-}
-function fillCard() {
-  if (!card) return;
-  const t = card.type, sel = selected().length > 0;
-  const text = {
-    hut: [tr('cHutTag'), tr('cHut'), tr('cHutText', { a: delivered, b: seeds.length }), tr('cHutAct')],
-    seed: [tr('cSeedTag'), tr('cSeed'), tr('cSeedText'), units.some(u => !u.carry) ? tr('cSeedAct') : ''],
-    block: [tr('cBlockTag'), tr(card.name || 'cHedge'), tr('cBlockText'), sel ? tr('cAct') : ''],
-    tree: [tr('cBlockTag'), tr('cTree'), tr('cTreeText'), ''],
-  }[t];
-  cardEl.querySelector('.tag').textContent = text[0]; cardEl.querySelector('b').textContent = text[1];
-  cardEl.querySelector('p').textContent = text[2]; cardEl.querySelector('.act').textContent = text[3];
-  cardEl.querySelector('.tag').style.background = t === 'hut' ? 'var(--coral)' : t === 'seed' ? 'var(--gold)' : 'var(--leaf)';
-}
-function openCard(info) { card = info; fillCard(); cardEl.classList.add('show'); placeCard(); sfx.sel(4); }
-function closeCard() { card = null; cardEl.classList.remove('show'); }
-function placeCard() {
-  if (!card) return;
-  const [sx, sy] = toScreen(card.x, card.y, card.z), w = cardEl.offsetWidth, h = cardEl.offsetHeight;
-  const x = clamp(sx - w / 2, 8, innerWidth - w - 8), y = clamp(sy - h - 14, 54, innerHeight - h - 70);
-  cardEl.style.transform = `translate(${x | 0}px, ${y | 0}px)`;
-}
-cardEl.querySelector('.x').addEventListener('click', e => { e.stopPropagation(); closeCard(); canvas.focus({ preventScroll: true }); });
-cardEl.querySelector('.act').addEventListener('click', e => {
-  e.stopPropagation(); audio();
-  if (!card || state !== 'play') { closeCard(); return; }
-  if (card.type === 'hut') order(units.slice(), padCells[0]);
-  else if (card.type === 'seed') {
-    const free = units.filter(u => !u.carry); let best = free[0];
-    for (const u of free) if (octile(u.cell, card.c) < octile(best.cell, card.c)) best = u;
-    if (best) { units.forEach(u => u.sel = u === best); updateCrewBar(); order([best], card.c); }
-  } else if (card.type === 'block') order(selected(), card.c);
-  closeCard(); canvas.focus({ preventScroll: true });
-});
-
-// ---------- minimap ----------
-const mini = $('#mini'), mctx = mini.getContext('2d');
-let miniT = 0;
-const MINI_COL = { [K.GRASS]: '#bfe0a0', [K.GRASS2]: '#b2d896', [K.SAND]: '#f8dcae', [K.WATER]: '#8fd0e6', [K.PAD]: '#ffcf6e', [K.BASE]: '#9cc488', [K.BRIDGE]: '#d9a173', [K.FLOWER]: '#c6e3a6' };
-function drawMini() {
-  const s = mini.width / GW, oy = (mini.height - GH * s) / 2, I = tileGeo.inst;
-  mctx.fillStyle = '#f3dcc8'; mctx.fillRect(0, 0, mini.width, mini.height);
-  for (let c = 0; c < NC; c++) {
-    const i = c % GW, j = (c / GW) | 0, ch = MAP[j][i];
-    mctx.fillStyle = ch === 'H' ? '#e98a6f' : 'Tt'.includes(ch) ? '#6faa72' : ch === 'B' ? '#f2a9ad' : ch === 'h' ? '#7cbf86' : ch === 'r' ? '#c9bdd4' : ch === 'm' ? '#f0796c' : MINI_COL[kind[c]];
-    mctx.fillRect(i * s + 0.5, oy + j * s + 0.5, s - 1, s - 1);
-    const wt = I[c * 16 + 9];
-    if (wt > 0 && clock - wt < 20) { mctx.fillStyle = `rgba(255,214,110,${0.75 * Math.exp(-(clock - wt) * 0.12)})`; mctx.fillRect(i * s + 0.5, oy + j * s + 0.5, s - 1, s - 1); }
-    if (I[c * 16 + 11] > 0) { mctx.fillStyle = I[c * 16 + 11] > 1.5 ? 'rgba(99,199,232,.75)' : 'rgba(255,255,255,.75)'; mctx.fillRect(i * s + 2, oy + j * s + 2, s - 4, s - 4); }
-  }
-  for (const sd of seeds) if (!sd.held && !sd.home) { mctx.fillStyle = '#ffb938'; mctx.beginPath(); mctx.arc((sd.c % GW + 0.5) * s, oy + (((sd.c / GW) | 0) + 0.5) * s, s * 0.3, 0, TAU); mctx.fill(); }
-  for (const u of units) {
-    const x = (u.x + GW / 2) * s, y = oy + (u.z + GH / 2) * s;
-    mctx.fillStyle = CREW_CSS[u.k]; mctx.strokeStyle = u.sel ? '#47395a' : '#fff'; mctx.lineWidth = 2;
-    mctx.beginPath(); mctx.arc(x, y, s * 0.42, 0, TAU); mctx.fill(); mctx.stroke();
-  }
-  // what the camera sees
-  const corners = [[0, 54], [innerWidth, 54], [innerWidth, innerHeight], [0, innerHeight]].map(([px, py]) => toGround(px, py));
-  if (corners.every(Boolean)) {
-    mctx.strokeStyle = 'rgba(71,57,90,.7)'; mctx.lineWidth = 1.5; mctx.beginPath();
-    corners.forEach(([x, z], n) => { const X = (x + GW / 2) * s, Y = oy + (z + GH / 2) * s; n ? mctx.lineTo(X, Y) : mctx.moveTo(X, Y); });
-    mctx.closePath(); mctx.stroke();
-  }
-}
-function miniPan(e) {
-  const r = mini.getBoundingClientRect(), s = r.width / GW, oy = (r.height - GH * s) / 2;
-  cam.tx = clamp((e.clientX - r.left) / s - GW / 2, -GW / 2, GW / 2); cam.tz = clamp((e.clientY - r.top - oy) / s - GH / 2, -GH / 2, GH / 2);
-  if (view === 2) setView(0);
-}
-mini.addEventListener('pointerdown', e => { e.stopPropagation(); mini.setPointerCapture?.(e.pointerId); miniPan(e); });
-mini.addEventListener('pointermove', e => { if (e.buttons) miniPan(e); });
-
-// ---------- round flow ----------
-function startGame() {
-  audio(); resetRound(); state = 'play';
-  $('#title').classList.remove('show'); $('#done').classList.remove('show'); $('#pause').classList.remove('show');
-  selectAll(); fitCamera(false); canvas.focus({ preventScroll: true });
-  toast(COARSE ? tr('t2').replace(/<[^>]+>/g, '') : tr('rightHint'), 3);
-  hasOrdered = false;
-}
-let best = null; try { best = JSON.parse(localStorage.getItem('sproutcrew.best') || 'null'); } catch { }
-let lastNewBest = false;
-function finish(win) {
-  state = 'done'; finishedWin = win;
-  const rec = { s: delivered, t: playTime };
-  lastNewBest = !best || rec.s > best.s || (rec.s === best.s && rec.t < best.t);
-  if (lastNewBest && rec.s > 0) { best = rec; try { localStorage.setItem('sproutcrew.best', JSON.stringify(best)); } catch { } }
-  window.GameScores?.record({ score: delivered, time: playTime });   // the shared local scoreboard (../shared/scoreboard.js)
-  units.forEach(u => u.sel = false); updateCrewBar();
-  if (win) { sfx.win(); for (const u of units) burst(u.x, 0.6, u.z, 8, u.col, 1.8); ripple(hut.x, hut.z, 9, 0.2, C.pad); }
-  fillDone();
-  setTimeout(() => { if (state === 'done') $('#done').classList.add('show'); }, win ? 700 : 300);
-}
-function fillDone() {
-  const n = seeds.length, starN = delivered === n ? 3 : delivered >= n * 0.6 ? 2 : delivered >= n * 0.3 ? 1 : 0;
-  $('#doneTitle').textContent = finishedWin ? tr('win') : tr('timeup');
-  $('#doneStars').innerHTML = [0, 1, 2].map(k => `<span class="${k < starN ? 'on' : ''}">&#9733;</span>`).join('');
-  $('#doneSeeds').textContent = tr('seedsOf', { a: delivered, b: n });
-  const rows = [tr('timeUsed', { t: fmtT(playTime) })];
-  if (lastNewBest && delivered > 0) rows.push(tr('newBest')); else if (best) rows.push(tr('best', { s: best.s, t: fmtT(best.t) }));
-  $('#doneRows').innerHTML = rows.map(r => `<div>${r}</div>`).join('');
-}
-function pause() { if (state !== 'play') return; state = 'paused'; $('#pause').classList.add('show'); keys.clear(); }
-function resume() { if (state !== 'paused') return; state = 'play'; $('#pause').classList.remove('show'); canvas.focus({ preventScroll: true }); }
-
-// ---------- input: mouse ----------
-let lastPointer = COARSE ? 'touch' : 'mouse', hasOrdered = false;
-const ptrs = new Map();
-let drag = null;          // { x0, y0, x, y, mode: 'box' | 'pan' | 'tap', button }
-let pinch = null;
-const boxEl = $('#box');
-function cellFromScreen(px, py) { const g = toGround(px, py); return g ? cellAt(g[0], g[1]) : -1; }
-canvas.addEventListener('contextmenu', e => e.preventDefault());
-canvas.addEventListener('pointerdown', e => {
-  canvas.focus({ preventScroll: true }); audio();
-  lastPointer = e.pointerType === 'mouse' ? 'mouse' : 'touch';
-  document.body.classList.toggle('touch', lastPointer === 'touch');
-  canvas.setPointerCapture?.(e.pointerId);
-  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (state === 'title') return;
-  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; drag = null; return; }
-  if (e.pointerType === 'mouse') {
-    if (e.button === 0) drag = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, mode: 'tap', button: 0, add: e.shiftKey || e.ctrlKey || e.metaKey };
-    else if (e.button === 1) drag = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, mode: 'pan', button: 1 };
-    else if (e.button === 2 && state === 'play') rightOrder(e.clientX, e.clientY);
-  } else drag = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, mode: 'tap', button: 0, touch: true };
-});
-canvas.addEventListener('pointermove', e => {
-  const p = ptrs.get(e.pointerId);
-  if (e.pointerType === 'mouse') { lastPointer = 'mouse'; hoverCell = cellFromScreen(e.clientX, e.clientY); }
-  if (!p) return;
-  const px = p.x, py = p.y; p.x = e.clientX; p.y = e.clientY;
-  if (pinch && ptrs.size >= 2) {
-    const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-    if (d > 10 && pinch.d > 10) zoomBy(pinch.d / d);
-    panScreen(mx - pinch.mx, my - pinch.my); pinch.d = d; pinch.mx = mx; pinch.my = my; return;
-  }
-  if (!drag) return;
-  drag.x = e.clientX; drag.y = e.clientY;
-  const far = Math.hypot(drag.x - drag.x0, drag.y - drag.y0) > (drag.touch ? 12 : 6);
-  if (drag.mode === 'tap' && far) drag.mode = drag.touch ? 'pan' : 'box';
-  if (drag.mode === 'pan') panScreen(e.clientX - px, e.clientY - py);
-  if (drag.mode === 'box') {
-    const x = Math.min(drag.x0, drag.x), y = Math.min(drag.y0, drag.y);
-    Object.assign(boxEl.style, { display: 'block', left: x + 'px', top: y + 'px', width: Math.abs(drag.x - drag.x0) + 'px', height: Math.abs(drag.y - drag.y0) + 'px' });
-  }
-});
-function panScreen(dx, dy) {
-  const s = cam.d * 2 * Math.tan(cam.fov / 2) / innerHeight, r = groundRight(), u = groundUp();
-  panBy(-(r[0] * dx - u[0] * dy / Math.sin(cam.pitch)) * s, -(r[1] * dx - u[1] * dy / Math.sin(cam.pitch)) * s);
-}
-function endPointer(e) {
-  ptrs.delete(e.pointerId);
-  if (pinch) { if (ptrs.size < 2) pinch = null; drag = null; return; }
-  if (!drag) return;
-  const d = drag; drag = null; boxEl.style.display = 'none';
-  if (state !== 'play' || e.type === 'pointercancel') return;
-  if (d.mode === 'box') {
-    const x0 = Math.min(d.x0, d.x), x1 = Math.max(d.x0, d.x), y0 = Math.min(d.y0, d.y), y1 = Math.max(d.y0, d.y);
-    const inside = units.filter(u => { const [sx, sy] = toScreen(u.x, 0.35, u.z); return sx >= x0 && sx <= x1 && sy >= y0 && sy <= y1; });
-    if (!d.add) units.forEach(u => u.sel = false);
-    inside.forEach(u => u.sel = true);
-    if (inside.length) sfx.sel(inside[0].k);
-    updateCrewBar(); return;
-  }
-  if (d.mode !== 'tap') return;
-  const u = unitAt(d.x, d.y, d.touch ? 30 : 18);
-  if (d.touch) {
-    if (u) { const only = units.filter(v => v.sel); if (u.sel && only.length === 1) u.sel = false; else units.forEach(v => v.sel = v === u); sfx.sel(u.k); updateCrewBar(); }
-    else if (units.some(v => v.sel)) rightOrder(d.x, d.y);
-    else { const prop = propFromScreen(d.x, d.y); if (prop) openCard(prop); else toast(tr('pickHint'), 2); }
-    return;
-  }
-  const prop = !u && propFromScreen(d.x, d.y);
-  if (prop) { openCard(prop); return; }
-  closeCard();
-  if (u) { if (d.add) u.sel = !u.sel; else units.forEach(v => v.sel = v === u); sfx.sel(u.k); }
-  else if (!d.add) {
-    if (units.some(v => v.sel) && !hasOrdered) toast(tr('rightHint'), 2.2);
-    units.forEach(v => v.sel = false);
-  }
-  updateCrewBar();
-}
-canvas.addEventListener('pointerup', endPointer);
-canvas.addEventListener('pointercancel', endPointer);
-canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hoverCell = -1; });
-canvas.addEventListener('wheel', e => { e.preventDefault(); zoomBy(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
-function rightOrder(px, py) {
-  const c = cellFromScreen(px, py), sel = selected();
-  if (c < 0) return;
-  if (!sel.length) { toast(tr('pickHint'), 2); return; }
-  closeCard();
-  if (order(sel, c)) hasOrdered = true; else toast(tr('blocked'), 1.5);
-}
-
-// ---------- input: keyboard ----------
-addEventListener('keydown', e => {
-  if (e.target instanceof HTMLButtonElement && (e.code === 'Space' || e.code === 'Enter')) return;
-  if (state === 'title' && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); startGame(); return; }
-  if (state === 'done' && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); if ($('#done').classList.contains('show')) startGame(); return; }
-  if (e.code === 'KeyM') { toggleMute(); return; }
-  if (e.code === 'KeyP' || e.code === 'Escape') { if (state === 'play') pause(); else if (state === 'paused') resume(); return; }
-  if (state === 'paused' && (e.code === 'Enter' || e.code === 'Space')) { resume(); return; }
-  if (state !== 'play') return;
-  const dm = /^Digit([0-9])$/.exec(e.code);
-  if (dm) {
-    const n = +dm[1];
-    if (e.ctrlKey || e.metaKey) { e.preventDefault(); groups[n] = units.filter(u => u.sel).map(u => u.k); toast(tr('group', { n }), 1.2); return; }
-    const g = groups[n].length ? groups[n] : (n >= 1 && n <= units.length ? [n - 1] : []);
-    if (!g.length) return;
-    const again = units.every(u => u.sel === g.includes(u.k));
-    units.forEach(u => u.sel = g.includes(u.k)); sfx.sel(g[0]); updateCrewBar();
-    if (again) { const s = units.filter(u => u.sel); cam.tx = s.reduce((a, u) => a + u.x, 0) / s.length; cam.tz = s.reduce((a, u) => a + u.z, 0) / s.length; }
-    return;
-  }
-  if (e.code === 'KeyQ' || (e.code === 'KeyA' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); selectAll(); return; }
-  if (e.code === 'KeyH') { sendHome(selected()); return; }
-  if (e.code === 'KeyV') { setView((view + 1) % VIEWS.length); return; }
-  if (e.code === 'KeyG') { const p = ['mix', 'walk', 'glide'][(['mix', 'walk', 'glide'].indexOf(policy) + 1) % 3]; setPolicy(p); toast(tr('policy', { p: tr({ mix: 'pMix', walk: 'pWalk', glide: 'pGlide' }[p]) }), 1.2); return; }
-  if (e.code === 'KeyF') { const s = selected(); if (s.length) { cam.tx = s.reduce((a, u) => a + u.x, 0) / s.length; cam.tz = s.reduce((a, u) => a + u.z, 0) / s.length; } return; }
-  if (e.code === 'Tab') { e.preventDefault(); const cur = units.findIndex(u => u.sel); const nx = (cur + 1) % units.length; units.forEach((u, k) => u.sel = k === nx); sfx.sel(nx); updateCrewBar(); return; }
-  if (/^(Key[WASD]|Arrow)/.test(e.code)) { e.preventDefault(); keys.add(e.code); }
-  if (e.code === 'Equal' || e.code === 'NumpadAdd') zoomBy(0.85);
-  if (e.code === 'Minus' || e.code === 'NumpadSubtract') zoomBy(1.18);
-});
-addEventListener('keyup', e => keys.delete(e.code));
-addEventListener('blur', () => keys.clear());
-
-// ---------- sound (tiny synth) ----------
-let ac = null, master = null, muted = false;
-try { muted = localStorage.getItem('sproutcrew.mute') === '1'; } catch { }
-$('#mute').classList.toggle('off', muted);
-function audio() {
-  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
-  try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = muted ? 0 : 0.45; master.connect(ac.destination); } catch { ac = null; }
-}
-function blip(f, dur, type = 'sine', vol = 0.14, f2 = 0, delay = 0) {
-  if (!ac || muted) return;
-  const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
-  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.02);
-}
-const NOTE = [523, 587, 659, 784, 880];
-const sfx = {
-  sel: k => { blip(NOTE[k % 5] * 1.5, 0.09, 'triangle', 0.1); blip(NOTE[k % 5] * 2, 0.08, 'sine', 0.06, 0, 0.05); },
-  order: () => { blip(330, 0.12, 'triangle', 0.12, 440); },
-  pick: k => { blip(NOTE[k % 5], 0.1, 'triangle', 0.12); blip(NOTE[k % 5] * 1.5, 0.14, 'triangle', 0.1, 0, 0.07); },
-  home: () => { [784, 988, 1175].forEach((f, n) => blip(f, 0.22, 'sine', 0.11, 0, n * 0.06)); },
-  takeoff: () => { blip(440, 0.18, 'sine', 0.08, 880); },
-  win: () => { [523, 659, 784, 1047, 1319].forEach((f, n) => blip(f, 0.3, 'triangle', 0.12, 0, n * 0.1)); },
-};
-function toggleMute() {
-  audio(); muted = !muted; $('#mute').classList.toggle('off', muted);
-  try { localStorage.setItem('sproutcrew.mute', muted ? '1' : '0'); } catch { }
-  if (master) master.gain.value = muted ? 0 : 0.45;
-}
-
-// ---------- buttons ----------
-$('#go').addEventListener('click', e => { e.stopPropagation(); startGame(); });
-$('#again').addEventListener('click', e => { e.stopPropagation(); startGame(); });
-$('#resume').addEventListener('click', e => { e.stopPropagation(); resume(); });
-$('#mute').addEventListener('click', e => { e.stopPropagation(); toggleMute(); canvas.focus({ preventScroll: true }); });
-$('#pauseBtn').addEventListener('click', e => { e.stopPropagation(); if (state === 'play') pause(); else if (state === 'paused') resume(); });
-for (const b of [$('#langHud'), $('#langTitle')]) b.addEventListener('click', e => { e.stopPropagation(); toggleLang(); });
-$('#viewBtn').addEventListener('click', e => { e.stopPropagation(); setView((view + 1) % VIEWS.length); canvas.focus({ preventScroll: true }); });
-$('#sideBtn').addEventListener('click', e => { e.stopPropagation(); document.body.classList.toggle('side'); miniT = 0; });
-for (const row of planRows) row.addEventListener('click', e => { e.stopPropagation(); setPolicy(row.dataset.p); canvas.focus({ preventScroll: true }); });
-$('#tradeoff').addEventListener('input', e => { tradeoff = +e.target.value; previewKey = -2; });
-$('#side').addEventListener('pointerdown', e => e.stopPropagation());
-
-// ---------- loop (stops while the tab is hidden, so the round clock stops too) ----------
-let raf = 0, last = 0;
-const perf = { frames: 0, acc: 0, ms: 0 };
-function frame(now) {
-  raf = requestAnimationFrame(frame);
-  const rawDt = (now - last) / 1000; last = now;
-  const dt = Math.min(Math.max(rawDt, 0), 1 / 20);
-  const run = state !== 'paused';
-  if (run) clock += dt;
-  if (state === 'play') {
-    playTime += dt; timeLeft -= dt;
-    if (timeLeft <= 0) { timeLeft = 0; finish(false); }
-  }
-  if (run) { stepUnits(dt); stepFx(dt); }
-  stepCamera(dt);
-  updatePreview();
-  render();
-  stepHud(dt);
-  perf.frames++; perf.acc += rawDt;
-  if (perf.acc > 2) {
-    perf.ms = perf.acc / perf.frames * 1000;
-    if (perf.ms > 24 && dpr > 1) dpr = Math.max(1, dpr - 0.35);
-    perf.frames = 0; perf.acc = 0;
-  }
-}
-function startLoop() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
-function stopLoop() { cancelAnimationFrame(raf); raf = 0; }
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { pause(); stopLoop(); keys.clear(); if (ac && ac.state === 'running') ac.suspend(); }
-  else startLoop();
-});
-addEventListener('resize', () => fitCamera(false));
-
-resetRound(); fitCamera(true); applyLang();
-units.forEach(u => u.hopY = 0);
-if (!document.hidden) startLoop();
-// read-only peek used by automated checks
-window.__sprout = {
-  get state() { return state; }, get clock() { return clock; }, get timeLeft() { return timeLeft; }, get delivered() { return delivered; }, get total() { return seeds.length; }, perf,
-  grid: { w: GW, h: GH, walk: Array.from(walk), map: MAP },
-  units: () => units.map(u => ({ k: u.k, x: u.x, z: u.z, cell: u.cell, moving: u.moving, sel: u.sel, carry: !!u.carry, goal: u.goal, path: u.path.slice(u.pi), modes: u.modes.slice(u.pi), mode: u.mode, en: u.en })),
-  get view() { return VIEWS[view].id; }, get policy() { return policy; }, get card() { return card && card.type; },
-  planOf: (k, c, pol) => planFor(units[k], c, pol), spreadOf: (c, n) => spread(c, n, new Set()), get fly() { return Array.from(fly); },
-  seeds: () => seeds.map(s => ({ c: s.c, held: s.held ? s.held.k : null, home: s.home })),
-  screen: (x, z, y = 0.35) => toScreen(x, y, z).slice(0, 2), cellCenter: c => [cx(c % GW), cz((c / GW) | 0)], pads: padCells.slice(),
-};
+// Sprout Crew starts here; the game itself is in ./src (plain ES modules, no build step). A colony run that ends hands its score
+// to the shared local scoreboard, which adds the board line to the end card.
+import { boot } from './src/main.js';
+boot({ record: run => window.GameScores?.record(run) });
 </script>
 <script type="module" src="../shared/promo.js" data-corner="tr" data-y="50"></script>
-<script type="module" src="../shared/scoreboard.js" data-game="sprout-crew" data-lang="doc" data-legacy="sproutcrew.best"></script>
+<script type="module" src="../shared/scoreboard.js" data-game="sprout-crew" data-lang="doc"></script>
 </body>
 </html>
