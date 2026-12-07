@@ -38,7 +38,7 @@ browser's).
   meshes need no normals. Every model is built in code when the page loads.
 - While you hover, a faint ghost of the first picked sprout runs the planned route ahead of it.
 - The loop stops while the tab is hidden and the round pauses. Resolution drops a step if frames stay slow.
-- `prefers-reduced-motion` turns off tile pops and lifts, hopping, idle bobbing, the ghost, the marching dots and the
+- `prefers-reduced-motion` turns off tile pops and lifts, hopping, idle bobbing, the ghost and the marching dots, makes the
   camera settle almost at once, and keeps sparkles to a few.
 - The best result is kept in `localStorage` (`sproutcrew.best`), along with the sound setting (`sproutcrew.mute`).
   The language choice is shared with the site (`site-lang`).

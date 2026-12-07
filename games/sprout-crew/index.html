@@ -252,6 +252,7 @@ function initialLang() {
   const asked = new URLSearchParams(location.search).get('lang');
   if (asked === 'zh' || asked === 'en') return asked;
   try { const s = localStorage.getItem('site-lang'); if (s === 'zh' || s === 'en') return s; } catch { }
+  try { const l = window.parent !== window && window.parent.document.documentElement.lang; if (l) return /^zh/i.test(l) ? 'zh' : 'en'; } catch { } // embedded in the site's viewer
   return /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
 }
 let lang = initialLang();
