@@ -5,18 +5,18 @@
 <rect x="1" y="1" width="718" height="1010" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
 <text x="360" y="40" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">單一入口、多層來源圍籬</text>
 <text x="360" y="67" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">後端只聽本機</text>
-<rect x="24" y="100" width="300" height="72" rx="10" fill="#fde8e8" stroke="#b91c1c" stroke-width="1.5"/>
-<text x="174" y="129.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">校外網路</text>
-<text x="174" y="152.5" font-size="15" text-anchor="middle" fill="#566173">連不到：逾時或被拒</text>
-<rect x="396" y="100" width="300" height="72" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
-<text x="546" y="129.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">校內授權網段的使用者</text>
-<text x="546" y="152.5" font-size="15" text-anchor="middle" fill="#566173">HTTPS</text>
+<rect x="24" y="100" width="300" height="74" rx="10" fill="#fde8e8" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="174" y="130.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">校外網路</text>
+<text x="174" y="153.5" font-size="15" text-anchor="middle" fill="#566173">連不到：逾時或被拒</text>
+<rect x="396" y="100" width="300" height="74" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="546" y="130.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">校內授權網段的使用者</text>
+<text x="546" y="153.5" font-size="15" text-anchor="middle" fill="#566173">HTTPS</text>
 <rect x="24" y="216" width="476" height="72" rx="10" fill="#ffffff" stroke="#1c2430" stroke-width="2"/>
 <text x="262" y="245.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">主機防火牆｜圍籬 1</text>
 <text x="262" y="268.5" font-size="15" text-anchor="middle" fill="#566173">只放行授權網段到網頁入口</text>
-<polyline points="174,172 174,216" fill="none" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<polyline points="174,174 174,216" fill="none" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ar)"/>
 <text x="190" y="200" font-size="18" text-anchor="start" fill="#b91c1c" font-weight="700">✕</text>
-<polyline points="450,172 450,216" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<polyline points="450,174 450,216" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
 <rect x="24" y="320" width="476" height="94" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
 <text x="262" y="350" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">反向代理｜唯一入口｜圍籬 2</text>
 <text x="262" y="373" font-size="15" text-anchor="middle" fill="#566173">TLS 終結 · 再檢查一次來源</text>

@@ -48,20 +48,20 @@
 <polyline points="360,670 360,698" fill="none" stroke="#1c2430" stroke-width="1.8"/>
 <polyline points="82,698 638,698" fill="none" stroke="#1c2430" stroke-width="1.8"/>
 <polyline points="82,698 82,734" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
-<polyline points="214,698 214,734" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
-<polyline points="346,698 346,734" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<polyline points="216,698 216,734" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<polyline points="348,698 348,734" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
 <polyline points="638,698 638,734" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
 <rect x="20" y="734" width="124" height="104" rx="10" fill="#e3f4e8" stroke="#15803d" stroke-width="1.5"/>
 <text x="82" y="779.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">pass</text>
 <text x="82" y="802.5" font-size="15" text-anchor="middle" fill="#566173">節點啟動</text>
-<rect x="152" y="734" width="124" height="104" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
-<text x="214" y="769" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">warn</text>
-<text x="214" y="792" font-size="15" text-anchor="middle" fill="#566173">標黃</text>
-<text x="214" y="813" font-size="15" text-anchor="middle" fill="#566173">照走</text>
-<rect x="284" y="734" width="124" height="104" rx="10" fill="#fde8e8" stroke="#b91c1c" stroke-width="1.5"/>
-<text x="346" y="769" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">fail</text>
-<text x="346" y="792" font-size="15" text-anchor="middle" fill="#566173">節點不啟動</text>
-<text x="346" y="813" font-size="15" text-anchor="middle" fill="#566173">等人處理</text>
+<rect x="154" y="734" width="124" height="104" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="216" y="769" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">warn</text>
+<text x="216" y="792" font-size="15" text-anchor="middle" fill="#566173">標黃</text>
+<text x="216" y="813" font-size="15" text-anchor="middle" fill="#566173">照走</text>
+<rect x="286" y="734" width="124" height="104" rx="10" fill="#fde8e8" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="348" y="769" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">fail</text>
+<text x="348" y="792" font-size="15" text-anchor="middle" fill="#566173">節點不啟動</text>
+<text x="348" y="813" font-size="15" text-anchor="middle" fill="#566173">等人處理</text>
 <rect x="440" y="734" width="124" height="104" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
 <text x="502" y="758.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">waived</text>
 <text x="502" y="781.5" font-size="15" text-anchor="middle" fill="#566173">人放行</text>
@@ -70,7 +70,7 @@
 <rect x="576" y="734" width="124" height="104" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
 <text x="638" y="779.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">pending</text>
 <text x="638" y="802.5" font-size="15" text-anchor="middle" fill="#566173">還沒判定</text>
-<polyline points="408,786 440,786" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#aa)"/>
+<polyline points="410,786 440,786" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#aa)"/>
 <rect x="24" y="878" width="212" height="130" rx="10" fill="#fde8e8" stroke="#b91c1c" stroke-width="1.5"/>
 <text x="130" y="905" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">檢查器自己壞掉</text>
 <text x="130" y="928" font-size="15" text-anchor="middle" fill="#566173">例外被翻成看得見的</text>
