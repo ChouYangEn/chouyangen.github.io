@@ -425,6 +425,7 @@ style 14 的日誌頁把頁數與分類放在網址（`log.html?cat=games&page=2
 | `identity` | `{ "text": { "zh", "en" }, "draft": true }` | 首頁的主線一句；`draft` 時標「草稿」 |
 | `capabilities` | `[{ "id", "label": { "zh", "en" }, "text": { "zh", "en" } 或 null, "placeholder": true }]` | 關於頁「能做的事」；`placeholder` 或沒有 `text` 時畫成待補 |
 | `play` | `[{ "id", "label", "text", "url": null, "placeholder": true, "icon": "drone" }]` | 作品頁的小遊戲區；`url` 是 null 或 `placeholder` 時不連結；`icon` 選填，版型用它畫一張小預覽（style 14 認得 `drone`、`car`、`star`，不認得的畫成一般方塊） |
+| `contact` | `{ "email": "…" 或 null, "links": [{ "label": { "zh", "en" }, "url": "https://…" 或 null }] }` | 聯絡方式。style 14 的關於頁「找到我」只畫有真的網址的（`https://`、`mailto:`）；`url` 是 null 或空的就當成留著的空位，畫面上什麼都不出現（不寫「待補」） |
 
 studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日誌目前直接改 JSON 和 `.md`，再跑 `node tools/check-site.mjs`。
 
