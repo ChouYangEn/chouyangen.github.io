@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 文章 | 寫作頁上的一篇；`kind` 是 `article`（原創）、`tutorial`（教學）、`note`（精選筆記，要 `source`）、`research`（研究，可寫 `adr`） | `data/posts.json` ＋ `posts/<id>.<zh\|en>.md` |
 | 研究 | `kind: "research"`：寫到決策紀錄的深度；寫作頁置頂、有 `adr` 就在正文前畫 ADR 卡 | 同上，加 `adr` |
-| 專欄系列 | 一組照順序讀的文章（通常是研究）；專欄頁 `column.html` 列出、文章頁多一條「第 N 篇」系列列 | `data/columns.json` ＋ 每一集文章的 `series` |
+| 專欄系列 | 一組照順序讀的文章（通常是研究，也可以是任何 `kind`；專欄頁一個主題一個區塊）；專欄頁 `column.html` 列出、文章頁多一條「第 N 篇」系列列 | `data/columns.json` ＋ 每一集文章的 `series` |
 
 `series` 只用在專欄；主題頁的「學習路線」是另一件事，寫在 `data/site.json` 的 `topics[].path`。
 

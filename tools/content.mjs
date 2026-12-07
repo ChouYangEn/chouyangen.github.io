@@ -11,6 +11,7 @@ import { SHOW } from '../core/topics.js';
 import { parseMarkdown, quotedText, headings, textLength, safeHref, safeSrc } from '../core/markdown.js';
 import { STATUSES as TRAVEL_STATUSES, COUNTRY } from '../core/travel.js';
 import { SERIES_STATUSES } from '../core/columns.js';
+import { RATING_MAX } from '../core/gallery.js';
 
 export const FILES = { site: 'data/site.json', projects: 'data/lab-projects.json', activity: 'data/activity.json', posts: 'data/posts.json', log: 'data/log.json', columns: 'data/columns.json' };
 /** 文章正文放這裡：posts/<id>.<lang>.md，不寫檔頭。 */
@@ -131,6 +132,7 @@ export function validate(site, data, root = '.') {
     if (p.icon != null) validateIcon(p.icon, at, errors, local);
     if (p.showcase != null) bad(SHOWCASES.includes(p.showcase), `${at}：showcase 只能是 ${SHOWCASES.join(' 或 ')}`);
     if (p.members != null) validateMembers(p.members, at, errors, local);
+    validateRating(p.rating, at, errors);
   }
 
   bad(both(site.intro), '網站文字：自我介紹的中文和英文都要填');
@@ -611,7 +613,11 @@ export function validateIcon(icon, at, errors, local) {
   if (typeof icon.glyph !== 'string' || !icon.glyph.trim() || [...icon.glyph.trim()].length > 2) errors.push(`${at}：標誌的 glyph 要是一到兩個字`);
   for (const k of ['fg', 'bg']) if (icon[k] != null && !COLOR.test(icon[k])) errors.push(`${at}：標誌的 ${k} 要像 #2255D6`);
 }
-/** 合集（例如 PersonalToolZoo）裡的每一件：代號、中英標題與簡介、連結；icon、image（真的介面截圖）、version、tags、download（發佈頁，https://）可選。 */
+/** 站長推薦（rating）：可以不寫或 null（卡片上就沒有推薦標籤）；寫了要是 1 到 RATING_MAX 的整數。作品和合集成員都可以寫。 */
+export function validateRating(rating, at, errors) {
+  if (rating != null && !(Number.isInteger(rating) && rating >= 1 && rating <= RATING_MAX)) errors.push(`${at}：推薦（rating）要是 1 到 ${RATING_MAX} 的整數，或整個拿掉`);
+}
+/** 合集（例如 PersonalToolZoo）裡的每一件：代號、中英標題與簡介、連結；icon、image（真的介面截圖）、version、tags、download（發佈頁，https://）、rating（站長推薦 1–5）可選。 */
 export function validateMembers(members, at, errors, local) {
   if (!Array.isArray(members)) return errors.push(`${at}：members 要是一個清單`);
   const ids = new Set();
@@ -628,6 +634,7 @@ export function validateMembers(members, at, errors, local) {
     if (m.icon != null) validateIcon(m.icon, mat, errors, local);
     if (m.tags != null && !(Array.isArray(m.tags) && m.tags.every(x => typeof x === 'string' && x.trim()))) errors.push(`${mat}：標籤格式不對`);
     if (m.version != null && typeof m.version !== 'string') errors.push(`${mat}：version 要是文字`);
+    validateRating(m.rating, mat, errors);
   }
 }
 

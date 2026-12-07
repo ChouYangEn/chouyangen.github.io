@@ -10,7 +10,7 @@ import { loadSite, createGallery } from '../core/site.js';
 import { unfiltered, moods, firstSentence, techTags } from '../core/gallery.js';
 import { HUB } from '../core/games.js';
 import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, iconBox, peekCard, mountPeek, blocksFor, footerStage, categoryOf,
-  LOAD, keepTheme } from './chapters.js';
+  LOAD, keepTheme, markRow, withRating } from './chapters.js';
 import { upcomingSection } from './upcoming.js';
 
 // activity gives project.live (latest release, archived, last update) for the status on each card; without it the status is left out
@@ -90,10 +90,10 @@ const tile = p => {
   // a collection (members, e.g. PersonalToolZoo) is one wide tile with its members' marks; it opens its own page, where every member is shown
   const many = p.members?.length ? p.members : null;
   const link = many ? { href: `project.html?id=${p.slug}` } : linkAttrs(site, p);
-  const label = many ? `${t(words.seeMembers, { n: many.length })}：${title}` : `${open}：${title}`;
+  const label = withRating(site, p, many ? `${t(words.seeMembers, { n: many.length })}：${title}` : `${open}：${title}`);
   const a = el('a', { class: `t item${p.focus || many ? ' c2' : ''}${p.cover ? ' has-shot' : ''}${many ? ' collection' : ''}`, ...link, 'data-peek': title, 'aria-label': label },
     shotOf(p),
-    el('div', { class: 'top' }, iconBox(site, p), many ? placeOf({ external: false }) : placeOf(p)),
+    el('div', { class: 'top' }, markRow(site, p), many ? placeOf({ external: false }) : placeOf(p)),
     metaLine(p),
     el('b', { class: `name${p.focus ? ' bigname' : ''}` }, title),
     p.blurb && el('span', { class: 'blurb' }, t(p.blurb)),
@@ -111,7 +111,7 @@ const hardCard = p => {
   const line = pick ? firstSentence(t(pick)) : '';
   return el('article', { class: `t c2 item hard${p.cover ? ' has-shot' : ''}`, 'aria-labelledby': id },
     shotOf(p),
-    el('div', { class: 'top' }, iconBox(site, p), placeOf(p)),
+    el('div', { class: 'top' }, markRow(site, p), placeOf(p)),
     metaLine(p, 'k meta'),
     el('h3', { class: 'name bigname', id }, title),
     el('p', { class: 'p', style: 'font-size:14px' }, t(p.summary)),

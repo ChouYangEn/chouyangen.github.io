@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900" width="720" height="900" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">20 段階梯：由嚴到鬆，配到就從兩邊移除</title>
+<desc id="d">排名榜校名與標準機構清單一對一比對：第 1 到 2 段清理後完全相等直接採用；第 3 到 20 段用 6 種演算法、門檻從 0.975 降到 0.8，候選先過 LLM 查證；確認的配對從兩張表移除，下一段只比剩下的；最後與去年人工答案對帳，有疑慮的交給人</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3d4756"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="a-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#566173"/></marker></defs>
+<rect x="1" y="1" width="718" height="898" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="360" y="40" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">20 段階梯：由嚴到鬆，配到就從兩邊移除</text>
+<rect x="70" y="62" width="240" height="50" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="190" y="93.3" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">排名榜上的校名</text>
+<rect x="330" y="62" width="240" height="50" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="450" y="93.3" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">標準機構清單</text>
+<path d="M190,112 L190,132 L290,132 L290,154" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<path d="M450,112 L450,132 L350,132 L350,154" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="70" y="156" width="500" height="78" rx="10" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+<text x="320" y="189.9" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">第 1–2 段：清理後完全相等</text>
+<text x="320" y="213.4" font-size="16" text-anchor="middle" fill="#3d4756">直接採用，不問 AI</text>
+<path d="M320,234 L320,260" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="70" y="264" width="500" height="78" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="320" y="297.9" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">第 3–20 段：模糊比對</text>
+<text x="320" y="321.4" font-size="16" text-anchor="middle" fill="#3d4756">6 種演算法 · 門檻 0.975 → 0.8</text>
+<path d="M320,342 L320,368" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="70" y="372" width="500" height="100" rx="10" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+<text x="320" y="405.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">LLM 查證</text>
+<text x="320" y="429" font-size="16" text-anchor="middle" fill="#3d4756">是 → 採用</text>
+<text x="320" y="451.7" font-size="16" text-anchor="middle" fill="#3d4756">否／不確定 → 留在表裡</text>
+<path d="M320,472 L320,498" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="70" y="502" width="500" height="78" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="320" y="535.9" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">配到的從兩張表移除</text>
+<text x="320" y="559.4" font-size="16" text-anchor="middle" fill="#3d4756">下一段只比剩下的</text>
+<path d="M570,541 L632,541 L632,303 L572,303" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a-blue)"/>
+<text transform="rotate(90 644 422)" x="644" y="422" font-size="15" text-anchor="middle" fill="#1d4ed8" font-weight="700">下一段</text>
+<path d="M320,580 L320,606" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="70" y="610" width="500" height="100" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="320" y="643.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">與去年的人工答案對帳</text>
+<text x="320" y="667" font-size="16" text-anchor="middle" fill="#3d4756">正確 · 疑慮 · 遺失回填</text>
+<text x="320" y="689.7" font-size="16" text-anchor="middle" fill="#3d4756">新增 · 疑似新增機構</text>
+<path d="M320,710 L320,736" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="70" y="740" width="500" height="78" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="320" y="773.9" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">有疑慮的交給人</text>
+<text x="320" y="797.4" font-size="16" text-anchor="middle" fill="#3d4756">分五類的 Excel 交接檔</text>
+<text x="360" y="858" font-size="16" text-anchor="middle" fill="#b91c1c" font-weight="700">門檻是經驗值，沒有標註集可以量準確率</text>
+</svg>

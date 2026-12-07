@@ -1,6 +1,40 @@
 {
   "series": [
     {
+      "id": "research-data-platform",
+      "title": { "zh": "從報表腳本到研究資料平台", "en": "From report scripts to a research data platform" },
+      "dek": {
+        "zh": "把一組人工接力的報表腳本，改成可續跑、可驗證的工作流平台：工作流引擎、資料契約閘門、給同事用的 SDK，以及一個人加上許多 AI agent 是怎麼做出來的。",
+        "en": "Turning a set of report scripts relayed by hand into a workflow platform that can resume and be verified: the workflow engine, the data-contract gate, an SDK for colleagues, and how one person with many AI agents built it."
+      },
+      "intro": {
+        "zh": "四篇各講一層：問題、比較過的選項、決定與理由、代價，以及還沒驗證的。這是我在臺灣大學擔任研究助理時做的內部平台，所以文中不寫同事姓名、內部主機與資料表；例子都改寫成通用的版本。數字都帶出處，分成「靜態數出來的」與「專案自己的紀錄」；平台仍在第一階段，單機、沒有 CI，這些限制每一篇都照實列出。程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責。",
+        "en": "Four episodes, one layer each: the problem, the options compared, the decision and its reasons, the cost, and what is still unverified. This is an internal platform I built as a research assistant at National Taiwan University, so the text names no colleagues, internal hosts or tables, and the examples are rewritten as generic ones. Every number comes with its source, either \"counted statically\" or \"the project's own record\"; the platform is still at its first stage, on one machine and without CI, and each episode lists those limits plainly. Much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine."
+      },
+      "status": "ongoing",
+      "episodes": ["col-dp-1-workflow", "col-dp-2-contract-gate", "col-dp-3-plugin-sdk", "col-dp-4-ai-lanes"]
+    },
+    {
+      "id": "ai-engineering-method",
+      "title": { "zh": "AI 協作的工程方法", "en": "Engineering with AI agents" },
+      "dek": {
+        "zh": "每個人都在用 AI，有差別的是怎麼用：隔離、閘門、自己寫一次迴圈、把交接寫成 agent 讀得懂的文件。",
+        "en": "Everyone uses AI; what differs is how: isolation, gates, writing the loop by hand once, and handoff notes an agent can actually use."
+      },
+      "intro": {
+        "zh": "第一篇是總覽，把我實際在做的六件事收成一頁；後面四篇各把其中一件講深：一個 agent 一個 worktree、閘門比 agent 數量重要、自己寫 agent 迴圈學到的事，以及一篇讀 context engineering 的精選筆記。它們是心得與做法，不是研究報告；證據只有我自己的專案，寫的都是做過的事。程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責。",
+        "en": "The first episode is the overview, six things I actually do on one page; the next four each take one of them further: one worktree per agent, why gates matter more than agent count, what writing my own agent loop taught me, and a curated note on context engineering. They are practice and reflection rather than research reports; the only evidence is my own projects, and everything written is something I have done. Much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine."
+      },
+      "status": "ongoing",
+      "episodes": [
+        "how-i-direct-coding-agents",
+        "one-worktree-per-agent",
+        "gates-over-agent-count",
+        "own-agent-loop",
+        "curated-context-engineering"
+      ]
+    },
+    {
       "id": "ai-harness",
       "title": { "zh": "讓 AI 更好用：從 SDK 到 harness", "en": "Making AI more usable: from SDK to harness" },
       "dek": {
@@ -60,6 +94,62 @@
         "col-dpa-5-beyond",
         "col-dpa-6-lookalikes"
       ]
+    },
+    {
+      "id": "legacy-modernization",
+      "title": { "zh": "接手一套不敢動的舊系統", "en": "Taking over a legacy system nobody dares touch" },
+      "dek": {
+        "zh": "約 16.5 萬行、42 個分析、幾乎沒有測試的舊版計量系統：先編號與救援，再做出標準答案與逐格比對，最後把近三百個選項收成一份規格。",
+        "en": "A legacy bibliometrics system of about 165,000 lines and 42 analyses with almost no tests: IDs and a rescue first, then reference answers and a cell-by-cell comparison, and finally nearly three hundred options folded into one specification."
+      },
+      "intro": {
+        "zh": "三篇照做的順序寫，回答三個問題：先動哪裡、搬對了沒、要搬的到底有幾樣。先講邊界：遷移本身沒有完成，沒有任何舊流程下線；做完並交接出去的是盤點、救援、標準答案工具、比對框架與規格。數字都帶出處，分清楚哪些是數出來的、哪些是專案自己的紀錄。文中不寫內部代號、主機、資料庫與同事姓名。程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責；舊的分析邏輯是前人寫的，我沒有修改。",
+        "en": "Three episodes in the order the work was done, answering three questions: where to move first, whether a port is correct, and how many things there really are to port. The boundary first: the migration itself is not finished and no legacy workflow has been retired; what was finished and handed over is the inventory, the rescue, the reference-answer tool, the comparison harness and the specification. Numbers come with their source, separating what was counted from what is the project's own record. Internal codenames, hosts, databases and colleagues' names are left out. Much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine; the old analysis logic was written by my predecessors and I did not modify it."
+      },
+      "status": "ongoing",
+      "episodes": ["col-lm-1-inventory", "col-lm-2-oracle", "col-lm-3-spec"]
+    },
+    {
+      "id": "entity-resolution",
+      "title": { "zh": "兩個機構名是不是同一個", "en": "Are these two institution names the same?" },
+      "dek": {
+        "zh": "從一個中止的模型實驗，到 20 段的一對一階梯與 LLM 查證層，再到一顆兩個系統共用的字串比對函式庫。",
+        "en": "From a model experiment that was stopped, to a 20-stage one-to-one ladder with an LLM verification layer, to a string-matching library shared by two systems."
+      },
+      "intro": {
+        "zh": "三篇照時間寫同一個問題的三個尺度：一筆判定要帶理由；一整批配對要分成確定的、要查證的、要給人的；一顆共用函式庫要讓所有流程對同一件事給同一個答案。文中沒有任何準確率數字，因為沒有標註集；有的是對帳、對照與紀錄，數字都帶出處。機構名一律是編的例子，真實的機構清單、正規化規則表與同事姓名不放。前兩篇的工具多半是我自己寫的（部分草稿由聊天式 AI 起草）；2026 年 6 月之後的盤點、套件升版與函式庫後期，程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責。",
+        "en": "Three episodes in order of time, on one question at three scales: a single decision has to carry its reason; a whole batch of matches has to be divided into the certain, the to-be-verified and the for-a-person; a shared library has to make every pipeline give the same answer to the same thing. There is not one accuracy figure in the text, because there is no labelled set; what there is is reconciliation, parity and records, and numbers come with their source. Institution names are always made-up examples; real institution lists, the normalisation rule table and colleagues' names are left out. The tools in the first two episodes were mostly written by me (some drafts began with a chat AI); from June 2026 on, in the inventory, the package upgrades and the library's late period, much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine."
+      },
+      "status": "ongoing",
+      "episodes": ["col-er-1-rules", "col-er-2-ladder", "col-er-3-library"]
+    },
+    {
+      "id": "servers-and-services",
+      "title": { "zh": "伺服器與服務架構", "en": "Servers and services" },
+      "dek": {
+        "zh": "服務要怎麼放出去才安全、才交接得了：單一入口與多層圍籬，以及把自己的模型經由通道開給外面用。",
+        "en": "How to put services on the network so they stay safe and can be handed over: a single entry with layered fences, and opening my own model to the outside through a tunnel."
+      },
+      "intro": {
+        "zh": "兩個情境、同一組原則：後端只聽本機、對外只留一個入口、防線不只一層。第一篇是實驗室伺服器的重新規劃與交接，第二篇是把自己 GPU 上的模型經由通道開給外面用；第三篇架設筆記還在規劃。實驗室那台機器正在使用，為了不替它畫地圖，文中不寫位址、埠號、主機名與版本，也不寫哪一項防護還沒收尾，只寫重架與備份還原的驗證還在進行。程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責。",
+        "en": "Two settings, one set of principles: backends listen on localhost only, there is a single way in from outside, and there is more than one line of defence. The first episode is the re-planning and handoff of a lab server; the second opens the model on my own GPU to outside users through a tunnel; a third, set-up notes, is planned. The lab server is in use, so as not to draw a map of it the text gives no addresses, ports, hostnames or versions and does not say which protection is still unfinished, only that verifying the rebuild and a backup-and-restore is still in progress. Much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine."
+      },
+      "status": "ongoing",
+      "episodes": ["lab-server-rebuild", "local-llm-behind-a-tunnel", "server-setup-notes"]
+    },
+    {
+      "id": "quant-validation",
+      "title": { "zh": "把運氣和 alpha 分開", "en": "Separating luck from alpha" },
+      "dek": {
+        "zh": "個人量化研究平台的驗證流程：成敗條件先寫死的七關階梯、一次假陽性的追查，以及和舊引擎逐位元對照的新回測核心。107 個變體登記，走完七關的只有 1 個，而且只列為紙上觀察。",
+        "en": "The validation process of a personal quant research platform: a seven-gate ladder with pass and fail conditions fixed in advance, the tracing of one false positive, and a new backtest core compared bit for bit with the old engine. 107 variants registered; only 1 went through all seven gates, and it is on paper watch only."
+      },
+      "intro": {
+        "zh": "兩篇寫的都是「怎麼否決一個想法」，不是任何一支策略。先講邊界：我不宣稱任何策略能獲利；這裡不寫策略規則、參數、標的與報酬率，沒有可以拿去交易的東西，也不是投資建議。到目前為止的產出，是可以重跑、可以追溯的負結果。數字都帶出處，分清楚哪些是從帳上數出來的、哪些是專案紀錄的轉述。程式大量由 AI coding agent 協作實作，核心做法也多半是 AI 提案；假說、成本假設、取捨與驗收由我負責。",
+        "en": "Both episodes are about how to reject an idea, not about any strategy. The boundary first: I do not claim that any strategy is profitable; no strategy rules, parameters, instruments or returns are written here, nothing can be traded from it, and it is not investment advice. The output so far is negative results that can be re-run and traced. Numbers come with their source, separating what was counted from the ledgers from what is relayed from project records. Much of the code is implemented with AI coding agents, and most of the core approach was proposed by AI as well; the hypotheses, cost assumptions, trade-offs and acceptance are mine."
+      },
+      "status": "ongoing",
+      "episodes": ["col-qv-1-ladder", "col-qv-2-autopsy"]
     }
   ]
 }

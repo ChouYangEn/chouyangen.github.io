@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 846" width="720" height="846" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Inventory and rescue first, then a replacement order</title>
+<desc id="d">Five steps after taking over: IDs and four documents, a dependency map, rescuing the only copies, removing noise without rewriting history, and a replacement order by blast radius; the analysis code itself is unchanged</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3d4756"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="a-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#566173"/></marker></defs>
+<rect x="1" y="1" width="718" height="844" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="360" y="40" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">Inventory and rescue first, then a replacement order</text>
+<rect x="90" y="64" width="540" height="96" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="360" y="95.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">At takeover</text>
+<text x="360" y="119" font-size="16" text-anchor="middle" fill="#3d4756">~165,000 lines · 42 analyses</text>
+<text x="360" y="141.7" font-size="16" text-anchor="middle" fill="#3d4756">almost no tests or documents</text>
+<path d="M360,160 L360,188" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="90" y="190" width="540" height="96" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="360" y="221.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">1 · IDs and four documents</text>
+<text x="360" y="245" font-size="16" text-anchor="middle" fill="#3d4756">packages, modes, analyses, interfaces,</text>
+<text x="360" y="267.7" font-size="16" text-anchor="middle" fill="#3d4756">metrics, databases: each has an ID</text>
+<path d="M360,286 L360,314" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="90" y="316" width="540" height="96" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="360" y="347.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">2 · Dependency map</text>
+<text x="360" y="371" font-size="16" text-anchor="middle" fill="#3d4756">who is depended on by the most projects</text>
+<text x="360" y="393.7" font-size="16" text-anchor="middle" fill="#3d4756">which databases each mode needs</text>
+<path d="M360,412 L360,440" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="90" y="442" width="540" height="96" rx="10" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+<text x="360" y="473.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">3 · Rescue the only copies</text>
+<text x="360" y="497" font-size="16" text-anchor="middle" fill="#3d4756">7 source files + 3 resources, in-house packages</text>
+<text x="360" y="519.7" font-size="16" text-anchor="middle" fill="#3d4756">committed, with protection tags</text>
+<path d="M360,538 L360,566" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="90" y="568" width="540" height="96" rx="10" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+<text x="360" y="599.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">4 · Remove noise, keep history</text>
+<text x="360" y="623" font-size="16" text-anchor="middle" fill="#3d4756">tracked files 3,558 → 2,132</text>
+<text x="360" y="645.7" font-size="16" text-anchor="middle" fill="#3d4756">1,426 build outputs untracked, files stay on disk</text>
+<path d="M360,664 L360,692" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="90" y="694" width="540" height="96" rx="10" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+<text x="360" y="725.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">5 · Replacement order</text>
+<text x="360" y="749" font-size="16" text-anchor="middle" fill="#3d4756">single analyses move first</text>
+<text x="360" y="771.7" font-size="16" text-anchor="middle" fill="#3d4756">the most-depended-on library moves last</text>
+<text x="360" y="824" font-size="16" text-anchor="middle" fill="#15803d" font-weight="700">Old analysis code: 0 changes</text>
+</svg>

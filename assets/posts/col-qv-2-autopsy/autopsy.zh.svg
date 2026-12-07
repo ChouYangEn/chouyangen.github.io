@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 744" width="720" height="744" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">假陽性解剖：從結果端往回追</title>
+<desc id="d">六個測試軸只有一格為正，獲利因子 1.397；拆損益發現 3 筆交易的合計高於全部 26,214 筆的總和；追到一條外匯報價序列被接錯；隔離後重算獲利因子 0.828、六軸全負；之後建立三道防護：來源掃描只標候選、集中度檢查拿掉最大貢獻者、快取指紋在名單改動時自動重算</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3d4756"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="a-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#566173"/></marker></defs>
+<rect x="1" y="1" width="718" height="742" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="360" y="40" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">假陽性解剖：從結果端往回追</text>
+<rect x="100" y="62" width="520" height="78" rx="10" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+<text x="360" y="95.9" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">唯一為正的一格</text>
+<text x="360" y="119.4" font-size="16" text-anchor="middle" fill="#3d4756">六個測試軸，獲利因子 1.397</text>
+<path d="M360,140 L360,166" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="100" y="168" width="520" height="100" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="360" y="201.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">拆損益</text>
+<text x="360" y="225" font-size="16" text-anchor="middle" fill="#3d4756">3 筆交易 ＞ 全部 26,214 筆的總和</text>
+<text x="360" y="247.7" font-size="16" text-anchor="middle" fill="#3d4756">最大的單一商品佔總損益 143%</text>
+<path d="M360,268 L360,294" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="100" y="296" width="520" height="100" rx="10" fill="#fdecec" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="360" y="329.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">一條報價序列被接錯</text>
+<text x="360" y="353" font-size="16" text-anchor="middle" fill="#3d4756">在兩個水準之間來回跳</text>
+<text x="360" y="375.7" font-size="16" text-anchor="middle" fill="#3d4756">遠在真實區間之外</text>
+<path d="M360,396 L360,422" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="100" y="424" width="520" height="78" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="360" y="457.9" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">隔離後重算</text>
+<text x="360" y="481.4" font-size="16" text-anchor="middle" fill="#3d4756">獲利因子 0.828 · 六軸全負</text>
+<path d="M360,502 L360,526" fill="none" stroke="#566173" stroke-width="2"/>
+<text x="360" y="550" font-size="17" text-anchor="middle" fill="#1c2430" font-weight="700">之後的三道防護</text>
+<rect x="30" y="566" width="208" height="110" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="134" y="604.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">來源掃描</text>
+<text x="134" y="628" font-size="16" text-anchor="middle" fill="#3d4756">只標候選</text>
+<text x="134" y="650.7" font-size="16" text-anchor="middle" fill="#3d4756">不自動刪</text>
+<rect x="256" y="566" width="208" height="110" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="360" y="604.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">集中度檢查</text>
+<text x="360" y="628" font-size="16" text-anchor="middle" fill="#3d4756">拿掉最大</text>
+<text x="360" y="650.7" font-size="16" text-anchor="middle" fill="#3d4756">貢獻者再看</text>
+<rect x="482" y="566" width="208" height="110" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="586" y="604.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">快取指紋</text>
+<text x="586" y="628" font-size="16" text-anchor="middle" fill="#3d4756">名單一改</text>
+<text x="586" y="650.7" font-size="16" text-anchor="middle" fill="#3d4756">舊結果重算</text>
+<text x="360" y="718" font-size="15" text-anchor="middle" fill="#3d4756">獲利因子出自成本口徑有缺陷的舊框架，只引用前後的差異</text>
+</svg>

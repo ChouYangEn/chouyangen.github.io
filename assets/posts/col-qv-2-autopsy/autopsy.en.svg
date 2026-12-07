@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 744" width="720" height="744" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Autopsy of a false positive: tracing back from the result</title>
+<desc id="d">Of six test axes only one cell was positive, with a profit factor of 1.397; breaking down the profit showed 3 trades making more than the sum of all 26,214; the trail led to a mis-wired foreign-exchange quote series; recomputed after quarantine the profit factor was 0.828 and all six axes were negative; three guards followed: a source scan that only flags candidates, a concentration check that removes the largest contributor, and a cache fingerprint that recomputes when the list changes</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3d4756"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="a-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#566173"/></marker></defs>
+<rect x="1" y="1" width="718" height="742" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="360" y="40" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">Autopsy of a false positive: tracing back from the result</text>
+<rect x="100" y="62" width="520" height="78" rx="10" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+<text x="360" y="95.9" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">The only positive cell</text>
+<text x="360" y="119.4" font-size="16" text-anchor="middle" fill="#3d4756">six test axes, profit factor 1.397</text>
+<path d="M360,140 L360,166" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="100" y="168" width="520" height="100" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="360" y="201.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Break down the profit</text>
+<text x="360" y="225" font-size="16" text-anchor="middle" fill="#3d4756">3 trades &gt; the sum of all 26,214</text>
+<text x="360" y="247.7" font-size="16" text-anchor="middle" fill="#3d4756">largest instrument = 143% of total profit</text>
+<path d="M360,268 L360,294" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="100" y="296" width="520" height="100" rx="10" fill="#fdecec" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="360" y="329.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">One quote series was mis-wired</text>
+<text x="360" y="353" font-size="16" text-anchor="middle" fill="#3d4756">jumping between two price levels</text>
+<text x="360" y="375.7" font-size="16" text-anchor="middle" fill="#3d4756">far outside its real range</text>
+<path d="M360,396 L360,422" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="100" y="424" width="520" height="78" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="360" y="457.9" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Recompute after quarantine</text>
+<text x="360" y="481.4" font-size="16" text-anchor="middle" fill="#3d4756">profit factor 0.828 · all six axes negative</text>
+<path d="M360,502 L360,526" fill="none" stroke="#566173" stroke-width="2"/>
+<text x="360" y="550" font-size="17" text-anchor="middle" fill="#1c2430" font-weight="700">The three guards that followed</text>
+<rect x="30" y="566" width="208" height="110" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="134" y="604.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Source scan</text>
+<text x="134" y="628" font-size="16" text-anchor="middle" fill="#3d4756">flags candidates</text>
+<text x="134" y="650.7" font-size="16" text-anchor="middle" fill="#3d4756">deletes nothing</text>
+<rect x="256" y="566" width="208" height="110" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="360" y="604.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Concentration</text>
+<text x="360" y="628" font-size="16" text-anchor="middle" fill="#3d4756">drop the largest</text>
+<text x="360" y="650.7" font-size="16" text-anchor="middle" fill="#3d4756">contributor, re-check</text>
+<rect x="482" y="566" width="208" height="110" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="586" y="604.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Cache fingerprint</text>
+<text x="586" y="628" font-size="16" text-anchor="middle" fill="#3d4756">list changes →</text>
+<text x="586" y="650.7" font-size="16" text-anchor="middle" fill="#3d4756">old results recompute</text>
+<text x="360" y="718" font-size="15" text-anchor="middle" fill="#3d4756">Profit factors come from an old framework with a flawed cost basis; cite the difference only</text>
+</svg>
