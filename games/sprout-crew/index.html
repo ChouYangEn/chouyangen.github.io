@@ -171,14 +171,14 @@
   </div>
 </div>
 <div class="overlay" id="pause">
-  <div class="card">
+  <div class="card" data-promo>
     <div class="logo" style="font-size:32px" data-i="paused"></div>
     <p class="goal" data-i="goal"></p>
     <button class="go" id="resume" data-i="resume"></button>
   </div>
 </div>
 <div class="overlay" id="done">
-  <div class="card">
+  <div class="card" data-promo>
     <div class="logo" style="font-size:32px" id="doneTitle"></div>
     <div class="stars" id="doneStars"></div>
     <div class="big" id="doneSeeds"></div>
@@ -1614,5 +1614,6 @@ window.__sprout = {
   screen: (x, z, y = 0.35) => toScreen(x, y, z).slice(0, 2), cellCenter: c => [cx(c % GW), cz((c / GW) | 0)], pads: padCells.slice(),
 };
 </script>
+<script type="module" src="../shared/promo.js" data-corner="tr" data-y="50"></script>
 </body>
 </html>

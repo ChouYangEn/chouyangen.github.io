@@ -104,14 +104,14 @@
   <a class="back" href="../../">&larr; back to the site</a>
 </div>
 
-<div id="done" class="card" hidden>
+<div id="done" class="card" hidden data-promo>
   <h2>Course clear! <span lang="zh-Hant" style="font-size:20px">完成</span></h2>
   <div class="stat" id="doneTime">0:00.0</div>
   <div class="best" id="doneBest"></div>
   <div class="row"><button class="big" id="again">Fly again</button><button class="big alt" id="free">Free flight</button></div>
 </div>
 
-<div id="paused" class="card" hidden>
+<div id="paused" class="card" hidden data-promo>
   <h2>Paused <span lang="zh-Hant" style="font-size:20px">暫停</span></h2>
   <p class="sub">Press <kbd>Esc</kbd> or tap to keep flying.</p>
   <div class="row"><button class="big" id="resume">Resume</button><button class="big alt" id="restart">Restart</button></div>
@@ -978,5 +978,6 @@ run();
 window.__skyhop = { stats, worldVerts, rings: rings.map(({ x, y, z }) => ({ x, y, z })),
   get state() { return { state, ringIdx, runTime, x: D.x, y: D.y, z: D.z, yaw: D.yaw, quality, w: canvas.width, h: canvas.height }; } };
 </script>
+<script type="module" src="../shared/promo.js" data-corner="tr" data-x="100"></script>
 </body>
 </html>

@@ -119,14 +119,14 @@
   </div>
 </div>
 <div class="overlay" id="pause">
-  <div class="card">
+  <div class="card" data-promo>
     <div class="logo" style="font-size:34px">PAUSED</div>
     <div class="sub">暫停 &middot; the river waits for you</div>
     <button class="go" id="resume">Resume 繼續</button><button class="go alt" id="restartP">Restart</button>
   </div>
 </div>
 <div class="overlay" id="win">
-  <div class="card">
+  <div class="card" data-promo>
     <div class="logo" style="font-size:32px">HARBOUR!<span style="font-size:18px;margin-top:6px">抵達港口</span></div>
     <div class="stars" id="winStars"></div>
     <div class="big" id="winScore">0</div>
@@ -1354,5 +1354,6 @@ window.paperBoat = { boat, perf, lanterns, rocks, pads, get got() { return got; 
   get finished() { return finished; }, get playing() { return playing; }, RL };
 raf = requestAnimationFrame(frame);
 </script>
+<script type="module" src="../shared/promo.js" data-corner="tr" data-x="92"></script>
 </body>
 </html>
