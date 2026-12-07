@@ -205,7 +205,7 @@
       "since": "2026-12-07",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "全部測試 147 個通過"
+      "last_result": "全部測試 145 個通過（含 studio）"
     },
     {
       "id": "games-browser",
