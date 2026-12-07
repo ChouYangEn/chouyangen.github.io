@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="540" viewBox="0 0 1000 540" role="img" aria-labelledby="t d">
+<title id="t">ACA 的時間線：2025-06 到 2026-10，四條設計線各自出現與重整的時間</title>
+<desc id="d">一條從 2025 年 6 月到 2026 年 10 月的水平時間軸。上方標記：2025-06-17 專案起點與事件目錄；2025-07-10 自寫的 SingletonEventManager；2025-07-24 FSM 實驗並接進主視窗、欄位勾選改走事件；2025-08-07 規則樹以 Composite 重建；2025-08-20 到 26 Command 自動化框架；2025-10-29 自動化接進 ACA 並留下「應重新考慮更簡單做法」的註記；2025-11-03 PRIS 約束樹接進規則樹。下方標記：2025-07-11 虛擬捲動 Treeview 實驗；2025-08-05 規則樹第一版；2025-09-01 事件管理器抽成套件；2026-04-22 到 05-04 規則樹清理十二階段與 strangler 分支；2026-06-18 到 24 Treeview 分析、重寫、抽成 pip 套件；2026-06-29 SDK 升到 0.9.1；2026-10-13 最後一次合併。</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.bg{fill:#ffffff;stroke:none}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+.grp{fill:rgba(43,95,217,.04);stroke:#2b5fd9;stroke-width:1.1;stroke-dasharray:5 4}
+.bus{fill:rgba(26,127,55,.10);stroke:#1a7f37;stroke-width:1.4}
+</style>
+<line class="fl" x1="40" y1="270" x2="960" y2="270"/>
+<polygon class="head-filled" points="964,270 955,274.5 955,265.5"/>
+<line class="ln" x1="40" y1="266" x2="40" y2="274"/>
+<rect class="bg" x="14.3" y="278" width="49.4" height="14"/>
+<text class="m" x="40" y="288" font-size="10" text-anchor="middle">2025-06</text>
+<line class="ln" x1="130.5" y1="266" x2="130.5" y2="274"/>
+<line class="ln" x1="224" y1="266" x2="224" y2="274"/>
+<line class="ln" x1="317.5" y1="266" x2="317.5" y2="274"/>
+<rect class="bg" x="291.8" y="278" width="49.4" height="14"/>
+<text class="m" x="317.5" y="288" font-size="10" text-anchor="middle">2025-09</text>
+<line class="ln" x1="408" y1="266" x2="408" y2="274"/>
+<line class="ln" x1="501.5" y1="266" x2="501.5" y2="274"/>
+<line class="ln" x1="592" y1="266" x2="592" y2="274"/>
+<rect class="bg" x="566.3" y="278" width="49.4" height="14"/>
+<text class="m" x="592" y="288" font-size="10" text-anchor="middle">2025-12</text>
+<line class="ln" x1="626.1" y1="266" x2="626.1" y2="274"/>
+<line class="ln" x1="660.1" y1="266" x2="660.1" y2="274"/>
+<line class="ln" x1="690.9" y1="266" x2="690.9" y2="274"/>
+<rect class="bg" x="665.2" y="278" width="49.4" height="14"/>
+<text class="m" x="690.9" y="288" font-size="10" text-anchor="middle">2026-03</text>
+<line class="ln" x1="724.9" y1="266" x2="724.9" y2="274"/>
+<line class="ln" x1="757.9" y1="266" x2="757.9" y2="274"/>
+<line class="ln" x1="791.9" y1="266" x2="791.9" y2="274"/>
+<rect class="bg" x="766.2" y="278" width="49.4" height="14"/>
+<text class="m" x="791.9" y="288" font-size="10" text-anchor="middle">2026-06</text>
+<line class="ln" x1="824.9" y1="266" x2="824.9" y2="274"/>
+<line class="ln" x1="858.9" y1="266" x2="858.9" y2="274"/>
+<line class="ln" x1="893" y1="266" x2="893" y2="274"/>
+<line class="ln" x1="925.9" y1="266" x2="925.9" y2="274"/>
+<rect class="bg" x="900.2" y="278" width="49.4" height="14"/>
+<text class="m" x="925.9" y="288" font-size="10" text-anchor="middle">2026-10</text>
+<text class="t" x="40" y="532" font-size="10" text-anchor="start">時間軸不是等比例：2025-06 到 2025-12 佔六成寬度（設計多半發生在這半年），之後壓縮。</text>
+<circle class="init" cx="88.3" cy="270" r="3.5"/>
+<polyline class="ln dash2" points="88.3,264 88.3,226"/>
+<circle class="init" cx="157.6" cy="270" r="3.5"/>
+<polyline class="ln dash2" points="157.6,264 157.6,166"/>
+<circle class="init" cx="199.9" cy="270" r="3.5"/>
+<polyline class="ln dash2" points="199.9,264 199.9,226"/>
+<circle class="init" cx="242.1" cy="270" r="3.5"/>
+<polyline class="ln dash2" points="242.1,264 242.1,106"/>
+<circle class="init" cx="281.3" cy="270" r="3.5"/>
+<polyline class="ln dash2" points="281.3,264 281.3,166"/>
+<circle class="init" cx="492.5" cy="270" r="3.5"/>
+<polyline class="ln dash2" points="492.5,264 492.5,226"/>
+<circle class="init" cx="507.5" cy="270" r="3.5"/>
+<polyline class="ln dash2" points="507.5,264 507.5,166"/>
+<rect class="bg" x="51.7" y="187.5" width="71.1" height="14.5"/>
+<text class="m" x="88.3" y="198" font-size="10.5" text-anchor="middle">2025-06-17</text>
+<rect class="bg" x="64.3" y="202" width="46" height="14"/>
+<text class="t" x="88.3" y="212" font-size="10" text-anchor="middle">專案起點</text>
+<rect class="bg" x="44" y="216.5" width="86.6" height="13.5"/>
+<text class="t" x="88.3" y="226" font-size="9.5" text-anchor="middle">events/ 目錄就在</text>
+<rect class="bg" x="121.1" y="127.5" width="71.1" height="14.5"/>
+<text class="m" x="157.6" y="138" font-size="10.5" text-anchor="middle">2025-07-10</text>
+<rect class="bg" x="94.8" y="142" width="123.6" height="14"/>
+<text class="t" x="157.6" y="152" font-size="10" text-anchor="middle">SingletonEventManager</text>
+<rect class="bg" x="115.6" y="156.5" width="82" height="13.5"/>
+<text class="t" x="157.6" y="166" font-size="9.5" text-anchor="middle">自寫的事件匯流排</text>
+<rect class="bg" x="163.3" y="187.5" width="71.1" height="14.5"/>
+<text class="m" x="199.9" y="198" font-size="10.5" text-anchor="middle">2025-07-24</text>
+<rect class="bg" x="146.9" y="202" width="104" height="14"/>
+<text class="t" x="199.9" y="212" font-size="10" text-anchor="middle">FSM 實驗→接進主視窗</text>
+<rect class="bg" x="157.9" y="216.5" width="82" height="13.5"/>
+<text class="t" x="199.9" y="226" font-size="9.5" text-anchor="middle">勾選欄位改走事件</text>
+<rect class="bg" x="205.5" y="67.5" width="71.1" height="14.5"/>
+<text class="m" x="242.1" y="78" font-size="10.5" text-anchor="middle">2025-08-07</text>
+<rect class="bg" x="177.3" y="82" width="127.6" height="14"/>
+<text class="t" x="242.1" y="92" font-size="10" text-anchor="middle">規則樹以 Composite 重建</text>
+<rect class="bg" x="214.3" y="96.5" width="53.5" height="13.5"/>
+<text class="t" x="242.1" y="106" font-size="9.5" text-anchor="middle">＋迭代框架</text>
+<rect class="bg" x="235" y="127.5" width="90.6" height="14.5"/>
+<text class="m" x="281.3" y="138" font-size="10.5" text-anchor="middle">2025-08-20→26</text>
+<rect class="bg" x="229.9" y="142" width="100.8" height="14"/>
+<text class="t" x="281.3" y="152" font-size="10" text-anchor="middle">Command 自動化框架</text>
+<rect class="bg" x="238.2" y="156.5" width="84.3" height="13.5"/>
+<text class="t" x="281.3" y="166" font-size="9.5" text-anchor="middle">一週內 16 種指令</text>
+<rect class="bg" x="455.9" y="187.5" width="71.1" height="14.5"/>
+<text class="m" x="492.5" y="198" font-size="10.5" text-anchor="middle">2025-10-29</text>
+<rect class="bg" x="452.3" y="202" width="78.4" height="14"/>
+<text class="t" x="492.5" y="212" font-size="10" text-anchor="middle">自動化接進 ACA</text>
+<rect class="bg" x="431.5" y="216.5" width="120" height="13.5"/>
+<text class="t" x="492.5" y="226" font-size="9.5" text-anchor="middle">「應重新考慮更簡單做法」</text>
+<rect class="bg" x="471" y="127.5" width="71.1" height="14.5"/>
+<text class="m" x="507.5" y="138" font-size="10.5" text-anchor="middle">2025-11-03</text>
+<rect class="bg" x="474.5" y="142" width="64" height="14"/>
+<text class="t" x="507.5" y="152" font-size="10" text-anchor="middle">PRIS 約束樹</text>
+<rect class="bg" x="479.8" y="156.5" width="53.5" height="13.5"/>
+<text class="t" x="507.5" y="166" font-size="9.5" text-anchor="middle">接進規則樹</text>
+<circle class="init" cx="160.7" cy="270" r="3.5"/>
+<polyline class="ln dash2" points="160.7,276 160.7,312"/>
+<circle class="init" cx="236.1" cy="270" r="3.5"/>
+<polyline class="ln dash2" points="236.1,276 236.1,372"/>
+<circle class="init" cx="317.5" cy="270" r="3.5"/>
+<polyline class="ln dash2" points="317.5,276 317.5,312"/>
+<circle class="init" cx="748" cy="270" r="3.5"/>
+<polyline class="ln dash2" points="748,276 748,312"/>
+<circle class="init" cx="810.6" cy="270" r="3.5"/>
+<polyline class="ln dash2" points="810.6,276 810.6,372"/>
+<circle class="init" cx="822.7" cy="270" r="3.5"/>
+<polyline class="ln dash2" points="822.7,276 822.7,432"/>
+<circle class="init" cx="939.1" cy="270" r="3.5"/>
+<polyline class="ln dash2" points="939.1,276 939.1,312"/>
+<rect class="bg" x="124.1" y="313.5" width="71.1" height="14.5"/>
+<text class="m" x="160.7" y="324" font-size="10.5" text-anchor="middle">2025-07-11</text>
+<rect class="bg" x="98.7" y="328" width="122" height="14"/>
+<text class="t" x="160.7" y="338" font-size="10" text-anchor="middle">虛擬捲動 Treeview 實驗</text>
+<rect class="bg" x="100.4" y="342.5" width="118.5" height="13.5"/>
+<text class="t" x="160.7" y="352" font-size="9.5" text-anchor="middle">10 個 label 顯示 20 列</text>
+<rect class="bg" x="199.5" y="373.5" width="71.1" height="14.5"/>
+<text class="m" x="236.1" y="384" font-size="10.5" text-anchor="middle">2025-08-05</text>
+<rect class="bg" x="202.1" y="388" width="66" height="14"/>
+<text class="t" x="236.1" y="398" font-size="10" text-anchor="middle">規則樹第一版</text>
+<rect class="bg" x="189.3" y="402.5" width="91.5" height="13.5"/>
+<text class="t" x="236.1" y="412" font-size="9.5" text-anchor="middle">二元樹，兩天後重寫</text>
+<rect class="bg" x="281" y="313.5" width="71.1" height="14.5"/>
+<text class="m" x="317.5" y="324" font-size="10.5" text-anchor="middle">2025-09-01</text>
+<rect class="bg" x="268.5" y="328" width="96" height="14"/>
+<text class="t" x="317.5" y="338" font-size="10" text-anchor="middle">事件管理器抽成套件</text>
+<rect class="bg" x="255" y="342.5" width="123" height="13.5"/>
+<text class="t" x="317.5" y="352" font-size="9.5" text-anchor="middle">→ isd_py_framework_sdk</text>
+<rect class="bg" x="691.9" y="313.5" width="110.2" height="14.5"/>
+<text class="m" x="748" y="324" font-size="10.5" text-anchor="middle">2026-04-22→05-04</text>
+<rect class="bg" x="688.2" y="328" width="117.6" height="14"/>
+<text class="t" x="748" y="338" font-size="10" text-anchor="middle">規則樹清理 stage 1–12</text>
+<rect class="bg" x="686.6" y="342.5" width="120.8" height="13.5"/>
+<text class="t" x="748" y="352" font-size="9.5" text-anchor="middle">strangler_pattern 分支</text>
+<rect class="bg" x="764.3" y="373.5" width="90.6" height="14.5"/>
+<text class="m" x="810.6" y="384" font-size="10.5" text-anchor="middle">2026-06-18→24</text>
+<rect class="bg" x="758.6" y="388" width="102" height="14"/>
+<text class="t" x="810.6" y="398" font-size="10" text-anchor="middle">Treeview 分析→重寫</text>
+<rect class="bg" x="749.2" y="402.5" width="120.8" height="13.5"/>
+<text class="t" x="810.6" y="412" font-size="9.5" text-anchor="middle">抽成 infinity-treeview</text>
+<rect class="bg" x="786.1" y="433.5" width="71.1" height="14.5"/>
+<text class="m" x="822.7" y="444" font-size="10.5" text-anchor="middle">2026-06-29</text>
+<rect class="bg" x="793.5" y="448" width="56.4" height="14"/>
+<text class="t" x="822.7" y="458" font-size="10" text-anchor="middle">SDK 0.9.1</text>
+<rect class="bg" x="790.2" y="462.5" width="63" height="13.5"/>
+<text class="t" x="822.7" y="472" font-size="9.5" text-anchor="middle">事件派發強化</text>
+<rect class="bg" x="902.6" y="313.5" width="71.1" height="14.5"/>
+<text class="m" x="939.1" y="324" font-size="10.5" text-anchor="middle">2026-10-13</text>
+<rect class="bg" x="905.1" y="328" width="66" height="14"/>
+<text class="t" x="939.1" y="338" font-size="10" text-anchor="middle">最後一次合併</text>
+<rect class="bg" x="905.9" y="342.5" width="64.5" height="13.5"/>
+<text class="t" x="939.1" y="352" font-size="9.5" text-anchor="middle">707 commits</text>
+</svg>

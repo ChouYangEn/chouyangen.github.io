@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="690" viewBox="0 0 860 690" role="img" aria-labelledby="t d">
+<title id="t">ACA automation framework — UML class diagram</title>
+<desc id="d">ICommand is an interface with execute() and a static from_config(config, widget_manager, runner, app). ITkWidgetCommand extends it and holds one widget; FillText, InsertText, ClickButton, CheckboxSetting, OptionSelect and Scroll are its concrete subclasses. Asynchronous commands (WaitSecond, Login, GenerateFile, FindToplevel, ClickButtonAndHandlePopup) implement ICommand directly and spawn a multiprocessing.Process, then hand it to runner.wait_for_async_result. Polling commands (WaitForWidgetEnabled, WaitForEventTriggered) poll with app.after and set runner._is_waiting themselves. CommandFactory looks up _COMMANDS_MAP by command_type and calls from_config. AutomationRunner owns a command generator and an urgent task queue, drives everything with app.after, and triggers CommandAutomationStart, Completed, Finished and Error events; for an async result it looks up _ASYNC_COMMAND_HANDLERS_MAP and calls IAsyncResultHandler.handle, which returns a bool. WidgetManager is a service locator with a static dict and a WeakValueDictionary of dynamic widgets; commands obtain their widget from it inside from_config.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.bg{fill:#ffffff;stroke:none}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+.grp{fill:rgba(43,95,217,.04);stroke:#2b5fd9;stroke-width:1.1;stroke-dasharray:5 4}
+.bus{fill:rgba(26,127,55,.10);stroke:#1a7f37;stroke-width:1.4}
+</style>
+<rect class="box" x="300" y="14" width="280" height="72" rx="2"/>
+<text class="m" x="440" y="27" font-size="11" text-anchor="middle">«interface»</text>
+<text class="m" x="440" y="43" font-size="13" text-anchor="middle" font-weight="700">ICommand</text>
+<line class="ln" x1="300" y1="50" x2="580" y2="50"/>
+<text class="m" x="307" y="62" font-size="11.5" text-anchor="start" font-style="italic" xml:space="preserve">+ execute()</text>
+<text class="m" x="307" y="77" font-size="11.5" text-anchor="start" font-style="italic" xml:space="preserve">+ from_config(config, widget_manager, runner, app)</text>
+<rect class="box" x="20" y="130" width="210" height="45" rx="2"/>
+<text class="m" x="125" y="147" font-size="13" text-anchor="middle" font-weight="700" font-style="italic">ITkWidgetCommand</text>
+<line class="ln" x1="20" y1="154" x2="230" y2="154"/>
+<text class="m" x="27" y="166" font-size="11.5" text-anchor="start" xml:space="preserve">- _widget: tk.Widget</text>
+<rect class="box" x="20" y="235" width="240" height="60" rx="2"/>
+<text class="m" x="140" y="252" font-size="13" text-anchor="middle" font-weight="700">FillText · InsertText · ClickButton</text>
+<line class="ln" x1="20" y1="259" x2="260" y2="259"/>
+<text class="m" x="27" y="271" font-size="11.5" text-anchor="start" xml:space="preserve">CheckboxSetting · OptionSelect · Scroll</text>
+<text class="m" x="27" y="286" font-size="11.5" text-anchor="start" xml:space="preserve">+ execute(): widget.insert() / invoke() …</text>
+<rect class="box" x="255" y="130" width="310" height="75" rx="2"/>
+<text class="m" x="410" y="147" font-size="13" text-anchor="middle" font-weight="700">WaitSecond · Login · GenerateFile</text>
+<line class="ln" x1="255" y1="154" x2="565" y2="154"/>
+<text class="m" x="262" y="166" font-size="11.5" text-anchor="start" xml:space="preserve">FindToplevel · ClickButtonAndHandlePopup</text>
+<text class="m" x="262" y="181" font-size="11.5" text-anchor="start" xml:space="preserve">+ execute(): Process(target=_static_fn).start()</text>
+<text class="m" x="262" y="196" font-size="11.5" text-anchor="start" xml:space="preserve">  runner.wait_for_async_result(p, ctx, type, box)</text>
+<rect class="box" x="590" y="130" width="250" height="75" rx="2"/>
+<text class="m" x="715" y="147" font-size="13" text-anchor="middle" font-weight="700">WaitForWidgetEnabled</text>
+<line class="ln" x1="590" y1="154" x2="840" y2="154"/>
+<text class="m" x="597" y="166" font-size="11.5" text-anchor="start" xml:space="preserve">WaitForEventTriggered</text>
+<text class="m" x="597" y="181" font-size="11.5" text-anchor="start" xml:space="preserve">+ execute(): app.after(100, self._check)</text>
+<text class="m" x="597" y="196" font-size="11.5" text-anchor="start" xml:space="preserve">  runner._is_waiting = True</text>
+<polyline class="ln" points="125,130 125,108 330,108 330,98"/>
+<polygon class="head-hollow" points="330,86 336.5,99 323.5,99"/>
+<polyline class="ln" points="140,235 140,187"/>
+<polygon class="head-hollow" points="140,175 146.5,188 133.5,188"/>
+<polyline class="ln" points="410,130 410,98"/>
+<polygon class="head-hollow" points="410,86 416.5,99 403.5,99"/>
+<polyline class="ln" points="715,130 715,108 550,108 550,98"/>
+<polygon class="head-hollow" points="550,86 556.5,99 543.5,99"/>
+<rect class="box" x="20" y="340" width="240" height="90" rx="2"/>
+<text class="m" x="140" y="357" font-size="13" text-anchor="middle" font-weight="700">CommandFactory</text>
+<line class="ln" x1="20" y1="364" x2="260" y2="364"/>
+<text class="m" x="27" y="376" font-size="11.5" text-anchor="start" xml:space="preserve">+ create_command(config, wm,</text>
+<text class="m" x="27" y="391" font-size="11.5" text-anchor="start" xml:space="preserve">      runner, app) → ICommand</text>
+<text class="m" x="27" y="406" font-size="11.5" text-anchor="start" xml:space="preserve">  cls = _COMMANDS_MAP[command_type]</text>
+<text class="m" x="27" y="421" font-size="11.5" text-anchor="start" xml:space="preserve">  return cls.from_config(…)</text>
+<rect class="box" x="300" y="340" width="280" height="156" rx="2"/>
+<text class="m" x="440" y="357" font-size="13" text-anchor="middle" font-weight="700">AutomationRunner</text>
+<line class="ln" x1="300" y1="364" x2="580" y2="364"/>
+<text class="m" x="307" y="376" font-size="11.5" text-anchor="start" xml:space="preserve">- _command_generator</text>
+<text class="m" x="307" y="391" font-size="11.5" text-anchor="start" xml:space="preserve">- _task_queue: list[dict]</text>
+<text class="m" x="307" y="406" font-size="11.5" text-anchor="start" xml:space="preserve">- _is_waiting: bool</text>
+<line class="ln" x1="300" y1="415" x2="580" y2="415"/>
+<text class="m" x="307" y="427" font-size="11.5" text-anchor="start" xml:space="preserve">+ start_automation()</text>
+<text class="m" x="307" y="442" font-size="11.5" text-anchor="start" xml:space="preserve">+ add_task(config, is_urgent)</text>
+<text class="m" x="307" y="457" font-size="11.5" text-anchor="start" xml:space="preserve">- _run_next_command()      # app.after</text>
+<text class="m" x="307" y="472" font-size="11.5" text-anchor="start" xml:space="preserve">+ wait_for_async_result(p, ctx, type, box)</text>
+<text class="m" x="307" y="487" font-size="11.5" text-anchor="start" xml:space="preserve">- _check_async_result()    # every 100 ms</text>
+<rect class="box" x="610" y="340" width="230" height="141" rx="2"/>
+<text class="m" x="725" y="357" font-size="13" text-anchor="middle" font-weight="700">WidgetManager</text>
+<line class="ln" x1="610" y1="364" x2="840" y2="364"/>
+<text class="m" x="617" y="376" font-size="11.5" text-anchor="start" xml:space="preserve">- _static_widgets: dict</text>
+<text class="m" x="617" y="391" font-size="11.5" text-anchor="start" xml:space="preserve">- _dynamic_widgets:</text>
+<text class="m" x="617" y="406" font-size="11.5" text-anchor="start" xml:space="preserve">    WeakValueDictionary</text>
+<line class="ln" x1="610" y1="415" x2="840" y2="415"/>
+<text class="m" x="617" y="427" font-size="11.5" text-anchor="start" xml:space="preserve">+ register_static_widget(name, w)</text>
+<text class="m" x="617" y="442" font-size="11.5" text-anchor="start" xml:space="preserve">+ register_dynamic_widget(name, w)</text>
+<text class="m" x="617" y="457" font-size="11.5" text-anchor="start" xml:space="preserve">+ get_widget(name)</text>
+<text class="m" x="617" y="472" font-size="11.5" text-anchor="start" xml:space="preserve">+ register_toplevel_widgets(top)</text>
+<polyline class="ln dash" points="300,356 260,356"/>
+<polyline class="ln" points="269,351.5 260,356 269,360.5"/>
+<rect class="bg" x="264.2" y="339.5" width="29.5" height="14.5"/>
+<text class="t" x="280" y="350" font-size="10.5" text-anchor="middle">uses</text>
+<polyline class="ln dash" points="140,340 140,295"/>
+<polyline class="ln" points="144.5,304 140,295 135.5,304"/>
+<rect class="bg" x="145" y="308.5" width="53" height="14.5"/>
+<text class="t" x="146" y="319" font-size="10.5" text-anchor="start">«create»</text>
+<polyline class="ln" points="575,326 575,86"/>
+<polyline class="ln" points="579.5,95 575,86 570.5,95"/>
+<polygon class="head-hollow" points="575,340 580,333 575,326 570,333"/>
+<rect class="bg" x="579" y="239.5" width="82.4" height="14.5"/>
+<text class="t" x="580" y="250" font-size="10.5" text-anchor="start">0..* ICommand</text>
+<polyline class="ln dash" points="260,273 725,273 725,340"/>
+<polyline class="ln" points="720.5,331 725,340 729.5,331"/>
+<rect class="bg" x="331.8" y="256.5" width="214.3" height="14.5"/>
+<text class="m" x="440" y="267" font-size="10.5" text-anchor="middle">from_config: wm.get_widget(name)</text>
+<polyline class="ln dash" points="765,205 765,300 595,300 595,390 580,390"/>
+<polyline class="ln" points="589,385.5 580,390 589,394.5"/>
+<rect class="bg" x="591.8" y="285.5" width="214.3" height="14.5"/>
+<text class="m" x="700" y="296" font-size="10.5" text-anchor="middle">sets runner._is_waiting directly</text>
+<rect class="box" x="300" y="560" width="300" height="57" rx="2"/>
+<text class="m" x="450" y="573" font-size="11" text-anchor="middle">«interface»</text>
+<text class="m" x="450" y="589" font-size="13" text-anchor="middle" font-weight="700">IAsyncResultHandler</text>
+<line class="ln" x1="300" y1="596" x2="600" y2="596"/>
+<text class="m" x="307" y="608" font-size="11.5" text-anchor="start" font-style="italic" xml:space="preserve">+ handle(result, ctx, runner, app) → bool</text>
+<rect class="box" x="20" y="575" width="240" height="60" rx="2"/>
+<text class="m" x="140" y="592" font-size="13" text-anchor="middle" font-weight="700">LoginResult · FileGeneration</text>
+<line class="ln" x1="20" y1="599" x2="260" y2="599"/>
+<text class="m" x="27" y="611" font-size="11.5" text-anchor="start" xml:space="preserve">ToplevelFound · WaitCompleted</text>
+<text class="m" x="27" y="626" font-size="11.5" text-anchor="start" xml:space="preserve">PopupClosed</text>
+<rect class="box" x="610" y="560" width="230" height="87" rx="2"/>
+<text class="m" x="725" y="573" font-size="11" text-anchor="middle">«events»</text>
+<text class="m" x="725" y="589" font-size="13" text-anchor="middle" font-weight="700">CommandAutomation*</text>
+<line class="ln" x1="610" y1="596" x2="840" y2="596"/>
+<text class="m" x="617" y="608" font-size="11" text-anchor="start" xml:space="preserve">Start(command) · Completed(command)</text>
+<text class="m" x="617" y="623" font-size="11" text-anchor="start" xml:space="preserve">Finished · Error(error, command)</text>
+<text class="m" x="617" y="638" font-size="11" text-anchor="start" xml:space="preserve">WaitForEventSuccess(id_mark)</text>
+<polyline class="ln dash" points="440,496 440,560"/>
+<polyline class="ln" points="435.5,551 440,560 444.5,551"/>
+<rect class="bg" x="445" y="509.5" width="220.8" height="14.5"/>
+<text class="m" x="446" y="520" font-size="10.5" text-anchor="start">_ASYNC_COMMAND_HANDLERS_MAP[type]</text>
+<polyline class="ln dash" points="260,595 288.8,584.2"/>
+<polygon class="head-hollow" points="300,580 290.1,590.7 285.5,578.5"/>
+<polyline class="ln dash" points="580,490 725,490 725,560"/>
+<polyline class="ln" points="720.5,551 725,560 729.5,551"/>
+<rect class="bg" x="616.9" y="501.5" width="84.1" height="14.5"/>
+<text class="m" x="660" y="512" font-size="10.5" text-anchor="middle">TriggerEvent</text>
+<text class="m" x="430" y="680" font-size="9.5" text-anchor="middle">src/hyper_framework/api: core/CommandBase.py · APICaller.py · handlers/CommandFactory.py · handlers/AutomationRunner.py · managers/UIManagers.py · APIResultHandler.py</text>
+</svg>

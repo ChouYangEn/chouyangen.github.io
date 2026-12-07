@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="520" viewBox="0 0 880 520" role="img" aria-labelledby="t d">
+<title id="t">表格元件的兩版：2025-07 的 Mixin 疊疊樂，與 2026-06 的 Facade 加 plugin</title>
+<desc id="d">左邊是 2025 年 7 月的版本：VirtualSimpleTreeViewWithHeaderCheckbox 以多重繼承疊起 ExcelExportImportMixin、HeaderCheckboxMixin 與基底 VirtualSimpleTreeView，三層各覆寫 _create_headers_and_rows 與 _apply_column_widths 等方法，靠 MRO 與合作式 super 串起來；基底裡還放了專案專屬的 proj_specific_module_cg__update_data，df 屬性回傳內部參考並每次 print；旁邊是管理欄位順序的 DoublyLinkedList，每次操作都 gc.collect。右邊是 2026 年 6 月的重寫：InfinityTable 是 Facade，內部組合 TableDataModel、VirtualTableView、HookRegistry 與 SelectionManager，HeaderCheckboxPlugin 與 ExcelIOPlugin 以組合掛上，grid 幾何只在 View 算一次；成對編輯欄位的合併抽成純函式 merge_edit_paired_columns；專案這邊留一層相容 shim 保住舊的類別名與呼叫方式。中間箭頭寫著重寫、十二個無 GUI 測試、抽成 pip 套件。</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.bg{fill:#ffffff;stroke:none}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+.grp{fill:rgba(43,95,217,.04);stroke:#2b5fd9;stroke-width:1.1;stroke-dasharray:5 4}
+.bus{fill:rgba(26,127,55,.10);stroke:#1a7f37;stroke-width:1.4}
+</style>
+<text class="m" x="20" y="24" font-size="12.5" text-anchor="start" font-weight="700">2025-07　exps/unlimited_treeview</text>
+<text class="m" x="500" y="24" font-size="12.5" text-anchor="start" font-weight="700">2026-06　infinity-treeview（pip 套件）＋相容層</text>
+<rect class="box" x="20" y="40" width="300" height="36" rx="2"/>
+<text class="m" x="170" y="62" font-size="11.5" text-anchor="middle" font-weight="700">VirtualSimpleTreeViewWithHeaderCheckbox</text>
+<rect class="box" x="28" y="84" width="284" height="36" rx="2"/>
+<text class="m" x="170" y="106" font-size="11.5" text-anchor="middle" font-weight="400">ExcelExportImportMixin</text>
+<polyline class="ln" points="170,84 170,88"/>
+<polygon class="head-hollow" points="170,76 176.5,89 163.5,89"/>
+<rect class="box" x="36" y="128" width="268" height="36" rx="2"/>
+<text class="m" x="170" y="150" font-size="11.5" text-anchor="middle" font-weight="400">HeaderCheckboxMixin</text>
+<polyline class="ln" points="170,128 170,132"/>
+<polygon class="head-hollow" points="170,120 176.5,133 163.5,133"/>
+<rect class="box" x="44" y="172" width="252" height="36" rx="2"/>
+<text class="m" x="170" y="194" font-size="11.5" text-anchor="middle" font-weight="700">VirtualSimpleTreeView(tk.Frame)</text>
+<polyline class="ln" points="170,172 170,176"/>
+<polygon class="head-hollow" points="170,164 176.5,177 163.5,177"/>
+<path class="note" d="M20,222 H310 L320,232 V279 H20 Z"/>
+<polyline class="ln" points="310,222 310,232 320,232"/>
+<text class="t" x="28" y="237" font-size="11" text-anchor="start" xml:space="preserve">三層各有一份 _create_headers_and_rows、</text>
+<text class="t" x="28" y="252" font-size="11" text-anchor="start" xml:space="preserve">_apply_column_widths、_rebuild_rows；</text>
+<text class="t" x="28" y="267" font-size="11" text-anchor="start" xml:space="preserve">grid 欄位 col*2 與 col*2+2 不一致</text>
+<path class="note" d="M20,289 H310 L320,299 V346 H20 Z"/>
+<polyline class="ln" points="310,289 310,299 320,299"/>
+<text class="m" x="28" y="304" font-size="10.5" text-anchor="start" xml:space="preserve">proj_specific_module_cg__update_data()</text>
+<text class="m" x="28" y="319" font-size="10.5" text-anchor="start" xml:space="preserve">    ← 業務邏輯放在通用元件裡</text>
+<text class="m" x="28" y="334" font-size="10.5" text-anchor="start" xml:space="preserve">df property：回傳內部參考、每次 print</text>
+<rect class="box" x="20" y="360" width="160" height="76" rx="3"/>
+<text class="t" x="100" y="380" font-size="12" text-anchor="middle" font-weight="700">DoublyLinkedList</text>
+<text class="t" x="100" y="395" font-size="10.5" text-anchor="middle">管欄位順序</text>
+<text class="t" x="100" y="410" font-size="10.5" text-anchor="middle">每次操作 gc.collect()</text>
+<text class="t" x="100" y="425" font-size="10.5" text-anchor="middle">Node 名稱未定義 → crash</text>
+<polyline class="ln dash" points="180,398 224,398 224,208"/>
+<polyline class="ln" points="228.5,217 224,208 219.5,217"/>
+<text class="t" x="230" y="402" font-size="10" text-anchor="start">main_window_v2 曾持有</text>
+<text class="t" x="230" y="415" font-size="10" text-anchor="start">（死碼，2026-06 移除）</text>
+<polyline class="fl" points="340,150 480,150"/>
+<polygon class="head-filled" points="480,150 471,154.5 471,145.5"/>
+<text class="t" x="410" y="100" font-size="12" text-anchor="middle" font-weight="700">重寫</text>
+<text class="t" x="410" y="118" font-size="10.5" text-anchor="middle">MVC 分層</text>
+<text class="t" x="410" y="134" font-size="10.5" text-anchor="middle">組合取代 mixin</text>
+<text class="t" x="410" y="172" font-size="10.5" text-anchor="middle">12 個無 GUI 測試</text>
+<text class="t" x="410" y="188" font-size="10.5" text-anchor="middle">2026-06-24 抽成套件</text>
+<rect class="box" x="500" y="40" width="360" height="196" rx="4"/>
+<text class="m" x="680" y="60" font-size="13" text-anchor="middle" font-weight="700">InfinityTable（Facade）</text>
+<rect class="box st" x="516" y="76" width="158" height="34" rx="3"/>
+<text class="m" x="595" y="97" font-size="11.5" text-anchor="middle">TableDataModel</text>
+<rect class="box st" x="686" y="76" width="158" height="34" rx="3"/>
+<text class="m" x="765" y="97" font-size="11.5" text-anchor="middle">VirtualTableView</text>
+<rect class="box st" x="516" y="120" width="158" height="34" rx="3"/>
+<text class="m" x="595" y="141" font-size="11.5" text-anchor="middle">HookRegistry</text>
+<rect class="box st" x="686" y="120" width="158" height="34" rx="3"/>
+<text class="m" x="765" y="141" font-size="11.5" text-anchor="middle">SelectionManager</text>
+<text class="t" x="680" y="180" font-size="10.5" text-anchor="middle">grid 幾何只在 View 算一次</text>
+<text class="t" x="680" y="196" font-size="10.5" text-anchor="middle">before_* 可取消／改寫，after_* 只通知</text>
+<rect class="box" x="516" y="262" width="160" height="34" rx="3"/>
+<text class="m" x="596" y="283" font-size="11.5" text-anchor="middle">HeaderCheckboxPlugin</text>
+<polyline class="ln" points="596,248 596,236"/>
+<polygon class="head-filled" points="596,262 601,255 596,248 591,255"/>
+<rect class="box" x="702" y="262" width="160" height="34" rx="3"/>
+<text class="m" x="782" y="283" font-size="11.5" text-anchor="middle">ExcelIOPlugin</text>
+<polyline class="ln" points="782,248 782,236"/>
+<polygon class="head-filled" points="782,262 787,255 782,248 777,255"/>
+<text class="t" x="516" y="316" font-size="10.5" text-anchor="start">plugins=[…] 以組合掛上，不覆寫任何方法</text>
+<rect class="box pre" x="500" y="332" width="230" height="44" rx="3"/>
+<text class="t" x="615" y="351" font-size="11.5" text-anchor="middle" font-weight="700">merge_edit_paired_columns()</text>
+<text class="t" x="615" y="366" font-size="10.5" text-anchor="middle">純函式，不碰 GUI</text>
+<path class="note" d="M500,404 H850 L860,414 V476 H500 Z"/>
+<polyline class="ln" points="850,404 850,414 860,414"/>
+<text class="t" x="508" y="419" font-size="10.5" text-anchor="start" xml:space="preserve">相容層：src/main_window/gui/components/</text>
+<text class="t" x="508" y="434" font-size="10.5" text-anchor="start" xml:space="preserve">　infinity_treeview_compat.py</text>
+<text class="t" x="508" y="449" font-size="10.5" text-anchor="start" xml:space="preserve">保留舊名 VirtualSimpleTreeViewWithHeaderCheckbox、</text>
+<text class="t" x="508" y="464" font-size="10.5" text-anchor="start" xml:space="preserve">舊的參數順序、proj_specific_*（內部改呼叫純函式）</text>
+<polyline class="ln dash" points="689,404 689,236"/>
+<polyline class="ln" points="693.5,245 689,236 684.5,245"/>
+<rect class="bg" x="694" y="382" width="174.4" height="14"/>
+<text class="t" x="695" y="392" font-size="10" text-anchor="start">繼承 InfinityTable，接舊的呼叫端</text>
+<polyline class="ln dash" points="560,404 560,376"/>
+<polyline class="ln" points="564.5,385 560,376 555.5,385"/>
+</svg>

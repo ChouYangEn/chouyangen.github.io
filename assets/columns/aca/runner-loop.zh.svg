@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="780" viewBox="0 0 740 780" role="img" aria-labelledby="t d">
+<title id="t">AutomationRunner 的主迴圈：同步指令直接接下一條，非同步指令用 app.after 輪詢</title>
+<desc id="d">流程圖。start_automation 進入 _run_next_command。先看 _task_queue 有沒有外部插進來的任務：有就 pop 第一個交給 CommandFactory 建 command，沒有就從 generator 取下一個；generator 耗盡時發 CommandAutomationFinished 結束。拿到 command 後發 CommandAutomationStart 並呼叫 execute()。若 execute 沒把 _is_waiting 設成 True，就發 Completed 並用 app.after 10 或 500 毫秒排下一次 _run_next_command。若在等待，每 100 毫秒檢查 Process 或 Thread 是否還活著；結束後 join，依 task_type 查 _ASYNC_COMMAND_HANDLERS_MAP 呼叫 handler.handle；回 True 就發 Completed 繼續，回 False 或任何例外就發 CommandAutomationError 並停止。</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.bg{fill:#ffffff;stroke:none}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+.grp{fill:rgba(43,95,217,.04);stroke:#2b5fd9;stroke-width:1.1;stroke-dasharray:5 4}
+.bus{fill:rgba(26,127,55,.10);stroke:#1a7f37;stroke-width:1.4}
+</style>
+<rect class="fc term" x="210" y="14" width="180" height="36" rx="18"/>
+<text class="t" x="300" y="36.5" font-size="12.5" text-anchor="middle">start_automation()</text>
+<polyline class="fl" points="300,50 300,78"/>
+<polygon class="head-filled" points="300,78 295.5,69 304.5,69"/>
+<polygon class="fc dec" points="300,78 390,112 300,146 210,112"/>
+<text class="t" x="300" y="109" font-size="12.5" text-anchor="middle">_task_queue</text>
+<text class="t" x="300" y="125" font-size="12.5" text-anchor="middle">有任務？</text>
+<rect class="fc proc" x="470" y="86" width="250" height="52"/>
+<text class="m" x="595" y="109" font-size="12" text-anchor="middle">pop(0)</text>
+<text class="m" x="595" y="125" font-size="12" text-anchor="middle">CommandFactory.create_command</text>
+<polyline class="fl" points="390,112 470,112"/>
+<polygon class="head-filled" points="470,112 461,116.5 461,107.5"/>
+<rect class="bg" x="420.3" y="94.5" width="17.5" height="15.5"/>
+<text class="t" x="430" y="106" font-size="11.5" text-anchor="middle">是</text>
+<rect class="fc proc" x="190" y="176" width="220" height="36"/>
+<text class="m" x="300" y="198.5" font-size="12" text-anchor="middle">next(_command_generator)</text>
+<polyline class="fl" points="300,146 300,176"/>
+<polygon class="head-filled" points="300,176 295.5,167 304.5,167"/>
+<rect class="bg" x="313" y="154.5" width="17.5" height="15.5"/>
+<text class="t" x="314" y="166" font-size="11.5" text-anchor="start">否</text>
+<polyline class="fl" points="595,138 595,194 410,194"/>
+<polygon class="head-filled" points="410,194 419,189.5 419,198.5"/>
+<rect class="fc term" x="14" y="176" width="160" height="36" rx="18"/>
+<text class="t" x="94" y="191" font-size="12.5" text-anchor="middle">StopIteration：</text>
+<text class="t" x="94" y="207" font-size="12.5" text-anchor="middle">TriggerEvent(Finished)</text>
+<polyline class="fl" points="190,194 174,194"/>
+<polygon class="head-filled" points="174,194 183,189.5 183,198.5"/>
+<rect class="fc proc" x="190" y="238" width="220" height="36"/>
+<text class="m" x="300" y="260.5" font-size="12" text-anchor="middle">TriggerEvent(Start(command))</text>
+<polyline class="fl" points="300,212 300,238"/>
+<polygon class="head-filled" points="300,238 295.5,229 304.5,229"/>
+<rect class="fc proc" x="190" y="298" width="220" height="36"/>
+<text class="m" x="300" y="320.5" font-size="12" text-anchor="middle">command.execute()</text>
+<polyline class="fl" points="300,274 300,298"/>
+<polygon class="head-filled" points="300,298 295.5,289 304.5,289"/>
+<polygon class="fc dec" points="300,358 390,392 300,426 210,392"/>
+<text class="t" x="300" y="389" font-size="12.5" text-anchor="middle">_is_waiting</text>
+<text class="t" x="300" y="405" font-size="12.5" text-anchor="middle">為 True？</text>
+<polyline class="fl" points="300,334 300,358"/>
+<polygon class="head-filled" points="300,358 295.5,349 304.5,349"/>
+<rect class="fc proc" x="190" y="460" width="220" height="36"/>
+<text class="m" x="300" y="482.5" font-size="12" text-anchor="middle">TriggerEvent(Completed)</text>
+<polyline class="fl" points="300,426 300,460"/>
+<polygon class="head-filled" points="300,460 295.5,451 304.5,451"/>
+<rect class="bg" x="313" y="436.5" width="17.5" height="15.5"/>
+<text class="t" x="314" y="448" font-size="11.5" text-anchor="start">否</text>
+<rect class="fc proc" x="190" y="520" width="220" height="52"/>
+<text class="m" x="300" y="543" font-size="12" text-anchor="middle">app.after(10 或 500 ms,</text>
+<text class="m" x="300" y="559" font-size="12" text-anchor="middle">_run_next_command)</text>
+<polyline class="fl" points="300,496 300,520"/>
+<polygon class="head-filled" points="300,520 295.5,511 304.5,511"/>
+<polyline class="fl" points="190,546 6,546 6,112 210,112"/>
+<polygon class="head-filled" points="210,112 201,116.5 201,107.5"/>
+<rect class="fc proc" x="470" y="374" width="220" height="36"/>
+<text class="m" x="580" y="396.5" font-size="12" text-anchor="middle">app.after(100 ms)</text>
+<polyline class="fl" points="390,392 470,392"/>
+<polygon class="head-filled" points="470,392 461,396.5 461,387.5"/>
+<rect class="bg" x="420.3" y="374.5" width="17.5" height="15.5"/>
+<text class="t" x="430" y="386" font-size="11.5" text-anchor="middle">是</text>
+<polygon class="fc dec" points="580,426 670,460 580,494 490,460"/>
+<text class="t" x="580" y="457" font-size="12.5" text-anchor="middle">Process／Thread</text>
+<text class="t" x="580" y="473" font-size="12.5" text-anchor="middle">is_alive()？</text>
+<polyline class="fl" points="580,410 580,426"/>
+<polygon class="head-filled" points="580,426 575.5,417 584.5,417"/>
+<polyline class="fl" points="670,460 712,460 712,392 690,392"/>
+<polygon class="head-filled" points="690,392 699,387.5 699,396.5"/>
+<rect class="bg" x="715" y="418.5" width="17.5" height="15.5"/>
+<text class="t" x="716" y="430" font-size="11.5" text-anchor="start">是</text>
+<rect class="fc proc" x="440" y="520" width="290" height="52"/>
+<text class="m" x="585" y="543" font-size="12" text-anchor="middle">join()；查 _ASYNC_COMMAND_HANDLERS_MAP[type]</text>
+<text class="m" x="585" y="559" font-size="12" text-anchor="middle">handler.handle(result, ctx, runner, app)</text>
+<polyline class="fl" points="580,494 580,520"/>
+<polygon class="head-filled" points="580,520 575.5,511 584.5,511"/>
+<rect class="bg" x="591" y="500.5" width="17.5" height="15.5"/>
+<text class="t" x="592" y="512" font-size="11.5" text-anchor="start">否</text>
+<polygon class="fc dec" points="585,586 670,616 585,646 500,616"/>
+<text class="t" x="585" y="620.5" font-size="12.5" text-anchor="middle">回傳 True？</text>
+<polyline class="fl" points="585,572 585,586"/>
+<polygon class="head-filled" points="585,586 580.5,577 589.5,577"/>
+<polyline class="fl" points="500,616 425,616 425,478 410,478"/>
+<polygon class="head-filled" points="410,478 419,473.5 419,482.5"/>
+<rect class="bg" x="450.3" y="598.5" width="17.5" height="15.5"/>
+<text class="t" x="460" y="610" font-size="11.5" text-anchor="middle">是</text>
+<rect class="fc term" x="470" y="690" width="240" height="44" rx="22"/>
+<text class="t" x="590" y="709" font-size="12.5" text-anchor="middle">TriggerEvent(Error)</text>
+<text class="t" x="590" y="725" font-size="12.5" text-anchor="middle">_is_running = False，停止</text>
+<polyline class="fl" points="585,646 585,690"/>
+<polygon class="head-filled" points="585,690 580.5,681 589.5,681"/>
+<rect class="bg" x="596" y="660.5" width="17.5" height="15.5"/>
+<text class="t" x="597" y="672" font-size="11.5" text-anchor="start">否</text>
+<polyline class="fl dash" points="410,316 728,316 728,712 710,712"/>
+<polygon class="head-filled" points="710,712 719,707.5 719,716.5"/>
+<rect class="bg" x="673" y="329" width="50" height="15"/>
+<text class="t" x="724" y="340" font-size="11" text-anchor="end">任何例外</text>
+</svg>

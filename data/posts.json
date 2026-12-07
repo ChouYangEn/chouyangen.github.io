@@ -1310,6 +1310,518 @@
       "langs": ["zh", "en"],
       "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpa-5-beyond"] },
       "series": { "id": "dp-atlas", "order": 6 }
+    },
+    {
+      "id": "col-aca-1-why",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "ACA 是什麼，以及為什麼這次我想把 pattern 用對",
+        "en": "What ACA is, and why I wanted to get the patterns right this time"
+      },
+      "summary": {
+        "zh": "一個把雜亂機構名稱收斂到權控表的 Tkinter 桌面工具，也是我第一次刻意把多個設計模式組在一起的專案。開場寫它是什麼、四條設計線怎麼對應接下來四篇、707 個 commit 的時間線，以及這個系列的誠實規則：沒看到的不寫、推測的標出來。",
+        "en": "A Tkinter desktop tool that collapses messy institution names onto an authority table, and the first project where I deliberately combined several design patterns. The opening: what it is, how four design lines map onto the next four episodes, a 707-commit timeline, and the honesty rules of the series: nothing unseen is written, guesses are marked."
+      },
+      "tags": ["design patterns", "architecture", "Tkinter", "retrospective"],
+      "refs": {
+        "projects": ["design-pattern-palace"],
+        "posts": ["col-aca-2-fsm-bus", "col-dpa-1-map", "col-dpp-1-three-levels"]
+      },
+      "adr": {
+        "context": {
+          "zh": "要回顧一個私有的桌面工具專案，重點是多重設計模式的組合與取捨，而不是功能。程式庫不能公開，讀者只能靠文中引用的檔名與 commit。",
+          "en": "A private desktop-tool project is to be reviewed, with the focus on combinations of design patterns and their trade-offs rather than features. The repository cannot be made public; readers rely only on the file names and commits cited."
+        },
+        "options": [
+          {
+            "name": { "zh": "照模組 A 到 I 的功能逐一介紹", "en": "Walk through the features of modules A to I one by one" },
+            "tradeoff": {
+              "zh": "完整，但看不到取捨；而且功能與使用者的資料綁太緊，寫不乾淨。",
+              "en": "Complete, but shows no trade-offs; and the features are tied too closely to the user’s data to write cleanly."
+            }
+          },
+          {
+            "name": {
+              "zh": "照四條設計線寫：每條寫當時的選擇、替代方案、現在的代價",
+              "en": "Follow four design lines: for each, the choice then, the alternatives, the cost now"
+            },
+            "tradeoff": {
+              "zh": "看得到取捨與證據；代價是讀者看不到完整的產品，而且每條線都要承認過度設計的部分。",
+              "en": "Trade-offs and evidence become visible; the cost is that readers never see the whole product, and each line has to admit its over-design."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "採第二種。六篇：開場、FSM 加事件匯流排、Command 自動化、規則樹、表格元件、總表。每一篇附檔名與 commit 日期當證據，推測標【推測】，沒量的標【待實測】；程式庫私有，不放連結，只連三個從它長出來的公開套件。",
+          "en": "The second. Six episodes: opening, FSM plus event bus, Command automation, rule tree, table widget, summary table. Each cites file names and commit dates as evidence, marks guesses 【inferred】 and unmeasured claims 【to be measured】; the repository is private, so no link, only the three public packages that grew out of it."
+        },
+        "consequences": {
+          "zh": "好處：每個模式的選擇都有一個可以回答是或否的分界線問題。代價：數字只有行數與 commit 數這類可數的，效能的說法沒有量測；「當時為什麼」只能靠註解與 commit 訊息，回憶的部分都標成推測。",
+          "en": "Gain: every pattern choice comes with a yes-or-no dividing-line question. Cost: the only numbers are countable ones such as lines and commits, performance claims are unmeasured; \"why then\" rests on comments and commit messages, and recollection is marked as a guess."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "私有程式庫：dev 分支，707 個 commit，2025-06-17 到 2026-10-13",
+              "en": "Private repository: dev 分支，707 個 commit，2025-06-17 到 2026-10-13"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "事件匯流排的公開版本：ChouYangEn/ISDPythonFrameworkSDK",
+              "en": "Public version of the event bus: ChouYangEn/ISDPythonFrameworkSDK"
+            },
+            "url": "https://github.com/ChouYangEn/ISDPythonFrameworkSDK"
+          },
+          {
+            "label": {
+              "zh": "Node、Strategy 與規則樹的公開版本：ChouYangEn/MegaStringComparingToolKit（legacy/EntireCompareTree）",
+              "en": "Public version of Node, Strategy and the rule tree: ChouYangEn/MegaStringComparingToolKit (legacy/EntireCompareTree)"
+            },
+            "url": "https://github.com/ChouYangEn/MegaStringComparingToolKit"
+          },
+          {
+            "label": {
+              "zh": "重寫後的表格元件：ChouYangEn/Python-Infinity-Treeview",
+              "en": "The rewritten table widget: ChouYangEn/Python-Infinity-Treeview"
+            },
+            "url": "https://github.com/ChouYangEn/Python-Infinity-Treeview"
+          }
+        ]
+      },
+      "date": "2026-12-08",
+      "updated": null,
+      "topics": ["code"],
+      "langs": ["zh", "en"],
+      "series": { "id": "aca", "order": 1 }
+    },
+    {
+      "id": "col-aca-2-fsm-bus",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "四個區塊怎麼知道彼此變了：FSM 加 Event Bus",
+        "en": "How four sections learn that one of them changed: FSM plus event bus"
+      },
+      "summary": {
+        "zh": "主視窗的四個區塊各用一個三態狀態機建內容，區塊之間靠自己寫的事件匯流排通知，按鈕解鎖的規則集中在一個其實是 Mediator 的 Proxy 裡。寫它解決了什麼、為什麼不是直接呼叫或布林旗標，以及一年後的注意事項清單：靜默失敗、四個只差名字的事件類別、一套沒人用的延遲事件。",
+        "en": "Each of the main window’s four sections builds its content with a three-state machine, sections notify one another through a home-made event bus, and the button-unlock rules sit in a Proxy that is really a Mediator. What it solved, why not direct calls or a boolean flag, and the list of notes a year later: silent failure, four event classes differing only by name, a delayed-event system nobody uses."
+      },
+      "tags": ["design patterns", "state machine", "event bus", "Mediator", "Tkinter"],
+      "refs": {
+        "projects": [],
+        "posts": ["col-aca-1-why", "col-aca-3-command", "col-dpa-6-lookalikes", "col-dpp-4-drivers"]
+      },
+      "adr": {
+        "context": {
+          "zh": "v2 主視窗有四個生命週期各自獨立的區塊和五顆依勾選狀態解鎖的按鈕；模組視窗做完要把結果送回某個區塊。v1 用 Notebook 分頁加單例管理員，註解自己寫著要再重構。",
+          "en": "The v2 main window has four sections with independent life cycles and five buttons unlocked by tick state; module windows must send results back to a section. v1 used Notebook tabs and a singleton manager, with a comment saying it had to be refactored again."
+        },
+        "options": [
+          {
+            "name": {
+              "zh": "全部直接呼叫：表格勾選時叫按鈕面板，區塊換內容時叫容器",
+              "en": "Direct calls everywhere: the table calls the button panel on a tick, the FSM calls the container on a change"
+            },
+            "tradeoff": {
+              "zh": "最少程式碼；但元件互相 import，表格元件要認識按鈕。",
+              "en": "Least code; but components import each other and the table widget has to know the buttons."
+            }
+          },
+          {
+            "name": {
+              "zh": "區塊內用轉移表的狀態機，區塊間用事件匯流排，規則集中在 Proxy，結果用注入的 callback 送回",
+              "en": "A transition-table state machine inside a section, an event bus between sections, rules in a Proxy, results returned by injected callback"
+            },
+            "tradeoff": {
+              "zh": "表格元件完全不知道按鈕存在；代價是「誰在聽」要用 grep 找，而且三個狀態的機器有點大材小用。",
+              "en": "The table widget knows nothing about the buttons; the cost is that listeners must be found with grep, and a three-state machine is heavy for the job."
+            }
+          },
+          {
+            "name": { "zh": "一個布林旗標加 Tkinter 的 virtual event", "en": "A boolean flag plus Tkinter’s virtual events" },
+            "tradeoff": {
+              "zh": "不用自己寫匯流排；但 virtual event 綁在 widget 上，帶資料要繞路。",
+              "en": "No home-made bus; but virtual events are bound to widgets and carrying data is roundabout."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "2025-07-24 選第二種：WidgetBuilderFSM 的 (from, to) 轉移表、action 回傳 widget、成功轉移後發 OnFSMUpdateN；自寫的 SingletonEventManager 以類別為主題；ModuleButtonsProxy 訂閱勾選事件並持有規則；模組結果走 export_callback。",
+          "en": "On 2025-07-24 the second: WidgetBuilderFSM with a (from, to) transition table whose actions return a widget and emit OnFSMUpdateN after a successful transition; a home-made SingletonEventManager with classes as topics; ModuleButtonsProxy subscribing to tick events and holding the rules; module results via export_callback."
+        },
+        "consequences": {
+          "zh": "好處：表格元件被整個換掉時主視窗只改三個 import。代價：transit() 對未登記的轉移只 print；OnFSMUpdate1 到 4 是四個空類別，另有八個事件類別與一套延遲事件沒人用；同一檔案裡仍用 isinstance 判斷區塊狀態；init_data 只能呼叫一次。現在會把主視窗當 composition root，按鈕規則寫成一個字典，匯流排只留給真的跨邊界的兩處。",
+          "en": "Gain: when the table widget was replaced wholesale the main window changed three imports. Cost: transit() only prints on an unregistered transition; OnFSMUpdate1 to 4 are four empty classes, eight more event classes and a delayed-event system are unused; the same file still decides a section’s state with isinstance; init_data can be called once. Today the main window would be the composition root, the button rules one dict, and the bus kept for the two places that truly cross a boundary."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "私有程式庫：src/hyper_framework/FSM/tk_widget_builder_fsm_model_base.py、events/Events.py、main_window/gui/main/main_window_v2.py",
+              "en": "Private repository: src/hyper_framework/FSM/tk_widget_builder_fsm_model_base.py、events/Events.py、main_window/gui/main/main_window_v2.py"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "私有程式庫：commit 2025-07-24「integrate FSM-based UI updater」、2025-07-25「Beautiful. Learnable」",
+              "en": "Private repository: commit 2025-07-24「integrate FSM-based UI updater」、2025-07-25「Beautiful. Learnable」"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "事件匯流排的公開版本：ChouYangEn/ISDPythonFrameworkSDK",
+              "en": "Public version of the event bus: ChouYangEn/ISDPythonFrameworkSDK"
+            },
+            "url": "https://github.com/ChouYangEn/ISDPythonFrameworkSDK"
+          }
+        ]
+      },
+      "date": "2026-12-08",
+      "updated": null,
+      "topics": ["code"],
+      "langs": ["zh", "en"],
+      "series": { "id": "aca", "order": 2 }
+    },
+    {
+      "id": "col-aca-3-command",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "讓畫面被一份 JSON 開：Command、Factory 與一個會輪詢的 Runner",
+        "en": "Driving the screen from one JSON file: Command, Factory and a polling runner"
+      },
+      "summary": {
+        "zh": "一週內寫完的自動化框架：十六種 Command、一個字典當工廠、一本給 widget 取名字的登記簿、一個靠 app.after 輪詢的執行器，非同步指令開子行程。哪些決定現在還對，為什麼是這組而不是先抽 service 層，以及接通當天 commit 訊息裡那個 STOP 在說什麼：ACA 自己的視窗一個都沒登記。",
+        "en": "An automation framework written in one week: sixteen kinds of Command, a dict as factory, a register that names widgets, a runner polling with app.after, async commands in subprocesses. Which decisions still hold, why this combination rather than extracting a service layer first, and what the STOP in the commit message of the day it was wired in means: not one of ACA’s own windows is registered."
+      },
+      "tags": ["design patterns", "Command", "Service Locator", "automation", "Tkinter"],
+      "refs": { "projects": [], "posts": ["col-aca-2-fsm-bus", "col-aca-4-rule-tree", "col-dpa-4-behavioral"] },
+      "adr": {
+        "context": {
+          "zh": "希望同一條七八步的畫面流程可以重現、批次跑、無人值守。模組的邏輯當時黏在 Toplevel 視窗裡，抽不出來。",
+          "en": "The same seven- or eight-step screen flow should be replayable, batchable and unattended. The module logic was glued to Toplevel windows at the time and would not come loose."
+        },
+        "options": [
+          {
+            "name": { "zh": "座標式 RPA（pyautogui）", "en": "Coordinate RPA (pyautogui)" },
+            "tradeoff": {
+              "zh": "不用改程式；視窗一移就壞，而且 widget 明明在同一個行程裡。",
+              "en": "No code change; breaks when a window moves, and the widgets are in the same process anyway."
+            }
+          },
+          {
+            "name": {
+              "zh": "JSON 腳本加 Command、Simple Factory、Service Locator、靠 app.after 輪詢的執行器",
+              "en": "JSON scripts plus Command, Simple Factory, Service Locator and a runner polling with app.after"
+            },
+            "tradeoff": {
+              "zh": "腳本是資料、可存可重現，邏輯還黏在畫面上時就能動工；代價是框架先寫完、畫面後面才接，而且非同步走子行程很重。",
+              "en": "Scripts are data, storable and replayable, and work can start while logic is still glued to the screen; the cost is a framework finished before the screen was connected, and heavy subprocess-based waiting."
+            }
+          },
+          {
+            "name": {
+              "zh": "先抽 service 層，腳本直接呼叫函式",
+              "en": "Extract a service layer first and let scripts call functions"
+            },
+            "tradeoff": {
+              "zh": "正解的方向，批次處理根本不用開視窗；但要先還技術債。",
+              "en": "The right direction, batch runs need no window at all; but the technical debt has to be paid first."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "2025-08-20 到 26 選第二種；2025-10-29 接進 ACA，同一個 commit 訊息寫下「應重新考慮更簡單的做法」。接通後 api/ 沒有再長功能。",
+          "en": "The second, 2025-08-20 to 26; wired into ACA on 2025-10-29 with the same commit message saying an easier method should be reconsidered. No feature was added to api/ afterwards."
+        },
+        "consequences": {
+          "zh": "對的部分：JSON 是資料、參數由各指令的 from_config 解析、先啟監聽再按按鈕、失敗就停、短命 widget 用弱引用登記。代價：主視窗只登記了 root，沒有任何 ACA 的 Toplevel 繼承可自動化的基底，框架「能用、沒接電」；等三秒開兩個行程；兩個指令直接改執行器的私有狀態；events 與 api 互相 import；示範用的登入與寫檔指令留在正式模組；綁 Win32。",
+          "en": "Right: JSON as data, parameters parsed by each command’s from_config, listener started before the click, stop on failure, short-lived widgets registered weakly. Cost: the main window registers only root and no ACA Toplevel inherits the automatable base, so the framework works but is not plugged in; a three-second wait spawns two processes; two commands write the runner’s private state; events and api import each other; demo login and file-writing commands remain in production modules; tied to Win32."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "私有程式庫：src/hyper_framework/api/：core/CommandBase.py、APICaller.py、handlers/AutomationRunner.py、managers/UIManagers.py",
+              "en": "Private repository: src/hyper_framework/api/：core/CommandBase.py、APICaller.py、handlers/AutomationRunner.py、managers/UIManagers.py"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "私有程式庫：commit 2025-10-29「feat, STOP: successfully integrate AutoAPIModule with ACA, however, i think we should reconsider using a easier method or not」",
+              "en": "Private repository: commit 2025-10-29「feat, STOP: successfully integrate AutoAPIModule with ACA, however, i think we should reconsider using a easier method or not」"
+            },
+            "url": null
+          }
+        ]
+      },
+      "date": "2026-12-08",
+      "updated": null,
+      "topics": ["code"],
+      "langs": ["zh", "en"],
+      "series": { "id": "aca", "order": 3 }
+    },
+    {
+      "id": "col-aca-4-rule-tree",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "規則是一棵樹：Composite、Strategy 與被注入的 Context",
+        "en": "A rule is a tree: Composite, Strategy and injected Contexts"
+      },
+      "summary": {
+        "zh": "比對規則是任意巢狀的 AND／OR 樹，葉子是「某兩欄用某演算法比、門檻多少」，資料用三種 Context 物件注入，走訪在節點外面，另一棵舊的約束樹用 Adapter 包成一片葉。寫它兩天內的兩個版本、為什麼不是一個遞迴函式或矩陣運算，以及現在看到的效率問題：iterrows、每一對重建 Context、短路遺失、節點有狀態所以每批 pickle 整棵樹。",
+        "en": "A matching rule is an arbitrarily nested AND/OR tree whose leaves say which two columns to compare with which algorithm at which threshold, data arrives through three kinds of Context object, traversal lives outside the nodes, and an older constraint tree is wrapped as one leaf by an Adapter. Its two versions in two days, why not one recursive function or matrix operations, and the efficiency problems visible now: iterrows, contexts rebuilt per pair, the lost short-circuit, stateful nodes that force the whole tree to be pickled per batch."
+      },
+      "tags": ["design patterns", "Composite", "Strategy", "dependency injection", "string matching"],
+      "refs": {
+        "projects": ["string-toolkit"],
+        "posts": ["col-aca-3-command", "col-aca-5-treeview", "col-dpa-4-behavioral", "col-dpa-5-beyond"]
+      },
+      "adr": {
+        "context": {
+          "zh": "使用者要在畫面上一層一層組出 AND／OR 的比對規則、存檔、載回，跑在幾十萬對資料上，還要看到每個節點為什麼是真；權控詞自帶的約束條件已經是另一棵二元樹。",
+          "en": "The user must assemble AND/OR matching rules level by level on screen, save and reload them, run them over hundreds of thousands of pairs, and see why each node is true; the constraints an authority term carries are already a separate binary tree."
+        },
+        "options": [
+          {
+            "name": {
+              "zh": "一個遞迴函式：list 做 all／any，dict 查策略表算分數",
+              "en": "One recursive function: all/any over a list, a strategy-table lookup for a dict"
+            },
+            "tradeoff": {
+              "zh": "二十行；少了節點保存結果、畫面元件一一對應、掛約束樹的位置。",
+              "en": "Twenty lines; lacks nodes that keep results, a one-to-one mapping to screen components, and a place to hang the constraint tree."
+            }
+          },
+          {
+            "name": {
+              "zh": "Composite 加 Strategy 加 Context 注入，外部執行器後序走訪，約束樹用 Adapter 包成葉",
+              "en": "Composite plus Strategy plus injected Context, an external executor walking post-order, the constraint tree wrapped as a leaf by an Adapter"
+            },
+            "tradeoff": {
+              "zh": "每個節點是可以被畫、被查、被掛東西的物件；代價是每一對資料都要走一遍物件樹。",
+              "en": "Every node is an object that can be drawn, queried and hung onto; the cost is that every pair of rows walks an object tree."
+            }
+          },
+          {
+            "name": {
+              "zh": "編譯成向量運算：每個葉算一個 N×M 分數矩陣，邏輯閘變成矩陣的 & 與 |",
+              "en": "Compile to vector operations: one N by M score matrix per leaf, logic gates as matrix & and |"
+            },
+            "tradeoff": {
+              "zh": "快得多；當時沒想到，而且約束樹那片葉子要另外處理。",
+              "en": "Far faster; not thought of at the time, and the constraint-tree leaf needs separate handling."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "2025-08-05 先寫了二元樹版本，08-07 整個重寫成第二種；2025-11-03 用 PRISLeafNode 加 PRISTreeStructureContext 把約束樹掛進來；N×M 用 ProcessPool 每 5,000 列一批。",
+          "en": "A binary-tree version on 2025-08-05, rewritten wholesale as the second option on 08-07; the constraint tree hung in on 2025-11-03 through PRISLeafNode plus PRISTreeStructureContext; N by M on a ProcessPool in batches of 5,000."
+        },
+        "consequences": {
+          "zh": "好處：規則任意巢狀、每個節點看得到結果、新增邏輯閘只改策略表。代價：UniversalIterator 用 iterrows 把整張表物件化；每一對重建三種 Context 走完整棵樹，2025-08-15 加的短路在後來的重寫中遺失；節點保存結果所以每批要 pickle 整棵樹；結果繞一圈 CSV；我在建樹的攤平那行懷疑效能、卻沒標真正每對都付的地方；兩種結果形狀靠 sdk_compat 墊片；2026-04 的十二個清理 commit 都寫著 nasty。現在會保留 JSON 與編輯器，把規則編譯成矩陣運算，節點不存狀態；倍數沒量過。",
+          "en": "Gains: rules nest freely, every node shows its result, a new logic gate only touches the strategy table. Costs: UniversalIterator objectifies the whole table with iterrows; every pair rebuilds three contexts and walks the whole tree, and the short-circuit added on 2025-08-15 was lost in a later rewrite; nodes keep results so the whole tree is pickled per batch; results detour through CSV; I doubted performance at the flattening line of build_tree and did not mark what every pair really pays; two result shapes are held together by the sdk_compat shim; the twelve clean-up commits of 2026-04 all say nasty. Today: keep the JSON and the editor, compile rules to matrix operations, stateless nodes; no factor measured."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "私有程式庫：src/lib/multi_condition_clean/EntireCompareTree/：core.py、nodes.py、executor.py、contexts.py、iterator_framework.py、base/ComparisonEngine.py、sdk_compat.py",
+              "en": "Private repository: src/lib/multi_condition_clean/EntireCompareTree/：core.py、nodes.py、executor.py、contexts.py、iterator_framework.py、base/ComparisonEngine.py、sdk_compat.py"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "私有程式庫：commit 2025-08-05、2025-08-07（Mega 7 Commits）、2025-08-15（Short-Circuiting）、2026-04-22 到 05-04（stage 1 到 12）",
+              "en": "Private repository: commit 2025-08-05、2025-08-07（Mega 7 Commits）、2025-08-15（Short-Circuiting）、2026-04-22 到 05-04（stage 1 到 12）"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "Node、Strategy 與規則樹的公開版本：ChouYangEn/MegaStringComparingToolKit（legacy/EntireCompareTree）",
+              "en": "Public version of Node, Strategy and the rule tree: ChouYangEn/MegaStringComparingToolKit (legacy/EntireCompareTree)"
+            },
+            "url": "https://github.com/ChouYangEn/MegaStringComparingToolKit"
+          }
+        ]
+      },
+      "date": "2026-12-08",
+      "updated": null,
+      "topics": ["code"],
+      "langs": ["zh", "en"],
+      "series": { "id": "aca", "order": 4 }
+    },
+    {
+      "id": "col-aca-5-treeview",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "把表格畫乾淨：虛擬捲動、Mixin 疊疊樂，到一年後的重寫",
+        "en": "Drawing a table cleanly: virtual scrolling, a mixin stack, and the rewrite a year later"
+      },
+      "summary": {
+        "zh": "幾萬列資料要在 Tkinter 裡捲得順，第一版只建十列 label、改索引不改 widget，再用三層 Mixin 疊上 checkbox 與 Excel 匯出，另寫一個鏈結串列管欄序。一年後的分析列出十一個 bug、三個結構性，鏈結串列多餘；重寫成 Facade 加 Model／View 加 hook 加 plugin，抽成公開套件，ACA 只改三個 import。虛擬捲動的想法對，外層的包法錯。",
+        "en": "Tens of thousands of rows have to scroll smoothly in Tkinter; the first version created only ten rows of labels and moved an index instead of widgets, then stacked three mixins for checkboxes and Excel export, with a separate linked list for column order. The analysis a year later listed eleven bugs, three structural, and a redundant linked list; the rewrite is a Facade plus Model/View plus hooks plus plugins, extracted into a public package, with three import changes in ACA. The virtual-scrolling idea was right, the wrapping was wrong."
+      },
+      "tags": ["design patterns", "Facade", "mixins", "composition", "Tkinter"],
+      "refs": {
+        "projects": ["infinity-treeview"],
+        "posts": ["col-aca-4-rule-tree", "col-aca-6-retro", "col-dpa-3-structural"]
+      },
+      "adr": {
+        "context": {
+          "zh": "每個區塊都要顯示幾萬列的表格，標題上要有 checkbox、欄寬要能拖；ttk.Treeview 的標題放不了 widget。",
+          "en": "Every section must show a table of tens of thousands of rows with checkboxes in the headers and draggable widths; ttk.Treeview headings cannot hold widgets."
+        },
+        "options": [
+          {
+            "name": { "zh": "ttk.Treeview 加外掛的 checkbox 列", "en": "ttk.Treeview with an add-on checkbox row" },
+            "tradeoff": {
+              "zh": "內建、不用自己畫；幾萬列的表現沒有量過，標題放不了 widget 要另外想辦法。",
+              "en": "Built in, nothing to draw; performance at tens of thousands of rows never measured, and the header problem needs a workaround."
+            }
+          },
+          {
+            "name": {
+              "zh": "自己畫虛擬捲動表格，功能用三層 Mixin 疊，欄序用鏈結串列",
+              "en": "Draw a virtual-scrolling table, stack features as three mixins, a linked list for column order"
+            },
+            "tradeoff": {
+              "zh": "程式碼最少、最快看到效果；代價是三層都改同一批方法，grid 偏移算了三份。",
+              "en": "Least code, quickest to see working; the cost is three layers changing the same methods and the grid offset computed three times."
+            }
+          },
+          {
+            "name": {
+              "zh": "自己畫虛擬捲動表格，功能用組合的 plugin 與 hook",
+              "en": "Draw a virtual-scrolling table, features as composed plugins and hooks"
+            },
+            "tradeoff": {
+              "zh": "幾何只算一次、可測試；代價在前面，要先設計 hook 的合約。",
+              "en": "Geometry computed once and testable; the cost is up front, the hook contract has to be designed first."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "2025-07 選第二種；2026-06-18 的分析之後，06-22 重寫成第三種（InfinityTable：TableDataModel、VirtualTableView、HookRegistry、SelectionManager，HeaderCheckboxPlugin 與 ExcelIOPlugin 以組合掛上），06-24 抽成 pip 套件，ACA 留一層相容 shim。",
+          "en": "The second in 2025-07; after the analysis of 2026-06-18, rewritten as the third on 06-22 (InfinityTable: TableDataModel, VirtualTableView, HookRegistry, SelectionManager, with HeaderCheckboxPlugin and ExcelIOPlugin attached by composition), extracted as a pip package on 06-24, with a compatibility shim left in ACA."
+        },
+        "consequences": {
+          "zh": "第一版的代價：十一個 bug（grid 錯位、空表格除零、選取黏在畫面列是結構性的）、鏈結串列多餘且每次 gc.collect、業務邏輯在通用元件裡、df 回傳內部參考並把記憶體責任推給呼叫端。重寫後：十二個無 GUI 測試，B1 在結構上不可能再發生；還沒解的是 proj_specific_* 仍在相容層、.df 回 copy 還是參考沒定、舊檔還在。",
+          "en": "Costs of the first version: eleven bugs (grid misalignment, division by zero on an empty table and selection stuck to the screen row are structural), a redundant linked list with gc.collect per operation, business logic inside a generic widget, df returning the internal reference and pushing memory responsibility onto the caller. After the rewrite: twelve headless tests, B1 structurally impossible; still open are proj_specific_* in the compat layer, copy versus reference for .df, and the old files still present."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "私有程式庫：exps/unlimited_treeview/infinity_custom_treeview.py、exps/tree_node_df_column_manager.py、exps/new_infinity_treeview/01 到 05 的分析文件、src/main_window/gui/components/infinity_treeview_compat.py",
+              "en": "Private repository: exps/unlimited_treeview/infinity_custom_treeview.py、exps/tree_node_df_column_manager.py、exps/new_infinity_treeview/01 到 05 的分析文件、src/main_window/gui/components/infinity_treeview_compat.py"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "私有程式庫：commit 2025-07-11、2025-07-14「I LIKE IT」、2025-07-24「mixin pattern」、2026-06-22、2026-06-24",
+              "en": "Private repository: commit 2025-07-11、2025-07-14「I LIKE IT」、2025-07-24「mixin pattern」、2026-06-22、2026-06-24"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "重寫後的表格元件：ChouYangEn/Python-Infinity-Treeview",
+              "en": "The rewritten table widget: ChouYangEn/Python-Infinity-Treeview"
+            },
+            "url": "https://github.com/ChouYangEn/Python-Infinity-Treeview"
+          }
+        ]
+      },
+      "date": "2026-12-08",
+      "updated": null,
+      "topics": ["code"],
+      "langs": ["zh", "en"],
+      "series": { "id": "aca", "order": 5 }
+    },
+    {
+      "id": "col-aca-6-retro",
+      "kind": "research",
+      "status": "published",
+      "title": { "zh": "當時的取捨與現在的取捨：一張總表", "en": "Then and now: one table of trade-offs" },
+      "summary": {
+        "zh": "四條線排在同一張表上：當時選了什麼、有紀錄的理由、現在看的代價、現在會怎麼做、保留什麼；再加四條線並排才看得到的事：框架先於產品、能通不等於有接上、效能直覺放錯地方、壞的是疊加不是模式、真正的回收是三個公開套件。每一組三加三的分界線，都是一個可以回答是或否的問題。",
+        "en": "The four lines on one table: what was chosen then, the recorded reason, the cost seen now, what I would do now, what to keep; plus what only shows side by side: framework before product, connecting is not the same as being connected, performance intuition in the wrong place, the stacking broke rather than the patterns, and the real return was three public packages. Every three-plus-three dividing line is a question answerable yes or no."
+      },
+      "tags": ["design patterns", "trade-offs", "retrospective", "architecture"],
+      "refs": {
+        "projects": ["string-toolkit", "infinity-treeview"],
+        "posts": ["col-aca-5-treeview", "col-aca-1-why", "tradeoff-not-perfection", "col-dpp-5-practice"]
+      },
+      "adr": {
+        "context": {
+          "zh": "四條設計線各自寫完了，要把當時與現在的取捨放在一起看，並回答系列開頭的問題：同樣三加三，為什麼選 A 不選 B。",
+          "en": "The four design lines are each written; the trade-offs of then and now are to be put side by side, answering the question the series opened with: the same three plus three, why A and not B."
+        },
+        "options": [
+          {
+            "name": { "zh": "只做總表，不另外下結論", "en": "Only the table, no further conclusion" },
+            "tradeoff": {
+              "zh": "最安全；但四條線並排才看得到的事就沒寫。",
+              "en": "Safest; but what only shows when the lines sit side by side goes unwritten."
+            }
+          },
+          {
+            "name": {
+              "zh": "總表加跨線的觀察，每個觀察都要能指回前四篇的證據",
+              "en": "The table plus cross-line observations, each pointing back to evidence in the earlier episodes"
+            },
+            "tradeoff": {
+              "zh": "有結論可帶走；代價是觀察裡有判斷，判斷的部分要標清楚是誰的。",
+              "en": "A conclusion to take away; the cost is that observations contain judgement, and whose judgement must be stated."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "採第二種：一張五欄總表、一張三加三對照表、五個跨線觀察、一份還沒解的清單；每個「現在會怎麼做」沿用前四篇的【待實測】標記。",
+          "en": "The second: one five-column table, one three-plus-three comparison, five cross-line observations, one list of open problems; every \"what I would do now\" keeps the 【to be measured】 marks of the earlier episodes."
+        },
+        "consequences": {
+          "zh": "能帶走的一句話：每個模式都在回答一個是或否的問題。限制：沒有新的量測，比例（想用用看與真的需要各占多少）是作者的判斷，不是數字。",
+          "en": "The sentence to take away: every pattern answers a yes-or-no question. Limits: no new measurement, and the proportions (how much was wanted-to-try versus needed) are the author’s judgement, not a number."
+        },
+        "evidence": [
+          { "label": { "zh": "私有程式庫：前四篇引用的檔案與 commit", "en": "Private repository: 前四篇引用的檔案與 commit" }, "url": null },
+          {
+            "label": {
+              "zh": "事件匯流排的公開版本：ChouYangEn/ISDPythonFrameworkSDK",
+              "en": "Public version of the event bus: ChouYangEn/ISDPythonFrameworkSDK"
+            },
+            "url": "https://github.com/ChouYangEn/ISDPythonFrameworkSDK"
+          },
+          {
+            "label": {
+              "zh": "Node、Strategy 與規則樹的公開版本：ChouYangEn/MegaStringComparingToolKit（legacy/EntireCompareTree）",
+              "en": "Public version of Node, Strategy and the rule tree: ChouYangEn/MegaStringComparingToolKit (legacy/EntireCompareTree)"
+            },
+            "url": "https://github.com/ChouYangEn/MegaStringComparingToolKit"
+          },
+          {
+            "label": {
+              "zh": "重寫後的表格元件：ChouYangEn/Python-Infinity-Treeview",
+              "en": "The rewritten table widget: ChouYangEn/Python-Infinity-Treeview"
+            },
+            "url": "https://github.com/ChouYangEn/Python-Infinity-Treeview"
+          }
+        ]
+      },
+      "date": "2026-12-08",
+      "updated": null,
+      "topics": ["code"],
+      "langs": ["zh", "en"],
+      "series": { "id": "aca", "order": 6 }
     }
   ]
 }
