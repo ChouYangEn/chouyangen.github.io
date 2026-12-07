@@ -1022,7 +1022,7 @@ function draw() {
     c.fill();
   }
   if (fever > 0 && state === 'play') {
-    c.fillStyle = `rgba(255,190,120,${.1 + .06 * Math.sin(clock * 6)})`;
+    c.fillStyle = `rgba(255,190,130,${.16 + .06 * Math.sin(clock * 6)})`;
     c.fillRect(-20, -20, W + 40, groundY + 20);
   }
   // shadows on the grass show where each star will land
