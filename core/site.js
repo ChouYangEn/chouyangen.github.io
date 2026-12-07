@@ -181,9 +181,13 @@ export async function loadSite({ activity: withActivity = false, posts: withPost
   return site;
 }
 
-/** Gallery 控制器：狀態在網址查詢字串。onChange 收到 {items, counts, shown, total, state, tags}。 */
+/**
+ * Gallery 控制器：狀態在網址查詢字串（q、category、tag、sort、topic）。onChange 收到 {items, counts, topics, shown, total, state, tags}。
+ * 網址裡的 topic 不是公開的主題時當成沒有（不公開的主題不會因為猜到代號就被篩出來）。
+ */
 export function createGallery(site, onChange) {
   let state = readState(location.search);
+  if (state.topic && !site.topics.some(x => x.public && x.id === state.topic)) state.topic = defaults.topic;
   const tags = tagsOf(site.projects);
   const emit = () => onChange({ ...query(site.projects, state, site.lang), state: { ...state }, tags });
   const set = patch => {

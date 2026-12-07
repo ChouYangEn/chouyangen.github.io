@@ -47,14 +47,42 @@ test('search covers both languages and tags', () => {
   assert.deepEqual(ids({ q: 'ZHUYIN offline' }), ['shunda']);
   assert.ok(ids({ q: 'tkinter' }).includes('infinity-treeview'));
 });
+test('search also reads the blurb and a collection\'s members, so a tool\'s name finds the collection it lives in', () => {
+  assert.deepEqual(ids({ q: 'git helper pro' }), ['tool-zoo']);
+  assert.deepEqual(ids({ q: '影片下載器' }), ['tool-zoo']);
+  const list = [{ slug: 'a', title: { zh: '甲', en: 'A' }, summary: { zh: '一', en: 'one' }, tags: [], category: 'tool', blurb: { zh: '為了通勤', en: 'for the commute' } },
+    { slug: 'b', title: { zh: '乙', en: 'B' }, summary: { zh: '二', en: 'two' }, tags: [], category: 'tool', blurb: null, members: [{ slug: 'm', title: { zh: '小鎚子', en: 'Hammer' }, tags: ['Rust'] }] }];
+  const find = q => query(list, { ...defaults, q }).items.map(p => p.slug);
+  assert.deepEqual(find('commute'), ['a']);
+  assert.deepEqual(find('hammer'), ['b']);
+  assert.deepEqual(find('rust'), ['b']);
+  assert.deepEqual(find('nothing'), []);
+});
+test('topic is a filter like the category: each facet counts what picking it would show', () => {
+  const ai = query(projects, { ...defaults, topic: 'ai' });
+  assert.ok(ai.items.length > 0 && ai.items.every(p => p.topics?.includes('ai')));
+  assert.equal(ai.counts.all, ai.items.length, 'category counts follow the topic');
+  assert.equal(ai.counts.play, undefined, 'no game is in a topic');
+  for (const [id, n] of Object.entries(ai.counts)) if (id !== 'all') assert.equal(query(projects, { ...defaults, topic: 'ai', category: id }).items.length, n, id);
+  // topic counts ignore the chosen topic but follow the category, the tag and the search
+  assert.deepEqual(ai.topics, query(projects, defaults).topics);
+  const tools = query(projects, { ...defaults, category: 'tool' });
+  for (const [id, n] of Object.entries(tools.topics)) assert.equal(query(projects, { ...defaults, category: 'tool', topic: id }).items.length, n, id);
+  assert.deepEqual(query(projects, { ...defaults, category: 'play' }).topics, {});
+  assert.deepEqual(query(projects, { ...defaults, topic: 'no-such-topic' }).items, []);
+  // the default order still spreads nothing odd in: a topic keeps own projects newest first
+  const dates = ai.items.map(p => p.added ?? '');
+  assert.deepEqual(dates, [...dates].sort().reverse());
+});
 test('category counts ignore the chosen category but follow the search', () => {
   const result = query(projects, { ...defaults, category: 'play', tag: 'WebGL' });
   assert.deepEqual(result.items.map(p => p.slug), ['sky-hop', 'tiny-drive', 'paper-boat', 'snack-train', 'sprout-crew', '4d-slicer'], 'only play items: their order in the data');
   assert.deepEqual(result.counts, { all: 6, play: 6 });
 });
 test('state round-trips through the URL and keeps other params', () => {
-  const state = { q: 'a b', category: 'tool', tag: 'Python', sort: 'name' };
+  const state = { q: 'a b', category: 'tool', tag: 'Python', sort: 'name', topic: 'ai' };
   assert.deepEqual(readState(writeState(state, '?lang=en')), state);
+  assert.deepEqual(readState('?topic=code&lang=en'), { ...defaults, topic: 'code' }, 'links from a topic page (gallery.html?topic=<id>) still work');
   assert.match(writeState(state, '?lang=en'), /lang=en/);
   assert.equal(writeState(defaults), '');
   assert.equal(readState('?sort=bogus').sort, 'newest');
@@ -80,13 +108,14 @@ test('the scroll key ignores the viewer but not the filters', () => {
 });
 
 // ---- the two moods of the works page ----
-test('the page is unfiltered only without search, category or tag; sort does not count', () => {
+test('the page is unfiltered only without search, category, tag or topic; sort does not count', () => {
   assert.equal(unfiltered(defaults), true);
   assert.equal(unfiltered({ ...defaults, sort: 'name' }), true);
   assert.equal(unfiltered({ ...defaults, q: '  ' }), true, 'blank search is no search');
   assert.equal(unfiltered({ ...defaults, q: 'py' }), false);
   assert.equal(unfiltered({ ...defaults, category: 'tool' }), false);
   assert.equal(unfiltered({ ...defaults, tag: 'Python' }), false);
+  assert.equal(unfiltered({ ...defaults, topic: 'ai' }), false);
 });
 test('moods split featured from the rest and keep the order', () => {
   const list = [{ slug: 'a', focus: true }, { slug: 'b' }, { slug: 'c', focus: true }, { slug: 'd', focus: false }];

@@ -15,6 +15,9 @@
 
 在哪裡用：首頁精選（`focus: true` 的前兩件，第一件 intro、第二件 bleed；作品可用 `showcase` 指定）、合集作品頁裡「有真截圖」的成員（例如 PersonalToolZoo 的 Git Helper Pro，用 bleed）。
 
+作品頁（`gallery.html`）的作品牆用的是小卡，不是這兩種；但同一條規則：**有 `cover` 的小卡最上面放那張真截圖（滿版、不淡化），標誌在下面；沒有 `cover` 就只有標誌。**
+小遊戲的 `cover` 是遊戲畫面截圖 `assets/games/<代號>.webp`，遊戲總覽 `games/` 的卡片用的也是它（一張圖、寫在資料一個地方）。
+
 ## 需要的資料
 
 | 欄位 | intro | bleed | 說明 |

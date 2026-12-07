@@ -15,7 +15,7 @@
       "since": "2026-12-03",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "ok: 25 projects, 15 pages, 10 posts"
+      "last_result": "ok: 25 projects, 26 pages, 20 posts"
     },
     {
       "id": "core-tests",
@@ -115,7 +115,7 @@
     },
     {
       "id": "site-deep-browser",
-      "what": "首頁、作品、深潛（project.html?id=synox#deep）、關於、小遊戲區在 1440 與 390、中英各一次：沒有 console 錯誤、沒有水平溢出（headless Chrome 經 CDP，自己的 profile，不用 --no-sandbox）",
+      "what": "首頁、作品、深潛（project.html?id=synox#deep）、關於在 1440 與 390、中英各一次：沒有 console 錯誤、沒有水平溢出（headless Chrome 經 CDP，自己的 profile，不用 --no-sandbox）",
       "run": [
         "node",
         "tools/serve.mjs",
@@ -227,7 +227,7 @@
     },
     {
       "id": "games-unit",
-      "what": "小遊戲穿插規則、遊戲資料四樣對得上、介紹頁與外部遊戲的邏輯、遊戲裡小選單的連結與按鍵規則",
+      "what": "小遊戲穿插規則、遊戲資料四樣對得上、遊戲截圖（assets/games/）就是作品的 cover、作品頁不再另列小遊戲區、介紹頁與外部遊戲的邏輯、遊戲裡小選單的連結與按鍵規則；作品頁的搜尋（含合集成員）與類別／主題兩個面向的件數",
       "run": [
         "node",
         "--test",
@@ -242,7 +242,7 @@
       "since": "2026-12-07",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "全部測試 157 個通過（含 studio 與計分板）"
+      "last_result": "全部測試 169 個通過（含 studio 與計分板）"
     },
     {
       "id": "scores-unit",
@@ -317,6 +317,26 @@
       "status": "pass",
       "last_run": "2026-12-07",
       "last_result": "全部通過；11 個成員都有 download；對照 GitHub 發佈頁 11 個 tag 都存在且各有一個 .exe"
+    },
+    {
+      "id": "works-arrangement-browser",
+      "what": "作品頁重排（Playwright，1280 與 390、中英）：每件作品只出現一次（25 張卡、沒有小遊戲區、沒有件數卡）；有 cover 的 11 張卡最上面是載入成功的真截圖，「好玩的」9 張都是遊戲畫面並有一個到 games/ 的連結；搜尋打字不掉焦點、搜成員名稱找得到合集；類別／主題／標籤／排序都進網址，鈕上的數字等於按下去的件數、0 的不能按；清除條件只在有篩選時出現；gallery.html#play 轉到 ?category=play；遊戲卡點下去照舊（有標題卡的開檢視窗、其他到介紹頁），預覽卡有「怎麼玩」；手機點卡片滑出預覽；首頁、games/、介紹頁、作品頁、寫作、專欄、日誌、關於、主題頁與兩個深色主題沒有 console 錯誤、失敗的請求與水平溢出",
+      "run": [
+        "node",
+        "tools/serve.mjs",
+        "0"
+      ],
+      "cwd": ".",
+      "env": {},
+      "expect": "伺服器開在 127.0.0.1；全部通過；結束要關掉自己開的 pid",
+      "needs": [
+        "port",
+        "heavy"
+      ],
+      "since": "2026-12-07",
+      "status": "pass",
+      "last_run": "2026-12-07",
+      "last_result": "30 項全部通過；14 個網址 × 1280／390 共 28 次載入 0 console 錯誤 0 失敗請求 0 溢出"
     }
   ]
 }

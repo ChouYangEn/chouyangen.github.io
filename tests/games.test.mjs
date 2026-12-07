@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { gamesOf, playTarget, introHref, readGame, externalHost, isExternalUrl, leaveText, openArgs, HUB } from '../core/games.js';
 import { siteRoot, links, targetFor, pickLang, ownKey, HOME } from '../games/shared/promo.js';
 import { brokenLinks } from '../tools/content.mjs';
@@ -18,6 +18,29 @@ test('the hub lists every live play slot with its project, games and playgrounds
   // placeholders and slots without a project are left out
   assert.deepEqual(gamesOf([{ id: 'x', url: 'games/x/' }, { id: 'sky-hop', url: null, placeholder: true }], projects), []);
   assert.deepEqual(gamesOf(null, null), []);
+});
+
+test('a game\'s gameplay screenshot is its cover: one picture for the hub card and the Works tile', () => {
+  const play = projects.filter(p => p.category === 'play');
+  // every still in assets/games/ belongs to the play project of the same name, and that project names it as its cover
+  for (const file of readdirSync(new URL('assets/games/', root))) {
+    const p = play.find(x => `${x.slug}.webp` === file);
+    assert.ok(p, `assets/games/${file}: no play project with this slug`);
+    assert.equal(p.cover, `assets/games/${file}`, `${p.slug}: cover should be its screenshot`);
+  }
+  // a cover is optional (a new game may not have one yet: the hub then shows the drawn preview), but when written the file is there
+  for (const p of play) if (p.cover) assert.ok(existsSync(new URL(p.cover, root)), `${p.slug}: ${p.cover} is missing`);
+  // the layouts read the picture from the data, not from a path they make up
+  const hub = readFileSync(new URL('layout/games.js', root), 'utf8');
+  assert.match(hub, /g\.project\.cover/);
+  assert.doesNotMatch(hub, /assets\/games\/\$\{/);
+});
+
+test('Works lists each game once: no second games section, one link to the hub', () => {
+  const works = readFileSync(new URL('layout/gallery.js', root), 'utf8');
+  assert.doesNotMatch(works, /site\.play\b|play-slot|playArt/, 'the play slots (data/site.json play) are the hub\'s; Works draws the play projects as tiles');
+  assert.match(works, /import \{ HUB \} from '\.\.\/core\/games\.js'/);
+  assert.doesNotMatch(readFileSync(new URL('layout/games.js', root), 'utf8'), /gallery\.html#play/, 'the old anchor of the play area is gone');
 });
 
 test('play goes to the intro unless the game has its own title card; external games always get the intro', () => {

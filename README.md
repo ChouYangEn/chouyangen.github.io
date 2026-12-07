@@ -9,6 +9,7 @@ A responsive, static personal portfolio for GitHub Pages. Built with plain HTML,
 - 細節（加主題要改哪裡、日夜怎麼記）在 `core/README.md` 的「版面與主題」。
 - 寫文章、研究、專欄系列（`data/posts.json`、`posts/`、`data/columns.json`）的步驟：`docs/column-authoring.md`。
 - 作品的展示卡（首頁精選那兩種）與標誌（icon）的規格：`docs/design/showcase-card-template.md`。`index_style.html` 是八種主題的一覽。
+- 作品頁（`gallery.html`）怎麼排：搜尋、類別／主題／標籤篩選、卡片上的截圖與連結、遊戲不另開一區，寫在 `core/README.md` 的「作品頁的排列」。
 - 小遊戲在 `games/<代號>/`、可以玩的筆記與模擬在 `playground/<代號>/`；`games/index.html` 是遊戲總覽（從資料列出全部，含介紹頁與外部遊戲）。
   加一個遊戲照 `core/README.md` 的「加一個遊戲」清單做；作品頁的預設排序把遊戲穿插在作品之間，規則也寫在那裡。
   有分數的遊戲有一個只存在玩家自己裝置的計分板（今日／歷來前 10 名、部分遊戲有每日關卡），沒有後端、不連網；說明在 `core/README.md` 的「計分板」。
