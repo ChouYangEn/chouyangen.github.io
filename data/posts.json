@@ -735,6 +735,426 @@
           }
         ]
       }
+    },
+    {
+      "id": "col-dp-1-workflow",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "人做的步驟也是節點：只用檔案交接的工作流引擎",
+        "en": "Human steps are nodes too: a workflow engine that hands off files only"
+      },
+      "summary": {
+        "zh": "報表產線有一半以上是人在做。我沒有引進排程框架，只定一條規則：節點之間只用檔案交接。續跑、單點重跑、人工換檔從這條規則推出來；代價是單機、一次只跑一格。",
+        "en": "More than half of a report line is people. I brought in no scheduling framework and set one rule instead: nodes exchange files only. Resume, single-step rerun and manual file replacement follow from it; the cost is one machine and one node at a time."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["platforms", "automation"],
+      "tags": ["workflow", "Python", "SSE", "ADR"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["col-dp-2-contract-gate", "col-dp-4-ai-lanes"] },
+      "series": { "id": "research-data-platform", "order": 1 },
+      "adr": {
+        "context": {
+          "zh": "校務研究統計報表的產線是人工、外部程式與平台功能的接力，照流程總表平台自動執行的格數只占 7%～50%。沒有人說得出卡在哪一格，上一格交錯要到下一格才爆，中斷後不知道從哪裡接。平台只跑在一台 Windows 機器上。",
+          "en": "The production line for institutional research reports is a relay of manual work, external programs and platform features; by the flow table the platform runs only 7% to 50% of the steps. Nobody could say which step was stuck, a bad hand-off blew up one step later, and after an interruption nobody knew where to resume. The platform runs on one Windows machine."
+        },
+        "options": [
+          {
+            "name": {
+              "zh": "現成的工作流框架（Airflow、Prefect、n8n）",
+              "en": "An existing workflow framework (Airflow, Prefect, n8n)"
+            },
+            "tradeoff": {
+              "zh": "排程、重試、圖都現成；但要多維運一整套服務，而且「等人把檔案放進來」在我的情境是主要情況，不是例外。",
+              "en": "Scheduling, retries and a graph come ready-made; but it is a whole extra service to operate, and \"wait for a person to put a file here\" is the main case for me, not an exception."
+            }
+          },
+          {
+            "name": {
+              "zh": "訊息佇列加 worker（Redis、Celery、RQ 一類）",
+              "en": "A message queue with workers (Redis, Celery, RQ and the like)"
+            },
+            "tradeoff": {
+              "zh": "背景工作的標準做法；在單機、低寫入量的平台上，多一個常駐服務換到的是用不到的吞吐量。",
+              "en": "The standard approach to background jobs; on a single machine with low write volume, one more always-on service buys throughput that is not needed."
+            }
+          },
+          {
+            "name": {
+              "zh": "三條硬規則：只用檔案交接、一個節點一個 job、狀態只有一份 run.json；事件寫 JSONL、SSE 讀檔尾",
+              "en": "Three hard rules: files only, one node one job, a single run.json as state; events in JSONL, tailed over SSE"
+            },
+            "tradeoff": {
+              "zh": "續跑、單點重跑、人工換檔不必另寫引擎，人工步驟與程式步驟是同一種節點；代價是一次只跑一格、鎖只在單一進程有效。",
+              "en": "Resume, single-step rerun and manual replacement need no engine of their own, and human and program steps are the same kind of node; the cost is one node at a time and a lock that only holds in one process."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "採第三個做法。節點分功能、外部程式、人工、確認、參數設定五種；引擎是冪等的 tick()，由 job 結束的回呼與服務啟動時的重新排入來推進；背景工作用標準函式庫的進程池，每個 job 一份只附加的 events.jsonl，網頁以 SSE 讀檔尾，不裝訊息佇列。",
+          "en": "Take the third approach. Nodes come in five kinds: feature, external, manual, flag and setup; the engine is an idempotent tick(), driven by a callback when a job ends and by re-queuing at service start; background jobs run in a standard-library process pool, each with an append-only events.jsonl that the web side tails over SSE, with no message queue."
+        },
+        "consequences": {
+          "zh": "好處：已註冊 18 條工作流；自動化比例可以直接從流程宣告算出來；每個動作留在該次執行的紀錄。代價與已知限制：並行上限是 1；多個網頁服務進程不安全；服務重啟時正在跑的那一格要手動重跑；取消是協作式、不能強制終止；外部程式節點不會真的執行外部程式；沒有 CI。",
+          "en": "Gains: 18 registered workflows; the automation ratio can be computed straight from the flow declaration; every action stays in that run's log. Costs and known limits: concurrency is 1; several web service processes would be unsafe; on a restart the node that was running must be rerun by hand; cancellation is cooperative and cannot force termination; an external node does not actually run the external program; there is no CI."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "repo 內（私有）：否決現成框架與訊息佇列的兩份決策紀錄",
+              "en": "In the repo (private): the two decision records rejecting existing frameworks and a message queue"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "repo 內（私有）：工作流說明文件的「已知限制」一節",
+              "en": "In the repo (private): the \"known limits\" section of the workflow documentation"
+            },
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "col-dp-2-contract-gate",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "每個輸入埠一把鎖：不預測筆數的資料契約閘門",
+        "en": "A lock on every input port: a data-contract gate that refuses to predict row counts"
+      },
+      "summary": {
+        "zh": "交接處的錯，兩邊各自都沒有錯。15 種檢查器、三個等級寫在條款上、檢查器自己壞掉要看得見、放行必填原因；以及為什麼我刻意不讓閘門預測業務數字。",
+        "en": "An error at a hand-off is one where neither side did anything wrong. Fifteen checkers, three levels written on the clause, a crashing checker that must be visible, waivers that need a reason; and why I deliberately keep the gate from predicting business numbers."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["platforms", "automation"],
+      "tags": ["data contracts", "workflow", "Python", "ADR"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["col-dp-1-workflow", "col-dp-3-plugin-sdk", "gates-over-agent-count"] },
+      "series": { "id": "research-data-platform", "order": 2 },
+      "adr": {
+        "context": {
+          "zh": "節點之間只用檔案交接之後，問題變成「交過來的檔對不對」。人工回填或外部程式交回的檔常少筆、換筆、欄位不對，以前要到下游算完才發現。而閘門只要誤擋一次，就沒有人會再相信它。",
+          "en": "Once nodes exchange files only, the question becomes \"is the file handed over right\". Files filled by hand or returned by external programs often miss rows, swap rows or have a wrong column, and this used to be found only after downstream finished. And a gate that blocks wrongly once is a gate nobody trusts again."
+        },
+        "options": [
+          {
+            "name": { "zh": "在執行函式中間寫 assert", "en": "Asserts inside the run function" },
+            "tradeoff": {
+              "zh": "最省事；但不跑功能就驗不了一份檔，不能分級與放行，一次只報第一個錯。",
+              "en": "The least effort; but a file cannot be checked without running the feature, there are no levels or waivers, and only the first error is reported."
+            }
+          },
+          {
+            "name": { "zh": "讓閘門懂業務、預測該有幾筆", "en": "A gate that knows the business and predicts row counts" },
+            "tradeoff": {
+              "zh": "看起來最聰明；業務數字一變就誤擋。",
+              "en": "Looks the smartest; one change in the business numbers and it blocks wrongly."
+            }
+          },
+          {
+            "name": {
+              "zh": "每個輸入埠一把鎖，條款各自帶等級與理由；功能自己的契約自動併入",
+              "en": "One lock per input port, each clause with its own level and reason; feature contracts merged in automatically"
+            },
+            "tradeoff": {
+              "zh": "可以單獨重檢、分級、放行並留痕；代價是條款要人寫、要維護，而且只在工作流這一層有效。",
+              "en": "Can be re-checked on its own, graded, waived and traced; the cost is clauses that someone must write and maintain, and it only applies at the workflow layer."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "採第三個做法。檢查器 15 種（靜態 11、動態 1、功能契約 2、永久鎖 1），結果只有一種形狀；等級 block／warn／info 寫在條款上，block 必須寫得出下游哪一行會壞；守恆只查不需業務知識的不變式，不預測筆數；檢查器丟例外時顯示成紅色閘門並說明是檢查器的問題；功能作者用 @clause 寫的 requires／ensures 在自己的 pytest、本機執行、平台單獨執行與工作流的鎖裡是同一支函式；放行與注入都必填原因並記錄操作者。",
+          "en": "Take the third approach. Fifteen checkers (11 static, 1 dynamic, 2 feature contract, 1 permanent lock) return one result shape; the levels block / warn / info are written on the clause, and a block clause must name the downstream line that would break; conservation checks only invariants that need no business knowledge and never predict counts; a checker that throws is shown as a red gate saying the checker failed; the requires / ensures a feature author writes with @clause are the same function in their pytest, in a local run, in a standalone run on the platform and in the workflow lock; waivers and injections both need a reason and record the operator."
+        },
+        "consequences": {
+          "zh": "好處：錯的交接在門口停下，訊息講得出位置、實際值、預期值與修法；例外留痕。代價：部分守恆條款目前只警告；檢查器住在工作流層，單獨執行的功能用不到；參考頁與閘門仍是兩份宣告。閘門實際攔下與誤擋的次數沒有統計。",
+          "en": "Gains: a bad hand-off stops at the door with a message giving the location, actual value, expected value and a fix; exceptions leave a trace. Costs: some conservation clauses only warn for now; checkers live in the workflow layer and standalone features cannot use them; the reference page and the gate are still two declarations. There is no statistic on how often the gate caught or wrongly blocked something."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "repo 內（私有）：檢查器註冊表（15 行）與檔頭的設計紀律",
+              "en": "In the repo (private): the checker registry (15 lines) and the design discipline in its file header"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "repo 內（私有）：SDK 契約模組檔頭的「同一個函式，四個地方用」對照表",
+              "en": "In the repo (private): the \"one function, four places\" table in the SDK contract module header"
+            },
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "col-dp-3-plugin-sdk",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "平台、零相依 SDK，和兩位同事的四個 repo",
+        "en": "A platform, a zero-dependency SDK, and four repos from two colleagues"
+      },
+      "summary": {
+        "zh": "同事的程式留在同事的 repo。平台用 git 取得、放進各自的虛擬環境、以子進程執行，換版前過三關，沒過就退回並寫單。以及實際上怎麼幫人接上來：示範 commit、開在對方 repo 的小 PR、新舊報表並排比對。",
+        "en": "Colleagues' code stays in colleagues' repos. The platform fetches it with git, puts it in its own virtual environment, runs it as a subprocess, and makes a version change pass three checks or be reverted with a ticket. And how the onboarding actually went: demonstration commits, small PRs opened in their repos, old and new reports compared side by side."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["platforms"],
+      "tags": ["SDK", "plugins", "Python", "onboarding", "ADR"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["col-dp-2-contract-gate", "col-dp-4-ai-lanes"] },
+      "series": { "id": "research-data-platform", "order": 3 },
+      "adr": {
+        "context": {
+          "zh": "兩位同事各自維護報表與查詢程式，相依與 Python 環境跟平台不同。他們要能在自己的電腦上先跑、先驗；平台不能因為別人的一次 push 壞掉；演算法的擁有者要留在原作者。這裡的外掛是平台自己的機制，不是 Claude Code 的 plugin。",
+          "en": "Two colleagues each maintain reporting and query programs whose dependencies and Python environments differ from the platform's. They need to run and verify on their own machines first; the platform must not break on someone else's push; ownership of the algorithms should stay with their authors. \"Plugin\" here is the platform's own mechanism, not a Claude Code plugin."
+        },
+        "options": [
+          {
+            "name": { "zh": "把程式複製進平台的 repo", "en": "Copy the code into the platform's repo" },
+            "tradeoff": {
+              "zh": "最快上線；從此有兩份，沒有人知道哪一份才對。",
+              "en": "The fastest way to go live; from then on there are two copies and nobody knows which is right."
+            }
+          },
+          {
+            "name": {
+              "zh": "進程內外掛：讀對方的宣告檔後直接 import",
+              "en": "In-process plugin: read their declaration file and import directly"
+            },
+            "tradeoff": {
+              "zh": "簡單；但對方的相依要裝進平台的環境，程式跑在平台的進程裡。",
+              "en": "Simple; but their dependencies go into the platform's environment and their code runs inside the platform's process."
+            }
+          },
+          {
+            "name": {
+              "zh": "子進程外掛：各自的虛擬環境，跨進程只走 JSON、標準輸出、環境變數與檔案",
+              "en": "Subprocess plugin: its own virtual environment; only JSON, stdout, environment variables and files cross the boundary"
+            },
+            "tradeoff": {
+              "zh": "兩邊環境互不相干；代價是多一層協定、多開進程，而且不支援中途等人審核與平台的 SQL 介面。",
+              "en": "The two environments do not affect each other; the cost is one more protocol and more processes, and no support for pausing for human review or for the platform's SQL interface."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "同事的 repo 採子進程模式。對外只有一個零第三方相依的 SDK（13 種表單欄位建構式、契約、本機工具 init／check／describe／web／run_local），本機與平台共用同一個生命週期函式。換版要過三關（在對方環境跑 check、describe 與代號撞號、手寫前端簽章），沒過就退回舊 commit 並寫單。協助整合時不改對方的演算法：先以複本上的示範 commit 傳遞規則，再把小 PR 開在對方的 repo、不代合。",
+          "en": "Colleagues' repos use subprocess mode. The only outward surface is an SDK with zero third-party dependencies (13 form-field constructors, contracts, and the local tools init / check / describe / web / run_local); local runs and the platform share one lifecycle function. A version change must pass three checks (check in their environment, describe plus id collision, hand-written front-end signature) or be reverted to the old commit with a ticket. Onboarding never edits their algorithms: rules are first passed on as demonstration commits on copies, then as small PRs opened in their repos and not merged on their behalf."
+        },
+        "consequences": {
+          "zh": "結果：2 位同事的 4 個專案以子進程模式登記；18 筆接入 PR；49 個示範 commit；新舊報表各 4 份與 6 份數字一致。代價與未完成：新舊前端與工作流副本並存、尚未切換；文件寫成時 PR 未合；換版閘門只有刻意弄壞一版的實測，沒有正式環境的攔截紀錄；同事是否已套回示範 commit 未確認。",
+          "en": "Results: 4 projects from 2 colleagues registered in subprocess mode; 18 onboarding PRs; 49 demonstration commits; old and new reports matching for 4 and 6 reports. Costs and unfinished parts: old and new front ends and workflow copies coexist and nothing is cut over; the PRs were unmerged when the documents were written; the version gate has only a deliberately-broken-version test and no production record; whether colleagues applied the demonstration commits is unconfirmed."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "repo 內（私有）：外部專案登記檔（6 筆）與接入 PR 清單（18 筆）",
+              "en": "In the repo (private): the external-project registry (6 entries) and the onboarding PR list (18)"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "私有文件：外部專案交接單（示範 commit、測試數、新舊報表比對）",
+              "en": "Private document: the external-project handoff note (demonstration commits, test counts, old/new report comparison)"
+            },
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "col-dp-4-ai-lanes",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "一個人加很多個 agent：規矩寫在哪、誰能合併、怎麼知道沒做壞",
+        "en": "One person, many agents: where the rules live, who may merge, how to know nothing broke"
+      },
+      "summary": {
+        "zh": "主分支約 97% 的提交帶 AI 共同作者標記。這個數字不代表 AI 做了 97% 的工作。這一篇講另一半：CLAUDE.md 與規則檔、59 份決策紀錄、工作包與交接卡、平行的 worktree 施工線、基準線與黃金樣本，以及沒有 CI 這個缺口。",
+        "en": "About 97% of commits on the main branch carry an AI co-author trailer. That does not mean AI did 97% of the work. This episode is the other half: CLAUDE.md and a rule file, 59 decision records, work packages and handoff cards, parallel worktree lanes, a baseline and golden samples, and the gap of having no CI."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["ai", "platforms"],
+      "tags": ["agents", "Claude Code", "git", "ADR", "workflow"],
+      "langs": ["zh", "en"],
+      "refs": {
+        "projects": [],
+        "posts": [
+          "col-dp-3-plugin-sdk",
+          "col-ai-4-mvp",
+          "one-worktree-per-agent",
+          "gates-over-agent-count",
+          "how-i-direct-coding-agents"
+        ]
+      },
+      "series": { "id": "research-data-platform", "order": 4 },
+      "adr": {
+        "context": {
+          "zh": "一個人要讓多個 AI agent 同時改一個有真實使用者的平台。agent 每一場從零開始；多條線會互踩、會做出互相矛盾的決定；專案沒有 CI；任何要我逐行看的流程都會卡在我身上。",
+          "en": "One person wants several AI agents to change, at the same time, a platform with real users. An agent starts every session from zero; several lines of work collide and make contradictory decisions; the project has no CI; any process that needs me to read line by line gets stuck on me."
+        },
+        "options": [
+          {
+            "name": { "zh": "一場長對話做到底，人看 diff", "en": "One long conversation to the end, with a person reading diffs" },
+            "tradeoff": {
+              "zh": "起步最快；對話一長前面的決定被擠掉，「我看過了」不能重現。",
+              "en": "The fastest start; earlier decisions are pushed out as the conversation grows, and \"I looked at it\" cannot be reproduced."
+            }
+          },
+          {
+            "name": {
+              "zh": "先做一套編排工具（Skill、每場產生的 hook）來管 agent",
+              "en": "Build an orchestration tool first (a Skill, a hook generated per run) to manage the agents"
+            },
+            "tradeoff": {
+              "zh": "機制最強；那是另一個專案在回答的問題，這個 repo 沒有用。",
+              "en": "The strongest machinery; that is a question another project answers, and this repo does not use it."
+            }
+          },
+          {
+            "name": {
+              "zh": "規矩寫成 repo 裡可檢查的文件，工作拆包、各在自己的 worktree，合併只有人做",
+              "en": "Rules as checkable documents in the repo, work split into packages each in its own worktree, and only a person merges"
+            },
+            "tradeoff": {
+              "zh": "不需要額外工具，規矩與程式一起進版控；代價是人是瓶頸，而且靠紀律、不靠機器。",
+              "en": "No extra tooling, and the rules are versioned with the code; the cost is that the person is the bottleneck and it rests on discipline, not a machine."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "採第三個做法。CLAUDE.md 當索引、.claude/rules 只有一份文件規則（這個 repo 沒有 hooks、skills、subagent 設定）；決策紀錄只增不改、agent 可起草不可生效；口頭決定逐條編號留原話；每個工作包一份開工說明與一張交接卡，12 條硬規矩各附「怎麼確認」；施工線各在自己的 git worktree 只准 commit，合併前先 merge-tree 預演、--no-ff 併回、跑整套驗證後打關卡標籤，這些只有我做。",
+          "en": "Take the third approach. CLAUDE.md is the index and .claude/rules holds one document rule (this repo has no hooks, skills or subagent configuration); decision records are append-only, and an agent may draft but not put one into effect; spoken decisions are numbered and kept in the original words; each work package has a kickoff note and a handoff card, with 12 hard rules each carrying \"how to verify\"; lanes work in their own git worktrees and may only commit; a merge is rehearsed with merge-tree, merged back with --no-ff, followed by the whole validation and a gate tag, and only I do those."
+        },
+        "consequences": {
+          "zh": "結果：59 份決策紀錄（生效中 30）；95 支驗證腳本；黃金樣本 27 個套件 32 個案例；28 張交接卡；發版前的兩份獨立審查退回 51 項。代價：合併與硬關卡只有一個人做；沒有 CI，驗證靠人記得跑；最近一次全套驗證是 81 支裡 6 支紅；文件會落後於程式。97% 是 commit 標記的比例，不是工作量或品質的指標。",
+          "en": "Results: 59 decision records (30 in effect); 95 validation scripts; golden samples of 27 packages and 32 cases; 28 handoff cards; two independent pre-release reviews that sent back 51 findings. Costs: one person does all merging and hard gates; no CI, so validation depends on someone remembering to run it; the latest full validation had 6 red out of 81; documents fall behind the code. 97% is a share of commit trailers, not a measure of work or quality."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "專案盤點紀錄（2026-12-02）：主分支 1,634 筆提交，1,592 筆帶 AI 共同作者標記",
+              "en": "Project inventory record (2026-12-02): 1,634 commits on the main branch, 1,592 with an AI co-author trailer"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "repo 內（私有）：工作包共同規則、交接卡資料夾、驗收清單的最近一次紀錄",
+              "en": "In the repo (private): the common rules for work packages, the handoff card folder, and the latest record in the verification list"
+            },
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab-server-rebuild",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "把實驗室伺服器重架成單一入口：設計做完了，重架還沒走完",
+        "en": "Rebuilding a lab server around a single entry: the design is done, the rebuild is not"
+      },
+      "summary": {
+        "zh": "單一入口、多層來源圍籬、後端只聽本機；機密只放設定檔；13 步重架收成 5 個會自己重查的階段；20 章的交接書。也照實寫還沒做到的：排程備份與還原演練、在真實伺服器完整安裝、自動告警。",
+        "en": "One entry, layered source filtering, backends on localhost only; secrets only in config files; a 13-step rebuild folded into 5 stages that re-check themselves; a 20-chapter handoff book. And, stated plainly, what is not done: scheduled backups and a restore drill, a full install on a real server, automatic alerting."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["platforms"],
+      "tags": ["infrastructure", "security", "handoff", "ADR"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["col-dp-1-workflow", "col-dp-3-plugin-sdk", "local-llm-behind-a-tunnel"] },
+      "adr": {
+        "context": {
+          "zh": "一台實驗室內部伺服器跑自架 Git 服務與研究資料平台，原本每個服務各自對外開埠、靠逐條防火牆規則擋，維運靠批次檔與手動步驟，備份腳本從未成功跑完。一次倉庫讀取錯誤的事件暴露了沒有備份、沒有檔案紀錄、重建腳本會強制結束行程三個缺口。",
+          "en": "An internal lab server ran a self-hosted Git service and the research data platform; each service opened its own port behind firewall rules written one by one, operations relied on batch files and manual steps, and the backup script had never run to completion. A repository read-error incident exposed three gaps: no backup, no file log, and a rebuild script that force-killed processes."
+        },
+        "options": [
+          {
+            "name": { "zh": "維持每個服務各開一個埠，把防火牆規則補齊", "en": "Keep one port per service and complete the firewall rules" },
+            "tradeoff": {
+              "zh": "改動最小；但所有防護押在防火牆一層，規則誤刪時後端直接暴露，每多一個服務多一組規則。",
+              "en": "The smallest change; but all protection rests on the firewall, a mistakenly deleted rule exposes a backend directly, and every new service adds a set of rules."
+            }
+          },
+          {
+            "name": {
+              "zh": "一個反向代理當唯一入口、依路徑前綴分流，後端只綁本機迴路",
+              "en": "One reverse proxy as the only entry, routing by path prefix, with backends bound to loopback"
+            },
+            "tradeoff": {
+              "zh": "防火牆只管一組入口、使用者只記一個網址、新服務只加一條路徑；代價是每個後端要知道自己的前綴。",
+              "en": "The firewall manages one entry, users remember one URL, and a new service is one more path; the cost is that each backend has to know its own prefix."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "採第二個做法：主機防火牆、反向代理的來源白名單、應用層可選的來源檢查三道圍籬；網路層決定連不連得到、帳號層決定是誰；機密只放不進版控的設定檔，文件只列變數名；服務包成系統服務監管。重架 13 步由維運工具收成 5 個固定階段，每一步前即時重驗前面各階段、動作冪等、第三方安裝檔以 SHA-256 鎖定、失敗自動退回。換機照「舊機保留不上線當退路」的順序走，不順便升級。",
+          "en": "Take the second approach: three fences, the host firewall, the reverse proxy's source allowlist and an optional source check in the application; the network layer decides whether you can connect and the account layer decides who you are; secrets live only in config files kept out of version control, and documents list only variable names; services are supervised as system services. The 13-step rebuild is folded by an ops tool into 5 fixed stages that re-verify earlier stages live before each step, with idempotent actions, third-party installers pinned by SHA-256 and automatic rollback on failure. A migration follows an order in which the old machine is kept offline as the way back, with no upgrades along the way."
+        },
+        "consequences": {
+          "zh": "有的：20 章的交接書（13 條設計決策、51 題 FAQ、4 則事件紀錄）、一頁一步的導覽、獨立審查的 40 項發現逐項列處置。還沒有的：維運工具尚未在真實伺服器完整安裝；正式機的排程備份與還原演練未完成；沒有自動告警；測試實例未部署；起點的事件沒有根因結論。另一個自用的服務控制平面採同一組原則，但它沒有部署在這台伺服器上。",
+          "en": "In place: a 20-chapter handoff book (13 design decisions, 51 FAQ entries, 4 incident records), a one-step-per-page guide, and 40 findings from an independent review each listed with a disposition. Not in place: the ops tool has not been fully installed on a real server; scheduled backups and a restore drill on the production machine are not done; there is no automatic alerting; the test instance is not deployed; the incident at the start has no root-cause conclusion. A separate personal service control plane follows the same principles, but it is not deployed on this server."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "私有文件：伺服器交接書與重架導覽",
+              "en": "Private documents: the server handoff book and the rebuild guide"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "專案盤點紀錄：維運工具的行數、斷言呼叫數（靜態計數，未執行）",
+              "en": "Project inventory record: the ops tool's line count and assertion-call count (static count, not executed)"
+            },
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "how-i-direct-coding-agents",
+      "kind": "article",
+      "status": "published",
+      "title": { "zh": "我怎麼指揮 coding agent", "en": "How I direct coding agents" },
+      "summary": {
+        "zh": "每個人都在用 AI，有差別的是怎麼用。六件我實際在做的事：一個 agent 一個 worktree、照職責分角色、JSON CLI 加 Skill、hook 當權限邊界、文件當介面、閘門與一本會重數的帳。每一項連到做出它的那一篇。",
+        "en": "Everyone uses AI; what differs is how. Six things I actually do: one worktree per agent, roles by responsibility, a JSON CLI plus a Skill, a hook as the permission boundary, documents as the interface, gates and a ledger that gets recounted. Each links to the post where it was built."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["agents", "Claude Code", "workflow"],
+      "langs": ["zh", "en"],
+      "refs": {
+        "projects": [],
+        "posts": [
+          "one-worktree-per-agent",
+          "gates-over-agent-count",
+          "col-ai-4-mvp",
+          "col-dp-4-ai-lanes",
+          "col-dp-2-contract-gate",
+          "own-agent-loop",
+          "curated-context-engineering"
+        ]
+      }
     }
   ]
 }

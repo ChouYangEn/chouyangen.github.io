@@ -13,6 +13,20 @@
       },
       "status": "ongoing",
       "episodes": ["col-ai-1-sdk", "col-ai-2-login", "col-ai-3-timer", "col-ai-4-mvp", "col-ai-5-system"]
+    },
+    {
+      "id": "research-data-platform",
+      "title": { "zh": "從報表腳本到研究資料平台", "en": "From report scripts to a research data platform" },
+      "dek": {
+        "zh": "把一組人工接力的報表腳本，改成可續跑、可驗證的工作流平台：工作流引擎、資料契約閘門、給同事用的 SDK，以及一個人加上許多 AI agent 是怎麼做出來的。",
+        "en": "Turning a set of report scripts relayed by hand into a workflow platform that can resume and be verified: the workflow engine, the data-contract gate, an SDK for colleagues, and how one person with many AI agents built it."
+      },
+      "intro": {
+        "zh": "四篇各講一層：問題、比較過的選項、決定與理由、代價，以及還沒驗證的。這是我在臺灣大學擔任研究助理時做的內部平台，所以文中不寫同事姓名、內部主機與資料表；例子都改寫成通用的版本。數字都帶出處，分成「靜態數出來的」與「專案自己的紀錄」；平台仍在第一階段，單機、沒有 CI，這些限制每一篇都照實列出。程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責。",
+        "en": "Four episodes, one layer each: the problem, the options compared, the decision and its reasons, the cost, and what is still unverified. This is an internal platform I built as a research assistant at National Taiwan University, so the text names no colleagues, internal hosts or tables, and the examples are rewritten as generic ones. Every number comes with its source, either \"counted statically\" or \"the project's own record\"; the platform is still at its first stage, on one machine and without CI, and each episode lists those limits plainly. Much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine."
+      },
+      "status": "ongoing",
+      "episodes": ["col-dp-1-workflow", "col-dp-2-contract-gate", "col-dp-3-plugin-sdk", "col-dp-4-ai-lanes"]
     }
   ]
 }
