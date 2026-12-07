@@ -370,7 +370,7 @@
       "topics": ["ai"],
       "tags": ["LLM", "SDK", "Python", "error handling"],
       "langs": ["zh", "en"],
-      "refs": { "projects": ["synox", "llm-gateway"], "posts": ["col-ai-2-login"] },
+      "refs": { "projects": ["ntu-easy-llm", "synox", "llm-gateway"], "posts": ["col-ai-2-login"] },
       "series": { "id": "ai-harness", "order": 1 },
       "adr": {
         "context": {
