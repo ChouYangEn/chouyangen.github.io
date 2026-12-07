@@ -160,5 +160,5 @@ test('a shown page has to exist in the root, and needs has to be a page kind the
   const errors = validate(site, data);
   assert.equal(errors.length, 2, errors.join('\n'));
   assert.match(errors.join('\n'), /頁面「不見」：網站裡沒有 gone\.html 這一頁/);
-  assert.match(errors.join('\n'), /頁面「怪」：網站的版面沒有「forum」這種頁（認得的：writing、log、topic、post）/);
+  assert.match(errors.join('\n'), /頁面「怪」：網站的版面沒有「forum」這種頁（認得的：writing、column、log、topic、post）/);
 });

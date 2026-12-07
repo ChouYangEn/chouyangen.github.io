@@ -10,8 +10,9 @@ import { KINDS, STATUSES, LANGS, ADR_KEYS } from '../core/posts.js';
 import { SHOW } from '../core/topics.js';
 import { parseMarkdown, quotedText, headings, textLength, safeHref, safeSrc } from '../core/markdown.js';
 import { STATUSES as TRAVEL_STATUSES, COUNTRY } from '../core/travel.js';
+import { SERIES_STATUSES } from '../core/columns.js';
 
-export const FILES = { site: 'data/site.json', projects: 'data/lab-projects.json', activity: 'data/activity.json', posts: 'data/posts.json', log: 'data/log.json' };
+export const FILES = { site: 'data/site.json', projects: 'data/lab-projects.json', activity: 'data/activity.json', posts: 'data/posts.json', log: 'data/log.json', columns: 'data/columns.json' };
 /** 文章正文放這裡：posts/<id>.<lang>.md，不寫檔頭。 */
 export const POSTS_DIR = 'posts';
 /** 精選筆記裡引文（> 開頭）合計超過這麼多字就提醒（中文一字算一，英文一個字算一）。 */
@@ -708,6 +709,43 @@ export function validatePosts(raw, site, data, root = '.') {
       warn(headings(blocks).some(h => /我的看法|my take/i.test(h)), `${at}：${rel} 沒有「我的看法」（My take）段落；只有摘要、沒有自己看法的筆記不要發`);
     }
   }
+}
+
+/**
+ * 專欄（data/columns.json）：系列的代號、文字、狀態，單集都要是 posts.json 裡的文章，而且那篇的 series 指回這個系列、order 是它的位置（從 1 算）。
+ * 反過來，series.id 是某個系列的文章一定要列在那個系列的 episodes 裡。posts 是 posts.json 的原始內容。回傳錯誤清單。說明在 core/README.md「專欄」。
+ */
+export function validateColumns(raw, posts) {
+  const errors = [];
+  if (!isObject(raw) || !Array.isArray(raw.series)) return ['格式壞了：要是 { "series": [ … ] }'];
+  const bad = (ok, message) => { if (!ok) errors.push(message); };
+  const byId = new Map(list(posts?.posts).filter(isObject).map(p => [p.id, p]));
+  const seen = new Set(), listed = new Map();
+  for (const [i, s] of raw.series.entries()) {
+    if (!isObject(s)) { errors.push(`第 ${i + 1} 個系列：格式壞了`); continue; }
+    const at = `系列「${zhOr(s.title, s.id ?? `第 ${i + 1} 個`)}」`;
+    bad(typeof s.id === 'string' && SLUG.test(s.id) && !seen.has(s.id), `${at}：代號要是獨一無二的小寫英文、數字和 -（它也是專欄頁的錨點 column.html#<代號>）`);
+    seen.add(s.id);
+    bad(both(s.title), `${at}：標題要中英文都填`);
+    bad(s.dek == null || both(s.dek), `${at}：副標（dek）要中英文都填，或是 null`);
+    bad(s.intro == null || both(s.intro), `${at}：介紹（intro）要中英文都填，或是 null`);
+    bad(SERIES_STATUSES.includes(s.status), `${at}：狀態要是 ongoing（連載中）或 done（完結）`);
+    const unknown = Object.keys(s).filter(k => !['id', 'title', 'dek', 'intro', 'status', 'episodes'].includes(k));
+    bad(!unknown.length, `${at}：不認得的欄位 ${unknown.join('、')}`);
+    if (!Array.isArray(s.episodes) || !s.episodes.length) { errors.push(`${at}：單集（episodes）要是一個不空的文章代號清單`); continue; }
+    for (const [j, id] of s.episodes.entries()) {
+      const n = `${at}第 ${j + 1} 集「${id}」`;
+      if (listed.has(id)) { errors.push(`${n}：已經列在系列「${listed.get(id)}」裡，一篇只能在一個系列`); continue; }
+      listed.set(id, s.id);
+      const p = byId.get(id);
+      if (!p) { errors.push(`${n}：posts.json 裡沒有這篇文章`); continue; }
+      bad(isObject(p.series) && p.series.id === s.id && p.series.order === j + 1, `${n}：這篇文章的 series 要寫 { "id": "${s.id}", "order": ${j + 1} }`);
+    }
+  }
+  for (const p of byId.values()) {
+    if (isObject(p.series) && seen.has(p.series.id)) bad(listed.get(p.id) === p.series.id, `文章「${zhOr(p.title, p.id)}」：series 指到系列「${p.series.id}」，但那個系列的 episodes 沒有列它`);
+  }
+  return errors;
 }
 
 /** 精選筆記的來源卡：原文標題、作者、網址（https）、讀的日期一定要有。 */

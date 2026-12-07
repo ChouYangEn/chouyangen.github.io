@@ -272,6 +272,88 @@
       "tags": [],
       "langs": [],
       "refs": { "projects": [], "posts": [] }
+    },
+    {
+      "id": "col-ai-1-sdk",
+      "kind": "research",
+      "status": "planned",
+      "title": {
+        "zh": "起點：一個把各家 LLM API 收成一套的 SDK",
+        "en": "The starting point: an SDK that folds every LLM API into one"
+      },
+      "summary": null,
+      "date": null,
+      "updated": null,
+      "topics": ["ai"],
+      "tags": [],
+      "langs": [],
+      "refs": { "projects": [], "posts": [] },
+      "series": { "id": "ai-harness", "order": 1 }
+    },
+    {
+      "id": "col-ai-2-login",
+      "kind": "research",
+      "status": "planned",
+      "title": {
+        "zh": "訂閱當 API：用付費帳號登入 Claude／ChatGPT／Copilot",
+        "en": "Subscriptions as an API: signing in to Claude, ChatGPT and Copilot with a paid account"
+      },
+      "summary": null,
+      "date": null,
+      "updated": null,
+      "topics": ["ai"],
+      "tags": [],
+      "langs": [],
+      "refs": { "projects": [], "posts": [] },
+      "series": { "id": "ai-harness", "order": 2 }
+    },
+    {
+      "id": "col-ai-3-timer",
+      "kind": "research",
+      "status": "planned",
+      "title": {
+        "zh": "額度用完之後：讓 session 自己接回去",
+        "en": "After the quota runs out: letting a session pick itself back up"
+      },
+      "summary": null,
+      "date": null,
+      "updated": null,
+      "topics": ["ai"],
+      "tags": [],
+      "langs": [],
+      "refs": { "projects": [], "posts": [] },
+      "series": { "id": "ai-harness", "order": 3 }
+    },
+    {
+      "id": "col-ai-4-mvp",
+      "kind": "research",
+      "status": "planned",
+      "title": {
+        "zh": "少即是多：一個刻意不加機制的 Claude Code harness",
+        "en": "Less is more: a Claude Code harness that deliberately adds no machinery"
+      },
+      "summary": null,
+      "date": null,
+      "updated": null,
+      "topics": ["ai"],
+      "tags": [],
+      "langs": [],
+      "refs": { "projects": [], "posts": [] },
+      "series": { "id": "ai-harness", "order": 4 }
+    },
+    {
+      "id": "col-ai-5-system",
+      "kind": "research",
+      "status": "planned",
+      "title": { "zh": "收成一套系統：給別人用的工具鏈", "en": "Bringing it together: a toolchain for other people to use" },
+      "summary": null,
+      "date": null,
+      "updated": null,
+      "topics": ["ai"],
+      "tags": [],
+      "langs": [],
+      "refs": { "projects": [], "posts": [] },
+      "series": { "id": "ai-harness", "order": 5 }
     }
   ]
 }

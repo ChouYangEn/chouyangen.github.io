@@ -22,11 +22,11 @@ export const THEMES = [
   { id: 'observatory', label: { zh: '觀測站', en: 'Observatory' } }];
 export const DEFAULT_THEME = THEMES[0].id;
 /** The pages this design has; core only lists pages whose needs are in here (see core/README.md). */
-export const SUPPORTS = ['writing', 'log', 'topic', 'post'];
+export const SUPPORTS = ['writing', 'column', 'log', 'topic', 'post'];
 /** What every page of this design loads: posts and the log too, so whether a topic is public (header, footer, About) is the same on every page. */
 export const LOAD = { posts: true, log: true, supports: SUPPORTS };
 /** Header order and the labels the layout uses for the shared pages (data/site.json keeps its own labels). */
-const NAV = ['home', 'gallery', 'writing', 'log', 'journey'];
+const NAV = ['home', 'gallery', 'writing', 'column', 'log', 'journey'];
 const THEME_COLOR = { dark: '#111214', light: '#efeeea' };
 window.__motion = true;   // boot.js drops html.anim if this module never arrives
 
@@ -65,6 +65,12 @@ export const copy = {
   adrContext: { zh: '背景', en: 'Context' }, adrOptions: { zh: '選項', en: 'Options' }, adrDecision: { zh: '決定', en: 'Decision' },
   adrConsequences: { zh: '後果', en: 'Consequences' }, adrEvidence: { zh: '證據', en: 'Evidence' },
   relatedResearch: { zh: '相關研究', en: 'Related research' },
+  // the column page (column.html, data/columns.json): series of research episodes in order, and the series bar on an episode's post page
+  columnLead: { zh: '一個系列一條路：照時間寫下來的深入研究，一篇接著一篇讀。', en: 'One series, one path: in-depth research written in the order it happened, meant to be read one episode after another.' },
+  seriesKicker: { zh: '系列', en: 'Series' }, seriesOngoing: { zh: '連載中', en: 'Ongoing' }, seriesDone: { zh: '完結', en: 'Complete' },
+  episodesN: { zh: '{n} 篇', en: '{n} episodes' }, publishedOfN: { zh: '已刊出 {n} 篇', en: '{n} out' },
+  noSeries: { zh: '第一個系列正在寫。', en: 'The first series is being written.' },
+  epOf: { zh: '第 {n} 篇，共 {m} 篇', en: 'Ep. {n} of {m}' }, prevEp: { zh: '上一篇', en: 'Previous' }, nextEp: { zh: '下一篇', en: 'Next' },
   kindLabel: { zh: '類型', en: 'Kind' }, topicLabel: { zh: '主題', en: 'Topic' }, yearLabel: { zh: '年份', en: 'Year' }, allYears: { zh: '全部年份', en: 'All years' },
   noPosts: { zh: '這個條件下還沒有文章。', en: 'No posts match yet.' },
   // post page
@@ -233,7 +239,7 @@ document.addEventListener('visibilitychange', () => document.documentElement.cla
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => { if (e.matches) document.documentElement.classList.remove('anim'); });
 
 /* ---------- the site chrome: pill logo, pill nav, language and theme ---------- */
-/** The header pages in this design's order: Home, Works, Writing, Log, About; custom pages (page.html?id=) after them. Focus is reached from Works. */
+/** The header pages in this design's order: Home, Works, Writing, Column, Log, About; custom pages (page.html?id=) after them. Focus is reached from Works. */
 export function navPages(site) {
   const listed = NAV.map(id => site.pages.find(p => p.id === id)).filter(Boolean);
   const custom = site.pages.filter(p => !NAV.includes(p.id) && p.id !== 'focus');

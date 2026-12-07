@@ -30,7 +30,7 @@ el('a', linkAttrs(site, project.repo), site.t('source'));   // 也可以給網�
 
 ## 版面與主題（2026-12-07 定案）
 
-網站只有一種版面（原本的第 14 款「Atlas」）。頁面是根目錄的 `index.html`（首頁）、`gallery.html`（作品）、`writing.html`、`log.html`、`journey.html`（關於）、`focus.html`、`topic.html`、`post.html`、`project.html`、`travel.html`、`page.html`；它們的程式和樣式在 `layout/`：
+網站只有一種版面（原本的第 14 款「Atlas」）。頁面是根目錄的 `index.html`（首頁）、`gallery.html`（作品）、`writing.html`、`column.html`（專欄）、`log.html`、`journey.html`（關於）、`focus.html`、`topic.html`、`post.html`、`project.html`、`travel.html`、`page.html`；它們的程式和樣式在 `layout/`：
 
 - `layout/boot.js`：放在每一頁的 `<head>`，畫面出來前先跑（一般 script，不是 module），決定主題（`<html data-skin>`）與白天／晚上（`data-theme`）。
 - `layout/chapters.js`、`layout/chapters.css`：各頁共用的畫面（場景、磁貼、電梯、頁尾、主題清單）；`chapters.css` 本身就是 atlas 主題。
@@ -315,11 +315,11 @@ main.append(...renderBlocks(site, page, project => card(project)));   // 放在 
 ```
 
 ```js
-const site = await loadSite({ posts: true, log: true, supports: ['writing', 'log', 'topic', 'post'] });
+const site = await loadSite({ posts: true, log: true, supports: ['writing', 'column', 'log', 'topic', 'post'] });
 ```
 
 - 寫了 `needs` 的頁，只有版型的 `supports` 有那個名字才會出現在 `site.pages`（和 `site.page(id)`）；沒有那一頁的版型就不會畫出壞連結。沒寫 `needs` 的頁照舊。
-- `node tools/check-site.mjs` 和 studio 存檔會檢查：顯示中（`show: true`）的頁要在根目錄有那個 `.html`；`needs` 要是網站版面認得的（`layout/chapters.js` 的 `SUPPORTS`，現在是 writing、log、topic、post），不然那一頁永遠不會出現。
+- `node tools/check-site.mjs` 和 studio 存檔會檢查：顯示中（`show: true`）的頁要在根目錄有那個 `.html`；`needs` 要是網站版面認得的（`layout/chapters.js` 的 `SUPPORTS`，現在是 writing、column、log、topic、post），不然那一頁永遠不會出現。
 
 ### 主題（`data/site.json` 的 `topics`）
 
@@ -607,6 +607,27 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
 - 「想做就做」那一組拿掉 focus 的作品後再穿插一次（`moods(items, { interleaved: true })`），一般格子與主題篩選也一樣。
 - 使用者自己選「名稱」排序時就是單純的名稱順序，不穿插。
 - 小遊戲的卡片、預覽卡、作品頁都不顯示日期；真的日期只寫在遊戲資料夾的 `README.md`（`Made: YYYY-MM-DD`）。`check-site` 會擋寫了 `added` 的小遊戲。
+
+## 專欄（`column.html`＋`data/columns.json`）
+
+導覽「專欄」（`site.json` 的 `pages` 裡 `id: "column"`、`needs: "column"`，名稱照 `label` 改）放**系列**：一組照時間讀的深入文章。單集就是 `data/posts.json` 的一般文章（通常是 `kind: "research"`，可以有 `adr`），不另開內容系統。
+
+```jsonc
+{ "series": [
+  { "id": "ai-harness",                          // 小寫英文、數字和 -；也是錨點 column.html#ai-harness
+    "title": { "zh": "…", "en": "…" },           // 中英都要
+    "dek":   { "zh": "…", "en": "…" },           // 副標，可以是 null
+    "intro": { "zh": "…", "en": "…" },           // 一段介紹，可以是 null
+    "status": "ongoing",                         // ongoing（連載中）| done（完結）
+    "episodes": ["col-ai-1-sdk", "col-ai-2-login"] }   // 文章代號，照順序
+] }
+```
+
+- 每一集的文章要寫 `"series": { "id": "<系列代號>", "order": <在 episodes 的位置，從 1 算> }`；反過來，`series.id` 是某個系列的文章一定要列在它的 `episodes`。一篇只能在一個系列。`check-site` 都會擋（`validateColumns`）。`series.id` 不是專欄系列的（例如學習路線 `ai-path`）不受影響。
+- 規劃中的單集在專欄頁淡色、不能點；寫好正文把 `status` 改成 `published`、填 `date`、`langs` 就會變成連結。
+- 文章頁：屬於某個系列的文章在標題下多一條系列列（系列名連回 `column.html#<id>`、「第 N 篇，共 M 篇」、上一篇／下一篇），導覽亮「專欄」。
+- 這些文章照舊也出現在寫作頁。
+- core：`core/columns.js` 的 `buildColumns(raw, site.posts)` → `[{ id, title, dek, intro, status, episodes: [post…] }]`、`episodeOf(columns, post)` → `{ series, n, total, prev, next }`、`loadColumns(site)`（讀檔，失敗就是空的）。
 
 ## 遊戲與遊戲總覽（`games/index.html`）
 
