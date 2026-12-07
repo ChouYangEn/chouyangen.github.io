@@ -192,6 +192,8 @@ function projectForm(p) {
     el('div', { class: 'card-head' }, el('h2', {}, zhOf(p.title) || p.slug), el('code', {}, p.slug)),
     pair('標題', p, 'title'),
     pair('簡介', p, 'summary', { multi: true }),
+    pair('一句閒聊（可以不填）', p, 'blurb', { optional: true,
+      hint: '作品頁「想做就做」那一組的卡片上多一句輕鬆的話，例如為什麼做。一行就好（中文 40 字、英文 90 字內），中英文都要填。' }),
     el('div', { class: 'grid' },
       field('分類', select(p.category, cats, v => { p.category = v; })),
       field('類型', select(p.type, TYPE_NAMES, v => { p.type = v; })),

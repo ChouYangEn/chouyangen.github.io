@@ -123,6 +123,7 @@ export function validate(site, data, root = '.') {
     if (p.repo) bad(isRemote(p.repo), `${at}：原始碼網址要是 https:// 開頭`);
     if (p.added) bad(/^\d{4}-\d{2}-\d{2}$/.test(p.added), `${at}：加入日期要像 2026-12-03`);
     if (p.deep != null) validateDeep(p.deep, at, errors, local);
+    if (p.blurb != null) validateBlurb(p.blurb, at, errors);
   }
 
   bad(both(site.intro), '網站文字：自我介紹的中文和英文都要填');
@@ -229,8 +230,25 @@ function validateJourney(site, errors, local) {
     if (j.details !== undefined && !Array.isArray(j.details)) errors.push(`${at}：細節要是一個清單`);
     else for (const [k, d] of list(j.details).entries()) bad(both(d), `${at}的第 ${k + 1} 條細節：中文和英文都要填`);
     if (j.link != null) local(j.link, `${at}的連結`);
+    if (j.images !== undefined) validateJourneyImages(j.images, at, errors, local);
     bad(j.placeholder === undefined || typeof j.placeholder === 'boolean', `${at}：「待補」只能是 true 或 false`);
   }
+}
+
+/** 經歷的圖片（照片、證書）：images: [{ src, alt {zh,en}, caption {zh,en}|null }]，可以不寫。只收圖片（不收 svg），檔案要找得到。 */
+function validateJourneyImages(images, at, errors, local) {
+  if (!Array.isArray(images)) return errors.push(`${at}：圖片（images）要是一個清單，不要就整個拿掉`);
+  for (const [k, img] of images.entries()) {
+    const where = `${at}的第 ${k + 1} 張圖片`;
+    if (!isObject(img)) { errors.push(`${where}：格式壞了，要像 { "src": "assets/journey/…jpg", "alt": { "zh": "…", "en": "…" } }`); continue; }
+    if (typeof img.src !== 'string' || !img.src.trim()) errors.push(`${where}：要有圖片網址（src）`);
+    else if (!IMAGE_EXT.includes(extOf(img.src))) errors.push(`${where}：只能用圖片（${IMAGE_EXT.join(' ')}）`);
+    else local(img.src, where);
+    bad(both(img.alt), `${where}：圖片說明（alt）的中文和英文都要填，看不到圖的人才知道是什麼`);
+    bad(pairOk(img.caption), `${where}：圖說（caption）要中英文都填，或整個空著`);
+    for (const key of Object.keys(img)) bad(['src', 'alt', 'caption'].includes(key), `${where}：不認得的欄位「${key}」`);
+  }
+  function bad(ok, message) { if (!ok) errors.push(message); }
 }
 
 const isDay = v => typeof v === 'string' && DAY.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)) &&
@@ -319,6 +337,16 @@ function validateTopics(site, errors) {
     if (t.path !== undefined) bad(Array.isArray(t.path) && t.path.every(id => typeof id === 'string' && SLUG.test(id)), `${at}：學習路線（path）要是文章代號的清單`);
     bad(t.show === undefined || SHOW.includes(t.show), `${at}：show 只能是 true、false 或 "auto"（有內容才公開）`);
     bad(t.draft === undefined || typeof t.draft === 'boolean', `${at}：draft（文字還是草稿）只能是 true 或 false`);
+  }
+  // 日誌的分類：照順序的主題代號，名稱用主題的；日誌用 category: "<代號>" 指過來
+  if (site.logCategories !== undefined) {
+    if (!Array.isArray(site.logCategories)) return errors.push('日誌分類：logCategories 要是主題代號的清單');
+    const seen = new Set();
+    for (const id of site.logCategories) {
+      bad(typeof id === 'string' && ids.has(id), `日誌分類「${String(id)}」：要是 topics 裡有的主題代號`);
+      bad(!seen.has(id), `日誌分類「${String(id)}」：重複了`);
+      seen.add(id);
+    }
   }
 }
 
@@ -445,6 +473,18 @@ function validateAbout(site, data, errors) {
       bad(typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= r.max, `${at}：軸「${id}」的值要是 0 到 ${r.max} 的數字`);
     }
     for (const id of Object.keys(c.values)) bad(axisIds.has(id), `${at}：values 裡的「${id}」不是任何一個軸`);
+  }
+}
+
+/** 作品卡上的一句閒聊（blurb）超過這麼多字就擋下：它只能是一行。中文一字算一，英文算字元。 */
+export const BLURB_LIMIT = { zh: 40, en: 90 };
+/** 作品的一句閒聊（blurb）：可以不寫或 null；寫了就中英文都要有，而且是一行。 */
+function validateBlurb(b, at, errors) {
+  if (!both(b)) return errors.push(`${at}：一句閒聊（blurb）要中英文都填，或整個拿掉（null）`);
+  for (const lang of ['zh', 'en']) {
+    const text = b[lang].trim();
+    if (/[\r\n]/.test(text)) errors.push(`${at}：一句閒聊（${lang}）只能有一行`);
+    if ([...text].length > BLURB_LIMIT[lang]) errors.push(`${at}：一句閒聊（${lang}）太長了，最多 ${BLURB_LIMIT[lang]} 個字`);
   }
 }
 
@@ -613,13 +653,14 @@ function validateSource(s, at, errors) {
   bad(s.license == null || text(s.license), `${at}：授權（source.license）要是文字（例如 "CC BY 4.0"）或 null`);
 }
 
-/** data/log.json：手寫的日誌。一條一句，中文一定要有、英文可以是 null。posts 是 data/posts.json（文章代號要對得上），沒有就不檢查。 */
+/** data/log.json：手寫的日誌。一條一句，中文一定要有、英文可以是 null；category（選填）要是 site.json 的 logCategories 之一。posts 是 data/posts.json（文章代號要對得上），沒有就不檢查。 */
 export function validateLog(raw, site, data, posts = null) {
   if (!isObject(raw) || !Array.isArray(raw.entries)) return ['格式壞了：要是 { "entries": [ … ] }'];
   const errors = [];
   const bad = (ok, message) => { if (!ok) errors.push(message); };
   const topics = topicIdsOf(site);
   const projects = new Set(list(data?.projects).filter(isObject).map(p => p.slug));
+  const categories = new Set(list(site?.logCategories).filter(id => typeof id === 'string'));
   const postIds = isObject(posts) ? new Set(list(posts.posts).filter(isObject).map(p => p.id)) : null;
   for (const [i, e] of raw.entries.entries()) {
     if (!isObject(e)) { errors.push(`日誌第 ${i + 1} 條：格式壞了`); continue; }
@@ -628,6 +669,7 @@ export function validateLog(raw, site, data, posts = null) {
     bad(zhFirst(e.text), `${at}：要有中文（英文可以是 null）`);
     if (e.topics !== undefined && !Array.isArray(e.topics)) errors.push(`${at}：主題要是一個清單`);
     else for (const id of list(e.topics)) bad(topics.has(id), `${at}：主題「${id}」不在網站的 topics 裡`);
+    if (e.category != null) bad(typeof e.category === 'string' && categories.has(e.category), `${at}：分類「${String(e.category)}」不在 site.json 的 logCategories 裡（${[...categories].join('、') || '還沒有分類'}）`);
     if (e.refs != null) {
       if (!isObject(e.refs)) errors.push(`${at}：相關（refs）要像 { "projects": [], "posts": [] }`);
       else {

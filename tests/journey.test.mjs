@@ -102,3 +102,28 @@ test('tracks are checked, and the old journey format is refused with a pointer t
   site.journey = 'oops';
   assert.deepEqual(validate(site, data), ['經歷：journey 要是一個清單']);
 });
+
+test('journey images (photos, certificates) are optional; each needs a real image file and an alt text in both languages', async () => {
+  const { journeyImages } = await import('../core/journey.js');
+  assert.deepEqual(journeyImages(full()), [], 'no images: an empty list');
+  const images = journeyImages(full({ images: [{ src: ' assets/x.png ', alt: pair('證書', 'Certificate'), caption: null }, { alt: pair('沒有網址') }, null] }));
+  assert.deepEqual(images, [{ slug: 'school-a-img-1', src: 'assets/x.png', alt: { zh: '證書', en: 'Certificate' }, caption: null }], 'trimmed, numbered, broken ones dropped');
+
+  const [site, data] = fresh();
+  assert.ok(site.journey.every(j => j.images === undefined), 'the shipped data has no images (no invented photos)');
+  const photo = data.projects.find(p => p.cover && !/^https:/.test(p.cover) && !p.cover.endsWith('.svg'))?.cover;
+  assert.ok(photo, 'a real image file in the repo to point at');
+  site.journey = [full({ images: [{ src: photo, alt: pair('照片', 'Photo'), caption: pair('說明', 'Caption') }] })];
+  assert.deepEqual(validate(site, data), []);
+  site.journey = [full({ images: [{ src: 'assets/missing.png', alt: pair('照片', 'Photo') }, { src: photo, alt: { zh: '只有中文', en: '' } },
+    { src: 'assets/cert.svg', alt: pair('a') }, { src: photo, alt: pair('a'), caption: { zh: '一半', en: '' }, extra: 1 }, 'nope'] })];
+  const errors = validate(site, data).join('\n');
+  assert.match(errors, /第 1 張圖片：找不到檔案 assets\/missing\.png/);
+  assert.match(errors, /第 2 張圖片：圖片說明（alt）的中文和英文都要填/);
+  assert.match(errors, /第 3 張圖片：只能用圖片/);
+  assert.match(errors, /第 4 張圖片：圖說（caption）要中英文都填/);
+  assert.match(errors, /第 4 張圖片：不認得的欄位「extra」/);
+  assert.match(errors, /第 5 張圖片：格式壞了/);
+  site.journey = [full({ images: 'x.png' })];
+  assert.match(validate(site, data).join('\n'), /圖片（images）要是一個清單/);
+});

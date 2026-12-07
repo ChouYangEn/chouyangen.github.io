@@ -169,7 +169,7 @@
   "topics": [
     {
       "id": "ai",
-      "label": { "zh": "AI 研究", "en": "AI research" },
+      "label": { "zh": "AI研究", "en": "AI research" },
       "intro": {
         "zh": "草稿：讓 agent 自己判斷、自己做事——agent 怎麼架構、MCP 怎麼把工具接上去、哪些設計模式真的用得上。這段待擁有者改寫。",
         "en": "Draft: agents that decide and act on their own: how to structure them, how MCP connects the tools, which design patterns earn their place. To be rewritten by the owner."
@@ -180,16 +180,12 @@
       "draft": true
     },
     {
-      "id": "trading",
-      "label": { "zh": "交易", "en": "Trading" },
-      "intro": {
-        "zh": "草稿：讓策略自己判斷、自己下單——量化與回測。這段待擁有者改寫；有第一件內容之前，這個主題不會出現在網站上。",
-        "en": "Draft: strategies that decide and place orders on their own: quant work and backtests. To be rewritten by the owner; the topic stays hidden until its first piece of content."
-      },
-      "line": { "zh": "讓策略自己判斷、自己下單。", "en": "Strategies that decide and trade on their own." },
+      "id": "games",
+      "label": { "zh": "遊戲開發", "en": "Game dev" },
+      "intro": null,
+      "line": null,
       "path": [],
-      "show": "auto",
-      "draft": true
+      "show": "auto"
     },
     {
       "id": "code",
@@ -202,8 +198,37 @@
       "path": ["design-patterns-path", "conventions", "bugs-met"],
       "show": "auto",
       "draft": true
+    },
+    {
+      "id": "platforms",
+      "label": { "zh": "架構平台SDK", "en": "Platforms & SDKs" },
+      "intro": null,
+      "line": null,
+      "path": [],
+      "show": "auto"
+    },
+    {
+      "id": "automation",
+      "label": { "zh": "自動化", "en": "Automation" },
+      "intro": null,
+      "line": null,
+      "path": [],
+      "show": "auto"
+    },
+    {
+      "id": "trading",
+      "label": { "zh": "交易", "en": "Trading" },
+      "intro": {
+        "zh": "草稿：讓策略自己判斷、自己下單——量化與回測。這段待擁有者改寫；有第一件內容之前，這個主題不會出現在網站上。",
+        "en": "Draft: strategies that decide and place orders on their own: quant work and backtests. To be rewritten by the owner; the topic stays hidden until its first piece of content."
+      },
+      "line": { "zh": "讓策略自己判斷、自己下單。", "en": "Strategies that decide and trade on their own." },
+      "path": [],
+      "show": "auto",
+      "draft": true
     }
   ],
+  "logCategories": ["ai", "games", "code", "platforms", "automation"],
   "capabilities": [
     {
       "id": "ai-agents",
