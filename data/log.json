@@ -702,7 +702,7 @@
       },
       "topics": ["platforms"],
       "category": "platforms",
-      "refs": { "projects": [], "posts": ["col-ai-1-sdk"] },
+      "refs": { "projects": [], "posts": [] },
       "pin": false,
       "approx": true
     },
