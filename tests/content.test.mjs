@@ -162,3 +162,18 @@ test('a shown page has to exist in the root, and needs has to be a page kind the
   assert.match(errors.join('\n'), /頁面「不見」：網站裡沒有 gone\.html 這一頁/);
   assert.match(errors.join('\n'), /頁面「怪」：網站的版面沒有「forum」這種頁（認得的：writing、log、topic、post）/);
 });
+test('project icons are the project\'s own mark, never a screenshot; collections list valid members', () => {
+  const [site, data] = fresh();
+  const synox = data.projects.find(p => p.slug === 'synox');
+  const zoo = data.projects.find(p => p.slug === 'tool-zoo');
+  assert.ok(zoo.members.length >= 5, 'PersonalToolZoo lists its tools');
+  for (const m of zoo.members) assert.ok(m.icon, `${m.slug} has its own mark`);
+  synox.icon = 'apps/synox/media/synox-intro-poster.jpg';                     // a screenshot, not a logo
+  data.projects.find(p => p.slug === 'shunda').icon = { glyph: '順順順', fg: 'blue' };
+  synox.showcase = 'huge';
+  zoo.members.push({ slug: 'git-helper-pro', title: { zh: 'x' }, summary: { zh: 'x', en: 'x' }, url: 'javascript:1' });
+  const errors = validate(site, data);
+  for (const bit of ['.svg、.png 或 .webp', 'glyph 要是一到兩個字', 'fg 要像', 'showcase 只能是', '代號要是唯一', '中文和英文標題都要填', '的連結']) {
+    assert.ok(errors.some(e => e.includes(bit)), `missing error: ${bit}\n${errors.join('\n')}`);
+  }
+});

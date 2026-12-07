@@ -26,6 +26,7 @@ const words = {
   latest: { zh: '最新 {tag}', en: 'latest {tag}' },
   updated: { zh: '{month} 更新', en: 'updated {month}' },
   archived: { zh: '已封存', en: 'Archived' },
+  seeMembers: { zh: '看裡面的 {n} 個工具', en: 'See the {n} tools inside' },
 };
 
 const intro = el('section', { class: 't c2 intro-tile', 'aria-labelledby': 'wall-h' });
@@ -69,13 +70,19 @@ const placeOf = p => el('span', { class: 'st' }, el('span', { class: `dot${p.ext
 const tile = p => {
   const t = (k, v) => site.t(k, v), title = t(p.title);
   const open = p.type === 'game' ? t(copy.play) : t(copy.openIt);
-  const a = el('a', { class: `t item${p.focus ? ' c2' : ''}${p.cover ? ' has-bg' : ''}`, ...linkAttrs(site, p), 'data-peek': title, 'aria-label': `${open}：${title}` },
+  // a collection (members, e.g. PersonalToolZoo) is one wide tile with its members' marks; it opens its own page, where every member is shown
+  const many = p.members?.length ? p.members : null;
+  const link = many ? { href: `project.html?id=${p.slug}` } : linkAttrs(site, p);
+  const label = many ? `${t(words.seeMembers, { n: many.length })}：${title}` : `${open}：${title}`;
+  const a = el('a', { class: `t item${p.focus || many ? ' c2' : ''}${p.cover ? ' has-bg' : ''}${many ? ' collection' : ''}`, ...link, 'data-peek': title, 'aria-label': label },
     p.cover && el('img', { class: 'item-bg', src: p.cover, alt: '', loading: 'lazy', decoding: 'async' }),
-    el('div', { class: 'top' }, iconBox(site, p), placeOf(p)),
+    el('div', { class: 'top' }, iconBox(site, p), many ? placeOf({ external: false }) : placeOf(p)),
     metaLine(p),
     el('b', { class: `name${p.focus ? ' bigname' : ''}` }, title),
     p.blurb && el('span', { class: 'blurb' }, t(p.blurb)),
-    el('span', { class: 'p', style: 'font-size:14px' }, t(p.summary)));
+    el('span', { class: 'p', style: 'font-size:14px' }, t(p.summary)),
+    many && el('span', { class: 'member-strip', 'aria-hidden': 'true' }, many.map(m => iconBox(site, m, 'xs'))),
+    many && el('span', { class: 'k' }, t(words.seeMembers, { n: many.length }), ' →'));
   a.__peek = () => peekCard(site, p);
   return a;
 };
