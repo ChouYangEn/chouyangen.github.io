@@ -561,14 +561,46 @@
     "draft": true,
     "note": { "zh": "依專案與紀錄推估的初稿，持續更新", "en": "Draft estimated from projects and records" },
     "axes": [
-      { "id": "architecture", "label": { "zh": "系統架構與平台 SDK", "en": "Architecture and platform SDKs" }, "short": { "zh": "架構與 SDK", "en": "Architecture" } },
-      { "id": "ai-agents", "label": { "zh": "AI agent 與自動化", "en": "AI agents and automation" }, "short": { "zh": "AI agent", "en": "AI agents" } },
-      { "id": "dev-tools", "label": { "zh": "程式工具與開發流程", "en": "Tools and the development workflow" }, "short": { "zh": "工具與流程", "en": "Tools & workflow" } },
-      { "id": "games", "label": { "zh": "遊戲與互動圖形", "en": "Games and interactive graphics" }, "short": { "zh": "遊戲與圖形", "en": "Games & graphics" } },
-      { "id": "data-quant", "label": { "zh": "資料與量化研究", "en": "Data and quant research" }, "short": { "zh": "資料與量化", "en": "Data & quant" } },
-      { "id": "leading", "label": { "zh": "團隊帶領與規範", "en": "Leading teams and conventions" }, "short": { "zh": "帶隊與規範", "en": "Team & rules" } },
-      { "id": "frontend", "label": { "zh": "前端與產品呈現", "en": "Front end and presentation" }, "short": { "zh": "前端呈現", "en": "Front end" } },
-      { "id": "learning", "label": { "zh": "研究與學習", "en": "Research and learning" }, "short": { "zh": "研究與學習", "en": "Research" } }
+      {
+        "id": "architecture",
+        "label": { "zh": "系統架構與平台 SDK", "en": "Architecture and platform SDKs" },
+        "short": { "zh": "架構與 SDK", "en": "Architecture" }
+      },
+      {
+        "id": "ai-agents",
+        "label": { "zh": "AI agent 與自動化", "en": "AI agents and automation" },
+        "short": { "zh": "AI agent", "en": "AI agents" }
+      },
+      {
+        "id": "dev-tools",
+        "label": { "zh": "程式工具與開發流程", "en": "Tools and the development workflow" },
+        "short": { "zh": "工具與流程", "en": "Tools & workflow" }
+      },
+      {
+        "id": "games",
+        "label": { "zh": "遊戲與互動圖形", "en": "Games and interactive graphics" },
+        "short": { "zh": "遊戲與圖形", "en": "Games & graphics" }
+      },
+      {
+        "id": "data-quant",
+        "label": { "zh": "資料與量化研究", "en": "Data and quant research" },
+        "short": { "zh": "資料與量化", "en": "Data & quant" }
+      },
+      {
+        "id": "leading",
+        "label": { "zh": "團隊帶領與規範", "en": "Leading teams and conventions" },
+        "short": { "zh": "帶隊與規範", "en": "Team & rules" }
+      },
+      {
+        "id": "frontend",
+        "label": { "zh": "前端與產品呈現", "en": "Front end and presentation" },
+        "short": { "zh": "前端呈現", "en": "Front end" }
+      },
+      {
+        "id": "learning",
+        "label": { "zh": "研究與學習", "en": "Research and learning" },
+        "short": { "zh": "研究與學習", "en": "Research" }
+      }
     ],
     "layers": [
       {
@@ -656,7 +688,14 @@
               "zh": "6 件作品；近 90 天有紀錄的 41 天裡，SYNOX 有 15 天、SYNOX_Libs 有 16 天。",
               "en": "6 projects; of the 41 recorded days in the last 90, SYNOX was active on 15 and SYNOX_Libs on 16."
             },
-            "projects": ["synox", "synox-libs", "infinity-treeview", "string-toolkit", "llm-gateway", "design-pattern-palace"]
+            "projects": [
+              "synox",
+              "synox-libs",
+              "infinity-treeview",
+              "string-toolkit",
+              "llm-gateway",
+              "design-pattern-palace"
+            ]
           },
           "ai-agents": {
             "value": 5,
@@ -672,7 +711,15 @@
               "zh": "7 件作品；近 90 天 shunda-ime 有 17 天、PersonalToolZoo 11 天、EasyTasksSheet 5 天、usbtether 2 天，加起來是各類裡最多的。",
               "en": "7 projects; in the last 90 days shunda-ime was active on 17 days, PersonalToolZoo on 11, EasyTasksSheet on 5 and usbtether on 2, the most of any area."
             },
-            "projects": ["shunda", "tool-zoo", "easy-tasks", "usbtether", "ai-cli-wrappers", "journal-writer", "slide-maker"]
+            "projects": [
+              "shunda",
+              "tool-zoo",
+              "easy-tasks",
+              "usbtether",
+              "ai-cli-wrappers",
+              "journal-writer",
+              "slide-maker"
+            ]
           },
           "games": {
             "value": 3,
@@ -696,7 +743,18 @@
               "zh": "帶隊的期間還沒寫（待補）；14 篇深潛裡有 10 篇寫了規範。",
               "en": "The team periods are not written yet (to be added); 10 of the 14 deep dives have a conventions section."
             },
-            "projects": ["synox", "shunda", "infinity-treeview", "string-toolkit", "tool-zoo", "usbtether", "ai-cli-wrappers", "journal-writer", "auto-strum", "llm-gateway"]
+            "projects": [
+              "synox",
+              "shunda",
+              "infinity-treeview",
+              "string-toolkit",
+              "tool-zoo",
+              "usbtether",
+              "ai-cli-wrappers",
+              "journal-writer",
+              "auto-strum",
+              "llm-gateway"
+            ]
           },
           "frontend": {
             "value": 2,
