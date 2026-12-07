@@ -336,6 +336,17 @@
       "url": "playground/crazy-game/",
       "placeholder": false,
       "icon": "star"
+    },
+    {
+      "id": "balance-bot",
+      "label": { "zh": "平衡小機器人", "en": "Balance Bot" },
+      "text": {
+        "zh": "邊玩邊學的控制筆記：一台會自己站好的兩輪小機器人，可以推它、叫它走、關掉控制器看它倒下，再比較 PID 和 LQR。附上從受力圖、線性化到 Riccati 方程式的推導，數字跟著參數即時更新。",
+        "en": "Control notes I learn by playing with: a two-wheeled robot that keeps itself upright. Push it, send it somewhere, switch the controller off to watch it fall, and compare PID with LQR. The derivation, from free-body diagram and linearisation to the Riccati equation, updates live with the parameters."
+      },
+      "url": "playground/balance-bot/",
+      "placeholder": false,
+      "icon": "bot"
     }
   ]
 }
