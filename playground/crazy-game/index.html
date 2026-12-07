@@ -97,6 +97,7 @@
     <span class="mouse-only" data-t="keysMouse"></span><span class="touch-only" data-t="keysTouch"></span>
   </div>
   <button class="big" id="playBtn" data-t="play"></button>
+  <div data-daily></div>
   <div class="best" id="titleBest"></div>
   <div class="row"><button class="small" id="langBtn"></button><a class="top-only" href="../../" data-t="back"></a></div>
 </div>
@@ -108,7 +109,7 @@
   <div class="row"><button class="small" id="quitBtn" data-t="quit"></button></div>
 </div>
 
-<div class="card hidden" id="end" data-promo>
+<div class="card hidden" id="end" data-promo data-scores>
   <div class="kicker" data-t="timeUp"></div>
   <div class="score-big" id="endScore">0</div>
   <div class="rank" id="rank"></div>
@@ -128,6 +129,10 @@ const TAU = Math.PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
+// which stars come, where and when draw from levelRng: Math.random, or today's seeded generator in a daily run (../../games/shared/scoreboard.js);
+// how each star then behaves stays random
+let levelRng = Math.random, dailyRound = null;
+const lrand = (a, b) => a + levelRng() * (b - a);
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode or sandboxed frame */ } },
@@ -409,8 +414,8 @@ function newStar(type) {
   s.vt = base * K.speed * rand(.92, 1.1); s.vy = s.vt * .5; s.g = H * 1.2;
   s.x = spawnX(s.r); s.y = -s.r * 1.6;
   if (type === 'gold') {
-    const dir = Math.random() < .5 ? 1 : -1;
-    s.x = dir > 0 ? -s.r * 2 : W + s.r * 2; s.y = H * rand(.08, .2);
+    const dir = levelRng() < .5 ? 1 : -1;
+    s.x = dir > 0 ? -s.r * 2 : W + s.r * 2; s.y = H * lrand(.08, .2);
     s.g = H * .42; s.vy = 0; s.vt = 1e9;
     const tFall = Math.sqrt(2 * (groundY - s.y) / s.g);
     s.vx = dir * W * .82 / tFall;
@@ -422,7 +427,7 @@ function newStar(type) {
 let lastX = -1;
 function spawnX(r) {
   const m = r + 14 * S;
-  let x = rand(m, W - m);
+  let x = lrand(m, W - m);
   if (lastX >= 0 && Math.abs(x - lastX) < 50 * S) x = clamp(x + (x < W / 2 ? 1 : -1) * 90 * S, m, W - m);
   return (lastX = x);
 }
@@ -433,7 +438,7 @@ function pickType() {
   const e = elapsed;
   const w = [['normal', 46], ['sleepy', e > 3 ? 10 : 0], ['shy', e > 6 ? 18 : 0], ['grumpy', e > 12 ? 13 : 0], ['rock', e > 17 ? 8 + e * .09 : 0]];
   let sum = 0; for (const [, v] of w) sum += v;
-  let r = Math.random() * sum;
+  let r = levelRng() * sum;
   for (const [k, v] of w) { if ((r -= v) < 0) return k; }
   return 'normal';
 }
@@ -468,12 +473,13 @@ function flyToScore(x, y, color) {
 // ---------- round flow ----------
 function show(id, on) { $(id).classList.toggle('hidden', !on); }
 function startRound() {
+  dailyRound = window.GameScores?.round() ?? null; levelRng = dailyRound?.random ?? Math.random; lastX = -1;
   audioOn();
   for (let i = stars.length - 1; i >= 0; i--) release(i);
   parts.length = 0; popups.length = 0;
   elapsed = 0; score = 0; combo = 0; maxCombo = 0; fever = 0; missed = 0; said10 = false;
   spawnT = .6; tally = {}; for (const k of ORDER) tally[k] = 0;
-  const g = () => rand(-3, 3);
+  const g = () => lrand(-3, 3);
   goldTimes = [20 + g(), 42 + g(), 62 + g()];
   player.net.length = 0; player.dizzy = 0; player.x = W / 2; player.vx = 0; targetX = W / 2;
   state = 'play';
@@ -492,6 +498,7 @@ function showEnd() {
   state = 'end'; endLock = .5;
   const best = +(store.get('catchstar.best') || 0), isNew = score > best && score > 0;
   if (isNew) store.set('catchstar.best', String(score));
+  window.GameScores?.record({ score, combo: maxCombo, daily: dailyRound?.daily });
   fillEnd(best, isNew);
   show('end', true);
   $('hud').classList.add('off');
@@ -525,6 +532,7 @@ function resume() {
   last = performance.now();
 }
 function toTitle() {
+  levelRng = Math.random;   // the title screen's falling demo stars
   state = 'title'; show('pause', false); show('end', false); show('title', true); $('hud').classList.add('off');
   for (let i = stars.length - 1; i >= 0; i--) release(i);
   combo = 0; fever = 0; hud(true); titleBest();
@@ -552,8 +560,8 @@ function update(dt) {
       let iv = lerp(.95, .48, prog) / widthFactor();
       if (left < 10) iv *= .82;
       if (fever > 0) iv *= .4;
-      spawnT = iv * rand(.75, 1.25);
-      newStar(fever > 0 ? (Math.random() < .8 ? 'normal' : 'shy') : pickType());
+      spawnT = iv * lrand(.75, 1.25);
+      newStar(fever > 0 ? (levelRng() < .8 ? 'normal' : 'shy') : pickType());
     }
     if (goldTimes.length && elapsed >= goldTimes[0]) { goldTimes.shift(); newStar('gold'); }
     if (fever > 0) {
@@ -1193,5 +1201,6 @@ applyLang();
 loop();
 </script>
 <script type="module" src="../../games/shared/promo.js" data-corner="tl" data-x="66"></script>
+<script type="module" src="../../games/shared/scoreboard.js" data-game="catch-star" data-lang="doc" data-legacy="catchstar.best"></script>
 </body>
 </html>
