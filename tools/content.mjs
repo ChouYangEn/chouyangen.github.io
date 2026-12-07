@@ -134,6 +134,7 @@ export function validate(site, data, root = '.') {
   validateActivitySettings(site, data, errors);
   validateTopics(site, errors);
   validateExtras(site, errors, local);
+  validateAbout(site, data, errors);
 
   const pages = new Set();
   for (const page of site.pages) {
@@ -376,6 +377,102 @@ function validateExtras(site, errors, local) {
       bad(c.placeholder === undefined || typeof c.placeholder === 'boolean', `${at}：「待補」只能是 true 或 false`);
       bad(c.icon === undefined || typeof c.icon === 'string' && SLUG.test(c.icon), `${at}：icon 要是一個小寫英文的名字（例如 drone），不要就不寫`);
     }
+  }
+}
+
+/** 能力卡的技術標籤狀態：known＝作品裡找得到證據，learning＝學習中。語言表的熟悉程度：null＝待補。 */
+export const SKILL_STATUS = ['known', 'learning'];
+export const ROW_KINDS = ['language', 'framework', 'tool'];
+export const ROW_LEVELS = ['fluent', 'working', 'basic', 'learning'];
+
+/**
+ * 關於頁的能力卡（capabilities 的選填欄位 how、examples、skills、todo、deep、rows）與雷達圖（radar）。
+ * 格式說明在 core/README.md「關於頁：能力卡與雷達圖」。基本欄位（id、label、text、url、placeholder）由 validateExtras 檢查。
+ */
+function validateAbout(site, data, errors) {
+  const bad = (ok, message) => { if (!ok) errors.push(message); };
+  const slugs = new Set(data.projects.filter(isObject).map(p => p.slug));
+  const refs = (v, at) => {
+    if (v === undefined) return;
+    if (!Array.isArray(v)) return errors.push(`${at}：projects 要是作品代號的清單`);
+    for (const s of v) bad(slugs.has(s), `${at}：找不到作品「${s}」`);
+  };
+  const texts = (v, at) => {
+    if (v === undefined) return;
+    if (!Array.isArray(v)) return errors.push(`${at}要是一個清單`);
+    for (const x of v) bad(both(x), `${at}每一條的中文和英文都要填`);
+  };
+  for (const [i, c] of (Array.isArray(site.capabilities) ? site.capabilities : []).entries()) {
+    if (!isObject(c)) continue;
+    const at = `能力「${zhOr(c.label, c.id ?? `第 ${i + 1} 個`)}」`;
+    texts(c.how, `${at}：做法（how）`);
+    texts(c.todo, `${at}：待補（todo）`);
+    if (c.examples !== undefined) {
+      if (!Array.isArray(c.examples)) errors.push(`${at}：例子（examples）要是一個清單`);
+      else for (const [j, x] of c.examples.entries()) {
+        if (!isObject(x)) { errors.push(`${at}：第 ${j + 1} 個例子格式壞了`); continue; }
+        bad(both(x.text), `${at}：第 ${j + 1} 個例子的中文和英文都要填`);
+        refs(x.projects, `${at}第 ${j + 1} 個例子`);
+      }
+    }
+    if (c.skills !== undefined) {
+      if (!Array.isArray(c.skills)) errors.push(`${at}：技術標籤（skills）要是一個清單`);
+      else {
+        const ids = new Set();
+        for (const [j, s] of c.skills.entries()) {
+          if (!isObject(s)) { errors.push(`${at}：第 ${j + 1} 個技術標籤格式壞了`); continue; }
+          const where = `${at}的技術標籤「${zhOr(s.label, s.id ?? `第 ${j + 1} 個`)}」`;
+          bad(SLUG.test(s.id ?? '') && !ids.has(s.id), `${where}：代號要是獨一無二的小寫英文、數字和 -`);
+          ids.add(s.id);
+          bad(both(s.label), `${where}：中文和英文名稱都要填`);
+          bad(SKILL_STATUS.includes(s.status), `${where}：status 只能是 "known"（作品裡找得到）或 "learning"（學習中）`);
+          refs(s.projects, where);
+        }
+      }
+    }
+    if (c.deep !== undefined) refs(c.deep, `${at}的深潛連結（deep）`);
+    if (c.rows !== undefined) {
+      if (!Array.isArray(c.rows)) errors.push(`${at}：表格（rows）要是一個清單`);
+      else for (const [j, r] of c.rows.entries()) {
+        if (!isObject(r)) { errors.push(`${at}：表格第 ${j + 1} 列格式壞了`); continue; }
+        const where = `${at}表格「${typeof r.name === 'string' && r.name.trim() ? r.name : `第 ${j + 1} 列`}」`;
+        bad(typeof r.name === 'string' && r.name.trim() !== '', `${where}：名稱（name）要填`);
+        bad(ROW_KINDS.includes(r.kind), `${where}：kind 只能是 ${ROW_KINDS.map(k => `"${k}"`).join('、')}`);
+        bad(r.level === null || r.level === undefined || ROW_LEVELS.includes(r.level), `${where}：level 只能是 null（待補）或 ${ROW_LEVELS.map(k => `"${k}"`).join('、')}`);
+        refs(r.projects, where);
+        if (r.note != null) bad(both(r.note), `${where}：備註（note）的中文和英文都要填`);
+      }
+    }
+  }
+  if (site.radar === undefined) return;
+  const r = site.radar;
+  if (!isObject(r)) return errors.push('雷達圖（radar）：格式壞了，照 core/README.md 的格式填');
+  bad(typeof r.max === 'number' && Number.isFinite(r.max) && r.max > 0, '雷達圖（radar）：max 要是大於 0 的數字');
+  const axes = Array.isArray(r.axes) ? r.axes : [];
+  bad(axes.length >= 3, '雷達圖（radar）：至少要有 3 個軸（axes）');
+  const axisIds = new Set();
+  for (const [i, a] of axes.entries()) {
+    const at = `雷達圖第 ${i + 1} 個軸`;
+    if (!isObject(a)) { errors.push(`${at}：格式壞了`); continue; }
+    bad(SLUG.test(a.id ?? '') && !axisIds.has(a.id), `${at}：代號要是獨一無二的小寫英文、數字和 -`);
+    axisIds.add(a.id);
+    bad(both(a.label), `${at}：中文和英文名稱都要填`);
+  }
+  if (!Array.isArray(r.charts) || !r.charts.length) return errors.push('雷達圖（radar）：charts 要是至少一張圖的清單');
+  const chartIds = new Set();
+  for (const [i, c] of r.charts.entries()) {
+    if (!isObject(c)) { errors.push(`雷達圖第 ${i + 1} 張：格式壞了`); continue; }
+    const at = `雷達圖「${zhOr(c.label, c.id ?? `第 ${i + 1} 張`)}」`;
+    bad(SLUG.test(c.id ?? '') && !chartIds.has(c.id), `${at}：代號要是獨一無二的小寫英文、數字和 -`);
+    chartIds.add(c.id);
+    bad(both(c.label), `${at}：中文和英文名稱都要填`);
+    bad(c.placeholder === undefined || typeof c.placeholder === 'boolean', `${at}：placeholder（示意）只能是 true 或 false`);
+    if (!isObject(c.values)) { errors.push(`${at}：values 要像 { "軸代號": 數字 }`); continue; }
+    for (const id of axisIds) {
+      const v = c.values[id];
+      bad(typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= r.max, `${at}：軸「${id}」的值要是 0 到 ${r.max} 的數字`);
+    }
+    for (const id of Object.keys(c.values)) bad(axisIds.has(id), `${at}：values 裡的「${id}」不是任何一個軸`);
   }
 }
 
