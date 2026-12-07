@@ -187,6 +187,45 @@
       "status": "pass",
       "last_run": "2026-12-07",
       "last_result": "112 次載入（11 頁 × 8 主題 @1440，首頁／作品／關於另加 @390）0 console 錯誤 0 溢出；預設 gallery 白天；頁尾 8 個主題、換了跟著分頁走；8 主題首頁電梯 1–6 與標籤一致、不重疊；英文首頁 8 主題無錯；爬 334 條站內連結全部 200、219 個帶 id 的頁都有內容"
+    },
+    {
+      "id": "games-unit",
+      "what": "小遊戲穿插規則、遊戲資料四樣對得上、介紹頁與外部遊戲的邏輯、遊戲裡小選單的連結與按鍵規則",
+      "run": [
+        "node",
+        "--test",
+        "tests/gallery.test.mjs",
+        "tests/games.test.mjs",
+        "tests/content.test.mjs"
+      ],
+      "cwd": ".",
+      "env": {},
+      "expect": "exit 0",
+      "needs": [],
+      "since": "2026-12-07",
+      "status": "pass",
+      "last_run": "2026-12-07",
+      "last_result": "全部測試 147 個通過"
+    },
+    {
+      "id": "games-browser",
+      "what": "遊戲總覽與介紹頁（1440／390、中英、畫廊白與星空）沒有 console 錯誤與水平溢出；九個遊戲的角落選單打得開、Esc 關掉後遊戲按鍵照常、暫停／結算卡有兩個連結；外部遊戲的確認視窗（用不 commit 的假資料）Esc 取消、確認後才 window.open（headless Chrome 經 CDP，自己的 profile，不用 --no-sandbox）",
+      "run": [
+        "node",
+        "tools/serve.mjs",
+        "0"
+      ],
+      "cwd": ".",
+      "env": {},
+      "expect": "伺服器開在 127.0.0.1；全部通過；結束要關掉自己開的 pid",
+      "needs": [
+        "port",
+        "heavy"
+      ],
+      "since": "2026-12-07",
+      "status": "pass",
+      "last_run": "2026-12-07",
+      "last_result": "總覽 9 張卡、介紹頁、作品頁 0 錯誤 0 溢出；9 個遊戲選單正常、暫停與結算卡都有連結；外部確認流程照預期；遊戲連結全部 200"
     }
   ]
 }
