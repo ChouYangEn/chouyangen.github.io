@@ -857,8 +857,10 @@ function publishTab() {
   const copy = button('複製', async () => {
     try { await navigator.clipboard.writeText(commands); copy.textContent = '複製好了'; } catch { copy.textContent = '請自己選取複製'; }
   });
-  const pageLinks = design => docs.site.pages.filter(p => p.show)
-    .map(p => [zhOf(p.label) || p.id, p.file]).filter(([, file]) => design.files.includes(file.split('?')[0]));
+  // the site's pages that exist (one layout, pages in the root), then the gallery of the eight themes
+  const pageLinks = (S.sitePages ?? []).length ? [['首頁', 'index.html'], ...docs.site.pages.filter(p => p.show && p.file !== 'index.html')
+    .map(p => [zhOf(p.label) || p.id, p.file]).filter(([, file]) => S.sitePages.includes(file.split('?')[0])),
+    ...(S.sitePages.includes('index_style.html') ? [['八種主題', 'index_style.html']] : [])] : [];
   return el('div', { class: 'stack narrow' },
     el('h2', { class: 'page-title' }, '檢查與發布'),
     el('section', { class: 'card' }, el('h3', {}, '檢查'),
@@ -866,12 +868,12 @@ function publishTab() {
         : el('p', { class: 'ok-line' }, dirty ? '上次存檔的內容沒有問題。按存檔時會再檢查一次。' : '目前的內容沒有問題。')),
     el('section', { class: 'card' }, el('h3', {}, '預覽'),
       el('p', { class: 'hint' }, '預覽看到的是已經存檔的內容；改完先存檔再看。會在新分頁打開。'),
-      S.designs.length ? el('ul', { class: 'designs' }, S.designs.map(d => el('li', {},
-        el('strong', {}, d.name),
-        el('span', { class: 'links' }, [['首頁', 'index.html'], ...pageLinks(d).filter(([, f]) => f !== 'index.html')].map(([label, file]) =>
-          el('a', { href: `${S.preview}/lab/${d.name}/${file}`, target: '_blank', rel: 'noopener noreferrer' }, label))))))
-        : el('p', {}, '還沒有版型（lab/ 裡面沒有東西）。可以先看 ',
-          el('a', { href: `${S.preview}/`, target: '_blank', rel: 'noopener noreferrer' }, '目前的首頁'), '。')),
+      pageLinks.length ? el('ul', { class: 'designs' }, el('li', {},
+        el('strong', {}, '網站'),
+        el('span', { class: 'links' }, pageLinks.map(([label, file]) =>
+          el('a', { href: `${S.preview}/${file}`, target: '_blank', rel: 'noopener noreferrer' }, label)))))
+        : el('p', {}, '找不到網站的首頁（index.html）。可以先看 ',
+          el('a', { href: `${S.preview}/`, target: '_blank', rel: 'noopener noreferrer' }, '預覽的根目錄'), '。')),
     el('section', { class: 'card' }, el('h3', {}, '放上網站'),
       dirty ? el('p', { class: 'hint is-warn' }, '還有修改沒存，先按下面的「存檔」。') : null,
       el('p', {}, '在網站資料夾打開終端機，貼上這三行。推上去之後，GitHub Pages 過一兩分鐘就會更新。'),

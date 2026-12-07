@@ -59,7 +59,6 @@ async function getJson(path) {
  * 所以沒有那一頁的版型不會畫出壞掉的連結。沒寫 needs 的頁照舊。
  */
 export async function loadSite({ activity: withActivity = false, posts: withPosts = false, log: withLog = false, supports = [] } = {}) {
-  import('./style-switcher.js').catch(() => {}); // 暫時：挑設計用的側邊清單
   let info, data, activityRaw = null, postsRaw = null, logRaw = null;
   try {
     [info, data, activityRaw, postsRaw, logRaw] = await Promise.all([getJson('data/site.json'), getJson('data/lab-projects.json'),
