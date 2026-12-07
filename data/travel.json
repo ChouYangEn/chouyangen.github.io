@@ -1,0 +1,53 @@
+{
+  "places": [
+    {
+      "id": "sample-wish-city",
+      "country": "JP",
+      "city": { "zh": "京都", "en": "Kyoto" },
+      "lat": 35.0116,
+      "lon": 135.7681,
+      "status": "wish",
+      "title": { "zh": "示意：想去的城市", "en": "Sample: a city on the wish list" },
+      "story": { "zh": "待補", "en": "To be written" },
+      "reflection": null,
+      "sample": true
+    },
+    {
+      "id": "sample-wish-country",
+      "country": "IS",
+      "status": "wish",
+      "title": { "zh": "示意：只標國家、不標城市", "en": "Sample: a whole country, no city" },
+      "story": { "zh": "待補", "en": "To be written" },
+      "reflection": null,
+      "sample": true
+    },
+    {
+      "id": "sample-visited-city",
+      "country": "PT",
+      "city": { "zh": "里斯本", "en": "Lisbon" },
+      "lat": 38.7223,
+      "lon": -9.1393,
+      "status": "visited",
+      "title": { "zh": "示意：去過的地方", "en": "Sample: a place visited" },
+      "story": { "zh": "待補", "en": "To be written" },
+      "reflection": { "zh": "待補", "en": "To be written" },
+      "from": null,
+      "to": null,
+      "photos": [],
+      "refs": { "projects": [], "posts": [] },
+      "sample": true
+    },
+    {
+      "id": "sample-visited-country",
+      "country": "NZ",
+      "city": { "zh": "威靈頓", "en": "Wellington" },
+      "lat": -41.2866,
+      "lon": 174.7756,
+      "status": "visited",
+      "title": { "zh": "示意：地球另一邊", "en": "Sample: the other side of the globe" },
+      "story": { "zh": "待補", "en": "To be written" },
+      "reflection": null,
+      "sample": true
+    }
+  ]
+}

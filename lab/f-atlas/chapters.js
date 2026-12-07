@@ -138,6 +138,7 @@ export const copy = {
   brandLine: { zh: '把複雜的想法，變成真正能運作的東西。', en: 'Turning complicated ideas into things that actually run.' },
   pages: { zh: '頁面', en: 'Pages' }, elsewhere: { zh: '其他地方', en: 'Elsewhere' }, thisSite: { zh: '這個網站', en: 'This site' },
   otherStyles: { zh: '其他版型', en: 'Other designs' }, mainSite: { zh: '正式首頁', en: 'Main site' },
+  travelMap: { zh: '旅行地圖', en: 'Travel map' },
   colophon: { zh: '內容來自同一份資料；畫面與場景都是自己畫的。', en: 'Content from one shared data file; the scenes are hand-drawn.' },
   thanks: { zh: '謝謝你走完這一趟', en: 'Thanks for walking through' },
   backToStart: { zh: '回到第 1 關', en: 'Back to stage 1' },
@@ -592,7 +593,7 @@ function footerTiles(site) {
     el('nav', { class: 't c2 footer-links', 'aria-label': t(copy.pages) },
       el('div', {}, el('span', { class: 'k' }, t(copy.colWorks)), link('gallery', copy.colWorks), link('focus', copy.featuredLink), page('gallery') && el('a', { href: 'gallery.html#play' }, t(copy.playTitle))),
       el('div', {}, el('span', { class: 'k' }, t(copy.colWriting)), link('writing'), link('log'), ...topics),
-      el('div', {}, el('span', { class: 'k' }, t(copy.colAbout)), link('journey'), el('a', { ...linkAttrs(site, site.github) }, 'GitHub', el('span', { class: 'ext-mark' })),
+      el('div', {}, el('span', { class: 'k' }, t(copy.colAbout)), link('journey'), el('a', { href: 'travel.html' }, t(copy.travelMap)), el('a', { ...linkAttrs(site, site.github) }, 'GitHub', el('span', { class: 'ext-mark' })),
         el('a', { href: '../index.html' }, t(copy.otherStyles)), el('a', { href: '../../index.html' }, t(copy.mainSite)))));
 }
 /** The light footer for every page but home. */

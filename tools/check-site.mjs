@@ -5,6 +5,8 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { read, validate, validateActivity, validatePosts, validateLog, brokenLinks, FILES } from './content.mjs';
 import { allowList } from '../core/activity.js';
+import { validateTravel } from './content.mjs';
+import { TRAVEL_FILE, GEO_FILE } from '../core/travel.js';
 
 const errors = [];
 const warnings = [];
@@ -33,6 +35,17 @@ if (existsSync(FILES.log)) {
   let raw = null;
   try { raw = read('log'); } catch { errors.push(`${FILES.log}: 格式壞了（不是正確的 JSON）`); }
   if (raw) errors.push(...validateLog(raw, site, data, posts).map(e => `${FILES.log}: ${e}`));
+}
+// 旅行地圖（style 14 的 travel.html）：data/travel.json，有才檢查；國家形狀檔要在，沒有形狀的國家只提醒
+if (existsSync(TRAVEL_FILE)) {
+  let raw = null, geo = null;
+  try { raw = JSON.parse(readFileSync(TRAVEL_FILE, 'utf8')); } catch { errors.push(`${TRAVEL_FILE}: 格式壞了（不是正確的 JSON）`); }
+  try { geo = JSON.parse(readFileSync(GEO_FILE, 'utf8')); } catch { errors.push(`${GEO_FILE}: 找不到或格式壞了，用 node tools/travel-geo.mjs 重做`); }
+  if (raw) {
+    const result = validateTravel(raw, data, posts, '.', geo ? new Set(geo.countries?.map(c => c.id).filter(Boolean)) : null);
+    errors.push(...result.errors.map(e => `${TRAVEL_FILE}: ${e}`));
+    warnings.push(...result.warnings.map(e => `${TRAVEL_FILE}: ${e}`));
+  }
 }
 const walk = d => existsSync(d) ? readdirSync(d).flatMap(f => {
   const p = join(d, f);
