@@ -6,7 +6,14 @@ import { el, linkAttrs, renderBlocks, reducedMotion } from '../../core/site.js';
 export { el, linkAttrs, reducedMotion };
 
 const THEME_KEY = 'chapters-theme';   // day/night is a visitor preference, shared with style 13 on purpose
-const SKIN_KEY = 'atlas-skin';        // the look (a or b) is this design's own
+const SKIN_KEY = 'atlas-skin';        // the look (a–e) is this design's own
+/** The looks this design has (?theme=<id>, drawn in chapters.css for a and skins.css for the rest); a is the default and is never written into links. */
+export const SKINS = [
+  { id: 'a', label: { zh: '地圖', en: 'Atlas' } },
+  { id: 'b', label: { zh: '石墨', en: 'Graphite' } },
+  { id: 'c', label: { zh: '藍圖薄荷', en: 'Blueprint Mint' } },
+  { id: 'd', label: { zh: '暮色指數', en: 'Dusk Index' } },
+  { id: 'e', label: { zh: '觀測站', en: 'Observatory' } }];
 /** The pages this design has; core only lists pages whose needs are in here (see core/README.md). */
 export const SUPPORTS = ['writing', 'log', 'topic', 'post'];
 /** What every page of this design loads: posts and the log too, so whether a topic is public (header, footer, About) is the same on every page. */
@@ -22,6 +29,7 @@ export const copy = {
   stages: { zh: '關卡', en: 'Stages' },
   stage: { zh: 'STAGE', en: 'STAGE' },
   toLight: { zh: '切成白天', en: 'Switch to day' }, toDark: { zh: '切成晚上', en: 'Switch to night' },
+  look: { zh: '外觀', en: 'Look' }, lookPick: { zh: '換成「{name}」外觀', en: 'Switch to the {name} look' },
   themeTileLight: { zh: '按這格，把關卡切成白天。', en: 'Tap here to turn the stages to day.' },
   themeTileDark: { zh: '按這格，把關卡切成晚上。', en: 'Tap here to turn the stages to night.' },
   // stage names (home order: start, topics, works, writing, lately, goal; a stage with nothing to show is left out)
@@ -182,8 +190,14 @@ export function currentTheme() { return document.documentElement.dataset.theme =
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   try { localStorage.setItem(THEME_KEY, theme); } catch { /* not allowed to store: the choice lasts for this page only */ }
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme]);
+  syncThemeColor(theme);
   for (const fn of themeListeners) fn(theme);
+}
+/** The browser chrome follows the page background of the current skin and theme (falls back to the default look's colours). */
+function syncThemeColor(theme = currentTheme()) {
+  let bg = '';
+  try { bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); } catch { /* fine: use the default */ }
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', /^#[0-9a-f]{3,8}$/i.test(bg) ? bg : THEME_COLOR[theme]);
 }
 const themeListeners = new Set();
 export const onTheme = fn => { themeListeners.add(fn); return () => themeListeners.delete(fn); };
@@ -239,6 +253,7 @@ export function mountChrome(site, { pageId } = {}) {
     labelTheme();
   });
   onTheme(labelTheme);
+  syncThemeColor();
   document.body.prepend(skip, header);
   return header;
 }
@@ -254,7 +269,20 @@ export function stage(n, { id, tag = 'section', children = [], label, plain = fa
   return el(tag, { class: `lv lv-${n}${plain ? ' lv-plain' : ''}`, id, 'aria-label': label }, sky, el('div', { class: 'lv-in' }, el('div', { class: 'box' }, ...children)));
 }
 /** The chosen theme (a is the default and is never written into links). */
-export const skin = () => { try { return sessionStorage.getItem(SKIN_KEY) === 'b' ? 'b' : 'a'; } catch { return 'a'; } };
+export const skin = () => { try { const s = sessionStorage.getItem(SKIN_KEY); return SKINS.some(x => x.id === s) ? s : 'a'; } catch { return 'a'; } };
+/** The look picker in the credits: one small link per skin to this same page with ?theme=<id>, the current one marked. */
+export function skinPicker(site) {
+  const here = location.pathname.split('/').pop() || 'index.html';
+  const q = new URLSearchParams(location.search);
+  const current = skin();
+  return el('span', { class: 'skin-pick', role: 'group', 'aria-label': site.t(copy.look) },
+    el('span', { class: 'k' }, site.t(copy.look)),
+    ...SKINS.map(x => {
+      q.set('theme', x.id);
+      const name = site.t(copy.lookPick, { name: site.t(x.label) });
+      return el('a', { href: here + '?' + q, 'data-skin': x.id, 'aria-current': x.id === current ? 'true' : null, title: name, 'aria-label': name }, x.id.toUpperCase());
+    }));
+}
 /** Same-folder page links carry ?theme= so the pick survives the tabs, the language switch and sharing. */
 export function keepTheme(root = document) {
   const s = skin();
@@ -508,6 +536,7 @@ export function footerStage(site) {
   const t = (k, v) => site.t(k, v);
   const credits = el('div', { class: 'lv-credits' },
     el('span', {}, t(copy.colophon)),
+    skinPicker(site),
     el('a', { href: 'index.html' }, t(copy.backHome), ' ↑'));
   return stage(6, { id: 'site-footer', tag: 'footer', plain: true, children: [footerTiles(site), credits] });
 }
@@ -528,6 +557,7 @@ export function goalStage(site, n = 6) {
     scene);
   const credits = el('div', { class: 'lv-credits' },
     el('span', {}, el('span', { class: 'mono' }, t(copy.thanks).toUpperCase()), ' · ', t(copy.colophon)),
+    skinPicker(site),
     el('a', { href: '#lv-1' }, t(copy.backToStart), ' ↑'));
   return stage(n, { id: 'lv-goal', tag: 'footer', children: [
     el('div', { class: 'sec-h lv-sec goal-h' }, stageTag(site, n, t(copy.s5))),
