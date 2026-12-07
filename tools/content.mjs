@@ -122,6 +122,7 @@ export function validate(site, data, root = '.') {
     if (p.preview != null) validatePreview(p.preview, at, errors, local);
     if (p.repo) bad(isRemote(p.repo), `${at}：原始碼網址要是 https:// 開頭`);
     if (p.added) bad(/^\d{4}-\d{2}-\d{2}$/.test(p.added), `${at}：加入日期要像 2026-12-03`);
+    if (p.deep != null) validateDeep(p.deep, at, errors, local);
   }
 
   bad(both(site.intro), '網站文字：自我介紹的中文和英文都要填');
@@ -345,6 +346,58 @@ function validateExtras(site, errors, local) {
       bad(zhFirst(c.text, true), `${at}：說明要有中文（英文可以是 null），或整個是 null`);
       if (c.url != null) local(c.url, `${at}的連結`);
       bad(c.placeholder === undefined || typeof c.placeholder === 'boolean', `${at}：「待補」只能是 true 或 false`);
+      bad(c.icon === undefined || typeof c.icon === 'string' && SLUG.test(c.icon), `${at}：icon 要是一個小寫英文的名字（例如 drone），不要就不寫`);
+    }
+  }
+}
+
+/** 深潛分頁（deep）的欄位；每個都可以不寫，缺的畫面寫「待補」。不認得的欄位會擋下，免得打錯字沒人發現。 */
+export const DEEP_KEYS = ['role', 'problem', 'constraints', 'pipeline', 'architecture', 'hardest', 'decisions', 'results', 'conventions', 'change', 'evidence'];
+
+/**
+ * 作品的深潛分頁（給資深工程師看的那一層）。格式說明在 core/README.md「作品的深潛分頁」。
+ * 文字一律中英都填（這一層是公開的、雙語的）；evidence 的 url 可以是 null（私有的東西只寫名字）。
+ */
+function validateDeep(d, at, errors, local) {
+  const bad = (ok, message) => { if (!ok) errors.push(message); };
+  if (!isObject(d)) return errors.push(`${at}：深潛（deep）的格式壞了，要嘛整個拿掉，要嘛照 core/README.md 的格式填`);
+  const where = `${at}的深潛`;
+  for (const k of Object.keys(d)) bad(DEEP_KEYS.includes(k), `${where}：不認得的欄位「${k}」`);
+  const text = (v, name) => { if (v !== undefined) bad(both(v), `${where}：${name}的中文和英文都要填`); };
+  const texts = (v, name) => {
+    if (v === undefined) return;
+    if (!Array.isArray(v)) return errors.push(`${where}：${name}要是一個清單`);
+    for (const x of v) bad(both(x), `${where}：${name}每一條的中文和英文都要填`);
+  };
+  text(d.role, '角色（role）'); text(d.problem, '問題（problem）'); text(d.hardest, '最難的地方（hardest）'); text(d.change, '現在會改的（change）');
+  texts(d.constraints, '限制（constraints）'); texts(d.architecture, '架構說明（architecture）'); texts(d.conventions, '規範（conventions）');
+  if (d.pipeline !== undefined) bad(typeof d.pipeline === 'string' && d.pipeline.trim() !== '', `${where}：一行架構（pipeline）要是文字`);
+  if (d.decisions !== undefined) {
+    if (!Array.isArray(d.decisions)) errors.push(`${where}：決策（decisions）要是一個清單`);
+    else for (const [i, x] of d.decisions.entries()) {
+      const n = `第 ${i + 1} 個決策`;
+      if (!isObject(x)) { errors.push(`${where}：${n}格式壞了`); continue; }
+      bad(both(x.topic) && both(x.choice) && both(x.why), `${where}：${n}的題目（topic）、選了什麼（choice）、為什麼（why）都要中英文`);
+      bad(pairOk(x.cost), `${where}：${n}的代價（cost）要中英文都填，或是 null`);
+    }
+  }
+  if (d.results !== undefined) {
+    if (!Array.isArray(d.results)) errors.push(`${where}：結果（results）要是一個清單`);
+    else for (const [i, x] of d.results.entries()) {
+      const n = `第 ${i + 1} 個結果`;
+      if (!isObject(x)) { errors.push(`${where}：${n}格式壞了`); continue; }
+      bad(typeof x.value === 'string' && x.value.trim() !== '', `${where}：${n}要有數字或一句話（value）`);
+      bad(both(x.label), `${where}：${n}的說明（label）要中英文`);
+      bad(pairOk(x.note), `${where}：${n}的附註（note）要中英文都填，或是 null`);
+    }
+  }
+  if (d.evidence !== undefined) {
+    if (!Array.isArray(d.evidence)) errors.push(`${where}：證據（evidence）要是一個清單`);
+    else for (const [i, x] of d.evidence.entries()) {
+      const n = `第 ${i + 1} 個證據`;
+      if (!isObject(x)) { errors.push(`${where}：${n}格式壞了`); continue; }
+      bad(both(x.label), `${where}：${n}的文字（label）要中英文`);
+      if (x.url != null) local(x.url, `${where}：${n}的連結`);
     }
   }
 }

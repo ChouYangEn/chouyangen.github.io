@@ -111,7 +111,7 @@ function render() {
     el('div', { class: 'actions row gap-8', style: 'margin-top:auto;flex-wrap:wrap' },
       el('a', { class: 'pill pill-dark pill-sm', ...linkAttrs(site, p) }, openLabel(p)),
       p.repo && el('a', { class: 'pill pill-line pill-sm', ...linkAttrs(site, p.repo) }, t(copy.source), el('span', { class: 'ext-mark' })),
-      el('a', { class: 'pill pill-soft pill-sm', href: `focus.html#case-${p.slug}` }, t(copy.caseNotes))));
+      el('a', { class: 'pill pill-soft pill-sm', href: `project.html?id=${p.slug}#deep` }, t(copy.deepDive))));
   const mediumTile = p => el('a', { class: 't c2 shot-tile', ...linkAttrs(site, p), 'aria-label': `${openLabel(p)}：${t(p.title)}` },
     p.cover ? el('img', { class: 'shot-img', src: p.cover, alt: '', loading: 'lazy', decoding: 'async' }) : el('span', { class: 'shot-img' }, drawnCover(site, p)),
     el('div', { class: 'col shot-text' },

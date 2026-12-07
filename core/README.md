@@ -383,6 +383,32 @@ GitHub 項目屬於哪個主題，看它的作品的 `topics`。
 |---|---|---|
 | `identity` | `{ "text": { "zh", "en" }, "draft": true }` | 首頁的主線一句；`draft` 時標「草稿」 |
 | `capabilities` | `[{ "id", "label": { "zh", "en" }, "text": { "zh", "en" } 或 null, "placeholder": true }]` | 關於頁「能做的事」；`placeholder` 或沒有 `text` 時畫成待補 |
-| `play` | `[{ "id", "label", "text", "url": null, "placeholder": true }]` | 作品頁的小遊戲區；`url` 是 null 或 `placeholder` 時不連結 |
+| `play` | `[{ "id", "label", "text", "url": null, "placeholder": true, "icon": "drone" }]` | 作品頁的小遊戲區；`url` 是 null 或 `placeholder` 時不連結；`icon` 選填，版型用它畫一張小預覽（style 14 認得 `drone`、`car`、`star`，不認得的畫成一般方塊） |
 
 studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日誌目前直接改 JSON 和 `.md`，再跑 `node tools/check-site.mjs`。
+
+### 作品的深潛分頁（`data/lab-projects.json` 的 `deep`）
+
+前台的卡片給所有人看：一句話、標籤、打開。`deep` 是給資深工程師看的那一層（目前只有 style 14 的 `project.html?id=<slug>` 會畫），
+寫法是「信念或決策 → 機制 → 可驗證的例子」，不寫形容詞；每個欄位都可以不寫，缺的畫面寫「待補」，不要自己編。
+數字一定帶脈絡；量過才寫，沒量過就在 `label` 說明是怎麼來的。私有的東西只寫名字（`url: null`），不揭露程式與客戶。
+
+```jsonc
+"deep": {
+  "role": { "zh": "…", "en": "…" },                 // built／led 分開寫：自己做了什麼、帶了什麼；AI 協作實作要寫明
+  "problem": { "zh": "…", "en": "…" },              // 原本的痛點、為什麼既有做法不夠（2–4 句）
+  "constraints": [{ "zh": "…", "en": "…" }],        // 硬限制：硬體、延遲、預算、既有系統、時程；哪些是自己選的
+  "pipeline": "a → b → c",                          // 一行架構，不翻譯
+  "architecture": [{ "zh": "…", "en": "…" }],       // 每個邊界為何這樣切，一條一件事
+  "hardest": { "zh": "…", "en": "…" },              // 最難的一件事、試過什麼失敗、最後怎麼解
+  "decisions": [{ "topic": { "zh", "en" }, "choice": { "zh", "en" }, "why": { "zh", "en" }, "cost": { "zh", "en" } 或 null }],  // ADR 式
+  "results": [{ "value": "25 → 1", "label": { "zh", "en" }, "note": { "zh", "en" } 或 null }],  // 數字＋脈絡；note 寫出處或但書
+  "conventions": [{ "zh": "…", "en": "…" }],        // 替團隊定下的規範、工具、流程
+  "change": { "zh": "…", "en": "…" },               // 現在回頭會改什麼
+  "evidence": [{ "label": { "zh", "en" }, "url": "https://…" 或 null }]  // 可查的連結；私有的 url 是 null
+}
+```
+
+- 不認得的欄位會被 `node tools/check-site.mjs` 擋下（通常是打錯字）。`evidence` 的相對路徑要找得到檔案。
+- 其他版型看不到 `deep`，也不會因為它多抓檔案；studio 存檔會原樣保留這個欄位。
+- 版型只讀 `project.deep`，缺哪一欄就畫 `site.t('todo')`。

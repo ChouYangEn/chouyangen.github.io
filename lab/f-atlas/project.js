@@ -1,0 +1,110 @@
+// Atlas — one project (project.html?id=<slug>). Two tabs on the same page: "for everyone" (what it is, the picture, the facts, open it)
+// and "for engineers" (the deep dive from project.deep: role, problem, constraints, architecture, the hardest part, decisions, results,
+// conventions, what I would change, evidence). A field the owner has not written says "to be added"; nothing is invented.
+import { loadSite, previewMedia } from '../../core/site.js';
+import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, footerStage, categoryOf, LOAD, badge, keepTheme, miniTile } from './chapters.js';
+
+const site = await loadSite(LOAD);
+mountChrome(site, { pageId: 'gallery' });
+mountElevator(site, []);
+const main = document.getElementById('main');
+const slug = new URLSearchParams(location.search).get('id') ?? '';
+const project = site.projects.find(p => p.slug === slug);
+let tab = location.hash === '#deep' ? 'deep' : 'front';
+
+const words = {
+  front: { zh: '給大家看', en: 'For everyone' }, deep: { zh: '給工程師看', en: 'For engineers' },
+  deepLead: { zh: '信念 → 機制 → 可驗證的例子。數字一定帶脈絡；沒量過的寫明是怎麼來的。', en: 'Belief → mechanism → a verifiable example. Every number carries its context; unmeasured ones say where they come from.' },
+  noDeep: { zh: '這件作品的深潛還沒寫。', en: 'The deep dive for this project is not written yet.' },
+  role: { zh: '角色', en: 'Role' }, problem: { zh: '問題', en: 'The problem' }, constraints: { zh: '限制', en: 'Constraints' },
+  pipeline: { zh: '一行架構', en: 'Architecture in one line' }, architecture: { zh: '邊界為何這樣切', en: 'Why the boundaries sit here' },
+  hardest: { zh: '最難的一件事', en: 'The hardest part' }, decisions: { zh: '決策', en: 'Decisions' }, results: { zh: '結果', en: 'Results' },
+  conventions: { zh: '替團隊定下的規範', en: 'Conventions set for the team' }, change: { zh: '現在回頭會改什麼', en: 'What I would change' },
+  evidence: { zh: '可查的證據', en: 'Evidence' }, private: { zh: '私有，不公開', en: 'Private' },
+  topic: { zh: '題目', en: 'Question' }, choice: { zh: '選了什麼', en: 'Chosen' }, why: { zh: '為什麼', en: 'Why' }, cost: { zh: '代價', en: 'Cost' },
+  topics: { zh: '主題', en: 'Topics' }, others: { zh: '其他代表作', en: 'Other featured work' }, back: { zh: '回到作品', en: 'Back to works' },
+};
+
+function render() {
+  const t = (k, v) => site.t(k, v);
+  if (!project) {
+    document.title = `${site.name} — ${t(copy.notFound)}`;
+    return paint([el('div', { class: 't c4 notfound' }, el('h1', { class: 'h-page' }, t(copy.notFound)), el('p', {}, el('a', { class: 'pill pill-dark', href: 'gallery.html' }, t(words.back))))]);
+  }
+  const p = project, title = t(p.title), d = p.deep && typeof p.deep === 'object' ? p.deep : null;
+  document.title = `${site.name} — ${title}`;
+  const openLabel = p.type === 'game' ? t(copy.play) : t(copy.openIt);
+  const head = el('section', { class: 't c4 post-head proj-head', 'aria-labelledby': 'proj-h' },
+    el('div', { class: 'row' }, iconBox(site, p), el('span', { class: 'k' }, categoryOf(site, p), ' · ', p.external ? t(copy.external) : t(copy.hosted), p.added ? ` · ${p.added.slice(0, 4)}` : '')),
+    el('h1', { class: 'h-page', id: 'proj-h' }, title, p.focus ? badge(site, 'featuredBadge') : null),
+    el('p', { class: 'lead' }, t(p.summary)),
+    el('div', { class: 'tags' }, p.tags.map(s => el('span', { class: 'tag' }, s))),
+    el('div', { class: 'actions' },
+      el('a', { class: 'pill pill-dark', ...linkAttrs(site, p) }, openLabel),
+      p.repo && p.repo !== p.url && el('a', { class: 'pill pill-line', ...linkAttrs(site, p.repo) }, t(copy.source), el('span', { class: 'ext-mark' }))));
+
+  // the two tabs; the choice is kept in the hash so a link can open the engineer view directly
+  const panels = {};
+  const tabBtn = key => el('button', { class: 'tab', type: 'button', role: 'tab', id: `tab-${key}`, 'aria-selected': String(tab === key), 'aria-controls': `panel-${key}`,
+    onclick: () => { tab = key; history.replaceState(history.state, '', location.pathname + location.search + (key === 'deep' ? '#deep' : '')); show(); } }, t(words[key]));
+  const tabs = el('div', { class: 'tabs c4', role: 'tablist', 'aria-label': title }, tabBtn('front'), tabBtn('deep'));
+  const show = () => {
+    for (const key of ['front', 'deep']) { panels[key].hidden = key !== tab; tabs.querySelector(`#tab-${key}`).setAttribute('aria-selected', String(tab === key)); }
+    reveal(document);
+  };
+
+  /* ---- for everyone ---- */
+  const facts = el('article', { class: 't c2 case' },
+    el('ul', { class: 'facts' },
+      el('li', {}, el('b', {}, t(copy.kind)), copy.types[p.type] ? t(copy.types[p.type]) : p.type),
+      el('li', {}, el('b', {}, t(copy.where)), p.external ? t(copy.external) : t(copy.hosted)),
+      el('li', {}, el('b', {}, t(copy.added)), p.added ?? t(copy.todo)),
+      Array.isArray(p.topics) && p.topics.length ? el('li', {}, el('b', {}, t(words.topics)), el('span', { class: 'row gap-8', style: 'flex-wrap:wrap' },
+        p.topics.map(id => site.topic(id)).filter(x => x?.public).map(x => el('a', { class: 'pill pill-soft pill-sm', href: `topic.html?id=${x.id}` }, t(x.label))))) : null),
+    d?.role && el('div', { class: 'story' }, el('span', { class: 'k' }, t(words.role)), el('p', { class: 'p' }, t(d.role))));
+  const picture = el('div', { class: 't c2 case case-pic' }, previewMedia(site, p, { cover: p.cover ? undefined : drawnCover(site, p) }));
+  const others = site.featured.filter(x => x.slug !== p.slug);
+  panels.front = el('div', { class: 'grid grid-auto tab-panel', id: 'panel-front', role: 'tabpanel', 'aria-labelledby': 'tab-front' },
+    picture, facts,
+    others.length ? el('div', { class: 'sec-h' }, el('h2', { class: 'h-sec' }, t(words.others))) : null,
+    ...others.map(x => el('a', { class: 't mini', href: `project.html?id=${x.slug}` }, iconBox(site, x), el('b', {}, t(x.title)), el('span', { class: 'p' }, categoryOf(site, x), ' · ', t(x.summary)))));
+
+  /* ---- for engineers ---- */
+  const todo = () => el('span', { class: 'todo-note' }, t(copy.todo));
+  const sect = (key, cls, body) => el('section', { class: `t ${cls} deep-tile${body ? '' : ' todo-tile'}`, 'aria-labelledby': `deep-${key}` },
+    el('h2', { class: 'k', id: `deep-${key}` }, t(words[key])), body ?? todo());
+  const text = v => v ? el('p', { class: 'p deep-text' }, t(v)) : null;
+  const list = v => Array.isArray(v) && v.length ? el('ul', { class: 'deep-list' }, v.map(x => el('li', {}, t(x)))) : null;
+  const decisions = Array.isArray(d?.decisions) && d.decisions.length ? el('div', { class: 'dec-list' }, d.decisions.map(x => el('div', { class: 'dec' },
+    el('b', { class: 'dec-topic' }, t(x.topic)),
+    el('dl', {}, el('dt', {}, t(words.choice)), el('dd', {}, t(x.choice)), el('dt', {}, t(words.why)), el('dd', {}, t(x.why)),
+      x.cost && el('dt', {}, t(words.cost)), x.cost && el('dd', {}, t(x.cost)))))) : null;
+  const results = Array.isArray(d?.results) && d.results.length ? el('div', { class: 'res-grid' }, d.results.map(x => el('div', { class: 'res' },
+    el('span', { class: 'res-value' }, x.value), el('span', { class: 'p' }, t(x.label)), x.note && el('span', { class: 'k res-note' }, t(x.note))))) : null;
+  const evidence = Array.isArray(d?.evidence) && d.evidence.length ? el('ul', { class: 'deep-list ev-list' }, d.evidence.map(x => el('li', {},
+    x.url ? el('a', linkAttrs(site, x.url), t(x.label), /^https?:/.test(x.url) && el('span', { class: 'ext-mark' })) : [el('span', {}, t(x.label)), ' ', badge(site, 'privateBadge', 'soft')]))) : null;
+  const pipe = d?.pipeline ? el('code', { class: 'pipe' }, d.pipeline) : null;
+  panels.deep = el('div', { class: 'grid grid-auto tab-panel', id: 'panel-deep', role: 'tabpanel', 'aria-labelledby': 'tab-deep' },
+    el('div', { class: 't c4 deep-lead' }, el('p', { class: 'p' }, t(words.deepLead)), !d && el('p', {}, todo(), ' ', t(words.noDeep))),
+    sect('role', 'c2', text(d?.role)), sect('problem', 'c2', text(d?.problem)),
+    sect('pipeline', 'c4', pipe),
+    sect('constraints', 'c2', list(d?.constraints)), sect('architecture', 'c2', list(d?.architecture)),
+    sect('hardest', 'c4', text(d?.hardest)),
+    sect('decisions', 'c4', decisions),
+    sect('results', 'c4', results),
+    sect('conventions', 'c2', list(d?.conventions)), sect('change', 'c2', text(d?.change)),
+    sect('evidence', 'c4', evidence));
+
+  paint([head, tabs, panels.front, panels.deep]);
+  show();
+}
+
+function paint(children) {
+  main.replaceChildren(stage(2, { id: 'project-stage', plain: true, children: [el('div', { class: 'grid grid-auto', style: 'padding-top:24px' }, ...children.filter(Boolean))] }));
+  document.querySelector('footer.lv')?.remove();
+  main.after(footerStage(site));
+  keepTheme(document);
+  reveal(document);
+}
+site.onLang(render);
+addEventListener('hashchange', () => { tab = location.hash === '#deep' ? 'deep' : 'front'; render(); });

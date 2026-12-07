@@ -31,6 +31,7 @@ export const copy = {
   // labels that mark unfinished content
   draft: { zh: '草稿', en: 'Draft' }, sample: { zh: '範例', en: 'Sample' }, planned: { zh: '規劃中', en: 'Planned' },
   zhOnly: { zh: '中文', en: 'Chinese only' },
+  deepDive: { zh: '深潛', en: 'Deep dive' }, featuredBadge: { zh: '代表作', en: 'Featured' }, privateBadge: { zh: '私有', en: 'Private' },
   kinds: { article: { zh: '原創', en: 'Article' }, tutorial: { zh: '教學', en: 'Tutorial' }, note: { zh: '精選筆記', en: 'Curated note' } },
   // home: topics and writing stages
   topicsTitle: { zh: '同一套做法，用在這幾個地方', en: 'One way of working, a few places to use it' },
@@ -70,7 +71,7 @@ export const copy = {
   capTitle: { zh: '能做的事', en: 'What I do' }, capTodo: { zh: '待補：一兩句做過什麼、怎麼做。', en: 'To be added: a line or two on what was done and how.' },
   backgroundTitle: { zh: '背景', en: 'Background' }, backgroundLead: { zh: '經歷、學歷與比賽，放在最後。', en: 'Experience, education and competitions, kept for the end.' },
   // works page: the play area
-  playTitle: { zh: '小遊戲區', en: 'Play' }, playLead: { zh: '之後放可以直接玩的小遊戲；現在先把位置留好。', en: 'Small games to play right here will go in these slots.' },
+  playTitle: { zh: '小遊戲區', en: 'Play' }, playLead: { zh: '可以直接在這裡玩的小遊戲，都是為這個網站寫的，沒有外部程式庫或素材。', en: 'Small games you can play right here, all written for this site with no libraries or external assets.' },
   topicAll: { zh: '全部主題', en: 'All topics' },
   // footer columns
   colWorks: { zh: '作品', en: 'Works' }, colWriting: { zh: '寫的東西', en: 'Writing' }, colAbout: { zh: '關於', en: 'About' }, featuredLink: { zh: '代表作', en: 'Featured' },
@@ -464,7 +465,8 @@ export function peekCard(site, project) {
       el('div', { class: 'tags' }, project.tags.map(x => el('span', { class: 'tag' }, x))),
       el('div', { class: 'peek-actions' },
         el('a', { class: 'pill pill-dark pill-sm', ...linkAttrs(site, project) }, project.type === 'game' ? t(copy.play) : t(copy.openIt), project.external && el('span', { class: 'ext-mark' })),
-        project.repo && project.repo !== project.url && el('a', { class: 'pill pill-line pill-sm', ...linkAttrs(site, project.repo) }, t(copy.source), el('span', { class: 'ext-mark' }))),
+        project.repo && project.repo !== project.url && el('a', { class: 'pill pill-line pill-sm', ...linkAttrs(site, project.repo) }, t(copy.source), el('span', { class: 'ext-mark' })),
+        project.deep && el('a', { class: 'pill pill-soft pill-sm', href: `project.html?id=${project.slug}#deep` }, t(copy.deepDive))),
       project.added && el('p', { class: 'peek-note' }, `${t(copy.added)} · ${project.added}`)));
 }
 

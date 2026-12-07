@@ -49,19 +49,31 @@ const tile = p => {
   return a;
 };
 
-/** The play area: one slot per entry in site.json play; a placeholder slot is a dashed tile, not a link. */
+/** The play area: one tile per entry in site.json play. A live slot opens the game in the project viewer; a placeholder is a dashed tile. */
 function drawPlay() {
   const t = (k, v) => site.t(k, v);
   const slots = Array.isArray(site.play) ? site.play : [];
   if (!slots.length) { play.replaceChildren(); return; }
   play.replaceChildren(
-    el('div', { class: 'sec-h' }, el('div', { class: 'stack' }, el('h2', { class: 'h-sec' }, t(copy.playTitle))), el('span', { class: 'k' }, t(copy.playLead))),
+    el('div', { class: 'sec-h', id: 'play-h' }, el('div', { class: 'stack' }, el('h2', { class: 'h-sec' }, t(copy.playTitle))), el('span', { class: 'k' }, t(copy.playLead))),
     ...slots.map((s, i) => {
       const live = s.url && !s.placeholder;
-      const body = [el('span', { class: `icon-box${live ? '' : ' dashed'}`, 'aria-hidden': 'true' }, live ? '▶' : String(i + 1)),
-        el('b', {}, t(s.label)), s.text ? el('span', { class: 'p' }, t(s.text)) : el('span', { class: 'todo-note' }, t(copy.todo))];
-      return live ? el('a', { class: 't play-slot', ...linkAttrs(site, s.url) }, ...body) : el('div', { class: 't play-slot todo-tile' }, ...body);
+      // a slot is not a project, but the viewer only needs these fields
+      const game = live && { slug: s.id, title: s.label, url: new URL('../../' + s.url, import.meta.url).href, open: 'page', external: false, type: 'game' };
+      const art = el('span', { class: `play-art${live ? '' : ' dashed'}`, 'aria-hidden': 'true' }, playArt(s.icon, live ? null : i));
+      const body = [art, el('b', { class: 'tt' }, t(s.label)), s.text ? el('span', { class: 'p' }, t(s.text)) : el('span', { class: 'todo-note' }, t(copy.todo))];
+      return live
+        ? el('a', { class: 't c2 play-slot', ...linkAttrs(site, game), 'aria-label': `${t(copy.play)}：${t(s.label)}` }, ...body, el('span', { class: 'pill pill-dark pill-sm mt-auto', style: 'align-self:flex-start' }, t(copy.play)))
+        : el('div', { class: 't c2 play-slot todo-tile' }, ...body);
     }));
+}
+/** A drawn preview for a play slot (the repo keeps no images): a drone over a town, a toy car on tiles, a star; anything else is a numbered square. */
+function playArt(icon, n) {
+  const s = (inner, cls) => { const v = el('svg', { viewBox: '0 0 160 90', class: `art ${cls}`, focusable: 'false' }); v.innerHTML = inner; return v; };
+  if (icon === 'drone') return s('<rect class="sky" width="160" height="90"/><path class="hill" d="M0 70 Q30 52 60 66 T120 62 T160 68 V90 H0Z"/><rect class="house" x="40" y="58" width="12" height="10"/><rect class="house" x="96" y="56" width="14" height="10"/><rect class="roof" x="38" y="54" width="16" height="4"/><rect class="roof" x="94" y="52" width="18" height="4"/><circle class="ring" cx="128" cy="30" r="9"/><circle class="ring" cx="146" cy="44" r="6"/><rect class="body" x="66" y="30" width="28" height="8" rx="3"/><rect class="arm" x="54" y="33" width="52" height="2"/><ellipse class="rotor" cx="56" cy="31" rx="9" ry="2"/><ellipse class="rotor" cx="104" cy="31" rx="9" ry="2"/><ellipse class="shadow" cx="80" cy="66" rx="12" ry="3"/>', 'art-drone');
+  if (icon === 'car') return s('<rect class="sky" width="160" height="90"/><g class="tiles">' + Array.from({ length: 36 }, (_, i) => `<rect x="${(i % 9) * 18 - 1}" y="${44 + Math.floor(i / 9) * 12}" width="16" height="10" rx="2"/>`).join('') + '</g><path class="star" d="M128 20 l3 7 7 .6 -5.4 4.6 1.6 7.2 -6.2 -3.8 -6.2 3.8 1.6 -7.2 -5.4 -4.6 7 -.6z"/><rect class="body" x="52" y="46" width="44" height="16" rx="5"/><rect class="cab" x="62" y="36" width="24" height="12" rx="4"/><circle class="wheel" cx="62" cy="64" r="6"/><circle class="wheel" cx="88" cy="64" r="6"/><path class="skid" d="M20 72 q10 -4 22 0"/>', 'art-car');
+  if (icon === 'star') return s('<rect class="sky" width="160" height="90"/><path class="star" d="M80 18 l7 16 17 1.5 -13 11 4 17 -15 -9 -15 9 4 -17 -13 -11 17 -1.5z"/>', 'art-star');
+  return el('span', { class: 'art art-plain' }, n == null ? '' : String(n + 1));
 }
 
 const gallery = createGallery(site, ({ items, counts: byCat, total, state, tags }) => {
