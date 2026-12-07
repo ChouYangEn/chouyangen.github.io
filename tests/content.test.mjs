@@ -83,6 +83,29 @@ test('missing local resources in markup are found, scripts and remote links igno
     <script>const s = "<img src=\\"no.png\\">";</script><!-- <img src="old.png"> --><img src="index.html">`;
   assert.deepEqual(brokenLinks(html, 'apps/guitar/index.html'), ['style.css', 'pic.png']);
 });
+test('a deep dive is validated field by field, unknown keys refused, missing fields allowed', () => {
+  const [site, data] = fresh();
+  const p = data.projects[0];
+  p.deep = { role: { zh: '做', en: 'built' }, pipeline: 'a → b', constraints: [{ zh: '一', en: 'one' }],
+    decisions: [{ topic: { zh: 't', en: 't' }, choice: { zh: 'c', en: 'c' }, why: { zh: 'w', en: 'w' }, cost: null }],
+    results: [{ value: '3', label: { zh: '件', en: 'items' }, note: null }],
+    evidence: [{ label: { zh: '原始碼', en: 'Source' }, url: 'https://example.com' }, { label: { zh: '私有', en: 'Private' }, url: null }] };
+  assert.deepEqual(validate(site, data), []);
+  p.deep = { problem: { zh: '只有中文', en: '' }, typo: 1, decisions: [{ topic: { zh: 't', en: 't' } }], results: [{ value: '', label: { zh: 'a', en: 'a' } }],
+    evidence: [{ label: { zh: 'x', en: 'x' }, url: '../x.html' }], constraints: 'no' };
+  const errors = validate(site, data);
+  assert.equal(errors.length, 6);
+  assert.match(errors.join('\n'), /不認得的欄位「typo」/);
+  p.deep = 'nope';
+  assert.equal(validate(site, data).length, 1);
+});
+test('play slots may carry an icon name', () => {
+  const [site, data] = fresh();
+  site.play = [{ id: 'g', label: { zh: '遊', en: 'Game' }, text: null, url: 'games/sky-hop/', placeholder: false, icon: 'drone' }];
+  assert.deepEqual(validate(site, data), []);
+  site.play[0].icon = 'Not Valid';
+  assert.equal(validate(site, data).length, 1);
+});
 test('non UTF-8 pages keep every byte', () => {
   const big5 = Buffer.from([0x3c, 0x21, 0x64, 0x6f, 0x63, 0x74, 0x79, 0x70, 0x65, 0x3e, 0xa4, 0xa4, 0xa4, 0xe5]);
   assert.equal(hostableBytes(big5).bytes, big5);
