@@ -114,7 +114,7 @@
   </div>
 </div>
 <div class="overlay" id="win">
-  <div class="card">
+  <div class="card" data-promo>
     <div class="logo" style="font-size:34px">ALL STARS!</div>
     <div class="big" id="winTime">0:00.0</div>
     <div class="sub" id="winBest"></div>
@@ -1360,5 +1360,6 @@ window.tinyDrive = { car, perf, springs, hills, starList: stars, get stars() { r
 cam.lx = car.x; cam.lz = car.z;
 raf = requestAnimationFrame(frame);
 </script>
+<script type="module" src="../shared/promo.js" data-corner="tr" data-x="50"></script>
 </body>
 </html>

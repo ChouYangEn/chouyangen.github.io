@@ -1,5 +1,7 @@
 # 機械手臂小筆記 · Robot Arm Notes
 
+Made: 2026-12-07
+
 A learning notebook, not an expert tool: I studied mechanical engineering and robotics is something I'm curious about and
 still learning. A small planar arm (2 or 3 links) follows your mouse or finger through inverse kinematics, picks up blocks
 and stacks them. Under the canvas the maths is derived step by step in Chinese and English: forward kinematics, the

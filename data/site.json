@@ -603,9 +603,14 @@
         "zh": "飛一台小小的快遞無人機穿過低多邊形的谷地小鎮，盡快鑽過 10 個圈。前傾加速、放手滑翔，無人機會保留慣性；地面上的影子和發光格線告訴你飛在哪裡。WebGL2，模型與音效都在程式裡生成，沒有外部素材。",
         "en": "Fly a tiny courier drone over a low-poly valley town and hop through 10 rings as fast as you can. Lean to speed up, let go to glide; the drone keeps its momentum, and a shadow and glowing grid on the ground show where you are. WebGL2; models and sounds are generated in code, no external assets."
       },
+      "controls": {
+        "zh": "WASD／方向鍵飛行，空白鍵上升、Shift 下降；手機用左搖桿和上下鍵。",
+        "en": "WASD or arrows to fly, Space to climb, Shift to dive; on a phone, the left stick and the up/down buttons."
+      },
       "url": "games/sky-hop/",
       "placeholder": false,
-      "icon": "drone"
+      "icon": "drone",
+      "titleCard": true
     },
     {
       "id": "tiny-drive",
@@ -613,6 +618,10 @@
       "text": {
         "zh": "一台可愛的低多邊形玩具車，在格子地磚拼成的小島上開。地磚會被壓下再彈回、落地時往外擴散漣漪、甩尾後留下像素輪痕。找齊 15 顆星，撞倒三角錐、木箱和海灘球。單一檔案的 WebGL2，無外部程式庫。",
         "en": "A cute low-poly toy car on a small island of grid tiles. Tiles dip and spring back as you drive, ripple out when you land, and keep pixel skid marks after a drift. Find the 15 stars and knock over the cones, crates and beach balls. One file of plain WebGL2, no libraries."
+      },
+      "controls": {
+        "zh": "WASD／方向鍵開車，轉彎時按住空白鍵甩尾，Shift 加速；手機用搖桿和 DRIFT、BOOST 鍵。",
+        "en": "WASD or arrows to drive, hold Space while turning to drift, Shift to boost; on a phone, the stick and the DRIFT and BOOST buttons."
       },
       "url": "games/tiny-drive/",
       "placeholder": false,
@@ -625,9 +634,14 @@
         "zh": "黃昏時開一艘紙船漂過點燈的小村，接住水燈、閃開石頭和荷葉，最後進港看分數。純 WebGL2。",
         "en": "Steer a paper boat through a lantern-lit village at dusk, catch lanterns, dodge rocks and lily pads, and dock for a score. Plain WebGL2."
       },
+      "controls": {
+        "zh": "A／D 或左右鍵轉向，W 或空白鍵划快一點；手機用搖桿和 PADDLE 鍵。",
+        "en": "A/D or Left/Right to steer, W or Space to paddle faster; on a phone, the stick and the PADDLE button."
+      },
       "url": "games/paper-boat/",
       "placeholder": false,
-      "icon": "boat"
+      "icon": "boat",
+      "titleCard": true
     },
     {
       "id": "snack-train",
@@ -636,9 +650,14 @@
         "zh": "玩具火車在野餐墊上邊開邊鋪軌道，吃點心就多一節車廂，別撞到自己和野餐用品。一局 90 秒。",
         "en": "A toy train lays track across a picnic blanket and grows with every snack; avoid your own tail and the picnic. 90-second rounds."
       },
+      "controls": {
+        "zh": "WASD／方向鍵轉彎；手機在畫面上滑，或按方向鍵。",
+        "en": "WASD or arrow keys to turn; on a phone, swipe anywhere or use the arrow pad."
+      },
       "url": "games/snack-train/",
       "placeholder": false,
-      "icon": "train"
+      "icon": "train",
+      "titleCard": true
     },
     {
       "id": "4d-slicer",
@@ -646,6 +665,10 @@
       "text": {
         "zh": "不是遊戲，是一台可以玩的模擬器：用三維的刀切四維球和超立方體，把刀轉到順著時間切，看一顆滾動的球變成一根管子，最後看相對論裡每個人的「現在」怎麼斜掉。六步中英導覽，WebGL2，沒有外部程式庫。",
         "en": "Not a game but a simulator to play with: slice a hypersphere and a tesseract with a 3D knife, turn the knife to cut along time and watch a rolling ball become a tube, then see how each observer's \"now\" tilts in relativity. A six-step bilingual tour in plain WebGL2."
+      },
+      "controls": {
+        "zh": "拖曳轉鏡頭、滾輪縮放，空白鍵播放切片，←→ 換導覽步驟；手機用一指拖、兩指縮放。",
+        "en": "Drag to orbit, wheel to zoom, Space plays the knife, ←→ steps through the tour; on a phone, drag and pinch."
       },
       "url": "playground/4d-slicer/",
       "placeholder": false,
@@ -658,9 +681,14 @@
         "zh": "75 秒的接星星小遊戲：拿著網子的小麻糬要接住害羞、臭臉、愛睏的星星，還要躲開小石頭。單檔 Canvas 2D。",
         "en": "A 75-second arcade round: a squishy mochi with a net catches shy, grumpy and sleepy stars and dodges pebbles. One file of Canvas 2D."
       },
+      "controls": {
+        "zh": "滑鼠或 ←→／A D 左右走，點一下或空白鍵跳；手機用手指左右拖、點一下跳。",
+        "en": "Mouse or ←→ / A D to move, click or Space to hop; on a phone, drag left and right and tap to hop."
+      },
       "url": "playground/crazy-game/",
       "placeholder": false,
-      "icon": "star"
+      "icon": "star",
+      "titleCard": true
     },
     {
       "id": "sprout-crew",
@@ -669,9 +697,14 @@
         "zh": "像即時戰略遊戲那樣用滑鼠框選、右鍵指揮五隻圓滾滾的小芽，在浮空的格子花園裡把 12 顆發光種子搬回小屋。走過的地磚會下壓回彈、發光；滑過地板就用點線和浮起的地磚預覽 A* 路線。小芽能展開葉子滑翔過樹籬和池塘，但比較慢、耗能量。一局 2 分鐘，單一檔案 WebGL2。",
         "en": "Box-select and right-click like a real-time strategy game to lead five round little sprouts across a floating tile garden and carry 12 glowing seeds home. Tiles dip, spring back and glow where they walk; hovering previews the A* route with dots and lifted tiles. Sprouts can glide over hedges and the pond on their leaves, slower and at an energy cost. Two-minute rounds, one file of WebGL2."
       },
+      "controls": {
+        "zh": "左鍵點選或框選小芽，右鍵點地磚叫它們過去，WASD 移動鏡頭；手機先點小芽再點地磚。",
+        "en": "Left-click or drag a box to pick sprouts, right-click a tile to send them, WASD moves the camera; on a phone, tap a sprout, then a tile."
+      },
       "url": "games/sprout-crew/",
       "placeholder": false,
-      "icon": "sprout"
+      "icon": "sprout",
+      "titleCard": true
     },
     {
       "id": "balance-bot",
@@ -679,6 +712,10 @@
       "text": {
         "zh": "邊玩邊學的控制筆記：一台會自己站好的兩輪小機器人，可以推它、叫它走、關掉控制器看它倒下，再比較 PID 和 LQR。附上從受力圖、線性化到 Riccati 方程式的推導，數字跟著參數即時更新。",
         "en": "Control notes I learn by playing with: a two-wheeled robot that keeps itself upright. Push it, send it somewhere, switch the controller off to watch it fall, and compare PID with LQR. The derivation, from free-body diagram and linearisation to the Riccati equation, updates live with the parameters."
+      },
+      "controls": {
+        "zh": "拖或點機器人推它，點地面換目標，C 開關控制器，R 扶它站好；手機也可以用畫面上的按鈕。",
+        "en": "Drag or click the robot to push it, click the ground to move the target, C switches the controller, R stands it up; on a phone, tap or use the buttons."
       },
       "url": "playground/balance-bot/",
       "placeholder": false,
@@ -690,6 +727,10 @@
       "text": {
         "zh": "我感興趣、邊玩邊學的筆記：手臂跟著游標走、可以夾方塊疊起來；底下把順運動學、Jacobian、奇異點、幾種反運動學解法和 τ = Jᵀ F 一步步推一次。單檔 Canvas 2D。",
         "en": "Learning notes on something I'm curious about: an arm that follows your cursor and stacks blocks, with forward kinematics, the Jacobian, singularities, a few IK methods and τ = Jᵀ F derived step by step below. One file of Canvas 2D."
+      },
+      "controls": {
+        "zh": "手臂跟著滑鼠走，按住夾起方塊、放開放下；手機用手指拖，鍵盤用方向鍵和空白鍵。",
+        "en": "The arm follows your mouse; press and hold to grip a block, release to drop. On a phone, drag; on a keyboard, arrows and Space."
       },
       "url": "playground/robot-arm/",
       "placeholder": false,

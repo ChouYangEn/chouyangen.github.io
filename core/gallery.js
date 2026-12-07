@@ -30,8 +30,42 @@ export function query(projects, state, lang = 'zh') {
   for (const p of matched) counts[p.category] = (counts[p.category] ?? 0) + 1;
   const items = matched.filter(p => state.category === 'all' || p.category === state.category);
   const byName = (a, b) => a.title[lang].localeCompare(b.title[lang], lang === 'zh' ? 'zh-Hant' : 'en');
-  items.sort(state.sort === 'name' ? byName : (a, b) => (b.added ?? '').localeCompare(a.added ?? '') || byName(a, b));
+  if (state.sort === 'name') items.sort(byName);
+  else {
+    // newest: the owner's own projects by their real date (newest first; undated ones after them, by name). Play items take no part in
+    // the date order: they are spread among the others in the order they sit in data/lab-projects.json (see interleave below).
+    const real = items.filter(p => !isPlay(p)).sort((a, b) => (b.added ?? '').localeCompare(a.added ?? '') || byName(a, b));
+    items.splice(0, items.length, ...interleave([...real, ...items.filter(isPlay)]));
+  }
   return { items, counts, shown: items.length, total: projects.length };
+}
+
+// ---- play items in the default order ----
+
+/** Games and playgrounds (category play). They are listed without a date (the date lives in each game's own README). */
+export const isPlay = p => p?.category === 'play';
+/** In the default order, one play item comes after every PLAY_EVERY of the owner's own projects. */
+export const PLAY_EVERY = 2;
+/**
+ * Spread the play items among the owner's own projects (everything that is not play). The list always starts with an own project; then
+ * one play item after every `every` own projects. When there are too many play items for that spacing, the gap closes to one own project
+ * as late as possible, so two play items never sit side by side while own projects remain; only play items beyond the number of own
+ * projects close the list together. Each group keeps the order it has in `items`, so the result is the same every time.
+ * With every = 2 (R = own project, P = play item):
+ *   R1..R6 + P1 P2       → R1 R2 P1 R3 R4 P2 R5 R6
+ *   R1..R5 + P1..P4      → R1 R2 P1 R3 P2 R4 P3 R5 P4      (after R3 there are 2 own projects left for 3 play items: the gap closes)
+ *   R1 R2 + P1..P4       → R1 P1 R2 P2 P3 P4
+ */
+export function interleave(items, every = PLAY_EVERY) {
+  const real = items.filter(p => !isPlay(p)), play = items.filter(isPlay), out = [];
+  let since = 0;
+  real.forEach((p, i) => {
+    out.push(p);
+    since++;
+    const left = real.length - i - 1;   // own projects still to come
+    if (play.length && (since >= every || left < play.length)) { out.push(play.shift()); since = 0; }
+  });
+  return [...out, ...play];
 }
 
 export function tagsOf(projects) {
@@ -67,11 +101,14 @@ export function scrollKey(pathname, search) {
 /** 搜尋、分類、標籤都沒有用的時候才是 true（排序不算篩選；版型自己的篩選，例如主題，另外判斷）。 */
 export const unfiltered = state => !String(state.q ?? '').trim() && (state.category ?? defaults.category) === defaults.category && !state.tag;
 
-/** 分成兩組並保留原本的順序：hard＝focus 的作品（別人卡住的問題），free＝其他（想做就做）。 */
-export function moods(items) {
+/**
+ * 分成兩組並保留原本的順序：hard＝focus 的作品（別人卡住的問題），free＝其他（想做就做）。
+ * interleaved: true（排序是「最新」時）會在 free 裡重新穿插一次小遊戲：focus 的作品拿走以後，間隔才會照 interleave 的規則。
+ */
+export function moods(items, { interleaved = false } = {}) {
   const hard = [], free = [];
   for (const p of items) (p.focus ? hard : free).push(p);
-  return { hard, free };
+  return { hard, free: interleaved ? interleave(free) : free };
 }
 
 /**

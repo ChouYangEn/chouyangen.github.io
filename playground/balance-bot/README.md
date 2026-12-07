@@ -1,5 +1,7 @@
 # Balance Bot · 平衡小機器人
 
+Made: 2026-12-07
+
 Learning notes, not expertise: I studied mechanical engineering and was curious why a two-wheeled robot can balance at all,
 so I worked the control maths out from scratch and built a small simulation to play with it.
 

@@ -1,0 +1,130 @@
+// Site layout — the games hub (games/index.html): every game and playground from the data (data/site.json play joined with the play
+// projects in data/lab-projects.json; see core/games.js), each with its drawn preview, one line, how to play and a way in.
+// games/index.html?game=<slug> is one game's intro: title, preview, the pitch, the controls and "Start playing". A game with its own title
+// card is opened straight from the lists (its card is the intro); an external game opens only after a leave-the-site confirm.
+// The page lives one folder down and sets <base href="../">, so every relative address resolves from the site root like on the other pages;
+// in-page anchors (#main) are rewritten to this page's own address for the same reason.
+import { loadSite } from '../core/site.js';
+import { gamesOf, playTarget, introHref, readGame, externalHost, leaveText, openArgs, HUB } from '../core/games.js';
+import { copy, el, linkAttrs, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, keepTheme } from './chapters.js';
+import { playArt } from './play-art.js';
+
+const site = await loadSite(LOAD);
+mountChrome(site, { pageId: 'games' });
+mountElevator(site, []);
+const main = document.getElementById('main');
+const words = {
+  title: { zh: '所有遊戲', en: 'All games' },
+  lead: { zh: '這個網站上可以直接玩的小遊戲和小模擬器，都是自己寫的，沒有外部程式庫或素材。', en: 'Every small game and simulator you can play on this site, all written by hand with no libraries or external assets.' },
+  games: { zh: '小遊戲', en: 'Games' },
+  gamesLead: { zh: '打開就能玩，一局幾分鐘。', en: 'Open and play; a round takes a few minutes.' },
+  playgrounds: { zh: '可以玩的筆記與模擬', en: 'Playgrounds' },
+  playgroundsLead: { zh: '不是遊戲，是邊玩邊學的互動筆記和模擬器。', en: 'Not games: interactive notes and simulators I learn by playing with.' },
+  controls: { zh: '怎麼玩', en: 'How to play' },
+  start: { zh: '開始玩', en: 'Start playing' },
+  about: { zh: '介紹', en: 'About this one' },
+  back: { zh: '所有遊戲', en: 'All games' },
+  external: { zh: '外部網站', en: 'External site' },
+  notFound: { zh: '找不到這個遊戲。', en: 'This game is not here.' },
+  count: { zh: '{n} 個', en: '{n}' },
+};
+const t = (k, v) => site.t(k, v);
+const games = gamesOf(site.play, site.projects);
+
+/** "Start playing": an external game asks first; a site game opens in the project viewer (Ctrl/middle click as a normal link). */
+function startLink(g, cls = 'pill pill-dark') {
+  if (g.external) {
+    return el('a', { class: cls, href: g.url, rel: 'noopener noreferrer', target: '_blank', 'data-external': '', onclick: e => { e.preventDefault(); confirmLeave(g, e.currentTarget); } },
+      t(words.start), el('span', { class: 'ext-mark' }));
+  }
+  return el('a', { class: cls, ...linkAttrs(site, g.project, { intro: false }) }, t(words.start));
+}
+/** The way in from a list: the intro view, or straight into a game that has its own title card. */
+function enterLink(g, cls) {
+  const where = playTarget(g);
+  return where.intro ? el('a', { class: cls, href: where.href }, t(words.start)) : startLink(g, cls);
+}
+
+function card(g) {
+  const s = g.slot, title = t(s.label), id = `game-${g.id}`;
+  return el('article', { class: 't c2 game-card', 'aria-labelledby': id, 'data-game': g.id },
+    el('a', { class: 'play-art', href: introHref(g.id), tabindex: '-1', 'aria-hidden': 'true' }, playArt(s.icon, null)),
+    el('h3', { class: 'tt', id }, el('a', { href: introHref(g.id) }, title), g.external ? el('span', { class: 'k game-ext' }, t(words.external)) : null),
+    el('p', { class: 'p' }, t(g.project.summary)),
+    el('p', { class: 'game-controls' }, el('span', { class: 'k' }, t(words.controls)), el('span', {}, t(s.controls))),
+    el('div', { class: 'actions mt-auto' }, enterLink(g, 'pill pill-dark pill-sm'), el('a', { class: 'pill pill-soft pill-sm', href: introHref(g.id) }, t(words.about))));
+}
+
+function listView() {
+  const group = (kind, title, lead) => {
+    const list = games.filter(g => g.kind === kind);
+    return list.length ? [el('div', { class: 'sec-h', id: `games-${kind}` }, el('div', { class: 'stack' }, el('h2', { class: 'h-sec' }, t(title), ' ', el('span', { class: 'k' }, t(words.count, { n: list.length })))), el('span', { class: 'k' }, t(lead))),
+      ...list.map(card)] : [];
+  };
+  document.title = `${site.name} — ${t(words.title)}`;
+  return [el('div', { class: 'grid', style: 'padding-top:24px' },
+    el('section', { class: 't c4 intro-tile', 'aria-labelledby': 'games-h' },
+      el('a', { class: 'k', href: 'gallery.html#play' }, t(copy.nav.gallery), ' · ', t(copy.playTitle)),
+      el('h1', { class: 'h-page', id: 'games-h' }, t(words.title)),
+      el('p', { class: 'lead' }, t(words.lead))),
+    ...group('game', words.games, words.gamesLead),
+    ...group('playground', words.playgrounds, words.playgroundsLead))];
+}
+
+function introView(g) {
+  if (!g) {
+    document.title = `${site.name} — ${t(words.title)}`;
+    return [el('div', { class: 'grid', style: 'padding-top:24px' }, el('div', { class: 't c4 notfound' }, el('h1', { class: 'h-page' }, t(words.notFound)),
+      el('p', {}, el('a', { class: 'pill pill-dark', href: HUB }, t(words.back)))))];
+  }
+  const s = g.slot, title = t(s.label);
+  document.title = `${site.name} — ${title}`;
+  return [el('div', { class: 'grid game-intro', style: 'padding-top:24px' },
+    el('div', { class: 't c2 game-intro-art' }, el('span', { class: 'play-art' , 'aria-hidden': 'true' }, playArt(s.icon, null))),
+    el('section', { class: 't c2 intro-tile', 'aria-labelledby': 'game-h' },
+      el('a', { class: 'k', href: HUB }, '← ', t(words.back)),
+      el('h1', { class: 'h-page', id: 'game-h' }, title),
+      el('p', { class: 'lead' }, t(g.project.summary)),
+      el('p', { class: 'game-controls' }, el('span', { class: 'k' }, t(words.controls)), el('span', {}, t(s.controls))),
+      el('div', { class: 'actions mt-auto' }, startLink(g, 'pill pill-dark pill-lg'),
+        g.external ? el('span', { class: 'k' }, t(words.external), ' · ', externalHost(g.url, location.origin) ?? '') : null)),
+    s.text ? el('section', { class: 't c4 game-text' }, el('p', { class: 'p' }, t(s.text))) : null)];
+}
+
+/* ---------- leaving for an external game: a modal <dialog> (the rest of the page is inert, so focus stays inside), Esc or "Stay" cancels ---------- */
+let leaveDialog = null;
+function confirmLeave(g, opener) {
+  const host = externalHost(g.url, location.origin);
+  if (!host) return;
+  leaveDialog?.remove();
+  const go = el('button', { class: 'pill pill-dark', type: 'button', 'data-go': '' }, leaveText('go', site.lang));
+  const stay = el('button', { class: 'pill pill-soft', type: 'button', 'data-stay': '' }, leaveText('stay', site.lang));
+  leaveDialog = el('dialog', { class: 'leave-dialog', 'aria-labelledby': 'leave-h', 'aria-describedby': 'leave-p' },
+    el('h2', { class: 'tt', id: 'leave-h' }, leaveText('title', site.lang)),
+    el('p', { class: 'p', id: 'leave-p' }, leaveText('body', site.lang, host)),
+    el('div', { class: 'actions' }, stay, go));
+  const done = () => { leaveDialog.close(); };
+  stay.addEventListener('click', done);
+  go.addEventListener('click', () => { done(); window.open(...openArgs(g.url)); });
+  leaveDialog.addEventListener('close', () => { leaveDialog.remove(); leaveDialog = null; opener?.focus(); });
+  document.body.append(leaveDialog);
+  leaveDialog.showModal();
+  stay.focus();   // the safe choice has the focus
+}
+
+/** <base href="../"> would send #anchors to the site root: point them at this page instead. */
+function fixAnchors(root = document) {
+  for (const a of root.querySelectorAll('a[href^="#"]')) a.setAttribute('href', location.pathname + location.search + a.getAttribute('href'));
+}
+
+function render() {
+  const asked = readGame(location.search);
+  const body = asked ? introView(games.find(g => g.id === asked)) : listView();
+  main.replaceChildren(stage(2, { id: 'games-stage', plain: true, children: body }));
+  document.querySelector('footer.lv')?.remove();
+  main.after(footerStage(site));
+  keepTheme(document);
+  fixAnchors();
+  reveal(document);
+}
+site.onLang(render);   // a shared ?view=<slug> link opens that game in the viewer: core does it, as on Works

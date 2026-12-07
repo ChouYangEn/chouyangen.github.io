@@ -19,7 +19,7 @@ test('the robot arm notes are listed as an embedded play item', () => {
 });
 
 test('every play icon has a drawn preview', () => {
-  const art = readFileSync(new URL('layout/gallery.js', root), 'utf8');
+  const art = readFileSync(new URL('layout/play-art.js', root), 'utf8');
   for (const s of json('data/site.json').play) if (s.icon) assert.match(art, new RegExp(`icon === '${s.icon}'`), s.icon);
 });
 

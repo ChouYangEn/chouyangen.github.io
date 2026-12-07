@@ -101,14 +101,14 @@
   <div class="row"><button class="small" id="langBtn"></button><a class="top-only" href="../../" data-t="back"></a></div>
 </div>
 
-<div class="card hidden" id="pause">
+<div class="card hidden" id="pause" data-promo>
   <h2 data-t="paused"></h2>
   <p class="sub" data-t="pausedHint"></p>
   <button class="big" id="resumeBtn" data-t="resume"></button>
   <div class="row"><button class="small" id="quitBtn" data-t="quit"></button></div>
 </div>
 
-<div class="card hidden" id="end">
+<div class="card hidden" id="end" data-promo>
   <div class="kicker" data-t="timeUp"></div>
   <div class="score-big" id="endScore">0</div>
   <div class="rank" id="rank"></div>
@@ -1192,5 +1192,6 @@ resize();
 applyLang();
 loop();
 </script>
+<script type="module" src="../../games/shared/promo.js" data-corner="tl" data-x="66"></script>
 </body>
 </html>

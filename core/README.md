@@ -570,7 +570,43 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
 ```
 
 - `node tools/check-site.mjs` 和 studio 存檔時會檢查；studio 的作品表單有「一句閒聊」。沒有就空著，不要為了填滿而編。
-- 純邏輯在 `core/gallery.js`：`unfiltered(state)`、`moods(items)`、`firstSentence(text)`、`techTags(project, n)`。
+- 純邏輯在 `core/gallery.js`：`unfiltered(state)`、`moods(items, { interleaved })`、`interleave(items)`、`firstSentence(text)`、`techTags(project, n)`。
+
+### 預設排序「最新」：小遊戲穿插在作品之間（2026-12-07 定）
+
+很多小遊戲是同一天做的；照日期排會全部擠在最上面，看起來很趕。所以小遊戲（分類 `play`）**不參加日期排序，也不寫日期**：
+
+1. 自己的作品（不是 `play` 的）照真的 `added` 由新到舊；沒有日期的排在後面，照名稱。
+2. 小遊戲照它們在 `data/lab-projects.json` 裡的順序，**每 2 件作品後面插 1 個**（`PLAY_EVERY = 2`）。清單一定從作品開始。
+3. 小遊戲多到排不下時，間隔才縮成 1，而且盡量晚縮：作品還沒排完以前，兩個小遊戲不會連在一起；比作品還多出來的小遊戲才一起放在最後。
+
+例（R＝作品，P＝小遊戲）：`R1…R6 + P1 P2` → `R1 R2 P1 R3 R4 P2 R5 R6`；`R1…R5 + P1…P4` → `R1 R2 P1 R3 P2 R4 P3 R5 P4`。
+
+- 「想做就做」那一組拿掉 focus 的作品後再穿插一次（`moods(items, { interleaved: true })`），一般格子與主題篩選也一樣。
+- 使用者自己選「名稱」排序時就是單純的名稱順序，不穿插。
+- 小遊戲的卡片、預覽卡、作品頁都不顯示日期；真的日期只寫在遊戲資料夾的 `README.md`（`Made: YYYY-MM-DD`）。`check-site` 會擋寫了 `added` 的小遊戲。
+
+## 遊戲與遊戲總覽（`games/index.html`）
+
+- **遊戲總覽** `games/index.html`：從資料列出每一個遊戲和可以玩的筆記／模擬（`data/site.json` 的 `play` 接上 `data/lab-projects.json` 裡分類 `play` 的作品，`core/games.js` 的 `gamesOf`），
+  每張卡片有畫出來的預覽圖、一句簡介、「怎麼玩」、開始玩與介紹連結；用網站的版面和主題（`layout/games.js`、`layout/games.css`）。頁面在下一層資料夾，用 `<base href="../">`，所以裡面的相對網址都從網站根目錄算。
+- **介紹頁** `games/?game=<代號>`：標題、預覽圖、簡介、怎麼玩、「開始玩」。遊戲自己有標題卡（有標題、操作、開始鈕）的，在 `play` 那一格寫 `"titleCard": true`，從作品頁和總覽按下去就直接開遊戲（標題卡就是介紹）；其他遊戲先到介紹頁。這條規則在 `core/games.js` 的 `playTarget`，`linkAttrs` 照它走，所以網站每個地方連到遊戲都一樣。
+- **外部遊戲**（放在別的網站，例如遊戲平台）：作品清單和 `play` 的 `url` 寫完整的 `https://` 網址（只接受 https）。一律先到介紹頁；按「開始玩」會先跳出確認視窗「你即將前往外部網站：<網域>。要繼續嗎？」，按「繼續前往」才在新分頁打開（`noopener,noreferrer`），Esc 或「留在這裡」取消。外部遊戲沒有資料夾和 README。
+- **每個遊戲裡的小選單** `games/shared/promo.js`：沒有外部程式庫、不用 innerHTML、不連網。角落一顆圓鈕（放在遊戲自己的按鈕旁邊，位置用 script 的 `data-corner="tl|tr|bl|br"`、`data-x`、`data-y` 調），打開是「更多小遊戲」與「關於作者」；
+  遊戲的暫停卡、結算卡加 `data-promo`，同樣兩個連結會加在卡片最下面，卡片出現時角落的鈕會藏起來。打開選單時送一個 blur 事件，失去焦點就會暫停的遊戲會自己暫停。選單裡的按鍵、滑鼠、觸控不會傳到遊戲。
+  在網站上（或本機預覽）連結是網站裡的相對網址、開在最上層視窗；放到別的網站（例如遊戲平台）時自動改成 `https://chouyangen.github.io/`、開新分頁。
+
+### 加一個遊戲（照這個清單；`node tools/check-site.mjs` 會檢查 1–4）
+
+1. **資料夾**：`games/<代號>/`（遊戲）或 `playground/<代號>/`（可以玩的筆記、模擬），裡面有 `index.html`。
+2. **README.md**：在那個資料夾裡，寫玩法、操作，第二行寫 `Made: YYYY-MM-DD`（真的日期只放這裡）。
+3. **作品清單**：`data/lab-projects.json` 加一筆，`category: "play"`、`url` 是資料夾（`games/<代號>/`，結尾有 `/`）、**不寫 `added`**；遊戲 `type: "game"`，筆記與模擬用 `hosted`（總覽會分成兩組）。新的一筆加在最後，它在作品頁的穿插順序就是這個位置。
+4. **小遊戲區的一格**：`data/site.json` 的 `play` 加一格，`id` 跟作品代號一樣、`url` 一樣，有中英 `label`、`text`、`controls`（一行操作提示）和 `icon`；遊戲自己的標題卡有寫操作和開始鈕，就加 `"titleCard": true`。
+5. **預覽圖**：`icon` 要在 `layout/play-art.js` 有一張畫（`tests/robot-arm.test.mjs` 會檢查每個 icon 都畫了）。
+6. **小選單**：在遊戲的 `</body>` 前加 `<script type="module" src="../shared/promo.js" data-corner="tr"></script>`（`playground/` 底下用 `../../games/shared/promo.js`），把角落放在不擋遊戲按鈕的地方；暫停卡與結算卡加 `data-promo`。`tests/games.test.mjs` 會檢查每個遊戲都有載入。
+7. 跑 `node --test "tests/*.test.mjs"` 和 `node tools/check-site.mjs`，再開 `games/` 看一次。
+
+外部遊戲只要 3、4、5（`url` 寫 `https://…`），沒有 1、2、6。
 
 ## 旅行地圖（`data/travel.json`）
 

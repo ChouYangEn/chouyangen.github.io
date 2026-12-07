@@ -3,6 +3,7 @@
 // conventions, what I would change, evidence). A field the owner has not written says "to be added"; nothing is invented.
 // Published research posts whose refs.projects names this project are listed at the end of the engineer view; with none, the tile is left out.
 import { loadSite, previewMedia } from '../core/site.js';
+import { isPlay } from '../core/gallery.js';
 import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, footerStage, categoryOf, LOAD, badge, keepTheme, miniTile, researchCard } from './chapters.js';
 
 const site = await loadSite(LOAD);
@@ -59,7 +60,8 @@ function render() {
     el('ul', { class: 'facts' },
       el('li', {}, el('b', {}, t(copy.kind)), copy.types[p.type] ? t(copy.types[p.type]) : p.type),
       el('li', {}, el('b', {}, t(copy.where)), p.external ? t(copy.external) : t(copy.hosted)),
-      el('li', {}, el('b', {}, t(copy.added)), p.added ?? t(copy.todo)),
+      // games and playgrounds are listed without a date (it is in the game's own README), so no row and no 'to be added'
+      isPlay(p) ? null : el('li', {}, el('b', {}, t(copy.added)), p.added ?? t(copy.todo)),
       Array.isArray(p.topics) && p.topics.length ? el('li', {}, el('b', {}, t(words.topics)), el('span', { class: 'row gap-8', style: 'flex-wrap:wrap' },
         p.topics.map(id => site.topic(id)).filter(x => x?.public).map(x => el('a', { class: 'pill pill-soft pill-sm', href: `topic.html?id=${x.id}` }, t(x.label))))) : null),
     d?.role && el('div', { class: 'story' }, el('span', { class: 'k' }, t(words.role)), el('p', { class: 'p' }, t(d.role))));

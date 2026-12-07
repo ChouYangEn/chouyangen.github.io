@@ -1,5 +1,7 @@
 # Catch the Little Star · 接住小星星
 
+Made: 2026-12-07
+
 A short arcade game for the playground. Mochi, a squishy marshmallow holding a net over its head, catches stars falling
 from the night sky. Each round lasts 75 seconds. Every star has a personality:
 

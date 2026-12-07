@@ -117,7 +117,7 @@
   <button class="go" id="startBtn">Choo choo!</button>
   <div class="best" id="bestTitle"></div>
 </div></div>
-<div id="over" class="overlay"><div class="card">
+<div id="over" class="overlay"><div class="card" data-promo>
   <div class="why" id="why">Bonk!</div>
   <div class="newbest" id="newBest">New best!</div>
   <div class="big" id="finalScore">0</div>
@@ -125,7 +125,7 @@
   <button class="go" id="againBtn">Again!</button>
   <div class="best" id="bestOver"></div>
 </div></div>
-<div id="paused" class="overlay"><div class="card">
+<div id="paused" class="overlay"><div class="card" data-promo>
   <div class="logo" style="font-size:38px">Paused</div>
   <p class="sub">The snacks will wait.</p>
   <button class="go" id="resumeBtn">Keep going</button>
@@ -1058,5 +1058,6 @@ window.__snack = { get state() { return state; }, get score() { return score; },
   peek: () => ({ N, t, next: next && { i: next.i, j: next.j, inDir: next.inDir, outDir: next.outDir }, head: path[0] && { i: path[0].i, j: path[0].j },
     snacks: snacks.map(s => [s.i, s.j]), blocked: Array.from({ length: N * N }, (_, k) => blockedBy(k % N, (k / N) | 0) ? 1 : 0), dpr: dprScale, readyT, touched: nextTouched }) };
 </script>
+<script type="module" src="../shared/promo.js" data-corner="br"></script>
 </body>
 </html>

@@ -198,7 +198,7 @@ function projectForm(p) {
       field('分類', select(p.category, cats, v => { p.category = v; })),
       field('類型', select(p.type, TYPE_NAMES, v => { p.type = v; })),
       field('打開方式', select(p.open, OPEN_NAMES, v => { p.open = v; })),
-      field('加入日期', input(p.added, v => { p.added = v || null; }, { type: 'date' }))),
+      field('加入日期', input(p.added, v => { p.added = v || null; }, { type: 'date' }), '小遊戲（分類 play）不填：作品頁不照日期排遊戲，日期寫在遊戲的 README。')),
     field('連結', input(p.url, v => { p.url = v.trim(); }, { list: 'app-urls', placeholder: 'apps/代號/ 或 https://…' }),
       '網站裡的作品寫 apps/代號/；外面的網站寫完整網址。'),
     field('原始碼', input(p.repo, v => { p.repo = v.trim() || null; }, { placeholder: 'https://github.com/…' }), '沒有就空著。'),

@@ -51,8 +51,10 @@ const walk = d => existsSync(d) ? readdirSync(d).flatMap(f => {
   const p = join(d, f);
   return statSync(p).isDirectory() ? walk(p) : [p];
 }) : [];
-// the site's own pages sit in the root (their code in layout/); apps/ are hosted projects
-const pages = [...readdirSync('.').filter(f => f.endsWith('.html') && statSync(f).isFile()), ...walk('apps').filter(f => f.endsWith('.html'))];
+// the site's own pages sit in the root (their code in layout/), plus the games hub (games/index.html, <base href="../">) and the games
+// and playgrounds themselves (games/<name>/, playground/<name>/: their links, e.g. games/shared/promo.js, must resolve); apps/ are hosted projects
+const pages = [...readdirSync('.').filter(f => f.endsWith('.html') && statSync(f).isFile()),
+  ...walk('games').filter(f => f.endsWith('.html')), ...walk('playground').filter(f => f.endsWith('.html')), ...walk('apps').filter(f => f.endsWith('.html'))];
 for (const f of pages) {
   const html = readFileSync(f, 'utf8');
   // apps/ 是原樣放進來的作品，只擋分享平台外加的執行環境；自己寫的頁面不連過去。
