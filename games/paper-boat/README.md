@@ -1,5 +1,7 @@
 # Paper Boat
 
+Made: 2026-12-07
+
 A small browser game: steer a little paper boat down a winding river at dusk, through a village of lit windows,
 lamp posts, humped stone bridges and strings of lanterns. Catch the floating lanterns (each one rises into the sky
 when you catch it), dodge the rocks and the sticky lily pads, and drift into the harbour at the end.

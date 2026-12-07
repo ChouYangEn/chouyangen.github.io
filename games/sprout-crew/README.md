@@ -1,5 +1,7 @@
 # Sprout Crew（芽芽小隊）
 
+Made: 2026-12-07
+
 A small real-time-strategy style game. Five round little sprouts live on a floating garden made of grid tiles.
 Pick them with the mouse, send them across the garden, and bring all 12 glowing seeds back to the golden tiles by
 their hut within two minutes. Tiles dip and glow where a sprout walks, and every order shows its route as a dotted

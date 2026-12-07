@@ -3,7 +3,7 @@
 // With no search, category, tag or topic the tiles come in two moods: "problems others got stuck on" (focus: true, each with where it got hard and its deep dive)
 // and "made because I wanted it" (everything else). Any filter falls back to one plain grid. The split itself lives in core/gallery.js.
 import { loadSite, createGallery } from '../core/site.js';
-import { unfiltered, moods, firstSentence, techTags } from '../core/gallery.js';
+import { unfiltered, moods, interleave, firstSentence, techTags } from '../core/gallery.js';
 import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, iconBox, peekCard, mountPeek, blocksFor, footerStage, categoryOf,
   LOAD, queryParam, setQuery, keepTheme } from './chapters.js';
 
@@ -134,7 +134,9 @@ function playArt(icon, n) {
 const gallery = createGallery(site, ({ items, counts: byCat, total, state, tags }) => {
   const t = (k, v) => site.t(k, v);
   document.title = `${site.name} — ${t(copy.nav.gallery)}`;
-  const shownItems = topic ? items.filter(p => Array.isArray(p.topics) && p.topics.includes(topic)) : items;
+  // a topic filter keeps the order; in the default order the play items are spread again so the spacing still holds
+  const byTopic = topic ? items.filter(p => Array.isArray(p.topics) && p.topics.includes(topic)) : items;
+  const shownItems = topic && state.sort === 'newest' ? interleave(byTopic) : byTopic;
   intro.replaceChildren(el('span', { class: 'k' }, t(copy.nav.gallery)), el('h1', { class: 'h-page', id: 'wall-h' }, t(copy.wallTitle)), el('p', { class: 'lead mt-auto' }, t(site.ui?.worksIntro ?? words.intro)));
   counts.replaceChildren(
     el('div', {}, el('div', { class: 'num', 'data-count': String(total) }, String(total)), el('div', { class: 'k' }, t(copy.total))),
@@ -160,7 +162,7 @@ const gallery = createGallery(site, ({ items, counts: byCat, total, state, tags 
   let tiles;
   if (unfiltered(state) && !topic && shownItems.length) {
     // two moods; a group with nothing in it is left out
-    const { hard, free } = moods(shownItems);
+    const { hard, free } = moods(shownItems, { interleaved: state.sort === 'newest' });
     tiles = free.map(tile);
     wall.replaceChildren(
       ...hard.length ? [moodHead('mood-hard', t(words.hardTitle), t(words.hardLead)), ...hard.map(hardCard)] : [],

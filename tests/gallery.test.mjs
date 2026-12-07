@@ -1,14 +1,46 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { defaults, readState, writeState, query, tagsOf, readView, withView, scrollKey, unfiltered, moods, firstSentence, techTags } from '../core/gallery.js';
+import { defaults, readState, writeState, query, tagsOf, readView, withView, scrollKey, unfiltered, moods, firstSentence, techTags, interleave, isPlay, PLAY_EVERY } from '../core/gallery.js';
 
 const { projects } = JSON.parse(readFileSync(new URL('../data/lab-projects.json', import.meta.url), 'utf8'));
 const ids = (patch, lang) => query(projects, { ...defaults, ...patch }, lang).items.map(p => p.slug);
 
-test('default shows everything, newest first', () => {
-  assert.equal(ids({}).length, projects.length);
-  assert.equal(ids({})[0], 'tiny-drive');
+test('default shows everything: own projects newest first, play items spread among them', () => {
+  const list = query(projects, defaults).items;
+  assert.equal(list.length, projects.length);
+  assert.equal(ids({})[0], 'guitar', 'the newest own project leads, not the games added the same day');
+  assert.ok(!isPlay(list[0]) && !isPlay(list[1]), 'the list opens with own projects');
+  // own projects keep their real dates in order (newest first, undated after)
+  const own = list.filter(p => !isPlay(p)).map(p => p.added ?? '');
+  assert.deepEqual(own, [...own].sort().reverse());
+  // play items keep their order in data/lab-projects.json
+  assert.deepEqual(list.filter(isPlay).map(p => p.slug), projects.filter(isPlay).map(p => p.slug));
+  // never two play items side by side while own projects remain
+  const lastOwn = list.findLastIndex(p => !isPlay(p));
+  for (let i = 1; i <= lastOwn; i++) assert.ok(!(isPlay(list[i]) && isPlay(list[i - 1])), `${list[i - 1].slug} and ${list[i].slug} touch`);
+});
+test('play items carry no date: they take no part in the date order', () => {
+  for (const p of projects.filter(isPlay)) assert.equal(p.added, undefined, `${p.slug}: the date belongs in its README`);
+  const dated = projects.map(p => (isPlay(p) ? { ...p, added: '2099-01-01' } : p));
+  assert.deepEqual(query(dated, defaults).items.map(p => p.slug), ids({}), 'even with a date written, play items do not jump to the top');
+});
+test('interleave: one play item after every two own projects, tighter only when needed', () => {
+  const R = n => Array.from({ length: n }, (_, i) => ({ slug: `r${i + 1}`, category: 'tool' }));
+  const P = n => Array.from({ length: n }, (_, i) => ({ slug: `p${i + 1}`, category: 'play' }));
+  const run = (r, p, every) => interleave([...P(p), ...R(r)], every).map(x => x.slug).join(' ');
+  assert.equal(PLAY_EVERY, 2);
+  assert.equal(run(6, 2), 'r1 r2 p1 r3 r4 p2 r5 r6');
+  assert.equal(run(5, 4), 'r1 r2 p1 r3 p2 r4 p3 r5 p4', 'the gap closes late so play items never touch');
+  assert.equal(run(2, 4), 'r1 p1 r2 p2 p3 p4', 'only play items beyond the own projects close the list together');
+  assert.equal(run(0, 2), 'p1 p2');
+  assert.equal(run(3, 0), 'r1 r2 r3');
+  assert.equal(run(9, 2, 3), 'r1 r2 r3 p1 r4 r5 r6 p2 r7 r8 r9');
+  assert.equal(run(6, 2), interleave(interleave([...P(2), ...R(6)])).map(x => x.slug).join(' '), 'running it twice changes nothing');
+});
+test('sorting by name is a plain name order, play items included', () => {
+  const byName = query(projects, { ...defaults, sort: 'name' }, 'en').items.map(p => p.title.en);
+  assert.deepEqual(byName, [...byName].sort((a, b) => a.localeCompare(b, 'en')));
 });
 test('search covers both languages and tags', () => {
   assert.deepEqual(ids({ q: '注音' }), ['shunda']);
@@ -17,7 +49,7 @@ test('search covers both languages and tags', () => {
 });
 test('category counts ignore the chosen category but follow the search', () => {
   const result = query(projects, { ...defaults, category: 'play', tag: 'WebGL' });
-  assert.deepEqual(result.items.map(p => p.slug), ['tiny-drive', 'paper-boat', 'sky-hop', '4d-slicer', 'sprout-crew', 'snack-train']);
+  assert.deepEqual(result.items.map(p => p.slug), ['sky-hop', 'tiny-drive', 'paper-boat', 'snack-train', 'sprout-crew', '4d-slicer'], 'only play items: their order in the data');
   assert.deepEqual(result.counts, { all: 6, play: 6 });
 });
 test('state round-trips through the URL and keeps other params', () => {
@@ -64,6 +96,16 @@ test('moods split featured from the rest and keep the order', () => {
   const real = moods(query(projects, defaults).items);
   assert.equal(real.hard.length + real.free.length, projects.length);
   assert.ok(real.hard.every(p => p.focus) && real.free.every(p => !p.focus));
+});
+test('in the default order the free mood spreads the play items again', () => {
+  const { hard, free } = moods(query(projects, defaults).items, { interleaved: true });
+  assert.ok(hard.every(p => !isPlay(p)));
+  assert.deepEqual(free.map(p => p.slug), interleave(free).map(p => p.slug), 'already spread');
+  assert.ok(!isPlay(free[0]) && !isPlay(free[1]), 'starts with own projects');
+  const lastOwn = free.findLastIndex(p => !isPlay(p));
+  for (let i = 1; i <= lastOwn; i++) assert.ok(!(isPlay(free[i]) && isPlay(free[i - 1])), `${free[i - 1].slug} and ${free[i].slug} touch`);
+  const plain = moods([{ slug: 'p', category: 'play' }, { slug: 'r', category: 'tool' }]);
+  assert.deepEqual(plain.free.map(p => p.slug), ['p', 'r'], 'without the option the order is left alone (sort by name)');
 });
 test('first sentence: Chinese and English, closing quotes, no sentence end', () => {
   assert.equal(firstSentence('用了一陣子後選字越用越差。用詞庫複本重現。'), '用了一陣子後選字越用越差。');

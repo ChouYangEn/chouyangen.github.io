@@ -1,5 +1,7 @@
 # Sky Hop
 
+Made: 2026-12-07
+
 A small browser game: fly a tiny courier drone over Pebble Vale, a low-poly valley town, and hop through
 10 rings as fast as you can. Lean to speed up, let go to glide and brake; the drone keeps its momentum.
 A soft shadow and a glowing grid under the drone show where you are over the ground.

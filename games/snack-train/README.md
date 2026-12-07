@@ -1,5 +1,7 @@
 # Snack Train
 
+Made: 2026-12-07
+
 A tiny toy train on a picnic blanket. The train lays its own wooden track one tile ahead of the engine, and each tile
 springs into place. Roll over snacks (strawberries, donuts, cupcakes, rice balls, cookies) to load them onto a new wagon.
 The train gets longer and a little faster each time. Don't bump into your own wagons or the picnic things, and don't

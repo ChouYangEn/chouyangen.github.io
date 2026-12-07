@@ -1,5 +1,7 @@
 # 4D Slicer · 四維切片機
 
+Made: 2026-12-07
+
 An interactive simulator for looking at four-dimensional things the only way we can: one three-dimensional slice at a time.
 A 3D "knife" (a hyperplane) cuts a 4D shape, and you see the cut. Move the knife and the cut changes; play it and the
 fourth axis turns into time. Then turn the knife so that it contains the time axis, and a moving ball's whole history
