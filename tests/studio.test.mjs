@@ -18,6 +18,8 @@ for (const f of ['site.json', 'lab-projects.json']) copyFileSync(join('data', f)
 for (const p of read('projects').projects) {
   for (const url of [p.url, p.cover, p.preview?.src, p.preview?.poster]) if (url && !/^https:/.test(url)) put(url.endsWith('/') ? url + 'index.html' : url, '<!doctype html><title>t</title>');
 }
+// 小遊戲區指到的檔案也放假的。
+for (const g of read('site').play ?? []) if (g.url && !/^https:/.test(g.url)) put(g.url.endsWith('/') ? g.url + 'index.html' : g.url, '<!doctype html><title>g</title>');
 put('lab/demo/index.html', '<!doctype html>lab');
 put('_inbox/note.txt', 'private');
 put('PRIVATE.txt', 'private');
