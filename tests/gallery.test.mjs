@@ -17,8 +17,8 @@ test('search covers both languages and tags', () => {
 });
 test('category counts ignore the chosen category but follow the search', () => {
   const result = query(projects, { ...defaults, category: 'play', tag: 'WebGL' });
-  assert.deepEqual(result.items.map(p => p.slug), ['tiny-drive', 'paper-boat', 'sky-hop', 'snack-train']);
-  assert.deepEqual(result.counts, { all: 4, play: 4 });
+  assert.deepEqual(result.items.map(p => p.slug), ['tiny-drive', 'paper-boat', 'sky-hop', '4d-slicer', 'snack-train']);
+  assert.deepEqual(result.counts, { all: 5, play: 5 });
 });
 test('state round-trips through the URL and keeps other params', () => {
   const state = { q: 'a b', category: 'tool', tag: 'Python', sort: 'name' };
