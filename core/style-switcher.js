@@ -24,6 +24,9 @@ const STYLES = [
   ['13H', '色塊 Colour Block', 'lab/e-chapters/index.html?theme=h', true],
   ['14A', '地圖 Atlas', 'lab/f-atlas/index.html?theme=a'],
   ['14B', '地圖・石墨 Atlas Graphite', 'lab/f-atlas/index.html?theme=b'],
+  ['14C', '地圖・藍圖薄荷 Atlas Blueprint Mint', 'lab/f-atlas/index.html?theme=c'],
+  ['14D', '地圖・暮色指數 Atlas Dusk Index', 'lab/f-atlas/index.html?theme=d'],
+  ['14E', '地圖・觀測站 Atlas Observatory', 'lab/f-atlas/index.html?theme=e'],
 ];
 // a folder with several looks remembers its pick per session under its own key
 const SKIN_KEYS = { 'lab/f-atlas/': 'atlas-skin' };
