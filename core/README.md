@@ -514,6 +514,7 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
   "max": 5,                                         // 每個軸的最大值
   "draft": true,                                    // true：標題旁標「初稿」，並把 note 顯示出來；擁有者確認數字後改成 false
   "note": { "zh": "依專案與紀錄推估的初稿，持續更新", "en": "Draft estimated from projects and records" },   // draft 是 true 時必填
+  "asOf": "2026-12-07",                            // 選填：依據是數哪一天的資料（例如 activity.json 的 generated），畫面上寫「資料截至 …」
   "axes": [                                         // 3 到 10 個軸（網站用 6 到 8 個，手機上才排得下）
     { "id": "architecture",
       "label": { "zh": "系統架構與平台 SDK", "en": "…" },   // 完整名稱：說明面板和表格用
@@ -534,7 +535,9 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
 - 標籤要改狀態，只改那一個 `status`；熟悉程度只改那一列的 `level`。
 - 雷達圖改分數：改那一格的 `value`，**同時改 `basis`**，讓依據跟分數對得上。依據只寫 repo 裡找得到的事：作品代號、深潛的成果數字、
   `data/activity.json` 的天數、卡片上寫的話；推測就放在 `inferred: true` 的那層，或在句子裡寫明。依據裡引用的幾個數字
-  （activity 天數、深潛有幾篇寫了規範、AI 卡標籤數、「好玩的」件數）由 `tests/about-content.test.mjs` 對照資料，資料變了測試會提醒改句子。
+  （深潛有幾篇寫了規範、AI 卡標籤數、「好玩的」件數）由 `tests/about-content.test.mjs` 對照資料，資料變了測試會提醒改句子。
+  `data/activity.json` 每天由排程更新，所以活動天數是 `asOf` 那天的快照：只有 activity.json 的 `generated` 等於 `asOf` 時才對照（不同天就略過並說明）；
+  重新數天數時一起改 `asOf`。
 - 擁有者看過、確認數字後，把 `draft` 改成 `false`（`note` 可以留著或拿掉），「初稿」標記和說明就不再顯示。
 - 三層的顏色寫在 `layout/about.css` 的 `--radar-1..3`，每個主題都一樣、日夜各一組，用 dataviz 的配色檢查器驗過（任兩層色盲可分、對每個主題的方塊底色 ≥ 3:1）；
   要換顏色請重跑檢查。文字一律用主題的字色，不用圖層色。

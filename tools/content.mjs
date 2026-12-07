@@ -509,6 +509,7 @@ function validateAbout(site, data, errors) {
   bad(r.draft === undefined || typeof r.draft === 'boolean', '雷達圖（radar）：draft（初稿）只能是 true 或 false');
   if (r.note !== undefined) bad(both(r.note), '雷達圖（radar）：說明（note）的中文和英文都要填');
   else bad(r.draft !== true, '雷達圖（radar）：draft 是 true 時要寫說明（note），畫面上會顯示，例如「依專案與紀錄推估的初稿」');
+  bad(r.asOf === undefined || (typeof r.asOf === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.asOf)), '雷達圖（radar）：asOf（依據的資料日期）要像 "2026-12-07"');
   bad(r.charts === undefined, '雷達圖（radar）：舊格式的 charts 已經換成 layers（一張圖疊幾層），照 core/README.md 改');
   const axes = Array.isArray(r.axes) ? r.axes : [];
   bad(axes.length >= 3 && axes.length <= RADAR_MAX_AXES, `雷達圖（radar）：軸（axes）要有 3 到 ${RADAR_MAX_AXES} 個`);

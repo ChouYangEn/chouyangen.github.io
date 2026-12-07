@@ -58,11 +58,13 @@ test('one radar, three layers: ability, time and an inferred interest; every sco
   assert.equal(r.charts, undefined, 'the old two-chart format is gone');
 });
 
-test('the radar stays a labelled draft until the owner confirms the numbers', () => {
+test('a draft radar carries a visible note; once the owner confirms (draft: false) no note is needed', () => {
   const [site, data] = fresh();
-  assert.equal(site.radar.draft, true);
-  assert.match(site.radar.note.zh, /初稿/);
-  assert.match(site.radar.note.en, /Draft/);
+  if (site.radar.draft) {   // the owner turns this off after reviewing the numbers (HumanTestList)
+    assert.match(site.radar.note.zh, /初稿/);
+    assert.match(site.radar.note.en, /Draft/);
+  }
+  site.radar.draft = true;
   delete site.radar.note;
   assert.match(validate(site, data).join('\n'), /draft 是 true 時要寫說明/);
   site.radar.draft = false;
@@ -71,13 +73,9 @@ test('the radar stays a labelled draft until the owner confirms the numbers', ()
 
 test('evidence counts quoted in the radar match the data they point at', () => {
   const [site, data] = fresh();
-  const activity = JSON.parse(readFileSync(new URL('../data/activity.json', import.meta.url), 'utf8'));
-  const days = repo => activity.days.filter(d => d.repos.includes(`ChouYangEn/${repo}`)).length;
-  const basis = (layer, axis) => site.radar.layers.find(l => l.id === layer).scores[axis].basis.en;
-  assert.match(basis('time', 'ai-agents'), new RegExp(`${days('SYNOX')} and ${days('SYNOX_Libs')} of ${activity.days.length} recorded days`));
-  assert.match(basis('time', 'dev-tools'), new RegExp(`shunda-ime was active on ${days('shunda-ime')} days, PersonalToolZoo on ${days('PersonalToolZoo')}`));
   const deep = data.projects.filter(p => p.deep && Object.keys(p.deep).length);
   const conv = deep.filter(p => (Array.isArray(p.deep.conventions) ? p.deep.conventions.length : p.deep.conventions));
+  const basis = (layer, axis) => site.radar.layers.find(l => l.id === layer).scores[axis].basis.en;
   assert.match(basis('time', 'leading'), new RegExp(`${conv.length} of the ${deep.length} deep dives`));
   assert.deepEqual(site.radar.layers.find(l => l.id === 'time').scores.leading.projects.sort(), conv.map(p => p.slug).sort());
   const play = data.projects.filter(p => p.category === 'play').length;
@@ -86,6 +84,18 @@ test('evidence counts quoted in the radar match the data they point at', () => {
   assert.equal(play, tools, '"tied with Tools" still holds');
   const ai = card(site, 'ai-agents').skills;
   assert.match(basis('ability', 'ai-agents'), new RegExp(`${ai.filter(s => s.status === 'known').length} of the ${ai.length} skill tags`));
+});
+
+// activity.json is refreshed every day by a workflow, so the day counts are a snapshot: they are checked only against the file of radar.asOf.
+test('activity day counts in the time layer match activity.json of the radar date', t => {
+  const [site, data] = fresh();
+  const activity = JSON.parse(readFileSync(new URL('../data/activity.json', import.meta.url), 'utf8'));
+  const days = repo => activity.days.filter(d => d.repos.includes(`ChouYangEn/${repo}`)).length;
+  const basis = (layer, axis) => site.radar.layers.find(l => l.id === layer).scores[axis].basis.en;
+  assert.match(basis('time', 'ai-agents'), new RegExp(`${days('SYNOX')} and ${days('SYNOX_Libs')} of ${activity.days.length} recorded days`));
+  assert.match(basis('time', 'architecture'), new RegExp(`of the ${activity.days.length} recorded days in the last 90, SYNOX was active on ${days('SYNOX')} and SYNOX_Libs on ${days('SYNOX_Libs')}`));
+  assert.match(site.radar.layers.find(l => l.id === 'time').hint.en, new RegExp(`as of ${site.radar.asOf}, ${activity.days.length} recorded days`));
+  assert.match(basis('time', 'dev-tools'), new RegExp(`shunda-ime was active on ${days('shunda-ime')} days, PersonalToolZoo on ${days('PersonalToolZoo')}`));
 });
 
 test('bad cards, tables and radars give readable errors', () => {
@@ -103,11 +113,12 @@ test('bad cards, tables and radars give readable errors', () => {
   interest.scores.games.basis = { zh: '只有中文', en: '' };
   interest.scores.frontend.projects = ['nope2'];
   site.radar.axes[0].short = { zh: '架構', en: '' };
+  site.radar.asOf = 'yesterday';
   site.radar.layers.push({ id: 'fourth', label: { zh: '四', en: 'Four' }, scores: {} });
   const errors = validate(site, data).join('\n');
   for (const part of ['找不到作品「nope」', '代號要是獨一無二', '做法（how）每一條的中文和英文都要填', 'level 只能是 null（待補）', '名稱（name）要填', 'kind 只能是',
     '深潛連結（deep）：找不到作品「nope」', '軸「ai-agents」的值要是 0 到 5 的數字', '「extra」不是任何一個軸', '軸「leading」沒有分數',
-    '軸「games」要寫依據', '找不到作品「nope2」', '短名稱（short）', '最多 3 層']) assert.match(errors, new RegExp(part.replace(/[()]/g, '\\$&')));
+    '軸「games」要寫依據', '找不到作品「nope2」', '短名稱（short）', '最多 3 層', 'asOf（依據的資料日期）']) assert.match(errors, new RegExp(part.replace(/[()]/g, '\\$&')));
 });
 
 test('the radar may be left out; a broken one or the old format is refused', () => {

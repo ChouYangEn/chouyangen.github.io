@@ -19,6 +19,7 @@ export const words = {
   radarTitle: { zh: '能力、投入與興趣', en: 'Skills, time and interest' },
   radarLead: { zh: '{n} 個軸疊 {k} 層：{names}。指向或點一個軸，看每個分數的依據。', en: '{n} axes, {k} layers: {names}. Point at or tap an axis to see the evidence behind each score.' },
   draft: { zh: '初稿', en: 'Draft' },
+  asOf: { zh: '資料截至 {date}', en: 'data as of {date}' },
   inferred: { zh: '推測', en: 'inferred' },
   layers: { zh: '圖層：按一下隱藏或顯示', en: 'Layers: press to hide or show' },
   chartLabel: { zh: '雷達圖：軸名稱是按鈕，按了在旁邊顯示三個分數和依據', en: 'Radar chart: the axis names are buttons that show the three scores and their evidence' },
@@ -102,6 +103,11 @@ const swatch = k => el('svg', { class: `radar-key k${k + 1}`, viewBox: '0 0 30 1
 const layerName = (site, l) => `${site.t(l.label)}${l.inferred ? paren(site, site.t(words.inferred)) : ''}`;
 const score = (l, a) => l.scores?.[a.id] ?? { value: 0, basis: null, projects: [] };
 
+/** The note under the lead: the draft note while `draft` is true, and the date of the records the evidence was counted from. */
+function noteLine(site, radar) {
+  const parts = [radar.draft && radar.note ? site.t(radar.note) : null, radar.asOf ? site.t(words.asOf, { date: radar.asOf }) : null].filter(Boolean);
+  return parts.length ? el('p', { class: 'radar-note', role: 'note' }, parts.join(' · ')) : null;
+}
 /** The radar tile: heading and draft note, the legend, the chart with its axis buttons, the evidence panel, and the table. */
 export function radarTile(site) {
   const radar = site.radar;
@@ -192,7 +198,7 @@ export function radarTile(site) {
     el('div', { class: 'row between radar-head' },
       el('h3', { class: 'tt', id: 'radar-h' }, t(words.radarTitle), radar.draft ? el('span', { class: 'badge dashed' }, t(words.draft)) : null)),
     el('p', { class: 'p' }, site.t(words.radarLead, { n, k: layers.length, names: layers.map(l => layerName(site, l)).join(site.lang === 'zh' ? '、' : ', ') })),
-    radar.draft && radar.note ? el('p', { class: 'radar-note', role: 'note' }, t(radar.note)) : null,
+    noteLine(site, radar),
     el('div', { class: 'radar-legend', role: 'group', 'aria-label': t(words.layers) }, legendButtons),
     el('div', { class: 'radar-body' },
       el('figure', { class: 'radar', 'aria-label': t(words.chartLabel) }, el('div', { class: 'radar-plot' }, svg, axisButtons),
