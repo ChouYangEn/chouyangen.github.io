@@ -64,3 +64,16 @@ export function groupJourney(tracks = [], journey = []) {
   if (rest.length) groups.push({ track: { id: '', label: { zh: '其他', en: 'Other' } }, entries: rest });
   return groups;
 }
+
+const pair = v => v && typeof v === 'object' && typeof v.zh === 'string' && typeof v.en === 'string' && v.zh.trim() && v.en.trim() ? { zh: v.zh, en: v.en } : null;
+
+/**
+ * 一筆經歷的圖片（照片、證書），選填：images: [{ src, alt {zh,en}, caption {zh,en}|null }]。
+ * 回傳整理好的清單 [{ slug, src, alt, caption }]，slug 是「經歷 id-img-第幾張」，給檢視窗用；沒有 src 的略過。
+ * src 照原樣（網站裡的相對路徑或 https://），轉成完整網址是 core/site.js 的事；格式的檢查在 tools/content.mjs。
+ */
+export function journeyImages(entry) {
+  const list = Array.isArray(entry?.images) ? entry.images : [];
+  return list.flatMap((img, i) => img && typeof img === 'object' && typeof img.src === 'string' && img.src.trim()
+    ? [{ slug: `${entry.id}-img-${i + 1}`, src: img.src.trim(), alt: pair(img.alt), caption: pair(img.caption) }] : []);
+}

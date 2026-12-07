@@ -1,10 +1,10 @@
 // 所有版型共用的 API：載入內容、雙語、經歷、最近動態、主題、文章、日誌、Gallery 狀態、開啟作品、預覽短片、捲動位置。只給資料和行為，不帶任何樣式。說明見 core/README.md。
 import { defaults, readState, writeState, query, tagsOf, readView, withView, scrollKey } from './gallery.js';
-import { sortJourney, groupJourney, period } from './journey.js';
+import { sortJourney, groupJourney, period, journeyImages } from './journey.js';
 import { clipRange, pastEnd, decide, frugal } from './preview.js';
 import { buildActivity } from './activity.js';
 import { buildPosts, filterPosts, bodyFile, yearsOf } from './posts.js';
-import { buildLog } from './log.js';
+import { buildLog, buildCategories } from './log.js';
 import { buildTopics } from './topics.js';
 import { parseMarkdown, renderMarkdown } from './markdown.js';
 
@@ -87,15 +87,17 @@ export async function loadSite({ activity: withActivity = false, posts: withPost
   const listed = p => pageListed(p, can);
   const posts = buildPosts(postsRaw);
   const log = buildLog({ raw: logRaw, activity: withLog ? activity : null, weeks: info.activity?.weeks,
-    topicsOf: p => Array.isArray(p.topics) ? p.topics : [] });
+    topicsOf: p => Array.isArray(p.topics) ? p.topics : [], categories: info.logCategories });
   const topics = buildTopics(info.topics, { projects, posts, entries: log.entries });
+  // 經歷的圖片（照片、證書）：網址轉成完整的；沒有圖片的經歷 images 是空的清單
+  const journeyRaw = (Array.isArray(info.journey) ? info.journey : []).map(j => ({ ...j, images: journeyImages(j).map(img => ({ ...img, src: new URL(img.src, ROOT).href })) }));
   const site = {
     ...info,
     tracks,
     /** 排好的經歷：照 tracks 的順序，同一條裡新的在前，沒有時間的放最後。 */
-    journey: sortJourney(tracks, info.journey ?? []),
+    journey: sortJourney(tracks, journeyRaw),
     /** 依 tracks 分組：[{ track, entries }]，沒有內容的 track 也在（entries 是空的）。 */
-    journeyGroups: groupJourney(tracks, info.journey ?? []),
+    journeyGroups: groupJourney(tracks, journeyRaw),
     /** 一筆經歷的時間，用目前的語言：「2019 – 2023」「2021 年 9 月 – 至今」；沒有時間回傳 null。 */
     period: entry => period(entry, site.lang),
     /** 最近在做什麼（GitHub 活動＋手寫的「正在做」與每週一句話）。說明見 core/README.md。 */
@@ -112,6 +114,8 @@ export async function loadSite({ activity: withActivity = false, posts: withPost
     /** 主題：每個主題的作品、文章、日誌與要不要公開（public）。說明見 core/README.md。 */
     topics,
     topic: id => topics.find(t => t.id === id),
+    /** 日誌的分類：[{ id, label, n }]，照 site.json 的 logCategories 的順序；名稱就是那個主題的名稱。說明見 core/README.md。 */
+    logCategories: buildCategories(info.logCategories, info.topics, log.entries),
     /** 文章（published 與 planned，已排好）；loadSite({ posts: true }) 才有。 */
     posts,
     post: id => posts.find(p => p.id === id),

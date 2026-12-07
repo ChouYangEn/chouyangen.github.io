@@ -13,7 +13,7 @@ export function ownerEntries(raw) {
   return list.flatMap((e, order) => {
     const text = isObject(e) && isDay(e.date) ? bilingual(e.text) : null;
     if (!text) return [];
-    return [{ date: e.date, source: 'owner', text, topics: strings(e.topics),
+    return [{ date: e.date, source: 'owner', text, topics: strings(e.topics), category: typeof e.category === 'string' && e.category ? e.category : null,
       refs: { projects: strings(e.refs?.projects), posts: strings(e.refs?.posts) }, url: null, pin: e.pin === true, sample: e.sample === true, order }];
   });
 }
@@ -25,14 +25,18 @@ const byDate = (a, b) => b.date.localeCompare(a.date) || (a.source === b.source 
  * 合成時間線。
  * - raw：data/log.json；activity：site.activity（要它的 items、today、week()）；weeks：site.json 的 activity.weeks（手寫的每週一句話）。
  * - topicsOf(project)：GitHub 項目屬於哪些主題（看作品的 topics）。
+ * - categories：日誌的分類（site.json 的 logCategories，主題代號的清單）。手寫的照自己的 category（不在清單裡就當沒分類）；
+ *   GitHub 項目用作品的主題裡第一個是分類的。
  * 回傳 { entries, weeks, latest(n) }：
- *   entries：全部項目，新到舊；{ date, source: 'owner'|'github', text {zh,en}, topics, refs, url, pin, sample, project? }
+ *   entries：全部項目，新到舊；{ date, source: 'owner'|'github', text {zh,en}, topics, category（分類代號或 null）, refs, url, pin, sample, project? }
  *   weeks：[{ week, from, to, note {zh,en}|null, numbers { commits, releases }|null, entries }]，新的週在前；只有有東西的週。
  *   latest(n)：首頁用的最新 n 條：手寫的優先（釘選的最前面），不夠再補自動項目。
  */
-export function buildLog({ raw = null, activity = null, weeks: notes = [], topicsOf = () => [] } = {}) {
-  const owner = ownerEntries(raw);
+export function buildLog({ raw = null, activity = null, weeks: notes = [], topicsOf = () => [], categories = [] } = {}) {
+  const known = new Set(strings(categories));
+  const owner = ownerEntries(raw).map(e => ({ ...e, category: known.has(e.category) ? e.category : null }));
   const github = (activity?.items ?? []).map((i, order) => ({ date: i.date, source: 'github', text: i.text, topics: i.project ? topicsOf(i.project) : [],
+    category: (i.project ? topicsOf(i.project) : []).find(id => known.has(id)) ?? null,
     refs: { projects: i.project ? [i.project.slug] : [], posts: [] }, url: i.url ?? null, pin: false, sample: false, project: i.project ?? null, order }));
   const entries = [...owner, ...github].sort(byDate);
 
@@ -68,4 +72,43 @@ export function buildLog({ raw = null, activity = null, weeks: notes = [], topic
       return [...mine, ...github].slice(0, n);
     },
   };
+}
+
+/**
+ * 日誌的分類（site.json 的 logCategories：照順序的主題代號）→ [{ id, label {zh,en}, n }]。名稱用那個主題的 label，
+ * 所以分類跟主題是同一組字；找不到主題的代號略過，重複的只留第一個。n 是 entries 裡這個分類有幾條（範例也算，因為畫面上看得到）。
+ */
+export function buildCategories(ids, topics = [], entries = []) {
+  const byId = new Map((Array.isArray(topics) ? topics : []).filter(t => isObject(t) && typeof t.id === 'string').map(t => [t.id, t]));
+  const seen = new Set();
+  return strings(ids).filter(id => byId.has(id) && !seen.has(id) && seen.add(id)).flatMap(id => {
+    const label = bilingual(byId.get(id).label);
+    return label ? [{ id, label, n: entries.filter(e => e.category === id).length }] : [];
+  });
+}
+
+/** 日誌頁一頁幾條。 */
+export const PAGE_SIZE = 12;
+
+/**
+ * 把（已篩選好的）週分頁：一頁最多 size 條日誌，週的順序不變。一週跨兩頁時，後面那頁的那一週 continued 是 true、不再重複每週一句。
+ * 只有每週一句、沒有日誌的週算一條，免得那一句不見。page 從 1 開始，不是數字或超出範圍就拉回最近的一頁。
+ * 回傳 { page, pages, total（日誌條數，不算只有一句的週）, weeks: [{ ...week, entries（這一頁的）, continued }] }。
+ */
+export function pageWeeks(weeks = [], page = 1, size = PAGE_SIZE) {
+  const per = Number.isSafeInteger(size) && size > 0 ? size : PAGE_SIZE;
+  const rows = (Array.isArray(weeks) ? weeks : []).flatMap(w => {
+    const list = Array.isArray(w?.entries) ? w.entries : [];
+    return list.length ? list.map((e, i) => ({ w, e, i })) : [{ w, e: null, i: 0 }];
+  });
+  const pages = Math.max(1, Math.ceil(rows.length / per));
+  const n = Number.parseInt(page, 10);
+  const at = Math.min(pages, Math.max(1, Number.isFinite(n) ? n : 1));
+  const out = [];
+  for (const { w, e, i } of rows.slice((at - 1) * per, at * per)) {
+    let g = out[out.length - 1];
+    if (g?.week !== w.week) out.push(g = { ...w, entries: [], continued: i > 0, note: i > 0 ? null : w.note });
+    if (e) g.entries.push(e);
+  }
+  return { page: at, pages, total: rows.filter(r => r.e).length, weeks: out };
 }

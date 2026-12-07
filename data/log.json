@@ -7,6 +7,7 @@
         "en": "Sample: one entry is one thing done, starting with a verb; it can link to a project or a post."
       },
       "topics": ["code"],
+      "category": "code",
       "refs": { "projects": [], "posts": ["sample-note"] },
       "pin": false,
       "sample": true
@@ -15,6 +16,7 @@
       "date": "2026-12-06",
       "text": { "zh": "範例：只有中文的一條（英文頁會顯示中文）。", "en": null },
       "topics": ["ai"],
+      "category": "ai",
       "refs": { "projects": [], "posts": [] },
       "pin": false,
       "sample": true
@@ -23,6 +25,7 @@
       "date": "2026-12-01",
       "text": { "zh": "範例：上週的一條，會排在上一週那一段。", "en": "Sample: an entry from last week, listed under that week." },
       "topics": [],
+      "category": "automation",
       "refs": { "projects": [], "posts": [] },
       "pin": false,
       "sample": true
