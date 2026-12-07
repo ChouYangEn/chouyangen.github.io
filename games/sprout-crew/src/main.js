@@ -723,7 +723,10 @@ function placeArrow() {
   el.hidden = false;
   const cx = innerWidth / 2, cy = innerHeight / 2, a = Math.atan2(sy - cy, sx - cx);
   const kx = (innerWidth / 2 - m) / Math.abs(Math.cos(a) || 1e-6), ky = (innerHeight / 2 - 90) / Math.abs(Math.sin(a) || 1e-6), k = Math.min(kx, ky);
-  el.style.transform = `translate(${(cx + Math.cos(a) * k - 20) | 0}px, ${(cy + Math.sin(a) * k - 20) | 0}px)`;
+  let ax = cx + Math.cos(a) * k, ay = cy + Math.sin(a) * k;
+  const mr = $('#missions').getBoundingClientRect();   // keep clear of the missions panel
+  if (mr.width && ax < mr.right + 24 && ay < mr.bottom + 24) { if (Math.abs(Math.sin(a)) > 0.7) ax = mr.right + 28; else ay = mr.bottom + 28; }
+  el.style.transform = `translate(${(ax - 20) | 0}px, ${(ay - 20) | 0}px)`;
   el.querySelector('i').style.transform = `rotate(${a}rad)`;
 }
 $('#arrow').addEventListener('click', e => { e.stopPropagation(); const t = missionTarget(); if (t) { lookAtPoint(t[0], t[1]); if (view === 2) setView(0); } });
@@ -1196,7 +1199,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyV') { setView((view + 1) % VIEWS.length); return; }
   if (e.code === 'KeyU') { openPanel('skills'); return; }
   if (e.code === 'KeyB') { openPanel('build'); return; }
-  if (e.code === 'KeyX') { for (const u of S.selected()) { S.clearJob(u); } S.order(S.selected().filter(u => u.mode === 0), -1, true); for (const u of S.selected()) { if (u.mode === 0) { u.path = []; u.modes = []; u.moving = false; } } return; }
+  if (e.code === 'KeyX') { for (const u of S.selected()) { S.clearJob(u); if (u.mode === 0) { u.path = []; u.modes = []; u.pi = 0; u.moving = false; u.goal = -1; } } previewKey = ''; return; }
   if (e.code === 'KeyG') { const p = ['mix', 'walk', 'glide'][(['mix', 'walk', 'glide'].indexOf(G.policy) + 1) % 3]; setPolicy(p); toast(tr('policy', { p: tr({ mix: 'pMix', walk: 'pWalk', glide: 'pGlide' }[p]) }), 1.2); return; }
   if (e.code === 'KeyF') { const s = S.selected(); if (s.length) lookAtPoint(s.reduce((a, u) => a + u.x, 0) / s.length, s.reduce((a, u) => a + u.z, 0) / s.length); return; }
   if (e.code === 'Tab') { e.preventDefault(); if (!G.units.length) return; const cur = G.units.findIndex(u => u.sel); const nx = (cur + 1) % G.units.length; G.units.forEach((u, k) => u.sel = k === nx); sfx.sel(nx); updateCrewBar(); return; }

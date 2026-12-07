@@ -59,7 +59,7 @@ export const WORDS = {
     // missions
     mBring: '搬 {n} 個{r}回家', mSpawn: '長出一隻新小芽', mUpgrade: '讓一隻小芽學會技能', mNightM: '撐過今晚', mBuild: '蓋一座{b}',
     mReach: '登上海上的小島', mRegions: '探索 {n} 個區域', mKills: '打倒 {n} 隻怪物', mHut: '把小屋擴建到 {n} 級',
-    missionDone: '任務完成！獎勵 {r}', missionsDone: '完成了 {n} 個任務',
+    missionDone: '任務完成！獎勵 {r}', missionsDone: '完成 {n} 個',
     // tips
     tipOk: '知道了',
     tipColony: '這是你的小隊基地。點一棵樹看看，再選小芽右鍵（手機：點）那棵樹，牠們會自己來回採集。',
@@ -78,7 +78,7 @@ export const WORDS = {
     nightFalls: '天黑了，幽幽出來了！', dawnCame: '天亮了！幽幽都散了。', fainted: '{n} 號小芽昏倒了', hutHit: '小屋被攻擊了！',
     regionNew: '發現新區域！（第 {n} 個）', unreachable: '到不了那裡', nodeGone: '附近採完了，先休息', saved: '已存檔',
     // the end
-    overHut: '小屋被打壞了', overCrew: '小芽全倒了', overRetire: '小隊退休了', overDays: '撐了 {d} 天 · {t}', pts: '{s} 分',
+    overHut: '小屋被打壞了', overCrew: '小芽全倒了', overRetire: '小隊退休了', overDays: '撐到第 {d} 天 · {t}', pts: '{s} 分',
     rowRegions: '探索 {n} 個區域', rowGot: '採集 {n} 個', rowMissions: '完成 {n} 個任務', rowNights: '撐過 {n} 個晚上', rowKills: '打倒 {n} 隻怪物',
     newColony: '新的小隊', retryWorld: '同一個世界再來一次', retire: '結束小隊並記分', retireSure: '再按一次就結束', bestCol: '最佳：{s} 分', pauseScore: '第 {d} 天 · {s} 分',
   },
@@ -135,7 +135,7 @@ export const WORDS = {
     cOutpost: 'Outpost', cLantern: 'Lantern', cGarden: 'Seed garden', cBuildTag: 'building',
     mBring: 'Bring {n} {r} home', mSpawn: 'Grow a new sprout', mUpgrade: 'Teach a sprout a skill', mNightM: 'Survive the night', mBuild: 'Build a {b}',
     mReach: 'Reach the island in the sea', mRegions: 'Explore {n} regions', mKills: 'Defeat {n} monsters', mHut: 'Grow the hut to level {n}',
-    missionDone: 'Mission done! Reward: {r}', missionsDone: '{n} missions done',
+    missionDone: 'Mission done! Reward: {r}', missionsDone: '{n} done',
     tipOk: 'Got it',
     tipColony: 'This is your colony. Tap a tree to see what it gives, then pick sprouts and right-click (on a phone: tap) the tree: they keep gathering on their own.',
     tipGather: 'Gatherers carry one thing at a time to the golden tiles by the hut or an outpost, then go back for more.',
@@ -151,8 +151,8 @@ export const WORDS = {
     tipRegion: 'A new region! When sprouts walk to the edge, the world grows new land.',
     nightFalls: 'Night falls. The glooms are out!', dawnCame: 'Morning! The glooms fade away.', fainted: 'Sprout {n} fainted', hutHit: 'The hut is under attack!',
     regionNew: 'New region found (#{n})', unreachable: 'Can’t get there', nodeGone: 'Nothing left nearby, resting', saved: 'Saved',
-    overHut: 'The hut fell', overCrew: 'No sprouts left', overRetire: 'Colony retired', overDays: 'Lasted {d} days · {t}', pts: '{s} points',
-    rowRegions: '{n} regions explored', rowGot: '{n} things gathered', rowMissions: '{n} missions done', rowNights: '{n} nights survived', rowKills: '{n} monsters defeated',
+    overHut: 'The hut fell', overCrew: 'No sprouts left', overRetire: 'Colony retired', overDays: 'Reached day {d} · {t}', pts: '{s} points',
+    rowRegions: 'Regions explored: {n}', rowGot: 'Things gathered: {n}', rowMissions: 'Missions done: {n}', rowNights: 'Nights survived: {n}', rowKills: 'Monsters defeated: {n}',
     newColony: 'New colony', retryWorld: 'Try this world again', retire: 'End colony and record score', retireSure: 'Press again to end it', bestCol: 'Best: {s} pts', pauseScore: 'Day {d} · {s} points',
   },
 };

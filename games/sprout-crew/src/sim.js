@@ -70,7 +70,7 @@ export function ripple(x, z, rad, amp, tint) {
   const r = Math.ceil(rad);
   for (let j = Math.floor(z) - r; j <= Math.floor(z) + r; j++) for (let i = Math.floor(x) - r; i <= Math.floor(x) + r; i++) {
     const d = Math.hypot(i + 0.5 - x, j + 0.5 - z);
-    if (d < rad) popTile(ck(i, j), G.clock + d * 0.07, amp * (1 - d / rad * 0.6), tint);
+    if (d < rad) popTile(ck(i, j), G.clock + d * 0.07, amp * (1 - d / rad * 0.6), G.mode === 'tut' ? tint : null);   // colony ripples pop without a lingering tint
   }
 }
 
@@ -156,9 +156,10 @@ function arrive(u) {
   u.moving = false; u.squash = 1; ringFx(u.x, u.z, u.col, 0.7, u.gy + 0.06);
   if (!G.RM) burst(u.x, u.gy + 0.4, u.z, 5, u.col, 1.0, 0.08);
 }
+const TRAIL = [0.97, 0.93, 0.8];
 function enterCell(u, c) {
   u.cell = c;
-  popTile(c, G.clock, u.mode ? 0 : 0.13, u.col);
+  popTile(c, G.clock, u.mode ? 0 : 0.13, G.mode === 'tut' ? u.col : TRAIL);   // the colony's busy paths wear in pale, not in crew colours (gold means home)
   const w = G.world, i = ki(c), j = kj(c);
   if (G.mode === 'tut') {
     const n = w.node(i, j);
@@ -502,7 +503,9 @@ function stepMobs(dt) {
   for (const m of G.mobs) {
     if (m.dead) continue;
     const nearU = G.units.reduce((b, u) => Math.min(b, Math.hypot(u.x - m.x, u.z - m.z)), 1e9);
-    if (nearU > 44 && Math.hypot(m.x - G.hut.x, m.z - G.hut.z) > 44) continue;   // asleep far away
+    const nearH = Math.hypot(m.x - G.hut.x, m.z - G.hut.z);
+    if (nearU > 90 && nearH > 90) { m.dead = true; continue; }   // left far behind: gone (its region fills up again on a later visit)
+    if (nearU > 44 && nearH > 44) continue;   // asleep far away
     const spec = MOB[m.type];
     m.bob += dt; m.atk = Math.max(0, m.atk - dt * 3);
     if (m.type === 'gloom' && !col.night) { m.fade += dt; if (m.fade > 1.2) { killMob(m, false); } continue; }
@@ -697,6 +700,7 @@ function stepReveal() {
     const dx = lx < 4.5 ? -1 : lx > CS - 4.5 ? 1 : 0, dz = lz < 4.5 ? -1 : lz > CS - 4.5 ? 1 : 0;
     reveal(ci, cj);
     if (dx) reveal(ci + dx, cj); if (dz) reveal(ci, cj + dz); if (dx && dz) reveal(ci + dx, cj + dz);
+    if ((dx || dz) && G.col) { const ahead = G.world.peek(ci + dx, cj + dz); if (ahead) spawnResidents(ahead); }   // once a day per region
   }
 }
 

@@ -146,6 +146,7 @@
     #misList { display: none; }
     body.misOpen #misList { display: block; margin-top: 4px; }
     body.side #missions { display: none; }
+    .cbtn.alt svg { margin-right: 0; } .cbtn.alt span { display: none; }
     /* the resource pills get their own row under the top bar */
     body.colony #resPills { position: fixed; top: calc(max(10px, env(safe-area-inset-top)) + 44px); left: 8px; right: 60px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none; }
     #resPills .pill { padding: 3px 8px; font-size: 13px; gap: 3px; } #resPills .pill svg { width: 15px; height: 15px; }
@@ -218,7 +219,6 @@
     .pill { font-size: 14px; padding: 5px 10px; } .logo { font-size: 36px; } #hud { gap: 5px; left: 8px; right: 8px; }
     .rbtn { font-size: 13px; padding: 0 9px; min-width: 34px; height: 34px; } #langHud, body.colony #viewBtn { display: none; }
     #crew { gap: 6px; padding: 6px 8px; } #mates { gap: 6px; } .mate { width: 40px; height: 40px; } .cbtn { height: 38px; padding: 0 11px; font-size: 13px; }
-    .cbtn.alt svg { margin-right: 0; } .cbtn.alt span { display: none; }
     #tip { font-size: 13px; }
   }
   @media (prefers-reduced-motion: reduce) { .mate, .pill.bump, .mate.hurt { transition: none; animation: none; } #tip { transition: none; } }
