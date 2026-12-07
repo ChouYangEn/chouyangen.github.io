@@ -653,3 +653,10 @@ a.post-row:hover .post-title { color: var(--acc-t); }
 .filters { display: flex; flex-direction: column; gap: 12px; width: 100%; }
 .filters .row { flex-wrap: wrap; gap: 8px 12px; }
 .empty-tile { gap: 12px; align-items: flex-start; }
+
+/* the look picker in the credits: one small square per skin (a–e, see skins.css), the current one filled; each skin restyles the corners */
+.skin-pick { display: inline-flex; align-items: center; gap: 6px; }
+.skin-pick .k { margin-right: 4px; font-size: 12px; }
+.skin-pick a { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; font: 700 11px var(--mono); color: var(--mute); box-shadow: inset 0 0 0 1.5px var(--line); text-decoration: none; }
+.skin-pick a:hover { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--acc); }
+.skin-pick a[aria-current] { background: var(--acc); color: var(--on-acc); box-shadow: none; }
