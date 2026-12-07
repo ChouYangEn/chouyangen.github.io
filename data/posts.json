@@ -1,6 +1,66 @@
 {
   "posts": [
     {
+      "id": "one-worktree-per-agent",
+      "kind": "article",
+      "status": "published",
+      "title": {
+        "zh": "一個 worktree 一個 agent：我怎麼讓多 agent 開發不互撞",
+        "en": "One Worktree per Agent: Keeping Parallel Agents from Colliding"
+      },
+      "summary": {
+        "zh": "讓好幾個 coding agent 同時改同一個專案之後，我學到的事：隔離比協調便宜、派工說明要自給自足、合併是人的決定。",
+        "en": "What I learned from letting several coding agents work on one project at once: isolation is cheaper than coordination, briefs must stand on their own, and merging stays a human decision."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["agents", "git", "workflow"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["curated-context-engineering"] }
+    },
+    {
+      "id": "curated-context-engineering",
+      "kind": "note",
+      "status": "published",
+      "title": { "zh": "精選筆記：Context engineering 的五個要點", "en": "Curated: Five Takeaways on Context Engineering" },
+      "summary": {
+        "zh": "讀 Anthropic 談 context engineering 的文章，整理五個要點，每點附上我在交接文件裡怎麼做。",
+        "en": "Five takeaways from Anthropic’s piece on context engineering, each with how I apply it to handoff notes."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["agents", "context"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["one-worktree-per-agent"] },
+      "source": {
+        "title": "Effective context engineering for AI agents",
+        "author": "Anthropic",
+        "site": "anthropic.com",
+        "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+        "published": null,
+        "accessed": "2026-12-07",
+        "license": null
+      }
+    },
+    {
+      "id": "rust-log-1-ownership",
+      "kind": "article",
+      "status": "published",
+      "title": { "zh": "Rust 學習日誌 1：所有權，從一個工程師的直覺出發", "en": "Rust Log 1: Ownership from an Engineer’s Intuition" },
+      "summary": {
+        "zh": "為什麼現在學 Rust，以及所有權規則跟我習慣的語言直覺哪裡衝突、哪裡其實早就在做。",
+        "en": "Why I am learning Rust now, and where ownership clashes with habits from other languages, and where it names something I already did by hand."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["Rust", "learning log"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": [] }
+    },
+    {
       "id": "sample-note",
       "kind": "note",
       "status": "published",
