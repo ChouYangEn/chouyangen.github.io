@@ -46,7 +46,7 @@ test('Works lists each game once: no second games section, one link to the hub',
 test('play goes to the intro unless the game has its own title card; external games always get the intro', () => {
   const games = gamesOf(site.play, projects);
   const own = games.filter(g => g.titleCard).map(g => g.id);
-  assert.deepEqual(own, ['sky-hop', 'paper-boat', 'snack-train', 'catch-star', 'sprout-crew']);
+  assert.deepEqual(own, ['sky-hop', 'paper-boat', 'snack-train', 'catch-star', 'sprout-crew', 'egg-kitchen']);
   assert.deepEqual(playTarget(games.find(g => g.id === 'sky-hop')), { intro: false });
   assert.deepEqual(playTarget(games.find(g => g.id === 'robot-arm')), { intro: true, href: 'games/?game=robot-arm' });
   const ext = gamesOf([{ id: 'far', url: 'https://games.example/far/', titleCard: true }], [{ slug: 'far', category: 'play', type: 'game', url: 'https://games.example/far/' }]);
