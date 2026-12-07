@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="320" viewBox="0 0 440 320" role="img" aria-labelledby="t d">
+<title id="t">Mediator — UML class diagram</title>
+<desc id="d">Colleagues do not reference each other; each holds a reference to the Mediator interface and calls notify(sender, event). ChatRoom implements Mediator and knows every colleague (aggregation, 0..*), deciding who receives what.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<rect class="box" x="10" y="10" width="195" height="65" rx="2"/>
+<text class="m" x="107.5" y="25" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="107.5" y="42" font-size="14" text-anchor="middle" font-weight="700">Mediator</text>
+<line class="ln" x1="10" y1="50" x2="205" y2="50"/>
+<text class="m" x="18" y="67" font-size="12.5" font-style="italic">+ notify(sender, event)</text>
+<rect class="box" x="270" y="10" width="165" height="95" rx="2"/>
+<text class="m" x="352.5" y="29" font-size="14" text-anchor="middle" font-weight="700" font-style="italic">Colleague</text>
+<line class="ln" x1="270" y1="38" x2="435" y2="38"/>
+<text class="m" x="278" y="55" font-size="12.5">- mediator: Mediator</text>
+<line class="ln" x1="270" y1="63" x2="435" y2="63"/>
+<text class="m" x="278" y="80" font-size="12.5">+ send(msg)</text>
+<text class="m" x="278" y="97" font-size="12.5">+ receive(msg)</text>
+<rect class="box" x="10" y="170" width="195" height="78" rx="2"/>
+<text class="m" x="107.5" y="189" font-size="14" text-anchor="middle" font-weight="700">ChatRoom</text>
+<line class="ln" x1="10" y1="198" x2="205" y2="198"/>
+<text class="m" x="18" y="215" font-size="12.5">- members: list</text>
+<line class="ln" x1="10" y1="223" x2="205" y2="223"/>
+<text class="m" x="18" y="240" font-size="12.5">+ notify(sender, event)</text>
+<rect class="box" x="282" y="200" width="140" height="53" rx="2"/>
+<text class="m" x="352" y="219" font-size="14" text-anchor="middle" font-weight="700">User</text>
+<line class="ln" x1="282" y1="228" x2="422" y2="228"/>
+<text class="m" x="290" y="245" font-size="12.5">+ receive(msg)</text>
+<polyline class="ln dash" points="107.5,170 107.5,88"/>
+<polygon class="head-hollow" points="107.5,75 114,88 101,88"/>
+<polyline class="ln" points="270,42 205,42"/>
+<polyline class="ln" points="215,37 205,42 215,47"/>
+<text class="m" x="238" y="35" font-size="11.5" text-anchor="middle">mediator</text>
+<polyline class="ln" points="352,200 352,118"/>
+<polygon class="head-hollow" points="352,105 358.5,118 345.5,118"/>
+<polyline class="ln" points="222,216.8 282,216.8"/>
+<polyline class="ln" points="272,221.8 282,216.8 272,211.8"/>
+<polygon class="head-hollow" points="205,216.8 213.5,221.8 222,216.8 213.5,211.8"/>
+<text class="m" x="262" y="232.8" font-size="11.5" text-anchor="middle">0..*</text>
+<path class="note" d="M10,265 H420 L430,275 V293 H10 Z"/><polyline class="ln" points="420,265 420,275 430,275"/>
+<text class="m" x="18" y="283" font-size="12">for u in members: if u is not sender: u.receive(msg)</text>
+<line class="ln dash2" x1="115" y1="248" x2="115" y2="265"/>
+</svg>

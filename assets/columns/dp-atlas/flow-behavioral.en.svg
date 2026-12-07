@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="1636" viewBox="0 0 460 1636" role="img" aria-labelledby="t d">
+<title id="t">Behavioural decision flow</title>
+<desc id="d">Starting from "the pain is in behaviour or communication", ask eleven questions in order; the first yes is the candidate: Strategy, State, Template Method, Command, Chain of Responsibility, Observer, Mediator, Memento, Iterator, Visitor, Interpreter; otherwise a plain method call.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<rect class="fc term" x="4" y="12" width="300" height="46" rx="23"/>
+<text class="t" x="154" y="39.6" font-size="13" text-anchor="middle">The pain is in behaviour or communication</text>
+<polygon class="fc dec" points="154,84 301,138 154,192 7,138"/>
+<text class="t" x="154" y="125.7" font-size="13.5" text-anchor="middle">Several ways to do one</text>
+<text class="t" x="154" y="142.7" font-size="13.5" text-anchor="middle">thing, and the caller</text>
+<text class="t" x="154" y="159.7" font-size="13.5" text-anchor="middle">picks one?</text>
+<polyline class="fl" points="154,58 154,75"/>
+<polygon class="head-filled" points="154,84 150,75 158,75"/>
+<rect class="fc pre" x="333" y="115" width="124" height="46"/><line class="fcl" x1="342" y1="115" x2="342" y2="161"/><line class="fcl" x1="448" y1="115" x2="448" y2="161"/>
+<text class="t" x="395" y="142.6" font-size="13" text-anchor="middle" font-weight="700">Strategy</text>
+<polyline class="fl" points="301,138 324,138"/>
+<polygon class="head-filled" points="333,138 324,142 324,134"/>
+<text class="t lbl" x="307" y="131" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<polygon class="fc dec" points="154,218 301,272 154,326 7,272"/>
+<text class="t" x="154" y="259.7" font-size="13.5" text-anchor="middle">Behaviour follows the</text>
+<text class="t" x="154" y="276.7" font-size="13.5" text-anchor="middle">object's own state; state</text>
+<text class="t" x="154" y="293.7" font-size="13.5" text-anchor="middle">checks in every method?</text>
+<polyline class="fl" points="154,192 154,209"/>
+<polygon class="head-filled" points="154,218 150,209 158,209"/>
+<text class="t lbl" x="162" y="207" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+<rect class="fc pre" x="333" y="249" width="124" height="46"/><line class="fcl" x1="342" y1="249" x2="342" y2="295"/><line class="fcl" x1="448" y1="249" x2="448" y2="295"/>
+<text class="t" x="395" y="276.6" font-size="13" text-anchor="middle" font-weight="700">State</text>
+<polyline class="fl" points="301,272 324,272"/>
+<polygon class="head-filled" points="333,272 324,276 324,268"/>
+<text class="t lbl" x="307" y="265" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<polygon class="fc dec" points="154,352 301,406 154,460 7,406"/>
+<text class="t" x="154" y="402.2" font-size="13.5" text-anchor="middle">Fixed skeleton of steps;</text>
+<text class="t" x="154" y="419.2" font-size="13.5" text-anchor="middle">only some steps differ?</text>
+<polyline class="fl" points="154,326 154,343"/>
+<polygon class="head-filled" points="154,352 150,343 158,343"/>
+<text class="t lbl" x="162" y="341" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+<rect class="fc pre" x="333" y="381" width="124" height="50"/><line class="fcl" x1="342" y1="381" x2="342" y2="431"/><line class="fcl" x1="448" y1="381" x2="448" y2="431"/>
+<text class="t" x="395" y="402.1" font-size="13" text-anchor="middle" font-weight="700">Template</text>
+<text class="t" x="395" y="419.1" font-size="13" text-anchor="middle" font-weight="700">Method</text>
+<polyline class="fl" points="301,406 324,406"/>
+<polygon class="head-filled" points="333,406 324,410 324,402"/>
+<text class="t lbl" x="307" y="399" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<polygon class="fc dec" points="154,486 301,540 154,594 7,540"/>
+<text class="t" x="154" y="527.7" font-size="13.5" text-anchor="middle">Turn a request into an</text>
+<text class="t" x="154" y="544.7" font-size="13.5" text-anchor="middle">object: queue it, log it,</text>
+<text class="t" x="154" y="561.7" font-size="13.5" text-anchor="middle">undo it?</text>
+<polyline class="fl" points="154,460 154,477"/>
+<polygon class="head-filled" points="154,486 150,477 158,477"/>
+<text class="t lbl" x="162" y="475" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+<rect class="fc pre" x="333" y="517" width="124" height="46"/><line class="fcl" x1="342" y1="517" x2="342" y2="563"/><line class="fcl" x1="448" y1="517" x2="448" y2="563"/>
+<text class="t" x="395" y="544.6" font-size="13" text-anchor="middle" font-weight="700">Command</text>
+<polyline class="fl" points="301,540 324,540"/>
+<polygon class="head-filled" points="333,540 324,544 324,536"/>
+<text class="t lbl" x="307" y="533" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<polygon class="fc dec" points="154,620 301,674 154,728 7,674"/>
+<text class="t" x="154" y="661.7" font-size="13.5" text-anchor="middle">Pass a request along</text>
+<text class="t" x="154" y="678.7" font-size="13.5" text-anchor="middle">handlers; who handles it</text>
+<text class="t" x="154" y="695.7" font-size="13.5" text-anchor="middle">is not known up front?</text>
+<polyline class="fl" points="154,594 154,611"/>
+<polygon class="head-filled" points="154,620 150,611 158,611"/>
+<text class="t lbl" x="162" y="609" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+<rect class="fc pre" x="333" y="649" width="124" height="50"/><line class="fcl" x1="342" y1="649" x2="342" y2="699"/><line class="fcl" x1="448" y1="649" x2="448" y2="699"/>
+<text class="t" x="395" y="670.1" font-size="13" text-anchor="middle" font-weight="700">Chain of</text>
+<text class="t" x="395" y="687.1" font-size="13" text-anchor="middle" font-weight="700">Responsibility</text>
+<polyline class="fl" points="301,674 324,674"/>
+<polygon class="head-filled" points="333,674 324,678 324,670"/>
+<text class="t lbl" x="307" y="667" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<polygon class="fc dec" points="154,754 301,808 154,862 7,808"/>
+<text class="t" x="154" y="795.7" font-size="13.5" text-anchor="middle">One object changes and</text>
+<text class="t" x="154" y="812.7" font-size="13.5" text-anchor="middle">an open-ended set of</text>
+<text class="t" x="154" y="829.7" font-size="13.5" text-anchor="middle">others must know?</text>
+<polyline class="fl" points="154,728 154,745"/>
+<polygon class="head-filled" points="154,754 150,745 158,745"/>
+<text class="t lbl" x="162" y="743" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+<rect class="fc pre" x="333" y="785" width="124" height="46"/><line class="fcl" x1="342" y1="785" x2="342" y2="831"/><line class="fcl" x1="448" y1="785" x2="448" y2="831"/>
+<text class="t" x="395" y="812.6" font-size="13" text-anchor="middle" font-weight="700">Observer</text>
+<polyline class="fl" points="301,808 324,808"/>
+<polygon class="head-filled" points="333,808 324,812 324,804"/>
+<text class="t lbl" x="307" y="801" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<polygon class="fc dec" points="154,888 301,942 154,996 7,942"/>
+<text class="t" x="154" y="929.7" font-size="13.5" text-anchor="middle">Objects reference each</text>
+<text class="t" x="154" y="946.7" font-size="13.5" text-anchor="middle">other in a web with</text>
+<text class="t" x="154" y="963.7" font-size="13.5" text-anchor="middle">complex rules?</text>
+<polyline class="fl" points="154,862 154,879"/>
+<polygon class="head-filled" points="154,888 150,879 158,879"/>
+<text class="t lbl" x="162" y="877" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+<rect class="fc pre" x="333" y="919" width="124" height="46"/><line class="fcl" x1="342" y1="919" x2="342" y2="965"/><line class="fcl" x1="448" y1="919" x2="448" y2="965"/>
+<text class="t" x="395" y="946.6" font-size="13" text-anchor="middle" font-weight="700">Mediator</text>
+<polyline class="fl" points="301,942 324,942"/>
+<polygon class="head-filled" points="333,942 324,946 324,938"/>
+<text class="t lbl" x="307" y="935" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<polygon class="fc dec" points="154,1022 301,1076 154,1130 7,1076"/>
+<text class="t" x="154" y="1063.7" font-size="13.5" text-anchor="middle">Snapshot state to restore</text>
+<text class="t" x="154" y="1080.7" font-size="13.5" text-anchor="middle">later without exposing</text>
+<text class="t" x="154" y="1097.7" font-size="13.5" text-anchor="middle">internal fields?</text>
+<polyline class="fl" points="154,996 154,1013"/>
+<polygon class="head-filled" points="154,1022 150,1013 158,1013"/>
+<text class="t lbl" x="162" y="1011" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+<rect class="fc pre" x="333" y="1053" width="124" height="46"/><line class="fcl" x1="342" y1="1053" x2="342" y2="1099"/><line class="fcl" x1="448" y1="1053" x2="448" y2="1099"/>
+<text class="t" x="395" y="1080.6" font-size="13" text-anchor="middle" font-weight="700">Memento</text>
+<polyline class="fl" points="301,1076 324,1076"/>
+<polygon class="head-filled" points="333,1076 324,1080 324,1072"/>
+<text class="t lbl" x="307" y="1069" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<polygon class="fc dec" points="154,1156 301,1210 154,1264 7,1210"/>
+<text class="t" x="154" y="1197.7" font-size="13.5" text-anchor="middle">Walk a collection in</text>
+<text class="t" x="154" y="1214.7" font-size="13.5" text-anchor="middle">order without exposing</text>
+<text class="t" x="154" y="1231.7" font-size="13.5" text-anchor="middle">its structure?</text>
+<polyline class="fl" points="154,1130 154,1147"/>
+<polygon class="head-filled" points="154,1156 150,1147 158,1147"/>
+<text class="t lbl" x="162" y="1145" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+<rect class="fc pre" x="333" y="1187" width="124" height="46"/><line class="fcl" x1="342" y1="1187" x2="342" y2="1233"/><line class="fcl" x1="448" y1="1187" x2="448" y2="1233"/>
+<text class="t" x="395" y="1214.6" font-size="13" text-anchor="middle" font-weight="700">Iterator</text>
+<polyline class="fl" points="301,1210 324,1210"/>
+<polygon class="head-filled" points="333,1210 324,1214 324,1206"/>
+<text class="t lbl" x="307" y="1203" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<polygon class="fc dec" points="154,1290 301,1344 154,1398 7,1344"/>
+<text class="t" x="154" y="1331.7" font-size="13.5" text-anchor="middle">Stable type hierarchy,</text>
+<text class="t" x="154" y="1348.7" font-size="13.5" text-anchor="middle">but new operations keep</text>
+<text class="t" x="154" y="1365.7" font-size="13.5" text-anchor="middle">being added?</text>
+<polyline class="fl" points="154,1264 154,1281"/>
+<polygon class="head-filled" points="154,1290 150,1281 158,1281"/>
+<text class="t lbl" x="162" y="1279" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+<rect class="fc pre" x="333" y="1321" width="124" height="46"/><line class="fcl" x1="342" y1="1321" x2="342" y2="1367"/><line class="fcl" x1="448" y1="1321" x2="448" y2="1367"/>
+<text class="t" x="395" y="1348.6" font-size="13" text-anchor="middle" font-weight="700">Visitor</text>
+<polyline class="fl" points="301,1344 324,1344"/>
+<polygon class="head-filled" points="333,1344 324,1348 324,1340"/>
+<text class="t lbl" x="307" y="1337" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<polygon class="fc dec" points="154,1424 301,1478 154,1532 7,1478"/>
+<text class="t" x="154" y="1465.7" font-size="13.5" text-anchor="middle">Evaluate a small</text>
+<text class="t" x="154" y="1482.7" font-size="13.5" text-anchor="middle">language or composable</text>
+<text class="t" x="154" y="1499.7" font-size="13.5" text-anchor="middle">rule expressions?</text>
+<polyline class="fl" points="154,1398 154,1415"/>
+<polygon class="head-filled" points="154,1424 150,1415 158,1415"/>
+<text class="t lbl" x="162" y="1413" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+<rect class="fc pre" x="333" y="1455" width="124" height="46"/><line class="fcl" x1="342" y1="1455" x2="342" y2="1501"/><line class="fcl" x1="448" y1="1455" x2="448" y2="1501"/>
+<text class="t" x="395" y="1482.6" font-size="13" text-anchor="middle" font-weight="700">Interpreter</text>
+<polyline class="fl" points="301,1478 324,1478"/>
+<polygon class="head-filled" points="333,1478 324,1482 324,1474"/>
+<text class="t lbl" x="307" y="1471" font-size="12.5" font-weight="700" fill="#2b5fd9">Yes</text>
+<rect class="fc term" x="39" y="1558" width="230" height="56" rx="28"/>
+<text class="t" x="154" y="1590.6" font-size="13" text-anchor="middle">A plain method call</text>
+<polyline class="fl" points="154,1532 154,1549"/>
+<polygon class="head-filled" points="154,1558 150,1549 158,1549"/>
+<text class="t lbl" x="162" y="1547" font-size="12.5" font-weight="700" fill="#2b5fd9">No</text>
+</svg>

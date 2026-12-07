@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="330" viewBox="0 0 440 330" role="img" aria-labelledby="t d">
+<title id="t">Prototype — UML class diagram</title>
+<desc id="d">Client holds a reference to the Prototype interface and calls clone(). ConcretePrototype1 and ConcretePrototype2 implement clone() by returning a copy of themselves, so the client never names a concrete class.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<path class="note" d="M10,8 H170 L180,18 V36 H10 Z"/><polyline class="ln" points="170,8 170,18 180,18"/>
+<text class="m" x="18" y="26" font-size="12">return proto.clone()</text>
+<rect class="box" x="10" y="60" width="170" height="78" rx="2"/>
+<text class="m" x="95" y="79" font-size="14" text-anchor="middle" font-weight="700">Client</text>
+<line class="ln" x1="10" y1="88" x2="180" y2="88"/>
+<text class="m" x="18" y="105" font-size="12.5">- proto: Prototype</text>
+<line class="ln" x1="10" y1="113" x2="180" y2="113"/>
+<text class="m" x="18" y="130" font-size="12.5">+ make()</text>
+<line class="ln dash2" x1="95" y1="36" x2="95" y2="60"/>
+<rect class="box" x="250" y="60" width="180" height="65" rx="2"/>
+<text class="m" x="340" y="75" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="340" y="92" font-size="14" text-anchor="middle" font-weight="700">Prototype</text>
+<line class="ln" x1="250" y1="100" x2="430" y2="100"/>
+<text class="m" x="258" y="117" font-size="12.5" font-style="italic">+ clone(): Prototype</text>
+<rect class="box" x="30" y="190" width="180" height="53" rx="2"/>
+<text class="m" x="120" y="209" font-size="14" text-anchor="middle" font-weight="700">ConcretePrototype1</text>
+<line class="ln" x1="30" y1="218" x2="210" y2="218"/>
+<text class="m" x="38" y="235" font-size="12.5">+ clone(): Prototype</text>
+<rect class="box" x="250" y="190" width="180" height="53" rx="2"/>
+<text class="m" x="340" y="209" font-size="14" text-anchor="middle" font-weight="700">ConcretePrototype2</text>
+<line class="ln" x1="250" y1="218" x2="430" y2="218"/>
+<text class="m" x="258" y="235" font-size="12.5">+ clone(): Prototype</text>
+<polyline class="ln" points="180,91.2 250,90.6"/>
+<polyline class="ln" points="240,95.6 250,90.6 240,85.6"/>
+<text class="m" x="215" y="76" font-size="11.5" text-anchor="middle">proto</text>
+<polyline class="ln dash" points="120,190 120,165 304,165 304,138"/>
+<polygon class="head-hollow" points="304,125 310.5,138 297.5,138"/>
+<polyline class="ln dash" points="376,190 376,138"/>
+<polygon class="head-hollow" points="376,125 382.5,138 369.5,138"/>
+<path class="note" d="M200,270 H420 L430,280 V314 H200 Z"/><polyline class="ln" points="420,270 420,280 430,280"/>
+<text class="m" x="208" y="288" font-size="12">return copy.deepcopy(self)</text>
+<text class="m" x="208" y="304" font-size="12"># or copy only what is needed</text>
+<line class="ln dash2" x1="380" y1="243" x2="380" y2="270"/>
+</svg>

@@ -36,6 +36,30 @@
         "col-dpp-4-drivers",
         "col-dpp-5-practice"
       ]
+    },
+    {
+      "id": "dp-atlas",
+      "title": {
+        "zh": "設計模式圖鑑：遇到什麼情境，該想到哪個 pattern",
+        "en": "A design-pattern atlas: which pattern to reach for, in which situation"
+      },
+      "dek": {
+        "zh": "從痛點查到 pattern：每一個都寫意圖、什麼時候用、治哪種壞味道、什麼時候不該用（以及更簡單的替代），再附一張最小的結構圖。",
+        "en": "Look a pattern up by the pain it treats: each one gets its intent, when to use it, the smell it cures, when not to (and the simpler alternative), and one minimal structure diagram."
+      },
+      "intro": {
+        "zh": "六篇，是一本查表用的圖鑑而不是從頭讀到尾的教學：第一篇是總決策流程與症狀索引，接著建立型、結構型、行為型、GoF 之外的常用 pattern，最後一篇把長得像的分開、再談組合。類別圖用標準 UML 記號、流程圖用標準流程圖記號，圖例在第一篇。範例對照 DesignPatternPalace 的學習筆記；筆記與 GoF 原意有出入的地方，照實註明。",
+        "en": "Six episodes, an atlas to look things up in rather than a course to read front to back: the first is the master flowchart and a symptom index, then creational, structural, behavioural and the common patterns beyond GoF, and the last separates the look-alikes and then discusses combinations. Class diagrams use standard UML notation and the flowcharts standard flowchart symbols; the legend is in episode 1. Examples follow the DesignPatternPalace study notes; where a note differs from the GoF intent, that is said plainly."
+      },
+      "status": "done",
+      "episodes": [
+        "col-dpa-1-map",
+        "col-dpa-2-creational",
+        "col-dpa-3-structural",
+        "col-dpa-4-behavioral",
+        "col-dpa-5-beyond",
+        "col-dpa-6-lookalikes"
+      ]
     }
   ]
 }

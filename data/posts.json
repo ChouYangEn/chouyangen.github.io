@@ -1199,6 +1199,117 @@
           }
         ]
       }
+    },
+    {
+      "id": "col-dpa-1-map",
+      "kind": "article",
+      "status": "published",
+      "title": { "zh": "怎麼用這本圖鑑：從痛點走到 pattern 的總流程", "en": "How to use the atlas: from a pain to a pattern" },
+      "summary": {
+        "zh": "從手上的症狀出發，而不是從 pattern 的名字出發：先問一個函式或一張表夠不夠，再沿著總決策流程翻到建立型、結構型、行為型或 GoF 之外的那一頁。附 UML 記號圖例與症狀索引。",
+        "en": "Start from the symptom in front of you, not from a pattern's name: first ask whether a function or a dictionary is enough, then follow the master flowchart to the creational, structural, behavioural or beyond-GoF page. Includes a UML notation legend and a symptom index."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["design patterns", "GoF", "UML", "flowchart"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpa-2-creational"] },
+      "series": { "id": "dp-atlas", "order": 1 }
+    },
+    {
+      "id": "col-dpa-2-creational",
+      "kind": "article",
+      "status": "published",
+      "title": { "zh": "建立型：誰來決定要產生哪個物件", "en": "Creational: who decides which object gets made" },
+      "summary": {
+        "zh": "Simple Factory、Factory Method、Abstract Factory 先拆清楚，再看 Builder、Prototype、Singleton 與依賴注入、Object Pool：各自的意圖、適用時機、治的壞味道、什麼時候不該用，各附一張類別圖。",
+        "en": "First separate Simple Factory, Factory Method and Abstract Factory, then Builder, Prototype, Singleton with dependency injection, and Object Pool: intent, when to use, the smell each cures, when not to, each with a class diagram."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["design patterns", "GoF", "creational", "UML"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpa-1-map", "col-dpa-3-structural"] },
+      "series": { "id": "dp-atlas", "order": 2 }
+    },
+    {
+      "id": "col-dpa-3-structural",
+      "kind": "article",
+      "status": "published",
+      "title": { "zh": "結構型：接起來、包起來、組起來", "en": "Structural: connect, wrap, compose" },
+      "summary": {
+        "zh": "Adapter、Bridge、Composite、Decorator、Facade、Flyweight、Proxy：介面對不上、維度爆炸、樹狀結構、疊加功能、簡化入口、大量重複物件、控制存取，各自該翻哪一頁、什麼時候不該翻。",
+        "en": "Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy: mismatched interfaces, exploding dimensions, trees, stacking features, a simpler entrance, many duplicate objects, controlled access; which page to turn to, and when not to."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["design patterns", "GoF", "structural", "UML"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpa-2-creational", "col-dpa-4-behavioral"] },
+      "series": { "id": "dp-atlas", "order": 3 }
+    },
+    {
+      "id": "col-dpa-4-behavioral",
+      "kind": "article",
+      "status": "published",
+      "title": {
+        "zh": "行為型：行為怎麼換、請求怎麼傳、物件怎麼溝通",
+        "en": "Behavioural: varying behaviour, passing requests, objects talking"
+      },
+      "summary": {
+        "zh": "GoF 十一個行為型 pattern 一次走完：Strategy、State、Template Method、Command、Chain of Responsibility、Observer、Mediator、Memento、Iterator、Visitor、Interpreter，含 Visitor 的雙重分派循序圖。",
+        "en": "All eleven GoF behavioural patterns in one pass: Strategy, State, Template Method, Command, Chain of Responsibility, Observer, Mediator, Memento, Iterator, Visitor, Interpreter, including a sequence diagram of Visitor's double dispatch."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["design patterns", "GoF", "behavioural", "UML"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpa-3-structural", "col-dpa-5-beyond"] },
+      "series": { "id": "dp-atlas", "order": 4 }
+    },
+    {
+      "id": "col-dpa-5-beyond",
+      "kind": "article",
+      "status": "published",
+      "title": {
+        "zh": "GoF 之外：事件匯流排、Repository、Unit of Work 與韌性",
+        "en": "Beyond GoF: event bus, repository, unit of work and resilience"
+      },
+      "summary": {
+        "zh": "書出版之後才常見的幾個：Event Bus、Repository 與 Unit of Work、Specification、Null Object、Retry 與 Circuit Breaker（含狀態機）、Middleware pipeline，以及各自更簡單的替代做法。",
+        "en": "Patterns that became common after the book: Event Bus, Repository with Unit of Work, Specification, Null Object, Retry and Circuit Breaker (with its state machine), Middleware pipeline, and the simpler alternative to each."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["design patterns", "architecture", "resilience", "UML"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpa-4-behavioral", "col-dpa-6-lookalikes"] },
+      "series": { "id": "dp-atlas", "order": 5 }
+    },
+    {
+      "id": "col-dpa-6-lookalikes",
+      "kind": "article",
+      "status": "published",
+      "title": {
+        "zh": "長得像的 pattern：一個問題分出來，再談組合",
+        "en": "Look-alike patterns: one question to tell them apart, then combinations"
+      },
+      "summary": {
+        "zh": "類別圖長得幾乎一樣的幾組（Strategy／State／Command、Decorator／Proxy／Adapter／Facade、Observer／Mediator／Event Bus…），各用一個問題分開；最後整理常見的組合，以及為什麼是這樣組。",
+        "en": "Groups whose class diagrams look almost identical (Strategy/State/Command, Decorator/Proxy/Adapter/Facade, Observer/Mediator/Event Bus…), each told apart by one question; then the common combinations, and why they combine that way."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["design patterns", "GoF", "comparison", "flowchart"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpa-5-beyond"] },
+      "series": { "id": "dp-atlas", "order": 6 }
     }
   ]
 }

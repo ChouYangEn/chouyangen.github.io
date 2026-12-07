@@ -376,7 +376,7 @@ site.topic('ai')
 
 - 正文是 Markdown，**不寫檔頭**（標題、日期都在 posts.json）。根目錄有 `.nojekyll`，GitHub Pages 會照原樣放上去。
 - 支援：`##` 標題（`#` 也畫成 `<h2>`，頁面的 `<h1>` 是文章標題）、段落、清單（可以有層次）、`>` 引文、``` 程式碼區塊、`---`、表格、`` `行內碼` ``、粗體、斜體、刪除線、連結、圖片。原始 HTML 照字面顯示。
-- 連結只收 `https:`、`http:`、`mailto:`、`#錨點`、網站裡的相對路徑（從網站根目錄算，例如 `apps/guitar/`）；連到另一篇寫 `[文字](post:<id>)`。圖片只收 `https:` 與相對路徑，建議放 `assets/posts/<id>/`。
+- 連結只收 `https:`、`http:`、`mailto:`、`#錨點`、網站裡的相對路徑（從網站根目錄算，例如 `apps/guitar/`）；連到另一篇寫 `[文字](post:<id>)`。圖片只收 `https:` 與相對路徑，建議放 `assets/posts/<id>/`。專欄的結構圖、流程圖放 `assets/columns/<系列 id>/*.svg`：深色線條、透明背景、要有 `<title>`、不帶腳本或外部資源（`tests/column-diagrams.test.mjs` 守著）；暗色主題下 `layout/chapters.css` 會把它反相（`invert(1) hue-rotate(180deg)`），所以不要自己畫底色。
 - `node tools/check-site.mjs` 會檢查：正文檔在、沒有檔頭、圖片和相對連結找得到、`post:` 指得到、主題與作品代號對得上、學習路線的文章存在。
 
 ```js

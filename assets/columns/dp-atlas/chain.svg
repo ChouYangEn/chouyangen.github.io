@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="300" viewBox="0 0 440 300" role="img" aria-labelledby="t d">
+<title id="t">Chain of Responsibility — UML class diagram</title>
+<desc id="d">Client sends a request to the first Handler. Handler is abstract, holds a reference to its successor (a self-association, 0..1) and by default passes the request on. HandlerA and HandlerB either handle the request or forward it to the successor.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<rect class="box" x="10" y="22" width="100" height="28" rx="2"/>
+<text class="m" x="60" y="41" font-size="14" text-anchor="middle" font-weight="700">Client</text>
+<rect class="box" x="170" y="10" width="170" height="78" rx="2"/>
+<text class="m" x="255" y="29" font-size="14" text-anchor="middle" font-weight="700" font-style="italic">Handler</text>
+<line class="ln" x1="170" y1="38" x2="340" y2="38"/>
+<text class="m" x="178" y="55" font-size="12.5">- next: Handler</text>
+<line class="ln" x1="170" y1="63" x2="340" y2="63"/>
+<text class="m" x="178" y="80" font-size="12.5">+ handle(req)</text>
+<polyline class="ln" points="340,22 370,22 370,76 340,76"/><polyline class="ln" points="350,71 340,76 350,81"/>
+<text class="m" x="374" y="47" font-size="11.5">next</text>
+<text class="m" x="374" y="62" font-size="11.5">0..1</text>
+<polyline class="ln" points="110,36 170,36"/>
+<polyline class="ln" points="160,41 170,36 160,31"/>
+<rect class="box" x="60" y="160" width="150" height="53" rx="2"/>
+<text class="m" x="135" y="179" font-size="14" text-anchor="middle" font-weight="700">HandlerA</text>
+<line class="ln" x1="60" y1="188" x2="210" y2="188"/>
+<text class="m" x="68" y="205" font-size="12.5">+ handle(req)</text>
+<rect class="box" x="250" y="160" width="150" height="53" rx="2"/>
+<text class="m" x="325" y="179" font-size="14" text-anchor="middle" font-weight="700">HandlerB</text>
+<line class="ln" x1="250" y1="188" x2="400" y2="188"/>
+<text class="m" x="258" y="205" font-size="12.5">+ handle(req)</text>
+<polyline class="ln" points="135,160 135,130 255,130 255,101"/>
+<polygon class="head-hollow" points="255,88 261.5,101 248.5,101"/>
+<polyline class="ln" points="325,160 325,130 255,130 255,101"/>
+<polygon class="head-hollow" points="255,88 261.5,101 248.5,101"/>
+<path class="note" d="M60,230 H390 L400,240 V274 H60 Z"/><polyline class="ln" points="390,230 390,240 400,240"/>
+<text class="m" x="68" y="248" font-size="12">if can_handle(req): do it</text>
+<text class="m" x="68" y="264" font-size="12">elif next: next.handle(req)</text>
+<line class="ln dash2" x1="135" y1="205" x2="135" y2="230"/>
+</svg>
