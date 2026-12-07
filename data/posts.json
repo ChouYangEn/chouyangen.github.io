@@ -954,6 +954,240 @@
           }
         ]
       }
+    },
+    {
+      "id": "col-er-1-rules",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "從模型實驗到可解釋的規則：機構名稱比對的起點",
+        "en": "From a model experiment to explainable rules: where institution-name matching started"
+      },
+      "summary": {
+        "zh": "中止 LSTM 分類實驗之後，改用設定檔驅動的規則與相似度流程，判定外部寫法要不要收進詞表；並用字首分桶加並查集替專利權人名稱分群。每一筆判定都帶理由交給人複核。沒有準確率數字。",
+        "en": "After stopping an LSTM classification experiment, a configuration-driven pipeline of rules and similarity decides whether an external spelling enters the vocabulary, and first-letter bucketing with union-find clusters patent-assignee names. Every decision carries its reason to a human reviewer. There is no accuracy figure."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["entity resolution", "string matching", "Python", "union-find"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["col-er-2-ladder"] },
+      "series": { "id": "entity-resolution", "order": 1 },
+      "adr": {
+        "context": {
+          "zh": "研究助理時期的兩件工作都靠人逐筆判讀：外部文獻資料庫的機構寫法要不要收進權威控制詞表、寫法不一的專利權人名稱怎麼分群。量大、缺一致的標準，而且最後都要有人複核。",
+          "en": "Two jobs from my time as a research assistant were both done by people reading record by record: whether an institution spelling from an external bibliographic database should enter the authority-control vocabulary, and how to cluster patent-assignee names spelled in different ways. The volume was large, there was no consistent standard, and a person reviews the result at the end."
+        },
+        "options": [
+          {
+            "name": { "zh": "訓練分類模型（LSTM）", "en": "Train a classification model (LSTM)" },
+            "tradeoff": {
+              "zh": "試過，2025-04-16 中止；repo 沒有記錄原因與成效，這裡不補寫。",
+              "en": "Tried and stopped on 2025-04-16; the repository records neither the reason nor any result, and none is supplied here."
+            }
+          },
+          {
+            "name": { "zh": "單一相似度加一個門檻", "en": "One similarity measure and one threshold" },
+            "tradeoff": {
+              "zh": "最簡單；但名稱長短差很多，一個分數也解釋不了是哪一段配上。",
+              "en": "The simplest; but names vary a lot in length, and one score cannot explain which part matched."
+            }
+          },
+          {
+            "name": { "zh": "設定檔驅動的多策略規則流程", "en": "A configuration-driven pipeline of several strategies and rules" },
+            "tradeoff": {
+              "zh": "每筆帶規則標籤與上色的段落，改設定不改程式；規則與門檻要自己調。",
+              "en": "Each record carries a rule label and a coloured span, and behaviour changes by configuration; the rules and thresholds are mine to tune."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "採第三個。收錄判定：強制收錄／排除詞先定案，其餘用 LCS、Jaccard、向量三種策略算分、照門檻判定，匯出上色的 Excel 給人複核。分群：正規化後完全相同的先合併，再以字首分桶取候選、RapidFuzz 97 分以上才合併，遞移關係交給並查集。",
+          "en": "The third. Inclusion: forced include and exclude terms decide first, the rest is scored by three strategies (LCS, Jaccard, vector) and decided by threshold, then exported as a coloured Excel file for human review. Clustering: names identical after normalisation merge first, then candidates come from first-letter buckets and merge only at a RapidFuzz score of 97 or more, with union-find handling transitivity."
+        },
+        "consequences": {
+          "zh": "好處：每筆判定看得到理由，調整行為只改 YAML。代價與已知缺陷：強制排除詞只檢查最佳匹配，可能不生效；分桶會漏掉首字母拼錯的名稱；多程序版把門檻傳成 0.97（應為 97），結果不可信；帶容錯額度的 LCS 停在研究原型。沒有標註集，所以沒有準確率與效能數字。",
+          "en": "Gains: each decision shows its reason, and behaviour changes by editing YAML only. Costs and known defects: forced exclusion checks only the best match and may not apply; bucketing misses names with a misspelled first letter; the multi-process version passes the threshold as 0.97 (it should be 97), so its results cannot be trusted; the LCS with an error budget stopped as a research prototype. There is no labelled set, hence no accuracy or performance figures."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "私有 repo：收錄判定流程、YAML 設定與三種相似度策略",
+              "en": "Private repo: the inclusion pipeline, its YAML configuration and the three similarity strategies"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "私有 repo：兩階段分群策略、字首分桶與並查集",
+              "en": "Private repo: the two-stage clustering strategy, first-letter bucketing and union-find"
+            },
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "col-er-2-ladder",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "20 段階梯與一萬筆判定：確定的自動配，模糊的交給 LLM，有疑慮的才給人",
+        "en": "A 20-stage ladder and ten thousand verdicts: match the certain automatically, send the fuzzy to an LLM, give people only the doubtful"
+      },
+      "summary": {
+        "zh": "把排名榜上寫法不一的校名，一對一對回標準機構清單：由嚴到鬆的 20 段階梯，配到就從兩邊移除；模糊候選先過 LLM 查證，判定連否定一起快取。累積 10,158 筆判定，只有 4.4% 判為同一機構。沒有準確率數字。",
+        "en": "Mapping school names spelled differently on ranking lists one to one onto a standard institution list: a 20-stage ladder from strict to loose removes matches from both sides; fuzzy candidates are verified by an LLM first, and verdicts are cached, negatives included. Of 10,158 verdicts so far, only 4.4% say \"the same institution\". There is no accuracy figure."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code", "ai"],
+      "tags": ["entity resolution", "LLM", "cache", "Python"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["string-toolkit"], "posts": ["col-er-1-rules", "col-er-3-library"] },
+      "series": { "id": "entity-resolution", "order": 2 },
+      "adr": {
+        "context": {
+          "zh": "排名榜上的校名每年寫法不同，要一對一對回標準機構清單。單一模糊門檻不是漏配就是錯配；規則樹引擎只回真假、不留分數，不適合一對一；LLM 貴、會失敗、格式會跑掉，單一模型也會自信地答錯。",
+          "en": "School names on ranking lists are spelled differently every year and have to be mapped one to one onto a standard institution list. A single fuzzy threshold either misses matches or makes wrong ones; the rule-tree engine answers only true or false and keeps no score, which does not suit one-to-one; an LLM is costly, fails, drifts in format, and a single model can be confidently wrong."
+        },
+        "options": [
+          {
+            "name": { "zh": "一個萬用的模糊門檻", "en": "One universal fuzzy threshold" },
+            "tradeoff": { "zh": "簡單；不是漏配就是錯配。", "en": "Simple; either misses matches or makes wrong ones." }
+          },
+          {
+            "name": { "zh": "兩張表全部配對都問 LLM", "en": "Ask the LLM about every pair of the two tables" },
+            "tradeoff": { "zh": "不必調門檻；N×M 對，費用與時間都不可行。", "en": "No thresholds to tune; N×M pairs, infeasible in cost and time." }
+          },
+          {
+            "name": { "zh": "現成的紀錄連結（record linkage）套件", "en": "An off-the-shelf record-linkage package" },
+            "tradeoff": {
+              "zh": "不必自己顧效能與正確性；多半是機率模型，結果不好逐條解釋、不好對帳。",
+              "en": "No need to look after performance and correctness; mostly probabilistic models whose results are hard to explain rule by rule and to reconcile."
+            }
+          },
+          {
+            "name": {
+              "zh": "由嚴到鬆的階梯，配到就從兩邊移除，模糊的才問 LLM",
+              "en": "A ladder from strict to loose, removing matches from both sides and asking the LLM only about the fuzzy ones"
+            },
+            "tradeoff": {
+              "zh": "費用集中在模糊地帶、每段有紀錄；依賴一對一的前提，門檻是經驗值。",
+              "en": "Cost concentrates on the fuzzy zone and every stage is on record; depends on the one-to-one premise, and thresholds are empirical."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "採階梯加查證層：前 2 段清理後完全相等直接採用；後 18 段用 6 種演算法、門檻從 0.975 降到 0.8，候選一律先過 LLM；確認的配對從兩張表移除，每段可續跑。查證層 20 對一批、嚴格解析、兩個模型一致才採信，是／否／不確定都以排序後的名稱對為鍵快取。結果再與去年的人工答案對帳，分五類交給人。",
+          "en": "The ladder plus a verification layer: the first 2 stages adopt names equal after cleaning; the next 18 use 6 algorithms with thresholds from 0.975 down to 0.8 and always send candidates through the LLM; confirmed matches leave both tables and each stage can resume. The layer asks 20 pairs per batch, parses strictly, accepts only when two models agree, and caches yes, no and uncertain under the sorted pair of names. The result is then reconciled with last year's manual answers and handed to people in five classes."
+        },
+        "consequences": {
+          "zh": "好處：AI 費用集中在模糊地帶，重跑幾乎不再花錢；每一步有紀錄。快取 10,158 筆，判為同一機構的只有 443 筆（4.4%）。代價與缺陷：門檻是經驗值，沒有標註集與準確率；候選分數被記成固定 1.0，同段可能一對多；規則樹引擎的尾批缺陷在桌面版凍結未修；快取不會過期；共識讓成本乘以模型數，2026-10 起預設單一模型。",
+          "en": "Gains: AI cost concentrates on the fuzzy zone and a re-run costs almost nothing more; every step is on record. The cache holds 10,158 verdicts, only 443 of them (4.4%) \"the same institution\". Costs and defects: thresholds are empirical, with no labelled set and no accuracy; candidate scores were recorded as a fixed 1.0, so one stage can match one name to several; the rule-tree engine's tail-batch defect is frozen unfixed in the desktop version; the cache never expires; consensus multiplies cost by the number of models, and since 2026-10 the default is a single model."
+        },
+        "evidence": [
+          {
+            "label": { "zh": "私有 repo：階梯設定與每一段的結果檔", "en": "Private repo: the ladder configuration and each stage's result files" },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "私有 repo：三張 LLM 判定快取表（是 443／否 9,599／不確定 116）",
+              "en": "Private repo: the three LLM verdict cache tables (443 yes / 9,599 no / 116 uncertain)"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "未入版控的盤點與交接文件（AI agent 依我的指示產出）",
+              "en": "Inventory and handover documents outside version control (produced by an AI agent at my direction)"
+            },
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "col-er-3-library",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "兩個空白格以滿分配對成功：把名稱比對抽成共用函式庫之後",
+        "en": "Two blank cells matched with full marks: after extracting name matching into a shared library"
+      },
+      "summary": {
+        "zh": "把寫死在桌面工具裡的機構名稱清理與比對，抽成一顆有版本的函式庫：用名字查表的策略註冊表、算分前統一攔截的空值政策，以及把下游各自繞過的錯誤收回上游修。核心計算用 rapidfuzz；沒有效能基準，中文名稱基本上不支援。",
+        "en": "Institution-name cleaning and matching, once hard-wired into a desktop tool, extracted into a versioned library: a strategy registry looked up by name, a null policy that intercepts before scoring, and bugs that downstreams had each worked round pulled back upstream. Core computation is rapidfuzz; there is no performance benchmark, and Chinese names are essentially unsupported."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["entity resolution", "library design", "null handling", "compatibility", "Python"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["string-toolkit"], "posts": ["col-er-2-ladder"] },
+      "series": { "id": "entity-resolution", "order": 3 },
+      "adr": {
+        "context": {
+          "zh": "比對與清理的程式寫死在桌面工具裡，別的專案只能複製。抽成函式庫後被兩個下游共用，兩邊為了繞過同一個錯誤各自打補丁、版本分歧；對「兩個空格算不算相同」，同一份資料在兩邊的答案不同。",
+          "en": "The matching and cleaning code was hard-wired into a desktop tool, and other projects could only copy it. Once extracted, the library was shared by two downstreams that each patched round the same bug and drifted apart in version; on \"do two blanks count as the same\", the same data got different answers on the two sides."
+        },
+        "options": [
+          {
+            "name": { "zh": "留在原地，各專案複製", "en": "Leave it where it is and let each project copy" },
+            "tradeoff": {
+              "zh": "不用動；一個錯要修好幾份，不知道誰的那份是對的。",
+              "en": "Nothing to do; one bug is fixed in several copies and nobody knows whose copy is right."
+            }
+          },
+          {
+            "name": { "zh": "抽成函式庫，每種比對各寫一個函式", "en": "Extract a library with one function per kind of match" },
+            "tradeoff": {
+              "zh": "直接；但每加一種演算法，上層的規則樹、多階段比對與介面都要改。",
+              "en": "Direct; but each new algorithm means changing the rule tree, the multi-stage matching and the interface above."
+            }
+          },
+          {
+            "name": {
+              "zh": "抽成函式庫，每種比對同一個形狀、用名字查表；錯誤收回上游修",
+              "en": "Extract a library where every match has one shape and is looked up by name; pull fixes back upstream"
+            },
+            "tradeoff": {
+              "zh": "上層只認名字加門檻、兩邊答案有機會重新一致；多一層間接，登記表與相容性要有人顧。",
+              "en": "The layer above knows only a name and a threshold, and the two sides can agree again; one more indirection, and the registry and compatibility need looking after."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "採第三個：以 strangler 手法分約 30 個小步抽離，呼叫端不改；策略註冊表（25 個鍵）加統一的建構子與回傳形狀；所有兩欄策略算分前先過空值政策，預設一邊是空值就不配，並保留可回到舊行為的模式；下游的錯誤以需求單交接，測試先確認在舊版會失敗，修後與下游補丁逐組對照，再發修訂版；不能改的舊行為，另外加一個超集策略。",
+          "en": "The third: extract in about 30 small strangler-style steps with callers unchanged; a strategy registry (25 keys) with one constructor and one result shape; every two-column strategy passes the null policy before scoring, which by default refuses a match when either side is null and keeps a mode that restores the old behaviour; downstream bugs arrive as request tickets, tests are first confirmed to fail on the old version, the fix is compared case by case with the downstream patch, and a patch release follows; old behaviour that cannot change gets a superset strategy beside it."
+        },
+        "consequences": {
+          "zh": "好處：每條流程同一套判斷；修一次，兩個下游都有條件刪掉自己的補丁；「行為相同」有對照測試。代價：為了相容保留了已知不理想的舊行為；逐對評估很慢，沒有效能基準；註冊表與空值名單是兩份手動維護的清單；中文機構名基本上不支援。測試數 637 是 README 與 commit 的紀錄，沒有重跑；下游的採用情況沒有重驗。",
+          "en": "Gains: every pipeline judges by the same rules; fix once and both downstreams are in a position to delete their patches; \"same behaviour\" has parity tests. Costs: old behaviour known to be less than ideal was kept for compatibility; pairwise evaluation is slow and there is no benchmark; the registry and the null-policy list are two hand-maintained lists; Chinese institution names are essentially unsupported. The count of 637 tests is the record in the README and commits and was not re-run; downstream adoption was not re-verified."
+        },
+        "evidence": [
+          {
+            "label": { "zh": "原始碼：ChouYangEn/MegaStringComparingToolKit", "en": "Source: ChouYangEn/MegaStringComparingToolKit" },
+            "url": "https://github.com/ChouYangEn/MegaStringComparingToolKit"
+          },
+          {
+            "label": {
+              "zh": "repo 內：空值政策的參數化測試、邏輯閘與下游補丁的對照測試",
+              "en": "In the repo: the parametrised tests for the null policy, and the parity tests between the logic gates and the downstream patch"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "repo 內：README 的三種模式對照表與各版本的 commit 訊息",
+              "en": "In the repo: the README table of the three modes and the commit messages of each version"
+            },
+            "url": null
+          }
+        ]
+      }
     }
   ]
 }

@@ -27,6 +27,20 @@
       },
       "status": "ongoing",
       "episodes": ["col-lm-1-inventory", "col-lm-2-oracle", "col-lm-3-spec"]
+    },
+    {
+      "id": "entity-resolution",
+      "title": { "zh": "兩個機構名是不是同一個", "en": "Are these two institution names the same?" },
+      "dek": {
+        "zh": "從一個中止的模型實驗，到 20 段的一對一階梯與 LLM 查證層，再到一顆兩個系統共用的字串比對函式庫。",
+        "en": "From a model experiment that was stopped, to a 20-stage one-to-one ladder with an LLM verification layer, to a string-matching library shared by two systems."
+      },
+      "intro": {
+        "zh": "三篇照時間寫同一個問題的三個尺度：一筆判定要帶理由；一整批配對要分成確定的、要查證的、要給人的；一顆共用函式庫要讓所有流程對同一件事給同一個答案。文中沒有任何準確率數字，因為沒有標註集；有的是對帳、對照與紀錄，數字都帶出處。機構名一律是編的例子，真實的機構清單、正規化規則表與同事姓名不放。前兩篇的工具多半是我自己寫的（部分草稿由聊天式 AI 起草）；2026 年 6 月之後的盤點、套件升版與函式庫後期，程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責。",
+        "en": "Three episodes in order of time, on one question at three scales: a single decision has to carry its reason; a whole batch of matches has to be divided into the certain, the to-be-verified and the for-a-person; a shared library has to make every pipeline give the same answer to the same thing. There is not one accuracy figure in the text, because there is no labelled set; what there is is reconciliation, parity and records, and numbers come with their source. Institution names are always made-up examples; real institution lists, the normalisation rule table and colleagues' names are left out. The tools in the first two episodes were mostly written by me (some drafts began with a chat AI); from June 2026 on, in the inventory, the package upgrades and the library's late period, much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine."
+      },
+      "status": "ongoing",
+      "episodes": ["col-er-1-rules", "col-er-2-ladder", "col-er-3-library"]
     }
   ]
 }
