@@ -68,7 +68,7 @@ function render() {
       Array.isArray(p.topics) && p.topics.length ? el('li', {}, el('b', {}, t(words.topics)), el('span', { class: 'row gap-8', style: 'flex-wrap:wrap' },
         p.topics.map(id => site.topic(id)).filter(x => x?.public).map(x => el('a', { class: 'pill pill-soft pill-sm', href: `topic.html?id=${x.id}` }, t(x.label))))) : null),
     d?.role && el('div', { class: 'story' }, el('span', { class: 'k' }, t(words.role)), el('p', { class: 'p' }, t(d.role))));
-  const picture = el('div', { class: 't c2 case case-pic' }, previewMedia(site, p, { cover: p.cover ? undefined : drawnCover(site, p) }));
+  const picture = el('div', { class: `t c2 case case-pic${p.cover ? ' has-shot' : ''}` }, previewMedia(site, p, { cover: p.cover ? undefined : drawnCover(site, p) }));
   // a collection's members: the ones with a real screenshot as the full-bleed showcase card, the rest as small tiles with their own mark
   const members = p.members ?? [];
   const memberTiles = members.length ? [
