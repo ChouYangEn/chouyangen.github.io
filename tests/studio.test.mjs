@@ -206,16 +206,17 @@ test('invalid data is refused with readable errors and nothing is written', asyn
 test('topics, page needs and project topics survive a save; a topic nobody defined is refused', async () => {
   const s = await state();
   assert.ok(s.site.topics.length >= 3 && s.site.pages.some(p => p.needs === 'writing'));
-  s.site.topics.push({ id: 'games', label: { zh: '遊戲', en: 'Games' }, intro: null, line: { zh: '只有中文', en: '' }, path: [], show: false, draft: true });
-  s.projects.projects.at(-1).topics = ['games'];
+  s.site.topics.push({ id: 'music', label: { zh: '音樂', en: 'Music' }, intro: null, line: { zh: '只有中文', en: '' }, path: [], show: false, draft: true });
+  s.projects.projects.at(-1).topics = ['music'];
   const res = await save(s.site, s.projects, s.versions);
   assert.equal(res.status, 200, res.text);
   const site = read('site', root), projects = read('projects', root);
-  assert.deepEqual(site.topics.at(-1), { id: 'games', label: { zh: '遊戲', en: 'Games' }, intro: null, line: { zh: '只有中文', en: '' }, path: [], show: false, draft: true });
+  assert.deepEqual(site.topics.at(-1), { id: 'music', label: { zh: '音樂', en: 'Music' }, intro: null, line: { zh: '只有中文', en: '' }, path: [], show: false, draft: true });
   assert.deepEqual(site.topics.slice(0, -1), s.site.topics.slice(0, -1));
   assert.deepEqual(site.pages, s.site.pages);
   assert.deepEqual(site.identity, s.site.identity);
-  assert.deepEqual(projects.projects.at(-1).topics, ['games']);
+  assert.deepEqual(projects.projects.at(-1).topics, ['music']);
+  assert.deepEqual(site.logCategories, s.site.logCategories, 'the log categories survive a save');
   const again = await state();
   again.projects.projects[0].topics = ['nobody'];
   const refused = await save(again.site, again.projects, again.versions);

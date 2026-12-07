@@ -49,6 +49,11 @@ el('a', linkAttrs(site, project.repo), site.t('source'));   // 也可以給網�
     "summary": { "zh": "…", "en": "…" },      // 可以是 null
     "details": [{ "zh": "…", "en": "…" }],    // 一條一件事，可以是空的
     "link": "https://…",                      // 可以是 null
+    "images": [                               // 選填：照片、證書；不要就不寫
+      { "src": "assets/journey/award.jpg",    // 網站裡的相對路徑或 https://；只收圖片（.png .jpg .jpeg .webp .gif .avif，不收 svg）
+        "alt": { "zh": "…", "en": "…" },     // 一定要有：看不到圖的人聽到的說明
+        "caption": { "zh": "…", "en": "…" } } // 圖說，可以是 null
+    ],
     "placeholder": false                      // true：還沒有真的資料，畫面要標成待補
   }
 ]
@@ -59,7 +64,12 @@ site.tracks                // [{ id, label }]，照 tracks 的順序
 site.journey               // 全部經歷，已排好：照 tracks 的順序，同一類裡新的在前（看結束時間，沒有就看開始時間），沒有時間的放最後
 site.journeyGroups         // [{ track, entries }]：已分好組，沒有內容的分類也在（entries 是空的）
 site.period(entry)         // 目前語言的時間文字：「2019 – 2023」「2021 年 9 月 – 至今」「Sep 2021 – Present」；沒有時間回傳 null
+entry.images               // [{ slug, src（完整網址）, alt, caption }]；沒有圖片是空的清單。slug 是「經歷 id-img-第幾張」
 ```
+
+- 圖片建議放 `assets/journey/`。不要放假的或示意的照片：沒有就不寫 `images`。
+- style 14 的關於頁把它們畫成小縮圖，按下去用作品檢視窗（`previewMedia`／`openProject` 那一個）打開大圖。別的版型想用，可以照樣把一張圖包成
+  `{ slug, title: alt, url: src, cover: src, preview: null, open: 'embed', external: false }` 交給 `previewMedia`。
 
 - `org`、`summary`、`link`、`period(entry)` 是 `null`，或 `placeholder` 是 `true`，代表待補，畫面要顯示 `site.t('todo')` 之類的待補樣子。
 - 中英文要兩個都填，或兩個都空著（`null`）；開始時間不能晚於結束時間。`node tools/check-site.mjs` 和 studio 存檔時會檢查。
@@ -302,6 +312,7 @@ site.topics        // [{ id, label, line, intro, show, draft, projects, posts（
 site.topic('ai')
 ```
 
+- 日誌的 `category`（見下面「日誌」）指到某個主題，也算那個主題的日誌。
 - `public`：`show` 是 `"auto"` 時，作品＋已發表文章＋日誌（含 GitHub 自動項目）合計大於 0 才是 `true`。範例（`sample: true`）不算，免得空主題被範例撐起來。
 - 要算得準，版型要 `loadSite({ posts: true, log: true })`；沒載時只算作品。
 
@@ -361,6 +372,7 @@ await site.postBody(post, { postUrl: id => `post.html?id=${id}` })
   { "date": "2026-12-06",                        // 一天可以多條
     "text": { "zh": "…", "en": null },           // 一句，動詞開頭的完成事項；中文一定要有，英文可以是 null
     "topics": ["ai"],
+    "category": "ai",                             // 分類：site.json 的 logCategories 之一；可以是 null 或不寫（只在「全部」裡出現）
     "refs": { "projects": ["synox"], "posts": ["mcp-basics"] },
     "pin": false,                                // 首頁優先顯示
     "sample": false }                            // 範例
@@ -370,12 +382,41 @@ await site.postBody(post, { postUrl: id => `post.html?id=${id}` })
 這個檔是公開的，寫進去的都會被看到。為什麼不寫進 `activity.json`：那個檔每天被機器整份重寫。每週一句、「正在做」照舊寫在 `site.json` 的 `activity`。
 
 ```js
-site.log.entries     // 手寫＋GitHub 自動項目，新到舊（同一天手寫的在前）：{ date, source: 'owner'|'github', text, topics, refs, url, pin, sample, project? }
+site.log.entries     // 手寫＋GitHub 自動項目，新到舊（同一天手寫的在前）：{ date, source: 'owner'|'github', text, topics, category, refs, url, pin, sample, project? }
 site.log.weeks       // 按 ISO 週分組，新的週在前：[{ week, from, to, note（每週一句）, numbers（{ commits, releases }，資料涵蓋那週才有）, entries }]
 site.log.latest(3)   // 首頁用：手寫的優先（釘選的最前面），不夠再補 GitHub 項目
 ```
 
-GitHub 項目屬於哪個主題，看它的作品的 `topics`。
+GitHub 項目屬於哪個主題，看它的作品的 `topics`；分類是作品的 `topics` 裡第一個在 `logCategories` 裡的。
+
+#### 日誌的分類（`data/site.json` 的 `logCategories`）
+
+```jsonc
+"logCategories": ["ai", "games", "code", "platforms", "automation"]   // 主題代號，照這個順序畫成篩選鈕
+```
+
+| 代號 | 中文 | English |
+|---|---|---|
+| `ai` | AI研究 | AI research |
+| `games` | 遊戲開發 | Game dev |
+| `code` | 程式與工具 | Code & tools |
+| `platforms` | 架構平台SDK | Platforms & SDKs |
+| `automation` | 自動化 | Automation |
+
+- 分類**就是主題**：名稱用 `topics` 裡那個主題的 `label`，所以兩邊是同一組字，改名只要改主題。每個代號都要在 `topics` 裡、不能重複（`node tools/check-site.mjs` 會檢查）。
+- 一條日誌只有一個分類（`category`），但可以有好幾個 `topics`。
+- 分類跟主題一樣是 `show: "auto"`：沒有真的內容時，主題頁與首頁的主題磁貼不會出現；日誌頁的篩選鈕一律五個都在（沒有內容的寫 0）。
+
+```js
+site.logCategories   // [{ id, label, n }]：照 logCategories 的順序；n 是這個分類有幾條（範例也算）
+
+import { pageWeeks, PAGE_SIZE } from '../../core/log.js';
+pageWeeks(weeks, page, size = PAGE_SIZE)   // 把（篩選過的）site.log.weeks 分頁，一頁最多 size 條（預設 12）
+                     // → { page, pages, total, weeks: [{ ...week, entries（這一頁的）, continued }] }
+                     // 一週跨兩頁時後面那頁 continued 是 true、不重複每週一句；page 超出範圍會拉回最近的一頁
+```
+
+style 14 的日誌頁把頁數與分類放在網址（`log.html?cat=games&page=2`），換頁會多一筆瀏覽紀錄，上一頁／下一頁可以來回；舊的 `?topic=<id>` 連結照樣能用。
 
 ### 其他選填欄位（`data/site.json`）
 
@@ -384,6 +425,7 @@ GitHub 項目屬於哪個主題，看它的作品的 `topics`。
 | `identity` | `{ "text": { "zh", "en" }, "draft": true }` | 首頁的主線一句；`draft` 時標「草稿」 |
 | `capabilities` | `[{ "id", "label": { "zh", "en" }, "text": { "zh", "en" } 或 null, "placeholder": true }]` | 關於頁「能做的事」；`placeholder` 或沒有 `text` 時畫成待補 |
 | `play` | `[{ "id", "label", "text", "url": null, "placeholder": true, "icon": "drone" }]` | 作品頁的小遊戲區；`url` 是 null 或 `placeholder` 時不連結；`icon` 選填，版型用它畫一張小預覽（style 14 認得 `drone`、`car`、`star`，不認得的畫成一般方塊） |
+| `contact` | `{ "email": "…" 或 null, "links": [{ "label": { "zh", "en" }, "url": "https://…" 或 null }] }` | 聯絡方式。style 14 的關於頁「找到我」只畫有真的網址的（`https://`、`mailto:`）；`url` 是 null 或空的就當成留著的空位，畫面上什麼都不出現（不寫「待補」） |
 
 studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日誌目前直接改 JSON 和 `.md`，再跑 `node tools/check-site.mjs`。
 

@@ -9,7 +9,7 @@ import { read, format, validate, validatePosts, validateLog, QUOTE_LIMIT, FILES 
 const fresh = () => [read('site'), read('projects')];
 const withTopics = site => ({ ...site, topics: [
   { id: 'ai', label: { zh: 'AI', en: 'AI' }, intro: { zh: '介紹', en: null }, line: null, path: ['a'], show: 'auto' },
-  { id: 'code', label: { zh: '程式', en: 'Code' }, show: true }] });
+  { id: 'code', label: { zh: '程式', en: 'Code' }, show: true }], logCategories: ['ai', 'code'] });
 const root = mkdtempSync(join(tmpdir(), 'posts-check-'));
 const put = (rel, text) => { mkdirSync(join(root, rel, '..'), { recursive: true }); writeFileSync(join(root, rel), text); };
 test.after(() => rmSync(root, { recursive: true, force: true }));
@@ -109,4 +109,20 @@ test('the real data passes', () => {
   // 存檔的格式跟現在的檔案一樣，之後用程式寫回去不會整份變動
   for (const name of ['posts', 'log']) assert.equal(format(name, read(name)), readFileSync(FILES[name], 'utf8').replace(/\r\n/g, '\n'), name);
   assert.ok(existsSync('.nojekyll'), 'posts/*.md must be served as they are on GitHub Pages');
+});
+
+test('log categories: the list must name topics once each, and an entry category must be on the list', () => {
+  const [site, data] = fresh();
+  assert.deepEqual(site.logCategories, ['ai', 'games', 'code', 'platforms', 'automation'], 'the five categories, in this order');
+  for (const id of site.logCategories) assert.ok(site.topics.some(t => t.id === id), `category ${id} is a topic`);
+  const s = withTopics(site);
+  const ok = { entries: [{ date: '2026-12-06', text: { zh: '一條', en: null }, category: 'ai' }, { date: '2026-12-06', text: { zh: '沒分類', en: null }, category: null }] };
+  assert.deepEqual(validateLog(ok, s, data), []);
+  const errors = validateLog({ entries: [{ date: '2026-12-06', text: { zh: '一條', en: null }, category: 'games' }, { date: '2026-12-06', text: { zh: '二', en: null }, category: 3 }] }, s, data);
+  assert.equal(errors.length, 2);
+  assert.match(errors[0], /分類「games」不在 site.json 的 logCategories 裡（ai、code）/);
+  const listErrors = validate({ ...s, logCategories: ['ai', 'ai', 'nope'] }, data).join('\n');
+  assert.match(listErrors, /日誌分類「ai」：重複了/);
+  assert.match(listErrors, /日誌分類「nope」：要是 topics 裡有的主題代號/);
+  assert.match(validate({ ...s, logCategories: 'ai' }, data).join('\n'), /logCategories 要是主題代號的清單/);
 });

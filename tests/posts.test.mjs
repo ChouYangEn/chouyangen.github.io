@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildPosts, filterPosts, bodyFile, bilingual, yearsOf } from '../core/posts.js';
-import { buildLog, ownerEntries } from '../core/log.js';
+import { buildLog, ownerEntries, buildCategories, pageWeeks, PAGE_SIZE } from '../core/log.js';
 import { buildTopics } from '../core/topics.js';
 import { buildActivity } from '../core/activity.js';
 import { pageListed } from '../core/site.js';
@@ -97,4 +97,48 @@ test('pages with needs only show in designs that support them', () => {
   assert.deepEqual(pages.filter(p => pageListed(p)).map(p => p.id), ['home']);
   assert.deepEqual(pages.filter(p => pageListed(p, ['writing', 'log'])).map(p => p.id), ['home', 'writing']);
   assert.deepEqual(pages.filter(p => pageListed(p, new Set(['writing']))).map(p => p.id), ['home', 'writing']);
+});
+
+test('log categories: hand-written entries keep a known category, GitHub items take the first category among their project topics', () => {
+  const raw = { entries: [
+    { date: '2026-12-02', text: { zh: '做了一個遊戲', en: null }, category: 'games' },
+    { date: '2026-12-03', text: { zh: '不認得的分類', en: null }, category: 'nope' },
+    { date: '2026-12-04', text: { zh: '沒有分類', en: null } }] };
+  const categories = ['ai', 'games', 'code'];
+  const log = buildLog({ raw, activity, topicsOf: p => p.topics, categories });
+  const by = zh => log.entries.find(e => e.text.zh === zh);
+  assert.equal(by('做了一個遊戲').category, 'games');
+  assert.equal(by('不認得的分類').category, null, 'an unknown category counts as none');
+  assert.equal(by('沒有分類').category, null);
+  assert.equal(log.entries.find(e => e.source === 'github').category, 'code', 'from the project topics');
+  assert.equal(buildLog({ raw, activity, topicsOf: p => p.topics }).entries.every(e => e.category === null), true, 'no categories defined: none');
+
+  const topics = [{ id: 'ai', label: { zh: 'AI研究', en: 'AI research' } }, { id: 'games', label: { zh: '遊戲開發', en: 'Game dev' } },
+    { id: 'code', label: { zh: '程式與工具', en: 'Code & tools' } }];
+  const cats = buildCategories(['ai', 'games', 'code', 'games', 'missing'], topics, log.entries);
+  assert.deepEqual(cats.map(c => [c.id, c.label.en, c.n]), [['ai', 'AI research', 0], ['games', 'Game dev', 1], ['code', 'Code & tools', 1]],
+    'in the given order, named after the topic, duplicates and unknown ids dropped');
+  assert.deepEqual(buildCategories(undefined, topics, log.entries), []);
+
+  const built = buildTopics(topics, { entries: log.entries });
+  assert.equal(built.find(t => t.id === 'games').entries.length, 1, 'an entry in a category belongs to that topic too');
+  assert.equal(built.find(t => t.id === 'games').public, true);
+});
+
+test('log pages: at most n entries a page, weeks kept in order, a week split across pages is marked continued', () => {
+  const week = (w, n, note = null) => ({ week: w, from: 'x', to: 'y', note, numbers: null, entries: Array.from({ length: n }, (_, i) => ({ id: `${w}-${i}` })) });
+  const weeks = [week('W3', 3, 'third'), week('W2', 0, 'only a note'), week('W1', 4, 'first')];
+  const p1 = pageWeeks(weeks, 1, 3);
+  assert.equal(p1.pages, 3);
+  assert.equal(p1.total, 7, 'a week with only a note is shown but not counted as an entry');
+  assert.deepEqual(p1.weeks.map(w => [w.week, w.entries.length, w.continued]), [['W3', 3, false]]);
+  const p2 = pageWeeks(weeks, 2, 3);
+  assert.deepEqual(p2.weeks.map(w => [w.week, w.entries.length, w.continued, w.note]), [['W2', 0, false, 'only a note'], ['W1', 2, false, 'first']]);
+  const p3 = pageWeeks(weeks, 3, 3);
+  assert.deepEqual(p3.weeks.map(w => [w.week, w.entries.map(e => e.id), w.continued, w.note]), [['W1', ['W1-2', 'W1-3'], true, null]], 'the note is not repeated');
+  assert.equal(pageWeeks(weeks, 99, 3).page, 3, 'past the end: the last page');
+  assert.equal(pageWeeks(weeks, 'abc', 3).page, 1, 'not a number: the first page');
+  assert.equal(pageWeeks(weeks, -2, 3).page, 1);
+  assert.deepEqual(pageWeeks([], 1), { page: 1, pages: 1, total: 0, weeks: [] }, 'nothing: one empty page');
+  assert.equal(pageWeeks([week('W9', PAGE_SIZE + 1)]).pages, 2, `the default is ${PAGE_SIZE} a page`);
 });
