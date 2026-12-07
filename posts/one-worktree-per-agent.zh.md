@@ -44,4 +44,6 @@ worktree 會越堆越多，每個做完的任務都留下一個資料夾和一�
 - agent 只 commit；合併要過檢查。
 - agent 變多，只有在閘門夠好時才有幫助——這是之後一篇的題目。
 
+這些規矩在 git 歷史裡長什麼樣、數字是多少，寫在[一個主 session 加一群 agent：這個網站的 git 歷史長什麼樣](post:parallel-agents-git-history)。
+
 相關筆記：[精選筆記：Context engineering 的五個要點](post:curated-context-engineering)，談派工說明和交接文件為什麼要這樣寫。

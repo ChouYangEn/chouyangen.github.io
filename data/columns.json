@@ -22,13 +22,14 @@
         "en": "Everyone uses AI; what differs is how: isolation, gates, writing the loop by hand once, and handoff notes an agent can actually use."
       },
       "intro": {
-        "zh": "第一篇是總覽，把我實際在做的六件事收成一頁；後面四篇各把其中一件講深：一個 agent 一個 worktree、閘門比 agent 數量重要、自己寫 agent 迴圈學到的事，以及一篇讀 context engineering 的精選筆記。它們是心得與做法，不是研究報告；證據只有我自己的專案，寫的都是做過的事。程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責。",
-        "en": "The first episode is the overview, six things I actually do on one page; the next four each take one of them further: one worktree per agent, why gates matter more than agent count, what writing my own agent loop taught me, and a curated note on context engineering. They are practice and reflection rather than research reports; the only evidence is my own projects, and everything written is something I have done. Much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine."
+        "zh": "第一篇是總覽，把我實際在做的六件事收成一頁；後面五篇各把其中一件講深：一個 agent 一個 worktree、用這個網站自己的 git 歷史看主 session 加一群 agent 的分支圖、閘門比 agent 數量重要、自己寫 agent 迴圈學到的事，以及一篇讀 context engineering 的精選筆記。它們是心得與做法，不是研究報告；證據只有我自己的專案，寫的都是做過的事。程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責。",
+        "en": "The first episode is the overview, six things I actually do on one page; the next five each take one of them further: one worktree per agent, what a supervising session plus many agents looks like in this site's own git history, why gates matter more than agent count, what writing my own agent loop taught me, and a curated note on context engineering. They are practice and reflection rather than research reports; the only evidence is my own projects, and everything written is something I have done. Much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine."
       },
       "status": "ongoing",
       "episodes": [
         "how-i-direct-coding-agents",
         "one-worktree-per-agent",
+        "parallel-agents-git-history",
         "gates-over-agent-count",
         "own-agent-loop",
         "curated-context-engineering"
