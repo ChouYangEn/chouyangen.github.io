@@ -1,15 +1,31 @@
 // Atlas — works: an intro tile, the counts per category, chips to filter by category and by topic (state in the URL), then one tile per project.
 // Resting on a tile shows a closer look (the peek); on touch the peek is a sheet. At the end, the play area: slots for small games, linking nowhere until filled.
+// With no search, category, tag or topic the tiles come in two moods: "problems others got stuck on" (focus: true, each with where it got hard and its deep dive)
+// and "made because I wanted it" (everything else). Any filter falls back to one plain grid. The split itself lives in core/gallery.js.
 import { loadSite, createGallery } from '../../core/site.js';
+import { unfiltered, moods, firstSentence, techTags } from '../../core/gallery.js';
 import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, iconBox, peekCard, mountPeek, blocksFor, footerStage, categoryOf,
   LOAD, queryParam, setQuery, keepTheme } from './chapters.js';
 
-const site = await loadSite(LOAD);
+// activity gives project.live (latest release, archived, last update) for the status on each card; without it the status is left out
+const site = await loadSite({ ...LOAD, activity: true });
 mountChrome(site, { pageId: 'gallery' });
 mountElevator(site, []);
 const main = document.getElementById('main');
 const page = site.page('gallery');
 let topic = site.topics.some(x => x.public && x.id === queryParam('topic')) ? queryParam('topic') : '';
+/** Words only this page uses. The opening line is a draft in the owner's voice; ui.worksIntro in data/site.json replaces it. */
+const words = {
+  intro: { zh: '我做東西有兩種理由：別人解不開的問題，和我自己想用的東西。', en: 'I build for two reasons: problems others couldn\'t crack, and things I wanted to use myself.' },
+  hardTitle: { zh: '別人卡住的問題', en: 'Problems others got stuck on' },
+  hardLead: { zh: '花最多力氣的幾件。卡片上寫著難在哪，深潛裡有完整的過程。', en: 'The ones that took the most work. Each card says where it got hard; the deep dive has the rest.' },
+  freeTitle: { zh: '想做就做', en: 'Made because I wanted it' },
+  freeLead: { zh: '為自己的生活做的，做完就自己用著。也有幾個小遊戲。', en: 'Built for my own life, and I use them. A few small games, too.' },
+  hardPart: { zh: '難在哪', en: 'Where it got hard' },
+  latest: { zh: '最新 {tag}', en: 'latest {tag}' },
+  updated: { zh: '{month} 更新', en: 'updated {month}' },
+  archived: { zh: '已封存', en: 'Archived' },
+};
 
 const intro = el('section', { class: 't c2 intro-tile', 'aria-labelledby': 'wall-h' });
 const counts = el('div', { class: 't c2 counts' });
@@ -36,18 +52,51 @@ main.append(stage(2, { id: 'wall-stage', plain: true, children: [el('div', { cla
 document.querySelector('footer.lv')?.remove();
 main.after(footerStage(site));
 
+/** Status from data that exists: archived, the latest release, or the month of the last update (project.live); otherwise nothing. */
+const statusOf = p => {
+  const live = p.live;
+  if (live?.archived) return site.t(words.archived);
+  if (live?.release?.tag) return site.t(words.latest, { tag: live.release.tag });
+  if (typeof live?.pushedAt === 'string') return site.t(words.updated, { month: live.pushedAt.slice(0, 7) });
+  return '';
+};
+/** The meta line: kind · platform/tech · status, each part only when it is there. */
+const metaLine = (p, cls = 'k mt-auto meta') =>
+  el('span', { class: cls }, [categoryOf(site, p), techTags(p).join(' / '), statusOf(p)].filter(Boolean).join(' · '));
+const placeOf = p => el('span', { class: 'st' }, el('span', { class: `dot${p.external ? '' : ' live'}` }), p.external ? site.t(copy.external) : site.t(copy.hosted));
+
 const tile = p => {
   const t = (k, v) => site.t(k, v), title = t(p.title);
   const open = p.type === 'game' ? t(copy.play) : t(copy.openIt);
   const a = el('a', { class: `t item${p.focus ? ' c2' : ''}${p.cover ? ' has-bg' : ''}`, ...linkAttrs(site, p), 'data-peek': title, 'aria-label': `${open}：${title}` },
     p.cover && el('img', { class: 'item-bg', src: p.cover, alt: '', loading: 'lazy', decoding: 'async' }),
-    el('div', { class: 'top' }, iconBox(site, p), el('span', { class: 'st' }, el('span', { class: `dot${p.external ? '' : ' live'}` }), p.external ? t(copy.external) : t(copy.hosted))),
-    el('span', { class: 'k mt-auto' }, categoryOf(site, p), p.added ? ` · ${p.added.slice(0, 4)}` : ''),
+    el('div', { class: 'top' }, iconBox(site, p), placeOf(p)),
+    metaLine(p),
     el('b', { class: `name${p.focus ? ' bigname' : ''}` }, title),
+    p.blurb && el('span', { class: 'blurb' }, t(p.blurb)),
     el('span', { class: 'p', style: 'font-size:14px' }, t(p.summary)));
   a.__peek = () => peekCard(site, p);
   return a;
 };
+
+/** A featured project in the first mood: what it is, where it got hard (the first sentence of deep.hardest, as written), open it, read the deep dive. */
+const hardCard = p => {
+  const t = (k, v) => site.t(k, v), title = t(p.title), id = `hard-${p.slug}`;
+  const pick = [p.deep?.hardest, p.deep?.problem].find(v => v && typeof v === 'object');
+  const line = pick ? firstSentence(t(pick)) : '';
+  return el('article', { class: `t c2 item hard${p.cover ? ' has-bg' : ''}`, 'aria-labelledby': id },
+    p.cover && el('img', { class: 'item-bg', src: p.cover, alt: '', loading: 'lazy', decoding: 'async' }),
+    el('div', { class: 'top' }, iconBox(site, p), placeOf(p)),
+    metaLine(p, 'k meta'),
+    el('h3', { class: 'name bigname', id }, title),
+    el('p', { class: 'p', style: 'font-size:14px' }, t(p.summary)),
+    line ? el('p', { class: 'hard-line' }, el('span', { class: 'k' }, t(words.hardPart)), el('span', {}, line)) : null,
+    el('div', { class: 'actions' },
+      el('a', { class: 'pill pill-dark pill-sm', ...linkAttrs(site, p) }, p.type === 'game' ? t(copy.play) : t(copy.openIt), p.external && el('span', { class: 'ext-mark' })),
+      p.deep && el('a', { class: 'pill pill-soft pill-sm', href: `project.html?id=${p.slug}#deep` }, t(copy.deepDive))));
+};
+const moodHead = (id, title, lead) => el('div', { class: 'sec-h mood-h', id },
+  el('div', { class: 'stack' }, el('h2', { class: 'h-sec' }, title)), el('span', { class: 'k' }, lead));
 
 /** The play area: one tile per entry in site.json play. A live slot opens the game in the project viewer; a placeholder is a dashed tile. */
 function drawPlay() {
@@ -82,7 +131,7 @@ const gallery = createGallery(site, ({ items, counts: byCat, total, state, tags 
   const t = (k, v) => site.t(k, v);
   document.title = `${site.name} — ${t(copy.nav.gallery)}`;
   const shownItems = topic ? items.filter(p => Array.isArray(p.topics) && p.topics.includes(topic)) : items;
-  intro.replaceChildren(el('span', { class: 'k' }, t(copy.nav.gallery)), el('h1', { class: 'h-page', id: 'wall-h' }, t(copy.wallTitle)), el('p', { class: 'lead mt-auto' }, t(copy.wallLead)));
+  intro.replaceChildren(el('span', { class: 'k' }, t(copy.nav.gallery)), el('h1', { class: 'h-page', id: 'wall-h' }, t(copy.wallTitle)), el('p', { class: 'lead mt-auto' }, t(site.ui?.worksIntro ?? words.intro)));
   counts.replaceChildren(
     el('div', {}, el('div', { class: 'num', 'data-count': String(total) }, String(total)), el('div', { class: 'k' }, t(copy.total))),
     ...site.categories.map(c => el('div', {}, el('div', { class: 'num', 'data-count': String(byCat[c.id] ?? 0) }, String(byCat[c.id] ?? 0)), el('div', { class: 'k' }, t(c.label)))));
@@ -104,8 +153,19 @@ const gallery = createGallery(site, ({ items, counts: byCat, total, state, tags 
   sortSel.replaceChildren(el('option', { value: 'newest' }, t('sort.newest')), el('option', { value: 'name' }, t('sort.name')));
   sortSel.value = state.sort;
   status.textContent = t('count', { shown: shownItems.length, total }); resetBtn.textContent = t('reset'); hint.textContent = t(copy.peekHint);
-  const tiles = shownItems.map(tile);
-  wall.replaceChildren(...tiles.length ? tiles : [el('div', { class: 'wall-empty' }, el('p', {}, t('empty')), el('button', { class: 'pill pill-line', type: 'button', onclick: reset }, t('reset')))]);
+  let tiles;
+  if (unfiltered(state) && !topic && shownItems.length) {
+    // two moods; a group with nothing in it is left out
+    const { hard, free } = moods(shownItems);
+    tiles = free.map(tile);
+    wall.replaceChildren(
+      ...hard.length ? [moodHead('mood-hard', t(words.hardTitle), t(words.hardLead)), ...hard.map(hardCard)] : [],
+      ...tiles.length ? [moodHead('mood-free', t(words.freeTitle), t(words.freeLead)), ...tiles] : []);
+  } else {
+    tiles = shownItems.map(tile);
+    wall.replaceChildren(...tiles.length ? tiles : [el('div', { class: 'wall-empty' }, el('p', {}, t('empty')), el('button', { class: 'pill pill-line', type: 'button', onclick: reset }, t('reset')))]);
+  }
+  wall.classList.toggle('by-mood', unfiltered(state) && !topic && shownItems.length > 0);
   mountPeek(site, tiles);
   drawPlay();
   keepTheme(document);

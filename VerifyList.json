@@ -131,6 +131,25 @@
       "status": "pass",
       "last_run": "2026-12-07",
       "last_result": "28 頁（7 頁 × 2 寬 × 2 語言）0 錯誤 0 溢出；其他版型 17 頁 0 錯誤（favicon 404 是根目錄本來就沒有圖示）"
+    },
+    {
+      "id": "atlas-log-about-home-browser",
+      "what": "style 14 日誌（分類鈕、分頁、上一頁／下一頁、舊的 ?topic= 連結、超出的頁數）、關於（沒有「做的東西」、找到我只有真的連結、注入一張經歷圖片時縮圖會開檢視窗）、首頁回原位（點名字與選單首頁、直接打開從頂端、減少動態）在 1440 與 390、中英；09–13 首頁照樣載入（headless Chrome 經 CDP，自己的 profile，不用 --no-sandbox）",
+      "run": [
+        "node",
+        "tools/serve.mjs",
+        "0"
+      ],
+      "cwd": ".",
+      "env": {},
+      "expect": "伺服器開在 127.0.0.1；檢查全過、沒有 console 錯誤；結束要關掉自己開的 pid",
+      "needs": [
+        "port"
+      ],
+      "since": "2026-12-07",
+      "status": "pass",
+      "last_run": "2026-12-07",
+      "last_result": "39 項全過；唯一的錯誤是 favicon 404（本來就沒有圖示）"
     }
   ]
 }
