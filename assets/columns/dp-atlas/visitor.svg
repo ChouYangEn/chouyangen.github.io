@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="330" viewBox="0 0 440 330" role="img" aria-labelledby="t d">
+<title id="t">Visitor — UML class diagram</title>
+<desc id="d">Element declares accept(v: Visitor); Car and Bike implement it by calling the visit method for their own type (v.visit_car(self) or v.visit_bike(self)). Visitor declares one visit method per element type; Mechanic and Insurance implement Visitor. Adding an operation means adding a visitor; adding an element type means changing every visitor.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<rect class="box" x="10" y="10" width="200" height="82" rx="2"/>
+<text class="m" x="110" y="25" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="110" y="42" font-size="14" text-anchor="middle" font-weight="700">Visitor</text>
+<line class="ln" x1="10" y1="50" x2="210" y2="50"/>
+<text class="m" x="18" y="67" font-size="12.5" font-style="italic">+ visit_car(c: Car)</text>
+<text class="m" x="18" y="84" font-size="12.5" font-style="italic">+ visit_bike(b: Bike)</text>
+<rect class="box" x="250" y="10" width="180" height="65" rx="2"/>
+<text class="m" x="340" y="25" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="340" y="42" font-size="14" text-anchor="middle" font-weight="700">Element</text>
+<line class="ln" x1="250" y1="50" x2="430" y2="50"/>
+<text class="m" x="258" y="67" font-size="12.5" font-style="italic">+ accept(v: Visitor)</text>
+<rect class="box" x="10" y="175" width="125" height="70" rx="2"/>
+<text class="m" x="72.5" y="194" font-size="14" text-anchor="middle" font-weight="700">Mechanic</text>
+<line class="ln" x1="10" y1="203" x2="135" y2="203"/>
+<text class="m" x="18" y="220" font-size="12.5">+ visit_car(c)</text>
+<text class="m" x="18" y="237" font-size="12.5">+ visit_bike(b)</text>
+<rect class="box" x="145" y="175" width="125" height="70" rx="2"/>
+<text class="m" x="207.5" y="194" font-size="14" text-anchor="middle" font-weight="700">Insurance</text>
+<line class="ln" x1="145" y1="203" x2="270" y2="203"/>
+<text class="m" x="153" y="220" font-size="12.5">+ visit_car(c)</text>
+<text class="m" x="153" y="237" font-size="12.5">+ visit_bike(b)</text>
+<rect class="box" x="290" y="140" width="140" height="53" rx="2"/>
+<text class="m" x="360" y="159" font-size="14" text-anchor="middle" font-weight="700">Car</text>
+<line class="ln" x1="290" y1="168" x2="430" y2="168"/>
+<text class="m" x="298" y="185" font-size="12.5">+ accept(v)</text>
+<rect class="box" x="290" y="215" width="140" height="53" rx="2"/>
+<text class="m" x="360" y="234" font-size="14" text-anchor="middle" font-weight="700">Bike</text>
+<line class="ln" x1="290" y1="243" x2="430" y2="243"/>
+<text class="m" x="298" y="260" font-size="12.5">+ accept(v)</text>
+<polyline class="ln dash" points="72.5,175 72,145 110,145 110,105"/>
+<polygon class="head-hollow" points="110,92 116.5,105 103.5,105"/>
+<polyline class="ln dash" points="207.5,175 207,145 110,145 110,105"/>
+<polygon class="head-hollow" points="110,92 116.5,105 103.5,105"/>
+<polyline class="ln dash" points="430,166.5 436,165 436,110 394,110 394,88"/>
+<polygon class="head-hollow" points="394,75 400.5,88 387.5,88"/>
+<polyline class="ln dash" points="430,241.5 436,240 436,110 394,110 394,88"/>
+<polygon class="head-hollow" points="394,75 400.5,88 387.5,88"/>
+<polyline class="ln dash" points="250,45 210,45"/>
+<polyline class="ln" points="220,40 210,45 220,50"/>
+<path class="note" d="M150,280 H420 L430,290 V324 H150 Z"/><polyline class="ln" points="420,280 420,290 430,290"/>
+<text class="m" x="158" y="298" font-size="12">Car.accept: v.visit_car(self)</text>
+<text class="m" x="158" y="314" font-size="12">Bike.accept: v.visit_bike(self)</text>
+</svg>

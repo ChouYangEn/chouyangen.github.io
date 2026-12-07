@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="280" viewBox="0 0 440 280" role="img" aria-labelledby="t d">
+<title id="t">Strategy — UML class diagram</title>
+<desc id="d">PaymentContext holds a PaymentStrategy (aggregation, exactly 1) chosen by the caller and delegates pay(amount) to it. CreditCard and PayPal implement PaymentStrategy.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<rect class="box" x="10" y="10" width="180" height="78" rx="2"/>
+<text class="m" x="100" y="29" font-size="14" text-anchor="middle" font-weight="700">PaymentContext</text>
+<line class="ln" x1="10" y1="38" x2="190" y2="38"/>
+<text class="m" x="18" y="55" font-size="12.5">- strategy</text>
+<line class="ln" x1="10" y1="63" x2="190" y2="63"/>
+<text class="m" x="18" y="80" font-size="12.5">+ execute(amount)</text>
+<rect class="box" x="250" y="10" width="180" height="65" rx="2"/>
+<text class="m" x="340" y="25" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="340" y="42" font-size="14" text-anchor="middle" font-weight="700">PaymentStrategy</text>
+<line class="ln" x1="250" y1="50" x2="430" y2="50"/>
+<text class="m" x="258" y="67" font-size="12.5" font-style="italic">+ pay(amount)</text>
+<rect class="box" x="200" y="150" width="115" height="53" rx="2"/>
+<text class="m" x="257.5" y="169" font-size="14" text-anchor="middle" font-weight="700">CreditCard</text>
+<line class="ln" x1="200" y1="178" x2="315" y2="178"/>
+<text class="m" x="208" y="195" font-size="12.5">+ pay(amount)</text>
+<rect class="box" x="325" y="150" width="112" height="53" rx="2"/>
+<text class="m" x="381" y="169" font-size="14" text-anchor="middle" font-weight="700">PayPal</text>
+<line class="ln" x1="325" y1="178" x2="437" y2="178"/>
+<text class="m" x="333" y="195" font-size="12.5">+ pay(amount)</text>
+<polyline class="ln" points="207,42 250,42"/>
+<polyline class="ln" points="240,47 250,42 240,37"/>
+<polygon class="head-hollow" points="190,42 198.5,47 207,42 198.5,37"/>
+<text class="m" x="244" y="60" font-size="11.5" text-anchor="end">1</text>
+<polyline class="ln dash" points="257.5,150 257,120 322,120 322,88"/>
+<polygon class="head-hollow" points="322,75 328.5,88 315.5,88"/>
+<polyline class="ln dash" points="381,150 381,120 322,120 322,88"/>
+<polygon class="head-hollow" points="322,75 328.5,88 315.5,88"/>
+<path class="note" d="M10,130 H170 L180,140 V158 H10 Z"/><polyline class="ln" points="170,130 170,140 180,140"/>
+<text class="m" x="18" y="148" font-size="12">strategy.pay(amount)</text>
+<line class="ln dash2" x1="95" y1="88" x2="95" y2="130"/>
+<path class="note" d="M10,215 H420 L430,225 V259 H10 Z"/><polyline class="ln" points="420,215 420,225 430,225"/>
+<text class="m" x="18" y="233" font-size="12"># Python: a function is often enough —</text>
+<text class="m" x="18" y="249" font-size="12">execute(amount, pay=pay_by_card)</text>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="420" viewBox="0 0 440 420" role="img" aria-labelledby="t d">
+<title id="t">Repository and Unit of Work — UML class diagram</title>
+<desc id="d">PlaceOrder uses a UnitOfWork as a context manager. The UnitOfWork owns the session and the repositories built on it (composition) and decides commit or rollback on exit. ProductRepository is an interface; SqlProductRepository and FakeProductRepository (in memory, for tests) implement it.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<rect class="box" x="10" y="10" width="180" height="53" rx="2"/>
+<text class="m" x="100" y="29" font-size="14" text-anchor="middle" font-weight="700">PlaceOrder</text>
+<line class="ln" x1="10" y1="38" x2="190" y2="38"/>
+<text class="m" x="18" y="55" font-size="12.5">+ __call__(pid, qty)</text>
+<rect class="box" x="230" y="10" width="200" height="163" rx="2"/>
+<text class="m" x="330" y="29" font-size="14" text-anchor="middle" font-weight="700">UnitOfWork</text>
+<line class="ln" x1="230" y1="38" x2="430" y2="38"/>
+<text class="m" x="238" y="55" font-size="12.5">- session</text>
+<text class="m" x="238" y="72" font-size="12.5">+ products</text>
+<text class="m" x="238" y="89" font-size="12.5">+ orders</text>
+<line class="ln" x1="230" y1="97" x2="430" y2="97"/>
+<text class="m" x="238" y="114" font-size="12.5">+ __enter__()</text>
+<text class="m" x="238" y="131" font-size="12.5">+ __exit__(exc…)</text>
+<text class="m" x="238" y="148" font-size="12.5">+ commit()</text>
+<text class="m" x="238" y="165" font-size="12.5">+ rollback()</text>
+<polyline class="ln dash" points="190,30 230,30"/>
+<polyline class="ln" points="220,35 230,30 220,25"/>
+<rect class="box" x="10" y="220" width="190" height="82" rx="2"/>
+<text class="m" x="105" y="235" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="105" y="252" font-size="14" text-anchor="middle" font-weight="700">ProductRepository</text>
+<line class="ln" x1="10" y1="260" x2="200" y2="260"/>
+<text class="m" x="18" y="277" font-size="12.5" font-style="italic">+ get(id)</text>
+<text class="m" x="18" y="294" font-size="12.5" font-style="italic">+ add(p)</text>
+<rect class="box" x="250" y="230" width="180" height="65" rx="2"/>
+<text class="m" x="340" y="245" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="340" y="262" font-size="14" text-anchor="middle" font-weight="700">OrderRepository</text>
+<line class="ln" x1="250" y1="270" x2="430" y2="270"/>
+<text class="m" x="258" y="287" font-size="12.5" font-style="italic">+ add(o)</text>
+<rect class="box" x="10" y="350" width="150" height="28" rx="2"/>
+<text class="m" x="85" y="369" font-size="14" text-anchor="middle" font-weight="700">SqlProductRepo</text>
+<rect class="box" x="175" y="350" width="160" height="28" rx="2"/>
+<text class="m" x="255" y="369" font-size="14" text-anchor="middle" font-weight="700">FakeProductRepo</text>
+<polyline class="ln" points="270,190 270,195 105,195 105,220"/>
+<polyline class="ln" points="100,210 105,220 110,210"/>
+<polygon class="head-filled" points="270,173 265,181.5 270,190 275,181.5"/>
+<polyline class="ln" points="340,190 340,230"/>
+<polyline class="ln" points="335,220 340,230 345,220"/>
+<polygon class="head-filled" points="340,173 335,181.5 340,190 345,181.5"/>
+<text class="m" x="110" y="212" font-size="11.5">products</text>
+<text class="m" x="346" y="222" font-size="11.5">orders</text>
+<polyline class="ln dash" points="85,350 85,330 86,330 86,315"/>
+<polygon class="head-hollow" points="86,302 92.5,315 79.5,315"/>
+<polyline class="ln dash" points="255,350 255,330 86,330 86,315"/>
+<polygon class="head-hollow" points="86,302 92.5,315 79.5,315"/>
+<path class="note" d="M10,75 H212 L222,85 V151 H10 Z"/><polyline class="ln" points="212,75 212,85 222,85"/>
+<text class="m" x="18" y="93" font-size="12">with uow:</text>
+<text class="m" x="18" y="109" font-size="12" xml:space="preserve">  p = uow.products.get(id)</text>
+<text class="m" x="18" y="125" font-size="12" xml:space="preserve">  uow.orders.add(o)</text>
+<text class="m" x="18" y="141" font-size="12">exit: commit or rollback</text>
+<line class="ln dash2" x1="100" y1="49" x2="100" y2="75"/>
+</svg>

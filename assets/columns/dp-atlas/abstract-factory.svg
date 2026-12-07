@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="500" viewBox="0 0 440 500" role="img" aria-labelledby="t d">
+<title id="t">Abstract Factory — UML class diagram</title>
+<desc id="d">Client depends only on the AbstractFactory interface and on the ProductA and ProductB interfaces. Factory1 creates A1 and B1; Factory2 creates A2 and B2, so each concrete factory yields one matching product family.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<rect class="box" x="170" y="10" width="100" height="28" rx="2"/>
+<text class="m" x="220" y="29" font-size="14" text-anchor="middle" font-weight="700">Client</text>
+<rect class="box" x="105" y="75" width="230" height="82" rx="2"/>
+<text class="m" x="220" y="90" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="220" y="107" font-size="14" text-anchor="middle" font-weight="700">AbstractFactory</text>
+<line class="ln" x1="105" y1="115" x2="335" y2="115"/>
+<text class="m" x="113" y="132" font-size="12.5" font-style="italic">+ createA(): ProductA</text>
+<text class="m" x="113" y="149" font-size="12.5" font-style="italic">+ createB(): ProductB</text>
+<rect class="box" x="20" y="215" width="150" height="70" rx="2"/>
+<text class="m" x="95" y="234" font-size="14" text-anchor="middle" font-weight="700">Factory1</text>
+<line class="ln" x1="20" y1="243" x2="170" y2="243"/>
+<text class="m" x="28" y="260" font-size="12.5">+ createA()</text>
+<text class="m" x="28" y="277" font-size="12.5">+ createB()</text>
+<rect class="box" x="270" y="215" width="150" height="70" rx="2"/>
+<text class="m" x="345" y="234" font-size="14" text-anchor="middle" font-weight="700">Factory2</text>
+<line class="ln" x1="270" y1="243" x2="420" y2="243"/>
+<text class="m" x="278" y="260" font-size="12.5">+ createA()</text>
+<text class="m" x="278" y="277" font-size="12.5">+ createB()</text>
+<rect class="box" x="10" y="340" width="96" height="28" rx="2"/>
+<text class="m" x="58" y="359" font-size="14" text-anchor="middle" font-weight="700">A1</text>
+<rect class="box" x="114" y="340" width="96" height="28" rx="2"/>
+<text class="m" x="162" y="359" font-size="14" text-anchor="middle" font-weight="700">B1</text>
+<rect class="box" x="230" y="340" width="96" height="28" rx="2"/>
+<text class="m" x="278" y="359" font-size="14" text-anchor="middle" font-weight="700">A2</text>
+<rect class="box" x="334" y="340" width="96" height="28" rx="2"/>
+<text class="m" x="382" y="359" font-size="14" text-anchor="middle" font-weight="700">B2</text>
+<rect class="box" x="40" y="440" width="140" height="40" rx="2"/>
+<text class="m" x="110" y="455" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="110" y="472" font-size="14" text-anchor="middle" font-weight="700">ProductA</text>
+<rect class="box" x="260" y="440" width="140" height="40" rx="2"/>
+<text class="m" x="330" y="455" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="330" y="472" font-size="14" text-anchor="middle" font-weight="700">ProductB</text>
+<polyline class="ln dash" points="220,38 220,75"/>
+<polyline class="ln" points="215,65 220,75 225,65"/>
+<polyline class="ln dash" points="95,215 95,195 174,195 174,170"/>
+<polygon class="head-hollow" points="174,157 180.5,170 167.5,170"/>
+<polyline class="ln dash" points="345,215 345,195 266,195 266,170"/>
+<polygon class="head-hollow" points="266,157 272.5,170 259.5,170"/>
+<polyline class="ln dash" points="65,285 58,340"/>
+<polyline class="ln" points="54.3,329.4 58,340 64.2,330.7"/>
+<polyline class="ln dash" points="125,285 162,340"/>
+<polyline class="ln" points="152.3,334.5 162,340 160.6,328.9"/>
+<polyline class="ln dash" points="315,285 278,340"/>
+<polyline class="ln" points="279.4,328.9 278,340 287.7,334.5"/>
+<polyline class="ln dash" points="375,285 382,340"/>
+<polyline class="ln" points="375.8,330.7 382,340 385.7,329.4"/>
+<text class="m" x="95" y="312" font-size="11.5" text-anchor="middle">«create»</text>
+<text class="m" x="345" y="312" font-size="11.5" text-anchor="middle">«create»</text>
+<polyline class="ln dash" points="58,368 58,410 75,410 75,427"/>
+<polygon class="head-hollow" points="75,440 68.5,427 81.5,427"/>
+<polyline class="ln dash" points="278,368 278,400 145,400 145,427"/>
+<polygon class="head-hollow" points="145,440 138.5,427 151.5,427"/>
+<polyline class="ln dash" points="162,368 162,420 295,420 295,427"/>
+<polygon class="head-hollow" points="295,440 288.5,427 301.5,427"/>
+<polyline class="ln dash" points="382,368 382,410 365,410 365,427"/>
+<polygon class="head-hollow" points="365,440 358.5,427 371.5,427"/>
+<polyline class="ln dash" points="170,24 4,24 4,465 40,460"/>
+<polyline class="ln" points="30.8,466.3 40,460 29.4,456.4"/>
+<polyline class="ln dash" points="270,24 436,24 436,465 400,460"/>
+<polyline class="ln" points="410.6,456.4 400,460 409.2,466.3"/>
+<text class="m" x="10" y="52" font-size="11.5">«use»</text>
+<text class="m" x="430" y="52" font-size="11.5" text-anchor="end">«use»</text>
+</svg>

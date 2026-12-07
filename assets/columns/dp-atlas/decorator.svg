@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="360" viewBox="0 0 440 360" role="img" aria-labelledby="t d">
+<title id="t">Decorator — UML class diagram</title>
+<desc id="d">Component is an interface implemented by ConcreteComponent and by the abstract Decorator. Decorator also holds exactly one wrapped Component (aggregation) and forwards operation() to it. ConcreteDecoratorA and ConcreteDecoratorB extend Decorator and add behaviour before or after forwarding. A decorator both is a Component and has a Component.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<rect class="box" x="130" y="10" width="170" height="65" rx="2"/>
+<text class="m" x="215" y="25" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="215" y="42" font-size="14" text-anchor="middle" font-weight="700">Component</text>
+<line class="ln" x1="130" y1="50" x2="300" y2="50"/>
+<text class="m" x="138" y="67" font-size="12.5" font-style="italic">+ operation()</text>
+<rect class="box" x="10" y="140" width="170" height="53" rx="2"/>
+<text class="m" x="95" y="159" font-size="14" text-anchor="middle" font-weight="700">ConcreteComponent</text>
+<line class="ln" x1="10" y1="168" x2="180" y2="168"/>
+<text class="m" x="18" y="185" font-size="12.5">+ operation()</text>
+<rect class="box" x="240" y="140" width="190" height="78" rx="2"/>
+<text class="m" x="335" y="159" font-size="14" text-anchor="middle" font-weight="700" font-style="italic">Decorator</text>
+<line class="ln" x1="240" y1="168" x2="430" y2="168"/>
+<text class="m" x="248" y="185" font-size="12.5">- wrappee: Component</text>
+<line class="ln" x1="240" y1="193" x2="430" y2="193"/>
+<text class="m" x="248" y="210" font-size="12.5">+ operation()</text>
+<rect class="box" x="150" y="270" width="135" height="53" rx="2"/>
+<text class="m" x="217.5" y="289" font-size="14" text-anchor="middle" font-weight="700">DecoratorA</text>
+<line class="ln" x1="150" y1="298" x2="285" y2="298"/>
+<text class="m" x="158" y="315" font-size="12.5">+ operation()</text>
+<rect class="box" x="295" y="270" width="135" height="53" rx="2"/>
+<text class="m" x="362.5" y="289" font-size="14" text-anchor="middle" font-weight="700">DecoratorB</text>
+<line class="ln" x1="295" y1="298" x2="430" y2="298"/>
+<text class="m" x="303" y="315" font-size="12.5">+ operation()</text>
+<polyline class="ln dash" points="95,140 95,110 172,110 172.3,88"/>
+<polygon class="head-hollow" points="172.5,75 178.8,88.1 165.8,87.9"/>
+<polyline class="ln dash" points="297,140 297,110 232,110 232,88"/>
+<polygon class="head-hollow" points="232,75 238.5,88 225.5,88"/>
+<polyline class="ln" points="447,163.4 436,163.4 436,42.5 300,42.5"/>
+<polyline class="ln" points="310,37.5 300,42.5 310,47.5"/>
+<polygon class="head-hollow" points="430,163.4 438.5,168.4 447,163.4 438.5,158.4"/>
+<text class="m" x="310" y="36.5" font-size="11.5">wrappee</text>
+<text class="m" x="405" y="58.5" font-size="11.5" text-anchor="middle">1</text>
+<polyline class="ln" points="217.5,270 217,250 316,250 316,231"/>
+<polygon class="head-hollow" points="316,218 322.5,231 309.5,231"/>
+<polyline class="ln" points="362.5,270 362,250 316,250 316,231"/>
+<polygon class="head-hollow" points="316,218 322.5,231 309.5,231"/>
+<path class="note" d="M10,300 H130 L140,310 V360 H10 Z"/><polyline class="ln" points="130,300 130,310 140,310"/>
+<text class="m" x="18" y="318" font-size="12">extra()</text>
+<text class="m" x="18" y="334" font-size="12">super()</text>
+<text class="m" x="18" y="350" font-size="12" xml:space="preserve"> .operation()</text>
+<line class="ln dash2" x1="140" y1="320" x2="150" y2="320"/>
+<path class="note" d="M10,210 H210 L220,220 V238 H10 Z"/><polyline class="ln" points="210,210 210,220 220,220"/>
+<text class="m" x="18" y="228" font-size="12">wrappee.operation()</text>
+<line class="ln dash2" x1="220" y1="224" x2="240" y2="224"/>
+</svg>

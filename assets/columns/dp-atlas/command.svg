@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="370" viewBox="0 0 440 370" role="img" aria-labelledby="t d">
+<title id="t">Command — UML class diagram</title>
+<desc id="d">RemoteControl (the invoker) holds Command objects and only calls execute() or undo(). LightOnCommand implements Command and keeps a reference to its receiver Light, calling light.on(). The client creates the command and wires it to the receiver.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<rect class="box" x="10" y="10" width="100" height="28" rx="2"/>
+<text class="m" x="60" y="29" font-size="14" text-anchor="middle" font-weight="700">Client</text>
+<rect class="box" x="10" y="90" width="160" height="78" rx="2"/>
+<text class="m" x="90" y="109" font-size="14" text-anchor="middle" font-weight="700">RemoteControl</text>
+<line class="ln" x1="10" y1="118" x2="170" y2="118"/>
+<text class="m" x="18" y="135" font-size="12.5">- slots: dict</text>
+<line class="ln" x1="10" y1="143" x2="170" y2="143"/>
+<text class="m" x="18" y="160" font-size="12.5">+ press(name)</text>
+<rect class="box" x="250" y="80" width="180" height="82" rx="2"/>
+<text class="m" x="340" y="95" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="340" y="112" font-size="14" text-anchor="middle" font-weight="700">Command</text>
+<line class="ln" x1="250" y1="120" x2="430" y2="120"/>
+<text class="m" x="258" y="137" font-size="12.5" font-style="italic">+ execute()</text>
+<text class="m" x="258" y="154" font-size="12.5" font-style="italic">+ undo()</text>
+<rect class="box" x="250" y="220" width="180" height="95" rx="2"/>
+<text class="m" x="340" y="239" font-size="14" text-anchor="middle" font-weight="700">LightOnCommand</text>
+<line class="ln" x1="250" y1="248" x2="430" y2="248"/>
+<text class="m" x="258" y="265" font-size="12.5">- light: Light</text>
+<line class="ln" x1="250" y1="273" x2="430" y2="273"/>
+<text class="m" x="258" y="290" font-size="12.5">+ execute()</text>
+<text class="m" x="258" y="307" font-size="12.5">+ undo()</text>
+<rect class="box" x="10" y="240" width="140" height="70" rx="2"/>
+<text class="m" x="80" y="259" font-size="14" text-anchor="middle" font-weight="700">Light</text>
+<line class="ln" x1="10" y1="268" x2="150" y2="268"/>
+<text class="m" x="18" y="285" font-size="12.5">+ on()</text>
+<text class="m" x="18" y="302" font-size="12.5">+ off()</text>
+<polyline class="ln" points="187,125 250,125"/>
+<polyline class="ln" points="240,130 250,125 240,120"/>
+<polygon class="head-hollow" points="170,125 178.5,130 187,125 178.5,120"/>
+<text class="m" x="244" y="118" font-size="11.5" text-anchor="end">0..*</text>
+<polyline class="ln dash" points="340,220 340,175"/>
+<polygon class="head-hollow" points="340,162 346.5,175 333.5,175"/>
+<polyline class="ln" points="250,262 150,262"/>
+<polyline class="ln" points="160,257 150,262 160,267"/>
+<text class="m" x="200" y="255" font-size="11.5" text-anchor="middle">light</text>
+<polyline class="ln dash" points="110,24 436,24 436,234.3 430,234.3"/>
+<polyline class="ln" points="440,229.3 430,234.3 440,239.3"/>
+<text class="m" x="300" y="18" font-size="11.5" text-anchor="middle">«create»</text>
+<path class="note" d="M170,330 H360 L370,340 V358 H170 Z"/><polyline class="ln" points="360,330 360,340 370,340"/>
+<text class="m" x="178" y="348" font-size="12">execute(): light.on()</text>
+<line class="ln dash2" x1="300" y1="315" x2="300" y2="330"/>
+</svg>
