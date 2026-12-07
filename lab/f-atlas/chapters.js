@@ -40,7 +40,7 @@ export const copy = {
   draft: { zh: '草稿', en: 'Draft' }, sample: { zh: '範例', en: 'Sample' }, planned: { zh: '規劃中', en: 'Planned' },
   zhOnly: { zh: '中文', en: 'Chinese only' },
   deepDive: { zh: '深潛', en: 'Deep dive' }, featuredBadge: { zh: '代表作', en: 'Featured' }, privateBadge: { zh: '私有', en: 'Private' },
-  kinds: { article: { zh: '原創', en: 'Article' }, tutorial: { zh: '教學', en: 'Tutorial' }, note: { zh: '精選筆記', en: 'Curated note' } },
+  kinds: { article: { zh: '原創', en: 'Article' }, tutorial: { zh: '教學', en: 'Tutorial' }, note: { zh: '精選筆記', en: 'Curated note' }, research: { zh: '研究', en: 'Research' } },
   // home: topics and writing stages
   topicsTitle: { zh: '同一套做法，用在這幾個地方', en: 'One way of working, a few places to use it' },
   topicN: { zh: '{n} 件', en: '{n} items' }, topicLatest: { zh: '最新', en: 'Latest' }, topicOpen: { zh: '看這個主題', en: 'Open the topic' },
@@ -51,7 +51,14 @@ export const copy = {
   madePosts: { zh: '寫的文章', en: 'Posts written' }, postUnit: { zh: '篇', en: '' },
   openLog: { zh: '看日誌', en: 'Open the log' },
   // writing page
-  writingLead: { zh: '原創、教學和精選筆記。淡色的是規劃中、還沒寫的。', en: 'Articles, tutorials and curated notes. Faded titles are planned and not written yet.' },
+  writingLead: { zh: '研究、原創、教學和精選筆記。淡色的是規劃中、還沒寫的。', en: 'Research, articles, tutorials and curated notes. Faded titles are planned and not written yet.' },
+  // research column (kind: "research"): the pinned section on the writing page, the ADR card on a post, the list on a project's deep dive
+  researchTitle: { zh: '研究專欄', en: 'Research column' },
+  researchLead: { zh: '一個主題的深入理解，寫到決策紀錄（ADR）的程度：背景、選項、取捨、決定、後果、證據。', en: 'One topic understood in depth, written up to the level of a decision record (ADR): context, options, trade-offs, decision, consequences, evidence.' },
+  adrBadge: { zh: 'ADR', en: 'ADR' }, adrCard: { zh: '決策摘要（ADR）', en: 'Decision summary (ADR)' },
+  adrContext: { zh: '背景', en: 'Context' }, adrOptions: { zh: '選項', en: 'Options' }, adrDecision: { zh: '決定', en: 'Decision' },
+  adrConsequences: { zh: '後果', en: 'Consequences' }, adrEvidence: { zh: '證據', en: 'Evidence' },
+  relatedResearch: { zh: '相關研究', en: 'Related research' },
   kindLabel: { zh: '類型', en: 'Kind' }, topicLabel: { zh: '主題', en: 'Topic' }, yearLabel: { zh: '年份', en: 'Year' }, allYears: { zh: '全部年份', en: 'All years' },
   noPosts: { zh: '這個條件下還沒有文章。', en: 'No posts match yet.' },
   // post page
@@ -639,6 +646,33 @@ export function postRow(site, post, { topics = true, summary = true } = {}) {
     summary && post.summary && el('span', { class: 'p post-sum' }, t(post.summary)),
     el('span', { class: 'post-meta' }, el('span', { class: 'k' }, meta), post.sample && badge(site, 'sample'), post.planned && badge(site, 'planned', 'soft'))];
   return post.planned ? el('div', { class: 'post-row is-planned' }, ...parts) : el('a', { class: 'post-row', href: postHref(post) }, ...parts);
+}
+
+/** A research post as a larger card: kind, ADR and sample labels, the title, the summary, the decision in one line, topics and date. */
+export function researchCard(site, post) {
+  const t = k => site.t(k);
+  const meta = [post.topics.map(id => topicName(site, id)).join(site.lang === 'zh' ? '、' : ', '), post.date].filter(Boolean).join(' · ');
+  return el('a', { class: 'research-card', href: postHref(post) },
+    el('span', { class: 'post-meta' }, el('span', { class: 'k' }, kindOf(site, post)), post.adr && badge(site, 'adrBadge', 'dashed'), post.sample && badge(site, 'sample')),
+    el('span', { class: 'post-title' }, t(post.title), zhOnly(site, post.title)),
+    post.summary && el('span', { class: 'p post-sum' }, t(post.summary)),
+    post.adr && el('span', { class: 'p research-decision' }, el('b', {}, t(copy.adrDecision), site.lang === 'zh' ? '：' : ': '), t(post.adr.decision)),
+    meta && el('span', { class: 'k' }, meta));
+}
+
+/** The ADR summary card shown before a research post's text: context, options with their trade-offs, decision, consequences, evidence. */
+export function adrCard(site, adr) {
+  const t = k => site.t(k);
+  const row = (key, body) => [el('dt', {}, t(copy[key])), el('dd', {}, body)];
+  return el('section', { class: 't c4 adr-card', 'aria-labelledby': 'adr-h' },
+    el('b', { class: 'tt', id: 'adr-h' }, t(copy.adrCard)),
+    el('dl', {},
+      row('adrContext', t(adr.context)),
+      row('adrOptions', el('ol', { class: 'adr-options' }, adr.options.map(o => el('li', {}, el('b', {}, t(o.name)), o.tradeoff && el('span', { class: 'p' }, t(o.tradeoff)))))),
+      row('adrDecision', el('span', { class: 'adr-decision' }, t(adr.decision))),
+      row('adrConsequences', t(adr.consequences)),
+      adr.evidence.length ? row('adrEvidence', el('ul', { class: 'adr-evidence' }, adr.evidence.map(x => el('li', {},
+        x.url ? el('a', linkAttrs(site, x.url), t(x.label), /^https?:/.test(x.url) && el('span', { class: 'ext-mark' })) : t(x.label))))) : null));
 }
 
 /** One log line: a mark (the project's icon, ✎ for a hand-written note, G for GitHub), the sentence, its links and labels, the date. */

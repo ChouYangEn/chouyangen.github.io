@@ -1,8 +1,9 @@
 // Atlas — one project (project.html?id=<slug>). Two tabs on the same page: "for everyone" (what it is, the picture, the facts, open it)
 // and "for engineers" (the deep dive from project.deep: role, problem, constraints, architecture, the hardest part, decisions, results,
 // conventions, what I would change, evidence). A field the owner has not written says "to be added"; nothing is invented.
+// Published research posts whose refs.projects names this project are listed at the end of the engineer view; with none, the tile is left out.
 import { loadSite, previewMedia } from '../../core/site.js';
-import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, footerStage, categoryOf, LOAD, badge, keepTheme, miniTile } from './chapters.js';
+import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, footerStage, categoryOf, LOAD, badge, keepTheme, miniTile, researchCard } from './chapters.js';
 
 const site = await loadSite(LOAD);
 mountChrome(site, { pageId: 'gallery' });
@@ -93,10 +94,19 @@ function render() {
     sect('decisions', 'c4', decisions),
     sect('results', 'c4', results),
     sect('conventions', 'c2', list(d?.conventions)), sect('change', 'c2', text(d?.change)),
-    sect('evidence', 'c4', evidence));
+    sect('evidence', 'c4', evidence),
+    researchTile(t, p));
 
   paint([head, tabs, panels.front, panels.deep]);
   show();
+}
+
+/** Research posts that name this project (refs.projects), as cards; null when there are none, so no empty tile is drawn. */
+function researchTile(t, p) {
+  const posts = site.postsBy({ kind: 'research', status: 'published', project: p.slug });
+  return posts.length ? el('section', { class: 't c4 research-tile', 'aria-labelledby': 'deep-research' },
+    el('h2', { class: 'k', id: 'deep-research' }, t(copy.relatedResearch)),
+    el('div', { class: 'research-grid' }, posts.map(x => researchCard(site, x)))) : null;
 }
 
 function paint(children) {

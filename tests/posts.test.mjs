@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPosts, filterPosts, bodyFile, bilingual, yearsOf } from '../core/posts.js';
+import { buildPosts, filterPosts, bodyFile, bilingual, yearsOf, buildAdr } from '../core/posts.js';
 import { buildLog, ownerEntries, buildCategories, pageWeeks, PAGE_SIZE } from '../core/log.js';
 import { buildTopics } from '../core/topics.js';
 import { buildActivity } from '../core/activity.js';
@@ -97,6 +97,27 @@ test('pages with needs only show in designs that support them', () => {
   assert.deepEqual(pages.filter(p => pageListed(p)).map(p => p.id), ['home']);
   assert.deepEqual(pages.filter(p => pageListed(p, ['writing', 'log'])).map(p => p.id), ['home', 'writing']);
   assert.deepEqual(pages.filter(p => pageListed(p, new Set(['writing']))).map(p => p.id), ['home', 'writing']);
+});
+
+const bi = (zh, en = zh) => ({ zh, en });
+const goodAdr = () => ({ context: bi('背景'), options: [{ name: bi('甲'), tradeoff: bi('代價') }, { name: bi('乙'), tradeoff: null }],
+  decision: bi('選乙'), consequences: bi('後果'), evidence: [{ label: bi('出處'), url: 'https://example.com' }, { label: bi('私有'), url: null }] });
+
+test('research: the ADR summary is kept for research posts only, and a half-filled one is dropped', () => {
+  const posts = buildPosts({ posts: [
+    post('r', { kind: 'research', adr: goodAdr(), refs: { projects: ['p1'], posts: [] } }),
+    post('half', { kind: 'research', adr: { ...goodAdr(), decision: null } }),
+    post('a', { adr: goodAdr() })] });
+  const [r, half, a] = ['r', 'half', 'a'].map(id => posts.find(p => p.id === id));
+  assert.equal(r.kind, 'research');
+  assert.deepEqual(r.adr.options.map(o => o.name.zh), ['甲', '乙']);
+  assert.equal(r.adr.options[1].tradeoff, null);
+  assert.deepEqual(r.adr.evidence.map(x => x.url), ['https://example.com', null]);
+  assert.equal(half.adr, null, 'no half card: context, decision, consequences and an option are all needed');
+  assert.equal(a.adr, null, 'only research posts carry an ADR');
+  assert.equal(buildAdr({ ...goodAdr(), options: [] }), null);
+  assert.deepEqual(filterPosts(posts, { kind: 'research', project: 'p1' }).map(p => p.id), ['r']);
+  assert.deepEqual(filterPosts(posts, { project: 'nope' }), []);
 });
 
 test('log categories: hand-written entries keep a known category, GitHub items take the first category among their project topics', () => {

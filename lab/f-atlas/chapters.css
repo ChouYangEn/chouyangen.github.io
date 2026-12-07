@@ -603,6 +603,26 @@ a.post-row:hover .post-title { color: var(--acc-t); }
 .post-foot a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 600px) { .post-head { padding: 26px; } .post-head .h-page { font-size: 30px; } .post-body { padding: 26px 20px 30px; } .prose { font-size: 16px; } .src-card dl { grid-template-columns: 1fr; gap: 2px; } .src-card dd + dt { margin-top: 8px; } }
 
+/* the research column (kind: "research"): larger cards on the writing page and a project's deep dive, the ADR card on a post */
+.research-tile { gap: 10px; }
+.research-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; margin-top: 4px; }
+.research-card { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px; border-radius: var(--r-sm); background: var(--soft); min-width: 0; }
+.research-card .post-title { font-size: 19px; }
+.research-card:hover .post-title { color: var(--acc-t); }
+.research-decision { font-size: 14px; padding-top: 8px; border-top: 1px solid var(--line); }
+.research-decision b { color: var(--ink); }
+/* a post's related work: the arrow stays small (it had no size of its own and filled the tile) */
+.related-work .li b { flex: 1; }
+.related-work .li svg { width: 18px; height: 18px; flex: none; color: var(--mute); }
+.adr-card { gap: 12px; }
+.adr-card dl { margin: 0; display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 12px 14px; font-size: 14.5px; line-height: 1.65; }
+.adr-card dt { color: var(--mute); font-weight: 600; }
+.adr-card dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
+.adr-options, .adr-evidence { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; }
+.adr-options li > b { display: block; }
+.adr-decision { display: block; font-weight: 700; padding: 10px 14px; border-radius: var(--r-sm); background: var(--soft); }
+.adr-evidence a { color: var(--acc-t); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 600px) { .adr-card dl { grid-template-columns: 1fr; gap: 2px; } .adr-card dd + dt { margin-top: 10px; } .research-card { padding: 18px; } }
 /* a topic */
 .path-list { list-style: none; margin: 0; padding: 0; counter-reset: step; display: flex; flex-direction: column; }
 .path-list li { counter-increment: step; display: flex; gap: 14px; align-items: flex-start; }
