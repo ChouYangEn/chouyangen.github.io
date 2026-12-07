@@ -5,7 +5,7 @@
 //   { v: 1, all: [entry…], day: { key: 'YYYY-MM-DD', list: [entry…] } }
 //   all  — the 10 best runs ever on this device ("歷來 / All-time"; all[0] is the personal best)
 //   day  — the 10 best runs of one UTC day ("今日 / Today"); a new day starts an empty list
-//   entry — { s: score, t?: seconds (tie-break, fewer wins), at: epoch ms, day: 'YYYY-MM-DD' (UTC), daily?: true, x?: { combo?, n? } }
+//   entry — { s: score, t?: seconds (tie-break, fewer wins), at: epoch ms, day: 'YYYY-MM-DD' (UTC), daily?: true, x?: { combo? } }
 // Days follow UTC, the same day the daily seed uses, so "today" and "today's run" always agree for everyone.
 // Anything odd in storage (not JSON, wrong shape, NaN, huge) is dropped entry by entry; a board that cannot be read starts empty.
 //
@@ -82,7 +82,7 @@ export function cleanEntry(e, config) {
   if (e.daily === true) out.daily = true;
   if (e.x && typeof e.x === 'object') {
     const x = {};
-    for (const k of ['combo', 'n']) { const v = int(e.x[k], EXTRA_MAX); if (v !== null) x[k] = v; }
+    for (const k of ['combo']) { const v = int(e.x[k], EXTRA_MAX); if (v !== null) x[k] = v; }
     if (Object.keys(x).length) out.x = x;
   }
   return out;
@@ -117,12 +117,12 @@ export const todayOf = (board, now = Date.now()) => (board.day.key === dayKey(no
 export const bestOf = board => board.all[0] ?? null;
 
 /**
- * Adds one finished run. run: { score, time?, daily?, combo?, n? }.
+ * Adds one finished run. run: { score, time?, daily?, combo? }. A score of 0 (points or seeds) is not a run worth keeping.
  * Returns { board (a new object), entry, rankAll, rankToday (1-based, 0 = not in the top 10), newBest, prevBest } or null for an unusable score.
  */
 export function addRun(board, config, run, now = Date.now()) {
-  const entry = cleanEntry({ s: run?.score, t: run?.time, at: Math.round(now), day: dayKey(now), daily: run?.daily === true, x: { combo: run?.combo, n: run?.n } }, config);
-  if (!entry) return null;
+  const entry = cleanEntry({ s: run?.score, t: run?.time, at: Math.round(now), day: dayKey(now), daily: run?.daily === true, x: { combo: run?.combo } }, config);
+  if (!entry || (config?.unit !== 'time' && entry.s === 0)) return null;
   const cmp = compare(config), prevBest = bestOf(board);
   const place = list => [...list, entry].sort(cmp).slice(0, MAX);
   const all = place(board.all), today = place(todayOf(board, now));

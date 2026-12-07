@@ -74,10 +74,10 @@ test('top 10: best first, ties go to the faster time and then the earlier run; l
 
 test('today: a separate top 10 for the UTC day that starts empty on the next day; daily runs and extras are kept', () => {
   let board = emptyBoard();
-  board = addRun(board, points, { score: 40, daily: true, combo: 6, n: 9 }, DEC7).board;
+  board = addRun(board, points, { score: 40, daily: true, combo: 6 }, DEC7).board;
   board = addRun(board, points, { score: 90 }, DEC7 + 5000).board;
   assert.deepEqual(todayOf(board, DEC7).map(e => e.s), [90, 40]);
-  assert.deepEqual(todayOf(board, DEC7)[1], { s: 40, at: DEC7, day: '2026-12-07', daily: true, x: { combo: 6, n: 9 } });
+  assert.deepEqual(todayOf(board, DEC7)[1], { s: 40, at: DEC7, day: '2026-12-07', daily: true, x: { combo: 6 } });
   assert.deepEqual(todayOf(board, DEC8), [], 'yesterday is not today');
   const next = addRun(board, points, { score: 10 }, DEC8);
   assert.equal(next.rankToday, 1, 'first run of a new day');
@@ -89,8 +89,10 @@ test('today: a separate top 10 for the UTC day that starts empty on the next day
 test('unusable scores are refused; extras are whitelisted integers', () => {
   for (const score of [NaN, Infinity, -1, '12', null, undefined, 2e9, 1.5]) assert.equal(addRun(emptyBoard(), points, { score }, DEC7), null, String(score));
   assert.equal(addRun(emptyBoard(), time, { score: 0 }, DEC7), null, 'a zero time is not a run');
+  assert.equal(addRun(emptyBoard(), points, { score: 0 }, DEC7), null, 'nor are zero points');
+  assert.equal(addRun(emptyBoard(), seeds, { score: 0, time: 90 }, DEC7), null, 'nor zero seeds');
   assert.ok(addRun(emptyBoard(), time, { score: 61.25 }, DEC7), 'times may have decimals');
-  const e = cleanEntry({ s: 5, at: DEC7, x: { combo: 3, n: 2.5, evil: '<img>' }, daily: 'yes', name: 'x' }, points);
+  const e = cleanEntry({ s: 5, at: DEC7, x: { combo: 3, n: 2, evil: '<img>' }, daily: 'yes', name: 'x' }, points);
   assert.deepEqual(e, { s: 5, at: DEC7, day: '2026-12-07', x: { combo: 3 } });
   assert.equal(cleanEntry([1, 2], points), null);
   assert.equal(cleanEntry({ s: 5 }, points), null, 'a run needs a time stamp');
@@ -114,7 +116,7 @@ test('damaged storage: never throws, keeps what is still good, starts empty when
 
 test('the stored board stays small: 10 + 10 full entries fit well under the cap', () => {
   let board = emptyBoard();
-  for (let i = 0; i < 40; i++) board = addRun(board, seeds, { score: 100000 + i, time: 99999.9, daily: true, combo: 999999, n: 999999 }, DEC7 + i).board;
+  for (let i = 0; i < 40; i++) board = addRun(board, seeds, { score: 100000 + i, time: 99999.9, daily: true, combo: 999999 }, DEC7 + i).board;
   const text = serialize(board);
   assert.ok(text.length < MAX_BYTES / 2, `${text.length} bytes`);
   assert.deepEqual(parseBoard(text, seeds), board, 'round-trips');
