@@ -76,8 +76,8 @@ test('topic is a filter like the category: each facet counts what picking it wou
 });
 test('category counts ignore the chosen category but follow the search', () => {
   const result = query(projects, { ...defaults, category: 'play', tag: 'WebGL' });
-  assert.deepEqual(result.items.map(p => p.slug), ['sky-hop', 'tiny-drive', 'paper-boat', 'snack-train', 'sprout-crew', '4d-slicer'], 'only play items: their order in the data');
-  assert.deepEqual(result.counts, { all: 6, play: 6 });
+  assert.deepEqual(result.items.map(p => p.slug), ['sky-hop', 'tiny-drive', 'paper-boat', 'snack-train', 'sprout-crew', '4d-slicer', 'nest-escape'], 'only play items: their order in the data');
+  assert.deepEqual(result.counts, { all: 7, play: 7 });
 });
 test('state round-trips through the URL and keeps other params', () => {
   const state = { q: 'a b', category: 'tool', tag: 'Python', sort: 'name', topic: 'ai' };

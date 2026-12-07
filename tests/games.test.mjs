@@ -46,7 +46,7 @@ test('Works lists each game once: no second games section, one link to the hub',
 test('play goes to the intro unless the game has its own title card; external games always get the intro', () => {
   const games = gamesOf(site.play, projects);
   const own = games.filter(g => g.titleCard).map(g => g.id);
-  assert.deepEqual(own, ['sky-hop', 'paper-boat', 'snack-train', 'catch-star', 'sprout-crew']);
+  assert.deepEqual(own, ['sky-hop', 'paper-boat', 'snack-train', 'catch-star', 'sprout-crew', 'nest-escape']);
   assert.deepEqual(playTarget(games.find(g => g.id === 'sky-hop')), { intro: false });
   assert.deepEqual(playTarget(games.find(g => g.id === 'robot-arm')), { intro: true, href: 'games/?game=robot-arm' });
   const ext = gamesOf([{ id: 'far', url: 'https://games.example/far/', titleCard: true }], [{ slug: 'far', category: 'play', type: 'game', url: 'https://games.example/far/' }]);
@@ -101,7 +101,7 @@ test('every game and playground loads the promo layer; pause and end cards carry
     assert.ok(tag, `${g.id} includes promo.js`);
     assert.ok(existsSync(new URL(tag[1], file)), `${g.id}: ${tag[1]} resolves`);
   }
-  const marked = { 'games/paper-boat/': 2, 'games/sky-hop/': 2, 'games/snack-train/': 2, 'games/sprout-crew/': 2, 'games/tiny-drive/': 1, 'playground/crazy-game/': 2 };
+  const marked = { 'games/paper-boat/': 2, 'games/sky-hop/': 2, 'games/snack-train/': 2, 'games/sprout-crew/': 2, 'games/nest-escape/': 2, 'games/tiny-drive/': 1, 'playground/crazy-game/': 2 };
   for (const [dir, n] of Object.entries(marked)) assert.equal(readFileSync(new URL(`${dir}index.html`, root), 'utf8').match(/\sdata-promo[\s>]/g)?.length, n, dir);
   const promo = readFileSync(new URL('games/shared/promo.js', root), 'utf8').replace(/^\s*\/\/.*$/gm, '');   // code only, not the comments
   assert.doesNotMatch(promo, /innerHTML|insertAdjacentHTML|eval\(|fetch\(/, 'no HTML strings, no network');

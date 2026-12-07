@@ -32,6 +32,7 @@ export const GAMES = {
   'snack-train': { order: 'high', unit: 'points', daily: true },
   'catch-star': { order: 'high', unit: 'points', daily: true },
   'sprout-crew': { order: 'high', unit: 'seeds', daily: false },
+  'nest-escape': { order: 'high', unit: 'points', daily: false },
 };
 export const configOf = slug => (Object.hasOwn(GAMES, slug) ? GAMES[slug] : null);
 export const keyOf = slug => KEY_PREFIX + slug;
