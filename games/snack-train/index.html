@@ -115,9 +115,10 @@
     <li>Swipe anywhere or use the arrow pad</li>
   </ul>
   <button class="go" id="startBtn">Choo choo!</button>
+  <div data-daily></div>
   <div class="best" id="bestTitle"></div>
 </div></div>
-<div id="over" class="overlay"><div class="card" data-promo>
+<div id="over" class="overlay"><div class="card" data-promo data-scores>
   <div class="why" id="why">Bonk!</div>
   <div class="newbest" id="newBest">New best!</div>
   <div class="big" id="finalScore">0</div>
@@ -598,6 +599,8 @@ let state = 'title', t = 0, grow = 0, queued = -1, nextTouched = false, score = 
 let timeLeft = 90, readyT = 0, now = 0, crashT = 0, shake = 0, normalSinceGold = 0, endWhy = '';
 const ROUND = 90, CRASH_T = .3, TURN_T = .62;
 let best = 0; try { best = +localStorage.getItem('snacktrain.best') || 0; } catch {}
+// the blanket layout and the snacks draw from levelRng: Math.random, or today's seeded generator in a daily run (../shared/scoreboard.js)
+let levelRng = Math.random, dailyRound = null;
 const carsPhys = [];   // tumbling cars after a crash
 const idx = (i, j) => j * N + i;
 const inside = (i, j) => i >= 0 && j >= 0 && i < N && j < N;
@@ -625,7 +628,7 @@ function blockedBy(i, j) {
 
 function layout() {
   occ.fill(-1); items = [];
-  const c = H, r = Math.random;
+  const c = H, r = levelRng;
   const startZone = (i, j) => Math.abs(i - c) <= 1 && j >= N - 9;
   const want = [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 1, 3].map(k => ITEMS[k]);
   if (r() < .5) want.splice(1, 1);
@@ -668,10 +671,10 @@ function resetRound() {
 function spawnSnack(gold = false) {
   const h = path[0];
   for (let tries = 0; tries < 300; tries++) {
-    const i = Math.floor(Math.random() * N), j = Math.floor(Math.random() * N), k = idx(i, j);
+    const i = Math.floor(levelRng() * N), j = Math.floor(levelRng() * N), k = idx(i, j);
     if (occ[k] >= 0 || body[k] || (next.i === i && next.j === j) || snacks.some(s => s.i === i && s.j === j)) continue;
     if (Math.abs(i - h.i) + Math.abs(j - h.j) < 3) continue;
-    const type = gold ? 5 : Math.floor(Math.random() * 5);
+    const type = gold ? 5 : Math.floor(levelRng() * 5);
     snacks.push({ type, i, j, born: now, expire: gold ? now + 9 : 1e9 }); hit(i, j, .03);
     return;
   }
@@ -741,10 +744,12 @@ function finish() {
   $('#finalSnacks').textContent = `${eaten} snack${eaten === 1 ? '' : 's'}`;
   $('#newBest').classList.toggle('show', isBest && score > 0);
   $('#bestOver').textContent = `Best: ${best}`;
+  window.GameScores?.record({ score, daily: dailyRound?.daily });
   $('#over').classList.add('show'); document.body.classList.add('menu'); updateHud(true);
   setTimeout(() => $('#againBtn').focus({ preventScroll: true }), 50);
 }
 function start() {
+  dailyRound = window.GameScores?.round() ?? null; levelRng = dailyRound?.random ?? Math.random;
   audio(); resetRound(); state = 'play';
   for (const id of ['#title', '#over', '#paused']) $(id).classList.remove('show');
   document.body.classList.remove('menu');
@@ -1059,5 +1064,6 @@ window.__snack = { get state() { return state; }, get score() { return score; },
     snacks: snacks.map(s => [s.i, s.j]), blocked: Array.from({ length: N * N }, (_, k) => blockedBy(k % N, (k / N) | 0) ? 1 : 0), dpr: dprScale, readyT, touched: nextTouched }) };
 </script>
 <script type="module" src="../shared/promo.js" data-corner="br"></script>
+<script type="module" src="../shared/scoreboard.js" data-game="snack-train" data-legacy="snacktrain.best"></script>
 </body>
 </html>

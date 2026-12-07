@@ -104,7 +104,7 @@
   <a class="back" href="../../">&larr; back to the site</a>
 </div>
 
-<div id="done" class="card" hidden data-promo>
+<div id="done" class="card" hidden data-promo data-scores>
   <h2>Course clear! <span lang="zh-Hant" style="font-size:20px">完成</span></h2>
   <div class="stat" id="doneTime">0:00.0</div>
   <div class="best" id="doneBest"></div>
@@ -764,6 +764,7 @@ function collect() {
     timerOn = false; fanfare();
     const best = Number(localStorage.getItem('skyhop.best')) || 0, isBest = !best || runTime < best;
     if (isBest) localStorage.setItem('skyhop.best', String(runTime));
+    window.GameScores?.record({ score: runTime });   // the shared local scoreboard (../shared/scoreboard.js)
     $('#doneTime').textContent = fmt(runTime);
     const b = $('#doneBest'); b.textContent = isBest ? (best ? 'New best time!' : 'First flight logged!') + ' 新紀錄' : `Best ${fmt(best)}`; b.classList.toggle('new', isBest);
     setTimeout(() => { if (ringIdx >= rings.length && state === 'play') { state = 'done'; $('#done').hidden = false; } }, 900);
@@ -979,5 +980,6 @@ window.__skyhop = { stats, worldVerts, rings: rings.map(({ x, y, z }) => ({ x, y
   get state() { return { state, ringIdx, runTime, x: D.x, y: D.y, z: D.z, yaw: D.yaw, quality, w: canvas.width, h: canvas.height }; } };
 </script>
 <script type="module" src="../shared/promo.js" data-corner="tr" data-x="100"></script>
+<script type="module" src="../shared/scoreboard.js" data-game="sky-hop" data-legacy="skyhop.best"></script>
 </body>
 </html>

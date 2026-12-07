@@ -242,7 +242,44 @@
       "since": "2026-12-07",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "全部測試 145 個通過（含 studio）"
+      "last_result": "全部測試 157 個通過（含 studio 與計分板）"
+    },
+    {
+      "id": "scores-unit",
+      "what": "計分板邏輯：每日種子固定（同一天同一遊戲同一個數字）、前 10 名排序與同分規則、今日換日、壞資料與封鎖的儲存不出錯、大小上限、舊最佳搬進來；每個有分數的遊戲都接好、筆記與模擬沒有；程式沒有 innerHTML 與網路",
+      "run": [
+        "node",
+        "--test",
+        "tests/scores.test.mjs"
+      ],
+      "cwd": ".",
+      "env": {},
+      "expect": "exit 0",
+      "needs": [],
+      "since": "2026-12-07",
+      "status": "pass",
+      "last_run": "2026-12-07",
+      "last_result": "12 個測試通過"
+    },
+    {
+      "id": "scores-browser",
+      "what": "六個有分數的遊戲在 headless Chrome（1440／390、中英）各玩完一局：結算卡有名次與「計分板」鈕、鍵盤開關計分板不會讓遊戲重來、今日／歷來分頁、重新整理後還在、角落選單打得開；每日關卡兩次載入同一關、不開時不同；清除要按兩次；壞資料不出錯；總覽卡片有個人最佳；沒有 console 錯誤、沒有任何對外請求（CDP，自己的 profile，不用 --no-sandbox）",
+      "run": [
+        "node",
+        "tools/serve.mjs",
+        "0"
+      ],
+      "cwd": ".",
+      "env": {},
+      "expect": "伺服器開在 127.0.0.1；全部通過；結束要關掉自己開的 pid",
+      "needs": [
+        "port",
+        "heavy"
+      ],
+      "since": "2026-12-07",
+      "status": "pass",
+      "last_run": "2026-12-07",
+      "last_result": "12 局（6 遊戲 × 2 尺寸）全部通過、0 console 錯誤、0 個對外或局中新請求；兩個每日關卡遊戲同日相同、關掉時不同；總覽 6 個最佳、3 個筆記沒有"
     },
     {
       "id": "games-browser",

@@ -114,7 +114,7 @@
   </div>
 </div>
 <div class="overlay" id="win">
-  <div class="card" data-promo>
+  <div class="card" data-promo data-scores>
     <div class="logo" style="font-size:34px">ALL STARS!</div>
     <div class="big" id="winTime">0:00.0</div>
     <div class="sub" id="winBest"></div>
@@ -1102,6 +1102,7 @@ function win() {
   let best = 0; try { best = +localStorage.getItem('tinydrive.best') || 0; if (!best || runTime < best) { localStorage.setItem('tinydrive.best', runTime.toFixed(1)); } } catch { }
   $('#winTime').textContent = fmt(runTime);
   $('#winBest').textContent = best && best < runTime ? 'best ' + fmt(best) : 'new best!';
+  window.GameScores?.record({ score: runTime });   // the shared local scoreboard (../shared/scoreboard.js)
   setTimeout(() => $('#win').classList.add('show'), 900);
   for (let k = 0; k < 120; k++) { const a = Math.random() * TAU, v = 2 + Math.random() * 6; emit(car.x, car.y + 1, car.z, Math.cos(a) * v, 6 + Math.random() * 6, Math.sin(a) * v, 2.2, 0.16, [[1, 0.5, 0.7], [0.5, 0.85, 1], C.gold, [0.6, 0.95, 0.6]][k % 4], 9, 0.8); }
   ripple(car.x, car.z, 12, 0.4, 0.06);
@@ -1361,5 +1362,6 @@ cam.lx = car.x; cam.lz = car.z;
 raf = requestAnimationFrame(frame);
 </script>
 <script type="module" src="../shared/promo.js" data-corner="tr" data-x="50"></script>
+<script type="module" src="../shared/scoreboard.js" data-game="tiny-drive" data-legacy="tinydrive.best"></script>
 </body>
 </html>

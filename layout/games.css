@@ -6,6 +6,8 @@
 .game-card .tt a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .game-ext { display: inline-block; margin-left: 8px; vertical-align: middle; }
 .game-controls { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 10px 14px; border-radius: var(--r-sm); background: var(--soft); color: var(--ink); font-size: 14px; line-height: 1.5; }
+.game-best { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0; padding: 0 14px; font-size: 14px; color: var(--ink); }
+.game-best-v { font-weight: 700; font-variant-numeric: tabular-nums; }
 .game-intro-art { justify-content: center; }
 .game-intro .intro-tile { gap: 14px; }
 .game-intro .actions { align-items: center; }

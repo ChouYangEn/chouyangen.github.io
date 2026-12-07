@@ -178,7 +178,7 @@
   </div>
 </div>
 <div class="overlay" id="done">
-  <div class="card" data-promo>
+  <div class="card" data-promo data-scores>
     <div class="logo" style="font-size:32px" id="doneTitle"></div>
     <div class="stars" id="doneStars"></div>
     <div class="big" id="doneSeeds"></div>
@@ -1384,6 +1384,7 @@ function finish(win) {
   const rec = { s: delivered, t: playTime };
   lastNewBest = !best || rec.s > best.s || (rec.s === best.s && rec.t < best.t);
   if (lastNewBest && rec.s > 0) { best = rec; try { localStorage.setItem('sproutcrew.best', JSON.stringify(best)); } catch { } }
+  window.GameScores?.record({ score: delivered, time: playTime });   // the shared local scoreboard (../shared/scoreboard.js)
   units.forEach(u => u.sel = false); updateCrewBar();
   if (win) { sfx.win(); for (const u of units) burst(u.x, 0.6, u.z, 8, u.col, 1.8); ripple(hut.x, hut.z, 9, 0.2, C.pad); }
   fillDone();
@@ -1615,5 +1616,6 @@ window.__sprout = {
 };
 </script>
 <script type="module" src="../shared/promo.js" data-corner="tr" data-y="50"></script>
+<script type="module" src="../shared/scoreboard.js" data-game="sprout-crew" data-lang="doc" data-legacy="sproutcrew.best"></script>
 </body>
 </html>

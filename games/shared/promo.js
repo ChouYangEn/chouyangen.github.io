@@ -8,6 +8,8 @@
 // button and the card links only Enter, Space and Esc stop, so the game's own keys keep working when the button has the focus.
 // On the site itself (or a local preview) the links are relative to the site and open in the top window (the site shows games in a frame);
 // anywhere else, for example a game portal, they point at https://chouyangen.github.io/ and open in a new tab.
+// Other shared layers can add a button to the panel with addMenuItem (the scoreboard adds "Scores"); importing this file from them gives the
+// same module instance as the page's own <script> tag, so there is still only one corner button.
 // Include it with <script type="module" src="../shared/promo.js"></script> (playground/<name>/ uses ../../games/shared/promo.js).
 
 export const HOME = 'https://chouyangen.github.io/';
@@ -39,6 +41,15 @@ export function pickLang(search, saved, browser) {
   return /^zh\b/i.test(browser ?? '') ? 'zh' : 'en';
 }
 
+/* extra panel buttons from other layers: { label: () => string, onSelect: () => void }; added now if the panel exists, else when it mounts */
+const extras = [];
+let addExtra = null;
+export function addMenuItem(item) {
+  if (!item || typeof item.label !== 'function' || typeof item.onSelect !== 'function') return;
+  extras.push(item);
+  addExtra?.(item);
+}
+
 const CSS = `
 .gp-btn{position:fixed;z-index:2147483000;width:38px;height:38px;border-radius:50%;border:0;padding:0;cursor:pointer;
   background:rgba(18,20,26,.55);color:#fff;font:700 20px/38px system-ui,sans-serif;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.25);
@@ -48,13 +59,14 @@ const CSS = `
 .gp-panel{position:fixed;z-index:2147483001;width:min(240px,calc(100vw - 20px));box-sizing:border-box;padding:14px;border-radius:14px;
   background:rgba(18,20,26,.94);color:#fff;font:500 14px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35)}
 .gp-panel p{margin:0 28px 10px 0;font-weight:700}
-.gp-panel a{display:block;margin-top:8px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none}
-.gp-panel a:hover{background:rgba(255,255,255,.22)}
+.gp-panel a,.gp-item{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:9px 12px;border:0;border-radius:10px;background:rgba(255,255,255,.12);
+  color:#fff;text-decoration:none;text-align:left;font:inherit;cursor:pointer}
+.gp-panel a:hover,.gp-item:hover{background:rgba(255,255,255,.22)}
 .gp-x{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:#fff;font:400 20px/28px system-ui;cursor:pointer}
 .gp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;font:600 13px/1.2 system-ui,sans-serif}
 .gp-row a{color:inherit;text-decoration:none;border:1.5px solid currentColor;border-radius:999px;padding:7px 12px;opacity:.85}
 .gp-row a:hover{opacity:1}
-.gp-btn:focus-visible,.gp-panel a:focus-visible,.gp-x:focus-visible,.gp-row a:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.gp-btn:focus-visible,.gp-panel a:focus-visible,.gp-item:focus-visible,.gp-x:focus-visible,.gp-row a:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
 `;
 const POINTER = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click', 'dblclick', 'wheel', 'contextmenu'];
 const KEYS = ['keydown', 'keyup', 'keypress'];
@@ -104,8 +116,19 @@ function mount() {
   const open = show => {
     panel.hidden = !show;
     button.setAttribute('aria-expanded', String(show));
-    if (show) { dispatchEvent(new Event('blur')); panel.querySelector('a').focus(); }
+    if (show) {
+      for (const [node, item] of extraButtons) node.textContent = item.label();   // the game may have switched language since
+      dispatchEvent(new Event('blur')); panel.querySelector('a').focus();
+    }
   };
+  const extraButtons = [];
+  addExtra = item => {
+    const node = make('button', { type: 'button', class: 'gp-item' }, item.label());
+    node.addEventListener('click', () => { open(false); item.onSelect(); });
+    extraButtons.push([node, item]);
+    panel.insertBefore(node, close);
+  };
+  for (const item of extras) addExtra(item);
   button.addEventListener('click', () => open(panel.hidden));
   close.addEventListener('click', () => { open(false); button.focus(); });
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') { open(false); button.focus(); } });

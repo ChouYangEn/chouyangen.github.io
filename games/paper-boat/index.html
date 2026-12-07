@@ -126,7 +126,7 @@
   </div>
 </div>
 <div class="overlay" id="win">
-  <div class="card" data-promo>
+  <div class="card" data-promo data-scores>
     <div class="logo" style="font-size:32px">HARBOUR!<span style="font-size:18px;margin-top:6px">抵達港口</span></div>
     <div class="stars" id="winStars"></div>
     <div class="big" id="winScore">0</div>
@@ -1048,6 +1048,7 @@ function finish() {
   finished = true; endT = 0; runTime = Math.max(runTime, 0.1);
   const timeBonus = Math.max(0, Math.round((100 - runTime) * 3));
   score += timeBonus;
+  window.GameScores?.record({ score });   // the shared local scoreboard (../shared/scoreboard.js)
   [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => blip(f, 0.5, 'triangle', 0.08, 0, i * 0.13));
   blip(392, 1.4, 'sine', 0.05, 0, 0.5); blip(523.25, 1.4, 'sine', 0.04, 0, 0.5);
   toast('Home harbour! 到港了', 2);
@@ -1355,5 +1356,6 @@ window.paperBoat = { boat, perf, lanterns, rocks, pads, get got() { return got; 
 raf = requestAnimationFrame(frame);
 </script>
 <script type="module" src="../shared/promo.js" data-corner="tr" data-x="92"></script>
+<script type="module" src="../shared/scoreboard.js" data-game="paper-boat" data-legacy="paperboat.best"></script>
 </body>
 </html>
