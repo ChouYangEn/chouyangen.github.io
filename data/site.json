@@ -495,7 +495,7 @@
           "projects": ["sky-hop", "tiny-drive", "paper-boat", "snack-train"]
         },
         {
-          "name": "HTML／CSS",
+          "name": "HTML / CSS",
           "kind": "language",
           "level": null,
           "projects": ["guitar", "catch-star"],
@@ -517,8 +517,8 @@
         },
         { "name": "Canvas 2D", "kind": "framework", "level": null, "projects": ["catch-star"] },
         { "name": "Web Audio API", "kind": "framework", "level": null, "projects": ["sky-hop", "tiny-drive"] },
-        { "name": "Git（worktree、tag）", "kind": "tool", "level": null, "projects": ["auto-strum", "string-toolkit"] },
-        { "name": "Claude Code／Codex／Copilot CLI", "kind": "tool", "level": null, "projects": ["ai-cli-wrappers"] },
+        { "name": "Git (worktree, tag)", "kind": "tool", "level": null, "projects": ["auto-strum", "string-toolkit"] },
+        { "name": "Claude Code / Codex / Copilot CLI", "kind": "tool", "level": null, "projects": ["ai-cli-wrappers"] },
         {
           "name": "Node.js",
           "kind": "tool",

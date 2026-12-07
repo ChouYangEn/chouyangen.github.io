@@ -1,7 +1,8 @@
-// Atlas — About (the file keeps the name journey.html so old links still work). Order: who (hero, photo, two counts) → what I do (capabilities,
-// each a labelled placeholder until written; principles when the owner adds them) → what I use and what I have made → background at the end
-// (experience, then education, then competitions) → where to find me. Unwritten entries keep their place and say so.
+// Atlas — About (the file keeps the name journey.html so old links still work). Order: who (hero, photo, two counts) → how I work (the ability
+// cards, see about-cards.js; principles when the owner adds them) → the radar charts → the languages-and-tools table → what I have made →
+// background at the end (experience, then education, then competitions) → where to find me. Unwritten entries keep their place and say so.
 import { loadSite } from '../../core/site.js';
+import { words, cardTile, radarTile, toolsTile } from './about-cards.js';
 import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, iconBox, blocksFor, footerStage, isTodo, extra, categoryOf, latestFirst, LOAD } from './chapters.js';
 
 const site = await loadSite(LOAD);
@@ -35,15 +36,12 @@ site.onLang(() => {
   const topicTile = el('div', { class: 't find' }, el('b', { class: 'tt' }, t(copy.sTopics)),
     el('div', { class: 'list' }, site.topics.filter(tp => tp.public).map(tp => el('a', { class: 'li', href: `topic.html?id=${tp.id}` }, el('b', {}, t(tp.label)), icons.arrow()))));
 
-  // what I do: capabilities (labelled placeholders until written), then principles if the owner has written any
-  const caps = Array.isArray(site.capabilities) ? site.capabilities : [];
-  const capTiles = caps.map(c => {
-    const todo = c.placeholder || !c.text;
-    return el('div', { class: `t cap-tile${todo ? ' todo-tile' : ''}` },
-      el('span', { class: `icon-box sm${todo ? ' dashed' : ''}`, 'aria-hidden': 'true' }, t(c.label).trim().charAt(0)),
-      el('b', { class: 'tt' }, t(c.label)),
-      c.text ? el('p', { class: 'p' }, t(c.text)) : el('span', { class: 'todo-note' }, t(copy.capTodo)));
-  });
+  // how I work: the ability cards (labelled placeholders until written), then principles if the owner has written any; a card with rows is the table
+  const caps = Array.isArray(site.capabilities) ? site.capabilities.filter(c => c && typeof c === 'object') : [];
+  const firstTagged = caps.find(c => c.skills?.length);
+  const capTiles = caps.filter(c => !c.rows?.length).map(c => cardTile(site, c, { first: c === firstTagged }));
+  const tables = caps.filter(c => c.rows?.length).map(c => toolsTile(site, c));
+  const radar = radarTile(site);
   const principles = x.principles.map(p => el('div', { class: 't c2 cap-tile' }, p.title && el('b', { class: 'tt' }, t(p.title)), p.text && el('p', { class: 'p' }, t(p.text))));
 
   const tagCounts = [...site.projects.flatMap(p => p.tags).reduce((m, s) => m.set(s, (m.get(s) ?? 0) + 1), new Map())].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
@@ -80,10 +78,11 @@ site.onLang(() => {
 
   main.replaceChildren(stage(4, { id: 'about', plain: true, children: [el('div', { class: 'me' }, el('div', { class: 'grid' },
     hero, photo, stats, topicTile,
-    caps.length || principles.length ? el('div', { class: 'sec-h' }, el('h2', { class: 'h-sec' }, t(copy.capTitle))) : null,
+    capTiles.length || principles.length ? el('div', { class: 'sec-h', id: 'how-i-work' }, el('h2', { class: 'h-sec' }, t(words.cardsTitle)), el('span', { class: 'k' }, t(words.cardsLead))) : null,
     ...capTiles, ...principles,
+    radar, ...tables,
     el('div', { class: 'sec-h' }, el('h2', { class: 'h-sec' }, t(copy.made))),
-    skills, made,
+    tables.length ? null : skills, made,
     groups.length ? el('div', { class: 'sec-h', id: 'background' }, el('h2', { class: 'h-sec' }, t(copy.backgroundTitle)), el('span', { class: 'k' }, t(copy.backgroundLead))) : null,
     ...groups,
     find,

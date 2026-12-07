@@ -75,8 +75,7 @@ export const copy = {
   topicNow: { zh: '現在', en: 'Now' }, topicWorks: { zh: '作品', en: 'Work' }, topicWriting: { zh: '寫作', en: 'Writing' },
   topicPath: { zh: '學習路線', en: 'Learning path' }, topicLog: { zh: '日誌', en: 'Log' }, introTodo: { zh: '介紹待補', en: 'Introduction to be added' },
   otherTopics: { zh: '其他主題', en: 'Other topics' },
-  // about page
-  capTitle: { zh: '能做的事', en: 'What I do' }, capTodo: { zh: '待補：一兩句做過什麼、怎麼做。', en: 'To be added: a line or two on what was done and how.' },
+  // about page (the ability cards, radar and tools table have their words in about-cards.js)
   backgroundTitle: { zh: '背景', en: 'Background' }, backgroundLead: { zh: '經歷、學歷與比賽，放在最後。', en: 'Experience, education and competitions, kept for the end.' },
   // works page: the play area
   playTitle: { zh: '小遊戲區', en: 'Play' }, playLead: { zh: '可以直接在這裡玩的小遊戲，都是為這個網站寫的，沒有外部程式庫或素材。', en: 'Small games you can play right here, all written for this site with no libraries or external assets.' },
