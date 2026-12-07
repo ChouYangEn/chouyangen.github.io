@@ -1,6 +1,6 @@
-/* Site layout — About: ability cards, radar charts and the languages-and-tools table (about-cards.js). Only the page's existing tokens are used,
+/* Site layout — About: ability cards, the radar and the languages-and-tools table (about-cards.js). Only the page's existing tokens are used (the radar's three layer hues are the one exception),
    so every theme (themes.css) and both day and night keep their own colours. States are never colour alone: "learning" tags are dashed,
-   placeholder radar shapes are dashed and stamped "illustrative", missing levels say "to be added". */
+   radar layers differ in line style and point shape as well as hue, missing levels say "to be added". */
 
 /* ---------- the cards ---------- */
 .cap-tile { gap: 16px; }
@@ -33,31 +33,81 @@
 .skill-legend .skill { min-height: 24px; font-size: 12px; padding-top: 0; padding-bottom: 0; }
 .skill-legend .skill.is-learning { padding: 0 10.5px; }
 
-/* ---------- radar ---------- */
-.radar-tile { gap: 12px; }
+/* ---------- radar: one chart, three layers ----------
+   The three layer hues are fixed for every theme (a layer keeps its colour when the theme changes) and stepped for day and night; checked with
+   the dataviz palette validator, all pairs: night #338ced #e76624 #00a888 (colour-blind ΔE ≥ 12.8, ≥ 3:1 on every night tile), day #2470d0
+   #d65a1c #00917a (ΔE ≥ 12.0, ≥ 3:1 on white and on the cream tiles). Each layer also has its own line style and point shape. Text stays in the
+   theme's ink, never in a layer colour. */
+.radar-tile { --radar-1: #338ced; --radar-2: #e76624; --radar-3: #00a888; gap: 14px; }
+:root[data-theme="light"] .radar-tile { --radar-1: #2470d0; --radar-2: #d65a1c; --radar-3: #00917a; }
 .radar-head .tt { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.radar-note { align-self: flex-start; padding: 8px 14px; border-radius: var(--r-sm); background: var(--soft); color: var(--ink); font-size: 14px; line-height: 1.6; }
-.radar-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 24px; }
-.radar { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
-.radar figcaption { display: flex; align-items: center; gap: 8px; font-size: 16px; }
-.radar-svg { width: 100%; max-width: 440px; height: auto; overflow: visible; }
-.radar-grid polygon { fill: none; stroke: var(--faint); stroke-opacity: .45; stroke-width: 1; }
-.radar-grid polygon:last-child { stroke-opacity: .8; }
-.radar-grid line { stroke: var(--faint); stroke-opacity: .45; stroke-width: 1; }
-.radar-area polygon { fill: color-mix(in srgb, var(--acc) 26%, transparent); stroke: var(--acc-t); stroke-width: 2.5; stroke-linejoin: round; }
-.radar-area.is-sample polygon { stroke-dasharray: 7 5; }
-.radar-area circle { fill: var(--acc-t); stroke: var(--tile); stroke-width: 2; }
-.radar-labels text { fill: var(--ink); font: 700 16px var(--sans); }
-.radar-stamp { fill: var(--ink); font: 800 22px var(--sans); letter-spacing: .08em; paint-order: stroke; stroke: var(--tile); stroke-width: 5px; stroke-linejoin: round; }
+.radar-note { align-self: flex-start; padding: 6px 12px; border-radius: var(--r-sm); background: var(--soft); color: var(--mute); font-size: 13px; line-height: 1.55; }
+.radar-legend { display: flex; flex-wrap: wrap; gap: 8px; }
+.radar-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 14px 4px 10px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--soft); color: var(--ink); font: 700 14px var(--sans); box-shadow: inset 0 0 0 1.5px var(--line); }
+.radar-toggle:hover { box-shadow: inset 0 0 0 1.5px var(--faint); }
+.radar-toggle[aria-pressed="false"] { background: transparent; color: var(--mute); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.radar-toggle[aria-pressed="false"] .radar-key { opacity: .35; }
+.radar-key { width: 30px; height: 14px; flex: none; overflow: visible; }
+.radar-key line { stroke-width: 2.5; stroke-linecap: round; }
+.radar-key.k1 { --c: var(--radar-1); } .radar-key.k2 { --c: var(--radar-2); } .radar-key.k3 { --c: var(--radar-3); }
+.radar-key line, .radar-key :not(line) { stroke: var(--c); }
+.radar-key :not(line) { fill: var(--c); stroke-width: 0; }
+
+.radar-body { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 12px 32px; align-items: start; }
+.radar { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.radar-plot { position: relative; width: 100%; max-width: 520px; margin: 0 auto; }
+.radar-svg { display: block; width: 100%; height: auto; }
+.radar-grid polygon { fill: none; stroke: var(--faint); stroke-opacity: .4; stroke-width: 1; }
+.radar-grid polygon:nth-child(5) { stroke-opacity: .75; }
+.radar-grid line { stroke: var(--faint); stroke-opacity: .4; stroke-width: 1; transition: stroke .2s ease, stroke-width .2s ease; }
+.radar-grid line.is-on { stroke: var(--ink); stroke-opacity: .85; stroke-width: 2; }
+.radar-layer { --c: var(--radar-1); transition: opacity .25s ease; }
+.radar-layer.k2 { --c: var(--radar-2); } .radar-layer.k3 { --c: var(--radar-3); }
+.radar-layer .area { fill: var(--c); fill-opacity: .14; stroke: var(--c); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.radar-layer :not(.area) { fill: var(--c); stroke: var(--tile); stroke-width: 2; }
+.radar-layer.is-off { opacity: 0; }
+.radar-hit polygon { fill: transparent; }
+.radar-axis { position: absolute; max-width: 7.6em; padding: 3px 7px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); cursor: pointer;
+  font: 700 14.5px/1.25 var(--sans); width: max-content; white-space: normal; }
+.radar-axis.is-start { text-align: left; } .radar-axis.is-end { text-align: right; } .radar-axis.is-mid { text-align: center; }
+.radar-axis:hover { background: var(--soft); }
+.radar-axis[aria-pressed="true"] { background: var(--soft); box-shadow: inset 0 -2.5px 0 var(--ink); }
+.radar-hint { color: var(--mute); font-size: 13px; text-align: center; }
+
+.radar-detail { min-width: 0; padding: 16px 18px; border-radius: var(--r-sm); background: var(--soft); }
+.radar-detail-h { margin: 0 0 10px; font-size: 17px; line-height: 1.4; color: var(--ink); }
+.radar-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.radar-row { display: flex; flex-direction: column; gap: 4px; }
+.radar-row + .radar-row { padding-top: 12px; border-top: 1px solid var(--line); }
+.radar-row-h { display: flex; align-items: center; gap: 8px; font-size: 14.5px; color: var(--ink); }
+.radar-v { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; color: var(--ink); }
+.radar-basis { margin: 0; color: var(--mute); font-size: 14px; line-height: 1.65; }
+.radar-refs { margin: 0; font-size: 13px; line-height: 1.7; color: var(--mute); }
+.radar-refs .cap-ref { font-weight: 600; }
+.radar-row.is-off { opacity: .55; }
+.radar-row.is-off .radar-key { opacity: .35; }
+
 .radar-data summary { cursor: pointer; font-weight: 700; font-size: 14.5px; color: var(--ink); width: max-content; max-width: 100%; }
 .radar-data summary:hover { color: var(--acc-t); }
+.radar-how { margin: 12px 0 0; display: grid; gap: 6px; font-size: 14px; line-height: 1.6; }
+.radar-how div { display: flex; flex-wrap: wrap; gap: 0 8px; }
+.radar-how dt { font-weight: 700; color: var(--ink); }
+.radar-how dd { margin: 0; color: var(--mute); }
 .radar-data .table-wrap { margin-top: 10px; }
+.radar-table td .radar-v { display: block; margin: 0 0 2px; }
+.radar-table td .radar-basis { display: block; font-size: 13px; line-height: 1.6; }
+.radar-table th[scope="row"] { color: var(--ink); font-weight: 700; min-width: 7em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .radar-layer, .radar-grid line { transition: none; }
+}
 
 /* ---------- tables (radar numbers, languages and tools) ---------- */
 .table-wrap { overflow-x: auto; }
-.radar-data table, .tools-table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.55; }
-.radar-data th, .radar-data td, .tools-table th, .tools-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-.radar-data thead th, .tools-table thead th { color: var(--mute); font-size: 13px; font-weight: 700; }
+.radar-table, .tools-table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.55; }
+.radar-table th, .radar-table td, .tools-table th, .tools-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.radar-table thead th, .tools-table thead th { color: var(--mute); font-size: 13px; font-weight: 700; }
 .tools-table tbody th { font-weight: 700; color: var(--ink); white-space: nowrap; }
 .tools-table tr.group th { padding: 14px 12px 6px; color: var(--mute); font-size: 12.5px; font-weight: 800; letter-spacing: .04em; border-bottom: 0; }
 .tools-table .lvl { white-space: nowrap; }
@@ -68,10 +118,10 @@
 
 @media (max-width: 900px) {
   .cap-wide .cap-body { grid-template-columns: minmax(0, 1fr); }
+  .radar-body { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
   .cap-belief { font-size: 16px; }
-  .radar-charts { grid-template-columns: minmax(0, 1fr); }
   /* the tools table becomes one block per row: name and level on a line, the projects under it */
   .tools-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .tools-table, .tools-table tbody { display: block; }
@@ -81,4 +131,12 @@
   .tools-table tr.group th { display: block; padding: 0; }
   .tools-table tbody th { white-space: normal; }
   .tools-table .used { grid-column: 1 / -1; }
+  /* the radar table: one block per axis, each value labelled with its layer */
+  .radar-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .radar-table, .radar-table tbody, .radar-table tr, .radar-table th, .radar-table td { display: block; }
+  .radar-table tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .radar-table th, .radar-table td { padding: 4px 0; border-bottom: 0; }
+  .radar-table td::before { content: attr(data-label); display: block; color: var(--mute); font-size: 12.5px; font-weight: 700; }
+  .radar-axis { font-size: 13px; padding: 2px 4px; max-width: 6.6em; }
+  .radar-detail { padding: 14px; }
 }
