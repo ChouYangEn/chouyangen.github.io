@@ -79,9 +79,14 @@ test('evidence counts quoted in the radar match the data they point at', () => {
   assert.match(basis('time', 'leading'), new RegExp(`${conv.length} of the ${deep.length} deep dives`));
   assert.deepEqual(site.radar.layers.find(l => l.id === 'time').scores.leading.projects.sort(), conv.map(p => p.slug).sort());
   const play = data.projects.filter(p => p.category === 'play').length;
-  const tools = data.projects.filter(p => p.category === 'tool').length;
+  const others = Object.values(Object.groupBy(data.projects.filter(p => p.category !== 'play'), p => p.category)).map(list => list.length);
   assert.match(basis('interest', 'games'), new RegExp(`Play has ${play} entries`));
-  assert.ok(play > tools, '"the most of any category" still holds');
+  assert.match(site.radar.layers.find(l => l.id === 'interest').scores.games.basis.zh, new RegExp(`「好玩的」分類有 ${play} 件`));
+  assert.ok(others.every(n => play > n), '"the most of any category" still holds');
+  const games = data.projects.filter(p => p.category === 'play' && p.type === 'game').length;
+  assert.match(basis('ability', 'games'), new RegExp(`^${games} games`));
+  assert.match(basis('time', 'games'), new RegExp(`\\(${games} games plus the 4D slicer, ${games + 1} in all\\)`));
+  assert.equal(site.radar.layers.find(l => l.id === 'time').scores.games.projects.length, games + 1, 'the time layer lists every game and the slicer');
   const ai = card(site, 'ai-agents').skills;
   assert.match(basis('ability', 'ai-agents'), new RegExp(`${ai.filter(s => s.status === 'known').length} of the ${ai.length} skill tags`));
 });

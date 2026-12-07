@@ -178,6 +178,27 @@ test('a game with modes keeps a board per mode', () => {
   assert.notEqual(dailySeed('sky-hop-patrol', DEC7), dailySeed('sky-hop', DEC7));
 });
 
+test('a game whose unit changed does not read its old runs as the new unit', () => {
+  const store = memory();
+  // Tiny Drive kept best times before its road trip, Sprout Crew kept seeds before its colony mode; both now keep points
+  assert.equal(GAMES['tiny-drive'].was, 'time');
+  assert.equal(GAMES['sprout-crew'].was, 'seeds');
+  store.setItem(keyOf('tiny-drive'), JSON.stringify({ v: 1, all: [{ s: 62, at: DEC7 }, { s: 75, at: DEC7 + 1 }], day: { key: '2026-12-07', list: [{ s: 62, at: DEC7 }] } }));
+  store.setItem(keyOf('sprout-crew'), JSON.stringify({ v: 1, all: [{ s: 12, t: 95, at: DEC7 }], day: { key: '', list: [] } }));
+  assert.deepEqual(load(store, 'tiny-drive'), emptyBoard(), 'an old board of times (no unit stored) reads as empty');
+  assert.equal(readBest(store, 'sprout-crew'), null, 'old seeds are not a points best on the hub');
+  const r = record(store, 'tiny-drive', { score: 40 }, DEC7 + 5);
+  assert.equal(r.rankAll, 1, 'the first points run is the best, not ranked under old times');
+  assert.equal(JSON.parse(store.getItem(keyOf('tiny-drive'))).u, 'points', 'the saved board says its unit');
+  assert.deepEqual(load(store, 'tiny-drive').all.map(e => e.s), [40]);
+  // a board saved in the current unit, and old boards of games whose unit never changed, still read as before
+  store.setItem(keyOf('paper-boat'), JSON.stringify({ v: 1, all: [{ s: 300, at: DEC7 }], day: { key: '', list: [] } }));
+  assert.equal(readBest(store, 'paper-boat').s, 300);
+  store.setItem(keyOf('paper-boat'), JSON.stringify({ v: 1, u: 'time', all: [{ s: 300, at: DEC7 }], day: { key: '', list: [] } }));
+  assert.equal(readBest(store, 'paper-boat'), null, 'a board marked with another unit is not read');
+  assert.deepEqual(parseBoard(JSON.stringify({ v: 1, all: [{ s: 3, at: DEC7 }], day: { key: '', list: [] } }), null).all.map(e => e.s), [3], 'no config: no unit check');
+});
+
 test('how scores read', () => {
   assert.equal(formatScore(points, { s: 1240 }), '1,240');
   assert.equal(formatScore(time, { s: 83.44 }), '1:23.4');

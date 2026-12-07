@@ -671,13 +671,13 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
 
 ### 計分板（`games/shared/scores.js`、`games/shared/scoreboard.js`）
 
-有分數的小遊戲（現在是天空小跳、小小開車、小紙船、點心小火車、接住小星星、芽芽小隊）都有一個**只存在這台裝置**的計分板。沒有後端、不連網、沒有帳號、沒有任何鑰匙；線上排行榜等擁有者開好帳號再做（下面「之後的線上榜」）。
+有分數的小遊戲（現在是天空小跳、小小開車、小紙船、點心小火車、接住小星星、芽芽小隊、城堡大作戰、蛋蛋小廚房、逃出蟻穴）都有一個**只存在這台裝置**的計分板。沒有後端、不連網、沒有帳號、沒有任何鑰匙；線上排行榜等擁有者開好帳號再做（下面「之後的線上榜」）。
 
-- **存什麼**：每個遊戲一個 localStorage 鍵 `gamescores.v1.<代號>`：「歷來」前 10 名、「今日」前 10 名（`{ v: 1, all: [...], day: { key: 'YYYY-MM-DD', list: [...] } }`），每筆是分數、時間戳、UTC 日期，可選的用時（芽芽小隊同顆數比快）、連擊、是不是每日關卡。`all[0]` 就是個人最佳。
+- **存什麼**：每個遊戲一個 localStorage 鍵 `gamescores.v1.<代號>`：「歷來」前 10 名、「今日」前 10 名（`{ v: 1, u: 單位, all: [...], day: { key: 'YYYY-MM-DD', list: [...] } }`），每筆是分數、時間戳、UTC 日期，可選的用時（同分比快）、連擊、是不是每日關卡。`all[0]` 就是個人最佳。
   分數 0 不算一局。存的內容壞掉（不是 JSON、欄位怪、太大）一筆一筆丟掉，整個讀不懂就當成空的；瀏覽器不讓存時照樣顯示這局的名次，卡片上寫「這局沒有存下來」。
 - **日期以 UTC 計**：「今日」和每日關卡都用 UTC 的日期，所以台灣是早上 8 點換日；同一天全世界拿到同一關。
 - **每日關卡**：`dailySeed(代號, 日期)` 用代號＋UTC 日期算出同一個數字，`mulberry32(seed)` 是跟 `Math.random` 一樣用法的固定亂數。只有關卡亂數能便宜地換掉、又不會弄出 bug 的遊戲才有：
-  點心小火車（野餐墊上的擺設與點心出現的位置）、接住小星星（哪種星星、從哪裡、什麼時候掉，金星星的時間；星星落下後怎麼躲、怎麼打瞌睡照舊隨機）。其他四個的場地本來就固定，只記分數。
+  點心小火車（野餐墊上的擺設與點心出現的位置）、接住小星星（哪種星星、從哪裡、什麼時候掉，金星星的時間；星星落下後怎麼躲、怎麼打瞌睡照舊隨機），還有天空小跳的天空巡邏、城堡大作戰、蛋蛋小廚房。其他的只記分數。
   點心出現的位置還會避開車頭，所以玩法不同時後面的點心會不一樣；星星的間隔也會跟著螢幕寬度變：「同一關」是同一張地圖、同一串出場順序，不是一模一樣的一局。
 - **畫面**：結算卡上加一行「今日第 n 名 · 歷來第 m 名」和「計分板」鈕（在「更多小遊戲／關於作者」上面），有每日關卡的遊戲在標題卡和結算卡多一個「每日關卡」開關。角落的「⋯」選單也有「計分板」。
   計分板是一個 `<dialog>`：「今日／歷來」兩個分頁（方向鍵可切）、個人最佳、剛玩的那局標「這一局」、「目前只存在這台裝置 · 日期以 UTC 計」，和要按兩次的「清除我的紀錄」（連遊戲自己舊的最佳一起清掉）。Esc、×、點外面關掉，焦點回到原來的按鈕。裡面的按鍵與觸控不會傳到遊戲。
@@ -695,6 +695,7 @@ window.GameScores?.record({ score, time, combo, daily: round?.daily });   // 每
 
   `data-lang="doc"`：遊戲自己有中英切換（跟著 `<html lang>`）；`data-legacy`：遊戲以前自己存的最佳（數字或 `{ s, t }`），第一次會搬進計分板。結算卡加 `data-scores`；有每日關卡的在標題卡放一個 `<div data-daily></div>`。
 - **一個遊戲有好幾種模式**（像天空小跳的「圈圈競速」和「天空巡邏」）：每個模式一個計分板。`GAMES` 多加一行 `'<代號>-<模式>': { …, of: '<代號>' }`（`of` 指回遊戲本身；遊戲本身那行就是第一個模式），遊戲在換模式時呼叫 `window.GameScores?.mode?.('<代號>-<模式>', '模式名稱')`，之後的 `round`／`record`／面板都用那個模式的板子。`modesOf(代號)` 列出一個遊戲的所有板子。
+- **換了計分單位**（小小開車從最佳時間改成分數、芽芽小隊從種子改成分數）：`GAMES` 那行加 `was: '<舊單位>'`。存檔會記下單位 `u`；沒有 `u` 的舊存檔當成 `was` 的單位，單位跟現在不同的板子讀成空的（舊的時間不會被當成分數排名），下一局存檔時蓋掉。
 - **之後的線上榜**：`scores.js` 最後寫了介面（`submitScore`、`fetchBoard`）和研究裡的安全要求（只有兩個具名 POST、伺服器產生暱稱、Turnstile、限流、每日總量、開關、不收文字、不存 IP），細節見 `docs/research/20261207-game-scoreboard.md`。現在沒有任何實作；本機的紀錄永遠先存，線上只是加在旁邊。
 - 測試：`tests/scores.test.mjs`（每日種子固定、前 10 名排序、壞資料、大小上限、每個有分數的遊戲都接好、沒有 innerHTML 和網路）。
 
@@ -708,7 +709,7 @@ window.GameScores?.record({ score, time, combo, daily: round?.daily });   // 每
    再拍一張真的遊戲畫面存成 `assets/games/<代號>.webp`（1280×800、跑真的遊戲拍，規則見 `docs/design/showcase-card-template.md`），在作品那一筆寫 `"cover": "assets/games/<代號>.webp"`：
    遊戲總覽的卡片和作品頁的卡片都用這一張（`tests/games.test.mjs` 會檢查檔案與 `cover` 對得上）。還沒拍就先不寫 `cover`，總覽會先用畫的那張。
 6. **小選單**：在遊戲的 `</body>` 前加 `<script type="module" src="../shared/promo.js" data-corner="tr"></script>`（`playground/` 底下用 `../../games/shared/promo.js`），把角落放在不擋遊戲按鈕的地方；暫停卡與結算卡加 `data-promo`。`tests/games.test.mjs` 會檢查每個遊戲都有載入。
-7. **計分板**（有分數的遊戲；筆記與模擬不要）：`games/shared/scores.js` 的 `GAMES` 加一行（`order` 高分好或低分好、`unit` 分數／時間／種子、`daily` 有沒有每日關卡）；promo.js 後面加 `scoreboard.js` 的 script（`data-game`），結算卡加 `data-scores`，每局結束呼叫 `window.GameScores?.record(...)`。要每日關卡時，每局開始呼叫 `window.GameScores?.round()`，把關卡用到的 `Math.random` 換成它的 `random`（只換關卡，不換特效和聲音），標題卡放 `<div data-daily></div>`。細節在上面「計分板」；`tests/scores.test.mjs` 會檢查。
+7. **計分板**（有分數的遊戲；筆記與模擬不要）：`games/shared/scores.js` 的 `GAMES` 加一行（`order` 高分好或低分好、`unit` 分數／時間／種子、`daily` 有沒有每日關卡；改了已上線遊戲的 `unit` 時加 `was`）；promo.js 後面加 `scoreboard.js` 的 script（`data-game`），結算卡加 `data-scores`，每局結束呼叫 `window.GameScores?.record(...)`。要每日關卡時，每局開始呼叫 `window.GameScores?.round()`，把關卡用到的 `Math.random` 換成它的 `random`（只換關卡，不換特效和聲音），標題卡放 `<div data-daily></div>`。細節在上面「計分板」；`tests/scores.test.mjs` 會檢查。
 8. 跑 `node --test "tests/*.test.mjs"` 和 `node tools/check-site.mjs`，再開 `games/` 看一次。
 
 外部遊戲只要 3、4、5（`url` 寫 `https://…`），沒有 1、2、6、7。

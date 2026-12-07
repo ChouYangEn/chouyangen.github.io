@@ -77,7 +77,7 @@ const CSS = `
 .gs-rank{font-weight:800;opacity:.75;font-variant-numeric:tabular-nums}
 .gs-val{font-weight:800;font-variant-numeric:tabular-nums}
 .gs-meta{grid-column:2;font-size:12px;opacity:.75}
-.gs-chip{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;background:#ffd166;color:#14161c;font-size:11px;font-weight:800;line-height:1.6}
+.gs-chip{display:inline-block;margin-left:2px;padding:0 7px;border-radius:999px;background:#ffd166;color:#14161c;font-size:11px;font-weight:800;line-height:1.6}
 .gs-empty{margin:6px 0;opacity:.8}
 .gs-note{margin:12px 0 8px;font-size:12px;opacity:.7}
 .gs-clear{padding:7px 12px;border:1.5px solid rgba(255,255,255,.4);border-radius:999px;background:transparent;color:#fff;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer}
@@ -200,11 +200,12 @@ function mount() {
       mode === 'today' ? { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } : { year: 'numeric', month: '2-digit', day: '2-digit' });
     const meta = [when];
     if (e.x?.combo) meta.push(t('combo', { n: e.x.combo }));
+    // the ' ' between the parts is not drawn (white space between grid items), but keeps the row's text apart: "1 8,285 …", not "18,285…"
     return make('li', { class: me ? 'gs-me' : null, 'aria-current': me ? 'true' : null },
-      make('span', { class: 'gs-rank' }, String(rank)),
-      make('span', { class: 'gs-val' }, formatScore(config, e, lang())),
-      make('span', { class: 'gs-meta' }, meta.join(' · '), e.daily ? make('span', { class: 'gs-chip' }, t('dailyChip')) : null,
-        me ? make('span', { class: 'gs-chip' }, t('thisRun')) : null));
+      make('span', { class: 'gs-rank' }, String(rank)), ' ',
+      make('span', { class: 'gs-val' }, formatScore(config, e, lang())), ' ',
+      make('span', { class: 'gs-meta' }, meta.join(' · '), e.daily ? ' ' : null, e.daily ? make('span', { class: 'gs-chip' }, t('dailyChip')) : null,
+        me ? ' ' : null, me ? make('span', { class: 'gs-chip' }, t('thisRun')) : null));
   }
   function paintPanel(said = '') {
     const board = load(store(), slug), best = bestOf(board), today = todayOf(board);

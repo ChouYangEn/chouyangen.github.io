@@ -637,8 +637,8 @@
           "games": {
             "value": 3,
             "basis": {
-              "zh": "6 款遊戲都是單檔、不用函式庫的 WebGL2 或 Canvas 2D；整座小鎮一次繪製、上千格一次 instanced 繪製；接住小星星每幀約 1 ms。但還沒有深潛，各裝置的幀率待補。",
-              "en": "6 games, each one file of plain WebGL2 or Canvas 2D with no libraries; a whole town in one draw call, a thousand tiles in one instanced draw; Catch the Little Star takes about 1 ms a frame. No deep dives yet, and per-device frame rates are still to be added."
+              "zh": "9 款遊戲都是不用函式庫的 WebGL2 或 Canvas 2D，7 款是單檔、小小開車和芽芽小隊拆成幾個 ES 模組；整座小鎮一次繪製、上千格一次 instanced 繪製；接住小星星每幀約 1 ms。但還沒有深潛，各裝置的幀率待補。",
+              "en": "9 games, all plain WebGL2 or Canvas 2D with no libraries, 7 of them one file each and Tiny Drive and Sprout Crew split into a few ES modules; a whole town in one draw call, a thousand tiles in one instanced draw; Catch the Little Star takes about 1 ms a frame. No deep dives yet, and per-device frame rates are still to be added."
             },
             "projects": ["sky-hop", "tiny-drive", "catch-star"]
           },
@@ -726,10 +726,21 @@
           "games": {
             "value": 3,
             "basis": {
-              "zh": "件數多（6 款遊戲加四維切片機共 7 件），但每件都小；這個網站的 repo 不在 activity.json 裡，算不到天數。",
-              "en": "Many pieces (6 games plus the 4D slicer, 7 in all), but each one is small; this site's repo is not in activity.json, so there is no active-day count."
+              "zh": "件數多（9 款遊戲加四維切片機共 10 件），但每件都小；這個網站的 repo 不在 activity.json 裡，算不到天數。",
+              "en": "Many pieces (9 games plus the 4D slicer, 10 in all), but each one is small; this site's repo is not in activity.json, so there is no active-day count."
             },
-            "projects": ["sky-hop", "tiny-drive", "catch-star", "paper-boat", "snack-train", "sprout-crew", "4d-slicer"]
+            "projects": [
+              "sky-hop",
+              "tiny-drive",
+              "catch-star",
+              "paper-boat",
+              "snack-train",
+              "sprout-crew",
+              "castle-clash",
+              "egg-kitchen",
+              "nest-escape",
+              "4d-slicer"
+            ]
           },
           "data-quant": {
             "value": 2,
@@ -883,7 +894,8 @@
       },
       "url": "games/tiny-drive/",
       "placeholder": false,
-      "icon": "car"
+      "icon": "car",
+      "titleCard": true
     },
     {
       "id": "paper-boat",

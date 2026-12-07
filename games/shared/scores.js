@@ -2,7 +2,8 @@
 // The panel that shows it lives in scoreboard.js; the games hub reads the personal best from here too.
 //
 // What is kept, per game, in this browser only (localStorage key `gamescores.v1.<slug>`):
-//   { v: 1, all: [entry…], day: { key: 'YYYY-MM-DD', list: [entry…] } }
+//   { v: 1, u: unit, all: [entry…], day: { key: 'YYYY-MM-DD', list: [entry…] } }
+//   u    — the unit the runs were measured in (GAMES[slug].unit when saved); a board in another unit is not read (see `was` below)
 //   all  — the 10 best runs ever on this device ("歷來 / All-time"; all[0] is the personal best)
 //   day  — the 10 best runs of one UTC day ("今日 / Today"); a new day starts an empty list
 //   entry — { s: score, t?: seconds (tie-break, fewer wins), at: epoch ms, day: 'YYYY-MM-DD' (UTC), daily?: true, x?: { combo? } }
@@ -25,14 +26,16 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
  * unit: how the score reads ('points', 'time' in seconds, 'seeds' with a time tie-break); daily: the game offers "today's run".
  * Adding a game: one line here, then core/README.md "加一個遊戲" step 7.
  * of: this row is another mode of that game (its own board, same page); the page switches with GameScores.mode().
+ * was: the unit this game's board used before its unit changed. Boards saved without `u` are taken to be in it, and a board whose unit
+ *   is not the current one is read as empty (old best times are not points), so the next run starts a fresh board over it.
  */
 export const GAMES = {
   'sky-hop': { order: 'low', unit: 'time', daily: false },
-  'tiny-drive': { order: 'high', unit: 'points', daily: false },
+  'tiny-drive': { order: 'high', unit: 'points', daily: false, was: 'time' },
   'paper-boat': { order: 'high', unit: 'points', daily: false },
   'snack-train': { order: 'high', unit: 'points', daily: true },
   'catch-star': { order: 'high', unit: 'points', daily: true },
-  'sprout-crew': { order: 'high', unit: 'points', daily: false },
+  'sprout-crew': { order: 'high', unit: 'points', daily: false, was: 'seeds' },
   'sky-hop-patrol': { order: 'high', unit: 'points', daily: true, of: 'sky-hop' },
   'castle-clash': { order: 'high', unit: 'points', daily: true },
   'egg-kitchen': { order: 'high', unit: 'points', daily: true },
@@ -113,6 +116,7 @@ export function parseBoard(text, config) {
   let raw;
   try { raw = JSON.parse(text); } catch { return emptyBoard(); }
   if (!raw || typeof raw !== 'object' || raw.v !== VERSION) return emptyBoard();
+  if (config && (typeof raw.u === 'string' ? raw.u : config.was ?? config.unit) !== config.unit) return emptyBoard();   // runs in another unit
   const key = typeof raw.day?.key === 'string' && DAY.test(raw.day.key) ? raw.day.key : '';
   return { v: VERSION, all: tidy(raw.all, config), day: { key, list: key ? tidy(raw.day.list, config).filter(e => e.day === key) : [] } };
 }
@@ -145,9 +149,10 @@ export function load(storage, slug) {
   try { text = storage?.getItem(keyOf(slug)) ?? null; } catch { /* storage blocked */ }
   return parseBoard(text, config);
 }
-/** Saves a board; false when storage refuses (private mode, full, blocked frame): the run still shows for this visit. */
+/** Saves a board, marked with the game's unit; false when storage refuses (private mode, full, blocked frame): the run still shows for this visit. */
 export function save(storage, slug, board) {
-  try { storage.setItem(keyOf(slug), serialize(board)); return true; } catch { return false; }
+  const unit = configOf(slug)?.unit;
+  try { storage.setItem(keyOf(slug), serialize(unit ? { v: board.v, u: unit, all: board.all, day: board.day } : board)); return true; } catch { return false; }
 }
 /** Records a finished run and saves it. Returns addRun's result plus { saved }, or null. */
 export function record(storage, slug, run, now = Date.now()) {
