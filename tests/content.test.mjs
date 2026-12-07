@@ -134,6 +134,14 @@ test('each game has a folder with a README, a project entry and a play slot with
   assert.match(fail(s => { s.play[0].controls.en = ''; }), /操作提示（controls）要中英文都填/);
   // a game whose folder has no README (apps/guitar/ has none)
   assert.match(fail((s, d) => { game(d).url = 'apps/guitar/'; s.play[0].url = 'apps/guitar/'; }), /apps\/guitar\/ 裡要有 README\.md/);
+  assert.match(fail(s => { s.play[0].titleCard = 'yes'; }), /titleCard 只能是 true 或 false/);
+  assert.match(fail(s => { s.play[0].url = 'games/sky-hop/index.html'; }), /url 要跟作品清單一樣/);
+  assert.match(fail((s, d) => { game(d).url = 'games/sky-hop/index.html'; s.play[0].url = 'games/sky-hop/index.html'; }), /網址要是遊戲自己的資料夾/);
+  // external games: https only, no folder or README needed
+  const external = url => (s, d) => { game(d).url = url; s.play[0].url = url; };
+  assert.equal(fail(external('https://games.example/sky-hop/')), '');
+  assert.match(fail(external('http://games.example/sky-hop/')), /外部遊戲的網址只能是 https:\/\//);
+  assert.match(fail(external('javascript:alert(1)')), /外部遊戲的網址只能是 https:\/\//);
   // a placeholder slot needs no project
   assert.equal(fail(s => { s.play.push({ id: 'soon', label: { zh: '之後', en: 'Later' }, text: null, url: null, placeholder: true }); }), '');
 });

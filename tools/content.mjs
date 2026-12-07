@@ -403,6 +403,7 @@ function validateExtras(site, errors, local) {
 /**
  * 每個遊戲（data/lab-projects.json 裡分類 play 的作品）這幾樣要對得上（見 core/README.md「加一個遊戲」）：自己的資料夾（url）、
  * 資料夾裡的 README.md、作品清單的一筆、site.json play 的一格（id＝作品代號、url 一樣、不是待補、有 icon 和 controls）。
+ * 外部遊戲（url 是別的網站）沒有資料夾和 README，網址只能是 https://。
  * 反過來，play 裡不是待補的格子也要在作品清單裡有一筆。沒有 play 分類或 site.play 時不檢查。
  */
 function validateGames(site, data, errors, root) {
@@ -417,8 +418,14 @@ function validateGames(site, data, errors, root) {
     bad(slot.placeholder !== true, `${at}：site.json play 那一格不能是待補`);
     bad(typeof slot.icon === 'string' && slot.icon !== '', `${at}：site.json play 那一格要有 icon（遊戲總覽和作品頁的小圖）`);
     bad(both(slot.controls), `${at}：site.json play 那一格要有操作提示 controls（中英文）`);
-    if (safeUrl(p.url) && !isRemote(p.url) && p.url.endsWith('/')) {
-      bad(existsSync(join(root, fileOf(p.url), 'README.md')), `${at}：資料夾 ${p.url} 裡要有 README.md（玩法、操作和日期）`);
+    bad(slot.titleCard === undefined || typeof slot.titleCard === 'boolean', `${at}：titleCard 只能是 true 或 false（遊戲自己有標題卡＝true），不要就不寫`);
+    if (typeof p.url !== 'string') continue;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(p.url) || p.url.startsWith('//')) {
+      // an external game (another site): https only; it opens after a leave-the-site confirm on the hub
+      bad(isRemote(p.url) && /^https:\/\/[^/?#\s]+/i.test(p.url), `${at}：外部遊戲的網址只能是 https:// 開頭的完整網址`);
+    } else if (safeUrl(p.url)) {
+      bad(p.url.endsWith('/'), `${at}：網址要是遊戲自己的資料夾，像 games/${p.slug}/`);
+      if (p.url.endsWith('/')) bad(existsSync(join(root, fileOf(p.url), 'README.md')), `${at}：資料夾 ${p.url} 裡要有 README.md（玩法、操作和日期）`);
     }
   }
   for (const s of site.play) {
@@ -896,14 +903,22 @@ export function inside(base, rel) {
 
 /** 頁面標記裡指向本地、卻找不到的 src／href／poster。file 是頁面的位置，root 是網站資料夾（/ 開頭的連結從這裡算）。 */
 export function brokenLinks(html, file, root = '.') {
-  const markup = html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi, m => m.slice(0, m.indexOf('>') + 1)).replace(/<!--[\s\S]*?-->/g, '');
+  let markup = html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi, m => m.slice(0, m.indexOf('>') + 1)).replace(/<!--[\s\S]*?-->/g, '');
+  // a relative <base href> (games/index.html uses "../") moves where the page's relative addresses start
+  let dir = dirname(file);
+  const base = markup.match(/<base\b[^>]*\shref\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/i);
+  if (base) {
+    const href = (base[1] ?? base[2]).trim();
+    if (href && !/^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(href)) dir = resolve(dir, href);
+    markup = markup.replace(base[0], '');
+  }
   const broken = [];
   for (const [, a, b] of markup.matchAll(/\s(?:src|href|poster)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
     const url = (a ?? b).trim();
     if (!url || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\?)/i.test(url)) continue;
     const path = fileOf(url);
     if (path === null) { broken.push(url); continue; }
-    let target = path.startsWith('/') ? join(root, path) : resolve(dirname(file), path);
+    let target = path.startsWith('/') ? join(root, path) : resolve(dir, path);
     if (existsSync(target) && statSync(target).isDirectory()) target = join(target, 'index.html');
     if (!existsSync(target)) broken.push(url);
   }

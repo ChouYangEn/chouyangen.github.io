@@ -7,6 +7,7 @@ import { buildPosts, filterPosts, bodyFile, yearsOf } from './posts.js';
 import { buildLog, buildCategories } from './log.js';
 import { buildTopics } from './topics.js';
 import { parseMarkdown, renderMarkdown } from './markdown.js';
+import { gamesOf, playTarget } from './games.js';
 
 const ROOT = new URL('../', import.meta.url);
 const LANG_KEY = 'site-lang';
@@ -200,10 +201,16 @@ const externalAttrs = (site, href) => ({ href, target: '_blank', rel: 'noopener'
  *   並用 aria-describedby 讓螢幕閱讀器念出「在新分頁開啟」。不會動到 children，版型照原本的方式放文字。
  * - 網站裡的作品：在頁內的作品檢視窗打開（openProject）；按 Ctrl／Shift／中鍵照一般連結。
  * - 網站裡的其他網址字串：一般連結。
+ * - 遊戲（分類 play）：沒有自己標題卡的、和外部遊戲，先到遊戲總覽的介紹頁（games/?game=<代號>，core/games.js 的 playTarget）；
+ *   外部遊戲在那裡按「開始玩」會先問一次才離開網站。介紹頁自己的「開始玩」給 { intro: false }，直接打開。
  */
-export function linkAttrs(site, target) {
+export function linkAttrs(site, target, { intro = true } = {}) {
   if (typeof target === 'string') return isExternal(target) ? externalAttrs(site, target) : { href: new URL(target, ROOT).href };
   const project = target;
+  if (intro && project?.category === 'play') {
+    const where = playTarget(gamesOf(site.play, site.projects).find(g => g.id === project.slug));
+    if (where.intro) return { href: new URL(where.href, ROOT).href };
+  }
   if (project.external) return externalAttrs(site, project.url);
   return {
     href: project.url,

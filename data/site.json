@@ -609,7 +609,8 @@
       },
       "url": "games/sky-hop/",
       "placeholder": false,
-      "icon": "drone"
+      "icon": "drone",
+      "titleCard": true
     },
     {
       "id": "tiny-drive",
@@ -639,7 +640,8 @@
       },
       "url": "games/paper-boat/",
       "placeholder": false,
-      "icon": "boat"
+      "icon": "boat",
+      "titleCard": true
     },
     {
       "id": "snack-train",
@@ -654,7 +656,8 @@
       },
       "url": "games/snack-train/",
       "placeholder": false,
-      "icon": "train"
+      "icon": "train",
+      "titleCard": true
     },
     {
       "id": "4d-slicer",
@@ -684,7 +687,8 @@
       },
       "url": "playground/crazy-game/",
       "placeholder": false,
-      "icon": "star"
+      "icon": "star",
+      "titleCard": true
     },
     {
       "id": "sprout-crew",
@@ -699,7 +703,8 @@
       },
       "url": "games/sprout-crew/",
       "placeholder": false,
-      "icon": "sprout"
+      "icon": "sprout",
+      "titleCard": true
     },
     {
       "id": "balance-bot",
