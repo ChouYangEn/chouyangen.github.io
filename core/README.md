@@ -170,6 +170,11 @@ project.live                // { stars, pushedAt, archived, url, release: { tag,
 - **展示卡**：首頁精選的兩種卡（介紹卡 intro、滿版卡 bleed）是正式樣板，規格、欄位與要／不要寫在 [`docs/design/showcase-card-template.md`](../docs/design/showcase-card-template.md)。
 - **截圖 `cover`**：真的介面截圖。作品牆的卡片有 `cover` 就把它放在卡片最上面（滿版、不淡化；寬卡裁成上緣的一條），標誌照樣在下面；沒有就只有標誌，不另外畫圖。遊戲的 `cover` 是遊戲畫面截圖 `assets/games/<代號>.webp`，遊戲總覽的卡片用同一張。
 - **合集 `members`**：一件作品底下的多個小作品（例如 PersonalToolZoo 的工具）。作品牆只佔一張寬卡（列出成員的標誌），點進作品頁看全部：有真截圖的用滿版卡，其餘用小卡；每個成員連到自己的原始碼資料夾；有 `download` 的成員，作品頁另有一排「下載」按鈕連到它的 GitHub 發佈頁。加一個工具＝在 `members` 加一筆，格式見樣板文件。
+- **站長推薦 `rating`**（2026-12-07）：作品或合集成員都可以寫 `"rating": 1`～`5`（整數），意思是**我自己覺得它多好、多有用**，是個人推薦，不是別人的評分、也不是下載數。
+  畫面上是標誌旁邊一顆小小的金色標籤「推薦 ★★★★☆」（英文 Pick），滑鼠停著或螢幕閱讀器會說「站長推薦 4/5：我自己覺得它多好用」。
+  用星星不用愛心：亮／暗一排星一眼就讀成分數，愛心讀起來像「收藏、喜歡」。
+  出現在：合集作品頁的成員卡（滿版卡在版本·標籤那行下面、小卡在標誌旁邊）、作品頁（`gallery.html`）的卡片、首頁的展示卡與小卡、作品頁開頭（標誌那一行）。
+  **沒寫就不畫**，不補數字；`check-site` 擋掉不是 1–5 整數的值（`null` 等於沒寫）。程式：`core/gallery.js` 的 `ratingOf`、`RATING_MAX`，`layout/chapters.js` 的 `ratingBadge`、`markRow`、`withRating`（整張卡是一個連結時，把推薦加進連結的 `aria-label`）。
 
 ## 作品怎麼打開
 

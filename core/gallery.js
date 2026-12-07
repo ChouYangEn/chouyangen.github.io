@@ -143,3 +143,13 @@ export function techTags(project, n = 2) {
   const same = new Set([project.type, project.category].filter(Boolean).map(x => String(x).toLowerCase()));
   return (Array.isArray(project.tags) ? project.tags : []).filter(t => !same.has(String(t).toLowerCase())).slice(0, n);
 }
+
+// ---- the owner's rating ----
+
+/** 作品或合集成員的「站長推薦」最高幾顆星：`rating` 是 1–5 的整數，我自己覺得它多好、多有用。 */
+export const RATING_MAX = 5;
+/** 一件作品（或合集成員）的推薦星數；沒寫、或不是 1–RATING_MAX 的整數就是 null（卡片上不畫，不會補一個數字）。 */
+export function ratingOf(item) {
+  const n = item?.rating;
+  return Number.isInteger(n) && n >= 1 && n <= RATING_MAX ? n : null;
+}
