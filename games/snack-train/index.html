@@ -44,19 +44,21 @@
     font-weight: 700; color: rgba(59,51,85,.8); background: rgba(255,248,239,.75); padding: 5px 12px; border-radius: 999px;
     pointer-events: none; transition: opacity 1s; white-space: nowrap; }
   #pad { position: fixed; display: none; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
-    width: 186px; height: 186px; pointer-events: none; }
+    width: 174px; height: 174px; pointer-events: none; }
   body.touch #pad { display: block; }
+  body.touch.menu #pad { display: none; }
   body.touch #hint { display: none; }
   @media (max-aspect-ratio: 1/1) { #pad { right: 50%; transform: translateX(50%); } }
-  .dp { position: absolute; width: 64px; height: 64px; border: 0; border-radius: 22px; background: rgba(255,248,239,.82);
+  .dp { position: absolute; width: 60px; height: 60px; border: 0; border-radius: 20px; background: rgba(255,248,239,.55);
     box-shadow: 0 4px 0 rgba(59,51,85,.25); pointer-events: auto; touch-action: none; display: grid; place-items: center;
     color: var(--ink); padding: 0; }
   .dp svg { width: 28px; height: 28px; }
   .dp.on { transform: translateY(3px); box-shadow: 0 1px 0 rgba(59,51,85,.25); background: #ffd166; }
-  .dp.u { left: 61px; top: 0; } .dp.d { left: 61px; bottom: 0; } .dp.l { left: 0; top: 61px; } .dp.r { right: 0; top: 61px; }
+  .dp.u { left: 57px; top: 0; } .dp.d { left: 57px; bottom: 0; } .dp.l { left: 0; top: 57px; } .dp.r { right: 0; top: 57px; }
   .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 16px;
     background: radial-gradient(ellipse at center, rgba(255,240,230,.25), rgba(59,51,85,.32)); }
   .overlay.show { display: flex; }
+  @media (max-aspect-ratio: 1/1) { #title { align-items: flex-end; padding-bottom: max(24px, env(safe-area-inset-bottom)); } }
   .card { background: var(--cream); border-radius: 26px; padding: 22px 22px 18px; max-width: 360px; width: 100%;
     box-shadow: 0 8px 0 rgba(59,51,85,.22), 0 20px 50px rgba(59,51,85,.25); text-align: center; animation: cardIn .35s cubic-bezier(.3,1.6,.5,1); }
   @keyframes cardIn { from { transform: scale(.85) translateY(10px); opacity: 0; } }
@@ -83,7 +85,7 @@
   @media (prefers-reduced-motion: reduce) { .card, .pill, #combo.show, .bump { animation: none !important; } }
 </style>
 </head>
-<body>
+<body class="menu">
 <canvas id="c" tabindex="0" aria-label="Snack Train game"></canvas>
 <div id="hud">
   <div class="pill" id="scorePill"><small>Score</small><span id="score">0</span></div>
@@ -104,7 +106,7 @@
 </div>
 <div id="title" class="overlay show"><div class="card">
   <div class="logo">Snack<span>Train</span></div>
-  <p class="sub">Your toy train lays its own track. Grab snacks to add wagons,<br>and don't bump into your tail or the picnic!</p>
+  <p class="sub">Your toy train lays its own track. Grab snacks to add wagons, and don't bump into your tail or the picnic!</p>
   <ul class="keys deskkeys">
     <li><b>W A S D</b> or <b>arrows</b> steer</li>
     <li><b>P</b> pause &nbsp; <b>M</b> sound</li>
@@ -284,7 +286,7 @@ const BLOB_FS = `#version 300 es
 precision mediump float;
 in vec2 vQ; in float vA; out vec4 o;
 void main() { float d = length(vQ);
-  if (vA < 0.) { o = vec4(1., .96, .72, -vA * smoothstep(.5, .72, d) * (1. - smoothstep(.8, 1., d))); return; }   // snack halo
+  if (vA < 0.) { o = vec4(1., .96, .72, -vA * smoothstep(.45, .7, d) * (1. - smoothstep(.78, 1., d))); return; }   // snack halo
   o = vec4(.24, .16, .32, vA * (1. - smoothstep(.3, 1., d))); }`;
 const P = { main: program(MAIN_VS, LIT_FS), ground: program(GROUND_VS, LIT_FS), track: program(TRACK_VS, LIT_FS), blob: program(BLOB_VS, BLOB_FS) };
 
@@ -418,7 +420,7 @@ const ITEMS = [
   { name: 'juice box', size: 1, shadow: .3, build(b) {
     b.box(-.15, 0, -.11, .15, .46, .11, C('#ffb347'));
     b.box(-.155, .16, -.115, .155, .32, .115, C('#fffaf3'));
-    b.lathe([[.06, .17], [.06, .31], [0, .31]], 6, C('#ff9f43'), X(T(0, 0, .116), RX(PI / 2), T(0, -.12, 0)));
+    b.box(-.06, .19, .112, .06, .29, .12, C('#ff7a3d')); b.box(-.015, .29, .112, .015, .32, .12, C('#59c96b'));
     b.box(-.015, .46, -.015, .015, .62, .015, C('#ff7eb6'), X(T(.07, 0, 0), RZ(-.2)));
   } },
   { name: 'apple', size: 1, shadow: .3, build(b) {
@@ -428,7 +430,7 @@ const ITEMS = [
   } },
   { name: 'jam jar', size: 1, shadow: .3, build(b) {
     b.lathe([[0, 0], [.14, 0], [.16, .05], [.16, .27], [.13, .3], [0, .3]], 10, C('#e8456b'));
-    b.lathe([[0, .29], [.2, .29], [.17, .34, C('#ffffff')], [.12, .38], [0, .39]], 10, (i, s) => s % 2 ? C('#ff6f8e') : C('#ffffff'));
+    b.lathe([[0, .29], [.2, .29], [.17, .34, C('#ffffff')], [.12, .38], [0, .39]], 10, (i, s) => s % 2 ? C('#5aa9e6') : C('#ffffff'));
     b.box(-.09, .1, .155, .09, .2, .165, C('#fff3de'));
   } },
   { name: 'teapot', size: 1, shadow: .34, build(b) {
@@ -525,6 +527,14 @@ function pool(n, mb) { const buf = ibuf(n * 8); return { n, buf, inst: new Float
   life: new Float32Array(n), max: new Float32Array(n), size: new Float32Array(n), col: new Float32Array(n * 3), next: 0,
   mesh: vao(mb, [[buf, 2, 4, 32, 0], [buf, 3, 4, 32, 16]]) }; }
 const crumbs = pool(120, buildCube()), steam = pool(40, buildPuff());
+// butterflies: one wing mesh drawn mirrored, flapping around the body axis
+function buildWing() { const b = new MB();
+  b.prism([[.0, .0], [.07, .03], [.11, .12], [.05, .17], [-.01, .12]], -.004, .004, K.swap, RX(PI / 2));
+  b.prism([[-.0, .0], [-.01, .1], [-.06, .12], [-.09, .06], [-.05, .01]], -.004, .004, K.swap, RX(PI / 2));
+  b.box(-.06, -.012, -.01, .06, .012, .0, K.ink); return b; }
+const wingMesh = vao(buildWing());
+const flyCols = ['#ffd166', '#b39ddb', '#8fd3ff', '#ff9fc4'].map(C);
+const flies = flyCols.map((col, k) => ({ col, cx: (k % 2 ? 1 : -1) * (2 + k), cz: (k < 2 ? -1 : 1) * (2 + k * .7), r: 2 + k * .6, w: (.25 + k * .05) * (k % 2 ? 1 : -1), ph: k * 1.9 }));
 const MAXB = 160, blobInst = new Float32Array(MAXB * 4), blobBuf = ibuf(MAXB * 4);
 const blobMesh = vao(buildQuad(), [[blobBuf, 2, 4, 16, 0]]);
 gl.vertexAttrib4f(2, 0, 0, 0, 1); gl.vertexAttrib4f(3, 0, 0, 0, 0);   // defaults for non-instanced main draws
@@ -731,16 +741,17 @@ function finish() {
   $('#finalSnacks').textContent = `${eaten} snack${eaten === 1 ? '' : 's'}`;
   $('#newBest').classList.toggle('show', isBest && score > 0);
   $('#bestOver').textContent = `Best: ${best}`;
-  $('#over').classList.add('show');
+  $('#over').classList.add('show'); document.body.classList.add('menu'); updateHud(true);
   setTimeout(() => $('#againBtn').focus({ preventScroll: true }), 50);
 }
 function start() {
   audio(); resetRound(); state = 'play';
   for (const id of ['#title', '#over', '#paused']) $(id).classList.remove('show');
+  document.body.classList.remove('menu');
   toast('Ready...', .9); sfx.whistle(); cv.focus({ preventScroll: true });
 }
-function pause() { if (state !== 'play') return; state = 'paused'; $('#paused').classList.add('show'); }
-function resume() { if (state !== 'paused') return; state = 'play'; $('#paused').classList.remove('show'); audio(); cv.focus({ preventScroll: true }); }
+function pause() { if (state !== 'play') return; state = 'paused'; $('#paused').classList.add('show'); document.body.classList.add('menu'); }
+function resume() { if (state !== 'paused') return; state = 'play'; $('#paused').classList.remove('show'); document.body.classList.remove('menu'); audio(); cv.focus({ preventScroll: true }); }
 
 const KEYS = { ArrowUp: 3, KeyW: 3, ArrowDown: 1, KeyS: 1, ArrowLeft: 2, KeyA: 2, ArrowRight: 0, KeyD: 0 };
 addEventListener('keydown', e => {
@@ -793,7 +804,7 @@ function updateHud(force) {
   const sec = Math.ceil(timeLeft);
   if (sec !== hudTime || force) { hudTime = sec; $('#time').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
     $('#timePill').classList.toggle('low', sec <= 10 && state === 'play'); }
-  const cm = now - lastEat < 4.5 && combo > 0 ? Math.min(1 + combo, 5) : 0;
+  const cm = state === 'play' && now - lastEat < 4.5 && combo > 0 ? Math.min(1 + combo, 5) : 0;
   if (cm !== hudCombo || force) { hudCombo = cm; const el = $('#combo'); el.textContent = `x${cm} combo`; el.classList.remove('show'); if (cm) { void el.offsetWidth; el.classList.add('show'); } }
 }
 function bumpEl(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
@@ -944,7 +955,8 @@ function render() {
   const sh = shake > 0 ? shake * shake * .6 : 0;
   camEX = camX + (sh ? Math.sin(now * 61) * sh : 0); camEY = Math.sin(pitch) * dist; camEZ = camZ + Math.cos(pitch) * dist + (sh ? Math.cos(now * 53) * sh : 0);
   fogN = dist + 5; fogF = dist + 28;
-  persp(PR, fov, aspect, .5, 120); lookAt(VW, camEX, camEY, camEZ, camX, 0, camZ); mul4(VP, PR, VW);
+  const lz = camZ + (portrait ? 1.5 : 0); camEZ += lz - camZ;
+  persp(PR, fov, aspect, .5, 120); lookAt(VW, camEX, camEY, camEZ, camX, 0, lz); mul4(VP, PR, VW);
 
   // ground cells
   const g = P.ground; setLit(g);
@@ -977,7 +989,7 @@ function render() {
     if (s.expire - now < 2.2 && Math.sin(now * 22) < 0) continue;
     const x = cxOf(s.i), z = czOf(s.j), bob = RM ? 0 : Math.sin(now * 3 + s.i * 1.7) * .04;
     draw(snackMeshes[s.type], model(MD, x, .1 + bob, z, now * 1.4 + s.j, sc));
-    blob(x, z, .34, .22); blob(x, z, (.46 + .05 * Math.sin(now * 5)) * Math.min(sc, 1.2), -.55);
+    blob(x, z, .34, .22); blob(x, z, (.5 + .06 * Math.sin(now * 5)) * Math.min(sc, 1.2), -.85);
   }
   const L = path.length, moving = state === 'play' && readyT <= 0;
   for (let k = 0; k < L; k++) {
@@ -995,6 +1007,13 @@ function render() {
       if (cg >= 0) { model(LOC, 0, .2, 0, now * .8 + k, .9); mul4(MD2, MD, LOC); draw(snackMeshes[cg], MD2); }
     }
     blob(x, z, .5, .26);
+  }
+  // butterflies wander over the blanket
+  for (const f of flies) {
+    const a = now * f.w + f.ph, x = f.cx + Math.cos(a) * f.r + Math.sin(now * .7 + f.ph) * .6, z = f.cz + Math.sin(a) * f.r * .7;
+    const y = 1 + Math.sin(now * 2.3 + f.ph) * .25, hd = Math.atan2(Math.cos(a) * f.r * .7 * f.w, -Math.sin(a) * f.r * f.w);
+    const flap = RM ? .5 : .15 + Math.abs(Math.sin(now * 16 + f.ph)) * 1.2;
+    draw(wingMesh, model(MD, x, y, z, hd, 1.15, 0, -flap), f.col); draw(wingMesh, model(MD, x, y, z, hd + PI, 1.15, 0, -flap), f.col);
   }
   // particles
   for (const p of [crumbs, steam]) { if (!p.count) continue;
