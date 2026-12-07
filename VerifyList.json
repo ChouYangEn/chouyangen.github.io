@@ -15,7 +15,7 @@
       "since": "2026-12-03",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "ok: 17 projects, 39 pages, 9 posts"
+      "last_result": "ok: 25 projects, 15 pages, 10 posts"
     },
     {
       "id": "core-tests",
@@ -32,7 +32,7 @@
       "since": "2026-12-03",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "92 pass"
+      "last_result": "133 pass"
     },
     {
       "id": "activity-tests",
@@ -94,8 +94,8 @@
       "last_result": "21 pass"
     },
     {
-      "id": "atlas-browser",
-      "what": "style 14 每一頁在 1440／390、中英文沒有溢出與主控台錯誤；09–13 沒有出現新頁的連結（無頭 Chrome，只綁 127.0.0.1）",
+      "id": "site-browser",
+      "what": "網站每一頁（根目錄的 *.html）在 1440／390、中英文沒有溢出與主控台錯誤（無頭 Chrome，只綁 127.0.0.1）",
       "run": [
         "node",
         "tools/serve.mjs",
@@ -103,7 +103,7 @@
       ],
       "cwd": ".",
       "env": {},
-      "expect": "manual: 開 lab/f-atlas/ 各頁與 lab/a–e 的首頁，主控台沒有錯誤、沒有左右捲動；看完結束 serve 程序",
+      "expect": "manual: 開根目錄各頁，主控台沒有錯誤、沒有左右捲動；看完結束 serve 程序",
       "needs": [
         "port",
         "heavy"
@@ -111,11 +111,11 @@
       "since": "2026-12-07",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "14 頁 × 1440/390 × 中英 無溢出、無錯誤（只有瀏覽器自動要的 favicon 404）；09–13 無新頁連結"
+      "last_result": "同 themes-browser：根目錄 11 頁 0 錯誤 0 溢出（favicon 已補，不再 404）"
     },
     {
-      "id": "atlas-deep-browser",
-      "what": "style 14 首頁、作品、深潛（project.html?id=synox#deep）、關於、小遊戲區在 1440 與 390、中英各一次：沒有 console 錯誤、沒有水平溢出；09–13 各頁與根目錄首頁照樣載入沒有錯誤（headless Chrome 經 CDP，自己的 profile，不用 --no-sandbox）",
+      "id": "site-deep-browser",
+      "what": "首頁、作品、深潛（project.html?id=synox#deep）、關於、小遊戲區在 1440 與 390、中英各一次：沒有 console 錯誤、沒有水平溢出（headless Chrome 經 CDP，自己的 profile，不用 --no-sandbox）",
       "run": [
         "node",
         "tools/serve.mjs",
@@ -130,11 +130,11 @@
       "since": "2026-12-07",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "28 頁（7 頁 × 2 寬 × 2 語言）0 錯誤 0 溢出；其他版型 17 頁 0 錯誤（favicon 404 是根目錄本來就沒有圖示）"
+      "last_result": "首頁、作品、深潛、關於、小遊戲區在 1440／390 × 8 主題 0 錯誤 0 溢出"
     },
     {
-      "id": "atlas-log-about-home-browser",
-      "what": "style 14 日誌（分類鈕、分頁、上一頁／下一頁、舊的 ?topic= 連結、超出的頁數）、關於（沒有「做的東西」、找到我只有真的連結、注入一張經歷圖片時縮圖會開檢視窗）、首頁回原位（點名字與選單首頁、直接打開從頂端、減少動態）在 1440 與 390、中英；09–13 首頁照樣載入（headless Chrome 經 CDP，自己的 profile，不用 --no-sandbox）",
+      "id": "site-log-about-home-browser",
+      "what": "日誌（分類鈕、分頁、上一頁／下一頁、舊的 ?topic= 連結、超出的頁數）、關於（沒有「做的東西」、找到我只有真的連結、注入一張經歷圖片時縮圖會開檢視窗）、首頁回原位（點名字與選單首頁、直接打開從頂端、減少動態）在 1440 與 390、中英（headless Chrome 經 CDP，自己的 profile，不用 --no-sandbox）",
       "run": [
         "node",
         "tools/serve.mjs",
@@ -147,9 +147,46 @@
         "port"
       ],
       "since": "2026-12-07",
+      "status": "pending",
+      "last_run": "2026-12-07",
+      "last_result": "39 項全過；唯一的錯誤是 favicon 404（本來就沒有圖示）（舊路徑時的結果；日誌分頁、關於、回原位的細項還沒在根目錄重跑；頁面本身已在 themes-browser 載入無錯）"
+    },
+    {
+      "id": "themes-tests",
+      "what": "八種主題：boot.js、chapters.js、themes.css 的代號一致、gallery 是預設且先開白天、每一頁先載 boot.js 再載樣式、頁首 logo 的外框不會套到頁尾名字",
+      "run": [
+        "node",
+        "--test",
+        "tests/themes.test.mjs"
+      ],
+      "cwd": ".",
+      "env": {},
+      "expect": "exit 0",
+      "needs": [],
+      "since": "2026-12-07",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "39 項全過；唯一的錯誤是 favicon 404（本來就沒有圖示）"
+      "last_result": "4 pass（全部 133 pass）"
+    },
+    {
+      "id": "themes-browser",
+      "what": "每一頁 × 八種主題在 1440（首頁、作品、關於另加 390）：沒有 console 錯誤、沒有水平溢出、站內連結都在（爬過一次）；沒指定主題時是畫廊白白天；頁尾主題清單列出八個名字、點了會換；首頁電梯亮的號碼和看得到的 STAGE 標籤一致（headless Chrome 經 CDP，自己的 profile，不用 --no-sandbox）",
+      "run": [
+        "node",
+        "tools/serve.mjs",
+        "0"
+      ],
+      "cwd": ".",
+      "env": {},
+      "expect": "伺服器開在 127.0.0.1；全部通過；結束要關掉自己開的 pid",
+      "needs": [
+        "port",
+        "heavy"
+      ],
+      "since": "2026-12-07",
+      "status": "pass",
+      "last_run": "2026-12-07",
+      "last_result": "112 次載入（11 頁 × 8 主題 @1440，首頁／作品／關於另加 @390）0 console 錯誤 0 溢出；預設 gallery 白天；頁尾 8 個主題、換了跟著分頁走；8 主題首頁電梯 1–6 與標籤一致、不重疊；英文首頁 8 主題無錯；爬 334 條站內連結全部 200、219 個帶 id 的頁都有內容"
     }
   ]
 }

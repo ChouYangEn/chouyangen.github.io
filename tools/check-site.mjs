@@ -36,7 +36,7 @@ if (existsSync(FILES.log)) {
   try { raw = read('log'); } catch { errors.push(`${FILES.log}: 格式壞了（不是正確的 JSON）`); }
   if (raw) errors.push(...validateLog(raw, site, data, posts).map(e => `${FILES.log}: ${e}`));
 }
-// 旅行地圖（style 14 的 travel.html）：data/travel.json，有才檢查；國家形狀檔要在，沒有形狀的國家只提醒
+// 旅行地圖（travel.html）：data/travel.json，有才檢查；國家形狀檔要在，沒有形狀的國家只提醒
 if (existsSync(TRAVEL_FILE)) {
   let raw = null, geo = null;
   try { raw = JSON.parse(readFileSync(TRAVEL_FILE, 'utf8')); } catch { errors.push(`${TRAVEL_FILE}: 格式壞了（不是正確的 JSON）`); }

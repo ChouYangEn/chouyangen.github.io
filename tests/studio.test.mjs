@@ -22,6 +22,9 @@ for (const p of read('projects').projects) {
 for (const g of read('site').play ?? []) if (g.url && !/^https:/.test(g.url)) put(g.url.endsWith('/') ? g.url + 'index.html' : g.url, '<!doctype html><title>g</title>');
 put('index.html', '<!doctype html>home');
 put('gallery.html', '<!doctype html>works');
+// the site's other pages that data/site.json shows (a shown page has to exist in the root)
+const shownPages = [...new Set(['page.html', ...read('site').pages.filter(p => p.show).map(p => p.file.split('?')[0])])];   // page.html is the custom-page template
+for (const f of shownPages) if (!['index.html', 'gallery.html'].includes(f)) put(f, '<!doctype html><title>p</title>');
 put('_inbox/note.txt', 'private');
 put('PRIVATE.txt', 'private');
 put('.hidden/secret.txt', 'private');
@@ -288,7 +291,7 @@ test('uploads take real images only, with safe names', async () => {
   assert.equal(huge.status, 413);
   const s = await state();
   assert.ok(s.images.includes('assets/uploads/photo.png'));
-  assert.deepEqual(s.sitePages, ['gallery.html', 'index.html']);
+  assert.deepEqual(s.sitePages, [...new Set(['index.html', 'gallery.html', ...shownPages])].sort());
 });
 
 test('preview videos: mp4 or webm only, placed by project, then saved as the preview', async () => {

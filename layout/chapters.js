@@ -25,10 +25,10 @@ export const DEFAULT_THEME = THEMES[0].id;
 export const SUPPORTS = ['writing', 'log', 'topic', 'post'];
 /** What every page of this design loads: posts and the log too, so whether a topic is public (header, footer, About) is the same on every page. */
 export const LOAD = { posts: true, log: true, supports: SUPPORTS };
-/** Header order and the labels this design uses for the shared pages (the shared labels stay as they are for the other styles). */
+/** Header order and the labels the layout uses for the shared pages (data/site.json keeps its own labels). */
 const NAV = ['home', 'gallery', 'writing', 'log', 'journey'];
 const THEME_COLOR = { dark: '#111214', light: '#efeeea' };
-window.__motion = true;   // the inline head script drops html.anim if this module never arrives
+window.__motion = true;   // boot.js drops html.anim if this module never arrives
 
 export const copy = {
   skip: { zh: '跳到主要內容', en: 'Skip to main content' },

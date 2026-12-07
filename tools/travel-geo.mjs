@@ -1,4 +1,4 @@
-// 旅行地圖（style 14 的 lab/f-atlas/travel.html）用的國家形狀：把 Natural Earth 的 1:50m 國界（world-atlas 套件裡的 TopoJSON）
+// 旅行地圖（網站的 travel.html）用的國家形狀：把 Natural Earth 的 1:50m 國界（world-atlas 套件裡的 TopoJSON）
 // 簡化、壓小，寫成 assets/geo/countries.json。只在要重做這個檔時跑一次，網站本身不需要它，也不連網。
 //
 //   npm pack world-atlas                       # 下載 world-atlas-<版本>.tgz（ISC 授權，資料來自 Natural Earth，公有領域）

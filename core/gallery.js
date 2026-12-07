@@ -62,7 +62,7 @@ export function scrollKey(pathname, search) {
   return `scroll:${pathname}${withView(search, null)}`;
 }
 
-// ---- 作品頁的兩種心情（style 14 用；其他版型可以不理） ----
+// ---- 作品頁的兩種心情（網站的作品頁 gallery.html 用） ----
 
 /** 搜尋、分類、標籤都沒有用的時候才是 true（排序不算篩選；版型自己的篩選，例如主題，另外判斷）。 */
 export const unfiltered = state => !String(state.q ?? '').trim() && (state.category ?? defaults.category) === defaults.category && !state.tag;

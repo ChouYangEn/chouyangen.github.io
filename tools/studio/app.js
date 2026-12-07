@@ -214,7 +214,7 @@ function projectForm(p) {
         on ? next.add(tp.id) : next.delete(tp.id);
         if (next.size) p.topics = docs.site.topics.map(x => x.id).filter(id => next.has(id)); else delete p.topics;
       }, zhOf(tp.label) || tp.id))),
-      el('span', { class: 'hint' }, '這件作品屬於哪個領域（在「主題」分頁管理）。現在只有 style 14 會用到。')) : null,
+      el('span', { class: 'hint' }, '這件作品屬於哪個領域（在「主題」分頁管理）。主題頁、首頁的主題那一關和作品頁的主題篩選會用到。')) : null,
     el('div', { class: 'card-foot' }, button('從清單移除', () => removeProject(p), { class: 'danger' })));
 }
 
@@ -498,7 +498,7 @@ function topicsTab() {
   const used = id => docs.projects.projects.some(p => p.topics?.includes(id));
   return el('div', { class: 'stack narrow' },
     el('h2', { class: 'page-title' }, '主題'),
-    el('p', { class: 'hint' }, '作品、文章、日誌用 topics 指到這裡的代號。「有內容才公開」的主題，要等有作品、已發表的文章或日誌（範例不算）才會出現在網站上。現在只有 style 14 會用到。'),
+    el('p', { class: 'hint' }, '作品、文章、日誌用 topics 指到這裡的代號。「有內容才公開」的主題，要等有作品、已發表的文章或日誌（範例不算）才會出現在網站上。會出現在首頁的主題那一關、頁首頁尾和主題頁。'),
     el('p', { class: 'hint' }, '文章與日誌還沒有表單：直接改 data/posts.json、posts/<代號>.<zh|en>.md、data/log.json（欄位說明在 core/README.md），再用「檢查與發布」檢查。'),
     s.topics.map((tp, i) => el('section', { class: 'card' },
       el('div', { class: 'sub-head' }, el('h3', {}, zhOf(tp.label) || tp.id, ' ', el('code', {}, tp.id)),
@@ -773,7 +773,7 @@ function activityTab() {
   const thisWeek = isoWeek(today);
   return el('div', { class: 'stack narrow' },
     el('h2', { class: 'page-title' }, '最近動態'),
-    el('p', { class: 'hint' }, 'style 13 的「最近」那一段。GitHub 上的公開活動每天自動更新（data/activity.json）；這裡寫的是手寫的部分，改完按下面的「存檔」。'),
+    el('p', { class: 'hint' }, '首頁的「最近」那一關和日誌頁。GitHub 上的公開活動每天自動更新（data/activity.json）；這裡寫的是手寫的部分，改完按下面的「存檔」。'),
     nowCard(a, today), weeksCard(a, thisWeek), reposCard(a), itemsCard(a));
 }
 

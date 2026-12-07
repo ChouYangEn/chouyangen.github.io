@@ -138,6 +138,7 @@ export function validate(site, data, root = '.') {
   validateAbout(site, data, errors);
 
   const pages = new Set();
+  const supports = layoutSupports(root);   // the pages the site's layout has (layout/chapters.js SUPPORTS); null when there is no layout to read
   for (const page of site.pages) {
     if (!isObject(page)) { errors.push('頁面清單裡有一筆格式壞了'); continue; }
     const at = `頁面「${zh(page.label) ?? page.id}」`;
@@ -146,6 +147,12 @@ export function validate(site, data, root = '.') {
     bad(both(page.label), `${at}：中文和英文名稱都要填`);
     bad(typeof page.file === 'string' && /^[a-z0-9-]+\.html(\?id=[a-z0-9-]+)?$/.test(page.file), `${at}：檔名格式不對`);
     if (page.needs !== undefined) bad(typeof page.needs === 'string' && SLUG.test(page.needs), `${at}：needs 要是一個小寫英文的名字，例如 writing`);
+    if (page.needs !== undefined && supports && typeof page.needs === 'string') bad(supports.includes(page.needs), `${at}：網站的版面沒有「${page.needs}」這種頁（認得的：${supports.join('、')}），這一頁不會出現`);
+    // a page that is shown has to be one of the site's pages: the HTML files in the root (page.html?id=… is the custom-page template)
+    if (page.show === true && typeof page.file === 'string' && /^[a-z0-9-]+\.html(\?id=[a-z0-9-]+)?$/.test(page.file) && existsSync(join(root, 'index.html'))) {
+      const file = page.file.split('?')[0];
+      bad(existsSync(join(root, file)), `${at}：網站裡沒有 ${file} 這一頁（頁面是根目錄的 .html；不想顯示就取消「顯示」）`);
+    }
     for (const [i, b] of list(page.blocks).entries()) {
       const where = `${at}第 ${i + 1} 個板塊`;
       if (!isObject(b)) { errors.push(`${where}：格式壞了`); continue; }
@@ -165,6 +172,14 @@ export function validate(site, data, root = '.') {
     }
   }
   return errors;
+}
+
+/** The page kinds the site's layout has (`export const SUPPORTS = [...]` in layout/chapters.js), read as text; null when there is no layout. */
+export function layoutSupports(root = '.') {
+  const file = join(root, 'layout', 'chapters.js');
+  if (!existsSync(file)) return null;
+  const list = readFileSync(file, 'utf8').match(/export const SUPPORTS = \[([^\]]*)\]/)?.[1];
+  return list == null ? null : [...list.matchAll(/'([a-z0-9-]+)'/g)].map(m => m[1]);
 }
 
 const extOf = url => (fileOf(url) ?? '').match(/.[a-z0-9]+$/i)?.[0].toLowerCase() ?? '';

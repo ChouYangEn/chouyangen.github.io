@@ -1,5 +1,5 @@
 // 旅行地圖（data/travel.json＋assets/geo/countries.json）的純邏輯：整理地點、解開國家形狀、地球的旋轉與投影、點到哪一國。
-// 不碰畫面，node --test 測得到。目前只有 style 14 的 lab/f-atlas/travel.html 用；其他版型不會抓這兩個檔。說明見 core/README.md。
+// 不碰畫面，node --test 測得到。只有網站的 travel.html（程式在 layout/travel.js）用；其他頁不會抓這兩個檔。說明見 core/README.md。
 import { DATE, period } from './journey.js';
 import { bilingual } from './posts.js';
 
