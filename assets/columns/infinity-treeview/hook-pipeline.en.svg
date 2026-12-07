@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="345" viewBox="0 0 680 345" role="img" aria-labelledby="t d">
+<title id="t">Infinity Treeview hook pipeline: before hooks may rewrite or cancel, after hooks only observe</title><desc id="d">An action such as set_data first hands its primary value to the callbacks of the before event, one after another. A callback returning None does not intervene and the value passes on; returning a new value rewrites it and the next callback receives the new value; returning False or CANCEL cancels: later callbacks do not run and the action does not happen. Only after all pass does the action run, then emit notifies the after event callbacks, whose return values are ignored. An exception in a callback is logged and skipped by default, and raised in strict mode.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ok{fill:#1a7f37}
+.bad{fill:#cf222e}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.cell{fill:none;stroke:#1f2328;stroke-width:1}
+.win{fill:rgba(43,95,217,.12);stroke:#2b5fd9;stroke-width:1.5}
+.dim{fill:rgba(31,35,40,.03);stroke:#1f2328;stroke-width:1}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37;stroke-width:1.3}
+.stop{fill:rgba(207,34,46,.08);stroke:#cf222e;stroke-width:1.3}
+.head{fill:#1f2328}
+.headb{fill:#2b5fd9}
+</style>
+<rect class="box" x="20" y="40" width="120" height="44" rx="3"/>
+<text class="m" x="80" y="58" font-size="12" text-anchor="middle">set_data(df)</text>
+<text class="m" x="80" y="75" font-size="10.5" text-anchor="middle">scroll / select…</text>
+<line class="ln" x1="140" y1="62" x2="166.0" y2="62.0"/><polygon class="head" points="175,62 166.0,66.5 166.0,57.5"/>
+<text class="m lbl" x="330" y="26" font-size="12.5" text-anchor="middle">before_*: pipe(value, *context)</text>
+<rect class="box" x="180" y="40" width="95" height="44" rx="3"/>
+<text class="m" x="227" y="67" font-size="12" text-anchor="middle">cb1(v, …)</text>
+<line class="ln" x1="275" y1="62" x2="291.0" y2="62.0"/><polygon class="head" points="300,62 291.0,66.5 291.0,57.5"/>
+<rect class="box" x="300" y="40" width="95" height="44" rx="3"/>
+<text class="m" x="347" y="67" font-size="12" text-anchor="middle">cb2(v, …)</text>
+<line class="ln" x1="395" y1="62" x2="411.0" y2="62.0"/><polygon class="head" points="420,62 411.0,66.5 411.0,57.5"/>
+<rect class="box" x="420" y="40" width="95" height="44" rx="3"/>
+<text class="m" x="467" y="67" font-size="12" text-anchor="middle">cb3(v, …)</text>
+<line class="ln" x1="515" y1="62" x2="546.0" y2="62.0"/><polygon class="head" points="555,62 546.0,66.5 546.0,57.5"/>
+<rect class="pre" x="555" y="40" width="105" height="44" rx="3"/>
+<text class="t" x="607" y="58" font-size="12.5" text-anchor="middle" font-weight="700">run action</text>
+<text class="t" x="607" y="75" font-size="11" text-anchor="middle">with final v</text>
+<line class="ln" x1="607" y1="84" x2="607.0" y2="121.0"/><polygon class="head" points="607,130 602.5,121.0 611.5,121.0"/>
+<rect class="box" x="545" y="130" width="125" height="44" rx="3"/>
+<text class="m" x="607" y="148" font-size="11.5" text-anchor="middle">after_*: emit()</text>
+<text class="t" x="607" y="165" font-size="11" text-anchor="middle">observe only</text>
+<rect class="box" x="20" y="130" width="490" height="116" rx="3"/>
+<text class="m ok" x="32" y="154" font-size="12" text-anchor="start">return None</text>
+<text class="t" x="200" y="154" font-size="12" text-anchor="start">no change, v passes on</text>
+<text class="m lbl" x="32" y="180" font-size="12" text-anchor="start">return a value</text>
+<text class="t" x="200" y="180" font-size="12" text-anchor="start">rewrite: next callback gets it</text>
+<text class="m bad" x="32" y="206" font-size="12" text-anchor="start">return False / CANCEL</text>
+<text class="t" x="200" y="206" font-size="12" text-anchor="start">cancel: rest skipped, no action</text>
+<text class="m" x="32" y="232" font-size="12" text-anchor="start">raise</text>
+<text class="t" x="200" y="232" font-size="12" text-anchor="start">logged and skipped; strict re-raises</text>
+<line class="ln dash" x1="347" y1="84" x2="347" y2="130"/>
+<line class="ln" x1="110" y1="246" x2="110.0" y2="261.0"/><polygon class="head" points="110,270 105.5,261.0 114.5,261.0"/>
+<rect class="stop" x="20" y="270" width="400" height="36" rx="3"/>
+<text class="t" x="220" y="293" font-size="12" text-anchor="middle">cancelled → set_data() returns False, view unchanged</text>
+<text class="t" x="20" y="334" font-size="12" text-anchor="start">8 interceptable and 7 notify events; many callbacks per event (on / once / off)</text>
+</svg>

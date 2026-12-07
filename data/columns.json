@@ -151,6 +151,20 @@
       },
       "status": "ongoing",
       "episodes": ["col-qv-1-ladder", "col-qv-2-autopsy"]
+    },
+    {
+      "id": "infinity-treeview",
+      "title": { "zh": "Infinity Treeview：一個 Tkinter 虛擬表格", "en": "Infinity Treeview: a virtual table for Tkinter" },
+      "dek": {
+        "zh": "只建畫面上那幾格的表格怎麼設計，以及查完前人之後，哪些說法還站得住。",
+        "en": "How a table that builds only the cells on screen is designed, and which claims still stand after checking the prior work."
+      },
+      "intro": {
+        "zh": "兩篇。第一篇寫設計：為什麼 ttk.Treeview 撐不住大資料、固定數量的 Label 怎麼當成虛擬視窗、動作前可攔截的 Hook 管線、外掛怎麼不碰座標，附上這次量的數字和它的代價。第二篇查前人：我原本以為「沒人做過」，結果最早的在 1997 年、最強的 tksheet 比我早七年，所以把說法改成查得到出處的版本。程式大部分由 AI coding agent 協作實作；問題、分層、取捨與驗收由我負責。",
+        "en": "Two episodes. The first is the design: why ttk.Treeview cannot cope with large data, how a fixed pool of Labels becomes a virtual window, the hook pipeline that can intercept every action, and how plugins stay away from coordinates, with the numbers measured for this series and the cost. The second checks the prior work: I thought nobody had built it, but the earliest dates from 1997 and the strongest, tksheet, came seven years before mine, so the claim is rewritten into a version every sentence of which has a source. Most of the code was implemented with AI coding agents; the problem, the layering, the trade-offs and the acceptance are mine."
+      },
+      "status": "done",
+      "episodes": ["col-itv-1-design", "col-itv-2-landscape"]
     }
   ]
 }

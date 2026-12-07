@@ -76,7 +76,7 @@ export const upcomingWords = {
   coverAlt: { zh: '封面', en: 'cover' },
 };
 /**
- * The upcoming games in data order: { id, title, pitch, genre, status, target, cover } where cover is the image address only when the
+ * The upcoming games (or works) in data order: { id, title, pitch, genre, status, target, cover, coverTodo } where cover is the image address only when the
  * entry says reveal: true and has a cover; otherwise null and the card draws the locked pattern. Entries without an id or title are left out.
  */
 export function upcomingOf(list) {
@@ -85,6 +85,7 @@ export function upcomingOf(list) {
     status: UPCOMING_STATUS.includes(u.status) ? u.status : 'in-development',
     target: typeof u.target === 'string' && u.target ? u.target : null,
     cover: u.reveal === true && typeof u.cover === 'string' && u.cover ? u.cover : null,
+    coverTodo: u.coverTodo === true,
   }));
 }
 /** A small 32-bit FNV-1a hash: the same id always draws the same pattern. */
