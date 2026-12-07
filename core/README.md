@@ -638,7 +638,7 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
 
 ## 專欄（`column.html`＋`data/columns.json`）
 
-導覽「專欄」（`site.json` 的 `pages` 裡 `id: "column"`、`needs: "column"`，名稱照 `label` 改）放**系列**：一組照時間讀的深入文章。單集就是 `data/posts.json` 的一般文章（通常是 `kind: "research"`，可以有 `adr`），不另開內容系統。
+導覽「專欄」（`site.json` 的 `pages` 裡 `id: "column"`、`needs: "column"`，名稱照 `label` 改）放**系列**：一組照時間讀的深入文章。單集就是 `data/posts.json` 的一般文章（通常是 `kind: "research"`，可以有 `adr`；`article`、`note` 也可以，例如 `ai-engineering-method`），不另開內容系統。專欄頁一個主題一個區塊，照 `columns.json` 的順序排。
 
 ```jsonc
 { "series": [

@@ -27,6 +27,34 @@
       },
       "status": "ongoing",
       "episodes": ["col-dp-1-workflow", "col-dp-2-contract-gate", "col-dp-3-plugin-sdk", "col-dp-4-ai-lanes"]
+    },
+    {
+      "id": "ai-engineering-method",
+      "title": { "zh": "AI 協作的工程方法", "en": "Engineering with AI agents" },
+      "dek": {
+        "zh": "每個人都在用 AI，有差別的是怎麼用：隔離、閘門、自己寫一次迴圈、把交接寫成 agent 讀得懂的文件。",
+        "en": "Everyone uses AI; what differs is how: isolation, gates, writing the loop by hand once, and handoff notes an agent can actually use."
+      },
+      "intro": {
+        "zh": "第一篇是總覽，把我實際在做的六件事收成一頁；後面四篇各把其中一件講深：一個 agent 一個 worktree、閘門比 agent 數量重要、自己寫 agent 迴圈學到的事，以及一篇讀 context engineering 的精選筆記。它們是心得與做法，不是研究報告；證據只有我自己的專案，寫的都是做過的事。程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責。",
+        "en": "The first episode is the overview, six things I actually do on one page; the next four each take one of them further: one worktree per agent, why gates matter more than agent count, what writing my own agent loop taught me, and a curated note on context engineering. They are practice and reflection rather than research reports; the only evidence is my own projects, and everything written is something I have done. Much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine."
+      },
+      "status": "ongoing",
+      "episodes": ["how-i-direct-coding-agents", "one-worktree-per-agent", "gates-over-agent-count", "own-agent-loop", "curated-context-engineering"]
+    },
+    {
+      "id": "servers-and-services",
+      "title": { "zh": "伺服器與服務架構", "en": "Servers and services" },
+      "dek": {
+        "zh": "服務要怎麼放出去才安全、才交接得了：單一入口與多層圍籬，以及把自己的模型經由通道開給外面用。",
+        "en": "How to put services on the network so they stay safe and can be handed over: a single entry with layered fences, and opening my own model to the outside through a tunnel."
+      },
+      "intro": {
+        "zh": "兩個情境、同一組原則：後端只聽本機、對外只留一個入口、防線不只一層。第一篇是實驗室伺服器的重新規劃與交接，第二篇是把自己 GPU 上的模型經由通道開給外面用；第三篇架設筆記還在規劃。實驗室那台機器正在使用，為了不替它畫地圖，文中不寫位址、埠號、主機名與版本，也不寫哪一項防護還沒收尾，只寫重架與備份還原的驗證還在進行。程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責。",
+        "en": "Two settings, one set of principles: backends listen on localhost only, there is a single way in from outside, and there is more than one line of defence. The first episode is the re-planning and handoff of a lab server; the second opens the model on my own GPU to outside users through a tunnel; a third, set-up notes, is planned. The lab server is in use, so as not to draw a map of it the text gives no addresses, ports, hostnames or versions and does not say which protection is still unfinished, only that verifying the rebuild and a backup-and-restore is still in progress. Much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine."
+      },
+      "status": "ongoing",
+      "episodes": ["lab-server-rebuild", "local-llm-behind-a-tunnel", "server-setup-notes"]
     }
   ]
 }

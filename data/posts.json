@@ -18,6 +18,7 @@
       "tags": ["local LLM", "security", "ADR"],
       "langs": ["zh", "en"],
       "refs": { "projects": ["llm-gateway", "synox"], "posts": [] },
+      "series": { "id": "servers-and-services", "order": 2 },
       "adr": {
         "context": {
           "zh": "agent 每次請求都重送整段 context，SYNOX 接上 Claude 訂閱後用量消耗得很快。自己的 GPU 上有模型，但它只聽本機；家用網路沒有固定 IP，也不打算開 port。要把這個模型開給外面的使用者（別台機器上的 agent、少數幾個人）。",
@@ -87,7 +88,8 @@
       "topics": ["ai"],
       "tags": ["agents", "git", "workflow"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["curated-context-engineering"] }
+      "refs": { "projects": [], "posts": ["curated-context-engineering"] },
+      "series": { "id": "ai-engineering-method", "order": 2 }
     },
     {
       "id": "curated-context-engineering",
@@ -104,6 +106,7 @@
       "tags": ["agents", "context"],
       "langs": ["zh", "en"],
       "refs": { "projects": [], "posts": ["one-worktree-per-agent"] },
+      "series": { "id": "ai-engineering-method", "order": 5 },
       "source": {
         "title": "Effective context engineering for AI agents",
         "author": "Anthropic",
@@ -144,7 +147,8 @@
       "topics": ["ai"],
       "tags": ["agents", "evals", "workflow"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["one-worktree-per-agent"] }
+      "refs": { "projects": [], "posts": ["one-worktree-per-agent"] },
+      "series": { "id": "ai-engineering-method", "order": 3 }
     },
     {
       "id": "own-agent-loop",
@@ -163,7 +167,8 @@
       "topics": ["ai"],
       "tags": ["agents", "structured outputs"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["gates-over-agent-count"] }
+      "refs": { "projects": [], "posts": ["gates-over-agent-count"] },
+      "series": { "id": "ai-engineering-method", "order": 4 }
     },
     {
       "id": "sample-note",
@@ -264,7 +269,8 @@
       "topics": ["code"],
       "tags": [],
       "langs": [],
-      "refs": { "projects": [], "posts": [] }
+      "refs": { "projects": [], "posts": [] },
+      "series": { "id": "servers-and-services", "order": 3 }
     },
     {
       "id": "bugs-met",
@@ -1079,6 +1085,7 @@
       "tags": ["infrastructure", "security", "handoff", "ADR"],
       "langs": ["zh", "en"],
       "refs": { "projects": [], "posts": ["col-dp-1-workflow", "col-dp-3-plugin-sdk", "local-llm-behind-a-tunnel"] },
+      "series": { "id": "servers-and-services", "order": 1 },
       "adr": {
         "context": {
           "zh": "一台實驗室內部伺服器跑自架 Git 服務與研究資料平台，原本每個服務各自對外開埠、靠逐條防火牆規則擋，維運靠批次檔與手動步驟。一次倉庫讀取錯誤的事件，讓備份、事後追查用的紀錄與重建服務的方式不夠可靠這件事浮上來。",
@@ -1154,7 +1161,8 @@
           "own-agent-loop",
           "curated-context-engineering"
         ]
-      }
+      },
+      "series": { "id": "ai-engineering-method", "order": 1 }
     }
   ]
 }
