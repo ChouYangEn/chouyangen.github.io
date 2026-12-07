@@ -72,6 +72,29 @@
       }
     },
     {
+      "id": "parallel-agents-git-history",
+      "kind": "article",
+      "status": "published",
+      "title": {
+        "zh": "一個主 session 加一群 agent：這個網站的 git 歷史長什麼樣",
+        "en": "One Supervising Session, Many Agents: What This Site's Git History Looks Like"
+      },
+      "summary": {
+        "zh": "一個主 session 加上子 agent 和雲端 session 同時做，每個一條分支或 worktree。用這個網站自己的 git 歷史當證據：318 個 commit、92 次合併、79 個分支名稱、一個晚上的真實分支圖，以及十一條管理規矩各自在歷史裡的樣子。",
+        "en": "One supervising session plus sub-agents and cloud sessions working in parallel, one branch or worktree each. The evidence is this site's own git history: 318 commits, 92 merges, 79 branch names, a real branch graph of one evening, and eleven management rules with what each looks like in the history."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["agents", "git", "workflow"],
+      "langs": ["zh", "en"],
+      "refs": {
+        "projects": [],
+        "posts": ["one-worktree-per-agent", "gates-over-agent-count", "how-i-direct-coding-agents"]
+      },
+      "series": { "id": "ai-engineering-method", "order": 3 }
+    },
+    {
       "id": "one-worktree-per-agent",
       "kind": "article",
       "status": "published",
@@ -88,7 +111,7 @@
       "topics": ["ai"],
       "tags": ["agents", "git", "workflow"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["curated-context-engineering"] },
+      "refs": { "projects": [], "posts": ["curated-context-engineering", "parallel-agents-git-history"] },
       "series": { "id": "ai-engineering-method", "order": 2 }
     },
     {
@@ -106,7 +129,7 @@
       "tags": ["agents", "context"],
       "langs": ["zh", "en"],
       "refs": { "projects": [], "posts": ["one-worktree-per-agent"] },
-      "series": { "id": "ai-engineering-method", "order": 5 },
+      "series": { "id": "ai-engineering-method", "order": 6 },
       "source": {
         "title": "Effective context engineering for AI agents",
         "author": "Anthropic",
@@ -148,7 +171,7 @@
       "tags": ["agents", "evals", "workflow"],
       "langs": ["zh", "en"],
       "refs": { "projects": [], "posts": ["one-worktree-per-agent"] },
-      "series": { "id": "ai-engineering-method", "order": 3 }
+      "series": { "id": "ai-engineering-method", "order": 4 }
     },
     {
       "id": "own-agent-loop",
@@ -168,7 +191,7 @@
       "tags": ["agents", "structured outputs"],
       "langs": ["zh", "en"],
       "refs": { "projects": [], "posts": ["gates-over-agent-count"] },
-      "series": { "id": "ai-engineering-method", "order": 4 }
+      "series": { "id": "ai-engineering-method", "order": 5 }
     },
     {
       "id": "tradeoff-not-perfection",
@@ -1729,6 +1752,7 @@
         "projects": [],
         "posts": [
           "one-worktree-per-agent",
+          "parallel-agents-git-history",
           "gates-over-agent-count",
           "col-ai-4-mvp",
           "col-dp-4-ai-lanes",

@@ -1,4 +1,4 @@
-// 專欄的圖（assets/columns/<系列>/*.svg）：每張有 <title>、不帶腳本或外部資源、有文章用到，文章用到的也都在。
+// 專欄的圖（assets/columns/<系列>/*.svg）與文章裡透明底的圖（assets/posts/<id>/ink-*.svg）：每張有 <title>、不帶腳本或外部資源、有文章用到，文章用到的也都在。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -9,6 +9,8 @@ const DIR = join(ROOT, 'assets/columns');
 const walk = dir => readdirSync(dir, { withFileTypes: true })
   .flatMap(e => e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]);
 const svgs = existsSync(DIR) ? walk(DIR).filter(f => f.endsWith('.svg')) : [];
+const POSTS_DIR = join(ROOT, 'assets/posts');
+if (existsSync(POSTS_DIR)) svgs.push(...walk(POSTS_DIR).filter(f => /[\\/]ink-[^\\/]*\.svg$/.test(f)));
 const rel = f => relative(ROOT, f).split('\\').join('/');
 const bodies = readdirSync(join(ROOT, 'posts')).filter(f => f.endsWith('.md'))
   .map(f => readFileSync(join(ROOT, 'posts', f), 'utf8')).join('\n');
@@ -29,6 +31,6 @@ test('every column diagram is a self-contained, titled SVG', () => {
 
 test('every column diagram is used by a post, and every one a post uses exists', () => {
   for (const file of svgs) assert.ok(bodies.includes(rel(file)), `${rel(file)}: 沒有文章用到`);
-  for (const [, src] of bodies.matchAll(/!\[[^\]]*\]\((assets\/columns\/[^)\s]+)\)/g))
+  for (const [, src] of bodies.matchAll(/!\[[^\]]*\]\((assets\/(?:columns\/|posts\/[^)\s]*\/ink-)[^)\s]+)\)/g))
     assert.ok(existsSync(join(ROOT, src)), `${src}: 文章用到但檔案不在`);
 });

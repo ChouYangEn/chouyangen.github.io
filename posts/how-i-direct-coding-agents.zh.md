@@ -14,7 +14,7 @@
 
 每個 agent 在自己的 git worktree 和分支裡做，只 commit、不合併、不 push。合併是我確認「合在一起之後檢查還是全過」的那個時間點，用 `--no-ff`，要撤就整塊撤。
 
-寫在：[一個 worktree 一個 agent](post:one-worktree-per-agent)；四條施工線加一張整合桌的實例在[一個人加很多個 agent](post:col-dp-4-ai-lanes)。
+寫在：[一個 worktree 一個 agent](post:one-worktree-per-agent)；在這個網站自己的 git 歷史裡長什麼樣，見[一個主 session 加一群 agent](post:parallel-agents-git-history)；四條施工線加一張整合桌的實例在[一個人加很多個 agent](post:col-dp-4-ai-lanes)。
 
 ### 2. 照職責分角色，照代價選模型
 

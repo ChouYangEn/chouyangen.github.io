@@ -634,8 +634,9 @@ a.post-row:hover .post-title { color: var(--acc-t); }
 .prose pre code { padding: 0; background: none; font-size: 14px; overflow-wrap: normal; }
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
 .prose img { border-radius: var(--r-sm); height: auto; }
-/* column diagrams (assets/columns/<series>/*.svg) are drawn dark-on-transparent; in the dark theme flip lightness and keep the hues */
-:root:not([data-theme="light"]) .prose img[src*="/assets/columns/"][src$=".svg"] { filter: invert(1) hue-rotate(180deg); }
+/* column diagrams (assets/columns/<series>/*.svg) and post diagrams named ink-*.svg (assets/posts/<id>/ink-*.svg) are drawn dark-on-transparent; in the dark theme flip lightness and keep the hues */
+:root:not([data-theme="light"]) .prose img[src*="/assets/columns/"][src$=".svg"],
+:root:not([data-theme="light"]) .prose img[src*="/assets/posts/"][src*="/ink-"][src$=".svg"] { filter: invert(1) hue-rotate(180deg); }
 .md-table { overflow-x: auto; }
 .prose table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.6; }
 .prose th, .prose td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }

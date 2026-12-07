@@ -14,7 +14,7 @@ What decides the outcome is what surrounds the agent: where it works, who may me
 
 Each agent works in its own git worktree and branch; it commits, and does not merge or push. Merging is the moment I confirm "put together, the checks still all pass"; I use `--no-ff`, so undoing is undoing a whole block.
 
-Written up in [One Worktree per Agent](post:one-worktree-per-agent); the worked example with four lanes and one integration desk is in [One person, many agents](post:col-dp-4-ai-lanes).
+Written up in [One Worktree per Agent](post:one-worktree-per-agent); what it looks like in this site's own git history is in [One Supervising Session, Many Agents](post:parallel-agents-git-history); the worked example with four lanes and one integration desk is in [One person, many agents](post:col-dp-4-ai-lanes).
 
 ### 2. Roles by responsibility, models by cost
 

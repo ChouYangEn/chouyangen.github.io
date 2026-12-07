@@ -44,4 +44,6 @@ Worktrees pile up. Every finished task leaves a folder and a branch behind. A sh
 - Agents commit; merges go through checks.
 - More agents only help when the gates are good. That is the topic of a later post.
 
+What these rules look like in a real git history, with numbers, is in [One Supervising Session, Many Agents: What This Site's Git History Looks Like](post:parallel-agents-git-history).
+
 A related note: [Curated: Five Takeaways on Context Engineering](post:curated-context-engineering), on why briefs and handoff notes work the way they do.
