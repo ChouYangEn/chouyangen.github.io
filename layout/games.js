@@ -4,10 +4,13 @@
 // card is opened straight from the lists (its card is the intro); an external game opens only after a leave-the-site confirm.
 // The page lives one folder down and sets <base href="../">, so every relative address resolves from the site root like on the other pages;
 // in-page anchors (#main) are rewritten to this page's own address for the same reason.
+// A game with a local scoreboard shows the visitor's personal best on its card and intro (read-only from this browser's storage, see
+// games/shared/scores.js); nothing is shown before a first finished run.
 import { loadSite } from '../core/site.js';
 import { gamesOf, playTarget, introHref, readGame, externalHost, leaveText, openArgs, HUB } from '../core/games.js';
 import { copy, el, linkAttrs, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, keepTheme } from './chapters.js';
 import { playArt } from './play-art.js';
+import { configOf, readBest, formatScore } from '../games/shared/scores.js';
 
 const site = await loadSite(LOAD);
 mountChrome(site, { pageId: 'games' });
@@ -27,9 +30,17 @@ const words = {
   external: { zh: '外部網站', en: 'External site' },
   notFound: { zh: '找不到這個遊戲。', en: 'This game is not here.' },
   count: { zh: '{n} 個', en: '{n}' },
+  best: { zh: '你的最佳', en: 'Your best' },
 };
 const t = (k, v) => site.t(k, v);
 const games = gamesOf(site.play, site.projects);
+const storage = (() => { try { return window.localStorage; } catch { return null; } })();   // a blocked frame throws on access
+
+/** "Your best" from this browser's scoreboard, or nothing when the game has no board or no run yet. */
+function bestLine(g) {
+  const config = configOf(g.id), best = config && readBest(storage, g.id);
+  return best ? el('p', { class: 'game-best' }, el('span', { class: 'k' }, t(words.best)), el('span', { class: 'game-best-v' }, formatScore(config, best, site.lang))) : null;
+}
 
 /** "Start playing": an external game asks first; a site game opens in the project viewer (Ctrl/middle click as a normal link). */
 function startLink(g, cls = 'pill pill-dark') {
@@ -52,6 +63,7 @@ function card(g) {
     el('h3', { class: 'tt', id }, el('a', { href: introHref(g.id) }, title), g.external ? el('span', { class: 'k game-ext' }, t(words.external)) : null),
     el('p', { class: 'p' }, t(g.project.summary)),
     el('p', { class: 'game-controls' }, el('span', { class: 'k' }, t(words.controls)), el('span', {}, t(s.controls))),
+    bestLine(g),
     el('div', { class: 'actions mt-auto' }, enterLink(g, 'pill pill-dark pill-sm'), el('a', { class: 'pill pill-soft pill-sm', href: introHref(g.id) }, t(words.about))));
 }
 
@@ -86,6 +98,7 @@ function introView(g) {
       el('h1', { class: 'h-page', id: 'game-h' }, title),
       el('p', { class: 'lead' }, t(g.project.summary)),
       el('p', { class: 'game-controls' }, el('span', { class: 'k' }, t(words.controls)), el('span', {}, t(s.controls))),
+      bestLine(g),
       el('div', { class: 'actions mt-auto' }, startLink(g, 'pill pill-dark pill-lg'),
         g.external ? el('span', { class: 'k' }, t(words.external), ' · ', externalHost(g.url, location.origin) ?? '') : null)),
     s.text ? el('section', { class: 't c4 game-text' }, el('p', { class: 'p' }, t(s.text))) : null)];
