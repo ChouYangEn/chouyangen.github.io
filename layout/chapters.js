@@ -366,7 +366,9 @@ export function keepTheme(root = document) {
 /** The "STAGE n · name" tag that heads each stage. */
 export const stageTag = (site, n, name) => el('span', { class: 'lv-tag' }, el('span', { class: 'mono' }, `${site.t(copy.stage)} ${n}`), el('b', {}, name));
 
-/* ---------- the elevator: fixed on the side, marks the current stage, flashes the name on change ---------- */
+/* ---------- the elevator: fixed on the side (a bar at the bottom up to 1280 px wide), marks the current stage. Its numbers, names and order are the
+   home plan's, the same the stage tags print, and a stage counts as current once its tag has come up into the top 80% of the window, so the tag
+   you can read and the lit number agree. The name shows on hover or focus only: a name flashing on every change sat over the tiles. ---------- */
 let elevState = null;
 export function mountElevator(site, stages) {
   elevState?.stop();
@@ -378,18 +380,19 @@ export function mountElevator(site, stages) {
   const nav = el('nav', { class: 'elev', 'aria-label': site.t(copy.stages) }, el('span', { class: 'elev-track' }, el('i')), label, ...items);
   document.body.append(nav);
   const sections = stages.map(s => document.getElementById(s.id));
-  let current = -1, flashTimer = 0, queued = false;
+  // each stage is marked by its tag ("STAGE n · name"); a stage without one falls back to its top edge
+  const markers = sections.map(s => s?.querySelector('.lv-tag') ?? s);
+  let current = -1, queued = false;
   const update = () => {
-    const line = innerHeight * .45;
+    const line = innerHeight * .8;
     let idx = 0;
-    sections.forEach((s, i) => { if (s && s.getBoundingClientRect().top <= line) idx = i; });
+    markers.forEach((m, i) => { if (m && m.getBoundingClientRect().top <= line) idx = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) idx = markers.length - 1;   // the very end is the last stage
     if (idx !== current) {
-      const first = current === -1;
       current = idx;
-      items.forEach((a, i) => { a.classList.toggle('on', i === idx); a.classList.remove('flash'); i === idx ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'); });
+      items.forEach((a, i) => { a.classList.toggle('on', i === idx); i === idx ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'); });
       nav.style.setProperty('--elev-p', String(idx / Math.max(1, items.length - 1)));
       label.textContent = stages[idx].name;
-      if (!first) { items[idx].classList.add('flash'); clearTimeout(flashTimer); flashTimer = setTimeout(() => items[idx].classList.remove('flash'), 1400); }
     }
     nav.classList.toggle('is-shown', scrollY > 160);
   };
@@ -397,7 +400,7 @@ export function mountElevator(site, stages) {
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll, { passive: true });
   update();
-  elevState = { stop() { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); clearTimeout(flashTimer); } };
+  elevState = { stop() { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); } };
   return nav;
 }
 

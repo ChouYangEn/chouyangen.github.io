@@ -32,8 +32,8 @@
 :root[data-skin="gallery"] .lv-tag { background: var(--acc); color: var(--on-acc); border-radius: 0; font-weight: 700; letter-spacing: .06em; }
 :root[data-skin="gallery"] .lv-tag b { color: inherit; }
 :root[data-skin="gallery"] .sec-h > h2, :root[data-skin="gallery"] .stack > h2 { border-radius: 0; backdrop-filter: none; -webkit-backdrop-filter: none; background: transparent; padding: 0; }
-:root[data-skin="gallery"] .pill, :root[data-skin="gallery"] .chip, :root[data-skin="gallery"] .tag, :root[data-skin="gallery"] .st, :root[data-skin="gallery"] .logo, :root[data-skin="gallery"] .navp, :root[data-skin="gallery"] .navp a, :root[data-skin="gallery"] .header-tools, :root[data-skin="gallery"] .search, :root[data-skin="gallery"] .select, :root[data-skin="gallery"] .lang-switch, :root[data-skin="gallery"] .theme-toggle { border-radius: 2px; }
-:root[data-skin="gallery"] .navp, :root[data-skin="gallery"] .logo, :root[data-skin="gallery"] .header-tools { box-shadow: 0 0 0 1px var(--line); }
+:root[data-skin="gallery"] .pill, :root[data-skin="gallery"] .chip, :root[data-skin="gallery"] .tag, :root[data-skin="gallery"] .st, :root[data-skin="gallery"] .site-header .logo, :root[data-skin="gallery"] .navp, :root[data-skin="gallery"] .navp a, :root[data-skin="gallery"] .header-tools, :root[data-skin="gallery"] .search, :root[data-skin="gallery"] .select, :root[data-skin="gallery"] .lang-switch, :root[data-skin="gallery"] .theme-toggle { border-radius: 2px; }
+:root[data-skin="gallery"] .navp, :root[data-skin="gallery"] .site-header .logo, :root[data-skin="gallery"] .header-tools { box-shadow: 0 0 0 1px var(--line); }
 :root[data-skin="gallery"] .pill-line { box-shadow: inset 0 0 0 1.5px var(--ink); }
 :root[data-skin="gallery"] .pill-dark { background: var(--acc); color: var(--on-acc) !important; }
 :root[data-skin="gallery"] .icon-box, :root[data-skin="gallery"] .avatar, :root[data-skin="gallery"] .avatar-ph, :root[data-skin="gallery"] .cap { border-radius: 2px; }
@@ -137,7 +137,7 @@ html.anim[data-skin="mint"] .bg-3 { animation: floatBlob 40s ease-in-out -20s in
 :root[data-skin="starmap"] .lv-tag { background: transparent; color: var(--acc-t); box-shadow: inset 0 0 0 1px var(--line); border-radius: 999px; font-family: var(--serif); font-weight: 600; letter-spacing: .06em; }
 :root[data-skin="starmap"] .lv-tag b { color: var(--ink); }
 :root[data-skin="starmap"] .sec-h > h2, :root[data-skin="starmap"] .stack > h2 { border-radius: 8px; }
-:root[data-skin="starmap"] .pill, :root[data-skin="starmap"] .chip, :root[data-skin="starmap"] .tag, :root[data-skin="starmap"] .st, :root[data-skin="starmap"] .logo, :root[data-skin="starmap"] .navp, :root[data-skin="starmap"] .navp a, :root[data-skin="starmap"] .header-tools, :root[data-skin="starmap"] .search, :root[data-skin="starmap"] .select { border-radius: 999px; }
+:root[data-skin="starmap"] .pill, :root[data-skin="starmap"] .chip, :root[data-skin="starmap"] .tag, :root[data-skin="starmap"] .st, :root[data-skin="starmap"] .site-header .logo, :root[data-skin="starmap"] .navp, :root[data-skin="starmap"] .navp a, :root[data-skin="starmap"] .header-tools, :root[data-skin="starmap"] .search, :root[data-skin="starmap"] .select { border-radius: 999px; }
 :root[data-skin="starmap"] .pill-line { box-shadow: inset 0 0 0 1px var(--line); }
 :root[data-skin="starmap"] .icon-box, :root[data-skin="starmap"] .avatar, :root[data-skin="starmap"] .avatar-ph, :root[data-skin="starmap"] .cap { border-radius: 8px; }
 :root[data-skin="starmap"] .hc { border-radius: 50%; }
@@ -228,7 +228,7 @@ html.anim[data-skin="starmap"] .orb { animation: chart 120s linear infinite alte
 :root[data-skin="dusk"] .lv-4 .bg-3::before { content: "04 · 01:40"; } :root[data-skin="dusk"] .lv-5 .bg-3::before { content: "05 · 04:10"; } :root[data-skin="dusk"] .lv-6 .bg-3::before { content: "06 · 05:50 · DAWN"; }
 :root[data-skin="dusk"][data-theme="light"] .lv-1 .bg-3::before { content: "01 · 05:10 · DAWN"; } :root[data-skin="dusk"][data-theme="light"] .lv-2 .bg-3::before { content: "02 · 06:00"; } :root[data-skin="dusk"][data-theme="light"] .lv-3 .bg-3::before { content: "03 · 07:00"; }
 :root[data-skin="dusk"][data-theme="light"] .lv-4 .bg-3::before { content: "04 · 07:50 · MORNING"; } :root[data-skin="dusk"][data-theme="light"] .lv-5 .bg-3::before { content: "05 · 09:10"; } :root[data-skin="dusk"][data-theme="light"] .lv-6 .bg-3::before { content: "06 · 10:30"; }
-:root[data-skin="dusk"] .lv-plain .bg-3::before { content: none; }
+:root[data-skin="dusk"] .lv.lv-plain .bg-3::before, :root[data-skin="dusk"][data-theme="light"] .lv.lv-plain .bg-3::before { content: none; }   /* off the home page a scene has no stage number (day mode too) */
 :root[data-skin="dusk"] .lv-plain .bg-3, :root[data-skin="dusk"] .lv-plain .bg-2 { opacity: .6; }
 /* the rulers and the hour need a margin beside the content; below 1280px (where the elevator also leaves the side) only the grid stays */
 @media (max-width: 1280px) { :root[data-skin="dusk"] .bg-2, :root[data-skin="dusk"] .bg-3 { display: none; } }
@@ -265,8 +265,8 @@ html.anim[data-skin="dusk"] .orb { animation: lamp 5s ease-in-out infinite; }
 :root[data-skin="graphite"] .lv-tag b { color: inherit; }
 :root[data-skin="graphite"] .t { box-shadow: var(--shadow), inset 0 0 0 1px var(--line); }
 :root[data-skin="graphite"] .sec-h > h2, :root[data-skin="graphite"] .stack > h2 { border-radius: 10px; }
-:root[data-skin="graphite"] .elev, :root[data-skin="graphite"] .elev-item .n, :root[data-skin="graphite"] .pill, :root[data-skin="graphite"] .chip, :root[data-skin="graphite"] .tag, :root[data-skin="graphite"] .st, :root[data-skin="graphite"] .logo, :root[data-skin="graphite"] .navp, :root[data-skin="graphite"] .navp a, :root[data-skin="graphite"] .header-tools, :root[data-skin="graphite"] .search, :root[data-skin="graphite"] .select { border-radius: 8px; }
-:root[data-skin="graphite"] .elev-item .n { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+:root[data-skin="graphite"] .elev, :root[data-skin="graphite"] .elev-item .n, :root[data-skin="graphite"] .pill, :root[data-skin="graphite"] .chip, :root[data-skin="graphite"] .tag, :root[data-skin="graphite"] .st, :root[data-skin="graphite"] .site-header .logo, :root[data-skin="graphite"] .navp, :root[data-skin="graphite"] .navp a, :root[data-skin="graphite"] .header-tools, :root[data-skin="graphite"] .search, :root[data-skin="graphite"] .select { border-radius: 8px; }
+:root[data-skin="graphite"] .elev-item .n { background: var(--tile); box-shadow: inset 0 0 0 1px var(--line); }   /* opaque, so the track line does not run through the numbers */
 :root[data-skin="graphite"] .elev-item.on .n { background: var(--acc); box-shadow: none; }
 :root[data-skin="graphite"] .icon-box, :root[data-skin="graphite"] .avatar, :root[data-skin="graphite"] .avatar-ph { border-radius: 8px; }
 :root[data-skin="graphite"] .cap { border-radius: 10px; }
@@ -323,7 +323,7 @@ html.anim[data-skin="graphite"] .orb { animation: pulse 4s ease-in-out infinite;
 :root[data-skin="blueprint"] .lv-tag { background: var(--acc); color: var(--on-acc); border-radius: 0; font-family: var(--mono); font-weight: 600; letter-spacing: .04em; padding-right: 24px; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
 :root[data-skin="blueprint"] .lv-tag b { color: inherit; }
 :root[data-skin="blueprint"] .sec-h > h2, :root[data-skin="blueprint"] .stack > h2 { border-radius: 0; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 2px 0 2px 18px; box-shadow: inset 4px 0 0 var(--acc); }
-:root[data-skin="blueprint"] .logo, :root[data-skin="blueprint"] .navp, :root[data-skin="blueprint"] .header-tools, :root[data-skin="blueprint"] .elev, :root[data-skin="blueprint"] .tabs { border-radius: 6px; box-shadow: 0 0 0 1px var(--line), 0 6px 20px rgb(0 0 0 / .12); }
+:root[data-skin="blueprint"] .site-header .logo, :root[data-skin="blueprint"] .navp, :root[data-skin="blueprint"] .header-tools, :root[data-skin="blueprint"] .elev, :root[data-skin="blueprint"] .tabs { border-radius: 6px; box-shadow: 0 0 0 1px var(--line), 0 6px 20px rgb(0 0 0 / .12); }
 :root[data-skin="blueprint"] .navp a, :root[data-skin="blueprint"] .lang-switch, :root[data-skin="blueprint"] .theme-toggle, :root[data-skin="blueprint"] .tab, :root[data-skin="blueprint"] .elev-item .n, :root[data-skin="blueprint"] .skin-pick a { border-radius: 4px; }
 :root[data-skin="blueprint"] .pill, :root[data-skin="blueprint"] .chip, :root[data-skin="blueprint"] .tag, :root[data-skin="blueprint"] .st, :root[data-skin="blueprint"] .search, :root[data-skin="blueprint"] .select, :root[data-skin="blueprint"] .app-dialog-full, :root[data-skin="blueprint"] .app-dialog-close { border-radius: 6px; }
 :root[data-skin="blueprint"] .badge { border-radius: 3px; }
@@ -395,7 +395,7 @@ html.anim[data-skin="graphite"] .orb { animation: pulse 4s ease-in-out infinite;
 :root[data-skin="observatory"] .lv-tag { background: var(--chip); color: var(--acc-t); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 55%, transparent); border-radius: 999px; font-family: var(--serif); font-weight: 400; font-size: 16px; letter-spacing: .03em; }
 :root[data-skin="observatory"] .lv-tag b { color: var(--ink); font-weight: 400; }
 :root[data-skin="observatory"] .sec-h > h2, :root[data-skin="observatory"] .stack > h2 { border-radius: 0; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0; }
-:root[data-skin="observatory"] .navp, :root[data-skin="observatory"] .logo, :root[data-skin="observatory"] .header-tools, :root[data-skin="observatory"] .elev { box-shadow: 0 0 0 1px var(--line), 0 6px 20px rgb(3 6 18 / .25); }
+:root[data-skin="observatory"] .navp, :root[data-skin="observatory"] .site-header .logo, :root[data-skin="observatory"] .header-tools, :root[data-skin="observatory"] .elev { box-shadow: 0 0 0 1px var(--line), 0 6px 20px rgb(3 6 18 / .25); }
 :root[data-skin="observatory"] .icon-box, :root[data-skin="observatory"] .avatar, :root[data-skin="observatory"] .avatar-ph { border-radius: 12px; }
 :root[data-skin="observatory"] .cap { border-radius: 14px; }
 :root[data-skin="observatory"] .hc, :root[data-skin="observatory"] .elev-item .n { border-radius: 50%; } :root[data-skin="observatory"] .skin-pick a { border-radius: 999px; }
@@ -430,3 +430,10 @@ html.anim[data-skin="graphite"] .orb { animation: pulse 4s ease-in-out infinite;
 :root[data-skin="observatory"] .lv-credits .mono { color: var(--acc-t); }
 @keyframes e-drift { to { transform: translate(-24px, 14px); } }
 html.anim[data-skin="observatory"] .orb { animation: e-drift 90s ease-in-out infinite alternate; }
+
+/* ========== every theme ========== */
+/* the footer's name is plain text, not the header pill: a theme's logo frame (border, shadow, corners) belongs to the header only */
+:root[data-skin] .footer-brand .logo { padding: 0; background: transparent; box-shadow: none; border-radius: 0; }
+/* the base look's big outlined stage numeral is atlas's own (blueprint, observatory and dusk draw their numbers on purpose); in these three it only
+   leaked out of a dot, a blob or the drawing grid as a cut-off glyph beside the stage tag, so it is switched off */
+:root[data-skin="gallery"] .bg-3::before, :root[data-skin="mint"] .bg-3::before, :root[data-skin="graphite"] .bg-3::before { content: none; }
