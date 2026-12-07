@@ -619,6 +619,7 @@ a.post-row:hover .post-title { color: var(--acc-t); }
 .art .tiles rect:nth-child(4n) { fill: color-mix(in srgb, var(--acc) 40%, var(--tile)); }
 .art .cab { fill: var(--acc-t); } .art .wheel { fill: var(--ink); } .art .skid { fill: none; stroke: var(--mute); stroke-width: 2; stroke-linecap: round; }
 .art .star { fill: #f5c542; }
+.art .water { fill: color-mix(in srgb, var(--acc) 30%, var(--soft)); } .art .hull { fill: var(--tile); stroke: var(--ink); stroke-width: 1.5; } .art .sail { fill: var(--tile); stroke: var(--ink); stroke-width: 1.5; } .art .lamp { fill: #f2a541; }
 .art-drone .body, .art-drone .arm, .art-drone .rotor { transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); }
 .anim .play-slot:hover .art-drone .body, .anim .play-slot:hover .art-drone .arm, .anim .play-slot:hover .art-drone .rotor { transform: translateY(-3px); }
 
