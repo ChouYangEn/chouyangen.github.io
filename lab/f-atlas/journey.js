@@ -1,8 +1,9 @@
 // Atlas — About (the file keeps the name journey.html so old links still work). Order: who (hero, photo, two counts) → what I do (capabilities,
-// each a labelled placeholder until written; principles when the owner adds them) → what I use and what I have made → background at the end
-// (experience, then education, then competitions) → where to find me. Unwritten entries keep their place and say so.
-import { loadSite } from '../../core/site.js';
-import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, iconBox, blocksFor, footerStage, isTodo, extra, categoryOf, latestFirst, LOAD } from './chapters.js';
+// each a labelled placeholder until written; principles when the owner adds them) → what I use → background at the end
+// (experience, then education, then competitions; photos and certificates as small thumbnails that open in the project viewer) → where to find me
+// (only channels with a real address). The list of things made is not repeated here: that is the Works page. Unwritten entries keep their place and say so.
+import { loadSite, previewMedia } from '../../core/site.js';
+import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, blocksFor, footerStage, isTodo, extra, LOAD } from './chapters.js';
 
 const site = await loadSite(LOAD);
 mountChrome(site, { pageId: 'journey' });
@@ -10,6 +11,9 @@ mountElevator(site, []);
 const main = document.getElementById('main');
 const page = site.page('journey');
 const TRACK_ORDER = ['experience', 'education', 'competition'];   // background reads newest work first; school and competitions after
+const words = { viewImage: { zh: '看大圖', en: 'view larger' } };
+/** A contact address that leads somewhere: https:// or mailto:. Empty slots in the data (null, '') are skipped, with nothing shown in their place. */
+const realUrl = url => typeof url === 'string' && /^(https:\/\/\S+|mailto:[^\s@]+@[^\s@]+)$/i.test(url.trim());
 
 site.onLang(() => {
   const t = (k, v) => site.t(k, v);
@@ -47,15 +51,11 @@ site.onLang(() => {
   const principles = x.principles.map(p => el('div', { class: 't c2 cap-tile' }, p.title && el('b', { class: 'tt' }, t(p.title)), p.text && el('p', { class: 'p' }, t(p.text))));
 
   const tagCounts = [...site.projects.flatMap(p => p.tags).reduce((m, s) => m.set(s, (m.get(s) ?? 0) + 1), new Map())].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  const skills = el('div', { class: 't c2 skill' },
-    el('div', { class: 'row between' }, el('b', { class: 'tt' }, t(copy.skills)), !x.skills.length && el('span', { class: 'k', style: 'font-weight:500' }, t(copy.toolsNote))),
+  const skills = el('div', { class: 't c4 skill' },
+    !x.skills.length && el('span', { class: 'k', style: 'font-weight:500' }, t(copy.toolsNote)),
     x.skills.length
       ? el('div', { class: 'col gap-10' }, x.skills.map(g => el('div', {}, g.group && el('span', { class: 'k' }, t(g.group)), el('div', { class: 'tags', style: 'margin-top:6px' }, g.items.map(s => el('span', { class: 'tag' }, s))))))
       : el('div', { class: 'tags' }, tagCounts.map(([tag, n]) => el('span', { class: 'tag' }, tag, el('span', { class: 'n', style: 'opacity:.6;margin-left:6px' }, String(n))))));
-  const made = el('div', { class: 't c2 made' },
-    el('div', { class: 'row between' }, el('b', { class: 'tt' }, t(copy.made)), el('span', { class: 'k' }, t(copy.piecesN, { n: site.projects.length }))),
-    el('div', { class: 'made-grid' }, [...site.projects].sort(latestFirst).slice(0, 8).map(p => el('a', { class: 'mk', ...linkAttrs(site, p) }, iconBox(site, p, 'sm'), el('span', {}, el('b', {}, t(p.title)), el('span', { class: 'k' }, categoryOf(site, p)))))),
-    el('p', { class: 'note' }, el('a', { href: 'gallery.html' }, t(copy.allN, { n: site.projects.length }))));
 
   // background, at the end
   const entryTile = (j, i) => {
@@ -67,23 +67,36 @@ site.onLang(() => {
       el('div', { class: 'job-body' },
         j.summary ? el('p', { class: 'p' }, t(j.summary)) : todo ? el('span', { class: 'todo-note' }, t(copy.entryTodo)) : null,
         j.details?.length ? el('ul', {}, j.details.map(d => el('li', {}, t(d)))) : null,
+        j.images?.length ? el('div', { class: 'job-thumbs' }, j.images.map(img => thumb(j, img))) : null,
         j.link && el('div', { class: 'tags' }, el('a', { class: 'pill pill-line pill-sm', ...linkAttrs(site, j.link) }, t(copy.link), el('span', { class: 'ext-mark' })))));
+  };
+  // a photo or certificate: a small thumbnail that opens the full image in the same viewer the works use (previewMedia → openProject)
+  const thumb = (j, img) => {
+    const title = img.alt ?? j.title;
+    const link = previewMedia(site, { slug: img.slug, title, url: img.src, cover: img.src, preview: null, open: 'embed', external: false });
+    link.setAttribute('aria-label', `${t(title)}：${t(words.viewImage)}`);
+    return el('figure', { class: 'job-thumb' }, link, img.caption && el('figcaption', { class: 'k' }, t(img.caption)));
   };
   const rank = id => { const i = TRACK_ORDER.indexOf(id); return i === -1 ? TRACK_ORDER.length : i; };
   const groups = site.journeyGroups.filter(g => g.entries.length).sort((a, b) => rank(a.track.id) - rank(b.track.id)).flatMap(g => [
     el('div', { class: 'sec-h', id: `track-${g.track.id}`, style: 'padding-top:24px' }, el('h3', { class: 'tt' }, t(g.track.label)), el('span', { class: 'k' }, t(copy.piecesN, { n: g.entries.length }))),
     ...g.entries.map((j, i) => entryTile(j, i))]);
 
-  const links = [['GitHub', site.github], ...(Array.isArray(x.contact?.links) ? x.contact.links.filter(l => l?.url && l?.label).map(l => [t(l.label), l.url]) : [])];
-  const find = el('div', { class: 't c4 find' }, el('b', { class: 'tt' }, t(copy.findMe)),
-    el('div', { class: 'list' }, links.map(([label, url]) => el('a', { class: 'li', ...linkAttrs(site, url) }, el('b', {}, label), icons.up()))));
+  // where to find me: only channels with a real address; empty slots stay in the data but draw nothing (no placeholder)
+  const mail = typeof x.contact?.email === 'string' && realUrl(`mailto:${x.contact.email.trim()}`) ? x.contact.email.trim() : null;
+  const links = [['GitHub', site.github], ...(Array.isArray(x.contact?.links) ? x.contact.links.filter(l => l?.label).map(l => [t(l.label), l.url]) : [])]
+    .filter(([label, url]) => label && realUrl(url)).map(([label, url]) => [label, url.trim()]);
+  const find = links.length || mail ? el('div', { class: 't c4 find' }, el('b', { class: 'tt' }, t(copy.findMe)),
+    el('div', { class: 'list' },
+      links.map(([label, url]) => el('a', { class: 'li', ...linkAttrs(site, url) }, el('b', {}, label), icons.up())),
+      mail && el('a', { class: 'li', href: `mailto:${mail}` }, el('b', { class: 'mono' }, mail), icons.up()))) : null;
 
   main.replaceChildren(stage(4, { id: 'about', plain: true, children: [el('div', { class: 'me' }, el('div', { class: 'grid' },
     hero, photo, stats, topicTile,
     caps.length || principles.length ? el('div', { class: 'sec-h' }, el('h2', { class: 'h-sec' }, t(copy.capTitle))) : null,
     ...capTiles, ...principles,
-    el('div', { class: 'sec-h' }, el('h2', { class: 'h-sec' }, t(copy.made))),
-    skills, made,
+    el('div', { class: 'sec-h' }, el('h2', { class: 'h-sec' }, t(copy.skills))),
+    skills,
     groups.length ? el('div', { class: 'sec-h', id: 'background' }, el('h2', { class: 'h-sec' }, t(copy.backgroundTitle)), el('span', { class: 'k' }, t(copy.backgroundLead))) : null,
     ...groups,
     find,
