@@ -16,7 +16,9 @@ mkdirSync(join(root, 'data'));
 for (const f of ['site.json', 'lab-projects.json']) copyFileSync(join('data', f), join(root, 'data', f));
 // 設定檔用到的本地檔案，放一個假的就好。
 for (const p of read('projects').projects) {
-  for (const url of [p.url, p.cover, p.preview?.src, p.preview?.poster]) if (url && !/^https:/.test(url)) put(url.endsWith('/') ? url + 'index.html' : url, '<!doctype html><title>t</title>');
+  const own = [p.url, p.cover, p.preview?.src, p.preview?.poster, typeof p.icon === 'string' ? p.icon : null,
+    ...(p.members ?? []).flatMap(m => [m.url, m.image, typeof m.icon === 'string' ? m.icon : null])];
+  for (const url of own) if (url && !/^https:/.test(url)) put(url.endsWith('/') ? url + 'index.html' : url, '<!doctype html><title>t</title>');
 }
 // 小遊戲區指到的檔案也放假的。
 for (const g of read('site').play ?? []) if (g.url && !/^https:/.test(g.url)) put(g.url.endsWith('/') ? g.url + 'index.html' : g.url, '<!doctype html><title>g</title>');

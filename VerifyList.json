@@ -300,6 +300,23 @@
       "status": "pass",
       "last_run": "2026-12-07",
       "last_result": "總覽 9 張卡、介紹頁、作品頁 0 錯誤 0 溢出；9 個遊戲選單正常、暫停與結算卡都有連結；外部確認流程照預期；遊戲連結全部 200"
+    },
+    {
+      "id": "toolzoo-members",
+      "what": "工具動物園的成員：每個都有自己的標誌與 https 的 download 發佈頁、有截圖的檔案存在、SYNOX 工具庫的標誌跟 SYNOX 不同、合集卡不顯示單一工具的 release 標籤（由 content 測試與 check-site 一起檢查；發佈頁是否真的存在要用 gh release view 對照，需要網路）",
+      "run": [
+        "node",
+        "--test",
+        "tests/content.test.mjs"
+      ],
+      "cwd": ".",
+      "env": {},
+      "expect": "exit 0",
+      "needs": [],
+      "since": "2026-12-07",
+      "status": "pass",
+      "last_run": "2026-12-07",
+      "last_result": "全部通過；11 個成員都有 download；對照 GitHub 發佈頁 11 個 tag 都存在且各有一個 .exe"
     }
   ]
 }

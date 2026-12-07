@@ -4,7 +4,7 @@
 // Published research posts whose refs.projects names this project are listed at the end of the engineer view; with none, the tile is left out.
 import { loadSite, previewMedia } from '../core/site.js';
 import { isPlay } from '../core/gallery.js';
-import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, footerStage, categoryOf, LOAD, badge, keepTheme, miniTile, researchCard } from './chapters.js';
+import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, footerStage, categoryOf, LOAD, badge, keepTheme, miniTile, researchCard, showcaseBleed } from './chapters.js';
 
 const site = await loadSite(LOAD);
 mountChrome(site, { pageId: 'gallery' });
@@ -17,6 +17,9 @@ let tab = location.hash === '#deep' ? 'deep' : 'front';
 const words = {
   front: { zh: '給大家看', en: 'For everyone' }, deep: { zh: '給工程師看', en: 'For engineers' },
   deepLead: { zh: '信念 → 機制 → 可驗證的例子。數字一定帶脈絡；沒量過的寫明是怎麼來的。', en: 'Belief → mechanism → a verifiable example. Every number carries its context; unmeasured ones say where they come from.' },
+  members: { zh: '裡面的 {n} 個工具', en: 'The {n} tools inside' },
+  membersLead: { zh: '點一個看它的原始碼與說明。', en: 'Pick one for its source and README.' },
+  downloads: { zh: '下載（Windows 執行檔）', en: 'Download (Windows executables)' },
   noDeep: { zh: '這件作品的深潛還沒寫。', en: 'The deep dive for this project is not written yet.' },
   role: { zh: '角色', en: 'Role' }, problem: { zh: '問題', en: 'The problem' }, constraints: { zh: '限制', en: 'Constraints' },
   pipeline: { zh: '一行架構', en: 'Architecture in one line' }, architecture: { zh: '邊界為何這樣切', en: 'Why the boundaries sit here' },
@@ -66,9 +69,23 @@ function render() {
         p.topics.map(id => site.topic(id)).filter(x => x?.public).map(x => el('a', { class: 'pill pill-soft pill-sm', href: `topic.html?id=${x.id}` }, t(x.label))))) : null),
     d?.role && el('div', { class: 'story' }, el('span', { class: 'k' }, t(words.role)), el('p', { class: 'p' }, t(d.role))));
   const picture = el('div', { class: 't c2 case case-pic' }, previewMedia(site, p, { cover: p.cover ? undefined : drawnCover(site, p) }));
+  // a collection's members: the ones with a real screenshot as the full-bleed showcase card, the rest as small tiles with their own mark
+  const members = p.members ?? [];
+  const memberTiles = members.length ? [
+    el('div', { class: 'sec-h', id: 'members' }, el('div', { class: 'stack' }, el('h2', { class: 'h-sec' }, t(words.members, { n: members.length }))), el('span', { class: 'k' }, t(words.membersLead))),
+    ...members.filter(m => m.cover).map(m => showcaseBleed(site, m, { meta: [m.version, (m.tags ?? []).join(' / ')].filter(Boolean).join(' · ') })),
+    ...members.filter(m => !m.cover).map(m => el('a', { class: 't mini member', ...linkAttrs(site, m), 'aria-label': `${t(copy.source)}：${t(m.title)}` },
+      iconBox(site, m), el('b', {}, t(m.title)), el('span', { class: 'p' }, el('span', { class: 'ver' }, m.version ?? ''), m.version ? ' · ' : '', t(m.summary)))),
+    // each member that has a GitHub release: one pill to its release page (the cards above are whole links, so the pills cannot live inside them)
+    members.some(m => m.download) ? el('article', { class: 't c2 member-downloads' },
+      el('span', { class: 'k' }, t(words.downloads)),
+      el('div', { class: 'row gap-8', style: 'flex-wrap:wrap;margin-top:10px' }, members.filter(m => m.download).map(m =>
+        el('a', { class: 'pill pill-line pill-sm', ...linkAttrs(site, m.download) }, t(m.title), m.version ? ` ${m.version}` : '', el('span', { class: 'ext-mark' }))))) : null,
+  ] : [];
   const others = site.featured.filter(x => x.slug !== p.slug);
   panels.front = el('div', { class: 'grid grid-auto tab-panel', id: 'panel-front', role: 'tabpanel', 'aria-labelledby': 'tab-front' },
     picture, facts,
+    ...memberTiles,
     others.length ? el('div', { class: 'sec-h' }, el('h2', { class: 'h-sec' }, t(words.others))) : null,
     ...others.map(x => el('a', { class: 't mini', href: `project.html?id=${x.slug}` }, iconBox(site, x), el('b', {}, t(x.title)), el('span', { class: 'p' }, categoryOf(site, x), ' · ', t(x.summary)))));
 

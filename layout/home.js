@@ -3,7 +3,7 @@
 // big numbers) → Goal (contact and footer). A stage with nothing to show is left out and the stage numbers close up; background lives on the About page.
 // Everything comes from the shared data; where the owner has not filled something in, the tile says so instead of inventing.
 import { loadSite, previewMedia } from '../core/site.js';
-import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, stageTag, reveal, heatMap, drawnCover, iconBox, miniTile, blocksFor, goalStage,
+import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, stageTag, reveal, heatMap, drawnCover, iconBox, miniTile, showcaseIntro, showcaseBleed, blocksFor, goalStage,
   latestFirst, extra, categoryOf, currentTheme, onTheme, themeClick, LOAD, badge, postRow, logRow } from './chapters.js';
 
 const site = await loadSite({ ...LOAD, activity: true });
@@ -102,23 +102,8 @@ function render() {
   /* ---- works ---- */
   const [first, second] = site.featured;
   const small = site.projects.filter(p => !p.focus).sort(latestFirst).slice(0, 4);
-  const openLabel = p => p.type === 'game' ? t(copy.play) : t(copy.openIt);
-  const bigTile = p => el('article', { class: 't c2 r2 big', 'aria-labelledby': `big-${p.slug}` },
-    el('div', { class: 'row' }, iconBox(site, p), el('div', { class: 'col gap-6' }, el('b', { class: 'name', id: `big-${p.slug}` }, t(p.title)), el('span', { class: 'k' }, categoryOf(site, p), p.added ? ` · ${p.added.slice(0, 4)}` : ''))),
-    el('p', { class: 'p big-text', style: 'margin-top:8px' }, t(p.summary)),
-    el('div', { class: 'tags' }, p.tags.map(s => el('span', { class: 'tag' }, s))),
-    el('div', { class: 'shot hide-m' }, previewMedia(site, p, { cover: p.cover ? undefined : drawnCover(site, p) })),
-    el('div', { class: 'actions row gap-8', style: 'margin-top:auto;flex-wrap:wrap' },
-      el('a', { class: 'pill pill-dark pill-sm', ...linkAttrs(site, p) }, openLabel(p)),
-      p.repo && el('a', { class: 'pill pill-line pill-sm', ...linkAttrs(site, p.repo) }, t(copy.source), el('span', { class: 'ext-mark' })),
-      el('a', { class: 'pill pill-soft pill-sm', href: `project.html?id=${p.slug}#deep` }, t(copy.deepDive))));
-  const mediumTile = p => el('a', { class: 't c2 shot-tile', ...linkAttrs(site, p), 'aria-label': `${openLabel(p)}：${t(p.title)}` },
-    p.cover ? el('img', { class: 'shot-img', src: p.cover, alt: '', loading: 'lazy', decoding: 'async' }) : el('span', { class: 'shot-img' }, drawnCover(site, p)),
-    el('div', { class: 'col shot-text' },
-      el('span', { class: 'k' }, categoryOf(site, p)),
-      el('b', { class: 'name tt' }, t(p.title)),
-      el('p', { class: 'p', style: 'font-size:14px' }, t(p.summary)),
-      el('span', { class: 'pill pill-line pill-sm', style: 'margin-top:auto;align-self:flex-start' }, openLabel(p))));
+  // the two showcase cards live in chapters.js (docs/design/showcase-card-template.md); a project's `showcase` field may pick the variant
+  const showcase = (p, fallback) => (p.showcase ?? fallback) === 'bleed' ? showcaseBleed(site, p) : showcaseIntro(site, p);
   const catsTile = el('a', { class: 't c2 cats', href: 'gallery.html' },
     el('div', { class: 'row between' }, el('b', { class: 'tt' }, t(copy.byCategory)), el('span', { class: 'k' }, t(copy.piecesN, { n: site.projects.length }))),
     el('div', {}, site.categories.map(c => {
@@ -128,8 +113,8 @@ function render() {
     })));
   const sWorks = stage(at('works').n, { id: at('works').id, children: [el('div', { class: 'grid' },
     head('works', t(copy.pickTitle), el('a', { class: 'pill pill-line', href: 'gallery.html' }, t(copy.allN, { n: site.projects.length }), icons.arrow())),
-    first && bigTile(first),
-    second && mediumTile(second),
+    first && showcase(first, 'intro'),
+    second && showcase(second, 'bleed'),
     ...small.slice(0, 2).map(p => miniTile(site, p)),
     catsTile,
     ...small.slice(2).map(p => miniTile(site, p)))] });
