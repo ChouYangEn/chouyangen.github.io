@@ -602,10 +602,51 @@ a.post-row:hover .post-title { color: var(--acc-t); }
 .cap-tile { gap: 10px; }
 .cap-tile.todo-tile .tt { color: var(--mute); }
 
-/* works: the play area (slots that link nowhere yet) */
-.play-slot { gap: 10px; align-items: flex-start; }
-.play-slot .icon-box { font-size: 20px; }
+/* works: the play area. A tile per game with a drawn preview (the repo keeps no images); a placeholder is dashed and links nowhere. */
+.play-slot { gap: 12px; align-items: stretch; }
 .play-slot.todo-tile b { color: var(--mute); }
+.play-art { display: block; border-radius: var(--r-sm); overflow: hidden; background: var(--soft); aspect-ratio: 16 / 9; }
+.play-art .art { width: 100%; height: 100%; display: block; }
+.play-art.dashed { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
+.art-plain { display: grid; place-items: center; height: 100%; font-weight: 800; font-size: 28px; color: var(--faint); }
+.art .sky { fill: color-mix(in srgb, var(--acc) 14%, var(--soft)); }
+.art .hill { fill: color-mix(in srgb, var(--acc) 35%, var(--tile)); }
+.art .house { fill: var(--tile); } .art .roof { fill: var(--acc); }
+.art .ring { fill: none; stroke: var(--acc-t); stroke-width: 2.5; }
+.art .body { fill: var(--ink); } .art .arm { fill: var(--mute); } .art .rotor { fill: var(--mute); opacity: .8; }
+.art .shadow { fill: var(--ink); opacity: .18; }
+.art .tiles rect { fill: color-mix(in srgb, var(--acc) 22%, var(--tile)); }
+.art .tiles rect:nth-child(4n) { fill: color-mix(in srgb, var(--acc) 40%, var(--tile)); }
+.art .cab { fill: var(--acc-t); } .art .wheel { fill: var(--ink); } .art .skid { fill: none; stroke: var(--mute); stroke-width: 2; stroke-linecap: round; }
+.art .star { fill: #f5c542; }
+.art-drone .body, .art-drone .arm, .art-drone .rotor { transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); }
+.anim .play-slot:hover .art-drone .body, .anim .play-slot:hover .art-drone .arm, .anim .play-slot:hover .art-drone .rotor { transform: translateY(-3px); }
+
+/* the project page: a front for everyone and a deep-dive tab for engineers */
+.proj-head .h-page { font-size: 40px; }
+.tabs { grid-column: 1 / -1; display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: var(--tile); width: max-content; max-width: 100%; box-shadow: var(--shadow); }
+.tab { height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: var(--mute); font-weight: 700; font-size: 14.5px; cursor: pointer; font-family: inherit; }
+.tab[aria-selected="true"] { background: var(--inv); color: var(--on-inv); }
+.tab-panel { grid-column: 1 / -1; }
+.tab-panel[hidden] { display: none; }
+.deep-lead { gap: 8px; }
+.deep-tile { gap: 12px; }
+.deep-text { color: var(--ink); font-size: 15.5px; }
+.deep-list { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 8px; color: var(--ink); font-size: 15px; line-height: 1.65; }
+.deep-list li::marker { color: var(--acc-t); }
+.pipe { display: block; font-family: var(--mono); font-size: 14px; line-height: 1.7; padding: 14px 18px; border-radius: var(--r-sm); background: var(--soft); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.dec-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.dec { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; border-radius: var(--r-sm); background: var(--soft); min-width: 0; }
+.dec-topic { font-size: 15.5px; }
+.dec dl { margin: 0; display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 6px 10px; font-size: 14.5px; }
+.dec dt { color: var(--mute); font-weight: 600; } .dec dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.res-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.res { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border-radius: var(--r-sm); background: var(--soft); min-width: 0; }
+.res-value { font-size: 28px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.res-note { font-weight: 500; }
+.ev-list a { text-decoration: underline; text-underline-offset: 3px; }
+.ev-list a:hover { color: var(--acc-t); }
+@media (max-width: 600px) { .proj-head .h-page { font-size: 30px; } .dec dl { grid-template-columns: 1fr; gap: 2px; } .dec dd + dt { margin-top: 6px; } .tabs { width: 100%; } .tab { flex: 1; padding: 0 10px; } }
 
 /* filters on the writing and log pages */
 .filters { display: flex; flex-direction: column; gap: 12px; width: 100%; }
