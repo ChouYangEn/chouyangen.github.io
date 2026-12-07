@@ -812,8 +812,8 @@
           "games": {
             "value": 5,
             "basis": {
-              "zh": "「好玩的」分類有 10 件，是最多的一類；遊戲卡寫「我喜歡做打開就能玩的小東西」；自我介紹說有些東西是因為「應該很好玩」才開始。",
-              "en": "Play has 10 entries, the most of any category; the games card says I like making small things you can play the moment they open; the intro mentions things begun because they sounded fun."
+              "zh": "「好玩的」分類有 11 件，是最多的一類；遊戲卡寫「我喜歡做打開就能玩的小東西」；自我介紹說有些東西是因為「應該很好玩」才開始。",
+              "en": "Play has 11 entries, the most of any category; the games card says I like making small things you can play the moment they open; the intro mentions things begun because they sounded fun."
             },
             "projects": ["sky-hop", "tiny-drive", "paper-boat", "snack-train", "sprout-crew", "catch-star"]
           },
@@ -1008,6 +1008,22 @@
       "url": "games/castle-clash/",
       "placeholder": false,
       "icon": "castle",
+      "titleCard": true
+    },
+    {
+      "id": "egg-kitchen",
+      "label": { "zh": "蛋蛋小廚房", "en": "Egg Kitchen" },
+      "text": {
+        "zh": "一間低多邊形的小廚房，跟著食譜卡學煮蛋：荷包蛋、溏心蛋、番茄炒蛋、蒸蛋和茶葉蛋。自己打蛋、打散、切番茄、調火力、翻面、蓋鍋蓋、看時間，蛋會照溫度慢慢熟，也真的會煎焦或沒熟。每一步附上「為什麼」，上菜後客人給一到三顆星和講評。單一檔案 WebGL2。",
+        "en": "A low-poly little kitchen where recipe cards teach you to cook eggs: fried, jammy, tomato and egg stir-fry, steamed custard and tea eggs. Crack, beat, cut, set the heat, flip, cover and time it yourself; the eggs cook by temperature, so they really can burn or stay raw. Every step says why, and the customer gives one to three stars and a critique. One file of WebGL2."
+      },
+      "controls": {
+        "zh": "點或按住下方的動作按鈕（或數字鍵），用火力旋鈕或 ↑↓ 調火，F 快轉；手機一樣用點的、按住的。",
+        "en": "Tap or hold the action buttons (or number keys), set the heat with the dial or ↑↓, F fast-forwards; on a phone, tap and hold the same way."
+      },
+      "url": "games/egg-kitchen/",
+      "placeholder": false,
+      "icon": "egg",
       "titleCard": true
     }
   ]
