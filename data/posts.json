@@ -1203,6 +1203,158 @@
           }
         ]
       }
+    },
+    {
+      "id": "col-qv-1-ladder",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "107 個變體，走完七關的只有 1 個：成敗條件先寫死的驗證階梯",
+        "en": "107 variants, 1 through all seven gates: a validation ladder with the conditions fixed in advance"
+      },
+      "summary": {
+        "zh": "一次掃很多策略，光靠運氣就會出現贏家。個人量化研究平台用七關階梯來否決想法：事先立案、基準、穩健、逐年樣本外，加上同一血統只准考一次的封存期，以及隨機進場對照。107 個變體登記，62 個停在基準關；走完七關的 1 個只列為紙上觀察。不寫策略規則，也不宣稱任何策略能獲利。",
+        "en": "Scan many strategies at once and luck alone produces winners. A personal quant research platform rejects ideas with a seven-gate ladder: registration in advance, baseline, robustness, year-by-year out of sample, a sealed period one lineage may sit only once, and a random-entry control. 107 variants registered, 62 stopped at the baseline gate; the 1 that went through all seven is on paper watch only. No strategy rules are given, and no strategy is claimed to be profitable."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["trading"],
+      "tags": ["backtesting", "validation", "multiple testing", "negative results", "ADR"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["col-qv-2-autopsy", "one-worktree-per-agent"] },
+      "series": { "id": "quant-validation", "order": 1 },
+      "adr": {
+        "context": {
+          "zh": "回測至少在三個地方會騙人：多重比較（試得夠多總有好看的）、濾網放大的是大盤而不是訊號、以及研究者看著結果改規則。研究又是由多個沒有記憶的 AI session 平行執行，更需要事先寫死的成敗條件。",
+          "en": "A backtest misleads in at least three places: multiple comparisons (try enough and something looks good), a filter that amplifies the market rather than the signal, and a researcher changing the rules while looking at results. The research is also run in parallel by several AI sessions with no memory, which makes pass and fail conditions fixed in advance all the more necessary."
+        },
+        "options": [
+          {
+            "name": { "zh": "回測好看就往下做", "en": "If the backtest looks good, keep going" },
+            "tradeoff": { "zh": "最快；三個問題全部照單全收。", "en": "Fastest; takes on all three problems as they are." }
+          },
+          {
+            "name": { "zh": "只做 walk-forward 樣本外驗證", "en": "Walk-forward out-of-sample validation only" },
+            "tradeoff": {
+              "zh": "能限制參數；限制不了人看了結果之後再試一個變體。",
+              "en": "Constrains parameters; does not stop a person who has seen the results from trying one more variant."
+            }
+          },
+          {
+            "name": {
+              "zh": "分關卡、成敗條件事先寫死，最後留一段只准考一次的封存期",
+              "en": "Gates with conditions fixed beforehand, and a sealed period at the end that may be examined once"
+            },
+            "tradeoff": {
+              "zh": "想法可以被便宜地否決；標準嚴，窄的優勢可能被誤殺，流程也重。",
+              "en": "Ideas can be rejected cheaply; the standard is strict, a narrow edge may be killed by mistake, and the process is heavy."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "採第三個：七關階梯，沒過就剪、不調參數去救；封存期按血統計次，先標記已使用再執行；每一次挑選都計入試驗數去算 Deflated Sharpe；「看起來有效」的結果還要過隨機進場對照、block bootstrap 信賴區間與 BH-FDR 校正。",
+          "en": "The third: a seven-gate ladder where what fails is cut with no parameter tuning to rescue it; the sealed period is counted per lineage and marked as used before it runs; every act of selection is added to the trial count for the Deflated Sharpe; results that \"look effective\" must also pass a random-entry control, block-bootstrap confidence intervals and a BH-FDR correction."
+        },
+        "consequences": {
+          "zh": "從變體帳統計：107 個變體登記（5 條路線、31 支策略），62 個第一個失敗點在基準關，已裁決的 18 個裡 17 個被判為沒有優勢，走完七關的 1 個，封存考全部只用過 1 次。那 1 個只列為紙上觀察，不代表能獲利；11 月總結的結論是沒有任何研究線在散戶成本下確定贏過買進持有。代價：窄的優勢可能被誤殺；封存期對低頻策略的證據力弱；流程重；第一波路線開得太寬。檢定數字是研究紀錄的轉述，沒有重跑；七關的完整名單紀錄裡只點名了一部分。",
+          "en": "Counted from the variant ledgers: 107 variants registered (5 routes, 31 strategies), 62 first failed at the baseline gate, 17 of the 18 ruled on were judged to have no edge, 1 went through all seven gates, and the sealed exam was used once in all. That 1 is on paper watch only and is not a claim of profit; the November summary concludes that no research line is confirmed to beat buy-and-hold under retail costs. Costs: a narrow edge may be killed by mistake; the sealed period is weak evidence for low-frequency strategies; the process is heavy; the first wave opened too many routes. The test figures are relayed from research records and were not re-run; the records name only some of the seven gates."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "私有 repo：各路線的變體帳（機器可讀，記錄每個變體停在哪一關與原因）",
+              "en": "Private repo: the variant ledgers of each route (machine-readable, recording the gate each variant stopped at and why)"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "私有 repo：11 月的研究總結報告與先驗清單",
+              "en": "Private repo: the November research summary report and the list of priors"
+            },
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "col-qv-2-autopsy",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "唯一為正的那一格不存在：假陽性解剖，與逐位元對照的新回測核心",
+        "en": "The only positive cell did not exist: autopsy of a false positive, and a new backtest core compared bit for bit"
+      },
+      "summary": {
+        "zh": "六個測試軸裡唯一為正的一格，拆損益後發現 3 筆交易高於全部 26,214 筆的總和，追到一條被接錯的報價序列；隔離後六軸全負。之後加了三道防護。舊引擎有 15 條已知問題但不就地修改：新核心先用相容模式逐位元重現舊引擎的 2,148 格，再打開正確語意。全量對照的紀錄只到 2.0.0。",
+        "en": "The only positive cell among six test axes: breaking down the profit showed 3 trades making more than the sum of all 26,214, traced to one mis-wired quote series; after quarantine all six axes were negative. Three guards followed. The old engine has 15 known problems but is not fixed in place: the new core first reproduces the old engine bit for bit on 2,148 cells in a compatibility mode, then turns on the correct semantics. The full comparison is on record only up to 2.0.0."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["trading"],
+      "tags": ["backtesting", "data quality", "golden master", "mutation testing", "ADR"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["col-qv-1-ladder"] },
+      "series": { "id": "quant-validation", "order": 2 },
+      "adr": {
+        "context": {
+          "zh": "驗證流程管得住人，管不住資料與引擎。報價錯了，回測不會報錯，只會給出一個數字。舊回測引擎稽核出 15 條會改變交易結果的問題，但有 70 多個檔案依賴它，就地修改會悄悄改掉所有既有的數字。",
+          "en": "A validation process can govern people, not the data or the engine. When a quote is wrong a backtest raises no error; it just returns a number. An audit of the old backtest engine found 15 problems that change trade results, but more than 70 files depend on it, and fixing it in place would quietly change every existing number."
+        },
+        "options": [
+          {
+            "name": {
+              "zh": "用門檻自動刪可疑報價；就地修舊引擎",
+              "en": "Delete suspicious quotes by threshold; fix the old engine in place"
+            },
+            "tradeoff": {
+              "zh": "最省事；門檻會把真實行情刪掉，就地修改讓既有數字在沒人注意時一起變。",
+              "en": "The least effort; a threshold deletes real market moves, and an in-place fix changes existing numbers with nobody watching."
+            }
+          },
+          {
+            "name": { "zh": "直接重寫一顆新引擎，不管舊的", "en": "Write a new engine outright and ignore the old" },
+            "tradeoff": {
+              "zh": "語意一次做對；新舊結果不同時分不出是修正還是搬壞了。",
+              "en": "Semantics right in one go; when results differ there is no telling a correction from a broken move."
+            }
+          },
+          {
+            "name": {
+              "zh": "資料在結果端檢查；舊引擎不動，旁建新核心並先以相容模式重現舊引擎",
+              "en": "Check data at the result end; leave the old engine alone and build a new core beside it that first reproduces the old engine in a compatibility mode"
+            },
+            "tradeoff": {
+              "zh": "不必事先知道資料怎麼壞，重構風險可以量；兩套引擎並存，流程重。",
+              "en": "No need to know in advance how data breaks, and the refactoring risk can be measured; two engines coexist and the process is heavy."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "採第三個。資料：來源掃描只標候選不自動刪、集中度檢查拿掉最大貢獻者、快取指紋在隔離名單改動時自動重算。引擎：相容模式要逐位元重現舊引擎（包含它的錯），新模式才用正確的成交、成本與保證金語意，每個語意差異各有一項自我測試；防前視用 as-of 審計、亂序審計與 6 個金絲雀測試。核心之後的改動走需求單、版號與機器可讀的變更紀錄，並以突變測試確認修正真的有測試守著。",
+          "en": "The third. Data: a source scan that only flags candidates and deletes nothing, a concentration check that removes the largest contributor, and a cache fingerprint that recomputes when the quarantine list changes. Engine: compatibility mode must reproduce the old engine bit for bit (errors included), only the new mode uses correct fill, cost and margin semantics, and each semantic difference has its own self-test; look-ahead is guarded by an as-of audit, a shuffled-order audit and 6 canary tests. Later changes to the core go through change requests, version numbers and a machine-readable changelog, with mutation testing to confirm a test really guards each fix."
+        },
+        "consequences": {
+          "zh": "隔離那條報價後，交易從 26,214 筆變成 25,469 筆，獲利因子從 1.397 變成 0.828，六軸全負（兩個獲利因子出自成本算法有缺陷的舊框架，只引用前後差異；數字是專案文件的記載，沒有重算）。新核心在 1.0.0 定版時對 2,148 格 0 分歧，2.0.0 的變更紀錄也寫逐位元相同；需求單 28 張完成 27 張。代價與未完成：兩套引擎並存；完整自我測試一輪約 90 分鐘；3.x 版只跑快速子集與固定雜湊，全量對照待補，不能說現在這一版已全量驗過；130 項自我測試是靜態計數。沒有任何策略被宣稱能獲利。",
+          "en": "With that quote series quarantined, trades went from 26,214 to 25,469 and the profit factor from 1.397 to 0.828, with all six axes negative (both profit factors come from an old framework with a flawed cost calculation, so only the difference is cited; the figures are as recorded in project documents and were not recomputed). The new core had 0 divergences on 2,148 cells at the 1.0.0 freeze, and the 2.0.0 changelog also says bit-identical; 27 of 28 change requests are complete. Costs and unfinished: two engines coexist; one full run of the self-tests takes about 90 minutes; 3.x versions run only a fast subset and fixed hashes, the full comparison is still to be made up, and the current version cannot be called fully verified; the 130 self-tests are a static count. No strategy is claimed to be profitable."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "私有 repo：假陽性的追查紀錄與隔離名單機制",
+              "en": "Private repo: the record of tracing the false positive and the quarantine-list mechanism"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "私有 repo：新核心的對照基準清單（2,148 格）、API 文件與變更紀錄",
+              "en": "Private repo: the new core's reference manifest (2,148 cells), API document and changelog"
+            },
+            "url": null
+          }
+        ]
+      }
     }
   ]
 }

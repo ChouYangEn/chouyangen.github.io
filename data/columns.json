@@ -41,6 +41,20 @@
       },
       "status": "ongoing",
       "episodes": ["col-er-1-rules", "col-er-2-ladder", "col-er-3-library"]
+    },
+    {
+      "id": "quant-validation",
+      "title": { "zh": "把運氣和 alpha 分開", "en": "Separating luck from alpha" },
+      "dek": {
+        "zh": "個人量化研究平台的驗證流程：成敗條件先寫死的七關階梯、一次假陽性的追查，以及和舊引擎逐位元對照的新回測核心。107 個變體登記，走完七關的只有 1 個，而且只列為紙上觀察。",
+        "en": "The validation process of a personal quant research platform: a seven-gate ladder with pass and fail conditions fixed in advance, the tracing of one false positive, and a new backtest core compared bit for bit with the old engine. 107 variants registered; only 1 went through all seven gates, and it is on paper watch only."
+      },
+      "intro": {
+        "zh": "兩篇寫的都是「怎麼否決一個想法」，不是任何一支策略。先講邊界：我不宣稱任何策略能獲利；這裡不寫策略規則、參數、標的與報酬率，沒有可以拿去交易的東西，也不是投資建議。到目前為止的產出，是可以重跑、可以追溯的負結果。數字都帶出處，分清楚哪些是從帳上數出來的、哪些是專案紀錄的轉述。程式大量由 AI coding agent 協作實作，核心做法也多半是 AI 提案；假說、成本假設、取捨與驗收由我負責。",
+        "en": "Both episodes are about how to reject an idea, not about any strategy. The boundary first: I do not claim that any strategy is profitable; no strategy rules, parameters, instruments or returns are written here, nothing can be traded from it, and it is not investment advice. The output so far is negative results that can be re-run and traced. Numbers come with their source, separating what was counted from the ledgers from what is relayed from project records. Much of the code is implemented with AI coding agents, and most of the core approach was proposed by AI as well; the hypotheses, cost assumptions, trade-offs and acceptance are mine."
+      },
+      "status": "ongoing",
+      "episodes": ["col-qv-1-ladder", "col-qv-2-autopsy"]
     }
   ]
 }
