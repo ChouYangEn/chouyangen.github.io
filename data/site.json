@@ -278,6 +278,39 @@
       "url": "games/tiny-drive/",
       "placeholder": false,
       "icon": "car"
+    },
+    {
+      "id": "paper-boat",
+      "label": { "zh": "小紙船", "en": "Paper Boat" },
+      "text": {
+        "zh": "黃昏時開一艘紙船漂過點燈的小村，接住水燈、閃開石頭和荷葉，最後進港看分數。純 WebGL2。",
+        "en": "Steer a paper boat through a lantern-lit village at dusk, catch lanterns, dodge rocks and lily pads, and dock for a score. Plain WebGL2."
+      },
+      "url": "games/paper-boat/",
+      "placeholder": false,
+      "icon": "boat"
+    },
+    {
+      "id": "snack-train",
+      "label": { "zh": "點心小火車", "en": "Snack Train" },
+      "text": {
+        "zh": "玩具火車在野餐墊上邊開邊鋪軌道，吃點心就多一節車廂，別撞到自己和野餐用品。一局 90 秒。",
+        "en": "A toy train lays track across a picnic blanket and grows with every snack; avoid your own tail and the picnic. 90-second rounds."
+      },
+      "url": "games/snack-train/",
+      "placeholder": false,
+      "icon": "train"
+    },
+    {
+      "id": "catch-star",
+      "label": { "zh": "接住小星星", "en": "Catch the Little Star" },
+      "text": {
+        "zh": "75 秒的接星星小遊戲：拿著網子的小麻糬要接住害羞、臭臉、愛睏的星星，還要躲開小石頭。單檔 Canvas 2D。",
+        "en": "A 75-second arcade round: a squishy mochi with a net catches shy, grumpy and sleepy stars and dodges pebbles. One file of Canvas 2D."
+      },
+      "url": "playground/crazy-game/",
+      "placeholder": false,
+      "icon": "star"
     }
   ]
 }
