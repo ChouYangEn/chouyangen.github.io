@@ -639,7 +639,7 @@ export function peekCard(site, project) {
     el('button', { class: 'peek-close', type: 'button', 'data-peek-close': true, 'aria-label': t('close') }, '×'),
     el('div', { class: 'peek-shot' }, project.cover ? el('img', { src: project.cover, alt: '', loading: 'lazy', decoding: 'async' }) : drawnCover(site, project)),
     el('div', { class: 'peek-body' },
-      el('div', { class: 'peek-head' }, iconBox(site, project, 'sm'), el('div', {}, el('b', {}, title), el('span', { class: 'k' }, categoryOf(site, project))),
+      el('div', { class: 'peek-head' }, iconBox(site, project, 'sm'), el('div', {}, el('b', {}, title), el('span', { class: 'k' }, project.positioning ? t(project.positioning) : categoryOf(site, project))),
         el('span', { class: 'st' }, el('span', { class: `dot${project.external ? '' : ' live'}` }), project.external ? t(copy.external) : t(copy.hosted))),
       el('p', { class: 'p' }, t(project.summary)),
       el('div', { class: 'tags' }, project.tags.map(x => el('span', { class: 'tag' }, x))),

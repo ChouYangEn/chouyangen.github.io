@@ -129,6 +129,11 @@ export function validate(site, data, root = '.') {
     if (p.category === 'play') bad(!p.added, `${at}：小遊戲（分類 play）不寫加入日期，日期寫在遊戲資料夾的 README（Made: YYYY-MM-DD）`);
     if (p.deep != null) validateDeep(p.deep, at, errors, local);
     if (p.blurb != null) validateBlurb(p.blurb, at, errors);
+    if (p.positioning != null) validateLine(p.positioning, at, errors, '定位（positioning）', POSITIONING_LIMIT);
+    if (p.coverTodo != null) {
+      bad(typeof p.coverTodo === 'boolean', `${at}：截圖待補（coverTodo）要寫 true 或 false，不要就整個拿掉`);
+      bad(!(p.coverTodo === true && p.cover), `${at}：已經有截圖（cover）了，把 coverTodo 拿掉`);
+    }
     if (p.icon != null) validateIcon(p.icon, at, errors, local);
     if (p.showcase != null) bad(SHOWCASES.includes(p.showcase), `${at}：showcase 只能是 ${SHOWCASES.join(' 或 ')}`);
     if (p.members != null) validateMembers(p.members, at, errors, local);
@@ -441,25 +446,31 @@ function validateGames(site, data, errors, root) {
   }
 }
 
-/** 即將推出的遊戲（site.json 的 upcoming）可以有的欄位。格式在 core/README.md「即將推出的遊戲」。 */
-export const UPCOMING_KEYS = ['id', 'title', 'pitch', 'genre', 'status', 'target', 'reveal', 'cover'];
+/** 即將推出的遊戲（site.json 的 upcoming）與還在做的作品（upcomingWorks）可以有的欄位。格式在 core/README.md「即將推出的遊戲」。 */
+export const UPCOMING_KEYS = ['id', 'title', 'pitch', 'genre', 'status', 'target', 'reveal', 'cover', 'coverTodo'];
 
 /**
  * 即將推出的遊戲：還沒做好、不能玩，只有名字、一句話、類型和狀態。預設畫成鎖住的封面（程式產生的圖樣），
  * reveal: true 而且 cover 是網站裡的圖，才顯示封面圖。代號不能跟作品清單重複（做好、上架後就從這裡搬到作品清單）。
  */
 function validateUpcoming(site, data, errors, root) {
-  if (site.upcoming === undefined) return;
-  if (!Array.isArray(site.upcoming)) return errors.push('site.json 的 upcoming 要是一個清單');
-  const bad = (ok, message) => { if (!ok) errors.push(message); };
   const slugs = new Set(data.projects.filter(isObject).map(p => p.slug)), seen = new Set();
-  for (const [i, u] of site.upcoming.entries()) {
-    if (!isObject(u)) { errors.push(`即將推出第 ${i + 1} 個：格式不對`); continue; }
-    const at = `即將推出「${zhOr(u.title, u.id ?? `第 ${i + 1} 個`)}」`;
+  // the upcoming games (games hub and Works) and the works still being made (Works only) share one format and one set of ids
+  for (const [key, label] of [['upcoming', '即將推出'], ['upcomingWorks', '還在做的作品']]) {
+    if (site[key] === undefined) continue;
+    if (!Array.isArray(site[key])) { errors.push(`site.json 的 ${key} 要是一個清單`); continue; }
+    upcomingList(site[key], label, { slugs, seen, errors, root });
+  }
+}
+function upcomingList(list, label, { slugs, seen, errors, root }) {
+  const bad = (ok, message) => { if (!ok) errors.push(message); };
+  for (const [i, u] of list.entries()) {
+    if (!isObject(u)) { errors.push(`${label}第 ${i + 1} 個：格式不對`); continue; }
+    const at = `${label}「${zhOr(u.title, u.id ?? `第 ${i + 1} 個`)}」`;
     for (const k of Object.keys(u)) bad(UPCOMING_KEYS.includes(k), `${at}：不認得的欄位「${k}」`);
     bad(typeof u.id === 'string' && SLUG.test(u.id), `${at}：id 要是小寫英文、數字和 -`);
     bad(!seen.has(u.id), `${at}：id 重複了`); seen.add(u.id);
-    bad(!slugs.has(u.id), `${at}：作品清單已經有 ${u.id}；上架後請從 upcoming 拿掉`);
+    bad(!slugs.has(u.id), `${at}：作品清單已經有 ${u.id}；上架後請從這個清單拿掉`);
     bad(both(u.title), `${at}：名稱 title 的中文和英文都要填`);
     bad(both(u.pitch), `${at}：一句話 pitch 的中文和英文都要填`);
     bad(u.genre == null || both(u.genre), `${at}：類型 genre 要中英文都填，不要就寫 null`);
@@ -472,6 +483,7 @@ function validateUpcoming(site, data, errors, root) {
       if (ok) bad(existsSync(join(root, fileOf(u.cover))), `${at}：找不到封面 ${u.cover}`);
     }
     bad(u.reveal !== true || typeof u.cover === 'string', `${at}：reveal 是 true 時要給 cover`);
+    bad(u.coverTodo == null || typeof u.coverTodo === 'boolean', `${at}：截圖待補（coverTodo）要寫 true 或 false，不要就整個拿掉`);
   }
 }
 
@@ -589,12 +601,17 @@ function validateAbout(site, data, errors) {
 /** 作品卡上的一句閒聊（blurb）超過這麼多字就擋下：它只能是一行。中文一字算一，英文算字元。 */
 export const BLURB_LIMIT = { zh: 40, en: 90 };
 /** 作品的一句閒聊（blurb）：可以不寫或 null；寫了就中英文都要有，而且是一行。 */
-function validateBlurb(b, at, errors) {
-  if (!both(b)) return errors.push(`${at}：一句閒聊（blurb）要中英文都填，或整個拿掉（null）`);
+function validateBlurb(b, at, errors) { validateLine(b, at, errors, '一句閒聊（blurb）', BLURB_LIMIT); }
+/** 作品的定位（positioning）：它是什麼東西（輸入法產品、agent loop 產品、SDK…），卡片上名稱上面那一行。中英都要、一行。 */
+export const POSITIONING_LIMIT = { zh: 30, en: 72 };
+/** 一行的中英文字（blurb、positioning）：中英文都要有、不換行、不超過 limit。 */
+function validateLine(b, at, errors, name, limit) {
+  if (!both(b)) return errors.push(`${at}：${name}要中英文都填，或整個拿掉（null）`);
+  const short = name.replace(/（.*/, '');
   for (const lang of ['zh', 'en']) {
     const text = b[lang].trim();
-    if (/[\r\n]/.test(text)) errors.push(`${at}：一句閒聊（${lang}）只能有一行`);
-    if ([...text].length > BLURB_LIMIT[lang]) errors.push(`${at}：一句閒聊（${lang}）太長了，最多 ${BLURB_LIMIT[lang]} 個字`);
+    if (/[\r\n]/.test(text)) errors.push(`${at}：${short}（${lang}）只能有一行`);
+    if ([...text].length > limit[lang]) errors.push(`${at}：${short}（${lang}）太長了，最多 ${limit[lang]} 個字`);
   }
 }
 

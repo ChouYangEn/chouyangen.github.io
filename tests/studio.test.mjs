@@ -332,7 +332,7 @@ test('preview videos: mp4 or webm only, placed by project, then saved as the pre
   zoo.preview = { src: 'assets/previews/demo.webm', poster: null, start: 5, end: 2 };
   const refused = await save(s.site, s.projects, s.versions);
   assert.equal(refused.status, 422);
-  assert.deepEqual(refused.json.errors, ['作品「個人工具動物園」的預覽影片：結束秒數（2）要比開始秒數（5）大']);
+  assert.deepEqual(refused.json.errors, ['作品「個人工具動物園（PersonalToolZoo）」的預覽影片：結束秒數（2）要比開始秒數（5）大']);
   zoo.preview.end = 9.5;
   const saved = await save(s.site, s.projects, s.versions);
   assert.equal(saved.status, 200, saved.text);

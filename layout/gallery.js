@@ -5,7 +5,8 @@
 // and its deep dive) and "made because I wanted it" (everything else). Any filter falls back to one plain grid. The split itself lives in
 // core/gallery.js. Games are projects of the category play like any other: there is no second games section here; the games hub (games/)
 // is one link away (from the Play filter and from the second mood).
-// After the tiles, the upcoming games (layout/upcoming.js): locked cards, not playable; shown with no filter or with the Play filter. The arrangement is described in core/README.md, "作品頁的排列".
+// After the tiles, the works still being made (site.upcomingWorks, no filter) and the upcoming games (layout/upcoming.js): locked cards that
+// link nowhere; the games show with no filter or with the Play filter. The arrangement is described in core/README.md, "作品頁的排列".
 import { loadSite, createGallery } from '../core/site.js';
 import { unfiltered, moods, firstSentence, techTags } from '../core/gallery.js';
 import { HUB } from '../core/games.js';
@@ -33,6 +34,11 @@ const words = {
   seeMembers: { zh: '看裡面的 {n} 個工具', en: 'See the {n} tools inside' },
   gamesNote: { zh: '每個遊戲怎麼玩、操作方式和你的最佳紀錄，都在遊戲總覽。', en: 'How each one plays, its controls and your best scores are on the games hub.' },
   shot: { zh: '{title} 的畫面截圖', en: 'Screenshot of {title}' },
+  shotTodo: { zh: '截圖待補', en: 'Screenshots to come' },
+  sourceLink: { zh: '原始碼', en: 'Source' },
+  worksTitle: { zh: '還在做的作品', en: 'Works in progress' },
+  worksLead: { zh: '已經做出來、還沒整理成作品的東西。先寫名字和一句話，內容與截圖之後補上。', en: 'Built, but not yet written up as a project. A name and a line for now; the details and screenshots come later.' },
+  worksBadge: { zh: '內容待補', en: 'Details to come' },
 };
 
 // The skeleton is built once and only its words change on a render, so the search box keeps its focus while the visitor types.
@@ -81,6 +87,10 @@ const placeOf = p => el('span', { class: 'st' }, el('span', { class: `dot${p.ext
 /** The project's real screenshot (cover), edge to edge at the top of its card; nothing when there is none (no picture is drawn in its place). */
 const shotOf = p => p.cover ? el('span', { class: 'item-shot' },
   el('img', { src: p.cover, alt: site.t(words.shot, { title: site.t(p.title) }), loading: 'lazy', decoding: 'async' })) : null;
+/** What the project is (positioning: an IME product, an agent-loop product, an SDK…), above its name; nothing when not written. */
+const whatOf = p => p.positioning ? el('span', { class: 'positioning' }, site.t(p.positioning)) : null;
+/** A project whose real screenshots are still to be taken (coverTodo) says so in words; no picture is drawn in their place. */
+const shotTodoOf = p => p.coverTodo && !p.cover ? el('span', { class: 'k shot-todo' }, site.t(words.shotTodo)) : null;
 /** The one link to the games hub; the games themselves are tiles in the list like every other project. */
 const hubLink = () => el('a', { class: 'pill pill-line pill-sm hub-link', href: HUB }, site.t(copy.allGames), ' →');
 
@@ -95,30 +105,56 @@ const tile = p => {
     shotOf(p),
     el('div', { class: 'top' }, markRow(site, p), many ? placeOf({ external: false }) : placeOf(p)),
     metaLine(p),
+    whatOf(p),
     el('b', { class: `name${p.focus ? ' bigname' : ''}` }, title),
     p.blurb && el('span', { class: 'blurb' }, t(p.blurb)),
     el('span', { class: 'p', style: 'font-size:14px' }, t(p.summary)),
     many && el('span', { class: 'member-strip', 'aria-hidden': 'true' }, many.map(m => iconBox(site, m, 'xs'))),
-    many && el('span', { class: 'k' }, t(words.seeMembers, { n: many.length }), ' →'));
+    many && el('span', { class: 'k' }, t(words.seeMembers, { n: many.length }), ' →'),
+    shotTodoOf(p));
   a.__peek = () => peekCard(site, p);
   return a;
 };
 
-/** A featured project in the first mood: what it is, where it got hard (the first sentence of deep.hardest, as written), open it, read the deep dive. */
-const hardCard = p => {
+/**
+ * A featured project in the first mood: what it is (positioning), where it got hard (the first sentence of deep.hardest, as written), open it,
+ * read the deep dive. A featured collection (members, e.g. SYNOX_Libs) spans the row, lists its members' marks and opens its own page.
+ */
+const hardCard = (p, wide = false) => {
   const t = (k, v) => site.t(k, v), title = t(p.title), id = `hard-${p.slug}`;
   const pick = [p.deep?.hardest, p.deep?.problem].find(v => v && typeof v === 'object');
   const line = pick ? firstSentence(t(pick)) : '';
-  return el('article', { class: `t c2 item hard${p.cover ? ' has-shot' : ''}`, 'aria-labelledby': id },
+  const many = p.members?.length ? p.members : null;
+  const href = `project.html?id=${p.slug}`;
+  return el('article', { class: `t ${many || wide ? 'c4' : 'c2'} item hard${p.cover ? ' has-shot' : ''}${many ? ' collection' : ''}`, 'aria-labelledby': id },
     shotOf(p),
-    el('div', { class: 'top' }, markRow(site, p), placeOf(p)),
+    el('div', { class: 'top' }, markRow(site, p), placeOf(many ? { external: false } : p)),
     metaLine(p, 'k meta'),
-    el('h3', { class: 'name bigname', id }, title),
+    whatOf(p),
+    el('h3', { class: 'name bigname', id }, many ? el('a', { href }, title) : title),
     el('p', { class: 'p', style: 'font-size:14px' }, t(p.summary)),
     line ? el('p', { class: 'hard-line' }, el('span', { class: 'k' }, t(words.hardPart)), el('span', {}, line)) : null,
+    // the members by mark and short name (the part before the real name in parentheses), so the card says what is inside
+    many && el('a', { class: 'member-chips', href, 'aria-label': `${t(words.seeMembers, { n: many.length })}：${title}` },
+      many.map(m => el('span', { class: 'member-chip' }, iconBox(site, m, 'xs'), t(m.title).replace(/\s*[（(].*$/, '')))),
     el('div', { class: 'actions' },
-      el('a', { class: 'pill pill-dark pill-sm', ...linkAttrs(site, p) }, p.type === 'game' ? t(copy.play) : t(copy.openIt), p.external && el('span', { class: 'ext-mark' })),
-      p.deep && el('a', { class: 'pill pill-soft pill-sm', href: `project.html?id=${p.slug}#deep` }, t(copy.deepDive))));
+      many
+        ? el('a', { class: 'pill pill-dark pill-sm', href }, t(words.seeMembers, { n: many.length }), ' →')
+        : el('a', { class: 'pill pill-dark pill-sm', ...linkAttrs(site, p) }, p.type === 'game' ? t(copy.play) : t(copy.openIt), p.external && el('span', { class: 'ext-mark' })),
+      many && p.repo && el('a', { class: 'pill pill-line pill-sm', ...linkAttrs(site, p.repo) }, t(words.sourceLink), el('span', { class: 'ext-mark' })),
+      p.deep && el('a', { class: 'pill pill-soft pill-sm', href: `${href}#deep` }, t(copy.deepDive))),
+    shotTodoOf(p));
+};
+/** The featured cards: half-width pairs, a collection across the row; a half card left alone at the end of its row takes the whole row. */
+const hardCards = list => {
+  let half = 0;
+  return list.map((p, i) => {
+    if (p.members?.length) { half = 0; return hardCard(p); }
+    const next = list[i + 1];
+    const alone = half % 2 === 0 && (!next || next.members?.length);
+    half++;
+    return hardCard(p, alone);
+  });
 };
 const moodHead = (id, title, lead, more = null) => el('div', { class: 'sec-h mood-h', id },
   el('div', { class: 'stack' }, el('h2', { class: 'h-sec' }, title)), el('span', { class: 'row gap-10 mood-lead' }, el('span', { class: 'k' }, lead), more));
@@ -157,7 +193,7 @@ const gallery = createGallery(site, ({ items, counts: byCat, topics: byTopic, to
     const { hard, free } = moods(items, { interleaved: state.sort === 'newest' });
     tiles = free.map(tile);
     wall.replaceChildren(
-      ...hard.length ? [moodHead('mood-hard', t(words.hardTitle), t(words.hardLead)), ...hard.map(hardCard)] : [],
+      ...hard.length ? [moodHead('mood-hard', t(words.hardTitle), t(words.hardLead)), ...hardCards(hard)] : [],
       ...tiles.length ? [moodHead('mood-free', t(words.freeTitle), t(words.freeLead), free.some(p => p.category === 'play') ? hubLink() : null), ...tiles] : []);
   } else {
     tiles = items.map(tile);
@@ -168,7 +204,10 @@ const gallery = createGallery(site, ({ items, counts: byCat, topics: byTopic, to
   }
   wall.classList.toggle('by-mood', plain && items.length > 0);
   mountPeek(site, tiles);
-  upcoming.replaceChildren(...(plain || state.category === 'play') ? upcomingSection(site) : []);
+  // works still being made (site.upcomingWorks: locked, no page yet) with no filter; the upcoming games with no filter or the Play filter
+  upcoming.replaceChildren(
+    ...plain ? upcomingSection(site, { list: site.upcomingWorks, headingId: 'works-upcoming', words: { title: words.worksTitle, lead: words.worksLead, badge: words.worksBadge }, todo: words.shotTodo }) : [],
+    ...(plain || state.category === 'play') ? upcomingSection(site) : []);
   keepTheme(document);
   reveal(document);
 });

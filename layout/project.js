@@ -20,6 +20,7 @@ const words = {
   members: { zh: '裡面的 {n} 個工具', en: 'The {n} tools inside' },
   membersLead: { zh: '點一個看它的原始碼與說明。', en: 'Pick one for its source and README.' },
   downloads: { zh: '下載（Windows 執行檔）', en: 'Download (Windows executables)' },
+  shotTodo: { zh: '截圖待補：現在這張是依名稱畫的示意圖。', en: 'Screenshots to come: this picture is drawn from the name.' },
   noDeep: { zh: '這件作品的深潛還沒寫。', en: 'The deep dive for this project is not written yet.' },
   role: { zh: '角色', en: 'Role' }, problem: { zh: '問題', en: 'The problem' }, constraints: { zh: '限制', en: 'Constraints' },
   pipeline: { zh: '一行架構', en: 'Architecture in one line' }, architecture: { zh: '邊界為何這樣切', en: 'Why the boundaries sit here' },
@@ -41,6 +42,7 @@ function render() {
   const openLabel = p.type === 'game' ? t(copy.play) : t(copy.openIt);
   const head = el('section', { class: 't c4 post-head proj-head', 'aria-labelledby': 'proj-h' },
     el('div', { class: 'row' }, iconBox(site, p), el('span', { class: 'k' }, categoryOf(site, p), ' · ', p.external ? t(copy.external) : t(copy.hosted), p.added ? ` · ${p.added.slice(0, 4)}` : ''), ratingBadge(site, p)),
+    p.positioning ? el('span', { class: 'positioning' }, t(p.positioning)) : null,
     el('h1', { class: 'h-page', id: 'proj-h' }, title, p.focus ? badge(site, 'featuredBadge') : null),
     el('p', { class: 'lead' }, t(p.summary)),
     el('div', { class: 'tags' }, p.tags.map(s => el('span', { class: 'tag' }, s))),
@@ -68,7 +70,9 @@ function render() {
       Array.isArray(p.topics) && p.topics.length ? el('li', {}, el('b', {}, t(words.topics)), el('span', { class: 'row gap-8', style: 'flex-wrap:wrap' },
         p.topics.map(id => site.topic(id)).filter(x => x?.public).map(x => el('a', { class: 'pill pill-soft pill-sm', href: `topic.html?id=${x.id}` }, t(x.label))))) : null),
     d?.role && el('div', { class: 'story' }, el('span', { class: 'k' }, t(words.role)), el('p', { class: 'p' }, t(d.role))));
-  const picture = el('div', { class: `t c2 case case-pic${p.cover ? ' has-shot' : ''}` }, previewMedia(site, p, { cover: p.cover ? undefined : drawnCover(site, p) }));
+  const picture = el('div', { class: `t c2 case case-pic${p.cover ? ' has-shot' : ''}` }, previewMedia(site, p, { cover: p.cover ? undefined : drawnCover(site, p) }),
+    // real screenshots still to be taken (coverTodo): said in words under the drawn cover
+    p.coverTodo && !p.cover ? el('span', { class: 'k shot-todo' }, t(words.shotTodo)) : null);
   // a collection's members: the ones with a real screenshot as the full-bleed showcase card, the rest as small tiles with their own mark
   const members = p.members ?? [];
   const memberTiles = members.length ? [
