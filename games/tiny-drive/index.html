@@ -28,7 +28,7 @@
   .boost.full #boostFill { box-shadow: 0 0 8px #ff9ad1; }
   .spacer { flex: 1; }
   #mute { pointer-events: auto; border: 0; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,248,239,.88);
-    box-shadow: 0 3px 0 rgba(59,51,85,.18); color: var(--ink); font: 800 18px/1 inherit; cursor: pointer; }
+    box-shadow: 0 3px 0 rgba(59,51,85,.18); color: var(--ink); font-weight: 800; font-size: 18px; line-height: 1; font-family: inherit; cursor: pointer; }
   #mute.off { opacity: .5; text-decoration: line-through; }
   #toast { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); pointer-events: none; text-align: center;
     background: rgba(59,51,85,.82); color: #fff; padding: 7px 16px; border-radius: 999px; font-weight: 700; font-size: 15px;
@@ -45,7 +45,7 @@
     pointer-events: auto; touch-action: none; }
   #knob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%;
     background: var(--cream); box-shadow: 0 3px 0 rgba(59,51,85,.25); }
-  .tbtn { position: absolute; border: 0; border-radius: 50%; font: 900 13px/1 inherit; color: #fff; pointer-events: auto;
+  .tbtn { position: absolute; border: 0; border-radius: 50%; font-weight: 900; font-size: 13px; line-height: 1; font-family: inherit; color: #fff; pointer-events: auto;
     touch-action: none; box-shadow: 0 4px 0 rgba(59,51,85,.3); letter-spacing: .04em; -webkit-user-select: none; user-select: none; }
   .tbtn.on { transform: translateY(3px); box-shadow: 0 1px 0 rgba(59,51,85,.3); }
   #bDrift { right: max(108px, calc(env(safe-area-inset-right) + 96px)); bottom: 30px; width: 78px; height: 78px; background: #8f7bff; }
@@ -69,7 +69,7 @@
   body.touch .deskkeys { display: none; }
   body.touch .touchkeys { display: block; }
   .goal { font-weight: 800; font-size: 14px; margin: 6px 0 14px; }
-  .go { border: 0; background: var(--pink); color: #fff; font: 900 18px/1 inherit; padding: 13px 30px; border-radius: 999px;
+  .go { border: 0; background: var(--pink); color: #fff; font-weight: 900; font-size: 18px; line-height: 1; font-family: inherit; padding: 13px 30px; border-radius: 999px;
     box-shadow: 0 5px 0 #d94f6f; cursor: pointer; }
   .go:active { transform: translateY(3px); box-shadow: 0 2px 0 #d94f6f; }
   .big { font-size: 34px; font-weight: 900; margin: 6px 0; color: #f2a900; }
