@@ -641,6 +641,17 @@
       "icon": "train"
     },
     {
+      "id": "4d-slicer",
+      "label": { "zh": "四維切片機", "en": "4D Slicer" },
+      "text": {
+        "zh": "不是遊戲，是一台可以玩的模擬器：用三維的刀切四維球和超立方體，把刀轉到順著時間切，看一顆滾動的球變成一根管子，最後看相對論裡每個人的「現在」怎麼斜掉。六步中英導覽，WebGL2，沒有外部程式庫。",
+        "en": "Not a game but a simulator to play with: slice a hypersphere and a tesseract with a 3D knife, turn the knife to cut along time and watch a rolling ball become a tube, then see how each observer's \"now\" tilts in relativity. A six-step bilingual tour in plain WebGL2."
+      },
+      "url": "playground/4d-slicer/",
+      "placeholder": false,
+      "icon": "slice"
+    },
+    {
       "id": "catch-star",
       "label": { "zh": "接住小星星", "en": "Catch the Little Star" },
       "text": {
