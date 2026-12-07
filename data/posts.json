@@ -50,6 +50,76 @@
       }
     },
     {
+      "id": "sample-append-only-migrations",
+      "kind": "research",
+      "status": "published",
+      "sample": true,
+      "title": { "zh": "範例研究：為什麼資料庫遷移只加不改", "en": "Sample research: why database migrations only add, never edit" },
+      "summary": {
+        "zh": "範例，不是真的研究：用一個通用的技術題目示範研究專欄的格式（ADR 摘要卡＋正文）。",
+        "en": "A sample, not real research: a generic technical topic that shows the research column format (ADR summary card plus the text)."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["sample", "ADR"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["synox"], "posts": [] },
+      "adr": {
+        "context": {
+          "zh": "資料庫的結構會跟著程式改。已經在別台機器或正式環境跑過的遷移檔，如果事後被改寫，各環境的結構就會悄悄分岔，而且查不出是哪一步造成的。",
+          "en": "The database schema changes along with the code. If a migration that has already run on another machine or in production is rewritten afterwards, environments drift apart silently and nobody can tell which step caused it."
+        },
+        "options": [
+          {
+            "name": { "zh": "直接修改舊的遷移檔", "en": "Edit the old migration in place" },
+            "tradeoff": {
+              "zh": "檔案少、看起來乾淨；但已經跑過的環境不會重跑，結構從此不一致。",
+              "en": "Fewer files and a tidy history, but environments that already ran it never run it again, so their schemas diverge."
+            }
+          },
+          {
+            "name": { "zh": "只新增遷移檔，不改舊的", "en": "Only add new migrations, never edit old ones" },
+            "tradeoff": {
+              "zh": "每個環境照同一串步驟走到同一個結果；代價是檔案變多，修正要另寫一個新的遷移。",
+              "en": "Every environment walks the same steps to the same result; the cost is more files, and a fix is a new migration of its own."
+            }
+          },
+          {
+            "name": { "zh": "每次從目前的結構重新產生整份", "en": "Regenerate the whole schema from the current model each time" },
+            "tradeoff": {
+              "zh": "不用管歷史；但已有資料的資料表無法安全地重建，資料搬移要另外處理。",
+              "en": "No history to manage, but tables that already hold data cannot be rebuilt safely, and moving the data becomes a separate problem."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "只加不改：已經合併的遷移檔視為唯讀，任何修正都寫成新的遷移；需要改欄位時用「先擴充、再收斂」（expand / contract）分兩步走。",
+          "en": "Add, never edit: a merged migration is read-only and every fix is a new migration; changing a column goes in two steps, expand then contract."
+        },
+        "consequences": {
+          "zh": "好處是任何環境都能從零重播出同一個結構，出問題時看得出是哪一步；壞處是遷移檔會越來越多，久了可能需要定期把舊的壓成一份基準。",
+          "en": "Any environment can replay the same schema from zero, and a problem points at one step; the downside is a growing pile of migration files, which may need squashing into a baseline now and then."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "ADR 格式的出處：Michael Nygard〈Documenting Architecture Decisions〉",
+              "en": "Where the ADR format comes from: Michael Nygard, \"Documenting Architecture Decisions\""
+            },
+            "url": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+          },
+          {
+            "label": {
+              "zh": "「先擴充、再收斂」的說明：Parallel Change（martinfowler.com）",
+              "en": "Expand then contract, explained: Parallel Change (martinfowler.com)"
+            },
+            "url": "https://martinfowler.com/bliki/ParallelChange.html"
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-architecture",
       "kind": "article",
       "status": "planned",
