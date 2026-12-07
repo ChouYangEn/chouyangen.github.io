@@ -4,6 +4,7 @@
 // Eight themes (THEMES below, themes.css); day or night per theme, and a toggle opens a circle of the other one from where you clicked.
 import { el, linkAttrs, renderBlocks, reducedMotion, previewMedia } from '../core/site.js';
 import { gamesOf, playTarget, introHref } from '../core/games.js';
+import { ratingOf, RATING_MAX } from '../core/gallery.js';
 export { el, linkAttrs, reducedMotion };
 
 const THEME_KEY = 'chapters-theme';   // day/night, a visitor preference remembered across visits (the key keeps its old name so earlier choices stay)
@@ -46,6 +47,9 @@ export const copy = {
   // labels that mark unfinished content
   draft: { zh: '草稿', en: 'Draft' }, sample: { zh: '範例', en: 'Sample' }, planned: { zh: '規劃中', en: 'Planned' },
   zhOnly: { zh: '中文', en: 'Chinese only' },
+  // the owner's rating (data field `rating`, 1–5): the badge's word, and what the tooltip and screen readers say
+  ratingWord: { zh: '推薦', en: 'Pick' },
+  ratingSays: { zh: '站長推薦 {n}/{max}：我自己覺得它多好用', en: 'My pick, {n}/{max}: how good and useful I find it' },
   deepDive: { zh: '深潛', en: 'Deep dive' }, featuredBadge: { zh: '代表作', en: 'Featured' }, privateBadge: { zh: '私有', en: 'Private' },
   kinds: { article: { zh: '原創', en: 'Article' }, tutorial: { zh: '教學', en: 'Tutorial' }, note: { zh: '精選筆記', en: 'Curated note' }, research: { zh: '研究', en: 'Research' } },
   // home: topics and writing stages
@@ -511,6 +515,21 @@ export function iconBox(site, project, size = '') {
   return box;
 }
 
+/* ---------- the owner's rating (data field `rating`, 1–5; docs/design/showcase-card-template.md) ----------
+   A small pill by the project's mark: the word "Pick" and a row of RATING_MAX stars, the first n lit. Stars, not hearts: a lit/unlit row
+   reads as a score at a glance, hearts read as "liked". No rating → null, so nothing is drawn and no number is made up.
+   On a card that is one big link the link's aria-label is what is read, so the cards add ratingNote() to it. */
+export const ratingNote = (site, p) => ratingOf(p) ? site.t(copy.ratingSays, { n: ratingOf(p), max: RATING_MAX }) : '';
+export function ratingBadge(site, p) {
+  const n = ratingOf(p);
+  if (!n) return null;
+  return el('span', { class: 'rating', role: 'img', 'aria-label': ratingNote(site, p), title: ratingNote(site, p) },
+    el('span', { class: 'rating-word', 'aria-hidden': 'true' }, site.t(copy.ratingWord)),
+    el('span', { class: 'rating-stars', 'aria-hidden': 'true' }, '★'.repeat(n), n < RATING_MAX ? el('span', { class: 'off' }, '★'.repeat(RATING_MAX - n)) : null));
+}
+/** A link card's aria-label with the rating added when there is one. */
+export const withRating = (site, p, label) => ratingOf(p) ? `${label}（${ratingNote(site, p)}）` : label;
+
 /* ---------- the two showcase cards (canonical; docs/design/showcase-card-template.md) ----------
    showcaseIntro: logo + title + meta, summary, tag chips, buttons (open / source / deep dive), the screenshot (or clip) on the right.
    showcaseBleed: a dark card, the screenshot fills it as background, title + summary + open overlaid.
@@ -520,7 +539,7 @@ export function showcaseIntro(site, p, { deep = Boolean(p.deep), meta = null } =
   const t = (k, v) => site.t(k, v), id = `big-${p.slug}`;
   return el('article', { class: 't c2 r2 big showcase-intro', 'aria-labelledby': id },
     el('div', { class: 'row' }, iconBox(site, p), el('div', { class: 'col gap-6' }, el('b', { class: 'name', id }, t(p.title)),
-      el('span', { class: 'k' }, meta ?? [categoryOf(site, p), p.added ? p.added.slice(0, 4) : ''].filter(Boolean).join(' · ')))),
+      el('span', { class: 'k' }, meta ?? [categoryOf(site, p), p.added ? p.added.slice(0, 4) : ''].filter(Boolean).join(' · ')), ratingBadge(site, p))),
     el('p', { class: 'p big-text', style: 'margin-top:8px' }, t(p.summary)),
     el('div', { class: 'tags' }, (p.tags ?? []).map(s => el('span', { class: 'tag' }, s))),
     el('div', { class: 'shot hide-m' }, previewMedia(site, p, { cover: p.cover ? undefined : drawnCover(site, p) })),
@@ -531,10 +550,10 @@ export function showcaseIntro(site, p, { deep = Boolean(p.deep), meta = null } =
 }
 export function showcaseBleed(site, p, { meta = null } = {}) {
   const t = (k, v) => site.t(k, v);
-  return el('a', { class: 't c2 shot-tile showcase-bleed', ...linkAttrs(site, p), 'aria-label': `${openLabelOf(site, p)}：${t(p.title)}` },
+  return el('a', { class: 't c2 shot-tile showcase-bleed', ...linkAttrs(site, p), 'aria-label': withRating(site, p, `${openLabelOf(site, p)}：${t(p.title)}`) },
     p.cover ? el('img', { class: 'shot-img', src: p.cover, alt: '', loading: 'lazy', decoding: 'async' }) : el('span', { class: 'shot-img' }, drawnCover(site, p)),
     el('div', { class: 'col shot-text' },
-      el('span', { class: 'k' }, meta ?? categoryOf(site, p)),
+      el('span', { class: 'shot-meta' }, el('span', { class: 'k' }, meta ?? categoryOf(site, p)), ratingBadge(site, p)),
       el('b', { class: 'name tt' }, t(p.title)),
       el('p', { class: 'p', style: 'font-size:14px' }, t(p.summary)),
       el('span', { class: 'pill pill-line pill-sm', style: 'margin-top:auto;align-self:flex-start' }, openLabelOf(site, p))));
@@ -634,10 +653,12 @@ export function peekCard(site, project) {
 }
 
 /* ---------- a small project tile (custom blocks and the "also made" row) ---------- */
+/** The top of a small card: the project's mark, and its rating pill beside it when it has one. */
+export const markRow = (site, p, size = '') => ratingOf(p) ? el('span', { class: 'mark-row' }, iconBox(site, p, size), ratingBadge(site, p)) : iconBox(site, p, size);
 export function miniTile(site, project) {
   const t = (k, v) => site.t(k, v);
-  return el('a', { class: 't mini', ...linkAttrs(site, project), 'aria-label': `${t(copy.openIt)}：${t(project.title)}` },
-    iconBox(site, project), el('b', {}, t(project.title)), el('span', { class: 'p' }, categoryOf(site, project), ' · ', t(project.summary)));
+  return el('a', { class: 't mini', ...linkAttrs(site, project), 'aria-label': withRating(site, project, `${t(copy.openIt)}：${t(project.title)}`) },
+    markRow(site, project), el('b', {}, t(project.title)), el('span', { class: 'p' }, categoryOf(site, project), ' · ', t(project.summary)));
 }
 export const blocksFor = (site, page) => {
   const blocks = renderBlocks(site, page, p => miniTile(site, p));
