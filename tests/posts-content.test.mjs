@@ -87,6 +87,35 @@ test('posts: a topic path must point at posts; stray files and long quotes are w
   assert.deepEqual(validatePosts(null, s, data, root).errors.length, 1);
 });
 
+const bi = (zh, en = `${zh} (en)`) => ({ zh, en });
+const adr = (extra = {}) => ({ context: bi('背景'), options: [{ name: bi('甲'), tradeoff: bi('代價') }, { name: bi('乙'), tradeoff: null }],
+  decision: bi('選乙'), consequences: bi('後果'), evidence: [{ label: bi('出處'), url: 'https://example.com' }, { label: bi('私有'), url: null }], ...extra });
+
+test('research posts: a full ADR passes; missing fields, one option, a bad kind or an ADR on another kind are errors', () => {
+  const [site, data] = fresh();
+  const slug = data.projects[0].slug;
+  const own = mkdtempSync(join(tmpdir(), 'research-check-'));
+  mkdirSync(join(own, 'posts'));
+  writeFileSync(join(own, 'posts', 'a.zh.md'), '## 問題\n\n內文\n');
+  const ok = { posts: [post('a', { kind: 'research', adr: adr(), refs: { projects: [slug], posts: [] } }),
+    post('res-no-adr', { kind: 'research', status: 'planned', date: null, langs: [] })] };
+  assert.deepEqual(validatePosts(ok, withTopics(site), data, own), { errors: [], warnings: [] }, 'adr is optional; a full one passes');
+  rmSync(own, { recursive: true, force: true });
+  const planned = extra => post(`x${Math.random().toString(36).slice(2, 8)}`, { status: 'planned', date: null, langs: [], ...extra });
+  const raw = { posts: [
+    planned({ kind: 'research', adr: adr({ context: undefined, decision: { zh: '只有中文', en: '' } }) }),
+    planned({ kind: 'research', adr: adr({ consequences: null, options: [{ name: bi('只有一個') }] }) }),
+    planned({ kind: 'research', adr: adr({ options: [{ name: bi('甲'), tradeoff: { zh: '只有中文', en: null } }, 'x'], evidence: [{ label: { zh: '缺英文' }, url: 'javascript:alert(1)' }], why: bi('多的欄位') }) }),
+    planned({ kind: 'research', adr: 'not an object' }),
+    planned({ kind: 'Research' }),
+    planned({ kind: 'article', adr: adr() })] };
+  const all = validatePosts(raw, withTopics(site), data, root).errors.join('\n');
+  for (const part of ['背景（context）的中文和英文都要填', '決定（decision）的中文和英文都要填', '後果（consequences）的中文和英文都要填',
+    '選項（options）要是一個清單，至少兩個', '第 1 個選項的取捨', '第 2 個選項格式壞了', '第 1 個證據的文字', '第 1 個證據的連結', '不認得的欄位「why」',
+    'ADR 摘要（adr）的格式壞了', '類型要是 article（原創）、tutorial（教學）、note（精選筆記）或 research（研究專欄）', '只有研究專欄（research）才有 ADR 摘要'])
+    assert.ok(all.includes(part), part);
+});
+
 test('log entries: Chinese required, English optional, references checked', () => {
   const [site, data] = fresh();
   const posts = { posts: [post('a')] };

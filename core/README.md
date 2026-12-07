@@ -310,7 +310,7 @@ site.topic('ai')
 ```jsonc
 { "posts": [
   { "id": "mcp-basics",                 // 小寫英文、數字和 -；也是正文檔名 posts/mcp-basics.zh.md
-    "kind": "tutorial",                 // article（原創）| tutorial（教學）| note（精選筆記）
+    "kind": "tutorial",                 // article（原創）| tutorial（教學）| note（精選筆記）| research（研究專欄，見下面）
     "status": "published",              // published | planned（只顯示標題，淡色、不能點）。草稿不要放進這個檔：它是公開的，check-site 會擋
     "title": { "zh": "…", "en": null }, // 中文一定要有，英文可以是 null
     "summary": { "zh": "…", "en": null },        // 一句，可以是 null
@@ -334,7 +334,7 @@ site.topic('ai')
 ```js
 site.posts                           // published＋planned（已發表的新到舊，再來規劃中照檔案順序）
 site.post(id)
-site.postsBy({ topic, kind, status, year, sample })
+site.postsBy({ topic, kind, status, year, sample, project })   // project：作品代號，只留 refs.projects 有它的
 site.postYears()
 await site.postBody(post, { postUrl: id => `post.html?id=${id}` })
                                      // { status: 'ok'|'missing'|'planned', lang, fallback, nodes }：nodes 是已建好的元素（用 el()，沒有 innerHTML）
@@ -353,6 +353,30 @@ await site.postBody(post, { postUrl: id => `post.html?id=${id}` })
 - `title`、`author`、`url`（https）、`accessed` 一定要有，沒有就擋。
 - 規則【推測：依台灣著作權法第 52、64 條的一般理解整理，沒有核對條文，不是法律意見】：重點用自己的話寫，不整段翻譯；引文每則一兩句、全篇合計約 150 字內（check-site 超過會提醒）；一定要有「我的看法」（My take）段落（沒有會提醒）；不複製原文的圖表與大段程式碼；標題用自己的（例如「讀後筆記：…」）；付費內容只寫看法與連結。
 - 有 `contact.email` 時，style 14 的筆記頁尾會多一句「作者若希望撤下或修改，請來信」。
+
+#### 研究專欄（`kind: "research"`）
+
+針對一個主題的深入理解，寫到決策紀錄（ADR）的程度。它是寫作裡的一種文章類型，不是另一個分頁：style 14 的寫作頁把已發表的研究置頂成「研究專欄」區（卡片較大、標 ADR），篩選多一個「研究」（`writing.html?kind=research`）。之後內容多了，要升級成獨立分頁，只要在選單加一個連到 `writing.html?kind=research` 的項目，不用搬資料。
+
+```jsonc
+"kind": "research",
+"refs": { "projects": ["synox"], "posts": [] },   // 關聯的作品：那件作品的深潛頁（給工程師看）會列出這篇
+"adr": {                                          // 選填；有寫就整張檢查，文字一律中英都填
+  "context": { "zh": "…", "en": "…" },            // 背景：為什麼要做決定
+  "options": [                                    // 比較過的選項，至少兩個
+    { "name": { "zh": "…", "en": "…" }, "tradeoff": { "zh": "…", "en": "…" } }   // tradeoff 可以是 null
+  ],
+  "decision": { "zh": "…", "en": "…" },           // 決定
+  "consequences": { "zh": "…", "en": "…" },       // 後果：好處、代價、之後要做的
+  "evidence": [ { "label": { "zh": "…", "en": "…" }, "url": "https://…" } ]      // 選填；url 可以是 null（私有的只寫名字）
+}
+```
+
+- 有 `adr` 時，文章頁在正文前畫一張「決策摘要（ADR）」卡；正文負責推理過程，建議段落：問題、比較過的選項、決定與理由、後果、還沒驗證的（哪些量過、哪些是推測）。
+- 背景、選項（至少兩個）、決定、後果缺一個，或文字少了一種語言，`check-site` 會擋；不認得的欄位也會擋。只有 `research` 能寫 `adr`。
+- core 的 `post.adr` 是 `{ context, options: [{ name, tradeoff }], decision, consequences, evidence: [{ label, url }] }` 或 `null`；不完整的不畫半張卡。
+- 數字一定帶脈絡；沒量過的寫明是推測。不要寫沒做過的經歷。
+- 目前有一篇範例 `sample-append-only-migrations`（`sample: true`，通用題目），寫好真的研究後拿掉或換掉。
 
 ### 日誌（`data/log.json`）
 

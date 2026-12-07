@@ -6,7 +6,7 @@ import { isUtf8 } from 'node:buffer';
 import { randomBytes } from 'node:crypto';
 import { DATE, NOW, inOrder } from '../core/journey.js';
 import { SCHEMA, DAY, REPO, ITEM_ID, MAX_ITEMS, weekRange, repoOf } from '../core/activity.js';
-import { KINDS, STATUSES, LANGS } from '../core/posts.js';
+import { KINDS, STATUSES, LANGS, ADR_KEYS } from '../core/posts.js';
 import { SHOW } from '../core/topics.js';
 import { parseMarkdown, quotedText, headings, textLength, safeHref, safeSrc } from '../core/markdown.js';
 
@@ -427,7 +427,7 @@ export function validatePosts(raw, site, data, root = '.') {
     const at = `文章「${zhOr(p.title, p.id ?? `第 ${i + 1} 篇`)}」`;
     bad(typeof p.id === 'string' && SLUG.test(p.id) && !reserved(p.id) && p.id.length <= 80 && !seen.has(p.id), `${at}：代號要是獨一無二的小寫英文、數字和 -（它也是正文的檔名）`);
     seen.add(p.id);
-    bad(KINDS.includes(p.kind), `${at}：類型要是 article（原創）、tutorial（教學）或 note（精選筆記）`);
+    bad(KINDS.includes(p.kind), `${at}：類型要是 article（原創）、tutorial（教學）、note（精選筆記）或 research（研究專欄）`);
     if (p.status === 'draft') errors.push(`${at}：草稿不要放進 posts.json（這個檔案是公開的）。還沒寫好就先改成 planned（只顯示標題），寫好再改成 published`);
     else bad(STATUSES.includes(p.status), `${at}：狀態要是 published（公開）或 planned（規劃中，只顯示標題）`);
     bad(zhFirst(p.title), `${at}：標題要有中文（英文可以是 null）`);
@@ -458,6 +458,8 @@ export function validatePosts(raw, site, data, root = '.') {
     bad(p.sample === undefined || typeof p.sample === 'boolean', `${at}：sample（範例）只能是 true 或 false`);
     if (p.kind === 'note') validateSource(p.source, at, errors);
     else bad(p.source == null, `${at}：只有精選筆記（note）才有來源（source）`);
+    if (p.kind === 'research') { if (p.adr != null) validateAdr(p.adr, at, errors, local); }
+    else bad(p.adr == null, `${at}：只有研究專欄（research）才有 ADR 摘要（adr）`);
   }
   for (const t of list(site?.topics)) {
     if (isObject(t)) for (const id of list(t.path)) bad(ids.has(id), `主題「${zhOr(t.label, t.id)}」的學習路線：找不到文章「${id}」`);
@@ -514,6 +516,36 @@ function validateSource(s, at, errors) {
   bad(s.site == null || typeof s.site === 'string', `${at}：出處（source.site）要是文字或 null`);
   bad(s.published == null || isDay(s.published), `${at}：原文日期（source.published）要像 2026-11-20，或是 null`);
   bad(s.license == null || text(s.license), `${at}：授權（source.license）要是文字（例如 "CC BY 4.0"）或 null`);
+}
+
+/**
+ * 研究專欄的 ADR 摘要（adr）：背景、選項、決定、後果一定要有，證據可以不寫。文字一律中英都填。
+ * 不認得的欄位會擋下（免得打錯字沒人發現）。格式說明在 core/README.md「研究專欄」。
+ */
+function validateAdr(a, at, errors, local) {
+  const bad = (ok, message) => { if (!ok) errors.push(message); };
+  if (!isObject(a)) return errors.push(`${at}：ADR 摘要（adr）的格式壞了，要嘛整個拿掉，要嘛照 core/README.md「研究專欄」的格式填`);
+  const where = `${at}的 ADR 摘要`;
+  for (const k of Object.keys(a)) bad(ADR_KEYS.includes(k), `${where}：不認得的欄位「${k}」`);
+  bad(both(a.context), `${where}：背景（context）的中文和英文都要填`);
+  bad(both(a.decision), `${where}：決定（decision）的中文和英文都要填`);
+  bad(both(a.consequences), `${where}：後果（consequences）的中文和英文都要填`);
+  if (!Array.isArray(a.options) || a.options.length < 2) errors.push(`${where}：選項（options）要是一個清單，至少兩個（比較過才算決定）`);
+  else for (const [i, o] of a.options.entries()) {
+    const n = `第 ${i + 1} 個選項`;
+    if (!isObject(o)) { errors.push(`${where}：${n}格式壞了`); continue; }
+    bad(both(o.name), `${where}：${n}的名稱（name）要中英文`);
+    bad(pairOk(o.tradeoff), `${where}：${n}的取捨（tradeoff）要中英文都填，或是 null`);
+  }
+  if (a.evidence !== undefined) {
+    if (!Array.isArray(a.evidence)) errors.push(`${where}：證據（evidence）要是一個清單`);
+    else for (const [i, x] of a.evidence.entries()) {
+      const n = `第 ${i + 1} 個證據`;
+      if (!isObject(x)) { errors.push(`${where}：${n}格式壞了`); continue; }
+      bad(both(x.label), `${where}：${n}的文字（label）要中英文`);
+      if (x.url != null) local(x.url, `${where}：${n}的連結`);
+    }
+  }
 }
 
 /** data/log.json：手寫的日誌。一條一句，中文一定要有、英文可以是 null。posts 是 data/posts.json（文章代號要對得上），沒有就不檢查。 */

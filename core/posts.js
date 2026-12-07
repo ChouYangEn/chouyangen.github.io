@@ -1,5 +1,7 @@
 // 文章（data/posts.json）的純邏輯：整理清單、篩選、挑正文檔。不碰畫面，node --test 測得到。說明見 core/README.md。
-export const KINDS = ['article', 'tutorial', 'note'];
+export const KINDS = ['article', 'tutorial', 'note', 'research'];
+/** 研究文章（kind: "research"）的 ADR 摘要有哪些欄位；說明見 core/README.md「研究專欄」。 */
+export const ADR_KEYS = ['context', 'options', 'decision', 'consequences', 'evidence'];
 export const STATUSES = ['published', 'planned', 'draft'];
 export const LANGS = ['zh', 'en'];
 
@@ -38,6 +40,7 @@ export function buildPosts(raw) {
       series: isObject(p.series) && typeof p.series.id === 'string' ? { id: p.series.id, order: Number(p.series.order) || 0 } : null,
       tested: isObject(p.tested) ? { env: typeof p.tested.env === 'string' ? p.tested.env : null, on: typeof p.tested.on === 'string' ? p.tested.on : null } : null,
       source: p.kind === 'note' && isObject(p.source) ? { ...p.source } : null,
+      adr: p.kind === 'research' ? buildAdr(p.adr) : null,
       sample: p.sample === true,
     });
   });
@@ -45,10 +48,28 @@ export function buildPosts(raw) {
     : a.planned ? a.order - b.order : (b.date ?? '').localeCompare(a.date ?? '') || a.order - b.order);
 }
 
-/** 篩選：{ topic, kind, status: 'published'|'planned', year, sample: false（拿掉範例）}；沒給的條件不篩。 */
-export function filterPosts(posts, { topic, kind, status, year, sample } = {}) {
+/**
+ * 研究文章的 ADR 摘要：{ context, options: [{ name, tradeoff }], decision, consequences, evidence: [{ label, url }] }，文字都是 { zh, en }。
+ * 背景、決定、後果缺一個，或一個選項都沒有，就當作沒有（null），畫面不畫半張卡；格式錯的選項與證據跳過。
+ */
+export function buildAdr(v) {
+  if (!isObject(v)) return null;
+  const context = bilingual(v.context), decision = bilingual(v.decision), consequences = bilingual(v.consequences);
+  const options = (Array.isArray(v.options) ? v.options : []).filter(isObject)
+    .map(o => ({ name: bilingual(o.name), tradeoff: bilingual(o.tradeoff) })).filter(o => o.name);
+  const evidence = (Array.isArray(v.evidence) ? v.evidence : []).filter(isObject)
+    .map(x => ({ label: bilingual(x.label), url: filled(x.url) ? x.url : null })).filter(x => x.label);
+  if (!context || !decision || !consequences || !options.length) return null;
+  return { context, options, decision, consequences, evidence };
+}
+
+/**
+ * 篩選：{ topic, kind, status: 'published'|'planned', year, sample: false（拿掉範例）, project: 作品代號（refs.projects 有它）}；沒給的條件不篩。
+ */
+export function filterPosts(posts, { topic, kind, status, year, sample, project } = {}) {
   return posts.filter(p => (!topic || p.topics.includes(topic)) && (!kind || p.kind === kind) && (!status || p.status === status) &&
-    (!year || (p.date ?? '').startsWith(String(year))) && (sample === undefined || p.sample === sample));
+    (!year || (p.date ?? '').startsWith(String(year))) && (sample === undefined || p.sample === sample) &&
+    (!project || p.refs.projects.includes(project)));
 }
 
 /**
