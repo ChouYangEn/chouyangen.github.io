@@ -104,8 +104,8 @@
   .big { font-size: 46px; font-weight: 900; margin: 2px 0; color: var(--amber); text-shadow: 0 3px 0 #f7d9a0; font-variant-numeric: tabular-nums; line-height: 1.05; }
   .why { font-weight: 800; font-size: 15px; opacity: .78; margin: 2px 0 6px; }
   .rows { margin: 4px auto 12px; font-weight: 700; font-size: 14.5px; line-height: 1.65; font-variant-numeric: tabular-nums; }
-  .rows div { display: flex; justify-content: space-between; gap: 16px; max-width: 260px; margin: 0 auto; }
-  .rows span:last-child { font-weight: 900; }
+  .rows div { display: flex; justify-content: space-between; gap: 16px; max-width: 300px; margin: 0 auto; }
+  .rows span:last-child { font-weight: 900; text-align: right; }
   .newbest { color: #e08a00; font-weight: 900; display: none; }
   .newbest.show { display: block; animation: bump .5s ease-out; }
   .more { margin: 12px 0 0; font-size: 13px; font-weight: 700; opacity: .8; }
@@ -264,7 +264,7 @@ const WORDS = {
     paused: 'Paused', resume: 'Resume', quit: 'Change ingredient', next: 'Next chamber', again: 'Try again', pick: 'Change ingredient', newBest: 'New best!',
     clearTitle: 'Chamber {n} cleared!', winTitle: 'You escaped!', loseTitle: 'Caught…',
     rCrumbs: 'Crumbs', rStars: 'Sugar stars', rTime: 'Time', rBonus: 'Time bonus', rClear: 'Clear bonus', rLives: 'Lives left ×{n}', rReached: 'Reached', rScore: 'Score', rTotal: 'Total so far',
-    reached: 'Chamber {n} · {name}',
+    reached: '{n} · {name}',
     more: 'More chambers and ingredients are on the way. Meanwhile, <a id="moreLink">try the other games</a>!',
     why_crack: 'Your shell cracked.', why_melt: 'You melted.', why_net: 'Blown into a net.', why_ant: 'An ant caught you.', why_thorn: 'Poked by thorns.',
     why_pebble: 'Bonked by a pebble.', why_acid: 'Hit by ant acid.', why_spider: 'A spider grabbed you.', why_beetle: 'Bumped into a beetle.', why_fall: 'Fell into the dark.',
@@ -1275,9 +1275,9 @@ function updateWorld(G, dt) {
   // seeds
   for (let k = G.seeds.length - 1; k >= 0; k--) {
     const s = G.seeds[k];
-    s.vy -= 9 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+    s.vy -= 7 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
     let done = s.life <= 0 || solidAt(G, s.x, s.y);
-    if (!done) for (const f of G.fans) if (Math.abs(s.x - (f.i + .5)) < .45 && s.y > f.j && s.y < f.j + 1) { if (f.off <= 0) fx.fanOff(G, f); f.off = 6; done = true; }
+    if (!done) for (const f of G.fans) if (Math.abs(s.x - (f.i + .5)) < .6 && s.y > f.j - .1 && s.y < f.j + 1.45) { if (f.off <= 0) fx.fanOff(G, f); f.off = 6; done = true; }
     if (!done) for (const e of G.ents) {
       if (e.gone || !(e.kind === 'ant' || e.kind === 'soldier' || e.kind === 'beetle' || e.kind === 'spider')) continue;
       if (!overlap(s.x, s.y, .1, .1, e.x, e.y, e.hw, e.hh)) continue;
@@ -2042,7 +2042,7 @@ function fillClear() {
   $('#clearTitle').textContent = tr('clearTitle', { n: c.lv + 1 });
   rowsInto($('#clearRows'), [[tr('rCrumbs'), c.crumbs], [tr('rStars'), `${c.stars} / ${c.total}`], [tr('rTime'), fmtTime(c.t)], [tr('rBonus'), `+${c.bonus}`], [tr('rClear'), `+${c.clr}`], [tr('rTotal'), run.score]]);
 }
-function nextLevel() { if (mode !== 'clear') return; loadLevel(run.lv + 1); }
+function nextLevel() { if (mode !== 'clear' || run.lv >= LEVELS.length - 1) return; loadLevel(run.lv + 1); }
 let overInfo = null, overAt = 0;
 function finish(win) {
   mode = 'over'; clearKeys(); overAt = performance.now();
