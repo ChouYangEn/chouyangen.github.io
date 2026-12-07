@@ -71,7 +71,7 @@ export const copy = {
   adrConsequences: { zh: '後果', en: 'Consequences' }, adrEvidence: { zh: '證據', en: 'Evidence' },
   relatedResearch: { zh: '相關研究', en: 'Related research' },
   // the column page (column.html, data/columns.json): series of research episodes in order, and the series bar on an episode's post page
-  columnLead: { zh: '一個系列一條路：照時間寫下來的深入研究，一篇接著一篇讀。', en: 'One series, one path: in-depth research written in the order it happened, meant to be read one episode after another.' },
+  columnLead: { zh: '一個主題一個區塊：每個系列是一組照順序寫下來的深入文章，一篇接著一篇讀。', en: 'One block per theme: each series is a set of in-depth posts written in order, meant to be read one episode after another.' },
   seriesKicker: { zh: '系列', en: 'Series' }, seriesOngoing: { zh: '連載中', en: 'Ongoing' }, seriesDone: { zh: '完結', en: 'Complete' },
   episodesN: { zh: '{n} 篇', en: '{n} episodes' }, publishedOfN: { zh: '已刊出 {n} 篇', en: '{n} out' },
   noSeries: { zh: '第一個系列正在寫。', en: 'The first series is being written.' },

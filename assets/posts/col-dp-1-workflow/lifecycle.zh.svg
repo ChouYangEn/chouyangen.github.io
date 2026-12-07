@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1130" width="720" height="1130" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">一條工作流的生命週期</title>
+<desc id="d">從填參數、人工上傳、閘門、背景工作、確認節點到下載產物；閘門沒過時的三條出口</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ars" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="aas" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b45309"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ags" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#8a94a3"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="aos" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#15803d"/></marker></defs>
+<rect x="1" y="1" width="718" height="1128" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="360" y="40" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">一次執行從頭到尾：人做的、程式做的、鎖</text>
+<rect x="60" y="67" width="17" height="17" rx="4" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="84" y="81" font-size="15" text-anchor="start" fill="#566173">人</text>
+<rect x="125" y="67" width="17" height="17" rx="4" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="149" y="81" font-size="15" text-anchor="start" fill="#566173">程式（一個節點＝一個 job）</text>
+<rect x="365.8" y="67" width="17" height="17" rx="4" fill="#ffffff" stroke="#1c2430" stroke-width="2"/>
+<text x="389.8" y="81" font-size="15" text-anchor="start" fill="#566173">輸入埠的鎖</text>
+<rect x="60" y="108" width="396" height="64" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="258" y="133.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">① 填設定表單 → 建立一次執行</text>
+<text x="258" y="156.5" font-size="15" text-anchor="middle" fill="#566173">參數寫成一份檔，是第一個節點的產出</text>
+<rect x="60" y="196" width="396" height="64" rx="10" fill="#ffffff" stroke="#1c2430" stroke-width="2"/>
+<text x="258" y="221.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">參數的鎖</text>
+<text x="258" y="244.5" font-size="15" text-anchor="middle" fill="#566173">參數齊不齊？資料庫那一期在不在？</text>
+<rect x="60" y="284" width="396" height="64" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="258" y="309.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">A 段 抓取：外部程式／人工節點</text>
+<text x="258" y="332.5" font-size="15" text-anchor="middle" fill="#566173">人把抓回來的檔上傳到節點的輸出埠</text>
+<rect x="60" y="372" width="396" height="64" rx="10" fill="#ffffff" stroke="#1c2430" stroke-width="2"/>
+<text x="258" y="397.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">輸入埠的鎖</text>
+<text x="258" y="420.5" font-size="15" text-anchor="middle" fill="#566173">檔在不在 · 壓縮檔清單 · 文字編碼</text>
+<rect x="60" y="460" width="396" height="64" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="258" y="485.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">B 段 整備：功能節點</text>
+<text x="258" y="508.5" font-size="15" text-anchor="middle" fill="#566173">背景執行、可觀察、可取消</text>
+<rect x="60" y="548" width="396" height="64" rx="10" fill="#ffffff" stroke="#1c2430" stroke-width="2"/>
+<text x="258" y="573.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">線上的鎖</text>
+<text x="258" y="596.5" font-size="15" text-anchor="middle" fill="#566173">流程條款＋上游保證＋下游要求 → 判定</text>
+<rect x="60" y="636" width="396" height="64" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="258" y="661.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">確認節點</text>
+<text x="258" y="684.5" font-size="15" text-anchor="middle" fill="#566173">人打勾並署名，才往下走</text>
+<rect x="60" y="724" width="396" height="64" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="258" y="749.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">C 段 輸出：功能節點</text>
+<text x="258" y="772.5" font-size="15" text-anchor="middle" fill="#566173">報表數據 → Word 報表</text>
+<rect x="60" y="812" width="396" height="64" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="258" y="837.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">完成頁：下載產物</text>
+<text x="258" y="860.5" font-size="15" text-anchor="middle" fill="#566173">每個動作都已寫進這次執行的 log.jsonl</text>
+<polyline points="258,172 258,196" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<polyline points="258,260 258,284" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<polyline points="258,348 258,372" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<polyline points="258,436 258,460" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<polyline points="258,524 258,548" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<polyline points="258,612 258,636" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<polyline points="258,700 258,724" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<polyline points="258,788 258,812" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
+<rect x="480" y="108" width="216" height="128" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="588" y="144.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">run.json</text>
+<text x="588" y="167.5" font-size="15" text-anchor="middle" fill="#566173">這次執行的唯一狀態</text>
+<text x="588" y="188.5" font-size="15" text-anchor="middle" fill="#566173">「可以跑／卡住」</text>
+<text x="588" y="209.5" font-size="15" text-anchor="middle" fill="#566173">每次算出來，不存檔</text>
+<rect x="480" y="428" width="216" height="128" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="588" y="464.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">推進</text>
+<text x="588" y="487.5" font-size="15" text-anchor="middle" fill="#566173">job 結束 → 回呼</text>
+<text x="588" y="508.5" font-size="15" text-anchor="middle" fill="#566173">→ 佇列 → tick()</text>
+<text x="588" y="529.5" font-size="15" text-anchor="middle" fill="#566173">關掉瀏覽器照跑</text>
+<rect x="480" y="692" width="216" height="128" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="588" y="728.5" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">服務重啟</text>
+<text x="588" y="751.5" font-size="15" text-anchor="middle" fill="#566173">正在跑的執行重新排入</text>
+<text x="588" y="772.5" font-size="15" text-anchor="middle" fill="#566173">當時在跑的那一格</text>
+<text x="588" y="793.5" font-size="15" text-anchor="middle" fill="#566173">標失敗，要人手動重跑</text>
+<rect x="24" y="908" width="672" height="212" rx="12" fill="#ffffff" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="0"/>
+<text x="44" y="936" font-size="15" text-anchor="start" fill="#b91c1c" font-weight="700">鎖沒過（會擋的條款）</text>
+<text x="44" y="960" font-size="15" text-anchor="start" fill="#566173">節點不啟動，顯示「等待人處理」與原因。</text>
+<text x="44" y="981" font-size="15" text-anchor="start" fill="#566173">三條出口：</text>
+<rect x="44" y="1004" width="200" height="100" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="144" y="1037" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">修上游、重跑</text>
+<text x="144" y="1060" font-size="15" text-anchor="middle" fill="#566173">下游一起</text>
+<text x="144" y="1081" font-size="15" text-anchor="middle" fill="#566173">打回未執行</text>
+<rect x="260" y="1004" width="200" height="100" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="360" y="1037" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">在線上注入一份檔</text>
+<text x="360" y="1060" font-size="15" text-anchor="middle" fill="#566173">原因必填</text>
+<text x="360" y="1081" font-size="15" text-anchor="middle" fill="#566173">記錄操作者</text>
+<rect x="476" y="1004" width="200" height="100" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="576" y="1037" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">人工放行</text>
+<text x="576" y="1060" font-size="15" text-anchor="middle" fill="#566173">原因必填、記錄操作者</text>
+<text x="576" y="1081" font-size="15" text-anchor="middle" fill="#566173">永久鎖不可放行</text>
+<polyline points="60,580 40,580 40,908" fill="none" stroke="#b91c1c" stroke-width="1.8" marker-end="url(#ar)"/>
+<text x="32" y="744" font-size="15" font-weight="700" fill="#b91c1c" text-anchor="middle" transform="rotate(-90 32 744)">fail</text>
+</svg>
