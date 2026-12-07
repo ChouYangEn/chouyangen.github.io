@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>四維切片機 · 4D Slicer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect x=%222.5%22 y=%222.5%22 width=%2211%22 height=%2211%22 rx=%222%22 fill=%22%23b9a2ff%22/%3E%3Cpath d=%22M1 10 L15 6%22 stroke=%22%23ff6f8e%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<meta name="description" content="Slice 4D shapes and spacetime with a 3D knife: a hypersphere, a tesseract, worldlines that turn into tubes, and whose 'now' it is in special relativity.">
+<style>
+  :root { --ink: #3b3355; --mute: #7a7194; --pink: #ff6f8e; --lav: #8f7bff; --sky: #5aa9e6; --mint: #4fc2a6; --cream: #fff8ef;
+    --card: rgba(255,251,246,.94); --line: rgba(59,51,85,.12); --shadow: 0 3px 0 rgba(59,51,85,.12), 0 10px 30px rgba(59,51,85,.10); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); background: #f6efff;
+    font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, -apple-system, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  button, input, select { font-family: inherit; color: inherit; }
+  #app { display: flex; height: 100%; }
+  #stage { position: relative; flex: 1; min-width: 0; overflow: hidden;
+    background: radial-gradient(120% 90% at 30% 20%, #fffaf2 0%, #f8ecff 55%, #e9f2ff 100%); }
+  #gl { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; touch-action: none; outline: none; cursor: grab; }
+  #gl:active { cursor: grabbing; }
+  #diagram { position: absolute; display: none; touch-action: none; cursor: ew-resize; border-radius: 18px; }
+  #panel { width: 360px; flex: 0 0 360px; overflow-y: auto; padding: 14px 14px 24px; background: #fbf6ff;
+    border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; overscroll-behavior: contain; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo { font-weight: 900; font-size: 26px; line-height: 1; letter-spacing: .01em; color: var(--lav); text-shadow: 0 3px 0 #e4dcff; }
+  .logo b { color: var(--pink); text-shadow: 0 3px 0 #ffd0dc; }
+  .brand .sub { font-size: 12.5px; font-weight: 700; color: var(--mute); line-height: 1.35; flex: 1; }
+  .pillbtn { border: 0; border-radius: 999px; background: #fff; box-shadow: 0 2px 0 rgba(59,51,85,.18); padding: 6px 12px; font-weight: 800;
+    font-size: 13px; cursor: pointer; line-height: 1.1; }
+  .pillbtn:hover { background: #fff3f6; }
+  .pillbtn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .card { background: var(--card); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); }
+  .card h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); font-weight: 800; }
+  .story { background: linear-gradient(160deg, #fff 0%, #fff4f8 100%); }
+  .stepnum { font-size: 12px; font-weight: 800; color: var(--pink); letter-spacing: .05em; }
+  .story h2 { margin: 2px 0 6px; font-size: 19px; line-height: 1.25; }
+  .story p { margin: 0; font-size: 14px; line-height: 1.6; min-height: 4.8em; }
+  .snav { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .snav .go { border: 0; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 900; padding: 8px 16px; cursor: pointer;
+    box-shadow: 0 3px 0 #d94f6f; font-size: 14px; }
+  .snav .go:active { transform: translateY(2px); box-shadow: 0 1px 0 #d94f6f; }
+  .snav .back { border: 0; background: transparent; font-weight: 800; color: var(--mute); cursor: pointer; padding: 8px 6px; font-size: 14px; }
+  .snav .back:disabled { opacity: .35; cursor: default; }
+  #dots { display: flex; gap: 5px; flex: 1; justify-content: center; }
+  #dots button { width: 9px; height: 9px; border-radius: 50%; border: 0; padding: 0; background: #e5dcf3; cursor: pointer; }
+  #dots button[aria-current="step"] { background: var(--pink); width: 20px; border-radius: 999px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chiplabel { width: 100%; font-size: 11.5px; font-weight: 800; color: var(--mute); margin-top: 4px; }
+  .chip { border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); padding: 6px 11px; font-size: 13px;
+    font-weight: 700; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--lav); color: #fff; box-shadow: 0 2px 0 #6c58d9; }
+  .chip.st[aria-pressed="true"] { background: var(--mint); box-shadow: 0 2px 0 #34977f; }
+  .note { margin: 8px 0 0; font-size: 13px; line-height: 1.55; color: var(--mute); }
+  .row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; margin: 6px 0 10px; }
+  .row label { font-size: 13.5px; font-weight: 800; }
+  .row output { font-size: 12.5px; font-weight: 800; color: var(--lav); font-variant-numeric: tabular-nums; }
+  .row .ends { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 11.5px; color: var(--mute); font-weight: 700; margin-top: -2px; }
+  .row.hide { display: none; }
+  .sliderline { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer; margin: 0; }
+  input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: linear-gradient(90deg, #e1d8ff, #ffd6e2); }
+  input[type=range]::-moz-range-track { height: 8px; border-radius: 999px; background: linear-gradient(90deg, #e1d8ff, #ffd6e2); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -7px; border-radius: 50%; background: #fff;
+    box-shadow: 0 0 0 3px var(--lav), 0 2px 4px rgba(59,51,85,.25); }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--lav), 0 2px 4px rgba(59,51,85,.25); }
+  input[type=range]:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; border-radius: 8px; }
+  .play { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--pink); color: #fff; font-size: 15px; font-weight: 900;
+    cursor: pointer; box-shadow: 0 3px 0 #d94f6f; line-height: 1; }
+  .play[aria-pressed="true"] { background: var(--lav); box-shadow: 0 3px 0 #6c58d9; }
+  .rots { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .rots .row { margin: 2px 0 4px; }
+  .rots .grp { grid-column: 1 / -1; font-size: 11.5px; font-weight: 800; color: var(--mute); margin-top: 2px; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .fine { font-size: 12.5px; line-height: 1.6; color: var(--mute); }
+  .fine p { margin: 0 0 6px; }
+  .fine a { color: var(--lav); }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; margin-top: 8px; cursor: pointer; }
+  .check input { width: 18px; height: 18px; accent-color: var(--lav); }
+  /* stage overlays */
+  #views { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,251,246,.9);
+    box-shadow: var(--shadow); z-index: 3; }
+  #views button { border: 0; background: transparent; border-radius: 999px; padding: 6px 11px; font-weight: 800; font-size: 13px; cursor: pointer; color: var(--mute); }
+  #views button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  #readout { position: absolute; top: 10px; left: 10px; max-width: min(56%, 520px); background: rgba(255,251,246,.9); border-radius: 14px; padding: 6px 12px;
+    font-size: 13px; font-weight: 700; line-height: 1.45; box-shadow: var(--shadow); pointer-events: none; z-index: 2; }
+  #readout b { color: var(--pink); }
+  #readout .k { color: var(--mute); font-weight: 700; }
+  .vlabel { position: absolute; font-size: 11.5px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: rgba(59,51,85,.55);
+    pointer-events: none; z-index: 1; background: rgba(255,251,246,.75); padding: 2px 8px; border-radius: 999px; }
+  .ax { position: absolute; transform: translate(-50%, -50%); font: 800 13px/1 ui-rounded, system-ui, sans-serif; color: var(--ink); pointer-events: none;
+    background: rgba(255,255,255,.8); border-radius: 999px; padding: 3px 7px; white-space: nowrap; z-index: 1; }
+  .ax.t { color: #fff; background: var(--mint); }
+  #inset { position: absolute; left: 10px; bottom: 10px; width: 300px; background: rgba(255,251,246,.92); border-radius: 16px; box-shadow: var(--shadow);
+    padding: 6px 8px 8px; z-index: 0; pointer-events: none; }
+  #inset .cap { font-size: 11.5px; font-weight: 800; color: var(--mute); display: flex; justify-content: space-between; gap: 6px; }
+  #insetHole { height: 132px; margin-top: 4px; }
+  #inset.big { width: 400px; }
+  #inset.big #insetHole { height: 176px; }
+  #inset.off { display: none; }
+  #hint { position: absolute; bottom: 12px; right: 12px; font-size: 12px; font-weight: 700; color: rgba(59,51,85,.6); pointer-events: none; z-index: 1;
+    background: rgba(255,251,246,.7); padding: 4px 10px; border-radius: 999px; }
+  body:not(.view-slice) #hint { display: none; }
+  #fallback { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 30px; font-weight: 700; z-index: 5; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 860px) {
+    #app { flex-direction: column; }
+    #stage { flex: 0 0 auto; height: 54%; height: 54svh; }
+    #panel { width: auto; flex: 1 1 auto; border-left: 0; border-top: 1px solid var(--line); padding: 10px 10px 28px; }
+    #inset { width: 190px; left: 6px; bottom: 6px; padding: 4px 6px 6px; }
+    #inset.big { width: 230px; }
+    #insetHole, #inset.big #insetHole { height: 86px; }
+    #inset .cap span + span { display: none; }
+    #readout { top: 52px; left: 6px; max-width: calc(100% - 12px); font-size: 12px; padding: 5px 10px; }
+    #views { top: 6px; right: 6px; left: 6px; justify-content: space-between; }
+    #views button { padding: 6px 8px; font-size: 12.5px; flex: 1; }
+    #hint { display: none; }
+    .story p { min-height: 0; }
+    .vlabel, #readout .k, #readout br { display: none; }
+    body.view-spacetime #stage { height: 68%; height: 68svh; }
+    body:not(.view-slice) #inset { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="gl" tabindex="0"></canvas>
+    <canvas id="diagram" aria-hidden="true"></canvas>
+    <div id="views" role="group">
+      <button type="button" data-view="slice" data-t="vSlice"></button>
+      <button type="button" data-view="shadow" data-t="vShadow"></button>
+      <button type="button" data-view="both" data-t="vBoth"></button>
+      <button type="button" data-view="spacetime" data-t="vST"></button>
+    </div>
+    <div id="readout" aria-live="polite"></div>
+    <div id="labels"></div>
+    <div id="inset" aria-hidden="true"><div class="cap"><span data-t="insetCap"></span><span data-t="insetCap2"></span></div><div id="insetHole"></div></div>
+    <div id="hint" data-t="hint"></div>
+    <div id="fallback"><p data-t="noGL"></p></div>
+  </div>
+  <aside id="panel">
+    <div class="brand">
+      <div class="logo">4D <b>Slicer</b></div>
+      <div class="sub" data-t="sub"></div>
+      <button class="pillbtn" id="langBtn" type="button" aria-label="Language / 語言"></button>
+    </div>
+    <section class="card story" aria-live="polite">
+      <div class="stepnum" id="stepNum"></div>
+      <h2 id="stepTitle"></h2>
+      <p id="stepText"></p>
+      <div class="snav">
+        <button class="back" id="prev" type="button" data-t="prev"></button>
+        <div id="dots"></div>
+        <button class="go" id="next" type="button" data-t="next"></button>
+      </div>
+    </section>
+    <section class="card">
+      <h3 data-t="hObj"></h3>
+      <div class="chips" id="objChips"></div>
+      <p class="note" id="objNote"></p>
+    </section>
+    <section class="card">
+      <h3 data-t="hKnife"></h3>
+      <div class="row">
+        <label for="s" id="sLabel"></label><output id="sOut"></output>
+        <div class="sliderline"><input type="range" id="s" min="-1" max="1" step="0.001" value="0"><button class="play" id="play" type="button" aria-pressed="false"></button></div>
+      </div>
+      <div class="row">
+        <label for="theta" data-t="knife"></label><output id="thetaOut"></output>
+        <input type="range" id="theta" min="0" max="90" step="0.5" value="0" style="grid-column:1/-1">
+        <div class="ends"><span data-t="knife0"></span><span data-t="knife90"></span></div>
+      </div>
+      <div class="row" id="vRow">
+        <label for="v" data-t="boost"></label><output id="vOut"></output>
+        <input type="range" id="v" min="-0.9" max="0.9" step="0.01" value="0" style="grid-column:1/-1">
+        <div class="ends"><span data-t="boostL"></span><span data-t="boostR"></span></div>
+      </div>
+    </section>
+    <section class="card">
+      <h3 data-t="hRot"></h3>
+      <div class="rots" id="rots"></div>
+      <div class="btnrow" id="rotPresets"></div>
+      <label class="check"><input type="checkbox" id="spin"> <span data-t="spin"></span></label>
+    </section>
+    <section class="card">
+      <h3 data-t="hView"></h3>
+      <label class="check" style="margin-top:0"><input type="checkbox" id="persp" checked> <span data-t="persp"></span></label>
+      <label class="check"><input type="checkbox" id="ghost" checked> <span data-t="ghost"></span></label>
+      <div class="btnrow"><button class="pillbtn" type="button" id="resetCam" data-t="resetCam"></button><button class="pillbtn" type="button" id="resetAll" data-t="resetAll"></button></div>
+    </section>
+    <section class="card fine">
+      <h3 data-t="hAbout"></h3>
+      <p data-t="about1"></p>
+      <p data-t="about2"></p>
+      <p data-t="about3"></p>
+    </section>
+  </aside>
+</div>
+<script type="module">
+// 4D Slicer: slice 4D shapes and spacetime with a 3D hyperplane. Plain WebGL2 + Canvas 2D, no libraries.
+// Coordinates are (x, y, z, w). For the "spacetime" objects w is time t, in units where the speed of light is 1.
+'use strict';
+const $ = s => document.querySelector(s);
+const stage = $('#stage'), canvas = $('#gl'), dia = $('#diagram'), dctx = dia.getContext('2d');
+const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
+
+const mqRM = matchMedia('(prefers-reduced-motion: reduce)');
+let RM = mqRM.matches;
+mqRM.addEventListener?.('change', e => { RM = e.matches; });
+
+// ---------- words ----------
+const T = {
+  sub: { zh: '四維切片機：用三維的刀切四維的東西', en: 'Slice four-dimensional things with a three-dimensional knife' },
+  prev: { zh: '‹ 上一步', en: '‹ Back' }, next: { zh: '下一步 ›', en: 'Next ›' }, again: { zh: '從頭 ↺', en: 'Restart ↺' },
+  step: { zh: '導覽', en: 'Tour' },
+  hObj: { zh: '要切什麼', en: 'What to slice' }, shapes: { zh: '四維形狀', en: '4D shapes' }, sts: { zh: '時空裡的東西（w = 時間）', en: 'Things in spacetime (w = time)' },
+  hKnife: { zh: '刀', en: 'The knife' },
+  knife: { zh: '刀的方向', en: 'Knife direction' }, knife0: { zh: '0°：一個瞬間', en: '0°: one instant' }, knife90: { zh: '90°：順著時間', en: '90°: along time' },
+  boost: { zh: '觀察者的速度 v', en: 'Observer speed v' }, boostL: { zh: '← 往左', en: '← left' }, boostR: { zh: '往右 →', en: 'right →' },
+  hRot: { zh: '轉動物體', en: 'Turn the object' }, withW: { zh: '帶到第四維的平面', en: 'planes with w' }, inSpace: { zh: '一般的三維平面', en: 'ordinary 3D planes' },
+  spin: { zh: '在 XW 平面裡慢慢轉', en: 'Spin slowly in the XW plane' },
+  hView: { zh: '畫面', en: 'View' }, persp: { zh: '影子用透視（像 Schlegel 圖）', en: 'Perspective shadow (Schlegel-like)' },
+  ghost: { zh: '影子裡也畫出切片', en: 'Show the slice inside the shadow' },
+  resetCam: { zh: '重設鏡頭', en: 'Reset camera' }, resetAll: { zh: '全部重設', en: 'Reset all' },
+  vSlice: { zh: '切片', en: 'Slice' }, vShadow: { zh: '影子', en: 'Shadow' }, vBoth: { zh: '並排', en: 'Both' }, vST: { zh: '時空圖', en: 'Spacetime' },
+  lSlice: { zh: '切片 · 刀切到的地方', en: 'Slice · where the knife cuts' }, lShadow: { zh: '影子 · 投影到三維', en: 'Shadow · projected to 3D' },
+  lST: { zh: '時空圖 · 1+1 維', en: 'Spacetime diagram · 1+1 D' },
+  insetCap: { zh: '降一維：平面切三維', en: 'One dimension down' }, insetCap2: { zh: '平面國看到的', en: 'Flatland sees' },
+  hint: { zh: '拖曳轉鏡頭 · 滾輪縮放 · 空白鍵播放 · ← → 換導覽', en: 'Drag to orbit · wheel to zoom · Space to play · ← → tour' },
+  noGL: { zh: '這個模擬需要 WebGL 2，請用新版的 Chrome、Edge、Firefox 或 Safari。', en: 'This simulator needs WebGL 2. Try a recent Chrome, Edge, Firefox or Safari.' },
+  hAbout: { zh: '這是什麼', en: 'What this is' },
+  about1: { zh: '刀是一個三維的「超平面」：一個原點加三個互相垂直的四維方向。畫面是在這個三維空間裡對四維形狀的距離函數做光線行進（raymarching）；切片的顏色：多胞體依「哪一個胞」上色，時空物件依「時間」上色。',
+    en: 'The knife is a 3D hyperplane: an origin plus three perpendicular 4D directions. The picture raymarches the 4D shape\'s distance function inside that 3D space. Polytopes are coloured by which cell you cut; spacetime objects are coloured by time.' },
+  about2: { zh: '想法來自 Abbott《平面國》（1884）、Hinton 的立方體切片（1888、1904）、Banchoff《Beyond the Third Dimension》（1990）、Minkowski〈空間與時間〉（1908）與 Taylor 和 Wheeler《Spacetime Physics》。細節與數學在同資料夾的 README。',
+    en: 'Ideas from Abbott\'s Flatland (1884), Hinton\'s cube slices (1888, 1904), Banchoff\'s Beyond the Third Dimension (1990), Minkowski\'s "Space and Time" (1908) and Taylor & Wheeler\'s Spacetime Physics. The README in this folder has the maths.' },
+  about3: { zh: '程式和畫面都是為這個網站寫的，沒有外部程式庫、素材或連線。', en: 'Code and visuals are original, made for this site. No libraries, assets or network requests.' },
+  sWhat: { zh: '刀的位置', en: 'Knife position' },
+  playT: { zh: '播放／暫停（空白鍵）', en: 'Play / pause (Space)' },
+};
+const OBJ_NAMES = {
+  glome: { zh: '四維球', en: 'Glome' }, tess: { zh: '超立方體', en: 'Tesseract' }, c16: { zh: '正十六胞體', en: '16-cell' }, c24: { zh: '正二十四胞體', en: '24-cell' },
+  duo: { zh: '雙圓柱', en: 'Duocylinder' }, tiger: { zh: '四維甜甜圈', en: '4D torus' },
+  move: { zh: '滾動的球', en: 'Moving ball' }, pulse: { zh: '脈動的球', en: 'Pulsing ball' }, pass: { zh: '兩球錯身', en: 'Two balls passing' }, orbit: { zh: '繞圈的球', en: 'Orbiting ball' },
+};
+const OBJ_NOTES = {
+  glome: { zh: '所有點到中心的距離都 ≤ 1。被 w = s 切開是一顆半徑 √(1 − s²) 的球：從一點長大，再縮回一點。怎麼轉切起來都一樣。',
+    en: 'Every point within 1 of the centre. Cut at w = s it is a ball of radius √(1 − s²): it grows from a dot and shrinks back. Turning it changes nothing.' },
+  tess: { zh: '8 個立方體胞圍成的超立方體（Hinton 取名 tesseract）。正面切永遠是立方體；轉一下會切出稜柱、截角體，頂點朝前時從四面體長成八面體。每個胞一個顏色。',
+    en: 'Eight cubic cells (Hinton named it the tesseract). Cut face-on it is always a cube; turned, you get prisms and truncated shapes, and vertex-first a tetrahedron that grows into an octahedron. One colour per cell.' },
+  c16: { zh: '十六個四面體胞，頂點在四條軸上（四維的「正八面體」）。正面切是越來越小的正八面體。',
+    en: 'Sixteen tetrahedral cells with its vertices on the four axes (the 4D cousin of the octahedron). Cut face-on it is a shrinking octahedron.' },
+  c24: { zh: '只有四維才有的正多胞體：24 個八面體胞。正面切會從立方體變成截角的形狀，中間是立方八面體。',
+    en: 'A regular polytope that exists only in 4D: 24 octahedral cells. Face-on slices go from a cube through truncated shapes to a cuboctahedron.' },
+  duo: { zh: '兩個圓盤的乘積：xy 平面的圓盤 × zw 平面的圓盤。切起來是越來越扁的圓柱；兩半的邊界在一個平坦環面上相接。',
+    en: 'A disc in the xy plane times a disc in the zw plane. Slices are cylinders that get shorter; the two halves meet in a flat torus.' },
+  tiger: { zh: '把甜甜圈再「甜甜圈」一次的四維環面（有人叫它 tiger）。切片會是兩個甜甜圈，往外切時合成一個再分開。',
+    en: 'A torus of a torus (sometimes called a tiger). Slices start as two doughnuts that merge and split again as you move the knife.' },
+  move: { zh: '一顆球以 0.45 倍光速往 +x 滾。0° 的刀每一刀是一個瞬間；轉到 90° 會切出它整段歷史：一根斜的管子（世界線）。顏色＝時間。',
+    en: 'A ball rolling along +x at 0.45 c. At 0° every cut is an instant; at 90° you cut its whole history: a slanted tube, its worldline. Colour = time.' },
+  pulse: { zh: '一顆會一大一小呼吸的球。0° 是一段大小變化的動畫；90° 是一串珠子：每顆珠子是一次「變大」。',
+    en: 'A ball that breathes in and out. At 0° it is an animation of its size; at 90° it is a string of beads, one bead per breath.' },
+  pass: { zh: '兩顆球以 ±0.45 倍光速對開、錯身而過。90° 時是一個 X；也是相對論那一步用的場景。',
+    en: 'Two balls at ±0.45 c pass each other. At 90° they make an X; this is also the scene for the relativity step.' },
+  orbit: { zh: '一顆球繞圈（速度約 0.9 倍光速，還是比光慢）。90° 時它的歷史是一條螺旋管。',
+    en: 'A ball going round in a circle (about 0.9 c, still slower than light). At 90° its history is a helix.' },
+};
+
+// ---------- small math ----------
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const D2R = Math.PI / 180;
+const I4 = () => [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];
+const mmul = (A, B) => A.map(r => B[0].map((_, j) => r[0]*B[0][j] + r[1]*B[1][j] + r[2]*B[2][j] + r[3]*B[3][j]));
+const mvec = (A, v) => A.map(r => r[0]*v[0] + r[1]*v[1] + r[2]*v[2] + r[3]*v[3]);
+const tr = A => A[0].map((_, j) => A.map(r => r[j]));
+const dot4 = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3];
+const scale4 = (a, k) => a.map(x => x * k);
+function planeRot(i, j, a) { const m = I4(), c = Math.cos(a), s = Math.sin(a); m[i][i] = c; m[i][j] = -s; m[j][i] = s; m[j][j] = c; return m; }
+// order: XY, XZ, YZ, XW, YW, ZW (the rightmost acts first)
+const PLANES = [['xy', 0, 1], ['xz', 0, 2], ['yz', 1, 2], ['xw', 0, 3], ['yw', 1, 3], ['zw', 2, 3]];
+function rot4(deg) { let R = I4(); PLANES.forEach(([, i, j], k) => { R = mmul(R, planeRot(i, j, deg[k] * D2R)); }); return R; }
+function boost(v) { const g = 1 / Math.sqrt(1 - v*v); return [[g,0,0,g*v],[0,1,0,0],[0,0,1,0],[g*v,0,0,g]]; }
+const colMajor4 = M => { const a = new Float32Array(16); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) a[j*4+i] = M[i][j]; return a; };
+
+// 3D camera helpers (column-major Float32Array)
+function persp(fovy, asp, n, f) { const t = 1 / Math.tan(fovy / 2), m = new Float32Array(16);
+  m[0] = t / asp; m[5] = t; m[10] = (f + n) / (n - f); m[11] = -1; m[14] = 2 * f * n / (n - f); return m; }
+function lookAt(e, c, up) {
+  let zx = e[0]-c[0], zy = e[1]-c[1], zz = e[2]-c[2]; let l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+  let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx; l = Math.hypot(xx, xy, xz); xx /= l; xy /= l; xz /= l;
+  const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+  return new Float32Array([xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0, -(xx*e[0]+xy*e[1]+xz*e[2]), -(yx*e[0]+yy*e[1]+yz*e[2]), -(zx*e[0]+zy*e[1]+zz*e[2]), 1]);
+}
+function mul16(a, b) { const o = new Float32Array(16);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k*4+i] * b[j*4+k]; o[j*4+i] = s; } return o; }
+function inv16(m) { const inv = new Float32Array(16);
+  inv[0]=m[5]*m[10]*m[15]-m[5]*m[11]*m[14]-m[9]*m[6]*m[15]+m[9]*m[7]*m[14]+m[13]*m[6]*m[11]-m[13]*m[7]*m[10];
+  inv[4]=-m[4]*m[10]*m[15]+m[4]*m[11]*m[14]+m[8]*m[6]*m[15]-m[8]*m[7]*m[14]-m[12]*m[6]*m[11]+m[12]*m[7]*m[10];
+  inv[8]=m[4]*m[9]*m[15]-m[4]*m[11]*m[13]-m[8]*m[5]*m[15]+m[8]*m[7]*m[13]+m[12]*m[5]*m[11]-m[12]*m[7]*m[9];
+  inv[12]=-m[4]*m[9]*m[14]+m[4]*m[10]*m[13]+m[8]*m[5]*m[14]-m[8]*m[6]*m[13]-m[12]*m[5]*m[10]+m[12]*m[6]*m[9];
+  inv[1]=-m[1]*m[10]*m[15]+m[1]*m[11]*m[14]+m[9]*m[2]*m[15]-m[9]*m[3]*m[14]-m[13]*m[2]*m[11]+m[13]*m[3]*m[10];
+  inv[5]=m[0]*m[10]*m[15]-m[0]*m[11]*m[14]-m[8]*m[2]*m[15]+m[8]*m[3]*m[14]+m[12]*m[2]*m[11]-m[12]*m[3]*m[10];
+  inv[9]=-m[0]*m[9]*m[15]+m[0]*m[11]*m[13]+m[8]*m[1]*m[15]-m[8]*m[3]*m[13]-m[12]*m[1]*m[11]+m[12]*m[3]*m[9];
+  inv[13]=m[0]*m[9]*m[14]-m[0]*m[10]*m[13]-m[8]*m[1]*m[14]+m[8]*m[2]*m[13]+m[12]*m[1]*m[10]-m[12]*m[2]*m[9];
+  inv[2]=m[1]*m[6]*m[15]-m[1]*m[7]*m[14]-m[5]*m[2]*m[15]+m[5]*m[3]*m[14]+m[13]*m[2]*m[7]-m[13]*m[3]*m[6];
+  inv[6]=-m[0]*m[6]*m[15]+m[0]*m[7]*m[14]+m[4]*m[2]*m[15]-m[4]*m[3]*m[14]-m[12]*m[2]*m[7]+m[12]*m[3]*m[6];
+  inv[10]=m[0]*m[5]*m[15]-m[0]*m[7]*m[13]-m[4]*m[1]*m[15]+m[4]*m[3]*m[13]+m[12]*m[1]*m[7]-m[12]*m[3]*m[5];
+  inv[14]=-m[0]*m[5]*m[14]+m[0]*m[6]*m[13]+m[4]*m[1]*m[14]-m[4]*m[2]*m[13]-m[12]*m[1]*m[6]+m[12]*m[2]*m[5];
+  inv[3]=-m[1]*m[6]*m[11]+m[1]*m[7]*m[10]+m[5]*m[2]*m[11]-m[5]*m[3]*m[10]-m[9]*m[2]*m[7]+m[9]*m[3]*m[6];
+  inv[7]=m[0]*m[6]*m[11]-m[0]*m[7]*m[10]-m[4]*m[2]*m[11]+m[4]*m[3]*m[10]+m[8]*m[2]*m[7]-m[8]*m[3]*m[6];
+  inv[11]=-m[0]*m[5]*m[11]+m[0]*m[7]*m[9]+m[4]*m[1]*m[11]-m[4]*m[3]*m[9]-m[8]*m[1]*m[7]+m[8]*m[3]*m[5];
+  inv[15]=m[0]*m[5]*m[10]-m[0]*m[6]*m[9]-m[4]*m[1]*m[10]+m[4]*m[2]*m[9]+m[8]*m[1]*m[6]-m[8]*m[2]*m[5];
+  let det = m[0]*inv[0]+m[1]*inv[4]+m[2]*inv[8]+m[3]*inv[12]; det = 1 / det; for (let i = 0; i < 16; i++) inv[i] *= det; return inv; }
+const xform = (m, x, y, z) => [m[0]*x+m[4]*y+m[8]*z+m[12], m[1]*x+m[5]*y+m[9]*z+m[13], m[2]*x+m[6]*y+m[10]*z+m[14], m[3]*x+m[7]*y+m[11]*z+m[15]];
+
+// ---------- the objects ----------
+// Spacetime parameters (c = 1): every speed stays below 1 so the light-cone picture stays honest.
+const U = 0.45, BALL = 0.42, PASS_R = 0.34, PASS_Z = 0.36, ORB_R = 0.38, ORB_W = 2.4, ORB_B = 0.22;
+const PULSE = [0.38, 0.24, 4.0];   // radius = a + b sin(k t); b k < 1, so the surface never moves faster than light
+const pulseR = t => PULSE[0] + PULSE[1] * Math.sin(PULSE[2] * t);
+const OBJS = [
+  { id: 'glome', kind: 'shape', B: 1.45 }, { id: 'tess', kind: 'shape', B: 1.5 }, { id: 'c16', kind: 'shape', B: 1.45 }, { id: 'c24', kind: 'shape', B: 1.45 },
+  { id: 'duo', kind: 'shape', B: 1.45 }, { id: 'tiger', kind: 'shape', B: 1.45 },
+  { id: 'move', kind: 'st', B: 1.8 }, { id: 'pulse', kind: 'st', B: 1.8 }, { id: 'pass', kind: 'st', B: 1.8 }, { id: 'orbit', kind: 'st', B: 1.8 },
+];
+OBJS.forEach((o, i) => { o.index = i; });
+const objById = id => OBJS.find(o => o.id === id);
+
+// 4D wireframes for the shadow view, in object coordinates. Each segment: [a(4), b(4)].
+function wire(id) {
+  const segs = [], add = (a, b) => segs.push([a, b]);
+  const poly = (pts, n) => { for (let i = 0; i < n; i++) add(pts(i / n), pts((i + 1) / n)); };
+  const split = (a, b, n) => { for (let i = 0; i < n; i++) { const p = i / n, q = (i + 1) / n; add(a.map((x, k) => x + (b[k] - x) * p), a.map((x, k) => x + (b[k] - x) * q)); } };
+  const TAU = Math.PI * 2;
+  if (id === 'tess') {
+    const h = 0.72;
+    for (let v = 0; v < 16; v++) for (let k = 0; k < 4; k++) if (!(v & (1 << k))) {
+      const a = [0,1,2,3].map(i => (v >> i & 1) ? h : -h), b = a.slice(); b[k] = h; split(a, b, 8); }
+  } else if (id === 'c16') {
+    const r = 1.35, V = []; for (let k = 0; k < 4; k++) for (const s of [1, -1]) { const p = [0,0,0,0]; p[k] = s * r; V.push(p); }
+    for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) if (Math.abs(dot4(V[i], V[j]) + r*r) > 1e-6) split(V[i], V[j], 8);
+  } else if (id === 'c24') {
+    const k = 0.78, V = [];
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) for (const a of [1, -1]) for (const b of [1, -1]) { const p = [0,0,0,0]; p[i] = a*k; p[j] = b*k; V.push(p); }
+    for (let i = 0; i < V.length; i++) for (let j = i + 1; j < V.length; j++) {
+      const d = Math.hypot(...V[i].map((x, n) => x - V[j][n])); if (Math.abs(d - k * Math.SQRT2) < 1e-6) split(V[i], V[j], 6); }
+  } else if (id === 'glome') {
+    // Hopf fibres: great circles that link each other (the picture Banchoff made famous)
+    for (const eta of [Math.PI / 8, Math.PI / 4, 3 * Math.PI / 8]) for (let k = 0; k < 8; k++) {
+      const d = k / 8 * TAU, ce = Math.cos(eta), se = Math.sin(eta);
+      poly(t => { const a = t * TAU; return [ce * Math.cos(a), ce * Math.sin(a), se * Math.cos(a + d), se * Math.sin(a + d)]; }, 40); }
+  } else if (id === 'duo') {
+    const r = 0.8;
+    for (let k = 0; k < 10; k++) { const b = k / 10 * TAU; poly(t => [r * Math.cos(t * TAU), r * Math.sin(t * TAU), r * Math.cos(b), r * Math.sin(b)], 36);
+      poly(t => [r * Math.cos(b), r * Math.sin(b), r * Math.cos(t * TAU), r * Math.sin(t * TAU)], 36); }
+    for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; split([0, 0, r * Math.cos(a), r * Math.sin(a)], [r * Math.cos(a), r * Math.sin(a), r * Math.cos(a), r * Math.sin(a)], 6); }
+  } else if (id === 'tiger') {
+    const R = 0.85, r = 0.38, P = (a, b, c) => [(R + r * Math.cos(c)) * Math.cos(a), (R + r * Math.cos(c)) * Math.sin(a), (R + r * Math.sin(c)) * Math.cos(b), (R + r * Math.sin(c)) * Math.sin(b)];
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { const a = i / 6 * TAU, b = j / 6 * TAU; poly(t => P(a, b, t * TAU), 20); }
+    for (const c of [0, Math.PI / 2, Math.PI, 1.5 * Math.PI]) for (let j = 0; j < 6; j++) { const b = j / 6 * TAU; poly(t => P(t * TAU, b, c), 32); }
+  } else {
+    // spacetime objects: rings of the ball at a few instants (a flip book) plus the centre's worldline
+    const B = 1.8, centres = t => id === 'move' ? [[U * t, 0, 0]] : id === 'pulse' ? [[0, 0, 0]]
+      : id === 'pass' ? [[U * t, 0, PASS_Z], [-U * t, 0, -PASS_Z]] : [[ORB_R * Math.cos(ORB_W * t), 0, ORB_R * Math.sin(ORB_W * t)]];
+    const radius = t => id === 'move' ? BALL : id === 'pulse' ? pulseR(t) : id === 'pass' ? PASS_R : ORB_B;
+    for (let k = 0; k <= 8; k++) { const t = -B + k * (2 * B / 8), r = radius(t);
+      for (const c of centres(t)) { poly(u => [c[0] + r * Math.cos(u * TAU), c[1] + r * Math.sin(u * TAU), c[2], t], 28);
+        poly(u => [c[0] + r * Math.cos(u * TAU), c[1], c[2] + r * Math.sin(u * TAU), t], 28);
+        poly(u => [c[0], c[1] + r * Math.cos(u * TAU), c[2] + r * Math.sin(u * TAU), t], 28); } }
+    const n = centres(0).length;
+    for (let m = 0; m < n; m++) poly(u => { const t = -B + u * 2 * B, c = centres(t)[m]; return [c[0], c[1], c[2], t]; }, 90);
+  }
+  return segs;
+}
+
+// ---------- state ----------
+const state = { obj: 'glome', s: 0, theta: 0, v: 0, rot: [0, 0, 0, 0, 0, 0], view: 'slice', persp: true, ghost: true, playing: false, spin: false, step: 0, dir: 1 };
+const params = new URLSearchParams(location.search);
+// language: ?lang=, else the site's language when opened inside its project viewer, else the browser's
+function hostLang() { try { return window.parent !== window ? window.parent.document.documentElement.lang : ''; } catch { return ''; } }
+let lang = params.get('lang') === 'en' ? 'en' : params.get('lang') === 'zh' ? 'zh' : (/^zh/i.test(hostLang() || navigator.language || 'zh') ? 'zh' : 'en');
+const cam = { yaw: 0.72, pitch: 0.42, dist: 7.4 };
+const CAM0 = { ...cam };
+const obj = () => objById(state.obj);
+const isST = () => obj().kind === 'st';
+const sMax = () => obj().B;
+
+// ---------- story ----------
+const VF = [0, 0, 0, 30, 35.2644, 45];   // tesseract vertex-first: (1,1,1,1) turned onto the w axis
+const STEPS = [
+  { title: { zh: '平面國的類比', en: 'The Flatland analogy' },
+    text: { zh: '在 Abbott 的《平面國》裡，一顆球穿過二維世界，平面國的人只看到一個圓：從一點長大，再縮回一點。左下角就是這件事：刀是一個平面，切口是圓。',
+      en: 'In Abbott\'s Flatland, a sphere passes through a 2D world. The Flatlanders see only a circle that grows from a dot and shrinks back. The picture at the bottom left shows it: the knife is a plane, the cut is a circle.' },
+    set: { obj: 'glome', theta: 0, v: 0, rot: [0,0,0,0,0,0], view: 'slice', play: true, inset: 'big' } },
+  { title: { zh: '四維球穿過我們的空間', en: 'A hypersphere passes through our space' },
+    text: { zh: '提高一維：四維球被三維的刀在 w = s 切開，我們看到的是一顆球，先長大再縮小。把 w 當成時間，按播放就是 Hinton 說的「一片一片的三維切片」連成的動畫。',
+      en: 'One dimension up: a 4D ball cut by a 3D knife at w = s. We see a ball that grows and then shrinks. Treat w as time and press play: Hinton\'s sequence of 3D slices becomes an animation.' },
+    set: { obj: 'glome', theta: 0, v: 0, rot: [0,0,0,0,0,0], view: 'slice', play: true, inset: 'small' } },
+  { title: { zh: '超立方體的切片與影子', en: 'A tesseract: slices and shadow' },
+    text: { zh: '正面切永遠是立方體。這裡把它轉成「頂點朝前」：切片從小小的四面體長成八面體，再縮回去。另一格是影子（投影），發亮的邊就是刀現在碰到的地方。',
+      en: 'Face-on, every slice is a cube. Here it is turned vertex-first: the slice grows from a tiny tetrahedron into an octahedron and back. The other panel is its shadow; the glowing edges are where the knife is now.' },
+    set: { obj: 'tess', theta: 0, v: 0, rot: VF, view: 'both', play: true, inset: 'off' } },
+  { title: { zh: '轉動刀子：順著時間切', en: 'Turn the knife: slice along time' },
+    text: { zh: '現在 w 是時間，一顆球往右滾。0° 的刀和時間軸垂直，每一刀是一個瞬間。把刀慢慢轉到 90°，刀就包含了時間軸：切到的不是某一瞬間，而是這顆球的整段歷史。',
+      en: 'Now w is time and a ball rolls to the right. At 0° the knife is perpendicular to time, so each cut is an instant. Turn it to 90° and the knife contains the time axis: you cut the ball\'s whole history instead of one moment.' },
+    set: { obj: 'move', theta: 90, v: 0, rot: [0,0,0,0,0,0], view: 'slice', play: false, s: 0, inset: 'small', thetaFrom: 0, dur: 4.5 } },
+  { title: { zh: '世界線變成管子', en: 'A worldline becomes a tube' },
+    text: { zh: '刀在 90° 時，往上的方向就是時間。移動的球是斜的管子，脈動的球是一串珠子，繞圈的球是螺旋。黃色的錐是光錐：比光慢的東西，管子都比它陡。上面可以換物件。',
+      en: 'At 90° "up" is time. A moving ball is a slanted tube, a pulsing ball a string of beads, an orbiting ball a helix. The yellow cone is the light cone: anything slower than light has a tube steeper than it. Try the other objects above.' },
+    set: { obj: 'orbit', theta: 90, v: 0, rot: [0,0,0,0,0,0], view: 'both', play: false, s: 0, inset: 'small' } },
+  { title: { zh: '相對論：誰的「現在」？', en: 'Relativity: whose "now"?' },
+    text: { zh: '在狹義相對論裡，以速度 v 移動的人，他的「同一時刻」是一條斜線（時空圖裡的粉紅線）。兩盞燈對車站同時閃，對他卻有先後；三維切片也跟著斜切，兩顆球的位置和形狀都不一樣了。拖 v 或直接在時空圖上左右拖。',
+      en: 'In special relativity, an observer moving at v has a tilted line of "now" (the pink line in the diagram). Two lamps flash at once for the station but not for the traveller, and the 3D slice tilts too: both balls sit elsewhere and change shape. Drag v, or drag sideways on the diagram.' },
+    set: { obj: 'pass', theta: 0, v: 0.6, rot: [0,0,0,0,0,0], view: 'spacetime', play: true, inset: 'off', vFrom: 0 } },
+];
+
+// ---------- GL setup ----------
+const FAIL = !gl;
+if (FAIL) { $('#fallback').style.display = 'grid'; }
+
+function compile(vs, fs) {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(p, i); u[info.name] = gl.getUniformLocation(p, info.name); }
+  return { p, u };
+}
+
+const FS_TRI = `#version 300 es
+const vec2 P[3] = vec2[3](vec2(-1,-1), vec2(3,-1), vec2(-1,3));
+void main() { gl_Position = vec4(P[gl_VertexID], 0, 1); }`;
+
+// shared colour helpers
+const GLSL_PAL = `
+vec3 pal(float x) {
+  vec3 a = vec3(.45,.83,.74), b = vec3(.53,.72,1.), c = vec3(.72,.62,1.), d = vec3(1.,.6,.74), e = vec3(1.,.77,.52);
+  x = clamp(x, 0., 1.) * 4.;
+  return x < 1. ? mix(a,b,x) : x < 2. ? mix(b,c,x-1.) : x < 3. ? mix(c,d,x-2.) : mix(d,e,x-3.);
+}`;
+
+// The slice: raymarch the 4D distance function along the 3D hyperplane  q = O + E u  (q in object coordinates).
+const FS_SLICE = `#version 300 es
+precision highp float; precision highp int;
+uniform vec4 uView; uniform mat4 uInvVP, uVP;
+uniform vec4 uO; uniform mat3x4 uE; uniform float uInvLip;
+uniform int uObj; uniform float uB; uniform vec4 uTime; uniform float uAlpha;
+out vec4 outC;
+${GLSL_PAL}
+const float U = ${U.toFixed(3)}, BALL = ${BALL.toFixed(3)}, PR = ${PASS_R.toFixed(3)}, PZ = ${PASS_Z.toFixed(3)};
+const float ORR = ${ORB_R.toFixed(3)}, ORW = ${ORB_W.toFixed(3)}, ORB = ${ORB_B.toFixed(3)};
+float sdf(vec4 q) {
+  if (uObj == 0) return length(q) - 1.;
+  if (uObj == 1) { vec4 d = abs(q) - .72; return length(max(d, 0.)) + min(max(max(d.x, d.y), max(d.z, d.w)), 0.); }
+  if (uObj == 2) { vec4 a = abs(q); return (a.x + a.y + a.z + a.w - 1.35) * .5; }
+  if (uObj == 3) { vec4 a = abs(q); return max(max(max(a.x, a.y), max(a.z, a.w)) - .78, (a.x + a.y + a.z + a.w - 1.56) * .5); }
+  if (uObj == 4) { vec2 d = vec2(length(q.xy) - .8, length(q.zw) - .8); return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
+  if (uObj == 5) return length(vec2(length(q.xy) - .85, length(q.zw) - .85)) - .38;
+  float t = q.w;
+  if (uObj == 6) return (length(q.xyz - vec3(U * t, 0, 0)) - BALL) * ${(1 / Math.hypot(1, U)).toFixed(4)};
+  if (uObj == 7) return (length(q.xyz) - (${PULSE[0]} + ${PULSE[1]} * sin(${PULSE[2].toFixed(1)} * t))) * ${(1 / Math.hypot(1, PULSE[1] * PULSE[2])).toFixed(4)};
+  if (uObj == 8) return (min(length(q.xyz - vec3(U * t, 0, PZ)), length(q.xyz - vec3(-U * t, 0, -PZ))) - PR) * ${(1 / Math.hypot(1, U)).toFixed(4)};
+  return (length(q.xyz - vec3(ORR * cos(ORW * t), 0, ORR * sin(ORW * t))) - ORB) * ${(1 / Math.hypot(1, ORB_R * ORB_W)).toFixed(4)};
+}
+float map(vec3 u) { return sdf(uO + uE * u) * uInvLip; }
+vec3 nrm(vec3 u) { const vec2 k = vec2(1, -1); const float h = .002;
+  return normalize(k.xyy * map(u + k.xyy * h) + k.yyx * map(u + k.yyx * h) + k.yxy * map(u + k.yxy * h) + k.xxx * map(u + k.xxx * h)); }
+vec3 cellCol(int i) {
+  vec3 c[8] = vec3[8](vec3(1.,.55,.66), vec3(1.,.74,.80), vec3(.46,.70,1.), vec3(.66,.82,1.), vec3(.40,.82,.70), vec3(.62,.90,.80), vec3(.70,.58,1.), vec3(1.,.78,.50));
+  return c[i];
+}
+vec3 baseCol(vec4 q, vec3 u) {
+  if (uObj == 0) { float a = atan(q.y, q.x), b = atan(q.w, q.z); return pal(.5 + .45 * q.w) * (.92 + .08 * step(0., sin(a * 6.) * sin(b * 6.))); }
+  if (uObj == 1) { vec4 a = abs(q); int k = 0; float m = a.x; if (a.y > m) { m = a.y; k = 1; } if (a.z > m) { m = a.z; k = 2; } if (a.w > m) k = 3;
+    return cellCol(k * 2 + (q[k] < 0. ? 1 : 0)); }
+  if (uObj == 2) { int s = (q.x < 0. ? 1 : 0) + (q.y < 0. ? 2 : 0) + (q.z < 0. ? 4 : 0) + (q.w < 0. ? 8 : 0); return pal(fract(float(s) * .618 + .1)); }
+  if (uObj == 3) { vec4 a = abs(q); float m = max(max(a.x, a.y), max(a.z, a.w));
+    if (m - .78 > (a.x + a.y + a.z + a.w - 1.56) * .5) { int k = 0; if (a.y == m) k = 1; else if (a.z == m) k = 2; else if (a.w == m) k = 3; return cellCol(k * 2 + (q[k] < 0. ? 1 : 0)); }
+    int s = (q.x < 0. ? 1 : 0) + (q.y < 0. ? 2 : 0) + (q.z < 0. ? 4 : 0) + (q.w < 0. ? 8 : 0); return mix(pal(fract(float(s) * .618 + .1)), vec3(1), .25); }
+  if (uObj == 4) { float a = atan(q.y, q.x), b = atan(q.w, q.z); bool xy = length(q.xy) - .8 > length(q.zw) - .8;
+    return (xy ? vec3(1.,.62,.74) : vec3(.53,.74,1.)) * (.9 + .1 * step(0., sin((xy ? b : a) * 8.))); }
+  if (uObj == 5) { float a = atan(q.y, q.x), b = atan(q.w, q.z); float ch = step(0., sin(a * 4.) * sin(b * 4.)); return mix(vec3(1.,.74,.56), vec3(.70,.62,1.), ch); }
+  return pal(.5 + .5 * (dot(uTime.xyz, u) + uTime.w) / ${(1.8).toFixed(2)});
+}
+vec2 boxHit(vec3 ro, vec3 rd, float b, out vec3 nIn) {
+  vec3 m = 1. / rd, n = m * ro, k = abs(m) * b, t1 = -n - k, t2 = -n + k;
+  float tn = max(max(t1.x, t1.y), t1.z), tf = min(min(t2.x, t2.y), t2.z);
+  nIn = -sign(rd) * step(t1.yzx, t1) * step(t1.zxy, t1);
+  return vec2(tn, tf);
+}
+void main() {
+  vec2 ndc = (gl_FragCoord.xy - uView.xy) / uView.zw * 2. - 1.;
+  vec4 a = uInvVP * vec4(ndc, -1, 1), b = uInvVP * vec4(ndc, 1, 1);
+  vec3 ro = a.xyz / a.w, rd = normalize(b.xyz / b.w - ro);
+  vec3 capN; vec2 tb = boxHit(ro, rd, uB, capN);
+  if (tb.x > tb.y || tb.y < 0.) discard;
+  float t = max(tb.x, 0.) + 1e-4; vec3 p = ro + rd * t; vec3 n; bool hit = false, cap = false;
+  float d = map(p);
+  if (d < 0.) { hit = true; cap = true; n = capN; }
+  else {
+    for (int i = 0; i < 128; i++) {
+      p = ro + rd * t; d = map(p);
+      if (d < .0007 * t) { hit = true; break; }
+      t += d; if (t > tb.y) break;
+    }
+    if (!hit && t <= tb.y && d < .004 * t) hit = true;   // grazing rays that ran out of steps right at the surface
+    if (hit) n = nrm(p);
+  }
+  if (!hit) {
+    // a soft shadow on the floor of the box, straight below the slice (only in the solid view)
+    float tf = (-uB - ro.y) / rd.y;
+    if (uAlpha < .99 || rd.y >= 0. || tf < tb.x - 1e-3 || tf > tb.y + 1e-3) discard;
+    vec3 f = ro + rd * tf; float m = 1.;
+    for (int i = 0; i < 10; i++) { float h = .12 + .26 * float(i); m = min(m, max(map(f + vec3(0, h, 0)), 0.) / (.35 * h)); }
+    float edge = smoothstep(uB, uB * .8, max(abs(f.x), abs(f.z)));
+    float a = (1. - clamp(m, 0., 1.)) * .22 * edge;
+    if (a < .004) discard;
+    gl_FragDepth = .99999;
+    outC = vec4(vec3(.36, .28, .55) * a, a);
+    return;
+  }
+  vec4 q = uO + uE * p;
+  vec3 base = baseCol(q, p);
+  vec3 L = normalize(vec3(.5, .85, .35));
+  float dif = clamp(dot(n, L) * .55 + .45, 0., 1.);
+  float ao = 1.;
+  if (!cap) { float occ = 0., sc = 1.; for (int i = 1; i <= 3; i++) { float h = .07 * float(i); occ += (h - map(p + n * h)) * sc; sc *= .6; } ao = clamp(1. - 2. * occ, 0., 1.); }
+  float sky = .5 + .5 * n.y;
+  vec3 col = base * (.42 + .62 * dif) * mix(.72, 1., ao) + vec3(.12, .10, .18) * sky * .25;
+  float rim = pow(1. - max(dot(n, -rd), 0.), 3.);
+  col += rim * .28 * vec3(1., .95, 1.);
+  col += pow(max(dot(reflect(rd, n), L), 0.), 28.) * .3;
+  col = mix(col, vec3(.23, .2, .33), smoothstep(.82, 1., 1. - abs(dot(n, -rd))) * .45);
+  if (cap) { col = mix(base, vec3(1), .35) * (.85 + .15 * step(.5, fract((p.x + p.y + p.z) * 7.))); }
+  vec4 c = uVP * vec4(p, 1);
+  gl_FragDepth = c.z / c.w * .5 + .5;
+  outC = vec4(col * uAlpha, uAlpha);
+}`;
+
+// Thick, anti-aliased lines drawn as instanced quads. Mode 0: 4D segments (projected); mode 1: plain 3D segments.
+const VS_LINE = `#version 300 es
+precision highp float; precision highp int;
+layout(location=0) in vec2 aCorner; layout(location=1) in vec4 aA; layout(location=2) in vec4 aB; layout(location=3) in vec4 aCol;
+uniform mat4 uVP, uP; uniform int uMode; uniform float uS, uD, uPersp, uW; uniform vec2 uVPpx;
+out float vSd; out float vSide; out vec4 vCol;
+vec3 toU(vec4 q, out float sd) {
+  if (uMode == 1) { sd = 0.; return q.xyz; }
+  vec4 r = uP * q; sd = r.w - uS;
+  float k = uPersp > .5 ? uD / max(uD - sd, .35) : 1.;
+  return r.xyz * k;
+}
+void main() {
+  float sa, sb; vec3 ua = toU(aA, sa), ub = toU(aB, sb);
+  vec4 ca = uVP * vec4(ua, 1), cb = uVP * vec4(ub, 1);
+  vec2 pa = ca.xy / ca.w * uVPpx, pb = cb.xy / cb.w * uVPpx;
+  vec2 dir = pb - pa; float l = length(dir); dir = l > 1e-5 ? dir / l : vec2(1, 0);
+  vec2 nn = vec2(-dir.y, dir.x);
+  vec4 c = mix(ca, cb, aCorner.x);
+  c.xy += nn * aCorner.y * uW / uVPpx * c.w;
+  gl_Position = c;
+  vSd = mix(sa, sb, aCorner.x); vSide = aCorner.y; vCol = aCol;
+}`;
+const FS_LINE = `#version 300 es
+precision highp float; precision highp int;
+uniform int uMode; uniform float uAlpha;
+in float vSd; in float vSide; in vec4 vCol; out vec4 o;
+void main() {
+  float edge = 1. - smoothstep(.45, 1., abs(vSide));
+  vec4 c;
+  if (uMode == 1) c = vCol;
+  else {
+    float a = abs(vSd);
+    vec3 far = vSd < 0. ? vec3(.36, .55, .95) : vec3(.98, .58, .30);
+    vec3 col = mix(vec3(1., .28, .52), far, smoothstep(.02, .32, a));
+    c = vec4(col, mix(1., .38, smoothstep(.05, .9, a)));
+  }
+  float al = c.a * edge * uAlpha;
+  o = vec4(c.rgb * al, al);
+}`;
+
+// The Flatland inset: the same story one dimension down. Panel 0: a 3D object with the half beyond the plane cut away.
+// Panel 1: the cut, face on, as a Flatlander would see it.
+const FS_INSET = `#version 300 es
+precision highp float; precision highp int;
+uniform vec4 uView; uniform int uPanel, uObj; uniform mat3 uR; uniform vec3 uN; uniform float uOff, uB;
+uniform mat4 uInvVP; uniform vec3 uP0, uE1, uE2;
+out vec4 o;
+${GLSL_PAL}
+const float U = ${U.toFixed(3)}, ORR = ${ORB_R.toFixed(3)}, ORW = ${ORB_W.toFixed(3)};
+float sdf3(vec3 p) {        // p = (a, b, c): c is the extra axis (the analogue of w, or time)
+  if (uObj == 0) return length(p) - 1.;
+  if (uObj == 1) { vec3 d = abs(p) - .72; return length(max(d, 0.)) + min(max(d.x, max(d.y, d.z)), 0.); }
+  if (uObj == 2) { vec3 a = abs(p); return (a.x + a.y + a.z - 1.35) * .57735; }
+  if (uObj == 3) { vec3 a = abs(p); return max(max(a.x, max(a.y, a.z)) - .78, (a.x + a.y + a.z - 1.56) * .57735); }
+  if (uObj == 4) { vec2 d = vec2(length(p.xy) - .8, abs(p.z) - .8); return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
+  if (uObj == 5) return length(vec2(length(p.xy) - .85, p.z)) - .38;
+  float t = p.z;
+  if (uObj == 6) return (length(p.xy - vec2(U * t, 0)) - .42) * .9;
+  if (uObj == 7) return (length(p.xy) - (${PULSE[0]} + ${PULSE[1]} * sin(${PULSE[2].toFixed(1)} * t))) * ${(1 / Math.hypot(1, PULSE[1] * PULSE[2])).toFixed(4)};
+  if (uObj == 8) return (min(length(p.xy - vec2(U * t, 0)), length(p.xy + vec2(U * t, 0))) - .34) * .9;
+  return (length(p.xy - ORR * vec2(cos(ORW * t), sin(ORW * t))) - .22) * .74;
+}
+float obj(vec3 p) { return sdf3(uR * p); }
+float cut(vec3 p) { return max(obj(p), dot(uN, p) - uOff); }
+vec3 bodyCol(vec3 p) { return uObj >= 6 ? pal(.5 + .5 * p.z / 1.8) : vec3(.72, .66, 1.); }
+void main() {
+  vec2 uv = (gl_FragCoord.xy - uView.xy) / uView.zw;
+  if (uPanel == 1) {
+    vec2 xy = (uv * 2. - 1.) * vec2(uView.z / uView.w, 1.) * (uB * 1.05);
+    vec3 p = uP0 + uE1 * xy.x + uE2 * xy.y;
+    float d = obj(p);
+    vec3 bg = vec3(1., .985, .96);
+    vec2 g = abs(fract(xy * 2.) - .5); float grid = 1. - smoothstep(0., .03, min(g.x, g.y));
+    bg = mix(bg, vec3(.86, .83, .93), grid * .5);
+    vec3 fill = uObj >= 6 ? pal(.5 + .5 * p.z / 1.8) : vec3(1., .44, .6);
+    float px = 2. * uB / uView.w * 1.2;
+    vec3 col = mix(bg, fill, 1. - smoothstep(-px, px, d));
+    col = mix(col, vec3(.23, .2, .33), (1. - smoothstep(0., px * 1.4, abs(d))) * .8);
+    o = vec4(col, 1);
+    return;
+  }
+  vec4 a = uInvVP * vec4(uv * 2. - 1., -1, 1), b = uInvVP * vec4(uv * 2. - 1., 1, 1);
+  vec3 ro = a.xyz / a.w, rd = normalize(b.xyz / b.w - ro);
+  vec3 col = vec3(0); float al = 0.;
+  float t = 0., tmax = 12.; bool hit = false; vec3 p;
+  for (int i = 0; i < 90; i++) { p = ro + rd * t; float d = cut(p); if (abs(p.x) > uB + .1 || abs(p.y) > uB + .1 || abs(p.z) > uB + .1) d = max(d, .02); if (d < .002) { hit = true; break; } t += d; if (t > tmax) break; }
+  // the plane as a translucent sheet
+  float tp = (uOff - dot(uN, ro)) / dot(uN, rd);
+  vec3 pp = ro + rd * tp; bool onSheet = tp > 0. && max(abs(pp.x), max(abs(pp.y), abs(pp.z))) < uB;
+  if (hit) {
+    bool face = abs(dot(uN, p) - uOff) < .004;
+    const vec2 k = vec2(1, -1); const float h = .003;
+    vec3 n = normalize(k.xyy * cut(p + k.xyy * h) + k.yyx * cut(p + k.yyx * h) + k.yxy * cut(p + k.yxy * h) + k.xxx * cut(p + k.xxx * h));
+    float dif = clamp(dot(n, normalize(vec3(.4, -.5, .8))) * .5 + .55, 0., 1.);
+    col = face ? (uObj >= 6 ? pal(.5 + .5 * p.z / 1.8) * 1.05 : vec3(1., .45, .62)) : bodyCol(p) * (.55 + .5 * dif);
+    col = mix(col, vec3(.23, .2, .33), smoothstep(.8, 1., 1. - abs(dot(n, -rd))) * .4);
+    al = 1.;
+  }
+  col *= al;   // premultiplied from here on
+  if (onSheet && (!hit || tp < t)) { float edge = max(abs(pp.x), max(abs(pp.y), abs(pp.z))); float rim = smoothstep(uB - .06, uB, edge);
+    vec3 sc = mix(vec3(1., .80, .88), vec3(1., .44, .6), rim); float sa = mix(.38, .95, rim);
+    col = sc * sa + col * (1. - sa); al = sa + al * (1. - sa); }
+  o = vec4(col, al);
+}`;
+
+let progSlice, progLine, progInset, lineVAO, cornerBuf, wireBuf, frameBuf;
+let wireCount = 0, frameCount = 0, coneStart = 0, coneCount = 0;
+if (!FAIL) {
+  try {
+    progSlice = compile(FS_TRI, FS_SLICE);
+    progLine = compile(VS_LINE, FS_LINE);
+    progInset = compile(FS_TRI, FS_INSET);
+  } catch (e) { $('#fallback').style.display = 'grid'; throw e; }
+  cornerBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, cornerBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, -1, 1, -1, 0, 1, 1, 1]), gl.STATIC_DRAW);
+  wireBuf = gl.createBuffer(); frameBuf = gl.createBuffer();
+  lineVAO = gl.createVertexArray();
+}
+function bindLines(buf) {
+  gl.bindVertexArray(lineVAO);
+  gl.bindBuffer(gl.ARRAY_BUFFER, cornerBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  for (let i = 1; i <= 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 48, (i - 1) * 16); gl.vertexAttribDivisor(i, 1); }
+}
+function uploadSegs(buf, segs) {
+  const a = new Float32Array(segs.length * 12);
+  segs.forEach(([p, q, c], i) => { a.set(p, i * 12); a.set(q, i * 12 + 4); a.set(c || [0, 0, 0, 0], i * 12 + 8); });
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
+  return segs.length;
+}
+// the 3D frame around the slice: box edges, a floor grid, and a light cone for spacetime objects
+function buildFrame() {
+  const B = obj().B, segs = [], ink = [0.36, 0.32, 0.5, 0.42], soft = [0.55, 0.5, 0.7, 0.18];
+  const P = (x, y, z) => [x, y, z, 1];
+  for (const a of [-B, B]) for (const b of [-B, B]) {
+    segs.push([P(-B, a, b), P(B, a, b), ink], [P(a, -B, b), P(a, B, b), ink], [P(a, b, -B), P(a, b, B), ink]); }
+  const n = 6; for (let i = 1; i < n; i++) { const x = -B + 2 * B * i / n;
+    segs.push([P(x, -B, -B), P(x, -B, B), soft], [P(-B, -B, x), P(B, -B, x), soft]); }
+  frameCount = segs.length; coneStart = segs.length;
+  if (obj().kind === 'st') {
+    const y = [1, 0.8, 0.3, 0.7], TAU = Math.PI * 2;
+    for (const s of [1, -1]) {
+      for (let k = 0; k < 48; k++) { const a = k / 48 * TAU, b = (k + 1) / 48 * TAU;
+        segs.push([P(B * Math.cos(a), s * B, B * Math.sin(a)), P(B * Math.cos(b), s * B, B * Math.sin(b)), y]); }
+      for (let k = 0; k < 8; k++) { const a = (k + 0.5) / 8 * TAU; segs.push([P(0, 0, 0), P(B * Math.cos(a), s * B, B * Math.sin(a)), [1, 0.8, 0.3, 0.38]]); }
+    }
+  }
+  coneCount = segs.length - coneStart;
+  uploadSegs(frameBuf, segs);
+}
+function buildWire() { wireCount = uploadSegs(wireBuf, wire(state.obj)); }
+
+// ---------- slicing geometry ----------
+// Observer frame (orthonormal): E'x, E'up, E'z and the normal N'. The knife angle turns "up" from y into time w.
+// A boost L(v) (observer -> station coordinates, c = 1) then tilts the whole frame for the relativity step.
+function frame() {
+  const th = state.theta * D2R, c = Math.cos(th), s = Math.sin(th);
+  const Ex = [1, 0, 0, 0], Eu = [0, c, 0, s], Ez = [0, 0, 1, 0], N = [0, -s, 0, c];
+  const v = isST() ? state.v : 0;
+  const L = boost(v), Linv = boost(-v), R = rot4(state.rot), Rt = tr(R);
+  const Ow = mvec(L, scale4(N, state.s)), Ew = [Ex, Eu, Ez].map(e => mvec(L, e));
+  const uO = mvec(Rt, Ow), uE = Ew.map(e => mvec(Rt, e));
+  // largest stretch of the frame (spectral norm), so the raymarch never oversteps
+  const G = [0, 1, 2].map(i => [0, 1, 2].map(j => dot4(Ew[i], Ew[j])));
+  let x = [1, 1, 1]; for (let k = 0; k < 24; k++) { const y = G.map(r => r[0]*x[0] + r[1]*x[1] + r[2]*x[2]); const l = Math.hypot(...y); x = y.map(z => z / l); }
+  const lam = Math.hypot(...G.map(r => r[0]*x[0] + r[1]*x[1] + r[2]*x[2]));
+  const lip = Math.sqrt(lam);
+  const A = mmul(Linv, R), P = [Ex, Eu, Ez, N].map(f => [0, 1, 2, 3].map(j => f[0]*A[0][j] + f[1]*A[1][j] + f[2]*A[2][j] + f[3]*A[3][j]));
+  const time = [Ew[0][3], Ew[1][3], Ew[2][3], Ow[3]];
+  const nc = mvec(tr(Linv), N);   // covector: signed distance to the knife = nc . p - s (station coordinates)
+  return { Ex, Eu, Ez, N, L, Linv, R, Ow, Ew, uO, uE, lip, P, time, nc, v };
+}
+
+// ---------- camera, viewports ----------
+let DPR = 1, quality = 1, W = 0, H = 0;
+function layout() {
+  const r = stage.getBoundingClientRect(); const portrait = r.height > r.width * 1.05;
+  const full = { x: 0, y: 0, w: r.width, h: r.height };
+  const k = portrait && state.view === 'spacetime' ? 0.36 : 0.5;
+  const half = portrait ? [{ x: 0, y: 0, w: r.width, h: r.height * k }, { x: 0, y: r.height * k, w: r.width, h: r.height * (1 - k) }]
+    : [{ x: 0, y: 0, w: r.width / 2, h: r.height }, { x: r.width / 2, y: 0, w: r.width / 2, h: r.height }];
+  if (state.view === 'slice') return { slice: full };
+  if (state.view === 'shadow') return { shadow: full };
+  if (state.view === 'both') return { slice: half[0], shadow: half[1] };
+  return { slice: half[0], diagram: half[1] };
+}
+function camMats(vp) {
+  const asp = vp.w / vp.h, k = obj().B / 1.45;
+  const d = cam.dist * k * Math.max(1, 1 / Math.max(asp, 0.4));
+  const e = [d * Math.cos(cam.pitch) * Math.sin(cam.yaw), d * Math.sin(cam.pitch), d * Math.cos(cam.pitch) * Math.cos(cam.yaw)];
+  const V = lookAt(e, [0, 0, 0], [0, 1, 0]), Pm = persp(38 * D2R, asp, 0.1, 50);
+  const VP = mul16(Pm, V); return { VP, inv: inv16(VP), eye: e };
+}
+
+// ---------- rendering ----------
+const labels = $('#labels');
+const labelPool = [];
+function label(i, text, x, y, cls) {
+  let el = labelPool[i]; if (!el) { el = document.createElement('div'); labels.append(el); labelPool[i] = el; }
+  el.className = cls; el.textContent = text; el.style.left = `${x}px`; el.style.top = `${y}px`; el.style.display = '';
+  return i + 1;
+}
+const t = k => T[k][lang];
+function axisNames(f) {
+  const v = f.v, up = state.theta < 1 ? 'y' : state.theta > 89 ? 't' : (lang === 'zh' ? 'y ↻ t' : 'y ↻ t');
+  return [v ? 'x′' : 'x', isST() ? up : (state.theta < 1 ? 'y' : state.theta > 89 ? 'w' : 'y ↻ w'), 'z'];
+}
+
+let lastF = null;
+function render() {
+  if (FAIL) return;
+  const r = stage.getBoundingClientRect();
+  DPR = Math.min(window.devicePixelRatio || 1, 2) * quality;
+  const w = Math.max(1, Math.round(r.width * DPR)), h = Math.max(1, Math.round(r.height * DPR));
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  W = r.width; H = r.height;
+  const f = frame(); lastF = f;
+  const lay = layout();
+  gl.viewport(0, 0, w, h); gl.disable(gl.SCISSOR_TEST);
+  gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  let li = 0;
+  const toPx = vp => ({ x: Math.round(vp.x * DPR), y: Math.round((H - vp.y - vp.h) * DPR), w: Math.round(vp.w * DPR), h: Math.round(vp.h * DPR) });
+  const setVP = vp => { const p = toPx(vp); gl.viewport(p.x, p.y, p.w, p.h); gl.enable(gl.SCISSOR_TEST); gl.scissor(p.x, p.y, p.w, p.h); return p; };
+  const coneAlpha = isST() ? Math.pow(Math.sin(state.theta * D2R), 6) * (f.v ? 0 : 1) : 0;
+
+  const drawSlice = (vp, alpha, m) => {
+    const p = setVP(vp);
+    gl.useProgram(progSlice.p); const u = progSlice.u;
+    gl.uniform4f(u.uView, p.x, p.y, p.w, p.h);
+    gl.uniformMatrix4fv(u.uInvVP, false, m.inv); gl.uniformMatrix4fv(u.uVP, false, m.VP);
+    gl.uniform4fv(u.uO, f.uO); gl.uniformMatrix3x4fv(u.uE, false, new Float32Array([...f.uE[0], ...f.uE[1], ...f.uE[2]]));
+    gl.uniform1f(u.uInvLip, 1 / f.lip); gl.uniform1i(u.uObj, obj().index); gl.uniform1f(u.uB, obj().B);
+    gl.uniform4fv(u.uTime, f.time); gl.uniform1f(u.uAlpha, alpha);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  const drawLines = (vp, m, mode, buf, first, count, alpha, width) => {
+    if (!count) return;
+    const p = setVP(vp);
+    gl.useProgram(progLine.p); const u = progLine.u;
+    gl.uniformMatrix4fv(u.uVP, false, m.VP); gl.uniformMatrix4fv(u.uP, false, colMajor4(f.P));
+    gl.uniform1i(u.uMode, mode); gl.uniform1f(u.uS, state.s); gl.uniform1f(u.uD, 3.2); gl.uniform1f(u.uPersp, state.persp ? 1 : 0);
+    gl.uniform1f(u.uW, width * DPR); gl.uniform2f(u.uVPpx, p.w / 2, p.h / 2); gl.uniform1f(u.uAlpha, alpha);
+    bindLines(buf);
+    for (let i = 1; i <= 3; i++) gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 48, first * 48 + (i - 1) * 16);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+  };
+
+  if (lay.slice) {
+    const vp = lay.slice, m = camMats(vp);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true);
+    drawSlice(vp, 1, m);
+    drawLines(vp, m, 1, frameBuf, 0, frameCount, 1, 1.4);
+    if (coneAlpha > 0.01) { gl.depthMask(false); drawLines(vp, m, 1, frameBuf, coneStart, coneCount, coneAlpha, 1.6); gl.depthMask(true); }
+    // axis labels at the ends of the slice's own axes
+    const B = obj().B * 1.12, names = axisNames(f);
+    [[B, -obj().B, -obj().B], [-obj().B, B, -obj().B], [-obj().B, -obj().B, B]].forEach((pt, i) => {
+      const c = xform(m.VP, ...pt); if (c[3] <= 0) return;
+      const x = vp.x + (c[0] / c[3] * 0.5 + 0.5) * vp.w, y = vp.y + (0.5 - c[1] / c[3] * 0.5) * vp.h;
+      li = label(li, names[i], x, y, `ax${names[i] === 't' ? ' t' : ''}`);
+    });
+    if (lay.shadow || lay.diagram) li = label(li, t('lSlice'), vp.x + 12, vp.y + (vp.y < 1 ? 76 : 10), 'vlabel');
+  }
+  if (lay.shadow) {
+    const vp = lay.shadow, m = camMats(vp);
+    gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    drawLines(vp, m, 1, frameBuf, 0, frameCount, 0.5, 1.2);
+    gl.depthMask(false);
+    drawLines(vp, m, 0, wireBuf, 0, wireCount, 1, 2.2);
+    if (state.ghost) drawSlice(vp, 0.42, m);
+    gl.depthMask(true);
+    li = label(li, t('lShadow'), vp.x + 12, vp.y + (vp.y < 1 ? 76 : 10), 'vlabel');
+  }
+  gl.disable(gl.DEPTH_TEST);
+  // Flatland inset
+  const ins = $('#inset');
+  if (lay.slice && ins.offsetParent !== null) {
+    const hole = $('#insetHole').getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    const bx = hole.left - sr.left, by = hole.top - sr.top, bw = hole.width, bh = hole.height, gap = 6;
+    const wa = (bw - gap) * 0.6, wb = bw - gap - wa;
+    setVP({ x: bx, y: by, w: bw, h: bh }); gl.clear(gl.COLOR_BUFFER_BIT);
+    drawInset({ x: bx, y: by, w: wa, h: bh }, 0, f, setVP);
+    drawInset({ x: bx + wa + gap, y: by, w: wb, h: bh }, 1, f, setVP);
+  }
+  gl.disable(gl.SCISSOR_TEST);
+  for (let i = li; i < labelPool.length; i++) labelPool[i].style.display = 'none';
+  if (lay.diagram) { li = label(li, t('lST'), lay.diagram.x + 20, lay.diagram.y + (lay.diagram.y < 1 ? 62 : 16), 'vlabel'); drawDiagram(lay.diagram, f); }
+  else dia.style.display = 'none';
+  for (let i = li; i < labelPool.length; i++) labelPool[i].style.display = 'none';
+}
+
+function drawInset(vp, panel, f, setVP) {
+  const p = setVP(vp);
+  gl.useProgram(progInset.p); const u = progInset.u;
+  gl.uniform4f(u.uView, p.x, p.y, p.w, p.h); gl.uniform1i(u.uPanel, panel); gl.uniform1i(u.uObj, obj().index);
+  // analogue: drop z, keep (x, y, w) as (a, b, c)
+  const pick = v => [v[0], v[1], v[3]];
+  const R = f.R, R3 = [[R[0][0], R[0][1], R[0][3]], [R[1][0], R[1][1], R[1][3]], [R[3][0], R[3][1], R[3][3]]];
+  gl.uniformMatrix3fv(u.uR, false, new Float32Array([R3[0][0], R3[0][1], R3[0][2], R3[1][0], R3[1][1], R3[1][2], R3[2][0], R3[2][1], R3[2][2]]));
+  const n = pick(f.nc), l = Math.hypot(...n);
+  gl.uniform3f(u.uN, n[0] / l, n[1] / l, n[2] / l); gl.uniform1f(u.uOff, state.s / l); gl.uniform1f(u.uB, obj().B);
+  gl.uniform3fv(u.uP0, pick(f.Ow)); gl.uniform3fv(u.uE1, pick(f.Ew[0])); gl.uniform3fv(u.uE2, pick(f.Ew[1]));
+  const asp = vp.w / vp.h, d = 6.2 * obj().B / 1.45;
+  const e = [0.62, -0.66, 0.5].map(x => x * d / Math.hypot(0.62, 0.66, 0.5));
+  const V = lookAt(e, [0, 0, -0.05], [0, 0, 1]), Pm = persp(30 * D2R, asp, 0.1, 40);
+  gl.uniformMatrix4fv(u.uInvVP, false, inv16(mul16(Pm, V)));
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+// ---------- the 1+1 spacetime diagram (Canvas 2D) ----------
+const LAMP = 1.2;
+function drawDiagram(vp, f) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  dia.style.display = 'block';
+  dia.style.left = `${vp.x + 8}px`; dia.style.top = `${vp.y + 8}px`; dia.style.width = `${vp.w - 16}px`; dia.style.height = `${vp.h - 16}px`;
+  const cw = Math.round((vp.w - 16) * dpr), ch = Math.round((vp.h - 16) * dpr);
+  if (dia.width !== cw || dia.height !== ch) { dia.width = cw; dia.height = ch; }
+  const c = dctx; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = vp.w - 16, h = vp.h - 16;
+  c.clearRect(0, 0, w, h);
+  c.fillStyle = 'rgba(255,251,246,.94)'; c.beginPath(); c.roundRect ? c.roundRect(0, 0, w, h, 18) : c.rect(0, 0, w, h); c.fill();
+  const v = isST() ? state.v : 0, g = 1 / Math.sqrt(1 - v * v), s = state.s;
+  const compact = w < 460 || h < 400;
+  const foot = compact ? 44 : Math.min(118, h * 0.3), top = vp.x > 0 ? 84 : compact ? 10 : 34;
+  const plotH = h - foot - top, R = 2;
+  const sc = Math.min((w - 28) / (2 * R), plotH / (2 * R));
+  const cx = w / 2, cy = top + plotH / 2;
+  const X = x => cx + x * sc, Y = tt => cy - tt * sc;
+  c.save(); c.beginPath(); c.rect(cx - R * sc, cy - R * sc, 2 * R * sc, 2 * R * sc); c.clip();
+  // light cone through the origin
+  c.fillStyle = 'rgba(255, 214, 102, .16)';
+  c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(-R), Y(R)); c.lineTo(X(R), Y(R)); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(-R), Y(-R)); c.lineTo(X(R), Y(-R)); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(59,51,85,.08)'; c.lineWidth = 1;
+  for (let k = -4; k <= 4; k++) { c.beginPath(); c.moveTo(X(k / 2), Y(-R)); c.lineTo(X(k / 2), Y(R)); c.moveTo(X(-R), Y(k / 2)); c.lineTo(X(R), Y(k / 2)); c.stroke(); }
+  c.strokeStyle = 'rgba(59,51,85,.35)'; c.beginPath(); c.moveTo(X(-R), Y(0)); c.lineTo(X(R), Y(0)); c.moveTo(X(0), Y(-R)); c.lineTo(X(0), Y(R)); c.stroke();
+  c.setLineDash([5, 5]); c.strokeStyle = 'rgba(230, 170, 30, .8)';
+  c.beginPath(); c.moveTo(X(-R), Y(-R)); c.lineTo(X(R), Y(R)); c.moveTo(X(-R), Y(R)); c.lineTo(X(R), Y(-R)); c.stroke();
+  // lamps and their flashes at t = 0 (station frame)
+  c.setLineDash([]);
+  for (const x of [-LAMP, LAMP]) {
+    c.strokeStyle = 'rgba(59,51,85,.3)'; c.lineWidth = 3; c.beginPath(); c.moveTo(X(x), Y(-R)); c.lineTo(X(x), Y(R)); c.stroke();
+    c.strokeStyle = 'rgba(240, 180, 40, .55)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(x - R), Y(R)); c.lineTo(X(x), Y(0)); c.lineTo(X(x + R), Y(R)); c.stroke();
+  }
+  // worldlines of the selected spacetime object (centre x(t), band = radius)
+  const st = isST() ? state.obj : null;
+  if (st) {
+    const lines = st === 'move' ? [tt => U * tt] : st === 'pulse' ? [() => 0] : st === 'pass' ? [tt => U * tt, tt => -U * tt] : [tt => ORB_R * Math.cos(ORB_W * tt)];
+    const rad = st === 'move' ? () => BALL : st === 'pulse' ? pulseR : st === 'pass' ? () => PASS_R : () => ORB_B;
+    for (const xf of lines) {
+      c.fillStyle = 'rgba(79, 194, 166, .22)'; c.beginPath();
+      for (let i = 0; i <= 60; i++) { const tt = -R + i / 60 * 2 * R; c.lineTo(X(xf(tt) - rad(tt)), Y(tt)); }
+      for (let i = 60; i >= 0; i--) { const tt = -R + i / 60 * 2 * R; c.lineTo(X(xf(tt) + rad(tt)), Y(tt)); }
+      c.fill();
+      c.strokeStyle = '#34977f'; c.lineWidth = 2; c.beginPath();
+      for (let i = 0; i <= 80; i++) { const tt = -R + i / 80 * 2 * R; c.lineTo(X(xf(tt)), Y(tt)); } c.stroke();
+    }
+  }
+  // the station's "now" (t = s) and the observer's "now" (t' = s  ->  t = v x + s / gamma)
+  c.setLineDash([3, 4]); c.strokeStyle = 'rgba(59,51,85,.45)'; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(X(-R), Y(s)); c.lineTo(X(R), Y(s)); c.stroke(); c.setLineDash([]);
+  const nowT = x => v * x + s / g;
+  c.strokeStyle = '#ff6f8e'; c.lineWidth = 4; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(X(-R), Y(nowT(-R))); c.lineTo(X(R), Y(nowT(R))); c.stroke();
+  // the observer's worldline (x = v t) with ticks every 0.5 of their own time
+  c.strokeStyle = '#8f7bff'; c.lineWidth = 3; c.beginPath(); c.moveTo(X(-v * R), Y(-R)); c.lineTo(X(v * R), Y(R)); c.stroke();
+  c.fillStyle = '#8f7bff';
+  for (let k = -6; k <= 6; k++) { const tau = k / 2, tt = g * tau; if (Math.abs(tt) > R) continue; c.beginPath(); c.arc(X(v * tt), Y(tt), 3, 0, Math.PI * 2); c.fill(); }
+  // flashes: glow when they are on the observer's "now"
+  const flashes = [{ x: -LAMP, n: 'A' }, { x: LAMP, n: 'B' }].map(e => ({ ...e, tp: g * (0 - v * e.x) }));
+  for (const e of flashes) {
+    const on = Math.abs(e.tp - s) < 0.06;
+    c.fillStyle = on ? '#ff6f8e' : '#f5b931';
+    star(c, X(e.x), Y(0), on ? 10 : 7);
+    c.fillStyle = '#3b3355'; c.font = '800 12px ui-rounded, system-ui, sans-serif'; c.fillText(e.n, X(e.x) + 9, Y(0) - 8);
+  }
+  // the observer, now
+  const ox = v * g * s, ot = g * s;
+  c.fillStyle = '#fff'; c.strokeStyle = '#8f7bff'; c.lineWidth = 3; c.beginPath(); c.arc(X(ox), Y(ot), 6, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.restore();
+  c.fillStyle = '#7a7194'; c.font = '800 11px ui-rounded, system-ui, sans-serif';
+  c.fillText(lang === 'zh' ? 'x（空間）' : 'x (space)', cx + R * sc - 52, cy - 6);
+  c.fillText(lang === 'zh' ? 't（時間）' : 't (time)', cx + 6, cy - R * sc + 12);
+  // footer: readouts in words
+  const fy = cy + R * sc + (compact ? 18 : 22);
+  const [A, Bf] = flashes; const dt = Bf.tp - A.tp;
+  const order = Math.abs(dt) < 0.005 ? (lang === 'zh' ? '兩盞燈「同時」閃' : 'the two flashes are simultaneous')
+    : dt < 0 ? (lang === 'zh' ? `B 先閃（早 ${(-dt).toFixed(2)}）` : `B flashes first (by ${(-dt).toFixed(2)})`)
+    : (lang === 'zh' ? `A 先閃（早 ${dt.toFixed(2)}）` : `A flashes first (by ${dt.toFixed(2)})`);
+  if (compact) {
+    c.fillStyle = '#3b3355'; c.font = '800 12px ui-rounded, system-ui, sans-serif';
+    c.fillText(`v = ${v.toFixed(2)}c · γ = ${g.toFixed(2)} · t′ = ${s.toFixed(2)}`, 10, fy);
+    c.font = '700 12px ui-rounded, system-ui, sans-serif'; c.fillStyle = '#f2a900'; star(c, 16, fy + 13, 5); c.fillStyle = '#3b3355';
+    c.fillText(`A ${A.tp.toFixed(2)} · B ${Bf.tp.toFixed(2)} → ${order}`, 26, fy + 17);
+    return;
+  }
+  c.fillStyle = '#3b3355'; c.font = '800 13px ui-rounded, system-ui, sans-serif';
+  const sw = (x, y, col, dash) => { c.strokeStyle = col; c.lineWidth = 3; c.setLineDash(dash || []); c.beginPath(); c.moveTo(x, y - 4); c.lineTo(x + 18, y - 4); c.stroke(); c.setLineDash([]); };
+  const lineH = 18; let y = fy;
+  const L1 = lang === 'zh' ? `觀察者 v = ${v.toFixed(2)}c（γ = ${g.toFixed(2)}），他的時間 t′ = ${s.toFixed(2)}` : `Observer at v = ${v.toFixed(2)}c (γ = ${g.toFixed(2)}), their time t′ = ${s.toFixed(2)}`;
+  c.fillText(L1, 12, y); y += lineH;
+  c.font = '700 12px ui-rounded, system-ui, sans-serif';
+  sw(12, y, '#ff6f8e'); c.fillStyle = '#3b3355'; c.fillText(lang === 'zh' ? '他的「現在」：t′ = 常數，一條斜線' : 'their "now": t′ = const, a tilted line', 36, y); y += lineH - 2;
+  sw(12, y, 'rgba(59,51,85,.5)', [3, 4]); c.fillText(lang === 'zh' ? '車站的「現在」：t = 常數' : 'the station\'s "now": t = const', 36, y); y += lineH - 2;
+  c.fillStyle = '#f2a900'; star(c, 20, y - 4, 6); c.fillStyle = '#3b3355';
+  c.fillText((lang === 'zh' ? `對他來說：A 在 t′ = ${A.tp.toFixed(2)}，B 在 t′ = ${Bf.tp.toFixed(2)} → ` : `For them: A at t′ = ${A.tp.toFixed(2)}, B at t′ = ${Bf.tp.toFixed(2)} → `) + order, 36, y);
+  y += lineH - 2;
+  c.fillStyle = '#7a7194';
+  c.fillText(lang === 'zh' ? '虛黃線是光；紫點是他自己的錶每走 0.5。' : 'Dashed yellow is light; purple dots tick every 0.5 on their own clock.', 12, y);
+}
+function star(c, x, y, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; c.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a)); } c.closePath(); c.fill(); }
+
+// ---------- UI ----------
+const ui = { s: $('#s'), theta: $('#theta'), v: $('#v'), play: $('#play'), spin: $('#spin'), persp: $('#persp'), ghost: $('#ghost') };
+const rotInputs = [];
+function buildUI() {
+  const chips = $('#objChips'); chips.replaceChildren();
+  const group = (kind, key) => {
+    const l = document.createElement('div'); l.className = 'chiplabel'; l.textContent = t(key); chips.append(l);
+    for (const o of OBJS.filter(o => o.kind === kind)) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = `chip${kind === 'st' ? ' st' : ''}`; b.dataset.obj = o.id;
+      b.textContent = OBJ_NAMES[o.id][lang]; b.setAttribute('aria-pressed', String(state.obj === o.id));
+      b.onclick = () => { setObj(o.id); kick(); }; chips.append(b);
+    }
+  };
+  group('shape', 'shapes'); group('st', 'sts');
+  const rots = $('#rots');
+  if (!rotInputs.length) {
+    const mk = (k) => { const [name] = PLANES[k]; const row = document.createElement('div'); row.className = 'row';
+      row.innerHTML = `<label for="r${k}">${name.toUpperCase()}</label><output id="ro${k}">0°</output><input type="range" id="r${k}" min="-180" max="180" step="1" value="0" style="grid-column:1/-1">`;
+      const inp = row.querySelector('input'); inp.addEventListener('input', () => { stopTween('rot' + k); state.rot[k] = +inp.value; sync(); kick(); });
+      rotInputs[k] = inp; return row; };
+    const g1 = document.createElement('div'); g1.className = 'grp'; g1.id = 'grpW';
+    const g2 = document.createElement('div'); g2.className = 'grp'; g2.id = 'grpS';
+    rots.append(g1, mk(3), mk(4), mk(5), document.createElement('div'), g2, mk(0), mk(1), mk(2));
+    rots.children[4].style.display = 'none';
+  }
+  $('#grpW').textContent = t('withW'); $('#grpS').textContent = t('inSpace');
+  const pre = $('#rotPresets'); pre.replaceChildren();
+  const presets = isST() ? [[{ zh: '擺正', en: 'Straight' }, [0,0,0,0,0,0]]]
+    : [[{ zh: '正面（胞朝前）', en: 'Cell first' }, [0,0,0,0,0,0]], [{ zh: '面朝前', en: 'Face first' }, [0,0,0,0,0,45]],
+       [{ zh: '稜朝前', en: 'Edge first' }, [0,0,0,0,35.2644,45]], [{ zh: '頂點朝前', en: 'Vertex first' }, VF]];
+  for (const [name, r] of presets) { const b = document.createElement('button'); b.type = 'button'; b.className = 'pillbtn'; b.textContent = name[lang];
+    b.onclick = () => { state.spin = false; tweenRot(r, 1.2); kick(); }; pre.append(b); }
+}
+function applyLang() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+  document.title = lang === 'zh' ? '四維切片機 · 4D Slicer' : '4D Slicer · 四維切片機';
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
+  $('#langBtn').textContent = lang === 'zh' ? 'EN' : '中文';
+  $('#views').setAttribute('aria-label', t('hView'));
+  canvas.setAttribute('aria-label', lang === 'zh' ? '四維形狀的三維切片' : 'A 3D slice of a 4D shape');
+  ui.play.setAttribute('aria-label', t('playT')); ui.play.title = t('playT');
+  buildUI(); showStep(false); sync();
+}
+function sync() {
+  const st = isST();
+  $('#objNote').textContent = OBJ_NOTES[state.obj][lang];
+  for (const b of document.querySelectorAll('#objChips .chip')) b.setAttribute('aria-pressed', String(b.dataset.obj === state.obj));
+  for (const b of document.querySelectorAll('#views button')) b.setAttribute('aria-pressed', String(b.dataset.view === state.view));
+  bodyView();
+  const m = sMax(); ui.s.min = -m; ui.s.max = m; ui.s.value = state.s;
+  ui.theta.value = state.theta; ui.v.value = state.v;
+  rotInputs.forEach((inp, k) => { inp.value = state.rot[k]; $(`#ro${k}`).textContent = `${Math.round(state.rot[k])}°`; });
+  $('#vRow').classList.toggle('hide', !st);
+  ui.play.textContent = state.playing ? '❚❚' : '▶'; ui.play.setAttribute('aria-pressed', String(state.playing));
+  ui.spin.checked = state.spin; ui.persp.checked = state.persp; ui.ghost.checked = state.ghost;
+  const v = st ? state.v : 0;
+  const sName = v ? 't′' : st ? (state.theta > 89 ? 'y' : state.theta < 1 ? 't' : (lang === 'zh' ? '沿法向' : 'along normal')) : (state.theta > 89 ? 'y' : state.theta < 1 ? 'w' : (lang === 'zh' ? '沿法向' : 'along normal'));
+  $('#sLabel').textContent = `${t('sWhat')} · ${sName}`;
+  $('#sOut').textContent = (state.theta > 89 && !v ? -state.s : state.s).toFixed(2);
+  $('#thetaOut').textContent = `${state.theta.toFixed(0)}°`;
+  $('#vOut').textContent = `${state.v.toFixed(2)} c`;
+  readout();
+}
+function readout() {
+  const st = isST(), v = st ? state.v : 0, th = state.theta, s = state.s, zh = lang === 'zh';
+  const ax = st ? 't' : 'w';
+  let a;
+  if (v) a = zh ? `<b>速度 ${v.toFixed(2)}c 的觀察者的「現在」</b>：t′ = ${s.toFixed(2)}，在車站看是斜的` : `<b>The "now" of an observer at ${v.toFixed(2)}c</b>: t′ = ${s.toFixed(2)}, tilted in station time`;
+  else if (th < 1) a = st ? (zh ? `<b>一個瞬間</b>：t = ${s.toFixed(2)}（刀和時間軸垂直）` : `<b>One instant</b>: t = ${s.toFixed(2)} (knife perpendicular to time)`)
+    : (zh ? `<b>切在 w = ${s.toFixed(2)}</b>` : `<b>Cut at w = ${s.toFixed(2)}</b>`);
+  else if (th > 89) a = st ? (zh ? `<b>整段歷史</b>：切在 y = ${(-s).toFixed(2)}，往上是時間` : `<b>The whole history</b>: cut at y = ${(-s).toFixed(2)}, up is time`)
+    : (zh ? `<b>切在 y = ${(-s).toFixed(2)}</b>（刀轉了 90°）` : `<b>Cut at y = ${(-s).toFixed(2)}</b> (knife turned 90°)`);
+  else a = zh ? `<b>刀轉了 ${th.toFixed(0)}°</b>：一部分空間、一部分${st ? '時間' : ' w'}` : `<b>Knife turned ${th.toFixed(0)}°</b>: part space, part ${st ? 'time' : 'w'}`;
+  let b = '';
+  if (state.obj === 'glome') { const r = s * s < 1 ? Math.sqrt(1 - s * s) : 0;
+    b = r > 0 ? (zh ? `<span class="k">切片是半徑 ${r.toFixed(2)} 的球</span>` : `<span class="k">the slice is a ball of radius ${r.toFixed(2)}</span>`) : (zh ? '<span class="k">刀在球外：什麼都沒有</span>' : '<span class="k">the knife misses: nothing there</span>'); }
+  else if (st) b = `<span class="k">${zh ? '顏色＝時間 ' + ax : 'colour = time ' + ax}</span>`;
+  else b = `<span class="k">${zh ? '一個顏色＝一個胞或一塊邊界' : 'one colour = one cell or boundary piece'}</span>`;
+  $('#readout').innerHTML = `${a}<br>${b}`;
+}
+
+// ---------- tweens and play ----------
+const tweens = new Map();
+const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+function tween(key, from, to, dur, apply) {
+  if (RM || dur <= 0 || Math.abs(to - from) < 1e-6) { apply(to); tweens.delete(key); return; }
+  tweens.set(key, { from, to, dur, t: 0, apply });
+}
+function stopTween(key) { tweens.delete(key); }
+function tweenRot(r, dur) { r.forEach((x, k) => tween('rot' + k, state.rot[k], x, dur, val => { state.rot[k] = val; })); }
+
+function setObj(id, keep) {
+  const prevST = isST();
+  state.obj = id;
+  if (!keep) { if (isST() !== prevST) { state.rot = [0, 0, 0, 0, 0, 0]; } state.s = clamp(state.s, -sMax(), sMax()); }
+  buildFrame(); buildWire(); buildUI(); sync();
+}
+function setView(v) { state.view = v; sync(); }
+function bodyView() { for (const v of ['slice', 'shadow', 'both', 'spacetime']) document.body.classList.toggle(`view-${v}`, state.view === v); }
+
+function showStep(apply) {
+  const st = STEPS[state.step];
+  $('#stepNum').textContent = `${t('step')} ${state.step + 1} / ${STEPS.length}`;
+  $('#stepTitle').textContent = st.title[lang]; $('#stepText').textContent = st.text[lang];
+  $('#prev').disabled = state.step === 0;
+  $('#next').textContent = state.step === STEPS.length - 1 ? t('again') : t('next');
+  const dots = $('#dots'); dots.replaceChildren(...STEPS.map((s, i) => { const b = document.createElement('button'); b.type = 'button';
+    b.setAttribute('aria-label', `${i + 1}. ${s.title[lang]}`); if (i === state.step) b.setAttribute('aria-current', 'step');
+    b.onclick = () => goStep(i); return b; }));
+  if (!apply) return;
+  const S = st.set;
+  tweens.clear();
+  state.spin = false;
+  setObj(S.obj);
+  state.view = S.view;
+  const ins = $('#inset'); ins.classList.toggle('big', S.inset === 'big'); ins.classList.toggle('off', S.inset === 'off');
+  if (S.s !== undefined) state.s = S.s; else state.s = -sMax() * 0.95;
+  state.dir = 1;
+  if (S.thetaFrom !== undefined) state.theta = S.thetaFrom;
+  tween('theta', state.theta, S.theta, S.dur || 1.2, x => { state.theta = x; });
+  if (S.vFrom !== undefined) state.v = S.vFrom;
+  tween('v', state.v, S.v, 2, x => { state.v = x; });
+  tweenRot(S.rot, 1.2);
+  state.playing = Boolean(S.play) && !RM;
+  if (S.play && RM) state.s = S.obj === 'pass' ? -0.6 : 0.3;
+  sync();
+}
+function goStep(i) { state.step = (i + STEPS.length) % STEPS.length; showStep(true); kick(); }
+
+// ---------- input ----------
+$('#langBtn').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; applyLang(); kick(); };
+$('#prev').onclick = () => goStep(state.step - 1);
+$('#next').onclick = () => goStep(state.step + 1);
+for (const b of document.querySelectorAll('#views button')) b.onclick = () => { setView(b.dataset.view); kick(); };
+ui.s.addEventListener('input', () => { state.s = +ui.s.value; state.playing = false; sync(); kick(); });
+ui.theta.addEventListener('input', () => { stopTween('theta'); state.theta = +ui.theta.value; sync(); kick(); });
+ui.v.addEventListener('input', () => { stopTween('v'); state.v = +ui.v.value; sync(); kick(); });
+ui.play.onclick = () => { togglePlay(); };
+ui.spin.onchange = () => { state.spin = ui.spin.checked; kick(); };
+ui.persp.onchange = () => { state.persp = ui.persp.checked; kick(); };
+ui.ghost.onchange = () => { state.ghost = ui.ghost.checked; kick(); };
+$('#resetCam').onclick = () => { Object.assign(cam, CAM0); kick(); };
+$('#resetAll').onclick = () => { Object.assign(cam, CAM0); state.spin = false; tweens.clear(); state.rot = [0,0,0,0,0,0]; state.theta = 0; state.v = 0; state.s = 0; state.playing = false; sync(); kick(); };
+function togglePlay() { state.playing = !state.playing; if (state.playing && Math.abs(state.s) >= sMax() * 0.99) state.dir = -Math.sign(state.s) || 1; sync(); kick(); }
+
+// orbit + pinch on the 3D views
+const ptrs = new Map(); let pinch0 = 0, dist0 = cam.dist;
+canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); dist0 = cam.dist; } });
+canvas.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  if (ptrs.size === 1) { cam.yaw -= (e.clientX - p.x) * 0.008; cam.pitch = clamp(cam.pitch + (e.clientY - p.y) * 0.006, -1.3, 1.3); }
+  p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0 > 0) cam.dist = clamp(dist0 * pinch0 / d, 4, 14); }
+  kick();
+});
+const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0; };
+canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+canvas.addEventListener('wheel', e => { e.preventDefault(); cam.dist = clamp(cam.dist * Math.exp(e.deltaY * 0.001), 4, 14); kick(); }, { passive: false });
+canvas.addEventListener('dblclick', () => { Object.assign(cam, CAM0); kick(); });
+// drag on the diagram: sideways changes v, up and down moves "now"
+let dDrag = null;
+dia.addEventListener('pointerdown', e => { dia.setPointerCapture(e.pointerId); dDrag = { x: e.clientX, y: e.clientY }; state.playing = false; });
+dia.addEventListener('pointermove', e => { if (!dDrag) return;
+  if (isST()) { stopTween('v'); state.v = clamp(state.v + (e.clientX - dDrag.x) * 0.004, -0.9, 0.9); }
+  state.s = clamp(state.s - (e.clientY - dDrag.y) * 0.01, -sMax(), sMax());
+  dDrag = { x: e.clientX, y: e.clientY }; sync(); kick(); });
+dia.addEventListener('pointerup', () => { dDrag = null; }); dia.addEventListener('pointercancel', () => { dDrag = null; });
+window.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest && e.target.closest('button, select, textarea, input:not([type=range])')) return;
+  if (e.target.closest && e.target.closest('input') && e.code !== 'Space') return;
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  else if (e.key === 'ArrowRight') goStep(state.step + 1);
+  else if (e.key === 'ArrowLeft') goStep(state.step - 1);
+  else if (e.key === 'r' || e.key === 'R') { Object.assign(cam, CAM0); kick(); }
+});
+
+// ---------- the loop: runs only while something moves; stops when the tab is hidden ----------
+let raf = 0, last = 0, slow = 0, fast = 0;
+function busy() { return state.playing || state.spin || tweens.size > 0; }
+function kick() { if (!raf && !document.hidden) { last = 0; raf = requestAnimationFrame(loop); } }
+function loop(now) {
+  raf = 0;
+  const dt = last ? Math.min((now - last) / 1000, 0.05) : 0; const frameMs = last ? now - last : 0; last = now;
+  if (state.playing) {
+    const m = sMax(), sp = (isST() ? 0.55 : 0.42) * (RM ? 0.5 : 1);
+    state.s += state.dir * sp * dt;
+    if (state.s > m) { state.s = m; state.dir = -1; } if (state.s < -m) { state.s = -m; state.dir = 1; }
+  }
+  if (state.spin) state.rot[3] = ((state.rot[3] + dt * (RM ? 8 : 20) + 180) % 360) - 180;
+  for (const [k, tw] of tweens) { tw.t += dt / tw.dur; const x = Math.min(tw.t, 1); tw.apply(tw.from + (tw.to - tw.from) * ease(x)); if (x >= 1) tweens.delete(k); }
+  if (busy() || dt) sync();
+  render();
+  // adaptive resolution while animating
+  if (busy() && frameMs) {
+    if (frameMs > 26) { slow++; fast = 0; if (slow > 20 && quality > 0.5) { quality = Math.max(0.5, quality * 0.85); slow = 0; } }
+    else if (frameMs < 18) { fast++; slow = 0; if (fast > 120 && quality < 1) { quality = Math.min(1, quality / 0.85); fast = 0; } }
+  }
+  if (busy()) raf = requestAnimationFrame(loop); else last = 0;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; last = 0; } else kick(); });
+new ResizeObserver(() => kick()).observe(stage);
+
+// ---------- go ----------
+if (!FAIL) { buildFrame(); buildWire(); }
+applyLang();
+goStep(0);
+window.__slicer = { state, cam, goStep, render: () => render(), get quality() { return quality; } };
+</script>
+</body>
+</html>
