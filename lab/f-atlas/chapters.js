@@ -255,7 +255,65 @@ export function mountChrome(site, { pageId } = {}) {
   onTheme(labelTheme);
   syncThemeColor();
   document.body.prepend(skip, header);
+  homeReturn(site, pageId === 'home');
   return header;
+}
+
+/* ---------- coming back home: the visitor left home from a block, then clicked the site's Home link (logo, nav, footer) on another page:
+   home opens where they were reading, not at the top. Stored per language in sessionStorage as the stage they were in plus the offset
+   inside it (so a different layout after a language or width change still lands in the right stage). Only after a Home-link click
+   (a short-lived flag set on that click); fresh visits, typed URLs and other links start at the top, and back/forward is left to core.
+   The jump is always instant, so reduced motion is respected. ---------- */
+const RETURN_KEY = lang => `atlas-home-return:${lang}`;
+const RETURN_ARM = 'atlas-home-return-armed';
+const HOME_DIR = new URL('./', import.meta.url).pathname;
+const isHomeLink = a => {
+  if (!a || a.target && a.target !== '_self' || a.hasAttribute('download')) return false;
+  try {
+    const u = new URL(a.href, location.href);
+    return u.origin === location.origin && (u.pathname === HOME_DIR || u.pathname === `${HOME_DIR}index.html`) && !u.hash;
+  } catch { return false; }
+};
+const store = (fn, fallback = null) => { try { return fn(sessionStorage); } catch { return fallback; } };
+function homeReturn(site, isHome) {
+  if (!isHome) {
+    document.addEventListener('click', e => {
+      if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      if (isHomeLink(e.target.closest?.('a[href]'))) store(s => s.setItem(RETURN_ARM, String(Date.now())));
+    });
+    return;
+  }
+  const where = () => {
+    const top = (document.querySelector('.site-header')?.offsetHeight ?? 0) + 8;
+    const stages = [...document.querySelectorAll('.lv[id]')];
+    const here = stages.filter(s => s.getBoundingClientRect().top <= top).pop() ?? stages[0];
+    return { id: here?.id ?? null, off: here ? Math.round(scrollY - (here.getBoundingClientRect().top + scrollY)) : 0, y: Math.round(scrollY) };
+  };
+  const save = () => store(s => s.setItem(RETURN_KEY(site.lang), JSON.stringify(where())));
+  addEventListener('pagehide', save);
+  addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
+
+  const armed = Number(store(s => { const v = s.getItem(RETURN_ARM); s.removeItem(RETURN_ARM); return v; }));
+  const type = performance.getEntriesByType?.('navigation')[0]?.type ?? 'navigate';
+  if (!armed || Date.now() - armed > 60000 || type !== 'navigate') return;
+  const saved = store(s => JSON.parse(s.getItem(RETURN_KEY(site.lang)) ?? 'null'));
+  if (!saved || typeof saved !== 'object' || !(saved.y > 0)) return;
+  // the content is drawn after the data loads and images keep arriving: retry each frame (about 2 s at most) until the page is tall enough;
+  // stop as soon as the visitor scrolls, taps or types
+  let stopped = false, last = null, frames = 0;
+  const stop = () => { stopped = true; };
+  for (const name of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(name, stop, { once: true, passive: true });
+  const step = () => {
+    if (stopped || (last !== null && Math.abs(scrollY - last) > 2)) return;
+    const anchor = saved.id && document.getElementById(saved.id);
+    const target = anchor ? anchor.getBoundingClientRect().top + scrollY + (Number(saved.off) || 0) : saved.y;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    scrollTo({ top: Math.max(0, Math.min(target, max)), behavior: 'instant' });
+    last = scrollY;
+    if ((anchor && max >= target && document.readyState === 'complete') || ++frames > 120) return;
+    requestAnimationFrame(step);
+  };
+  setTimeout(() => requestAnimationFrame(step), 0);   // after home's first render, which runs right after loadSite
 }
 
 /* ---------- the scene behind a stage: all our own. A sky, a few abstract layers (.bg-1/.bg-2/.bg-3) and one orb;
