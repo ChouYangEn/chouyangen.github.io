@@ -382,10 +382,51 @@ GitHub 項目屬於哪個主題，看它的作品的 `topics`。
 | 欄位 | 格式 | 用在 |
 |---|---|---|
 | `identity` | `{ "text": { "zh", "en" }, "draft": true }` | 首頁的主線一句；`draft` 時標「草稿」 |
-| `capabilities` | `[{ "id", "label": { "zh", "en" }, "text": { "zh", "en" } 或 null, "placeholder": true }]` | 關於頁「能做的事」；`placeholder` 或沒有 `text` 時畫成待補 |
+| `capabilities` | `[{ "id", "label": { "zh", "en" }, "text": { "zh", "en" } 或 null, "placeholder": true }]`，選填欄位見下面「關於頁：能力卡與雷達圖」 | 關於頁的能力卡；`placeholder` 或沒有 `text` 時畫成待補 |
+| `radar` | 見下面「關於頁：能力卡與雷達圖」 | 關於頁的雷達圖（style 14） |
 | `play` | `[{ "id", "label", "text", "url": null, "placeholder": true, "icon": "drone" }]` | 作品頁的小遊戲區；`url` 是 null 或 `placeholder` 時不連結；`icon` 選填，版型用它畫一張小預覽（style 14 認得 `drone`、`car`、`star`，不認得的畫成一般方塊） |
 
 studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日誌目前直接改 JSON 和 `.md`，再跑 `node tools/check-site.mjs`。
+
+### 關於頁：能力卡與雷達圖
+
+口吻是自我介紹，不是自我推銷：每張卡寫「信念（`text`）→ 做法（`how`）→ 例子（`examples`）」，不用浮誇形容詞。
+**只寫 repo 裡找得到的事實**；職稱、年份、人數、作品這類還沒有的，寫進 `todo`，畫面標「待補」。目前只有 style 14 的關於頁（`journey.html`）會畫這些欄位，其他版型照舊只讀 `label`、`text`。
+
+```jsonc
+"capabilities": [
+  { "id": "ai-agents",                              // 小寫英文、數字和 -，不能重複
+    "label": { "zh": "AI agents", "en": "AI agents" },
+    "text": { "zh": "…", "en": "…" },               // 信念：一兩句「我習慣／我喜歡…」
+    "how": [{ "zh": "…", "en": "…" }],              // 做法：一條一件事
+    "examples": [{ "text": { "zh": "…", "en": "…" }, "projects": ["synox"] }],   // 例子；projects 要是作品代號，畫面連到作品頁
+    "skills": [                                     // 技術小標籤（選填）
+      { "id": "mcp", "label": { "zh": "MCP", "en": "MCP" },
+        "status": "known",                          // "known"：作品裡找得到證據（projects 寫是哪幾件）｜"learning"：學習中，畫成另一個顏色＋虛線，有圖例
+        "projects": ["synox"] }],
+    "todo": [{ "zh": "職稱、年份、人數待補。", "en": "…" }],   // 還沒有的事實，畫成待補
+    "deep": ["synox"],                              // 「看專案深潛」連結（project.html?id=<slug>#deep）
+    "rows": [                                       // 有 rows 的卡畫成一張大表格（語言與工具），放在雷達圖後面
+      { "name": "Python", "kind": "language",       // kind："language" | "framework" | "tool"
+        "level": null,                              // null＝待補；或 "fluent"（熟練）| "working"（常用）| "basic"（用過）| "learning"（學習中）
+        "projects": ["synox"],                      // 用在哪些作品
+        "note": { "zh": "…", "en": "…" } }],        // 選填
+    "url": null,
+    "placeholder": false }                          // true：整張卡還在寫，畫成虛線待補
+],
+"radar": {
+  "max": 5,                                         // 每個軸的最大值
+  "axes": [{ "id": "architecture", "label": { "zh": "架構", "en": "Architecture" } }],   // 至少 3 個軸
+  "charts": [
+    { "id": "ability", "label": { "zh": "能力取向", "en": "…" },
+      "values": { "architecture": 3 },              // 每個軸都要有，0 到 max
+      "placeholder": true }                         // true：數值還沒填，圖上寫「示意」、外框畫成虛線
+  ]
+}
+```
+
+- 標籤要改狀態，只改那一個 `status`；熟悉程度只改那一列的 `level`；雷達圖填好後把 `placeholder` 改成 `false`。
+- `node tools/check-site.mjs` 會檢查：中英文都有、作品代號對得上、狀態與程度只用上面的值、雷達圖每個軸都有值且在範圍內。
 
 ### 作品的深潛分頁（`data/lab-projects.json` 的 `deep`）
 

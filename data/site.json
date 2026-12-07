@@ -206,56 +206,370 @@
   ],
   "capabilities": [
     {
-      "id": "engineering",
-      "label": { "zh": "工程與架構", "en": "Engineering and architecture" },
-      "text": {
-        "zh": "相信邊界比功能重要：一個授權判斷點、埠與轉接器、只加不改的遷移。例子：個人 AI agent 平台的四種入口都走同一個授權函式；機構名稱比對函式庫用策略註冊表，從 18 種擴到 25 種，上層沒改一行。",
-        "en": "Boundaries matter more than features: one authorization point, ports and adapters, additive-only migrations. Examples: all four entry points of the personal AI agent platform go through one authorize function; the name-matching library grew from 18 to 25 strategies behind a registry without touching the callers."
-      },
-      "url": null,
-      "placeholder": false
-    },
-    {
-      "id": "conventions",
-      "label": { "zh": "團隊慣例、ADR 與交接", "en": "Conventions, ADRs and handover" },
-      "text": {
-        "zh": "規則要能被檢查，不然只是叮嚀。做法：決策寫成 ADR（含不做什麼與代價）；不變量寫成測試，例如跨層 import 只准變少；交接時人要親手測的與電腦能跑的分成兩份清單。這個網站本身就照這套做。",
-        "en": "A rule that cannot be checked is only a reminder. So: decisions become ADRs that record what was rejected and at what cost; invariants become tests, such as cross-layer imports that may only shrink; handovers split what a person must try by hand from what a machine can run. This site is built the same way."
-      },
-      "url": null,
-      "placeholder": false
-    },
-    {
-      "id": "leading",
-      "label": { "zh": "帶專案（PL）", "en": "Leading projects (PL)" },
-      "text": {
-        "zh": "擔任專案負責人（PL），也有過一段創業經驗。帶人的方式和帶 AI agent 一樣：先切邊界、寫驗收門檻，再分頭開工；合併與發布由人按。曾替同事的專案定共用 SDK 契約與接入流程，用關卡標籤收斂多條施工線。",
-        "en": "I work as a project lead (PL) and have some startup experience. Leading people and leading AI agents work the same way: cut the boundaries and write the acceptance gates first, then split the work; merges and releases stay a human step. I have defined shared SDK contracts and onboarding for colleagues' projects and converged parallel work lanes with gate tags."
-      },
-      "url": null,
-      "placeholder": false
-    },
-    {
       "id": "ai-agents",
       "label": { "zh": "AI agents", "en": "AI agents" },
       "text": {
-        "zh": "先假設模型會被騙，安全靠結構不靠提示詞：危險動作要人按一次性確認卡，AI 說「做好了」要對得上證據帳本，工具安裝要過五關。開發也用多個 agent：各在自己的 worktree，過量化門檻才 --no-ff 合併。",
-        "en": "Assume the model will be fooled; safety comes from structure, not prompts: risky actions need a one-time human approval card, a claim of \"done\" must match the evidence ledger, and tools pass five gates before installation. Development itself uses several agents, each in its own worktree, merged with --no-ff only after measured gates."
+        "zh": "我習慣先假設模型會被騙、也會說自己做了其實沒做的事，所以把安全和驗收放在結構裡，不寫在提示詞裡。",
+        "en": "I start from the assumption that a model will be fooled, and will sometimes say it did something it did not, so I put safety and checking into the structure rather than into the prompt."
       },
+      "how": [
+        {
+          "zh": "開發時我會同時帶好幾個 coding agent：先寫規劃書和欄位契約，每個 agent 在自己的 worktree 裡只動自己負責的檔案，過了量化門檻才用 --no-ff 合併。",
+          "en": "When I build, I run several coding agents at once: a plan and a field contract come first, each agent works in its own worktree on the files it owns, and work is merged with --no-ff only after it passes measured gates."
+        },
+        {
+          "zh": "我自己寫過 agent loop：訊息進來 → 授權判斷 → 呼叫工具 → 記一筆證據 → 對過帳才回覆。",
+          "en": "I have written an agent loop myself: a message comes in → authorization → tool call → an entry in the evidence ledger → a reply only once the claims match it."
+        },
+        {
+          "zh": "想要第二意見時，我請沒參與實作的模型獨立複查；找到的問題先寫成會失敗的測試，再修。",
+          "en": "For a second opinion I ask a model that did not write the code to review it independently; each problem it finds becomes a failing test before it is fixed."
+        }
+      ],
+      "examples": [
+        {
+          "text": {
+            "zh": "SYNOX：打字、按鈕、排程、AI 四種入口共用一個授權函式；危險動作要人按一次性確認卡；AI 說「做好了」要對得上證據帳本。",
+            "en": "SYNOX: typing, buttons, schedules and the AI all go through one authorization function; risky actions need a one-time approval card; a claim of \"done\" has to match the evidence ledger."
+          },
+          "projects": ["synox"]
+        },
+        {
+          "text": {
+            "zh": "AI CLI 封裝：把官方 AI 命令列工具包成固定輸出和五類結束碼；預設工具全關、用最便宜的模型。",
+            "en": "AI CLI wrappers: the official AI command-line tools wrapped with fixed output and five exit-code classes; by default tools are off and the cheapest model is used."
+          },
+          "projects": ["ai-cli-wrappers"]
+        },
+        {
+          "text": {
+            "zh": "LLM 閘道：把家裡電腦的本地模型用 OpenAI 相容 API 分給少數人用，權杖桶加週額度管用量。",
+            "en": "LLM gateway: a local model on a home machine shared with a few people through an OpenAI-compatible API, with a token bucket and weekly quotas."
+          },
+          "projects": ["llm-gateway"]
+        }
+      ],
+      "skills": [
+        {
+          "id": "tool-use",
+          "label": { "zh": "Tool use／function calling", "en": "Tool use / function calling" },
+          "status": "known",
+          "projects": ["synox", "synox-libs"]
+        },
+        { "id": "mcp", "label": { "zh": "MCP", "en": "MCP" }, "status": "known", "projects": ["synox"] },
+        {
+          "id": "multi-agent",
+          "label": { "zh": "多 agent 編排", "en": "Multi-agent orchestration" },
+          "status": "known",
+          "projects": ["auto-strum", "llm-gateway"]
+        },
+        {
+          "id": "guardrails",
+          "label": { "zh": "Guardrails 與人工確認", "en": "Guardrails and human approval" },
+          "status": "known",
+          "projects": ["synox", "synox-libs"]
+        },
+        {
+          "id": "prompt-injection",
+          "label": { "zh": "提示注入防護", "en": "Prompt-injection defence" },
+          "status": "known",
+          "projects": ["synox"]
+        },
+        {
+          "id": "evals",
+          "label": { "zh": "評測（evals）", "en": "Evals" },
+          "status": "known",
+          "projects": ["synox", "ai-cli-wrappers"]
+        },
+        {
+          "id": "cost-latency",
+          "label": { "zh": "成本與延遲控制", "en": "Cost and latency control" },
+          "status": "known",
+          "projects": ["ai-cli-wrappers", "llm-gateway"]
+        },
+        {
+          "id": "context",
+          "label": { "zh": "Prompt／context 管理", "en": "Prompt / context management" },
+          "status": "known",
+          "projects": ["synox"]
+        },
+        {
+          "id": "local-models",
+          "label": { "zh": "本地模型", "en": "Local models" },
+          "status": "known",
+          "projects": ["llm-gateway", "synox"]
+        },
+        { "id": "rag", "label": { "zh": "RAG", "en": "RAG" }, "status": "learning", "projects": [] },
+        {
+          "id": "observability",
+          "label": { "zh": "可觀測性", "en": "Observability" },
+          "status": "learning",
+          "projects": []
+        }
+      ],
       "url": null,
       "placeholder": false
     },
     {
-      "id": "trading",
-      "label": { "zh": "交易與量化", "en": "Trading and quant" },
+      "id": "teamwork",
+      "label": { "zh": "團隊合作", "en": "Working in a team" },
       "text": {
-        "zh": "目標是便宜地否決站不住的想法，不是報酬率：事先立案、隨機進場對照、多重檢定校正、逐年樣本外、一次性封存考；回測核心重建時用逐位元對照證明沒搬壞。這條線的程式目前未公開，作品待補。",
-        "en": "The goal is to reject ideas that do not hold, cheaply, rather than to report returns: pre-registration, random-entry null models, multiple-testing correction, yearly walk-forward and a one-shot lockbox exam; a rebuilt backtest core was checked bit-for-bit against the old one. The code on this line is not public yet; work to be added."
+        "zh": "我在新創團隊和目前的實驗室都帶過隊（team lead／PL）。我最在意的是讓大家好對齊、好上手：先講清楚目標和邊界，再分頭做。",
+        "en": "I have led teams both in a startup and in the lab I am in now (team lead / PL). What I care about most is that people can line up and get started easily: agree on the goal and the boundaries first, then split the work."
       },
+      "how": [
+        {
+          "zh": "開工前先對齊：要做什麼、不做什麼、怎樣算完成，寫在同一張需求單上。",
+          "en": "Agree before starting: what we will do, what we will not, and what counts as done, on one request sheet."
+        },
+        {
+          "zh": "交接和規範寫清楚：人要親手試的和電腦能跑的分成兩份清單，下一個人照著做就能接手。",
+          "en": "Write handovers and conventions down: what a person must try by hand and what a machine can run go on two lists, so the next person can pick it up from there."
+        },
+        {
+          "zh": "讓決定可以回頭看：決策寫成 ADR，記下沒選什麼、代價是什麼，也標明是誰決定的。",
+          "en": "Make decisions easy to look back on: they go into ADRs that record what was not chosen, what it cost, and who decided."
+        },
+        {
+          "zh": "回饋先記下來再改：複查找到的問題逐條列出，修好的和還沒修的都寫清楚。",
+          "en": "Take feedback in writing first: every finding from a review is listed, with what was fixed and what is still open."
+        }
+      ],
+      "examples": [
+        {
+          "text": {
+            "zh": "替同事的專案定過共用的 SDK 契約和接入流程，用關卡標籤把幾條同時進行的工作收在一起。",
+            "en": "I have defined a shared SDK contract and onboarding steps for colleagues' projects, and used gate tags to bring several parallel lines of work together."
+          },
+          "projects": []
+        },
+        {
+          "text": {
+            "zh": "字串比對函式庫：兩個下游系統共用；下游用需求單交接（問題、規格、驗收條件、不要做的事），只升修訂號、用 git 標籤發佈，下游釘版。",
+            "en": "String-matching library: shared by two downstream systems; they hand requests over on a sheet (problem, spec, acceptance, what not to do), and releases only bump the patch number under a git tag that callers pin."
+          },
+          "projects": ["string-toolkit"]
+        },
+        {
+          "text": {
+            "zh": "LLM 閘道：合併兩段程式前，把 26 題取捨收成定案表，派工單寫明每個任務擁有哪些檔案。",
+            "en": "LLM gateway: before merging two code lines, 26 open trade-offs went into one decision table, and each work order named the files that task owned."
+          },
+          "projects": ["llm-gateway"]
+        }
+      ],
+      "todo": [
+        { "zh": "新創團隊：職稱、年份、人數待補。", "en": "Startup team: title, years and team size to be added." },
+        { "zh": "實驗室：職稱、年份、人數待補。", "en": "Lab: title, years and team size to be added." }
+      ],
+      "url": null,
+      "placeholder": false
+    },
+    {
+      "id": "adr-architecture",
+      "label": { "zh": "ADR 與架構", "en": "ADRs and architecture" },
+      "text": {
+        "zh": "這張還在寫。想先看實際的決策紀錄，可以看各專案的深潛分頁。",
+        "en": "This card is still being written. For the actual decision records, see the deep dive on each project."
+      },
+      "deep": ["synox", "string-toolkit", "llm-gateway"],
+      "url": null,
+      "placeholder": true
+    },
+    {
+      "id": "trading",
+      "label": { "zh": "量化與交易", "en": "Quant and trading" },
+      "text": {
+        "zh": "我做量化研究的目標，是便宜地否決站不住的想法，而不是報酬率。",
+        "en": "In quant research my goal is to reject ideas that do not hold, cheaply, rather than to report returns."
+      },
+      "how": [
+        {
+          "zh": "事先立案：先寫下要驗什麼、怎樣算過，再跑資料。",
+          "en": "Pre-registration: write down what is being tested and what counts as a pass before running the data."
+        },
+        {
+          "zh": "跟隨機進場比：策略要贏過隨機進場的對照組才算數。",
+          "en": "Compare with random entries: a strategy only counts if it beats a random-entry null model."
+        },
+        {
+          "zh": "多重檢定校正、逐年樣本外（walk-forward），最後一次性的封存考。",
+          "en": "Multiple-testing correction, yearly walk-forward out of sample, and a one-shot lockbox exam at the end."
+        },
+        {
+          "zh": "回測核心重建時，用逐位元對照確認新舊結果一樣。",
+          "en": "When the backtest core was rebuilt, the new results were checked bit for bit against the old ones."
+        }
+      ],
+      "todo": [{ "zh": "作品：這條線的程式目前沒有公開，待補。", "en": "Work: the code on this line is not public yet; to be added." }],
+      "url": null,
+      "placeholder": false
+    },
+    {
+      "id": "games",
+      "label": { "zh": "遊戲開發", "en": "Making games" },
+      "text": {
+        "zh": "我喜歡做打開就能玩的小東西，給自己的限制是：一個檔案、不用外部套件和素材、手機上也要順。",
+        "en": "I like making small things you can play the moment they open, and the limits I set myself are: one file, no libraries or external assets, and smooth on a phone too."
+      },
+      "how": [
+        {
+          "zh": "純 WebGL2 或 Canvas 2D；模型在載入時用程式生成，聲音用 Web Audio 現場合成。",
+          "en": "Plain WebGL2 or Canvas 2D; models are built in code at load time and sounds are synthesised live with Web Audio."
+        },
+        {
+          "zh": "能合併的就合併：整座小鎮一次 draw call；上千塊地磚一次 instanced 繪製，彈簧在 vertex shader 裡算，CPU 只在有新事件時寫資料。",
+          "en": "Batch what can be batched: the whole town is one draw call; over a thousand tiles are one instanced draw with the spring computed in the vertex shader, so the CPU only writes when something new happens."
+        },
+        {
+          "zh": "每一格幾乎不配置記憶體；畫面變慢就降一級解析度；分頁藏起來就停；尊重「減少動態效果」。",
+          "en": "Almost nothing is allocated per frame; resolution drops a step when frames get slow; the loop stops when the tab is hidden; reduced-motion settings are respected."
+        }
+      ],
+      "examples": [
+        {
+          "text": {
+            "zh": "天空跳躍、小小開車、小紙船、點心小火車：單檔 WebGL2，沒有外部程式庫或素材。",
+            "en": "Sky Hop, Tiny Drive, Paper Boat and Snack Train: single-file WebGL2 with no libraries or external assets."
+          },
+          "projects": ["sky-hop", "tiny-drive", "paper-boat", "snack-train"]
+        },
+        {
+          "text": {
+            "zh": "接住小星星：單檔 Canvas 2D；README 記載在筆電上每格更新加繪製約 1 ms，JS heap 低於 2 MB。",
+            "en": "Catch the Little Star: single-file Canvas 2D; its README records about 1 ms per frame for update and draw on a laptop, with the JS heap under 2 MB."
+          },
+          "projects": ["catch-star"]
+        }
+      ],
+      "todo": [
+        {
+          "zh": "幀率：目標是 60fps，各裝置實測數字待補。",
+          "en": "Frame rate: the aim is 60fps; measured numbers per device to be added."
+        }
+      ],
+      "url": null,
+      "placeholder": false
+    },
+    {
+      "id": "tools",
+      "label": { "zh": "語言與工具", "en": "Languages and tools" },
+      "text": {
+        "zh": "從作品的技術標籤整理出來。熟悉程度我還沒填，先寫待補。",
+        "en": "Gathered from the tech tags of the projects. I have not filled in how well I know each one yet, so it says to be added."
+      },
+      "rows": [
+        {
+          "name": "Python",
+          "kind": "language",
+          "level": null,
+          "projects": [
+            "synox",
+            "shunda",
+            "synox-libs",
+            "infinity-treeview",
+            "string-toolkit",
+            "design-pattern-palace",
+            "tool-zoo",
+            "usbtether",
+            "ai-cli-wrappers",
+            "journal-writer",
+            "auto-strum",
+            "llm-gateway",
+            "line-reminders",
+            "slide-maker"
+          ]
+        },
+        {
+          "name": "JavaScript",
+          "kind": "language",
+          "level": null,
+          "projects": ["sky-hop", "tiny-drive", "paper-boat", "snack-train", "catch-star", "guitar"],
+          "note": { "zh": "也是這個網站本身", "en": "also this site itself" }
+        },
+        { "name": "TypeScript", "kind": "language", "level": null, "projects": ["easy-tasks"] },
+        {
+          "name": "GLSL",
+          "kind": "language",
+          "level": null,
+          "projects": ["sky-hop", "tiny-drive", "paper-boat", "snack-train"]
+        },
+        {
+          "name": "HTML／CSS",
+          "kind": "language",
+          "level": null,
+          "projects": ["guitar", "catch-star"],
+          "note": { "zh": "也是這個網站本身", "en": "also this site itself" }
+        },
+        {
+          "name": "FastAPI",
+          "kind": "framework",
+          "level": null,
+          "projects": ["journal-writer", "llm-gateway", "line-reminders", "slide-maker"]
+        },
+        { "name": "PyTorch", "kind": "framework", "level": null, "projects": ["auto-strum"] },
+        { "name": "Tkinter", "kind": "framework", "level": null, "projects": ["infinity-treeview"] },
+        {
+          "name": "WebGL2",
+          "kind": "framework",
+          "level": null,
+          "projects": ["sky-hop", "tiny-drive", "paper-boat", "snack-train"]
+        },
+        { "name": "Canvas 2D", "kind": "framework", "level": null, "projects": ["catch-star"] },
+        { "name": "Web Audio API", "kind": "framework", "level": null, "projects": ["sky-hop", "tiny-drive"] },
+        { "name": "Git（worktree、tag）", "kind": "tool", "level": null, "projects": ["auto-strum", "string-toolkit"] },
+        { "name": "Claude Code／Codex／Copilot CLI", "kind": "tool", "level": null, "projects": ["ai-cli-wrappers"] },
+        {
+          "name": "Node.js",
+          "kind": "tool",
+          "level": null,
+          "projects": [],
+          "note": { "zh": "這個網站的檢查與預覽工具", "en": "this site's check and preview tools" }
+        }
+      ],
       "url": null,
       "placeholder": false
     }
   ],
+  "radar": {
+    "max": 5,
+    "axes": [
+      { "id": "architecture", "label": { "zh": "架構", "en": "Architecture" } },
+      { "id": "ai-agents", "label": { "zh": "AI agents", "en": "AI agents" } },
+      { "id": "frontend-games", "label": { "zh": "前端／遊戲", "en": "Front end / games" } },
+      { "id": "data-quant", "label": { "zh": "資料與量化", "en": "Data and quant" } },
+      { "id": "leading", "label": { "zh": "帶隊與規範", "en": "Leading and conventions" } },
+      { "id": "automation", "label": { "zh": "自動化", "en": "Automation" } }
+    ],
+    "charts": [
+      {
+        "id": "ability",
+        "label": { "zh": "能力取向", "en": "Where my skills lean" },
+        "values": {
+          "architecture": 3,
+          "ai-agents": 3,
+          "frontend-games": 3,
+          "data-quant": 3,
+          "leading": 3,
+          "automation": 3
+        },
+        "placeholder": true
+      },
+      {
+        "id": "interest",
+        "label": { "zh": "興趣取向", "en": "Where my interest leans" },
+        "values": {
+          "architecture": 3,
+          "ai-agents": 3,
+          "frontend-games": 3,
+          "data-quant": 3,
+          "leading": 3,
+          "automation": 3
+        },
+        "placeholder": true
+      }
+    ]
+  },
   "play": [
     {
       "id": "sky-hop",
