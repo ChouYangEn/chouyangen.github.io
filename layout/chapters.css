@@ -708,3 +708,12 @@ a.log-page:hover { color: var(--ink); }
 .job-thumb .preview { border-radius: var(--r-sm); overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
 .job-thumb .preview-still { display: block; width: 96px; height: 72px; object-fit: cover; }
 .job-thumb figcaption { font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+/* log: year → month folds */
+.log-fold > summary { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; cursor: pointer; list-style: none; padding: 4px 0 6px; }
+.log-fold > summary::-webkit-details-marker { display: none; }
+.log-fold > summary .tt::before { content: "▸"; display: inline-block; width: 1.1em; color: var(--mute); transition: transform .15s; }
+.log-fold[open] > summary .tt::before { transform: rotate(90deg); }
+.log-year > summary .tt { font-size: 20px; }
+.log-month { border-top: 1px solid var(--line); padding-top: 6px; }
+.log-month > summary .tt { font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { .log-fold > summary .tt::before { transition: none; } }

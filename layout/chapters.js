@@ -86,9 +86,9 @@ export const copy = {
   testedEnv: { zh: '適用環境', en: 'Tested with' }, testedOn: { zh: '最後驗證', en: 'Last checked' }, updatedOn: { zh: '更新', en: 'Updated' },
   backWriting: { zh: '回到寫作', en: 'Back to writing' }, postNotFound: { zh: '沒有這篇文章。', en: 'There is no such post.' },
   // log page
-  logLead: { zh: '做完的事，一條一句：手寫的紀錄和 GitHub 自動抓的動態，按週分段。', en: 'Things done, one line each: hand-written entries and GitHub activity, by week.' },
+  logLead: { zh: '做完的事，一條一句：手寫的紀錄和 GitHub 自動抓的動態，按年、月摺疊。', en: 'Things done, one line each: hand-written entries and GitHub activity, folded by year and month.' },
   weekRange: { zh: '{from} – {to}', en: '{from} – {to}' }, ownerSrc: { zh: '手寫', en: 'Note' }, ghSrc: { zh: 'GitHub', en: 'GitHub' },
-  logEmpty: { zh: '還沒有日誌。', en: 'No log entries yet.' }, logFallback: { zh: '還沒有日誌，先列出作品加入網站的日子。', en: 'No log yet; showing the days projects were added instead.' },
+  approxDate: { zh: '大約的日期（只確定月份）', en: 'Approximate date (month only)' }, logEmpty: { zh: '還沒有日誌。', en: 'No log entries yet.' }, logFallback: { zh: '還沒有日誌，先列出作品加入網站的日子。', en: 'No log yet; showing the days projects were added instead.' },
   // topic page
   topicNotReady: { zh: '這個主題還在準備。', en: 'This topic is still being prepared.' },
   topicNow: { zh: '現在', en: 'Now' }, topicWorks: { zh: '作品', en: 'Work' }, topicWriting: { zh: '寫作', en: 'Writing' },
@@ -702,7 +702,7 @@ export function logRow(site, entry, { date = true } = {}) {
     el('span', { class: 'grow' },
       el('span', { class: 'entry' }, entry.url ? el('a', linkAttrs(site, entry.url), t(entry.text)) : t(entry.text)),
       extra.length ? el('span', { class: 'log-extra' }, ...extra) : null),
-    date && el('span', { class: 'k mono' }, entry.date));
+    date && el('span', { class: 'k mono', title: entry.approx ? site.t(copy.approxDate) : null }, entry.approx ? `~${entry.date.slice(0, 7)}` : entry.date));
 }
 
 /** The intro tile at the top of the new pages: a small label, the page title, a lead line. */

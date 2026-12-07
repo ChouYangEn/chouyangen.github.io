@@ -429,7 +429,8 @@ await site.postBody(post, { postUrl: id => `post.html?id=${id}` })
     "category": "ai",                             // 分類：site.json 的 logCategories 之一；可以是 null 或不寫（只在「全部」裡出現）
     "refs": { "projects": ["synox"], "posts": ["mcp-basics"] },
     "pin": false,                                // 首頁優先顯示
-    "sample": false }                            // 範例
+    "sample": false,                             // 範例
+    "approx": false }                            // 日期只確定到月份（寫成該月 1 號）：畫面顯示「~YYYY-MM」
 ] }
 ```
 
@@ -438,6 +439,7 @@ await site.postBody(post, { postUrl: id => `post.html?id=${id}` })
 ```js
 site.log.entries     // 手寫＋GitHub 自動項目，新到舊（同一天手寫的在前）：{ date, source: 'owner'|'github', text, topics, category, refs, url, pin, sample, project? }
 site.log.weeks       // 按 ISO 週分組，新的週在前：[{ week, from, to, note（每週一句）, numbers（{ commits, releases }，資料涵蓋那週才有）, entries }]
+foldMonths(weeks)    // 日誌頁用（core/log.js）：週 → [{ year, n, months: [{ month, n, notes, entries }] }]，新的在前；日誌頁只開最新的年與月，其餘摺起來，最後一行寫「2025 年 4 月以前沒有紀錄」
 site.log.latest(3)   // 首頁用：手寫的優先（釘選的最前面），不夠再補 GitHub 項目
 ```
 
@@ -446,7 +448,7 @@ GitHub 項目屬於哪個主題，看它的作品的 `topics`；分類是作品�
 #### 日誌的分類（`data/site.json` 的 `logCategories`）
 
 ```jsonc
-"logCategories": ["ai", "games", "code", "platforms", "automation"]   // 主題代號，照這個順序畫成篩選鈕
+"logCategories": ["ai", "games", "code", "platforms", "automation", "trading"]   // 主題代號，照這個順序畫成篩選鈕
 ```
 
 | 代號 | 中文 | English |

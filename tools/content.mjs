@@ -818,6 +818,7 @@ export function validateLog(raw, site, data, posts = null) {
     }
     bad(e.pin === undefined || typeof e.pin === 'boolean', `${at}：釘選（pin）只能是 true 或 false`);
     bad(e.sample === undefined || typeof e.sample === 'boolean', `${at}：sample（範例）只能是 true 或 false`);
+    bad(e.approx === undefined || typeof e.approx === 'boolean', `${at}：approx（日期是大約）只能是 true 或 false`);
   }
   return errors;
 }

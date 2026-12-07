@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildPosts, filterPosts, bodyFile, bilingual, yearsOf, buildAdr } from '../core/posts.js';
-import { buildLog, ownerEntries, buildCategories, pageWeeks, PAGE_SIZE } from '../core/log.js';
+import { buildLog, ownerEntries, buildCategories, pageWeeks, PAGE_SIZE, foldMonths } from '../core/log.js';
 import { buildTopics } from '../core/topics.js';
 import { buildActivity } from '../core/activity.js';
 import { pageListed } from '../core/site.js';
@@ -162,4 +162,18 @@ test('log pages: at most n entries a page, weeks kept in order, a week split acr
   assert.equal(pageWeeks(weeks, -2, 3).page, 1);
   assert.deepEqual(pageWeeks([], 1), { page: 1, pages: 1, total: 0, weeks: [] }, 'nothing: one empty page');
   assert.equal(pageWeeks([week('W9', PAGE_SIZE + 1)]).pages, 2, `the default is ${PAGE_SIZE} a page`);
+});
+
+test('approx entries keep their flag; foldMonths groups by year then month, newest first', () => {
+  const raw = { entries: [
+    { date: '2026-07-01', approx: true, text: { zh: '約七月', en: null } },
+    { date: '2026-06-30', text: { zh: '六月底', en: null } },
+    { date: '2025-04-01', approx: true, text: { zh: '去年', en: null } }] };
+  const log = buildLog({ raw });
+  assert.equal(log.entries[0].approx, true);
+  assert.equal(log.entries[1].approx, false);
+  const years = foldMonths(log.weeks);
+  assert.deepEqual(years.map(y => [y.year, y.n]), [['2026', 2], ['2025', 1]]);
+  assert.deepEqual(years[0].months.map(m => m.month), ['2026-07', '2026-06'], 'a week across two months is split by entry date');
+  assert.deepEqual(foldMonths([]), []);
 });

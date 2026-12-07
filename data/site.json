@@ -229,7 +229,7 @@
       "draft": true
     }
   ],
-  "logCategories": ["ai", "games", "code", "platforms", "automation"],
+  "logCategories": ["ai", "games", "code", "platforms", "automation", "trading"],
   "capabilities": [
     {
       "id": "ai-agents",
