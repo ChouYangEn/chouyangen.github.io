@@ -166,7 +166,7 @@
       "since": "2026-12-07",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "8 個測試通過；全部測試 147 個通過（studio 偶發一次，重跑通過）"
+      "last_result": "9 個測試通過；全部測試 148 個通過（studio 偶發一次，重跑通過）"
     },
     {
       "id": "about-radar-browser",
@@ -186,7 +186,7 @@
       "since": "2026-12-07",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "48 個畫面 0 錯誤 0 溢出 0 出框；圖例與鍵盤操作照預期"
+      "last_result": "52 個畫面 0 錯誤 0 溢出 0 出框；圖例與鍵盤操作照預期"
     },
     {
       "id": "themes-tests",
