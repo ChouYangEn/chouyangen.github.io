@@ -423,7 +423,7 @@ await site.postBody(post, { postUrl: id => `post.html?id=${id}` })
 - 背景、選項（至少兩個）、決定、後果缺一個，或文字少了一種語言，`check-site` 會擋；不認得的欄位也會擋。只有 `research` 能寫 `adr`。
 - core 的 `post.adr` 是 `{ context, options: [{ name, tradeoff }], decision, consequences, evidence: [{ label, url }] }` 或 `null`；不完整的不畫半張卡。
 - 數字一定帶脈絡；沒量過的寫明是推測。不要寫沒做過的經歷。
-- 目前有一篇範例 `sample-append-only-migrations`（`sample: true`，通用題目），寫好真的研究後拿掉或換掉。
+- 第一篇真的研究是 `local-llm-behind-a-tunnel`（關聯 `llm-gateway` 與 `synox`）；格式範例 `sample-append-only-migrations` 已拿掉，要看寫法就看這一篇。
 
 ### 日誌（`data/log.json`）
 
