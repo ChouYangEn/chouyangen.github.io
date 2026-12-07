@@ -5,6 +5,8 @@
 //   data-game    the game's slug; it must be in GAMES in scores.js
 //   data-lang    "doc": follow <html lang> (games with their own language switch); otherwise ?lang=, the site's choice, then the browser
 //   data-legacy  the game's older localStorage best, carried into the board once (a number, or JSON { s, t }); "Clear my scores" clears it too
+//   data-board   where the small side board sits while playing on a wide screen: tl|tr|bl|br (default bl), pushed in by data-board-x /
+//                data-board-y pixels past the game's own controls. On a phone it is a small "best" pill under the top-left corner instead.
 // In the page:
 //   data-scores  on the end card: a line with this run's place and the personal best, and a "Scores" button, go in there
 //   data-daily   (games with a daily run) where the "Daily run" switch goes, e.g. the title card; the end card gets one as well
@@ -13,9 +15,12 @@
 //                                                     // the daily switch is on, then a generator seeded by today's date and the game
 //   window.GameScores?.record({ score, time?, combo?, daily: round?.daily })   // once per finished round
 // The "⋯" corner menu (promo.js) gets a "Scores" button that opens the same panel.
+// The side board (.gs-mini) shows the player's name, best, today's best and the last run beside the game; it folds to a pill and remembers
+// that choice (localStorage `gamescores.mini`). The player can type a name in the panel; it is kept on this device and stored with each run.
 // Only this device keeps the scores, and the panel says so. A later online board would be called from record() below, after the local
 // save, through the adapter described at the end of scores.js; there is none now.
-import { configOf, dailySeed, mulberry32, dayKey, load, record as recordRun, clear, todayOf, bestOf, formatScore, importLegacy } from './scores.js';
+import { configOf, dailySeed, mulberry32, dayKey, load, record as recordRun, clear, todayOf, bestOf, recentOf, formatScore, importLegacy,
+  loadName, saveName, countUnnamed, claimRuns, NAME_MAX } from './scores.js';
 import { addMenuItem, pickLang, ownKey } from './promo.js';
 
 export const words = {
@@ -40,6 +45,27 @@ export const words = {
   confirm: { zh: '再按一次就清除', en: 'Press again to clear' },
   cleared: { zh: '已清除這個遊戲的紀錄。', en: 'Scores for this game cleared.' },
   close: { zh: '關閉', en: 'Close' },
+  player: { zh: '玩家', en: 'Player' },
+  noName: { zh: '還沒取名字', en: 'No name yet' },
+  setName: { zh: '留下名字', en: 'Add your name' },
+  changeName: { zh: '改名字', en: 'Change name' },
+  nameLabel: { zh: '你的名字（最多 {n} 個字）', en: 'Your name (up to {n} characters)' },
+  nameHint: { zh: '名字只存在這台裝置，之後的每一局都會記上；不會傳到任何地方。', en: 'Kept on this device only and written on your next runs; it is never sent anywhere.' },
+  save: { zh: '儲存', en: 'Save' },
+  cancel: { zh: '取消', en: 'Cancel' },
+  removeName: { zh: '不要名字', en: 'Remove name' },
+  nameSaved: { zh: '之後的紀錄會記上「{name}」。', en: 'Your next runs will say "{name}".' },
+  nameRemoved: { zh: '已拿掉名字，之後的紀錄不記名。', en: 'Name removed; your next runs have no name.' },
+  claim: { zh: '也把「{name}」記到這台裝置上 {n} 筆沒有名字的紀錄', en: 'Also put "{name}" on {n} unnamed runs on this device' },
+  claimed: { zh: '已把 {n} 筆紀錄記上「{name}」。', en: '{n} runs now say "{name}".' },
+  savedAs: { zh: '記在「{name}」名下', en: 'Saved as {name}' },
+  todayBest: { zh: '今日最佳', en: 'Today' },
+  lastRun: { zh: '上一局', en: 'Last run' },
+  mini: { zh: '計分板（這台裝置）', en: 'Scores (this device)' },
+  fold: { zh: '收起計分板', en: 'Fold the scores' },
+  unfold: { zh: '打開計分板', en: 'Show the scores' },
+  bestShort: { zh: '最佳', en: 'Best' },
+  open: { zh: '看全部', en: 'All scores' },
 };
 
 const CSS = `
@@ -82,7 +108,35 @@ const CSS = `
 .gs-clear.gs-arm{border-color:#ff8a7a;color:#ffb3a8}
 .gs-said{margin:8px 0 0;font-size:12px;color:#b8f0c8}
 .gs-said:empty{display:none}
-.gs-btn:focus-visible,.gs-daily:focus-visible,.gs-x:focus-visible,.gs-tab:focus-visible,.gs-clear:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.gs-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.gs-who{margin:0 0 12px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.07);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.gs-who b{font-weight:800;overflow-wrap:anywhere}
+.gs-link{padding:4px 10px;border:1.5px solid rgba(255,255,255,.4);border-radius:999px;background:transparent;color:#fff;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer}
+.gs-form{margin:0 0 12px;display:grid;gap:6px}
+.gs-form label{font-size:13px;font-weight:700}
+.gs-form input{box-sizing:border-box;width:100%;padding:8px 10px;border:1.5px solid rgba(255,255,255,.4);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font:600 16px/1.3 system-ui,sans-serif}
+.gs-form input:focus{outline:2px solid #ffd166;outline-offset:1px}
+.gs-row2{display:flex;flex-wrap:wrap;gap:6px}
+.gs-form .gs-ok{background:#fff;color:#14161c;border-color:#fff}
+.gs-hint{margin:0;font-size:12px;opacity:.7}
+.gs-meta .gs-n{font-weight:700}
+.gs-mini{position:fixed;z-index:2147482990;box-sizing:border-box;width:190px;padding:8px 10px 9px;border-radius:14px;background:rgba(18,20,26,.62);color:#fff;
+  font:500 12px/1.35 system-ui,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.gs-mini[hidden]{display:none}
+.gs-mini-h{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.gs-mini-h b{flex:1;min-width:0;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-mini-tog{flex:none;width:24px;height:24px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font:700 14px/24px system-ui;cursor:pointer;padding:0}
+.gs-mini dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px}
+.gs-mini dt{opacity:.72}
+.gs-mini dd{margin:0;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-mini .gs-row2{margin-top:7px}
+.gs-mini .gs-link{padding:3px 9px;font-size:11px}
+.gs-mini.gs-fold{width:auto;padding:0;border-radius:999px}
+.gs-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:0;border-radius:999px;background:transparent;color:#fff;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer;
+  font-variant-numeric:tabular-nums;touch-action:manipulation}
+.gs-pill span{opacity:.75;font-weight:600}
+.gs-btn:focus-visible,.gs-daily:focus-visible,.gs-x:focus-visible,.gs-tab:focus-visible,.gs-clear:focus-visible,.gs-link:focus-visible,.gs-mini-tog:focus-visible,.gs-pill:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+@media (prefers-reduced-transparency:reduce){.gs-mini{background:rgba(18,20,26,.92)}}
 `;
 const POINTER = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click', 'dblclick', 'wheel', 'contextmenu'];
 const KEYS = ['keydown', 'keyup', 'keypress'];
@@ -155,30 +209,100 @@ function mount() {
     const line = make('div', { 'aria-live': 'polite' });
     const open = make('button', { type: 'button', class: 'gs-btn', 'aria-haspopup': 'dialog' });
     open.addEventListener('click', () => openPanel('today', open));
-    const block = isolate(make('div', { class: 'gs-end' }, line, open, config.daily ? dailySwitch() : null));
+    const name = make('button', { type: 'button', class: 'gs-btn', 'aria-haspopup': 'dialog' });
+    name.addEventListener('click', () => openPanel('today', name, true));
+    const block = isolate(make('div', { class: 'gs-end' }, line, make('div', { class: 'gs-btns' }, open, name), config.daily ? dailySwitch() : null));
     const row = [...card.children].find(n => n.classList?.contains('gp-row'));   // above the promo links
     card.insertBefore(block, row ?? null);
-    return { line, open };
+    return { line, open, name };
   });
   function paintEnd() {
     // the game's own card already shows the score and its best; this line adds where the run landed on the board
     const r = lastResult;
-    for (const { line, open } of endBlocks) {
+    const who = loadName(store());
+    for (const { line, open, name } of endBlocks) {
       const parts = [r?.entry.daily ? t('daily') : '', r?.rankToday ? t('rankToday', { n: r.rankToday }) : '', r?.rankAll ? t('rankAll', { n: r.rankAll }) : ''].filter(Boolean);
-      line.replaceChildren(parts.length ? make('p', { class: 'gs-line' }, make('b', {}, parts.join(' · '))) : '', r && !r.saved ? make('p', { class: 'gs-line' }, t('notSaved')) : '');
+      line.replaceChildren(parts.length ? make('p', { class: 'gs-line' }, make('b', {}, parts.join(' · '))) : '',
+        r?.entry.n ? make('p', { class: 'gs-line' }, t('savedAs', { name: r.entry.n })) : '',
+        r && !r.saved ? make('p', { class: 'gs-line' }, t('notSaved')) : '');
       open.textContent = t('scores');
+      name.textContent = t(who ? 'changeName' : 'setName');
     }
     if (config.daily) paintSwitches();
+    paintMini();
   }
 
+  /* ---------- the side board beside the game ---------- */
+  const narrow = matchMedia('(max-width: 640px)');
+  const corner = ['tl', 'tr', 'bl', 'br'].includes(script.dataset.board) ? script.dataset.board : 'bl';
+  const bx = Math.max(0, Number(script.dataset.boardX) || 0), by = Math.max(0, Number(script.dataset.boardY) || 0);
+  const mini = isolate(make('section', { class: 'gs-mini' }));
+  let folded = null;   // the player's own choice; until there is one: folded on a phone, open on a wide screen
+  try { const f = localStorage.getItem('gamescores.mini'); if (f === 'open' || f === 'folded') folded = f === 'folded'; } catch { /* blocked */ }
+  const isFolded = () => folded ?? narrow.matches;
+  function placeMini() {
+    for (const side of ['top', 'bottom', 'left', 'right']) mini.style[side] = '';
+    const [v, h, dx, dy] = narrow.matches ? ['top', 'left', 0, 92] : [corner[0] === 't' ? 'top' : 'bottom', corner[1] === 'l' ? 'left' : 'right', bx, by];
+    mini.style[v] = `calc(${10 + dy}px + env(safe-area-inset-${v}))`;
+    mini.style[h] = `calc(${10 + dx}px + env(safe-area-inset-${h}))`;
+  }
+  function paintMini() {
+    const board = load(store(), slug), best = bestOf(board), today = todayOf(board)[0], last = recentOf(board)[0] ?? lastResult?.entry, who = loadName(store());
+    const fmt = e => (e ? formatScore(config, e, lang()) : '—');
+    mini.setAttribute('aria-label', t('mini'));
+    mini.classList.toggle('gs-fold', isFolded());
+    if (isFolded()) {
+      const pill = make('button', { type: 'button', class: 'gs-pill', 'aria-expanded': 'false', 'aria-label': `${t('unfold')} · ${t('bestShort')} ${fmt(best)}` },
+        make('span', {}, t('bestShort')), fmt(best));
+      pill.addEventListener('click', () => setFold(false));
+      mini.replaceChildren(pill);
+      return;
+    }
+    const tog = make('button', { type: 'button', class: 'gs-mini-tog', 'aria-expanded': 'true', 'aria-label': t('fold'), title: t('fold') }, '–');
+    tog.addEventListener('click', () => setFold(true));
+    const all = make('button', { type: 'button', class: 'gs-link', 'aria-haspopup': 'dialog' }, t('open'));
+    all.addEventListener('click', () => openPanel('today', all));
+    const nameBtn = make('button', { type: 'button', class: 'gs-link', 'aria-haspopup': 'dialog' }, t(who ? 'changeName' : 'setName'));
+    nameBtn.addEventListener('click', () => openPanel('today', nameBtn, true));
+    mini.replaceChildren(
+      make('div', { class: 'gs-mini-h' }, make('b', {}, t('mini')), tog),
+      make('dl', {},
+        make('dt', {}, t('player')), make('dd', {}, who || t('noName')),
+        make('dt', {}, t('best')), make('dd', {}, fmt(best)),
+        make('dt', {}, t('todayBest')), make('dd', {}, fmt(today)),
+        make('dt', {}, t('lastRun')), make('dd', {}, fmt(last))),
+      make('div', { class: 'gs-row2' }, all, nameBtn));
+  }
+  function setFold(value) {
+    folded = value;
+    try { localStorage.setItem('gamescores.mini', value ? 'folded' : 'open'); } catch { /* blocked: this visit only */ }
+    paintMini();
+    mini.querySelector('button')?.focus();
+  }
+  placeMini();
+  narrow.addEventListener?.('change', () => { placeMini(); paintMini(); });
+  document.body.append(mini);
+  // on a phone the pill steps aside while the game's own pause or end card is up (that card has its own scores button)
+  const cards = [...document.querySelectorAll('[data-promo], [data-scores]')];
+  const showing = node => {
+    if (!node.getClientRects().length) return false;
+    for (let n = node; n && n !== document.body; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.visibility === 'hidden' || Number(cs.opacity) < 0.05) return false;
+    }
+    return true;
+  };
+  if (cards.length) setInterval(() => { mini.hidden = narrow.matches && cards.some(showing); }, 500);
+
   /* ---------- the panel ---------- */
-  let dialog = null, tab = 'today', opener = null, armed = 0;
-  function openPanel(which = 'today', from = document.activeElement) {
+  let dialog = null, tab = 'today', opener = null, armed = 0, editing = false;
+  function openPanel(which = 'today', from = document.activeElement, editName = false) {
     tab = which === 'all' ? 'all' : 'today';
+    editing = editName;
     opener = from?.closest?.('#gp-panel') ? document.querySelector('.gp-btn') : from;   // the corner menu closes itself: come back to its button
     if (!dialog) {
       dialog = isolate(make('dialog', { class: 'gs-dlg', 'aria-labelledby': 'gs-h' }), true);
-      dialog.addEventListener('close', () => { armed = 0; if (opener?.isConnected) opener.focus({ preventScroll: true }); });
+      dialog.addEventListener('close', () => { armed = 0; editing = false; if (opener?.isConnected) opener.focus({ preventScroll: true }); });
       dialog.addEventListener('click', e => {   // a tap on the backdrop (outside the box) closes it
         const r = dialog.getBoundingClientRect();
         if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
@@ -187,18 +311,52 @@ function mount() {
     }
     paintPanel();
     if (!dialog.open) dialog.showModal();
-    dialog.querySelector('.gs-tab[aria-selected="true"]')?.focus();
+    (editing ? dialog.querySelector('#gs-name-in') : dialog.querySelector('.gs-tab[aria-selected="true"]'))?.focus();
+  }
+  /** The player line at the top of the panel: the name and a button to change it, or the little form. */
+  function whoBlock() {
+    const who = loadName(store());
+    if (!editing) {
+      const change = make('button', { type: 'button', class: 'gs-link' }, t(who ? 'changeName' : 'setName'));
+      change.addEventListener('click', () => { editing = true; paintPanel(); dialog.querySelector('#gs-name-in')?.focus(); });
+      const unnamed = who ? countUnnamed(store()) : 0;
+      const claim = unnamed ? make('button', { type: 'button', class: 'gs-link' }, t('claim', { name: who, n: unnamed })) : null;
+      claim?.addEventListener('click', () => {
+        const n = claimRuns(store(), who);
+        paintPanel(t('claimed', { n, name: who })); paintEnd();
+        dialog.querySelector('.gs-who .gs-link')?.focus();
+      });
+      return make('div', { class: 'gs-who' }, `${t('player')} `, who ? make('b', {}, who) : make('span', {}, t('noName')), change, claim);
+    }
+    const input = make('input', { id: 'gs-name-in', type: 'text', maxlength: String(NAME_MAX * 2), autocomplete: 'nickname', enterkeyhint: 'done', spellcheck: 'false', 'aria-describedby': 'gs-name-hint' });
+    input.value = who;
+    const ok = make('button', { type: 'submit', class: 'gs-link gs-ok' }, t('save'));
+    const cancel = make('button', { type: 'button', class: 'gs-link' }, t('cancel'));
+    const remove = who ? make('button', { type: 'button', class: 'gs-link' }, t('removeName')) : null;
+    const form = make('form', { class: 'gs-form' }, make('label', { for: 'gs-name-in' }, t('nameLabel', { n: NAME_MAX })), input,
+      make('p', { class: 'gs-hint', id: 'gs-name-hint' }, t('nameHint')), make('div', { class: 'gs-row2' }, ok, cancel, remove));
+    const done = text => {
+      const name = saveName(store(), text);
+      editing = false;
+      paintPanel(name === null ? t('notSaved') : name ? t('nameSaved', { name }) : t('nameRemoved')); paintEnd();
+      dialog.querySelector('.gs-who .gs-link')?.focus();
+    };
+    form.addEventListener('submit', e => { e.preventDefault(); done(input.value); });
+    cancel.addEventListener('click', () => { editing = false; paintPanel(); dialog.querySelector('.gs-who .gs-link')?.focus(); });
+    remove?.addEventListener('click', () => done(''));
+    return form;
   }
   function entryRow(e, rank, mode) {
     const me = lastResult && e.at === lastResult.entry.at && e.s === lastResult.entry.s;
     const when = e.at === 0 ? t('earlier') : new Date(e.at).toLocaleString(lang() === 'zh' ? 'zh-TW' : 'en-GB',
       mode === 'today' ? { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } : { year: 'numeric', month: '2-digit', day: '2-digit' });
     const meta = [when];
+    const who = e.n ? make('span', { class: 'gs-n' }, e.n) : null;
     if (e.x?.combo) meta.push(t('combo', { n: e.x.combo }));
     return make('li', { class: me ? 'gs-me' : null, 'aria-current': me ? 'true' : null },
       make('span', { class: 'gs-rank' }, String(rank)),
       make('span', { class: 'gs-val' }, formatScore(config, e, lang())),
-      make('span', { class: 'gs-meta' }, meta.join(' · '), e.daily ? make('span', { class: 'gs-chip' }, t('dailyChip')) : null,
+      make('span', { class: 'gs-meta' }, who, who ? ' · ' : '', meta.join(' · '), e.daily ? make('span', { class: 'gs-chip' }, t('dailyChip')) : null,
         me ? make('span', { class: 'gs-chip' }, t('thisRun')) : null));
   }
   function paintPanel(said = '') {
@@ -232,7 +390,7 @@ function mount() {
     dialog.replaceChildren(
       make('h2', { id: 'gs-h' }, t('scores')),
       make('p', { class: 'gs-best' }, `${t('best')} `, best ? make('b', {}, formatScore(config, best, lang())) : '—'),
-      close, list,
+      close, whoBlock(), list,
       pane('today', today, 'emptyToday', `${dayKey()} (UTC)`),
       pane('all', board.all, 'emptyAll', ''),
       make('p', { class: 'gs-note' }, `${t('device')} · ${t('utc')}`),
@@ -256,7 +414,7 @@ function mount() {
     /** Once per finished round: { score, time?, combo?, daily? }. Returns the place it took (see scores.js record) or null. */
     record(run) {
       const daily = run?.daily ?? lastRun?.daily ?? false;
-      lastResult = recordRun(store(), slug, { ...run, daily: config.daily && daily === true });
+      lastResult = recordRun(store(), slug, { ...run, daily: config.daily && daily === true, name: loadName(store()) || undefined });
       lastRun = null;
       paintEnd();
       return lastResult;

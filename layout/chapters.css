@@ -729,3 +729,19 @@ a.log-page:hover { color: var(--ink); }
 .job-thumb .preview { border-radius: var(--r-sm); overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
 .job-thumb .preview-still { display: block; width: 96px; height: 72px; object-fit: cover; }
 .job-thumb figcaption { font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+
+/* home: "your game activity" at the end of Works (layout/play-activity.js): this browser's latest runs and bests, or an invitation */
+.play-activity { gap: 12px; }
+.play-activity .row { gap: 12px; flex-wrap: wrap; }
+.play-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; }
+.play-sub { margin: 0; }
+.play-activity .li { color: inherit; text-decoration: none; padding: 9px 0; gap: 12px; }
+.play-activity a.li:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.play-activity .li .grow > .k { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.play-activity .when { white-space: nowrap; }
+.play-best { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pa-badge { width: 34px; height: 34px; flex: none; border-radius: 10px; overflow: hidden; background: var(--soft); display: block; }
+.pa-badge svg { width: 100%; height: 100%; display: block; }
+.play-note { margin: 0; font-weight: 500; }
+.play-activity.is-empty .p { margin: 0; max-width: 60ch; }
+@media (max-width: 760px) { .play-cols { grid-template-columns: minmax(0, 1fr); } }

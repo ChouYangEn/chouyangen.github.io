@@ -1,10 +1,11 @@
 // Site layout — home: the whole story in up to six stages. Start (who, the main line, now, two counts) → Topics (one tile per public topic)
-// → Works (one big, one medium, a row of small) → Writing (the latest posts and the planned titles) → Lately (heat map, this week, the latest log lines,
+// → Works (one big, one medium, a row of small, then this browser's own game activity) → Writing (the latest posts and the planned titles) → Lately (heat map, this week, the latest log lines,
 // big numbers) → Goal (contact and footer). A stage with nothing to show is left out and the stage numbers close up; background lives on the About page.
 // Everything comes from the shared data; where the owner has not filled something in, the tile says so instead of inventing.
 import { loadSite, previewMedia } from '../core/site.js';
 import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, stageTag, reveal, heatMap, drawnCover, iconBox, miniTile, showcaseIntro, showcaseBleed, blocksFor, goalStage,
   latestFirst, extra, categoryOf, currentTheme, onTheme, themeClick, LOAD, badge, postRow, logRow } from './chapters.js';
+import { playActivityTile, keepPlayActivity } from './play-activity.js';
 
 const site = await loadSite({ ...LOAD, activity: true });
 mountChrome(site, { pageId: 'home' });
@@ -117,7 +118,8 @@ function render() {
     second && showcase(second, 'bleed'),
     ...small.slice(0, 2).map(p => miniTile(site, p)),
     catsTile,
-    ...small.slice(2).map(p => miniTile(site, p)))] });
+    ...small.slice(2).map(p => miniTile(site, p)),
+    playActivityTile(site))] });
 
   /* ---- writing ---- */
   let sWriting = null;
@@ -189,3 +191,4 @@ function placeholderPortrait() {
 }
 
 site.onLang(render);
+keepPlayActivity(site);

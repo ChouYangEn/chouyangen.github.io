@@ -13,6 +13,7 @@ A responsive, static personal portfolio for GitHub Pages. Built with plain HTML,
 - 小遊戲在 `games/<代號>/`、可以玩的筆記與模擬在 `playground/<代號>/`；`games/index.html` 是遊戲總覽（從資料列出全部，含介紹頁與外部遊戲）。
   加一個遊戲照 `core/README.md` 的「加一個遊戲」清單做；作品頁的預設排序把遊戲穿插在作品之間，規則也寫在那裡。
   有分數的遊戲有一個只存在玩家自己裝置的計分板（今日／歷來前 10 名、部分遊戲有每日關卡），沒有後端、不連網；說明在 `core/README.md` 的「計分板」。
+  玩家可以留名字（只存在自己的瀏覽器）；遊戲旁邊有一塊小計分板，遊戲介紹頁和首頁「作品」最後一格顯示這個瀏覽器自己的紀錄。看不到別人的紀錄，因為沒有後端。
 
 ## 用 studio 改網站內容
 
