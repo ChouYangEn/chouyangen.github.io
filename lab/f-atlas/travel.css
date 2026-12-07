@@ -1,0 +1,106 @@
+/* Atlas — the travel map (travel.html only). Built on the skins' colour variables; nothing here changes a colour theme.
+   Visited uses the skin's accent; wish gets a second colour per skin, picked so it never looks like the accent, and is also drawn
+   hollow (pins) and striped (countries) so the two never differ by colour alone. */
+:root { --tv-wish: #f2b45a; }
+:root[data-theme="light"] { --tv-wish: #a35800; }
+:root[data-skin="b"] { --tv-wish: #6cc3ff; }
+:root[data-skin="b"][data-theme="light"] { --tv-wish: #1f6fb8; }
+:root[data-skin="c"] { --tv-wish: #ff9a84; }
+:root[data-skin="c"][data-theme="light"] { --tv-wish: #b5422a; }
+:root[data-skin="d"] { --tv-wish: #6fd3d0; }
+:root[data-skin="d"][data-theme="light"] { --tv-wish: #116b68; }
+:root[data-skin="e"] { --tv-wish: #a9b8ff; }
+:root[data-skin="e"][data-theme="light"] { --tv-wish: #3d55c4; }
+.tv { --tv-visited: var(--acc); }
+
+.tv-sample-note { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 0; font-size: 14px; font-weight: 600; color: var(--mute); }
+
+/* the map tile: globe on the left, the story card on the right (stacked on narrow screens) */
+.tv-map { padding: 18px; }
+.tv-main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; align-items: stretch; }
+.tv-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.tv-globe-wrap { position: relative; }
+.tv-globe { position: relative; aspect-ratio: 1 / 1; max-height: 640px; width: 100%; margin: 0 auto; border-radius: var(--r-sm); overflow: hidden; }
+.tv-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; outline: none; -webkit-tap-highlight-color: transparent; }
+.tv-canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--acc); border-radius: var(--r-sm); }
+.tv-globe.is-over-place .tv-canvas { cursor: pointer; }
+.tv-globe.is-dragging .tv-canvas { cursor: grabbing; }
+.tv-globe.is-lost .tv-canvas { visibility: hidden; }
+.tv-hint { text-align: center; font-weight: 500; }
+.tv-noglobe { display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: var(--r-sm); box-shadow: inset 0 0 0 1.5px var(--line); }
+.tv-noglobe .tv-legend { position: static; align-self: flex-start; }
+
+/* pins: real buttons over the canvas; a 32px target around a 12px mark */
+.tv-pins { position: absolute; inset: 0; pointer-events: none; }
+.tv-pin { position: absolute; left: 0; top: 0; width: 32px; height: 32px; margin: -16px 0 0 -16px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; pointer-events: auto; will-change: transform; }
+.tv-pin[hidden] { display: none; }
+.tv-pin::before { content: ""; width: 12px; height: 12px; border-radius: 50%; transition: transform .15s; }
+.tv-pin.is-visited::before { background: var(--tv-visited); box-shadow: 0 0 0 2px var(--tile), 0 2px 6px rgb(0 0 0 / .35); }
+.tv-pin.is-wish::before { background: var(--tile); box-shadow: inset 0 0 0 3.5px var(--tv-wish), 0 0 0 2px var(--tile), 0 2px 6px rgb(0 0 0 / .35); }
+.tv-pin:hover::before, .tv-pin.is-on::before { transform: scale(1.3); }
+.tv-pin.is-on::before { outline: 2px solid var(--ink); outline-offset: 3px; }
+.tv-pin:focus-visible { outline: none; }
+.tv-pin:focus-visible::before { outline: 2px solid var(--acc); outline-offset: 3px; }
+.tv-pin-label { position: absolute; left: 50%; bottom: calc(100% - 2px); transform: translateX(-50%); padding: 3px 8px; border-radius: 6px; background: var(--inv); color: var(--on-inv); font-size: 12px; font-weight: 700; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.tv-pin:hover .tv-pin-label, .tv-pin:focus-visible .tv-pin-label, .tv-pin.is-on .tv-pin-label { opacity: 1; }
+
+/* zoom buttons and the legend, floating on the globe */
+.tv-tools { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+.tv-tool { width: 40px; height: 40px; border: 0; border-radius: 12px; background: var(--chip); color: var(--ink); font: 700 20px/1 var(--sans); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.tv-tool:hover { background: var(--soft); }
+.tv-tool:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.tv-legend { position: absolute; left: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; padding: 9px 12px; border-radius: 12px; background: var(--chip); box-shadow: inset 0 0 0 1px var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: 13px; font-weight: 700; color: var(--ink); }
+.tv-key { display: inline-flex; align-items: center; gap: 7px; }
+.tv-dot { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; }
+.tv-dot.is-visited { background: var(--tv-visited); }
+.tv-dot.is-wish { box-shadow: inset 0 0 0 3.5px var(--tv-wish); }
+.tv-sq { display: inline-block; flex: none; width: 16px; height: 11px; border-radius: 3px; }
+.tv-sq.is-visited { background: color-mix(in srgb, var(--tv-visited) 85%, var(--tile)); }
+.tv-sq.is-wish { background: repeating-linear-gradient(135deg, var(--tv-wish) 0 2.5px, color-mix(in srgb, var(--tv-wish) 30%, var(--tile)) 2.5px 5px); }
+
+/* the story card */
+.tv-card { min-width: 0; max-height: 640px; overflow: auto; padding: 22px; border-radius: var(--r-sm); background: var(--soft); display: flex; flex-direction: column; gap: 12px; }
+.tv-card-empty .tv-compass { --tv-visited: var(--acc); }
+.tv-card-empty { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; max-width: 30ch; }
+.tv-compass { position: relative; width: 52px; height: 52px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line); background: radial-gradient(ellipse 30% 50% at 50% 50%, transparent 0 96%, var(--line) 97% 100%, transparent 101%), linear-gradient(transparent calc(50% - .75px), var(--line) 0 calc(50% + .75px), transparent 0); }
+.tv-compass::before, .tv-compass::after { content: ""; position: absolute; width: 12px; height: 12px; border-radius: 50%; }
+.tv-compass::before { left: 9px; top: 11px; background: var(--tv-visited); box-shadow: 0 0 0 2px var(--soft); }
+.tv-compass::after { right: 8px; bottom: 10px; background: var(--soft); box-shadow: inset 0 0 0 3.5px var(--tv-wish), 0 0 0 2px var(--soft); }
+.tv-card-top { display: flex; align-items: center; gap: 8px; }
+.tv-status { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; }
+.tv-close { margin-left: auto; width: 36px; height: 36px; border: 0; border-radius: 10px; background: var(--tile); color: var(--ink); font: 700 20px/1 var(--sans); cursor: pointer; }
+.tv-close:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.tv-card-h { margin: 0; font-size: 26px; line-height: 1.3; font-weight: 800; letter-spacing: -.015em; outline: none; }
+.tv-sec { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.tv-sec .p + .p { margin-top: 6px; }
+
+/* the list: the same places as text */
+.tv-list { gap: 10px; }
+.tv-group { margin-top: 10px; }
+.tv-group-h { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; }
+.tv-rows { list-style: none; margin: 0; padding: 0; }
+.tv-rows li + li { border-top: 1px solid var(--line); }
+.tv-row { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 12px 6px; border-radius: 10px; }
+.tv-row:hover { background: var(--soft); }
+.tv-row:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.tv-row[aria-pressed="true"] { background: var(--soft); box-shadow: inset 3px 0 0 var(--acc); }
+.tv-row .p { display: block; }
+.tv-row-tags { display: flex; align-items: center; gap: 8px; flex: none; }
+.tv-credit { margin: 10px 0 0; font-weight: 500; color: var(--faint); }
+
+@media (max-width: 900px) {
+  .tv-main { grid-template-columns: minmax(0, 1fr); }
+  .tv-globe { max-width: 560px; }
+  .tv-card { max-height: none; }
+}
+@media (max-width: 600px) {
+  .tv-map { padding: 10px; }
+  .tv-legend { font-size: 12px; padding: 7px 10px; gap: 4px; }
+  .tv-tool { width: 36px; height: 36px; font-size: 18px; }
+  .tv-card { padding: 18px; }
+  .tv-card-h { font-size: 22px; }
+  .tv-row { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv-pin::before, .tv-pin-label { transition: none; }
+}
