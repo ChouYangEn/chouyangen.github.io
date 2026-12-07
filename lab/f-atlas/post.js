@@ -1,8 +1,9 @@
-// Atlas — one post (post.html?id=…): the title and facts, for a curated note the source card before the text, a line when the text is in the
-// other language, the body (core/markdown.js through site.postBody, no innerHTML), then related work and posts. A planned post says it is planned;
+// Atlas — one post (post.html?id=…): the title and facts, for a curated note the source card before the text, for a research post the ADR
+// summary card (context, options, decision, consequences, evidence) before the text, a line when the text is in the other language, the body
+// (core/markdown.js through site.postBody, no innerHTML), then related work and posts. A planned post says it is planned;
 // a missing body says the text is not up yet; an unknown id says there is no such post.
 import { loadSite } from '../../core/site.js';
-import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, badge, kindOf, topicName, postRow, postHref, extra, iconBox, keepTheme } from './chapters.js';
+import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, badge, kindOf, topicName, postRow, postHref, extra, iconBox, keepTheme, adrCard } from './chapters.js';
 
 const site = await loadSite(LOAD);
 mountChrome(site, { pageId: 'writing' });
@@ -29,7 +30,7 @@ async function render() {
     post.tested?.env && el('span', {}, `${t(copy.testedEnv)}：${post.tested.env}`),
     post.tested?.on && el('span', {}, `${t(copy.testedOn)} ${post.tested.on}`));
   const head = el('section', { class: 't c4 post-head', 'aria-labelledby': 'post-h' },
-    el('span', { class: 'k row gap-8' }, el('a', { href: 'writing.html' }, t(copy.sWriting)), ' / ', kindOf(site, post), post.sample && badge(site, 'sample'), post.planned && badge(site, 'planned', 'soft')),
+    el('span', { class: 'k row gap-8' }, el('a', { href: 'writing.html' }, t(copy.sWriting)), ' / ', kindOf(site, post), post.adr && badge(site, 'adrBadge', 'dashed'), post.sample && badge(site, 'sample'), post.planned && badge(site, 'planned', 'soft')),
     el('h1', { class: 'h-page', id: 'post-h' }, t(post.title), site.lang === 'en' && post.title.enMissing ? badge(site, 'zhOnly', 'soft') : null),
     post.summary && el('p', { class: 'lead' }, t(post.summary)),
     facts);
@@ -49,7 +50,7 @@ async function render() {
   // the body: fetched and rendered by core; planned and missing say so in words
   const bodyTile = el('article', { class: 't c4 post-body', 'aria-labelledby': 'post-h' }, el('div', { class: 'prose' }, el('p', { class: 'k' }, '…')));
   const related = relatedTiles(t);
-  paint([head, sourceCard, bodyTile, ...related, el('div', { class: 'sec-h' }, back)]);
+  paint([head, sourceCard, post.adr && adrCard(site, post.adr), bodyTile, ...related, el('div', { class: 'sec-h' }, back)]);
   const body = await site.postBody(post, { postUrl: id => postHref({ id }) });
   if (run !== drawn) return;
   const mail = extra(site).contact?.email;
@@ -66,7 +67,7 @@ function relatedTiles(t) {
   const work = post.refs.projects.map(s => site.projects.find(p => p.slug === s)).filter(Boolean);
   const posts = post.refs.posts.map(id => site.post(id)).filter(Boolean);
   return [
-    work.length && el('section', { class: `t ${posts.length ? 'c2' : 'c4'}` }, el('b', { class: 'tt' }, t(copy.relatedWork)),
+    work.length && el('section', { class: `t ${posts.length ? 'c2' : 'c4'} related-work` }, el('b', { class: 'tt' }, t(copy.relatedWork)),
       el('div', { class: 'list' }, work.map(p => el('a', { class: 'li', ...linkAttrs(site, p) }, iconBox(site, p, 'sm'), el('b', {}, t(p.title)), icons.up())))),
     posts.length && el('section', { class: `t ${work.length ? 'c2' : 'c4'} writing-tile` }, el('b', { class: 'tt' }, t(copy.relatedPosts)),
       el('div', { class: 'post-list' }, posts.map(p => postRow(site, p, { summary: false }))))].filter(Boolean);
