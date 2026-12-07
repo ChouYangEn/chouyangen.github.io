@@ -836,7 +836,10 @@
         "options": [
           {
             "name": { "zh": "人工點畫面、匯出 Excel 對照", "en": "Click through the screens by hand and compare Excel exports" },
-            "tradeoff": { "zh": "最接近使用者看到的結果；不能自動重跑。", "en": "Closest to what users see; cannot be re-run automatically." }
+            "tradeoff": {
+              "zh": "最接近使用者看到的結果；不能自動重跑。",
+              "en": "Closest to what users see; cannot be re-run automatically."
+            }
           },
           {
             "name": { "zh": "拿既有的 Web API 當標準答案", "en": "Use the existing Web API as the reference" },
@@ -926,7 +929,10 @@
               "zh": "回原始碼，把每個選項拆成取數形狀 × 計算模組 × 設定",
               "en": "Go back to the source and split each option into fetch shape × computation module × configuration"
             },
-            "tradeoff": { "zh": "成分是程式裡真的存在的東西；要逐檔讀。", "en": "The components really exist in the code; it means reading file by file." }
+            "tradeoff": {
+              "zh": "成分是程式裡真的存在的東西；要逐檔讀。",
+              "en": "The components really exist in the code; it means reading file by file."
+            }
           }
         ],
         "decision": {
@@ -1059,7 +1065,10 @@
           },
           {
             "name": { "zh": "兩張表全部配對都問 LLM", "en": "Ask the LLM about every pair of the two tables" },
-            "tradeoff": { "zh": "不必調門檻；N×M 對，費用與時間都不可行。", "en": "No thresholds to tune; N×M pairs, infeasible in cost and time." }
+            "tradeoff": {
+              "zh": "不必調門檻；N×M 對，費用與時間都不可行。",
+              "en": "No thresholds to tune; N×M pairs, infeasible in cost and time."
+            }
           },
           {
             "name": { "zh": "現成的紀錄連結（record linkage）套件", "en": "An off-the-shelf record-linkage package" },
@@ -1089,7 +1098,10 @@
         },
         "evidence": [
           {
-            "label": { "zh": "私有 repo：階梯設定與每一段的結果檔", "en": "Private repo: the ladder configuration and each stage's result files" },
+            "label": {
+              "zh": "私有 repo：階梯設定與每一段的結果檔",
+              "en": "Private repo: the ladder configuration and each stage's result files"
+            },
             "url": null
           },
           {
@@ -1169,7 +1181,10 @@
         },
         "evidence": [
           {
-            "label": { "zh": "原始碼：ChouYangEn/MegaStringComparingToolKit", "en": "Source: ChouYangEn/MegaStringComparingToolKit" },
+            "label": {
+              "zh": "原始碼：ChouYangEn/MegaStringComparingToolKit",
+              "en": "Source: ChouYangEn/MegaStringComparingToolKit"
+            },
             "url": "https://github.com/ChouYangEn/MegaStringComparingToolKit"
           },
           {
