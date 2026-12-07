@@ -858,12 +858,12 @@
       "id": "sky-hop",
       "label": { "zh": "天空跳躍", "en": "Sky Hop" },
       "text": {
-        "zh": "飛一台小小的快遞無人機穿過低多邊形的谷地小鎮，盡快鑽過 10 個圈。前傾加速、放手滑翔，無人機會保留慣性；地面上的影子和發光格線告訴你飛在哪裡。WebGL2，模型與音效都在程式裡生成，沒有外部素材。",
-        "en": "Fly a tiny courier drone over a low-poly valley town and hop through 10 rings as fast as you can. Lean to speed up, let go to glide; the drone keeps its momentum, and a shadow and glowing grid on the ground show where you are. WebGL2; models and sounds are generated in code, no external assets."
+        "zh": "開一台小小的快遞無人機飛過低多邊形的谷地小鎮，有兩種玩法。天空巡邏：沿著山谷一路巡邏，用泡泡戳破搗蛋的雲、烏鴉和風箏，收集星星累積連擊、撿強化，每關都有頭目，有每日關卡，還能解鎖新的泡泡槍。圈圈競速：盡快鑽過 10 個圈。WebGL2，模型與音效都在程式裡生成，沒有外部素材。",
+        "en": "Fly a tiny courier drone over a low-poly valley town, in two modes. Sky Patrol: patrol along the valley popping mischievous clouds, crows and kites with bubbles, grab stars to build combos, pick up power-ups, face a boss each stage, play the daily run and unlock new bubble guns. Ring Run: hop through 10 rings as fast as you can. WebGL2; models and sounds are generated in code, no external assets."
       },
       "controls": {
-        "zh": "WASD／方向鍵飛行，空白鍵上升、Shift 下降；手機用左搖桿和上下鍵。",
-        "en": "WASD or arrows to fly, Space to climb, Shift to dive; on a phone, the left stick and the up/down buttons."
+        "zh": "巡邏：WASD／方向鍵或滑鼠移動，自動發射，Shift 或左鍵旋轉擋子彈，空白鍵或右鍵放炸彈；手機在畫面上拖曳，旋轉和炸彈鍵。競速：WASD 飛行，空白鍵上升、Shift 下降；手機用左搖桿和上下鍵。",
+        "en": "Patrol: WASD, arrows or the mouse to move, it fires on its own, Shift or left-click to spin away bullets, Space or right-click for a bomb; on a phone, drag on the screen plus the SPIN and BOMB buttons. Ring Run: WASD to fly, Space to climb, Shift to dive; on a phone, the left stick and the up/down buttons."
       },
       "url": "games/sky-hop/",
       "placeholder": false,

@@ -24,6 +24,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
  * The games that keep a scoreboard. order: 'high' (more is better) or 'low' (less is better, e.g. a time trial);
  * unit: how the score reads ('points', 'time' in seconds, 'seeds' with a time tie-break); daily: the game offers "today's run".
  * Adding a game: one line here, then core/README.md "加一個遊戲" step 7.
+ * of: this row is another mode of that game (its own board, same page); the page switches with GameScores.mode().
  */
 export const GAMES = {
   'sky-hop': { order: 'low', unit: 'time', daily: false },
@@ -32,9 +33,12 @@ export const GAMES = {
   'snack-train': { order: 'high', unit: 'points', daily: true },
   'catch-star': { order: 'high', unit: 'points', daily: true },
   'sprout-crew': { order: 'high', unit: 'seeds', daily: false },
+  'sky-hop-patrol': { order: 'high', unit: 'points', daily: true, of: 'sky-hop' },
 };
 export const configOf = slug => (Object.hasOwn(GAMES, slug) ? GAMES[slug] : null);
 export const keyOf = slug => KEY_PREFIX + slug;
+/** A game's boards: its own slug first, then the rows that are its other modes. */
+export const modesOf = slug => (configOf(slug) ? [slug, ...Object.keys(GAMES).filter(k => GAMES[k].of === slug)] : []);
 
 /* ---------- days and the daily seed ---------- */
 

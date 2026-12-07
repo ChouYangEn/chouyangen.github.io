@@ -694,6 +694,7 @@ window.GameScores?.record({ score, time, combo, daily: round?.daily });   // 每
 ```
 
   `data-lang="doc"`：遊戲自己有中英切換（跟著 `<html lang>`）；`data-legacy`：遊戲以前自己存的最佳（數字或 `{ s, t }`），第一次會搬進計分板。結算卡加 `data-scores`；有每日關卡的在標題卡放一個 `<div data-daily></div>`。
+- **一個遊戲有好幾種模式**（像天空小跳的「圈圈競速」和「天空巡邏」）：每個模式一個計分板。`GAMES` 多加一行 `'<代號>-<模式>': { …, of: '<代號>' }`（`of` 指回遊戲本身；遊戲本身那行就是第一個模式），遊戲在換模式時呼叫 `window.GameScores?.mode?.('<代號>-<模式>', '模式名稱')`，之後的 `round`／`record`／面板都用那個模式的板子。`modesOf(代號)` 列出一個遊戲的所有板子。
 - **之後的線上榜**：`scores.js` 最後寫了介面（`submitScore`、`fetchBoard`）和研究裡的安全要求（只有兩個具名 POST、伺服器產生暱稱、Turnstile、限流、每日總量、開關、不收文字、不存 IP），細節見 `docs/research/20261207-game-scoreboard.md`。現在沒有任何實作；本機的紀錄永遠先存，線上只是加在旁邊。
 - 測試：`tests/scores.test.mjs`（每日種子固定、前 10 名排序、壞資料、大小上限、每個有分數的遊戲都接好、沒有 innerHTML 和網路）。
 
