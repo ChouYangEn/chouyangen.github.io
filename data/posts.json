@@ -1,6 +1,76 @@
 {
   "posts": [
     {
+      "id": "local-llm-behind-a-tunnel",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "把自己的模型接出去：通道、加密、中繼各換到什麼",
+        "en": "Putting My Own Model on the Wire: What the Tunnel, the Encryption and the Relay Each Buy"
+      },
+      "summary": {
+        "zh": "SYNOX 的 agent 迴圈很吃我的 Claude 訂閱用量，所以我把自己 GPU 上的模型開給外面用。記下三層設計各自換到什麼、付了什麼，以及資源有限時怎麼部署。",
+        "en": "SYNOX's agent loop burns through my Claude subscription, so I opened the model on my own GPU to outside users. What each of the three layers buys, what it costs, and how to deploy when resources are limited."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["local LLM", "security", "ADR"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["llm-gateway", "synox"], "posts": [] },
+      "adr": {
+        "context": {
+          "zh": "agent 每次請求都重送整段 context，SYNOX 接上 Claude 訂閱後用量消耗得很快。自己的 GPU 上有模型，但它只聽本機；家用網路沒有固定 IP，也不打算開 port。要把這個模型開給外面的使用者（別台機器上的 agent、少數幾個人）。",
+          "en": "An agent resends its whole context on every request, so SYNOX on a Claude subscription drains usage fast. There is a model on my own GPU, but it only listens locally; the home network has no fixed IP and no port is to be opened. The model should be served to users outside: agents on other machines and a few people."
+        },
+        "options": [
+          {
+            "name": { "zh": "直接把模型伺服器的 port 開出去", "en": "Expose the model server's port directly" },
+            "tradeoff": {
+              "zh": "最省事；但模型伺服器沒有驗證，連得到的人就能用 GPU，也沒有用量上限。",
+              "en": "The least work, but the model server has no authentication: whoever reaches it uses the GPU, with no usage limits."
+            }
+          },
+          {
+            "name": { "zh": "閘道＋通道，只做直連（明文）", "en": "Gateway plus tunnel, direct (plaintext) only" },
+            "tradeoff": {
+              "zh": "任何 OpenAI 相容工具都能用，用戶端不必安裝東西；但流量經 Cloudflare 的雲端網路轉送，TLS 在那裡終結，Cloudflare 與閘道都讀得到內容。",
+              "en": "Works with any OpenAI-compatible tool and needs nothing on the client, but traffic is routed over Cloudflare's network, where TLS terminates, so Cloudflare and the gateway can read the content."
+            }
+          },
+          {
+            "name": { "zh": "閘道＋通道，再加端對端加密的中繼", "en": "Gateway plus tunnel, plus an end-to-end encrypted relay" },
+            "tradeoff": {
+              "zh": "閘道與通道只看得到密文與中繼資料；代價是用戶端要裝外掛或 SDK、沒有真串流、多了金鑰要交付與輪替。",
+              "en": "The gateway and the tunnel see ciphertext and metadata only; the price is a plugin or SDK on the client, no true streaming, and keys to hand over and rotate."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "閘道留在本機、只綁 loopback；對外只靠一個指向 API 入口的 Cloudflare Tunnel，流量經 Cloudflare 的雲端網路轉送進來。直連與加密在同一個閘道並存，由每把 key 決定是否必須加密；每把 key 另有用量上限與排隊順位。",
+          "en": "The gateway stays local and binds to loopback only; its one way out is a Cloudflare Tunnel that points at the API listener, with traffic routed in over Cloudflare's network. Direct and encrypted routes share that gateway, and each key says whether encryption is required; each key also carries usage limits and a queue priority."
+        },
+        "consequences": {
+          "zh": "好處：不開 port、管理頁沒有對外路徑；加密時閘道不持有私鑰，只轉送密文。代價：請求沒有前向保密；解密端那台機器看得到明文；非串流請求受通道約 100 秒的限制，加密路線因此改用輪詢；多一組金鑰與一個用戶端外掛要維運。",
+          "en": "Gains: no open ports and no outside route to the admin page; in encrypted mode the gateway holds no private key and relays ciphertext only. Costs: requests have no forward secrecy; the decryptor machine sees plaintext; non-streaming requests hit the tunnel's limit of about 100 seconds, so the encrypted route polls instead; and there is a set of keys and a client plugin to operate."
+        },
+        "evidence": [
+          {
+            "label": { "zh": "原始碼：LocalLLMOutsiderProvider", "en": "Source: LocalLLMOutsiderProvider" },
+            "url": "https://github.com/ChouYangEn/LocalLLMOutsiderProvider"
+          },
+          {
+            "label": { "zh": "密碼設計與安全邊界（repo 文件）", "en": "Cryptographic design and security boundary (repo docs)" },
+            "url": "https://github.com/ChouYangEn/LocalLLMOutsiderProvider/blob/master-init/docs/secure/SECURITY.md"
+          },
+          {
+            "label": { "zh": "第一輪真機整合紀錄（2026-12）", "en": "First real-machine integration report (2026-12)" },
+            "url": "https://github.com/ChouYangEn/LocalLLMOutsiderProvider/blob/master-init/docs/FIELD_REPORT_2026-12.md"
+          }
+        ]
+      }
+    },
+    {
       "id": "one-worktree-per-agent",
       "kind": "article",
       "status": "published",
@@ -61,6 +131,41 @@
       "refs": { "projects": [], "posts": [] }
     },
     {
+      "id": "gates-over-agent-count",
+      "kind": "article",
+      "status": "published",
+      "title": { "zh": "閘門比 agent 數量重要", "en": "Gates Matter More Than Agent Count" },
+      "summary": {
+        "zh": "多開 agent 會多出產出，不會多出信心。測試基準、驗收清單、「沒全過不准合併」，以及 pass^k 為什麼讓我不再相信只過一次的檢查。",
+        "en": "More agents add output, not confidence. Baselines, acceptance checklists, \"not all green, not merged\", and why pass^k made me stop trusting a check that passed once."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["agents", "evals", "workflow"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["one-worktree-per-agent"] }
+    },
+    {
+      "id": "own-agent-loop",
+      "kind": "article",
+      "status": "published",
+      "title": {
+        "zh": "自己寫 agent loop 之後，我才懂框架在藏什麼",
+        "en": "What Writing My Own Agent Loop Taught Me About Frameworks"
+      },
+      "summary": {
+        "zh": "迴圈本身很短，藏在裡面的決定不少：什麼時候停、錯誤怎麼處理、回覆要長什麼樣子、模型該想多久。",
+        "en": "The loop itself is short; the decisions inside it are not: when to stop, what to do with errors, what shape a reply must have, and how long the model should think."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["agents", "structured outputs"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["gates-over-agent-count"] }
+    },
+    {
       "id": "sample-note",
       "kind": "note",
       "status": "published",
@@ -110,76 +215,6 @@
       }
     },
     {
-      "id": "sample-append-only-migrations",
-      "kind": "research",
-      "status": "published",
-      "sample": true,
-      "title": { "zh": "範例研究：為什麼資料庫遷移只加不改", "en": "Sample research: why database migrations only add, never edit" },
-      "summary": {
-        "zh": "範例，不是真的研究：用一個通用的技術題目示範研究專欄的格式（ADR 摘要卡＋正文）。",
-        "en": "A sample, not real research: a generic technical topic that shows the research column format (ADR summary card plus the text)."
-      },
-      "date": "2026-12-07",
-      "updated": null,
-      "topics": ["code"],
-      "tags": ["sample", "ADR"],
-      "langs": ["zh", "en"],
-      "refs": { "projects": ["synox"], "posts": [] },
-      "adr": {
-        "context": {
-          "zh": "資料庫的結構會跟著程式改。已經在別台機器或正式環境跑過的遷移檔，如果事後被改寫，各環境的結構就會悄悄分岔，而且查不出是哪一步造成的。",
-          "en": "The database schema changes along with the code. If a migration that has already run on another machine or in production is rewritten afterwards, environments drift apart silently and nobody can tell which step caused it."
-        },
-        "options": [
-          {
-            "name": { "zh": "直接修改舊的遷移檔", "en": "Edit the old migration in place" },
-            "tradeoff": {
-              "zh": "檔案少、看起來乾淨；但已經跑過的環境不會重跑，結構從此不一致。",
-              "en": "Fewer files and a tidy history, but environments that already ran it never run it again, so their schemas diverge."
-            }
-          },
-          {
-            "name": { "zh": "只新增遷移檔，不改舊的", "en": "Only add new migrations, never edit old ones" },
-            "tradeoff": {
-              "zh": "每個環境照同一串步驟走到同一個結果；代價是檔案變多，修正要另寫一個新的遷移。",
-              "en": "Every environment walks the same steps to the same result; the cost is more files, and a fix is a new migration of its own."
-            }
-          },
-          {
-            "name": { "zh": "每次從目前的結構重新產生整份", "en": "Regenerate the whole schema from the current model each time" },
-            "tradeoff": {
-              "zh": "不用管歷史；但已有資料的資料表無法安全地重建，資料搬移要另外處理。",
-              "en": "No history to manage, but tables that already hold data cannot be rebuilt safely, and moving the data becomes a separate problem."
-            }
-          }
-        ],
-        "decision": {
-          "zh": "只加不改：已經合併的遷移檔視為唯讀，任何修正都寫成新的遷移；需要改欄位時用「先擴充、再收斂」（expand / contract）分兩步走。",
-          "en": "Add, never edit: a merged migration is read-only and every fix is a new migration; changing a column goes in two steps, expand then contract."
-        },
-        "consequences": {
-          "zh": "好處是任何環境都能從零重播出同一個結構，出問題時看得出是哪一步；壞處是遷移檔會越來越多，久了可能需要定期把舊的壓成一份基準。",
-          "en": "Any environment can replay the same schema from zero, and a problem points at one step; the downside is a growing pile of migration files, which may need squashing into a baseline now and then."
-        },
-        "evidence": [
-          {
-            "label": {
-              "zh": "ADR 格式的出處：Michael Nygard〈Documenting Architecture Decisions〉",
-              "en": "Where the ADR format comes from: Michael Nygard, \"Documenting Architecture Decisions\""
-            },
-            "url": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
-          },
-          {
-            "label": {
-              "zh": "「先擴充、再收斂」的說明：Parallel Change（martinfowler.com）",
-              "en": "Expand then contract, explained: Parallel Change (martinfowler.com)"
-            },
-            "url": "https://martinfowler.com/bliki/ParallelChange.html"
-          }
-        ]
-      }
-    },
-    {
       "id": "agent-architecture",
       "kind": "article",
       "status": "planned",
@@ -190,8 +225,7 @@
       "topics": ["ai"],
       "tags": [],
       "langs": [],
-      "refs": { "projects": [], "posts": [] },
-      "series": { "id": "ai-path", "order": 1 }
+      "refs": { "projects": [], "posts": [] }
     },
     {
       "id": "mcp-basics",
@@ -204,8 +238,7 @@
       "topics": ["ai"],
       "tags": [],
       "langs": [],
-      "refs": { "projects": [], "posts": [] },
-      "series": { "id": "ai-path", "order": 2 }
+      "refs": { "projects": [], "posts": [] }
     },
     {
       "id": "design-patterns-path",
@@ -218,8 +251,7 @@
       "topics": ["ai", "code"],
       "tags": [],
       "langs": [],
-      "refs": { "projects": ["design-pattern-palace"], "posts": [] },
-      "series": { "id": "ai-path", "order": 3 }
+      "refs": { "projects": ["design-pattern-palace"], "posts": [] }
     },
     {
       "id": "server-setup-notes",

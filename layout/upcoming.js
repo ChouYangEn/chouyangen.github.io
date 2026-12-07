@@ -1,5 +1,5 @@
 // Site layout — upcoming games (data/site.json upcoming, core/games.js upcomingOf): one locked card each with name, one line, genre and status.
-// Used on Works (gallery.html, after the play area) and on the games hub (games/index.html, its own row). Not playable, links nowhere.
+// Used on Works (gallery.html, after the tiles) and on the games hub (games/index.html, its own row). Not playable, links nowhere.
 // The cover is the generated lock pattern (lockSvg) unless the entry says reveal: true and gives a cover image.
 import { el } from './chapters.js';
 import { upcomingOf, upcomingWords as W, lockSvg } from '../core/games.js';

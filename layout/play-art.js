@@ -1,5 +1,6 @@
-// The drawn preview for a game or playground (the repo keeps no images, except that the games hub now uses screenshots in assets/games/): one small SVG scene per play slot icon in data/site.json.
-// Shared by the works page (its play area) and the games hub (games/index.html). The colours come from the theme (chapters.css: .art …).
+// The drawn preview for a game or playground: one small SVG scene per play slot icon in data/site.json. The games hub (games/index.html) uses it
+// as the badge beside a game's title and as the picture of a game's intro view; a card's big picture is the real screenshot (the project's
+// cover, assets/games/<id>.webp), and the drawing stands in only while a game has none. The colours come from the theme (chapters.css: .art …).
 // A new icon needs a branch here; tests/robot-arm.test.mjs checks that every icon in site.json play has one.
 import { el } from './chapters.js';
 

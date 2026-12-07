@@ -128,6 +128,9 @@ export function validate(site, data, root = '.') {
     if (p.category === 'play') bad(!p.added, `${at}：小遊戲（分類 play）不寫加入日期，日期寫在遊戲資料夾的 README（Made: YYYY-MM-DD）`);
     if (p.deep != null) validateDeep(p.deep, at, errors, local);
     if (p.blurb != null) validateBlurb(p.blurb, at, errors);
+    if (p.icon != null) validateIcon(p.icon, at, errors, local);
+    if (p.showcase != null) bad(SHOWCASES.includes(p.showcase), `${at}：showcase 只能是 ${SHOWCASES.join(' 或 ')}`);
+    if (p.members != null) validateMembers(p.members, at, errors, local);
   }
 
   bad(both(site.intro), '網站文字：自我介紹的中文和英文都要填');
@@ -593,6 +596,41 @@ function validateBlurb(b, at, errors) {
   }
 }
 
+/** 首頁精選的兩種卡（docs/design/showcase-card-template.md）。 */
+export const SHOWCASES = ['intro', 'bleed'];
+const COLOR = /^#[0-9a-fA-F]{6}$/;
+/** 作品自己的標誌（icon）：logo 檔（.svg／.png／.webp，放網站裡）或 { glyph, fg?, bg? }。不能拿截圖（封面）當標誌。 */
+export function validateIcon(icon, at, errors, local) {
+  if (typeof icon === 'string') {
+    if (!/\.(svg|png|webp)$/i.test(icon)) return errors.push(`${at}：標誌（icon）檔要是 .svg、.png 或 .webp`);
+    if (/^assets\/covers\//.test(icon) || /\/media\//.test(icon)) errors.push(`${at}：標誌（icon）不能用截圖或封面，要用作品自己的 logo`);
+    return local(icon, `${at}的標誌`);
+  }
+  if (!icon || typeof icon !== 'object' || Array.isArray(icon)) return errors.push(`${at}：標誌（icon）要是檔案路徑或 { glyph, fg, bg }`);
+  for (const k of Object.keys(icon)) if (!['glyph', 'fg', 'bg'].includes(k)) errors.push(`${at}：標誌（icon）不認得「${k}」`);
+  if (typeof icon.glyph !== 'string' || !icon.glyph.trim() || [...icon.glyph.trim()].length > 2) errors.push(`${at}：標誌的 glyph 要是一到兩個字`);
+  for (const k of ['fg', 'bg']) if (icon[k] != null && !COLOR.test(icon[k])) errors.push(`${at}：標誌的 ${k} 要像 #2255D6`);
+}
+/** 合集（例如 PersonalToolZoo）裡的每一件：代號、中英標題與簡介、連結；icon、image（真的介面截圖）、version、tags、download（發佈頁，https://）可選。 */
+export function validateMembers(members, at, errors, local) {
+  if (!Array.isArray(members)) return errors.push(`${at}：members 要是一個清單`);
+  const ids = new Set();
+  for (const m of members) {
+    const mat = `${at}的「${m?.slug ?? '?'}」`;
+    if (!m || typeof m !== 'object') { errors.push(`${at}：members 裡有一筆格式壞了`); continue; }
+    if (!SLUG.test(m.slug ?? '') || ids.has(m.slug)) errors.push(`${mat}：代號要是唯一的小寫英文、數字和 -`);
+    ids.add(m.slug);
+    if (!both(m.title)) errors.push(`${mat}：中文和英文標題都要填`);
+    if (!both(m.summary)) errors.push(`${mat}：中文和英文簡介都要填`);
+    local(m.url, `${mat}的連結`);
+    if (m.image != null) local(m.image, `${mat}的截圖`);
+    if (m.download != null && !isRemote(m.download)) errors.push(`${mat}：下載連結（download）要是 https:// 開頭的網址`);
+    if (m.icon != null) validateIcon(m.icon, mat, errors, local);
+    if (m.tags != null && !(Array.isArray(m.tags) && m.tags.every(x => typeof x === 'string' && x.trim()))) errors.push(`${mat}：標籤格式不對`);
+    if (m.version != null && typeof m.version !== 'string') errors.push(`${mat}：version 要是文字`);
+  }
+}
+
 /** 深潛分頁（deep）的欄位；每個都可以不寫，缺的畫面寫「待補」。不認得的欄位會擋下，免得打錯字沒人發現。 */
 export const DEEP_KEYS = ['role', 'problem', 'constraints', 'pipeline', 'architecture', 'hardest', 'decisions', 'results', 'conventions', 'change', 'evidence'];
 
@@ -748,7 +786,7 @@ export function validatePosts(raw, site, data, root = '.') {
 
 /**
  * 專欄（data/columns.json）：系列的代號、文字、狀態，單集都要是 posts.json 裡的文章，而且那篇的 series 指回這個系列、order 是它的位置（從 1 算）。
- * 反過來，series.id 是某個系列的文章一定要列在那個系列的 episodes 裡。posts 是 posts.json 的原始內容。回傳錯誤清單。說明在 core/README.md「專欄」。
+ * 反過來，寫了 series 的文章一定要列在那個系列的 episodes 裡；series 只用在專欄，指到不存在的系列也擋。posts 是 posts.json 的原始內容。回傳錯誤清單。說明在 core/README.md「專欄」。
  */
 export function validateColumns(raw, posts) {
   const errors = [];
@@ -778,7 +816,9 @@ export function validateColumns(raw, posts) {
     }
   }
   for (const p of byId.values()) {
-    if (isObject(p.series) && seen.has(p.series.id)) bad(listed.get(p.id) === p.series.id, `文章「${zhOr(p.title, p.id)}」：series 指到系列「${p.series.id}」，但那個系列的 episodes 沒有列它`);
+    if (!isObject(p.series)) continue;
+    if (!seen.has(p.series.id)) errors.push(`文章「${zhOr(p.title, p.id)}」：series 只用在專欄，data/columns.json 沒有系列「${p.series.id}」（主題的學習路線寫在 site.json 的 topics[].path）`);
+    else bad(listed.get(p.id) === p.series.id, `文章「${zhOr(p.title, p.id)}」：series 指到系列「${p.series.id}」，但那個系列的 episodes 沒有列它`);
   }
   return errors;
 }

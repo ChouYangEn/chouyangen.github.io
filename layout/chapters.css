@@ -19,7 +19,7 @@
   color-scheme: light;
 }
 /* 1024–1280: a little less padding and type, and the elevator moves to the bottom bar before it can crowd the content */
-@media (max-width: 1280px) { :root { --pad: 22px; } .box { padding: 0 24px; } .h-hero { font-size: 38px; } .h-sec { font-size: 30px; } .contact-h { font-size: 32px; } .big .shot { width: 240px; top: 32px; right: 22px; } .big-text, .big .tags { max-width: calc(100% - 270px); } .stats .num, .counts .num { font-size: 34px; } }
+@media (max-width: 1280px) { :root { --pad: 22px; } .box { padding: 0 24px; } .h-hero { font-size: 38px; } .h-sec { font-size: 30px; } .contact-h { font-size: 32px; } .big .shot { width: 240px; top: 32px; right: 22px; } .big-text, .big .tags { max-width: calc(100% - 270px); } .stats .num { font-size: 34px; } }
 @media (max-width: 960px) { :root { --hdr: 76px; } }
 @media (max-width: 600px) { :root { --r: 22px; --pad: 20px; --hdr: 118px; } }
 
@@ -90,6 +90,14 @@ a.li:hover b, a.mk:hover b { color: var(--acc-t); }
 .icon-box.sm { width: 40px; height: 40px; border-radius: 12px; font-size: 15px; }
 .icon-box.xs { width: 28px; height: 28px; border-radius: 8px; font-size: 12px; }
 .icon-box img { width: 100%; height: 100%; object-fit: cover; }
+/* the project's own mark: a logo file fills the box; a glyph sits on the project's colour (iconBox in chapters.js) */
+.icon-box.has-logo { background: transparent; }
+.icon-box.has-logo img { object-fit: contain; }
+.icon-box.glyph { background: var(--ib-bg); color: var(--ib-fg); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
+/* a collection's members as a row of their marks (Works tile of a project with members) */
+.member-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.member-grid .t.member { gap: 8px; }
+.member .ver { font-variant-numeric: tabular-nums; }
 .icon-box.dashed { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--faint); }
 
 /* ---------- header ---------- */
@@ -361,9 +369,21 @@ a.doing:hover .doing-text { color: var(--ink); }
 
 /* ---------- gallery (the works wall) ---------- */
 .intro-tile { gap: 10px; }
-.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 14px; align-content: center; }
-.counts > div { display: flex; flex-direction: column; gap: 4px; }
-.counts .num { font-size: 40px; }
+/* the intro tile: the page's name and one line on the left, the search box on the right (below them on a phone) */
+.grid > .works-intro { min-height: 0; flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 18px 28px; flex-wrap: wrap; }
+.works-intro-text { display: flex; flex-direction: column; gap: 10px; min-width: 0; flex: 1 1 420px; }
+.works-intro .search { flex: 0 1 340px; height: 46px; padding: 0 18px; background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); }
+.works-intro .search:focus-within { box-shadow: inset 0 0 0 2px var(--acc); }
+.works-intro .search input { flex: 1; width: auto; font-size: 15px; }
+/* the filters: one labelled row of chips per facet (category, topic), the tag and sort selects beside the second row, then the count */
+.sec-h.wall-bar { padding-top: 20px; gap: 12px; }
+.facet { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; min-width: 0; }
+.facet[hidden] { display: none; }
+.facet-label { flex: none; min-width: 2.6em; }
+.chip:disabled { opacity: .45; cursor: default; }
+.chip:disabled:active { transform: none; }
+.wall-selects { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+.reset[hidden] { display: none; }
 .wall-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; width: 100%; }
 .peek-hint { font-size: 13px; }
 .search { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 999px; background: var(--tile); min-width: 0; }
@@ -373,12 +393,18 @@ a.doing:hover .doing-text { color: var(--ink); }
 .select { height: 38px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--tile); color: var(--mute); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 #wall { grid-auto-flow: dense; }
 .item { gap: 6px; }
-.item .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.item .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
 .item .name { font-size: 18px; }
 .item .name.bigname { font-size: 24px; }
-.item.has-bg > .item-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / .55), transparent 70%); mask-image: linear-gradient(to bottom, rgb(0 0 0 / .55), transparent 70%); pointer-events: none; }
-.item.has-bg > :not(.item-bg) { position: relative; z-index: 1; }
-.item.has-bg { padding-top: 150px; }
+/* a project with a real screenshot (cover) leads with it, edge to edge and unfaded; the icon below stays the project's own mark
+   (docs/design/showcase-card-template.md). Wide cards crop the picture to a band from its top, where a UI keeps its header. */
+.item-shot { display: block; flex: none; margin: calc(var(--pad) * -1) calc(var(--pad) * -1) 12px; aspect-ratio: 16 / 10; overflow: hidden; background: var(--soft); border-bottom: 1px solid var(--line); }
+.item-shot img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transition: transform .5s ease; }
+.item.c2 > .item-shot { aspect-ratio: 5 / 2; }
+a.item:hover .item-shot img, .item.is-peeking .item-shot img { transform: scale(1.03); }
+.wall-note { grid-column: 1 / -1; margin: 0; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; font-size: 14px; color: var(--mute); }
+.mood-lead { flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 600px) { .wall-selects { margin-left: 0; width: 100%; } .wall-selects .select { flex: 1; min-width: 0; } .wall-note { padding: 0 4px; } .mood-lead { justify-content: flex-start; } }
 .wall-empty { grid-column: 1 / -1; padding: 40px; text-align: center; color: var(--mute); }
 .wall-empty .pill { margin-top: 14px; }
 /* works in two moods (gallery.js): a heading per mood; plain row flow so no tile slips above the heading below it */
@@ -389,10 +415,8 @@ a.doing:hover .doing-text { color: var(--ink); }
 .item .blurb { font-size: 14.5px; line-height: 1.6; color: var(--ink); }
 .hard { gap: 8px; }
 .hard .name { margin: 0; line-height: 1.3; }
-.hard .meta { margin-top: auto; }
 .hard-line { margin: 4px 0 0; padding: 2px 0 2px 14px; box-shadow: inset 3px 0 0 var(--acc); display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; line-height: 1.65; color: var(--ink); }
-.hard .actions { padding-top: 10px; }
-.hard.has-bg > .item-bg { height: 170px; } /* the cover stays above the text: these cards carry more words than a plain tile */
+.hard .actions { padding-top: 10px; margin-top: auto; }
 .reset { background: none; border: 0; padding: 0; color: var(--mute); text-decoration: underline; cursor: pointer; font-size: 13px; }
 .reset:hover { color: var(--acc-t); }
 
@@ -472,6 +496,7 @@ html.peek-lock { overflow: hidden; }
 .case-pic .preview { background: transparent; }
 .case-pic .preview-still, .case-pic .preview-video { height: 100%; aspect-ratio: auto; object-fit: contain; object-position: 50% 50%; }
 .case-pic .drawn { height: 100%; }
+.grid > .case-pic.has-shot { min-height: 320px; } /* a real screenshot keeps its room even beside a short facts tile (e.g. a game) */
 @media (max-width: 600px) { .case-pic { min-height: 0; aspect-ratio: 16 / 10; } }
 .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14.5px; }
 .facts li { display: grid; grid-template-columns: 6rem 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
@@ -634,9 +659,7 @@ a.post-row:hover .post-title { color: var(--acc-t); }
 .cap-tile { gap: 10px; }
 .cap-tile.todo-tile .tt { color: var(--mute); }
 
-/* works: the play area. A tile per game with a drawn preview (the repo keeps no images); a placeholder is dashed and links nowhere. */
-.play-slot { gap: 12px; align-items: stretch; }
-.play-slot.todo-tile b { color: var(--mute); }
+/* the drawn preview of a game (layout/play-art.js): the badge on a games hub card and the picture of a game's intro view */
 .play-art { display: block; border-radius: var(--r-sm); overflow: hidden; background: var(--soft); aspect-ratio: 16 / 9; }
 .play-art .art { width: 100%; height: 100%; display: block; }
 .play-art.dashed { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
@@ -652,8 +675,6 @@ a.post-row:hover .post-title { color: var(--acc-t); }
 .art .cab { fill: var(--acc-t); } .art .wheel { fill: var(--ink); } .art .skid { fill: none; stroke: var(--mute); stroke-width: 2; stroke-linecap: round; }
 .art .star { fill: #f5c542; }
 .art .water { fill: color-mix(in srgb, var(--acc) 30%, var(--soft)); } .art .hull { fill: var(--tile); stroke: var(--ink); stroke-width: 1.5; } .art .sail { fill: var(--tile); stroke: var(--ink); stroke-width: 1.5; } .art .lamp { fill: #f2a541; }
-.art-drone .body, .art-drone .arm, .art-drone .rotor { transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); }
-.anim .play-slot:hover .art-drone .body, .anim .play-slot:hover .art-drone .arm, .anim .play-slot:hover .art-drone .rotor { transform: translateY(-3px); }
 
 /* the project page: a front for everyone and a deep-dive tab for engineers */
 .proj-head .h-page { font-size: 40px; }

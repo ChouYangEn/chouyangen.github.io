@@ -1,5 +1,6 @@
 // Site layout — the games hub (games/index.html): every game and playground from the data (data/site.json play joined with the play
-// projects in data/lab-projects.json; see core/games.js), each with its drawn preview, one line, how to play and a way in.
+// projects in data/lab-projects.json; see core/games.js), each with its gameplay screenshot (the project's cover; the drawn preview when there
+// is none yet), one line, how to play and a way in.
 // games/index.html?game=<slug> is one game's intro: title, preview, the pitch, the controls and "Start playing". A game with its own title
 // card is opened straight from the lists (its card is the intro); an external game opens only after a leave-the-site confirm.
 // The page lives one folder down and sets <base href="../">, so every relative address resolves from the site root like on the other pages;
@@ -60,8 +61,11 @@ function enterLink(g, cls) {
   return where.intro ? el('a', { class: cls, href: where.href }, t(words.start)) : startLink(g, cls);
 }
 
-/** The gameplay still captured from the running game (assets/games/<id>.webp, made with Playwright), shown in a little browser frame. */
-const shot = id => `assets/games/${id}.webp`;
+/** The gameplay still captured from the running game: the project's cover (assets/games/<id>.webp, made with Playwright), shown in a little
+    browser frame. The same picture leads the game's tile on Works. A game without one yet shows its drawn preview instead. */
+const shotOf = (g, title) => g.project.cover
+  ? el('img', { src: g.project.cover, alt: `${title} — ${t(words.shotAlt)}`, loading: 'lazy', decoding: 'async', width: 1280, height: 800 })
+  : el('span', { class: 'play-art' }, playArt(g.slot.icon, null));
 /** The drawn icon cropped to a small square badge beside the title. */
 function badge(icon) { const a = playArt(icon, null); a.setAttribute?.('preserveAspectRatio', 'xMidYMid slice'); return a; }
 function card(g) {
@@ -70,7 +74,7 @@ function card(g) {
   return el('article', { class: 't game-card', 'aria-labelledby': id, 'data-game': g.id },
     el('a', { class: 'game-shot', href: introHref(g.id), tabindex: '-1', 'aria-hidden': 'true' },
       el('span', { class: 'game-bar' }, el('i'), el('i'), el('i'), el('span', { class: 'game-url' }, host ?? '')),
-      el('img', { src: shot(g.id), alt: `${title} — ${t(words.shotAlt)}`, loading: 'lazy', decoding: 'async', width: 1280, height: 800 })),
+      shotOf(g, title)),
     el('div', { class: 'game-body' },
       el('h3', { class: 'tt game-title', id }, el('span', { class: 'play-art game-badge', 'aria-hidden': 'true' }, badge(s.icon)),
         el('a', { href: introHref(g.id) }, title)),
@@ -89,7 +93,7 @@ function listView() {
   document.title = `${site.name} — ${t(words.title)}`;
   return [el('div', { class: 'grid', style: 'padding-top:24px' },
     el('section', { class: 't c4 intro-tile', 'aria-labelledby': 'games-h' },
-      el('a', { class: 'k', href: 'gallery.html#play' }, t(copy.nav.gallery), ' · ', t(copy.playTitle)),
+      el('a', { class: 'k', href: 'gallery.html?category=play' }, '← ', t(copy.nav.gallery), ' · ', t(site.categories.find(c => c.id === 'play')?.label ?? copy.nav.gallery)),
       el('h1', { class: 'h-page', id: 'games-h' }, t(words.title)),
       el('p', { class: 'lead' }, t(words.lead))),
     ...group('game', words.games, words.gamesLead),

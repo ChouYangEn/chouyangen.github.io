@@ -2,7 +2,8 @@
 // The pages are the HTML files in the site root; their code and styles live here in layout/. Content and behaviour come from core/site.js;
 // this file only draws. Each stage is a scene of our own carrying a bento grid of tiles; an elevator on the side marks the stage you are on.
 // Eight themes (THEMES below, themes.css); day or night per theme, and a toggle opens a circle of the other one from where you clicked.
-import { el, linkAttrs, renderBlocks, reducedMotion } from '../core/site.js';
+import { el, linkAttrs, renderBlocks, reducedMotion, previewMedia } from '../core/site.js';
+import { gamesOf, playTarget, introHref } from '../core/games.js';
 export { el, linkAttrs, reducedMotion };
 
 const THEME_KEY = 'chapters-theme';   // day/night, a visitor preference remembered across visits (the key keeps its old name so earlier choices stay)
@@ -96,8 +97,8 @@ export const copy = {
   otherTopics: { zh: '其他主題', en: 'Other topics' },
   // about page (the ability cards, radar and tools table have their words in about-cards.js)
   backgroundTitle: { zh: '背景', en: 'Background' }, backgroundLead: { zh: '經歷、學歷與比賽，放在最後。', en: 'Experience, education and competitions, kept for the end.' },
-  // works page: the play area
-  playTitle: { zh: '小遊戲區', en: 'Play' }, allGames: { zh: '所有遊戲', en: 'All games' }, playLead: { zh: '可以直接在這裡玩的小遊戲，都是為這個網站寫的，沒有外部程式庫或素材。', en: 'Small games you can play right here, all written for this site with no libraries or external assets.' },
+  // the link to the games hub (works page, footer)
+  allGames: { zh: '所有遊戲', en: 'All games' }, howToPlay: { zh: '怎麼玩', en: 'How to play' },
   topicAll: { zh: '全部主題', en: 'All topics' },
   // footer columns
   colWorks: { zh: '作品', en: 'Works' }, colWriting: { zh: '寫的東西', en: 'Writing' }, colAbout: { zh: '關於', en: 'About' }, featuredLink: { zh: '代表作', en: 'Featured' },
@@ -488,9 +489,56 @@ export function drawnCover(site, project) {
   return svg('0 0 320 200', `<rect class="paper" width="320" height="200"/><circle class="shape" cx="${cx}" cy="${cy}" r="${r}"/><rect class="shape-2" x="${(hash % 60) - 20}" y="110" width="${140 + hash % 60}" height="120" rx="24" transform="rotate(-8 100 170)"/>
     <text class="initial" x="26" y="166">${title.trim().charAt(0).toUpperCase()}</text>`, { class: 'drawn', role: 'img', 'aria-label': title });
 }
-/** A small square mark for a project: its cover cropped, or its initial. */
-export const iconBox = (site, project, size = '') => el('span', { class: `icon-box ${size}`.trim(), 'aria-hidden': 'true' },
-  project.cover ? el('img', { src: project.cover, alt: '', loading: 'lazy', decoding: 'async' }) : site.t(project.title).trim().charAt(0).toUpperCase());
+/* ---------- a project's own mark (data field `icon`; see docs/design/showcase-card-template.md) ----------
+   icon: "assets/icons/x.svg" (a logo file) | { glyph: "順", fg: "#2255D6", bg: "#FFFFFF" } (a styled character) | missing.
+   Missing → the title's first character on a colour picked from the slug, so every project keeps the same colour.
+   Never the screenshot: the cover is the picture of the UI, the icon is the project's face. */
+const ICON_COLORS = ['#2563eb', '#0f766e', '#b45309', '#7c3aed', '#be123c', '#0369a1', '#4d7c0f', '#a21caf', '#c2410c', '#475569'];
+export const iconColor = slug => ICON_COLORS[[...String(slug ?? '')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7) % ICON_COLORS.length];
+export function iconBox(site, project, size = '') {
+  const ic = project.icon;
+  const box = el('span', { class: `icon-box ${size}`.trim(), 'aria-hidden': 'true' });
+  if (typeof ic === 'string' && ic) {
+    box.classList.add('has-logo');
+    box.append(el('img', { src: ic, alt: '', loading: 'lazy', decoding: 'async' }));
+    return box;
+  }
+  const spec = ic && typeof ic === 'object' ? ic : {};
+  box.classList.add('glyph');
+  box.style.setProperty('--ib-bg', spec.bg ?? iconColor(project.slug));
+  box.style.setProperty('--ib-fg', spec.fg ?? '#ffffff');
+  box.textContent = spec.glyph ?? site.t(project.title).trim().charAt(0).toUpperCase();
+  return box;
+}
+
+/* ---------- the two showcase cards (canonical; docs/design/showcase-card-template.md) ----------
+   showcaseIntro: logo + title + meta, summary, tag chips, buttons (open / source / deep dive), the screenshot (or clip) on the right.
+   showcaseBleed: a dark card, the screenshot fills it as background, title + summary + open overlaid.
+   Both take a project (or a collection member, see core/site.js) and read only data. */
+const openLabelOf = (site, p) => p.type === 'game' ? site.t(copy.play) : site.t(copy.openIt);
+export function showcaseIntro(site, p, { deep = Boolean(p.deep), meta = null } = {}) {
+  const t = (k, v) => site.t(k, v), id = `big-${p.slug}`;
+  return el('article', { class: 't c2 r2 big showcase-intro', 'aria-labelledby': id },
+    el('div', { class: 'row' }, iconBox(site, p), el('div', { class: 'col gap-6' }, el('b', { class: 'name', id }, t(p.title)),
+      el('span', { class: 'k' }, meta ?? [categoryOf(site, p), p.added ? p.added.slice(0, 4) : ''].filter(Boolean).join(' · ')))),
+    el('p', { class: 'p big-text', style: 'margin-top:8px' }, t(p.summary)),
+    el('div', { class: 'tags' }, (p.tags ?? []).map(s => el('span', { class: 'tag' }, s))),
+    el('div', { class: 'shot hide-m' }, previewMedia(site, p, { cover: p.cover ? undefined : drawnCover(site, p) })),
+    el('div', { class: 'actions row gap-8', style: 'margin-top:auto;flex-wrap:wrap' },
+      el('a', { class: 'pill pill-dark pill-sm', ...linkAttrs(site, p) }, openLabelOf(site, p), p.external && el('span', { class: 'ext-mark' })),
+      p.repo && p.repo !== p.url && el('a', { class: 'pill pill-line pill-sm', ...linkAttrs(site, p.repo) }, t(copy.source), el('span', { class: 'ext-mark' })),
+      deep && el('a', { class: 'pill pill-soft pill-sm', href: `project.html?id=${p.slug}#deep` }, t(copy.deepDive))));
+}
+export function showcaseBleed(site, p, { meta = null } = {}) {
+  const t = (k, v) => site.t(k, v);
+  return el('a', { class: 't c2 shot-tile showcase-bleed', ...linkAttrs(site, p), 'aria-label': `${openLabelOf(site, p)}：${t(p.title)}` },
+    p.cover ? el('img', { class: 'shot-img', src: p.cover, alt: '', loading: 'lazy', decoding: 'async' }) : el('span', { class: 'shot-img' }, drawnCover(site, p)),
+    el('div', { class: 'col shot-text' },
+      el('span', { class: 'k' }, meta ?? categoryOf(site, p)),
+      el('b', { class: 'name tt' }, t(p.title)),
+      el('p', { class: 'p', style: 'font-size:14px' }, t(p.summary)),
+      el('span', { class: 'pill pill-line pill-sm', style: 'margin-top:auto;align-self:flex-start' }, openLabelOf(site, p))));
+}
 
 /* ---------- the works-wall peek: a card beside the tile on hover (desktop), a sheet on touch ---------- */
 let peekState = null;
@@ -559,7 +607,13 @@ export function mountPeek(site, tiles) {
   peek.addEventListener('focusout', e => { if (!peek.classList.contains('is-sheet') && !peek.contains(e.relatedTarget) && e.relatedTarget !== active) closeSoon(); });
   peekState = { stop() { removeEventListener('keydown', onKey); removeEventListener('scroll', onScroll); removeEventListener('resize', close); } };
 }
-/** The content of a peek card for one project. */
+/** A game's intro view on the games hub, when the game's own link does not already go there (core/games.js playTarget); otherwise null. */
+function introOf(site, project) {
+  if (project.category !== 'play') return null;
+  const game = gamesOf(site.play, site.projects).find(g => g.id === project.slug);
+  return game && !playTarget(game).intro ? new URL(`../${introHref(game.id)}`, import.meta.url).href : null;
+}
+/** The content of a peek card for one project: the picture, the words, and every link the project has (open, source, deep dive, how to play). */
 export function peekCard(site, project) {
   const t = (k, v) => site.t(k, v), title = t(project.title);
   return el('div', { class: 'peek-inner' },
@@ -573,7 +627,9 @@ export function peekCard(site, project) {
       el('div', { class: 'peek-actions' },
         el('a', { class: 'pill pill-dark pill-sm', ...linkAttrs(site, project) }, project.type === 'game' ? t(copy.play) : t(copy.openIt), project.external && el('span', { class: 'ext-mark' })),
         project.repo && project.repo !== project.url && el('a', { class: 'pill pill-line pill-sm', ...linkAttrs(site, project.repo) }, t(copy.source), el('span', { class: 'ext-mark' })),
-        project.deep && el('a', { class: 'pill pill-soft pill-sm', href: `project.html?id=${project.slug}#deep` }, t(copy.deepDive))),
+        project.deep && el('a', { class: 'pill pill-soft pill-sm', href: `project.html?id=${project.slug}#deep` }, t(copy.deepDive)),
+        // a game that opens straight into play (its own title card) still has an intro on the games hub: the controls and the visitor's best
+        introOf(site, project) && el('a', { class: 'pill pill-soft pill-sm', href: introOf(site, project) }, t(copy.howToPlay))),
       project.added && el('p', { class: 'peek-note' }, `${t(copy.added)} · ${project.added}`)));
 }
 

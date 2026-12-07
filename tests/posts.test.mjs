@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildPosts, filterPosts, bodyFile, bilingual, yearsOf, buildAdr } from '../core/posts.js';
-import { buildLog, ownerEntries, buildCategories, pageWeeks, PAGE_SIZE, foldMonths } from '../core/log.js';
+import { buildLog, ownerEntries, buildCategories, pageWeeks, PAGE_SIZE, foldMonths, collapseCommits } from '../core/log.js';
 import { buildTopics } from '../core/topics.js';
 import { buildActivity } from '../core/activity.js';
 import { pageListed } from '../core/site.js';
@@ -176,4 +176,17 @@ test('approx entries keep their flag; foldMonths groups by year then month, newe
   assert.deepEqual(years.map(y => [y.year, y.n]), [['2026', 2], ['2025', 1]]);
   assert.deepEqual(years[0].months.map(m => m.month), ['2026-07', '2026-06'], 'a week across two months is split by entry date');
   assert.deepEqual(foldMonths([]), []);
+});
+
+test('collapseCommits: one row per repo per month, hand-written entries untouched', () => {
+  const gh = (date, count) => ({ date, source: 'github', type: 'commits', repo: 'me/synox', count, name: { zh: 'SYNOX', en: 'SYNOX' }, text: {}, refs: { projects: [], posts: [] } });
+  const own = { date: '2026-12-01', source: 'owner', text: { zh: '手寫', en: 'mine' }, refs: { projects: [], posts: [] } };
+  const out = collapseCommits([gh('2026-12-03', 2), own, gh('2026-12-05', 3)], '2026-12');
+  assert.equal(out.length, 2);
+  const row = out.find(e => e.collapsed);
+  assert.equal(row.count, 5);
+  assert.equal(row.date, '2026-12-05');
+  assert.match(row.text.zh, /本月 5 個 commit/);
+  assert.equal(row.url, 'https://github.com/me/synox/commits');
+  assert.ok(out.includes(own));
 });
