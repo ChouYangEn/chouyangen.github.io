@@ -35,11 +35,12 @@ test('identity, capabilities and the play slots are optional but checked', () =>
   const [site, data] = fresh();
   const s = { ...site, identity: { text: { zh: '一句', en: 'A line' }, draft: true },
     capabilities: [{ id: 'eng', label: { zh: '工程', en: 'Engineering' }, text: null, placeholder: true }],
-    play: [{ id: 'game-1', label: { zh: '小遊戲 1（待補）', en: 'Game 1 (to be added)' }, text: null, url: null, placeholder: true }] };
+    // the real games keep their slots (every play project needs one); a placeholder slot needs no project
+    play: [...site.play, { id: 'game-1', label: { zh: '小遊戲 1（待補）', en: 'Game 1 (to be added)' }, text: null, url: null, placeholder: true }] };
   assert.deepEqual(validate(s, data), []);
   s.identity.text.en = '';
   s.capabilities.push({ id: 'eng', label: { zh: 'x', en: 'x' } });
-  s.play[0].url = 'javascript:alert(1)';
+  s.play.at(-1).url = 'javascript:alert(1)';
   assert.equal(validate(s, data).length, 3);
 });
 

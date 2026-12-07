@@ -123,6 +123,8 @@ export function validate(site, data, root = '.') {
     if (p.preview != null) validatePreview(p.preview, at, errors, local);
     if (p.repo) bad(isRemote(p.repo), `${at}：原始碼網址要是 https:// 開頭`);
     if (p.added) bad(/^\d{4}-\d{2}-\d{2}$/.test(p.added), `${at}：加入日期要像 2026-12-03`);
+    // games and playgrounds take no part in the date order (core/gallery.js interleave); their date is in the game's own README
+    if (p.category === 'play') bad(!p.added, `${at}：小遊戲（分類 play）不寫加入日期，日期寫在遊戲資料夾的 README（Made: YYYY-MM-DD）`);
     if (p.deep != null) validateDeep(p.deep, at, errors, local);
     if (p.blurb != null) validateBlurb(p.blurb, at, errors);
   }
@@ -135,6 +137,7 @@ export function validate(site, data, root = '.') {
   validateActivitySettings(site, data, errors);
   validateTopics(site, errors);
   validateExtras(site, errors, local);
+  validateGames(site, data, errors, root);
   validateAbout(site, data, errors);
 
   const pages = new Set();
@@ -392,7 +395,35 @@ function validateExtras(site, errors, local) {
       if (c.url != null) local(c.url, `${at}的連結`);
       bad(c.placeholder === undefined || typeof c.placeholder === 'boolean', `${at}：「待補」只能是 true 或 false`);
       bad(c.icon === undefined || typeof c.icon === 'string' && SLUG.test(c.icon), `${at}：icon 要是一個小寫英文的名字（例如 drone），不要就不寫`);
+      if (key === 'play' && c.controls != null) bad(both(c.controls), `${at}：操作提示（controls）要中英文都填，不要就不寫`);
     }
+  }
+}
+
+/**
+ * 每個遊戲（data/lab-projects.json 裡分類 play 的作品）這幾樣要對得上（見 core/README.md「加一個遊戲」）：自己的資料夾（url）、
+ * 資料夾裡的 README.md、作品清單的一筆、site.json play 的一格（id＝作品代號、url 一樣、不是待補、有 icon 和 controls）。
+ * 反過來，play 裡不是待補的格子也要在作品清單裡有一筆。沒有 play 分類或 site.play 時不檢查。
+ */
+function validateGames(site, data, errors, root) {
+  if (!Array.isArray(site.play) || !Object.hasOwn(data.categories, 'play')) return;
+  const bad = (ok, message) => { if (!ok) errors.push(message); };
+  const games = data.projects.filter(p => isObject(p) && p.category === 'play');
+  for (const p of games) {
+    const at = `遊戲「${zhOr(p.title, p.slug)}」`;
+    const slot = site.play.find(s => isObject(s) && s.id === p.slug);
+    if (!slot) { errors.push(`${at}：site.json 的 play 也要有一格，id 寫 ${p.slug}`); continue; }
+    bad(slot.url === p.url, `${at}：site.json play 那一格的 url 要跟作品清單一樣（${p.url}）`);
+    bad(slot.placeholder !== true, `${at}：site.json play 那一格不能是待補`);
+    bad(typeof slot.icon === 'string' && slot.icon !== '', `${at}：site.json play 那一格要有 icon（遊戲總覽和作品頁的小圖）`);
+    bad(both(slot.controls), `${at}：site.json play 那一格要有操作提示 controls（中英文）`);
+    if (safeUrl(p.url) && !isRemote(p.url) && p.url.endsWith('/')) {
+      bad(existsSync(join(root, fileOf(p.url), 'README.md')), `${at}：資料夾 ${p.url} 裡要有 README.md（玩法、操作和日期）`);
+    }
+  }
+  for (const s of site.play) {
+    if (!isObject(s) || s.placeholder || !s.url) continue;
+    bad(games.some(p => p.slug === s.id), `小遊戲區「${zhOr(s.label, s.id)}」：作品清單裡也要有一筆分類 play、代號 ${s.id} 的作品`);
   }
 }
 

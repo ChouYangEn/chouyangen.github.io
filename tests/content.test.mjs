@@ -118,10 +118,24 @@ test('a project may carry a one-line blurb: both languages, one line, short', ()
 });
 test('play slots may carry an icon name', () => {
   const [site, data] = fresh();
-  site.play = [{ id: 'g', label: { zh: '遊', en: 'Game' }, text: null, url: 'games/sky-hop/', placeholder: false, icon: 'drone' }];
-  assert.deepEqual(validate(site, data), []);
   site.play[0].icon = 'Not Valid';
   assert.equal(validate(site, data).length, 1);
+});
+test('each game has a folder with a README, a project entry and a play slot with icon and controls', () => {
+  const fail = change => { const [site, data] = fresh(); change(site, data); return validate(site, data).join('\n'); };
+  const game = (data, slug = 'sky-hop') => data.projects.find(p => p.slug === slug);
+  assert.match(fail((s, d) => { game(d).added = '2026-12-07'; }), /小遊戲（分類 play）不寫加入日期/);
+  assert.match(fail(s => { s.play = s.play.filter(x => x.id !== 'sky-hop'); }), /天空跳躍」：site\.json 的 play 也要有一格/);
+  assert.match(fail(s => { s.play.push({ id: 'lonely', label: { zh: '孤單', en: 'Lonely' }, text: null, url: 'games/sky-hop/', placeholder: false, icon: 'drone',
+    controls: { zh: '方向鍵', en: 'Arrows' } }); }), /孤單」：作品清單裡也要有一筆/);
+  assert.match(fail(s => { s.play[0].url = 'games/tiny-drive/'; }), /url 要跟作品清單一樣/);
+  assert.match(fail(s => { delete s.play[0].icon; }), /要有 icon/);
+  assert.match(fail(s => { delete s.play[0].controls; }), /要有操作提示 controls/);
+  assert.match(fail(s => { s.play[0].controls.en = ''; }), /操作提示（controls）要中英文都填/);
+  // a game whose folder has no README (apps/guitar/ has none)
+  assert.match(fail((s, d) => { game(d).url = 'apps/guitar/'; s.play[0].url = 'apps/guitar/'; }), /apps\/guitar\/ 裡要有 README\.md/);
+  // a placeholder slot needs no project
+  assert.equal(fail(s => { s.play.push({ id: 'soon', label: { zh: '之後', en: 'Later' }, text: null, url: null, placeholder: true }); }), '');
 });
 test('non UTF-8 pages keep every byte', () => {
   const big5 = Buffer.from([0x3c, 0x21, 0x64, 0x6f, 0x63, 0x74, 0x79, 0x70, 0x65, 0x3e, 0xa4, 0xa4, 0xa4, 0xe5]);
