@@ -31,6 +31,9 @@ const words = {
   notFound: { zh: '找不到這個遊戲。', en: 'This game is not here.' },
   count: { zh: '{n} 個', en: '{n}' },
   best: { zh: '你的最佳', en: 'Your best' },
+  shotAlt: { zh: '遊戲畫面截圖', en: 'gameplay screenshot' },
+  kindGame: { zh: '小遊戲', en: 'Game' },
+  kindPlay: { zh: '互動模擬', en: 'Playground' },
 };
 const t = (k, v) => site.t(k, v);
 const games = gamesOf(site.play, site.projects);
@@ -39,7 +42,7 @@ const storage = (() => { try { return window.localStorage; } catch { return null
 /** "Your best" from this browser's scoreboard, or nothing when the game has no board or no run yet. */
 function bestLine(g) {
   const config = configOf(g.id), best = config && readBest(storage, g.id);
-  return best ? el('p', { class: 'game-best' }, el('span', { class: 'k' }, t(words.best)), el('span', { class: 'game-best-v' }, formatScore(config, best, site.lang))) : null;
+  return best ? el('span', { class: 'game-best' }, el('span', { class: 'k' }, t(words.best)), el('span', { class: 'game-best-v' }, formatScore(config, best, site.lang))) : null;
 }
 
 /** "Start playing": an external game asks first; a site game opens in the project viewer (Ctrl/middle click as a normal link). */
@@ -56,22 +59,31 @@ function enterLink(g, cls) {
   return where.intro ? el('a', { class: cls, href: where.href }, t(words.start)) : startLink(g, cls);
 }
 
+/** The gameplay still captured from the running game (assets/games/<id>.webp, made with Playwright), shown in a little browser frame. */
+const shot = id => `assets/games/${id}.webp`;
+/** The drawn icon cropped to a small square badge beside the title. */
+function badge(icon) { const a = playArt(icon, null); a.setAttribute?.('preserveAspectRatio', 'xMidYMid slice'); return a; }
 function card(g) {
   const s = g.slot, title = t(s.label), id = `game-${g.id}`;
-  return el('article', { class: 't c2 game-card', 'aria-labelledby': id, 'data-game': g.id },
-    el('a', { class: 'play-art', href: introHref(g.id), tabindex: '-1', 'aria-hidden': 'true' }, playArt(s.icon, null)),
-    el('h3', { class: 'tt', id }, el('a', { href: introHref(g.id) }, title), g.external ? el('span', { class: 'k game-ext' }, t(words.external)) : null),
-    el('p', { class: 'p' }, t(g.project.summary)),
-    el('p', { class: 'game-controls' }, el('span', { class: 'k' }, t(words.controls)), el('span', {}, t(s.controls))),
-    bestLine(g),
-    el('div', { class: 'actions mt-auto' }, enterLink(g, 'pill pill-dark pill-sm'), el('a', { class: 'pill pill-soft pill-sm', href: introHref(g.id) }, t(words.about))));
+  const host = g.external ? externalHost(g.url, location.origin) : s.url.replace(/\/$/, '');
+  return el('article', { class: 't game-card', 'aria-labelledby': id, 'data-game': g.id },
+    el('a', { class: 'game-shot', href: introHref(g.id), tabindex: '-1', 'aria-hidden': 'true' },
+      el('span', { class: 'game-bar' }, el('i'), el('i'), el('i'), el('span', { class: 'game-url' }, host ?? '')),
+      el('img', { src: shot(g.id), alt: `${title} — ${t(words.shotAlt)}`, loading: 'lazy', decoding: 'async', width: 1280, height: 800 })),
+    el('div', { class: 'game-body' },
+      el('h3', { class: 'tt game-title', id }, el('span', { class: 'play-art game-badge', 'aria-hidden': 'true' }, badge(s.icon)),
+        el('a', { href: introHref(g.id) }, title)),
+      el('p', { class: 'p' }, t(g.project.summary)),
+      el('p', { class: 'game-meta' }, el('span', { class: 'game-chip' }, t(g.kind === 'game' ? words.kindGame : words.kindPlay)),
+        g.external ? el('span', { class: 'game-chip' }, t(words.external)) : null, bestLine(g)),
+      el('div', { class: 'actions mt-auto' }, enterLink(g, 'pill pill-dark game-play'), el('a', { class: 'pill pill-soft pill-sm', href: introHref(g.id) }, t(words.about)))));
 }
 
 function listView() {
   const group = (kind, title, lead) => {
     const list = games.filter(g => g.kind === kind);
     return list.length ? [el('div', { class: 'sec-h', id: `games-${kind}` }, el('div', { class: 'stack' }, el('h2', { class: 'h-sec' }, t(title), ' ', el('span', { class: 'k' }, t(words.count, { n: list.length })))), el('span', { class: 'k' }, t(lead))),
-      ...list.map(card)] : [];
+      el('div', { class: 'c4 games-grid' }, ...list.map(card))] : [];
   };
   document.title = `${site.name} — ${t(words.title)}`;
   return [el('div', { class: 'grid', style: 'padding-top:24px' },

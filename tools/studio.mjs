@@ -258,14 +258,22 @@ export async function startStudio({ root = '.', port = 8010, previewPort, maxVid
 
     // 先收進暫存資料夾，全部收齊才搬進 apps/<slug>/。
     const stage = join(backups, `incoming-${randomBytes(6).toString('hex')}`);
+    let out; // 目前正在寫的檔案；中途出錯時要等它關好，才能刪掉暫存資料夾
     try {
       for (const f of files) {
         const target = join(stage, ...f.path.split('/'));
         mkdirSync(dirname(target), { recursive: true });
-        const out = createWriteStream(target);
-        await input.take(f.size, async part => { if (!out.write(part)) await once(out, 'drain'); });
-        out.end();
-        await once(out, 'close');
+        const file = out = createWriteStream(target);
+        let failure;
+        file.on('error', e => { failure ??= e; });
+        const done = new Promise(r => file.once('close', r));
+        await input.take(f.size, async part => {
+          if (failure) throw failure;
+          if (!file.write(part)) await Promise.race([new Promise(r => file.once('drain', r)), done]);
+        });
+        file.end();
+        await done;
+        if (failure) throw failure;
       }
       if (await input.rest()) throw new Refusal(400, '上傳的內容比清單多，請再試一次。');
       const index = join(stage, 'index.html');
@@ -295,6 +303,8 @@ export async function startStudio({ root = '.', port = 8010, previewPort, maxVid
       }
       return { slug, files: files.length, entry: newEntry(disk('projects').data, slug, page.html), warnings };
     } finally {
+      // createWriteStream 是非同步才開檔的；沒收尾就刪資料夾，它之後開檔會噴 ENOENT。
+      if (out && !out.closed) { const closed = new Promise(r => out.once('close', r)); out.destroy(); await closed; }
       rmSync(stage, { recursive: true, force: true });
     }
   }
