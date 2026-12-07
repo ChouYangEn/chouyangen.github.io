@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>平衡小機器人 · Balance Bot</title>
+<meta name="description" content="A two-wheeled self-balancing robot you can push around, with PID and LQR controllers and the control maths written out step by step. Learning notes.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect x=%225%22 y=%221%22 width=%226%22 height=%229%22 rx=%222%22 fill=%22%23ff7a3d%22/%3E%3Ccircle cx=%228%22 cy=%2212%22 r=%223%22 fill=%22%232e2a3a%22/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f7f4ee; --card: #ffffff; --soft: #f1ece3; --ink: #2e2a3a; --mute: #6c6679; --line: #e3ddd2;
+    --acc: #e4652a; --acc-soft: #ffe3d4; --teal: #1f8f83; --violet: #6b5be0; --good: #2a8f5f; --warn: #b9800c; --bad: #d63c45;
+    --body: #fffdf8; --screen: #2b2838; --eye: #7ef0de; --sky1: #fdf7ee; --sky2: #f3ece0; --ground: #e8dfcf;
+    --shadow: 0 1px 0 rgba(46,42,58,.06), 0 6px 20px -12px rgba(46,42,58,.25);
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #15141a; --card: #1f1e26; --soft: #282630; --ink: #f1eee8; --mute: #a7a2b3; --line: #35333f;
+    --acc: #ff8a52; --acc-soft: #4a2a1c; --teal: #4cc2b3; --violet: #a99cff; --good: #52c98f; --warn: #f0b84a; --bad: #ff6b72;
+    --body: #ece7df; --screen: #24212f; --eye: #8ff5e6; --sky1: #1c1b24; --sky2: #23212c; --ground: #2e2b36;
+    --shadow: 0 1px 0 rgba(0,0,0,.3), 0 8px 24px -14px rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif; }
+  html[data-lang="zh"] [lang="en"]:not(html), html[data-lang="en"] [lang="zh-Hant"]:not(html) { display: none !important; }
+  a { color: var(--acc); }
+  button, input, select { font: inherit; color: inherit; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+  header.top { display: flex; align-items: center; gap: 10px; padding: 14px 0 6px; flex-wrap: wrap; }
+  header.top .back { font-weight: 700; text-decoration: none; font-size: 14px; }
+  header.top .sp { flex: 1; }
+  .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 700; cursor: pointer; min-height: 34px; }
+  .chip:hover { border-color: var(--acc); }
+  h1 { font-size: clamp(24px, 4.4vw, 36px); line-height: 1.15; margin: 8px 0 4px; letter-spacing: -.01em; }
+  .lead { color: var(--mute); margin: 0 0 14px; max-width: 760px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 800; color: var(--acc); background: var(--acc-soft); border-radius: 999px; padding: 2px 10px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; align-items: start; }
+  .col { display: grid; gap: 14px; min-width: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); min-width: 0; }
+  .stage { position: relative; overflow: hidden; }
+  #sim { display: block; width: 100%; height: clamp(300px, 46vw, 470px); touch-action: none; cursor: crosshair; border-radius: 18px 18px 0 0; }
+  #sim.grab { cursor: grab; } #sim.grabbing { cursor: grabbing; }
+  .hud { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 8px; pointer-events: none; flex-wrap: wrap; align-items: flex-start; }
+  .pill { background: color-mix(in srgb, var(--card) 88%, transparent); border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; font-size: 13px; font-weight: 800; white-space: nowrap; backdrop-filter: blur(4px); }
+  .pill .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good); margin-right: 6px; vertical-align: 1px; }
+  .pill.bad .dot { background: var(--bad); } .pill.warn .dot { background: var(--warn); } .pill.off .dot { background: var(--mute); }
+  .hud .sp { flex: 1; }
+  .num { font-variant-numeric: tabular-nums; }
+  .hint { position: absolute; left: 50%; top: 48px; transform: translateX(-50%); font-size: 12.5px; color: var(--mute); pointer-events: none; white-space: nowrap; transition: opacity .6s; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; border-top: 1px solid var(--line); align-items: center; }
+  .btn { border: 1px solid var(--line); background: var(--soft); border-radius: 12px; padding: 7px 12px; font-weight: 800; font-size: 14px; cursor: pointer; min-height: 40px; min-width: 40px; touch-action: manipulation; }
+  .btn:hover { border-color: var(--acc); }
+  .btn:focus-visible, .chip:focus-visible, input:focus-visible, .seg button:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 2px; }
+  .btn.main { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .btn.main.is-off { background: var(--bad); border-color: var(--bad); }
+  .tools .sp { flex: 1; }
+  .card h2 { font-size: 15px; margin: 0; letter-spacing: .01em; }
+  .card .hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px 4px; flex-wrap: wrap; }
+  .card .bd { padding: 6px 14px 14px; }
+  .k { font-size: 12px; color: var(--mute); font-weight: 700; }
+  #plots, #poles { display: block; width: 100%; }
+  #plots { height: 300px; }
+  #poles { height: 230px; }
+  .seg { display: inline-flex; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; }
+  .seg button { border: 0; background: transparent; border-radius: 9px; padding: 6px 14px; font-weight: 800; cursor: pointer; min-height: 34px; }
+  .seg button[aria-pressed="true"] { background: var(--card); box-shadow: var(--shadow); color: var(--acc); }
+  .sl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: center; margin: 8px 0; }
+  .sl label { font-size: 13.5px; font-weight: 700; }
+  .sl output { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--mute); text-align: right; min-width: 5.5em; }
+  .sl input { grid-column: 1 / -1; width: 100%; accent-color: var(--acc); height: 26px; margin: 0; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; margin: 10px 0 2px; cursor: pointer; }
+  .check input { width: 18px; height: 18px; accent-color: var(--acc); }
+  .sub { border-left: 3px solid var(--line); padding-left: 10px; margin-left: 2px; }
+  .sub.dim { opacity: .45; }
+  .kvec { font-size: 13px; font-variant-numeric: tabular-nums; background: var(--soft); border-radius: 10px; padding: 8px 10px; margin-top: 8px; overflow-x: auto; white-space: nowrap; }
+  .kvec b { color: var(--acc); }
+  details.group { border-top: 1px solid var(--line); }
+  details.group > summary { cursor: pointer; padding: 10px 14px; font-weight: 800; font-size: 14px; list-style: none; display: flex; justify-content: space-between; }
+  details.group > summary::after { content: "+"; color: var(--mute); }
+  details.group[open] > summary::after { content: "−"; }
+  details.group > div { padding: 0 14px 12px; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--mute); font-weight: 700; padding: 0 14px 12px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  .status-stable { color: var(--good); } .status-marginal { color: var(--warn); } .status-unstable { color: var(--bad); }
+  /* notes */
+  .notes { margin: 26px 0 10px; }
+  .notes article { padding: 6px 22px 22px; }
+  .notes h2 { font-size: 22px; margin: 18px 0 4px; }
+  .notes h3 { font-size: 17px; margin: 26px 0 6px; display: flex; gap: 8px; align-items: baseline; }
+  .notes h3 .n { color: var(--acc); font-variant-numeric: tabular-nums; }
+  .notes p, .notes li { max-width: 760px; }
+  .eq { overflow-x: auto; overflow-y: hidden; padding: 6px 2px; margin: 6px 0; -webkit-overflow-scrolling: touch; }
+  math { font-size: 1.08em; font-family: math, "STIX Two Math", "Cambria Math", "Latin Modern Math", serif; }
+  mtable.mat { --b: 1.4px; padding: 0 .4em; margin: 0 .15em; border-left: var(--b) solid currentColor; border-right: var(--b) solid currentColor;
+    background: linear-gradient(currentColor, currentColor) left top / .35em var(--b), linear-gradient(currentColor, currentColor) left bottom / .35em var(--b),
+      linear-gradient(currentColor, currentColor) right top / .35em var(--b), linear-gradient(currentColor, currentColor) right bottom / .35em var(--b);
+    background-repeat: no-repeat; }
+  mtable.mat mtd { padding: .12em .45em; }
+  math[display="block"] { margin: 0; }
+  .live { background: var(--soft); border-radius: 12px; padding: 6px 12px; border: 1px dashed var(--line); }
+  .live .k { display: block; }
+  .aside { background: var(--soft); border-radius: 12px; padding: 10px 14px; font-size: 14px; color: var(--mute); max-width: 760px; }
+  .fbd { max-width: 420px; width: 100%; display: block; margin: 8px 0; }
+  .fbd .ln { stroke: var(--ink); stroke-width: 2; fill: none; } .fbd .fill { fill: var(--body); stroke: var(--ink); stroke-width: 2; }
+  .fbd .f { stroke: var(--acc); stroke-width: 2.2; fill: none; } .fbd .fh { fill: var(--acc); }
+  .fbd .g { stroke: var(--teal); stroke-width: 2.2; fill: none; } .fbd .gh { fill: var(--teal); }
+  .fbd text { fill: var(--ink); font: italic 15px "Times New Roman", serif; } .fbd .dash { stroke: var(--mute); stroke-dasharray: 4 4; fill: none; }
+  .refs li { margin: 4px 0; }
+  footer { color: var(--mute); font-size: 13px; padding: 10px 0 40px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 920px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .wrap { padding: 0 10px; }
+    #sim { height: 330px; }
+    #plots { height: 270px; }
+    .tools { gap: 6px; padding: 8px; }
+    .btn { padding: 6px 8px; font-size: 13.5px; flex: 1 1 auto; }
+    .tools .sp { display: none; }
+    .notes article { padding: 4px 14px 18px; }
+    .hint { font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="../../" data-t="back">← 回作品集</a>
+    <span class="sp"></span>
+    <button class="chip" id="langBtn" type="button">EN</button>
+    <button class="chip" id="themeBtn" type="button" aria-pressed="false"></button>
+  </header>
+  <span class="tag" data-t="tag">學習筆記</span>
+  <h1 data-t="title">平衡小機器人</h1>
+  <p class="lead" data-t="lead"></p>
+
+  <div class="grid">
+    <div class="col">
+      <section class="card stage" aria-labelledby="simTitle">
+        <h2 class="sr-only" id="simTitle" data-t="simTitle"></h2>
+        <canvas id="sim" role="img" aria-describedby="simDesc"></canvas>
+        <p class="sr-only" id="simDesc" data-t="simDesc"></p>
+        <div class="hud" aria-hidden="true">
+          <span class="pill" id="stPill"><span class="dot"></span><span id="stTxt"></span></span>
+          <span class="sp"></span>
+          <span class="pill num" id="uPill"></span>
+        </div>
+        <div class="hint" id="hint" data-t="hint"></div>
+        <div class="tools" role="group" aria-label="controls" id="toolsBar">
+          <button class="btn" id="leftBtn" type="button" data-tl="tLeft">◀</button>
+          <button class="btn" id="rightBtn" type="button" data-tl="tRight">▶</button>
+          <button class="btn" id="pushL" type="button" data-t="pushL"></button>
+          <button class="btn" id="pushR" type="button" data-t="pushR"></button>
+          <span class="sp"></span>
+          <button class="btn" id="pauseBtn" type="button" aria-pressed="false"></button>
+          <button class="btn" id="resetBtn" type="button" data-t="reset"></button>
+          <button class="btn main" id="ctrlBtn" type="button" aria-pressed="true"></button>
+        </div>
+        <p class="sr-only" role="status" id="live"></p>
+      </section>
+      <section class="card" aria-labelledby="plotTitle">
+        <div class="hd"><h2 id="plotTitle" data-t="plotTitle"></h2><span class="k" data-t="plotNote"></span></div>
+        <canvas id="plots" role="img" data-tl="plotAria"></canvas>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card" aria-labelledby="ctrlTitle">
+        <div class="hd">
+          <h2 id="ctrlTitle" data-t="ctrlTitle"></h2>
+          <div class="seg" role="group" aria-labelledby="ctrlTitle">
+            <button type="button" id="modePid" aria-pressed="false">PID</button>
+            <button type="button" id="modeLqr" aria-pressed="true">LQR</button>
+          </div>
+        </div>
+        <div class="bd">
+          <div id="pidBox" hidden>
+            <div id="pidSliders"></div>
+            <label class="check"><input type="checkbox" id="cascade" checked><span data-t="cascade"></span></label>
+            <div class="sub" id="outerBox"><div id="outerSliders"></div></div>
+          </div>
+          <div id="lqrBox">
+            <div id="lqrSliders"></div>
+          </div>
+          <div class="kvec" id="kvec" aria-live="off"></div>
+          <button class="chip" id="defaultsBtn" type="button" style="margin-top:10px" data-t="defaults"></button>
+        </div>
+        <details class="group" open>
+          <summary data-t="robotTitle"></summary>
+          <div id="robotSliders"></div>
+        </details>
+      </section>
+      <section class="card" aria-labelledby="poleTitle">
+        <div class="hd"><h2 id="poleTitle" data-t="poleTitle"></h2><span class="k" id="poleStatus"></span></div>
+        <canvas id="poles" role="img"></canvas>
+        <div class="legend">
+          <span><i style="background:var(--good)"></i><span data-t="lgStable"></span></span>
+          <span><i style="background:var(--bad)"></i><span data-t="lgUnstable"></span></span>
+          <span><i style="border:2px solid var(--mute);background:transparent"></i><span data-t="lgOpen"></span></span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="notes card" aria-labelledby="notesTitle">
+    <article>
+      <h2 id="notesTitle" data-t="notesTitle"></h2>
+      <p lang="zh-Hant">我是機械系畢業的，控制只在課堂上碰過一點。這一頁是我把「平衡車為什麼站得住」從頭推一次的筆記：先寫出運動方程式，線性化，看出它為什麼會倒，再用 PID 和 LQR 把它扶起來。上面的模擬就是照這些式子跑的，框起來的數字會跟著你調的參數即時更新。寫錯的地方歡迎指正。</p>
+      <p lang="en">I studied mechanical engineering and only met control theory briefly in class. These are my notes from working out, from scratch, why a balancing robot can stand at all: write the equations of motion, linearise them, see why it falls, then hold it up with PID and with LQR. The simulation above runs on exactly these equations, and the boxed numbers update live with the parameters you set. Corrections are welcome.</p>
+
+      <h3><span class="n">1</span><span lang="zh-Hant">模型與受力圖</span><span lang="en">Model and free-body diagram</span></h3>
+      <p lang="zh-Hant">把兩輪平衡車看成教科書裡的「台車倒單擺」（cart-pole）：輪子和底座當成一台質量 <math><mi>M</mi></math> 的台車（輪子轉動的慣量也折算進去），身體是一根長 <math><mi>L</mi></math>、質量 <math><mi>m</mi></math> 的均勻桿，繞輪軸轉。馬達讓輪子推地面，等效成一個水平力 <math><mi>u</mi></math> 推台車（扭矩 <math><mi>τ</mi><mo>=</mo><mi>u</mi><mi>r</mi></math>）。狀態用四個數：位置 <math><mi>x</mi></math>、速度 <math><mi>v</mi><mo>=</mo><mover accent="true"><mi>x</mi><mo>˙</mo></mover></math>、傾角 <math><mi>θ</mi></math>（0 是直立，往 +x 倒為正）、角速度 <math><mi>ω</mi><mo>=</mo><mover accent="true"><mi>θ</mi><mo>˙</mo></mover></math>。</p>
+      <p lang="en">Treat the two-wheeled robot as the textbook cart-pole: the wheels and base are a cart of mass <math><mi>M</mi></math> (with the wheels' spin inertia folded in), the body is a uniform rod of length <math><mi>L</mi></math> and mass <math><mi>m</mi></math> pivoting on the axle. The motor makes the wheels push on the ground, which I model as a horizontal force <math><mi>u</mi></math> on the cart (torque <math><mi>τ</mi><mo>=</mo><mi>u</mi><mi>r</mi></math>). The state is four numbers: position <math><mi>x</mi></math>, velocity <math><mi>v</mi><mo>=</mo><mover accent="true"><mi>x</mi><mo>˙</mo></mover></math>, tilt <math><mi>θ</mi></math> (0 is upright, positive leans toward +x) and tilt rate <math><mi>ω</mi><mo>=</mo><mover accent="true"><mi>θ</mi><mo>˙</mo></mover></math>.</p>
+      <svg class="fbd" viewBox="0 0 420 250" role="img" aria-labelledby="fbdT"><title id="fbdT">Free-body diagram: cart with force u and friction b·ẋ, rod at angle θ with weight mg at its centre, pivot forces N and P.</title>
+        <line class="ln" x1="10" y1="226" x2="410" y2="226"/>
+        <rect class="fill" x="140" y="176" width="110" height="36" rx="8"/>
+        <circle class="fill" cx="165" cy="216" r="10"/><circle class="fill" cx="225" cy="216" r="10"/>
+        <line class="dash" x1="195" y1="176" x2="195" y2="30"/>
+        <line class="ln" x1="195" y1="176" x2="265" y2="46" style="stroke-width:7;stroke-linecap:round"/>
+        <circle cx="230" cy="111" r="5" fill="var(--ink)"/>
+        <path class="dash" d="M195 120 A56 56 0 0 1 222 127"/><text x="203" y="113">θ</text>
+        <line class="f" x1="60" y1="194" x2="132" y2="194"/><path class="fh" d="M140 194 l-10 -6 v12z"/><text x="80" y="186">u</text>
+        <line class="g" x1="330" y1="194" x2="258" y2="194"/><path class="gh" d="M252 194 l10 -6 v12z"/><text x="300" y="186">bẋ</text>
+        <line class="g" x1="230" y1="116" x2="230" y2="168"/><path class="gh" d="M230 176 l-6 -10 h12z"/><text x="238" y="160">mg</text>
+        <line class="f" x1="195" y1="176" x2="195" y2="140" style="stroke-dasharray:0"/><text x="170" y="150">N</text>
+        <line class="f" x1="195" y1="176" x2="150" y2="176"/><text x="150" y="168">P</text>
+        <text x="270" y="58">ℓ = L/2</text><text x="150" y="246">M</text><text x="270" y="110">m, I</text>
+        <line class="ln" x1="20" y1="30" x2="60" y2="30"/><path d="M66 30 l-8 -5 v10z" fill="var(--ink)"/><text x="30" y="22">+x</text>
+      </svg>
+      <p lang="zh-Hant">身體質心的位置（<math><mi>ℓ</mi><mo>=</mo><mi>L</mi><mo>/</mo><mn>2</mn></math>，均勻桿對質心的轉動慣量 <math><mi>I</mi><mo>=</mo><mi>m</mi><msup><mi>L</mi><mn>2</mn></msup><mo>/</mo><mn>12</mn></math>）：</p>
+      <p lang="en">Position of the body's centre of mass (<math><mi>ℓ</mi><mo>=</mo><mi>L</mi><mo>/</mo><mn>2</mn></math>; a uniform rod has <math><mi>I</mi><mo>=</mo><mi>m</mi><msup><mi>L</mi><mn>2</mn></msup><mo>/</mo><mn>12</mn></math> about its centre):</p>
+      <div class="eq" data-m="pos"></div>
+
+      <h3><span class="n">2</span><span lang="zh-Hant">用拉格朗日法寫運動方程式</span><span lang="en">Equations of motion (Lagrange)</span></h3>
+      <p lang="zh-Hant">受力圖裡的內力 <math><mi>N</mi></math>、<math><mi>P</mi></math> 用牛頓法要一個一個消掉；拉格朗日法直接從能量下手，比較不容易漏號。動能和位能：</p>
+      <p lang="en">With Newton's method the pivot forces <math><mi>N</mi></math> and <math><mi>P</mi></math> have to be eliminated by hand; the Lagrangian works from energy and is harder to get a sign wrong in. Kinetic and potential energy:</p>
+      <div class="eq" data-m="energy"></div>
+      <p lang="zh-Hant">代入拉格朗日方程式，廣義力是馬達的力減掉摩擦（<math><msub><mi>Q</mi><mi>x</mi></msub><mo>=</mo><mi>u</mi><mo>−</mo><mi>b</mi><mover accent="true"><mi>x</mi><mo>˙</mo></mover></math>，<math><msub><mi>Q</mi><mi>θ</mi></msub><mo>=</mo><mn>0</mn></math>）：</p>
+      <p lang="en">Into Lagrange's equation, with the motor force minus friction as the generalised force (<math><msub><mi>Q</mi><mi>x</mi></msub><mo>=</mo><mi>u</mi><mo>−</mo><mi>b</mi><mover accent="true"><mi>x</mi><mo>˙</mo></mover></math>, <math><msub><mi>Q</mi><mi>θ</mi></msub><mo>=</mo><mn>0</mn></math>):</p>
+      <div class="eq" data-m="lagrange"></div>
+      <div class="eq" data-m="eom"></div>
+      <p lang="zh-Hant">這兩條就是模擬每 1 毫秒用 RK4 積分的非線性方程式。你在畫面上拖身體時，手指的力 <math><mi>F</mi></math> 作用在高度 <math><mi>h</mi></math>，會變成 <math><msub><mi>Q</mi><mi>x</mi></msub><mo>+=</mo><mi>F</mi></math>、<math><msub><mi>Q</mi><mi>θ</mi></msub><mo>+=</mo><mi>F</mi><mi>h</mi><mi>cos</mi><mi>θ</mi></math>。</p>
+      <p lang="en">These two are the nonlinear equations the simulation integrates with RK4 every millisecond. When you drag the body, your finger's force <math><mi>F</mi></math> at height <math><mi>h</mi></math> adds <math><msub><mi>Q</mi><mi>x</mi></msub><mo>+=</mo><mi>F</mi></math> and <math><msub><mi>Q</mi><mi>θ</mi></msub><mo>+=</mo><mi>F</mi><mi>h</mi><mi>cos</mi><mi>θ</mi></math>.</p>
+
+      <h3><span class="n">3</span><span lang="zh-Hant">在直立點線性化</span><span lang="en">Linearise around upright</span></h3>
+      <p lang="zh-Hant">控制器只需要在「差不多站直」的附近工作，所以假設角度很小：</p>
+      <p lang="en">The controller only has to work near upright, so assume the angle is small:</p>
+      <div class="eq" data-m="small"></div>
+      <div class="eq" data-m="lin"></div>
+      <p lang="zh-Hant">兩條聯立解出 <math><mover accent="true"><mi>x</mi><mo>¨</mo></mover></math> 和 <math><mover accent="true"><mi>θ</mi><mo>¨</mo></mover></math>，寫成狀態空間 <math><mover accent="true"><mi mathvariant="bold">s</mi><mo>˙</mo></mover><mo>=</mo><mi>A</mi><mi mathvariant="bold">s</mi><mo>+</mo><mi>B</mi><mi>u</mi></math>：</p>
+      <p lang="en">Solve the pair for <math><mover accent="true"><mi>x</mi><mo>¨</mo></mover></math> and <math><mover accent="true"><mi>θ</mi><mo>¨</mo></mover></math> and write it in state-space form <math><mover accent="true"><mi mathvariant="bold">s</mi><mo>˙</mo></mover><mo>=</mo><mi>A</mi><mi mathvariant="bold">s</mi><mo>+</mo><mi>B</mi><mi>u</mi></math>:</p>
+      <div class="eq" data-m="ssym"></div>
+      <div class="live"><span class="k" data-t="liveNow"></span><div class="eq" data-live="AB"></div></div>
+
+      <h3><span class="n">4</span><span lang="zh-Hant">為什麼會倒：右半平面的特徵值</span><span lang="en">Why it falls: an eigenvalue in the right half-plane</span></h3>
+      <p lang="zh-Hant">沒有控制時（<math><mi>u</mi><mo>=</mo><mn>0</mn></math>），解是 <math><msup><mi>e</mi><mrow><mi>λ</mi><mi>t</mi></mrow></msup></math> 的組合，<math><mi>λ</mi></math> 是 <math><mi>A</mi></math> 的特徵值。忽略摩擦時可以手算：</p>
+      <p lang="en">With no control (<math><mi>u</mi><mo>=</mo><mn>0</mn></math>) the solution is a mix of <math><msup><mi>e</mi><mrow><mi>λ</mi><mi>t</mi></mrow></msup></math> terms, where <math><mi>λ</mi></math> are the eigenvalues of <math><mi>A</mi></math>. Without friction they can be done by hand:</p>
+      <div class="eq" data-m="openEig"></div>
+      <p lang="zh-Hant">有一個正的實數特徵值：一點點傾斜會指數長大，這就是「倒下」。身體越短，這個數字越大、倒得越快（試試把身體長度拉短）。</p>
+      <p lang="en">One eigenvalue is real and positive: any small tilt grows exponentially, which is the fall. A shorter body makes it larger and the fall quicker (try shortening the body).</p>
+      <div class="live"><span class="k" data-t="liveNow"></span><div class="eq" data-live="openEig"></div></div>
+
+      <h3><span class="n">5</span><span lang="zh-Hant">PID 的直覺</span><span lang="en">PID, intuitively</span></h3>
+      <p lang="zh-Hant">最直接的想法：身體往哪邊倒，輪子就往哪邊追，把輪子塞回身體底下。</p>
+      <p lang="en">The obvious idea: drive the wheels toward whichever side the body leans, to get them back under it.</p>
+      <div class="eq" data-m="pid"></div>
+      <ul lang="zh-Hant">
+        <li><b>K<sub>p</sub></b> 像一條彈簧：倒越多、推越大力。太小扶不起來（Kp 要大到能贏過重力那一項）。</li>
+        <li><b>K<sub>d</sub></b> 像阻尼器：看角速度提早煞車，不然會來回晃。</li>
+        <li><b>K<sub>i</sub></b> 把長時間的偏差累積起來，例如重心不在正中間；這裡通常不需要，開大反而會慢慢晃。</li>
+        <li>只控制角度時，位置沒人管，機器人會慢慢漂走（關掉「外圈」看看，特徵值圖會出現一個貼著 0 的點）。所以再包一圈：想往右走，先要身體往右傾，輪子為了接住它就會往右開。這也解釋了平衡車起步時為什麼會先往反方向退一小步。</li>
+      </ul>
+      <ul lang="en">
+        <li><b>K<sub>p</sub></b> is a spring: the more it leans, the harder it pushes. Too small and it cannot win against gravity.</li>
+        <li><b>K<sub>d</sub></b> is a damper: it brakes early by looking at the tilt rate, otherwise it rocks back and forth.</li>
+        <li><b>K<sub>i</sub></b> sums up long-lasting error, such as a centre of mass that is off to one side. It is rarely needed here, and a large value makes it sway slowly.</li>
+        <li>Controlling only the angle leaves the position to nobody, and the robot drifts away (turn off the outer loop and watch the pole plot get a point next to 0). So wrap a second loop around it: to go right, ask the body to lean right, and the wheels drive right to catch it. This is also why a balancing robot first rolls back a little before it sets off.</li>
+      </ul>
+      <div class="eq" data-m="outer"></div>
+      <p lang="zh-Hant">把兩圈展開，PID 其實也是一種「狀態回授」<math><mi>u</mi><mo>=</mo><mo>−</mo><mi>F</mi><mi mathvariant="bold">s</mi></math>，可以直接跟下面 LQR 的 <math><mi>K</mi></math> 比：</p>
+      <p lang="en">Expanded, the two loops are just another state feedback <math><mi>u</mi><mo>=</mo><mo>−</mo><mi>F</mi><mi mathvariant="bold">s</mi></math>, directly comparable with the LQR gain <math><mi>K</mi></math> below:</p>
+      <div class="live"><span class="k" data-t="liveNow"></span><div class="eq" data-live="pidF"></div></div>
+
+      <h3><span class="n">6</span><span lang="zh-Hant">LQR：把「好」寫成一個成本</span><span lang="en">LQR: write "good" as a cost</span></h3>
+      <p lang="zh-Hant">PID 要自己猜四、五個增益。LQR 換個問法：給每個狀態偏差和用力一個「多在意」的權重，找讓總成本最小的線性回授：</p>
+      <p lang="en">With PID you guess four or five gains yourself. LQR asks a different question: say how much you care about each state error and about effort, then find the linear feedback that minimises the total cost:</p>
+      <div class="eq" data-m="cost"></div>
+      <p lang="zh-Hant">答案是 <math><mi>u</mi><mo>=</mo><mo>−</mo><mi>K</mi><mi mathvariant="bold">s</mi></math>，其中 <math><mi>P</mi></math> 是連續代數 Riccati 方程式的正定解：</p>
+      <p lang="en">The answer is <math><mi>u</mi><mo>=</mo><mo>−</mo><mi>K</mi><mi mathvariant="bold">s</mi></math>, where <math><mi>P</mi></math> is the positive-definite solution of the continuous algebraic Riccati equation:</p>
+      <div class="eq" data-m="care"></div>
+      <p lang="zh-Hant">我沒有寫解 Riccati 方程式的大工具，而是用比較好懂的方法：先把模型離散化成每 Δt = 5 ms 一步（剛好是模擬裡控制器的頻率 200 Hz），再反覆套用離散 Riccati 方程式直到 <math><mi>P</mi></math> 不再變。Δt 很小時，得到的 <math><mi>K</mi></math> 會趨近連續版的答案。</p>
+      <p lang="en">Rather than a full Riccati solver I used a method that is easier to follow: discretise the model into steps of Δt = 5 ms (the controller in the simulation runs at 200 Hz), then apply the discrete Riccati equation over and over until <math><mi>P</mi></math> stops changing. For small Δt the resulting <math><mi>K</mi></math> approaches the continuous one.</p>
+      <div class="eq" data-m="disc"></div>
+      <div class="eq" data-m="dare"></div>
+      <div class="live"><span class="k" data-t="liveNow"></span><div class="eq" data-live="lqrK"></div></div>
+      <p lang="zh-Hant">調 Q 的直覺：<math><msub><mi>q</mi><mi>θ</mi></msub></math> 大＝很在意站直；<math><msub><mi>q</mi><mi>x</mi></msub></math> 大＝很在意回到目標；<math><mi>R</mi></math> 大＝捨不得用力（動作溫和、但比較容易被推倒）。</p>
+      <p lang="en">Intuition for Q: a large <math><msub><mi>q</mi><mi>θ</mi></msub></math> means "stay upright at all costs", a large <math><msub><mi>q</mi><mi>x</mi></msub></math> means "get back to the target", a large <math><mi>R</mi></math> means "go easy on the motor" (gentler, but easier to knock over).</p>
+
+      <h3><span class="n">7</span><span lang="zh-Hant">可控性：為什麼一個馬達就夠</span><span lang="en">Controllability: why one motor is enough</span></h3>
+      <p lang="zh-Hant">只有一個輸入 <math><mi>u</mi></math>，卻要同時管位置和角度。可控性矩陣的秩是 4（滿秩），代表四個狀態都能被這一個輸入影響到，閉迴路的特徵值原則上可以放到任何想要的地方（極點配置）。</p>
+      <p lang="en">There is one input <math><mi>u</mi></math> but both position and angle to look after. The controllability matrix has rank 4 (full rank), so this one input reaches all four states and the closed-loop eigenvalues can in principle be placed anywhere (pole placement).</p>
+      <div class="eq" data-m="ctrb"></div>
+      <div class="live"><span class="k" data-t="liveNow"></span><div class="eq" data-live="ctrb"></div></div>
+
+      <h3><span class="n">8</span><span lang="zh-Hant">這個模擬沒有做的事</span><span lang="en">What this simulation leaves out</span></h3>
+      <ul lang="zh-Hant">
+        <li>真的兩輪車，馬達扭矩一邊推輪子、一邊反推身體；台車倒單擺把這個反作用省略了，方程式的係數會有點不同（參考資料裡的「輪式倒單擺」推導有完整版）。</li>
+        <li>馬達本身的電氣動態、輪子打滑、地面不平都沒有。</li>
+        <li>感測器：真的機器人要用陀螺儀加加速度計做互補濾波或卡爾曼濾波才拿得到角度；這裡只是在真值上加高斯雜訊和延遲。</li>
+        <li>右邊的特徵值圖是用線性模型算的，沒有算進延遲和馬達上限；所以圖上是綠的，加了延遲後仍可能倒。傾角超過約 50° 時控制器會自動放棄（很多真的平衡車也這樣保護）。</li>
+        <li>離目標很遠時，我把控制器看到的位置誤差限制在 ±0.6 m，免得它為了一步到位而倒得太猛。</li>
+      </ul>
+      <ul lang="en">
+        <li>On a real two-wheeler the motor torque pushes the wheel and pushes back on the body; the cart-pole leaves out that reaction, so the coefficients differ a little (the wheeled-inverted-pendulum derivations in the references have the full version).</li>
+        <li>No motor electrical dynamics, no wheel slip, no bumpy ground.</li>
+        <li>Sensing: a real robot gets its angle by fusing a gyro and an accelerometer (complementary or Kalman filter). Here I just add Gaussian noise and a delay to the true values.</li>
+        <li>The pole plot uses the linear model without the delay or the motor limit, so it can be green and the robot can still fall with a long delay. Past about 50° of tilt the controller gives up (many real balancing robots cut the motors the same way).</li>
+        <li>When the target is far away, the position error the controller sees is clipped to ±0.6 m so it does not throw itself forward to get there in one go.</li>
+      </ul>
+
+      <h3><span class="n">9</span><span lang="zh-Hant">參考資料</span><span lang="en">References</span></h3>
+      <ul class="refs">
+        <li>K. J. Åström, R. M. Murray, <i>Feedback Systems: An Introduction for Scientists and Engineers</i>, 2nd ed., Princeton University Press, 2021 (ch. 2–7: modelling, state feedback, LQR).</li>
+        <li>K. Ogata, <i>Modern Control Engineering</i>, 5th ed., Prentice Hall, 2010 (inverted pendulum on a cart, pole placement, Riccati equation).</li>
+        <li>G. F. Franklin, J. D. Powell, A. Emami-Naeini, <i>Feedback Control of Dynamic Systems</i>, 8th ed., Pearson, 2019 (PID, root locus, state-space design).</li>
+        <li>R. Tedrake, <i>Underactuated Robotics</i>, MIT course notes, ch. 3 "Acrobots, Cart-Poles, and Quadrotors" (cart-pole derivation, LQR).</li>
+        <li>F. Grasser, A. D'Arrigo, S. Colombi, A. Rufer, "JOE: a mobile, inverted pendulum", <i>IEEE Trans. Industrial Electronics</i> 49(1), 2002 (a real two-wheeled balancing robot).</li>
+      </ul>
+    </article>
+  </section>
+  <footer><span data-t="foot"></span></footer>
+</div>
+
+<script type="module">
+import { defaults, consts, rk4, linearize, lqr, closed, eig, ctrb, pidClosed, pidGain, stability } from './model.js';
+
+// ---------- text ----------
+const STR = {
+  zh: {
+    back: '← 回作品集', tag: '學習筆記 · 我感興趣、邊玩邊學', title: '平衡小機器人',
+    lead: '一台會自己站好的兩輪小機器人。推它、叫它走到別的地方、把控制器關掉看它倒下，再比較 PID 和 LQR 兩種控制器。下面是我把公式從頭推一次的筆記。',
+    simTitle: '模擬', simDesc: '側面看的兩輪平衡機器人。點身體或拖曳身體可以推它；點地面設定目標位置；左右方向鍵移動目標。',
+    hint: '拖曳身體推它 · 點地面設定目標', tLeft: '目標往左', tRight: '目標往右', pushL: '← 推', pushR: '推 →',
+    reset: '扶起來', pause: '暫停', resume: '繼續', ctrlOn: '控制器：開', ctrlOff: '控制器：關',
+    plotTitle: '即時曲線', plotNote: '最近 10 秒', plotAria: '傾角、位置、馬達力的即時曲線',
+    ctrlTitle: '控制器', cascade: '外圈：控制位置（串級 PID）', defaults: '恢復預設值', robotTitle: '機器人與感測器',
+    poleTitle: '閉迴路特徵值', lgStable: '穩定', lgUnstable: '不穩定', lgOpen: '沒有控制時',
+    stable: '穩定', marginal: '臨界（不會回來）', unstable: '不穩定',
+    stBal: '站好了', stMove: '移動中', stRec: '努力平衡中', stSat: '馬達用到上限', stFall: '倒了，按「扶起來」', stOff: '控制器關著', stReset: '扶起來中…', stPause: '暫停中',
+    notesTitle: '推導筆記：從受力圖到 LQR', liveNow: '用你現在的參數算：',
+    foot: '模擬、推導和畫面都是為這個網站寫的；只用瀏覽器內建的 Canvas 和 MathML，沒有外部套件。',
+    s_m: '身體質量 m', s_L: '身體長度 L', s_noise: '角度感測雜訊', s_delay: '控制延遲', s_umax: '馬達力上限',
+    s_kp: 'Kp（比例）', s_ki: 'Ki（積分）', s_kd: 'Kd（微分）', s_px: 'kx（位置 → 傾角）', s_dx: 'kv（速度 → 傾角）',
+    s_qx: 'qx 在意位置', s_qv: 'qv 在意速度', s_qt: 'qθ 在意傾角', s_qw: 'qω 在意角速度', s_r: 'R 捨不得用力',
+    kLqr: 'LQR 增益', kPid: 'PID 換算成狀態回授', iters: '次迭代', tTheta: '傾角 θ', tX: '位置 x', tU: '馬達力 u', target: '目標',
+    themeL: '淺色', themeD: '深色', lang: 'EN', poleAria: '閉迴路特徵值在複數平面上的位置', doubling: '倍增時間',
+    fallLive: '機器人倒了。', upLive: '機器人站起來了。',
+  },
+  en: {
+    back: '← Back to the gallery', tag: "Learning notes · things I'm curious about", title: 'Balance Bot',
+    lead: 'A little two-wheeled robot that keeps itself upright. Push it, send it somewhere else, turn the controller off and watch it fall, and compare a PID and an LQR controller. Below are my notes from working the maths out from scratch.',
+    simTitle: 'Simulation', simDesc: 'A two-wheeled balancing robot seen from the side. Tap or drag the body to push it; tap the ground to set a target; the left and right arrow keys move the target.',
+    hint: 'Drag the body to push it · tap the ground to set a target', tLeft: 'Target left', tRight: 'Target right', pushL: '← Push', pushR: 'Push →',
+    reset: 'Stand up', pause: 'Pause', resume: 'Resume', ctrlOn: 'Controller: on', ctrlOff: 'Controller: off',
+    plotTitle: 'Live plots', plotNote: 'last 10 s', plotAria: 'Live plots of tilt, position and motor force',
+    ctrlTitle: 'Controller', cascade: 'Outer loop: control position (cascade PID)', defaults: 'Reset to defaults', robotTitle: 'Robot and sensors',
+    poleTitle: 'Closed-loop eigenvalues', lgStable: 'stable', lgUnstable: 'unstable', lgOpen: 'with no control',
+    stable: 'stable', marginal: 'marginal (will not return)', unstable: 'unstable',
+    stBal: 'Balanced', stMove: 'On the move', stRec: 'Catching itself', stSat: 'Motor at its limit', stFall: 'Fell over, press "Stand up"', stOff: 'Controller off', stReset: 'Standing up…', stPause: 'Paused',
+    notesTitle: 'Derivation notes: from the free-body diagram to LQR', liveNow: 'With your current parameters:',
+    foot: 'Simulation, derivation and drawings were written for this site, using only the browser’s own Canvas and MathML; no libraries.',
+    s_m: 'Body mass m', s_L: 'Body length L', s_noise: 'Tilt sensor noise', s_delay: 'Control delay', s_umax: 'Motor force limit',
+    s_kp: 'Kp (proportional)', s_ki: 'Ki (integral)', s_kd: 'Kd (derivative)', s_px: 'kx (position → lean)', s_dx: 'kv (speed → lean)',
+    s_qx: 'qx care about position', s_qv: 'qv care about speed', s_qt: 'qθ care about tilt', s_qw: 'qω care about tilt rate', s_r: 'R go easy on the motor',
+    kLqr: 'LQR gain', kPid: 'PID as state feedback', iters: 'iterations', tTheta: 'tilt θ', tX: 'position x', tU: 'motor force u', target: 'target',
+    themeL: 'Light', themeD: 'Dark', lang: '中文', poleAria: 'Closed-loop eigenvalues on the complex plane', doubling: 'doubling time',
+    fallLive: 'The robot fell over.', upLive: 'The robot is standing again.',
+  },
+};
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const qs = new URLSearchParams(location.search);
+let lang = ['zh', 'en'].includes(qs.get('lang')) ? qs.get('lang') : store.get('balancebot.lang') || ((navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en');
+const t = k => STR[lang][k] ?? k;
+const $ = id => document.getElementById(id);
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = RM.matches; RM.addEventListener?.('change', e => { reduced = e.matches; });
+
+// ---------- theme ----------
+const darkQ = matchMedia('(prefers-color-scheme: dark)');
+let theme = ['light', 'dark'].includes(qs.get('theme')) ? qs.get('theme') : store.get('balancebot.theme') || (darkQ.matches ? 'dark' : 'light');
+let C = {};
+function applyTheme() {
+  document.documentElement.dataset.theme = theme;
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ['bg', 'card', 'soft', 'ink', 'mute', 'line', 'acc', 'teal', 'violet', 'good', 'warn', 'bad', 'body', 'screen', 'eye', 'sky1', 'sky2', 'ground']) C[k] = cs.getPropertyValue('--' + k).trim();
+  $('themeBtn').textContent = theme === 'dark' ? '☾ ' + t('themeD') : '☀ ' + t('themeL');
+  $('themeBtn').setAttribute('aria-pressed', String(theme === 'dark'));
+}
+darkQ.addEventListener?.('change', e => { if (!store.get('balancebot.theme')) { theme = e.matches ? 'dark' : 'light'; applyTheme(); } });
+$('themeBtn').onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; store.set('balancebot.theme', theme); applyTheme(); };
+
+// ---------- simulation state ----------
+const P = { ...defaults };          // M m L b r uMax
+let KC = consts(P);
+const s = new Float64Array([0, 0, 0, 0]);
+const H = 0.001, CTRL_EVERY = 5, CTRL_DT = H * CTRL_EVERY, FALL = 0.9, FLOOR = 1.42, ERR_CLIP = 0.6;
+const DEF = { mode: 'lqr', pid: { kp: 50, ki: 0, kd: 8, px: 0.15, dx: 0.2 }, cascade: true, q: [10, 1, 100, 1], R: 0.1, noise: 0, delay: 0 };
+let mode = DEF.mode, cascade = DEF.cascade;
+const pid = { ...DEF.pid };
+const q = [...DEF.q]; let R = DEF.R;
+let noiseDeg = DEF.noise, delayMs = DEF.delay;
+let K = [0, 0, 0, 0], lqrInfo = null, Pwarm = null;
+let xref = 0, u = 0, z = 0, sat = false, on = true, fallen = false, paused = false, steps = 0;
+let standUp = null;                  // { t, th0 } while the gentle reset runs
+let drag = null;                     // { h, wx, F, id }
+let impulseFx = 0;                   // little visual for button pushes
+const HIST = 64, hist = new Float64Array(HIST * 4); let hHead = 0;
+let spare = null;
+function gauss() { if (spare !== null) { const v = spare; spare = null; return v; } let a, b, r2; do { a = Math.random() * 2 - 1; b = Math.random() * 2 - 1; r2 = a * a + b * b; } while (r2 >= 1 || r2 === 0); const f = Math.sqrt(-2 * Math.log(r2) / r2); spare = b * f; return a * f; }
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+function control() {
+  hist[hHead * 4] = s[0]; hist[hHead * 4 + 1] = s[1]; hist[hHead * 4 + 2] = s[2]; hist[hHead * 4 + 3] = s[3];
+  const d = Math.min(HIST - 1, Math.round(delayMs / (CTRL_DT * 1000)));
+  const i = ((hHead - d) % HIST + HIST) % HIST * 4;
+  hHead = (hHead + 1) % HIST;
+  if (!on || fallen || standUp) { u = 0; sat = false; return; }
+  const sd = noiseDeg * Math.PI / 180;
+  const xm = hist[i], vm = hist[i + 1], th = hist[i + 2] + sd * gauss(), w = hist[i + 3] + sd * 6 * gauss();
+  let v;
+  if (mode === 'lqr') {
+    v = -(K[0] * clamp(xm - xref, -ERR_CLIP, ERR_CLIP) + K[1] * vm + K[2] * th + K[3] * w);
+  } else {
+    const thr = cascade ? clamp(pid.px * clamp(xref - xm, -ERR_CLIP, ERR_CLIP) - pid.dx * vm, -0.2, 0.2) : 0;
+    const e = th - thr;
+    z = clamp(z + e * CTRL_DT, -0.5, 0.5);
+    v = pid.kp * e + pid.ki * z + pid.kd * w;
+  }
+  u = clamp(v, -P.uMax, P.uMax); sat = Math.abs(v) >= P.uMax;
+}
+
+function physicsStep() {
+  if (steps++ % CTRL_EVERY === 0) control();
+  if (standUp) return;
+  let Qx = 0, Qt = 0;
+  if (drag) {
+    const h = drag.h, sn = Math.sin(s[2]), cs = Math.cos(s[2]);
+    const px = s[0] + h * sn, vx = s[1] + h * cs * s[3];
+    const F = clamp(70 * (drag.wx - px) - 5 * vx, -30, 30);
+    drag.F = F; Qx = F; Qt = F * h * cs;
+  }
+  rk4(s, u, P, KC, Qx, Qt, H);
+  if (Math.abs(s[2]) >= FLOOR) {        // the body hits the floor: stop it there with a small bounce, and the base scrubs to a halt
+    const sg = Math.sign(s[2]); s[2] = sg * FLOOR;
+    if (s[3] * sg > 0) s[3] *= -0.25;
+    s[1] *= Math.exp(-4 * H);
+  }
+  if (!fallen && Math.abs(s[2]) > FALL) { fallen = true; z = 0; say(t('fallLive')); }
+}
+
+// ---------- gains and eigenvalues ----------
+let ev = [], evOpen = [], evState = 'stable', lin = linearize(P);
+function recompute() {
+  KC = consts(P);
+  lin = linearize(P);
+  try { lqrInfo = lqr(P, q, R, CTRL_DT, Pwarm); if (lqrInfo.ok) { K = lqrInfo.K; Pwarm = lqrInfo.P; } else Pwarm = null; } catch { Pwarm = null; }
+  evOpen = eig(lin.A);
+  ev = !on ? evOpen : mode === 'lqr' ? eig(closed(lin.A, lin.B, K)) : eig(pidClosed(lin.A, lin.B, cascade ? pid : { ...pid, px: 0, dx: 0 }));
+  evState = stability(ev);
+  drawKvec(); drawPoles(); updateNotes();
+}
+let recomputeQueued = false;
+const queue = () => { if (!recomputeQueued) { recomputeQueued = true; requestAnimationFrame(() => { recomputeQueued = false; recompute(); }); } };
+
+const fmt = (v, d = 2) => { if (!Number.isFinite(v)) return '—'; const a = Math.abs(v); return (a !== 0 && (a < 0.01 || a >= 1e4) ? v.toExponential(1) : v.toFixed(a >= 100 ? 1 : d)).replace('-', '−'); };
+const fmtC = e => e.im ? `${fmt(e.re)} ± ${fmt(Math.abs(e.im))}i` : fmt(e.re);
+function drawKvec() {
+  const box = $('kvec');
+  const names = ['x', 'v', 'θ', 'ω', '∫e'];
+  if (mode === 'lqr') {
+    box.innerHTML = `<span class="k">${t('kLqr')} K · ${lqrInfo ? lqrInfo.iters + ' ' + t('iters') : ''}</span><br>` + K.map((v, i) => `${names[i]} <b>${fmt(v)}</b>`).join(' &nbsp; ');
+  } else {
+    const F = pidGain(cascade ? pid : { ...pid, px: 0, dx: 0 });
+    box.innerHTML = `<span class="k">${t('kPid')} F</span><br>` + F.slice(0, pid.ki ? 5 : 4).map((v, i) => `${names[i]} <b>${fmt(v)}</b>`).join(' &nbsp; ');
+  }
+  const st = $('poleStatus'); st.textContent = t(evState); st.className = 'k status-' + evState;
+}
+
+// ---------- sliders ----------
+function slider(host, o) {
+  const id = 'sl-' + o.key;
+  const wrap = document.createElement('div'); wrap.className = 'sl';
+  const lab = document.createElement('label'); lab.htmlFor = id; lab.dataset.t = o.label;
+  const out = document.createElement('output'); out.htmlFor = id;
+  const inp = document.createElement('input'); inp.type = 'range'; inp.id = id;
+  const toPos = v => o.log ? Math.log10(v) : v, fromPos = p => o.log ? 10 ** p : p;
+  inp.min = toPos(o.min); inp.max = toPos(o.max); inp.step = o.log ? 0.05 : o.step;
+  const show = () => { const v = o.get(); out.textContent = (o.log ? fmt(v, v < 1 ? 3 : 1) : v.toFixed(o.dp ?? 2)) + (o.unit ? ' ' + o.unit : ''); };
+  const sync = () => { inp.value = toPos(o.get()); show(); };
+  inp.addEventListener('input', () => { let v = fromPos(+inp.value); if (o.log) v = +v.toPrecision(2); o.set(v); show(); o.after?.(); });
+  wrap.append(lab, out, inp); host.append(wrap);
+  sliders.push(sync); sync();
+}
+const sliders = [];
+const physChanged = () => { KC = consts(P); queue(); };
+slider($('robotSliders'), { key: 'm', label: 's_m', min: 0.2, max: 2, step: 0.05, unit: 'kg', get: () => P.m, set: v => P.m = v, after: physChanged });
+slider($('robotSliders'), { key: 'L', label: 's_L', min: 0.2, max: 1.2, step: 0.02, unit: 'm', get: () => P.L, set: v => P.L = v, after: physChanged });
+slider($('robotSliders'), { key: 'umax', label: 's_umax', min: 3, max: 30, step: 1, dp: 0, unit: 'N', get: () => P.uMax, set: v => P.uMax = v, after: queue });
+slider($('robotSliders'), { key: 'noise', label: 's_noise', min: 0, max: 3, step: 0.1, dp: 1, unit: '°', get: () => noiseDeg, set: v => noiseDeg = v });
+slider($('robotSliders'), { key: 'delay', label: 's_delay', min: 0, max: 80, step: 5, dp: 0, unit: 'ms', get: () => delayMs, set: v => delayMs = v });
+slider($('pidSliders'), { key: 'kp', label: 's_kp', min: 0, max: 150, step: 1, dp: 0, unit: 'N/rad', get: () => pid.kp, set: v => pid.kp = v, after: queue });
+slider($('pidSliders'), { key: 'ki', label: 's_ki', min: 0, max: 30, step: 0.5, dp: 1, unit: 'N/(rad·s)', get: () => pid.ki, set: v => { pid.ki = v; z = 0; }, after: queue });
+slider($('pidSliders'), { key: 'kd', label: 's_kd', min: 0, max: 25, step: 0.5, dp: 1, unit: 'N·s/rad', get: () => pid.kd, set: v => pid.kd = v, after: queue });
+slider($('outerSliders'), { key: 'px', label: 's_px', min: 0, max: 0.6, step: 0.01, unit: 'rad/m', get: () => pid.px, set: v => pid.px = v, after: queue });
+slider($('outerSliders'), { key: 'dx', label: 's_dx', min: 0, max: 0.6, step: 0.01, unit: 'rad·s/m', get: () => pid.dx, set: v => pid.dx = v, after: queue });
+[['qx', 0], ['qv', 1], ['qt', 2], ['qw', 3]].forEach(([k, i]) => slider($('lqrSliders'), { key: k, label: 's_' + k, log: true, min: 0.01, max: 1000, get: () => q[i], set: v => q[i] = v, after: queue }));
+slider($('lqrSliders'), { key: 'r', label: 's_r', log: true, min: 0.001, max: 10, get: () => R, set: v => R = v, after: queue });
+
+function setMode(m) {
+  mode = m; z = 0;
+  $('modePid').setAttribute('aria-pressed', String(m === 'pid')); $('modeLqr').setAttribute('aria-pressed', String(m === 'lqr'));
+  $('pidBox').hidden = m !== 'pid'; $('lqrBox').hidden = m !== 'lqr';
+  queue();
+}
+$('modePid').onclick = () => setMode('pid'); $('modeLqr').onclick = () => setMode('lqr');
+$('cascade').onchange = e => { cascade = e.target.checked; $('outerBox').classList.toggle('dim', !cascade); z = 0; queue(); };
+$('defaultsBtn').onclick = () => {
+  Object.assign(pid, DEF.pid); q.splice(0, 4, ...DEF.q); R = DEF.R; cascade = DEF.cascade; $('cascade').checked = cascade; $('outerBox').classList.remove('dim');
+  Object.assign(P, defaults); noiseDeg = DEF.noise; delayMs = DEF.delay; Pwarm = null; sliders.forEach(f => f()); physChanged();
+};
+
+// ---------- buttons and keys ----------
+const say = msg => { $('live').textContent = msg; };
+function setTarget(v) { xref = clamp(Math.round(v * 20) / 20, -8, 8); }
+function push(dir) {               // a short shove at 3/4 height: an impulse changes the velocities through the mass matrix
+  if (standUp) return;
+  const h = P.L * 0.75, J = dir * 0.55 * (P.m + P.M) ** 0.5, cs = Math.cos(s[2]);
+  const a = KC.a, c = KC.c * cs, d = KC.d, det = a * d - c * c, gx = J, gt = J * h * cs;
+  s[1] += (d * gx - c * gt) / det; s[3] += (a * gt - c * gx) / det;
+  impulseFx = dir;
+  pokeT = performance.now();
+}
+let pokeT = -1e9;
+function toggleCtrl() { on = !on; z = 0; if (on && fallen) fallen = Math.abs(s[2]) > FALL; drawButtons(); queue(); }
+function startStandUp() { if (standUp) return; standUp = { t: 0, th0: s[2], w0: s[3] }; drag = null; }
+function togglePause() { paused = !paused; drawButtons(); }
+$('leftBtn').onclick = () => setTarget(xref - 0.5); $('rightBtn').onclick = () => setTarget(xref + 0.5);
+$('pushL').onclick = () => push(-1); $('pushR').onclick = () => push(1);
+$('ctrlBtn').onclick = toggleCtrl; $('resetBtn').onclick = startStandUp; $('pauseBtn').onclick = togglePause;
+addEventListener('keydown', e => {
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.altKey || e.ctrlKey || e.metaKey) return;
+  const k = e.key;
+  if (k === 'ArrowLeft' || k === 'ArrowRight') { if (e.target instanceof HTMLButtonElement && e.target.closest('.seg')) return; setTarget(xref + (k === 'ArrowLeft' ? -0.5 : 0.5)); e.preventDefault(); }
+  else if (k === 'p' || k === 'P') togglePause();
+  else if (k === 'r' || k === 'R') startStandUp();
+  else if (k === 'c' || k === 'C') toggleCtrl();
+  else if (k === 'z' || k === 'Z') push(-1);
+  else if (k === 'x' || k === 'X') push(1);
+});
+function drawButtons() {
+  $('ctrlBtn').textContent = on ? t('ctrlOn') : t('ctrlOff');
+  $('ctrlBtn').classList.toggle('is-off', !on); $('ctrlBtn').setAttribute('aria-pressed', String(on));
+  $('pauseBtn').textContent = paused ? '▶ ' + t('resume') : 'Ⅱ ' + t('pause'); $('pauseBtn').setAttribute('aria-pressed', String(paused));
+}
+
+// ---------- canvases ----------
+const sim = $('sim'), sctx = sim.getContext('2d');
+const plots = $('plots'), pctx = plots.getContext('2d');
+const poles = $('poles'), qctx = poles.getContext('2d');
+let DPR = Math.min(2, devicePixelRatio || 1);
+const size = {};
+function fit(cv) {
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  DPR = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== Math.round(w * DPR) || cv.height !== Math.round(h * DPR)) { cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); }
+  size[cv.id] = { w, h };
+}
+const ro = new ResizeObserver(() => { fit(sim); fit(plots); fit(poles); drawPoles(); });
+[sim, plots, poles].forEach(c => ro.observe(c));
+let simVisible = true, plotsVisible = true;
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.target === sim) simVisible = e.isIntersecting; else plotsVisible = e.isIntersecting; }));
+io.observe(sim); io.observe(plots);
+
+// camera and view
+let camX = 0, ppm = 300, look = { gaze: 0, blink: 0, nextBlink: 2, ant: 0, antV: 0, happy: 0 };
+function view() {
+  const { w, h } = size.sim || { w: 600, h: 400 };
+  const groundY = h - 46;
+  const want = Math.min((groundY - 84) / (P.L + P.r + 0.1), w / (w < 600 ? 1.7 : 2.6));
+  return { w, h, groundY, want };
+}
+const toWorld = (px, py) => { const v = view(); return { x: camX + (px - v.w / 2) / ppm, y: (v.groundY - py) / ppm }; };
+
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
+function drawSim(dt) {
+  const c = sctx, { w, h, groundY, want } = view();
+  ppm += (want - ppm) * Math.min(1, dt * 6);
+  const follow = reduced ? 1 : Math.min(1, dt * 3);
+  camX += (s[0] - camX) * follow;
+  c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // sky
+  const g = c.createLinearGradient(0, 0, 0, groundY); g.addColorStop(0, C.sky1); g.addColorStop(1, C.sky2);
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  // scenery with a little parallax: far hills and a few clouds (repeating every 1600 px)
+  const wrapX = (x, span) => ((x % span) + span) % span;
+  c.fillStyle = C.ground; c.globalAlpha = .55;
+  for (let k = -1; k < Math.ceil(w / 520) + 1; k++) {
+    const hx = k * 520 - wrapX(camX * ppm * 0.25, 520);
+    c.beginPath(); c.ellipse(hx + 160, groundY + 8, 260, 64, 0, Math.PI, 0); c.fill();
+    c.beginPath(); c.ellipse(hx + 420, groundY + 8, 190, 40, 0, Math.PI, 0); c.fill();
+  }
+  c.fillStyle = C.card; c.globalAlpha = theme === 'dark' ? .08 : .9;
+  for (const [cx0, cy0, sc] of [[120, .2, 1], [700, .12, .8], [1150, .3, 1.15]]) {
+    const cx1 = wrapX(cx0 - camX * ppm * 0.12, 1600) - 100, cy1 = groundY * cy0 + 30;
+    if (cx1 > w + 100) continue;
+    c.beginPath(); c.arc(cx1, cy1, 18 * sc, 0, Math.PI * 2); c.arc(cx1 + 22 * sc, cy1 - 8 * sc, 22 * sc, 0, Math.PI * 2); c.arc(cx1 + 46 * sc, cy1, 16 * sc, 0, Math.PI * 2); c.rect(cx1, cy1, 46 * sc, 16 * sc); c.fill();
+  }
+  c.globalAlpha = 1;
+  // ground
+  c.fillStyle = C.ground; c.fillRect(0, groundY, w, h - groundY);
+  c.strokeStyle = C.ink; c.globalAlpha = .55; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, groundY + .5); c.lineTo(w, groundY + .5); c.stroke(); c.globalAlpha = 1;
+  const sx = x => w / 2 + (x - camX) * ppm;
+  const x0 = camX - w / 2 / ppm, x1 = camX + w / 2 / ppm;
+  c.fillStyle = C.mute; c.strokeStyle = C.mute; c.font = '600 11px system-ui, sans-serif'; c.textAlign = 'center';
+  c.beginPath();
+  for (let k = Math.ceil(x0 * 4); k <= x1 * 4; k++) { const X = sx(k / 4), big = k % 4 === 0; c.moveTo(X, groundY + 1); c.lineTo(X, groundY + (big ? 9 : 5)); }
+  c.lineWidth = 1; c.stroke();
+  for (let k = Math.ceil(x0); k <= x1; k++) c.fillText(`${k} m`.replace('-', '−'), sx(k), groundY + 22);
+  // target flag
+  const fx = sx(xref);
+  if (fx > -20 && fx < w + 20) {
+    c.strokeStyle = C.teal; c.lineWidth = 2; c.setLineDash([3, 4]); c.beginPath(); c.moveTo(fx, groundY); c.lineTo(fx, groundY - 72); c.stroke(); c.setLineDash([]);
+    c.fillStyle = C.teal; c.beginPath(); c.moveTo(fx, groundY - 72); c.lineTo(fx + 22, groundY - 64); c.lineTo(fx, groundY - 56); c.fill();
+    c.font = '700 11px system-ui, sans-serif'; c.fillText(t('target'), fx, groundY + 36);
+  } else {
+    const side = fx < 0 ? 1 : -1, ex = fx < 0 ? 14 : w - 14;
+    c.fillStyle = C.teal; c.beginPath(); c.moveTo(ex - side * 8, groundY - 40); c.lineTo(ex + side * 4, groundY - 48); c.lineTo(ex + side * 4, groundY - 32); c.fill();
+  }
+  // robot
+  const ax = sx(s[0]), r = P.r * ppm, ay = groundY - r, th = s[2], L = P.L * ppm;
+  const bw = Math.max(34, Math.min(0.22 * ppm, 92)), tipX = ax + Math.sin(th) * L;
+  c.fillStyle = C.ink; c.globalAlpha = .12; c.beginPath(); c.ellipse((ax + tipX) / 2, groundY + 2, r * 1.1 + Math.abs(tipX - ax) / 2, 5, 0, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
+  // force arrow
+  if (Math.abs(u) > 0.05) {
+    const len = u / 30 * 160, yA = groundY - 10;
+    c.strokeStyle = C.violet; c.fillStyle = C.violet; c.lineWidth = 4; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(ax, yA); c.lineTo(ax + len, yA); c.stroke();
+    const sgn = Math.sign(len); c.beginPath(); c.moveTo(ax + len + sgn * 8, yA); c.lineTo(ax + len - sgn * 2, yA - 6); c.lineTo(ax + len - sgn * 2, yA + 6); c.fill();
+  }
+  c.save(); c.translate(ax, ay); c.rotate(th);
+  // arm nubs
+  c.fillStyle = C.acc; rr(c, -bw / 2 - 6, -L * 0.52, 8, Math.max(14, L * 0.16), 4); c.fill(); rr(c, bw / 2 - 2, -L * 0.52, 8, Math.max(14, L * 0.16), 4); c.fill();
+  // body
+  c.fillStyle = C.body; c.strokeStyle = C.ink; c.lineWidth = 2.5;
+  rr(c, -bw / 2, -L, bw, L + r * 0.2, [Math.min(bw * 0.46, L * 0.4), Math.min(bw * 0.46, L * 0.4), 10, 10]); c.fill(); c.stroke();
+  // belly stripe and bolt
+  c.fillStyle = C.acc; rr(c, -bw / 2 + 5, -L * 0.36, bw - 10, Math.max(5, L * 0.05), 3); c.fill();
+  // antenna
+  const antL = Math.max(14, 0.06 * ppm), aAng = look.ant;
+  c.strokeStyle = C.ink; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, -L); const atx = Math.sin(aAng) * antL, aty = -L - Math.cos(aAng) * antL; c.lineTo(atx, aty); c.stroke();
+  c.fillStyle = C.acc; c.beginPath(); c.arc(atx, aty, Math.max(4, bw * 0.1), 0, Math.PI * 2); c.fill(); c.stroke();
+  // face screen
+  const fh = Math.min(bw * 0.56, L * 0.3), fw = bw - Math.max(10, bw * 0.2), fy = -L + Math.max(7, bw * 0.2);
+  c.fillStyle = C.screen; rr(c, -fw / 2, fy, fw, fh, Math.min(10, fh / 3)); c.fill();
+  drawFace(c, fw, fh, fy);
+  c.restore();
+  // wheel
+  c.fillStyle = C.ink; c.beginPath(); c.arc(ax, ay, r, 0, Math.PI * 2); c.fill();
+  c.fillStyle = C.soft; c.beginPath(); c.arc(ax, ay, r * 0.62, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = C.ink; c.lineWidth = 2; const rot = s[0] / P.r; c.beginPath();
+  for (let k = 0; k < 3; k++) { const a = rot + k * Math.PI * 2 / 3; c.moveTo(ax, ay); c.lineTo(ax + Math.cos(a) * r * 0.62, ay + Math.sin(a) * r * 0.62); } c.stroke();
+  c.fillStyle = C.acc; c.beginPath(); c.arc(ax, ay, Math.max(3, r * 0.18), 0, Math.PI * 2); c.fill();
+  // push feedback
+  if (drag) {
+    const hx = ax + Math.sin(th) * drag.h * ppm, hy = ay - Math.cos(th) * drag.h * ppm, px = sx(drag.wx);
+    c.strokeStyle = C.acc; c.lineWidth = 2; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(hx, hy); c.lineTo(px, hy); c.stroke(); c.setLineDash([]);
+    c.fillStyle = C.acc; c.globalAlpha = .25; c.beginPath(); c.arc(px, hy, 16, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
+    c.beginPath(); c.arc(hx, hy, 5, 0, Math.PI * 2); c.fill();
+  }
+  const since = (performance.now() - pokeT) / 1000;
+  if (since < 0.45 && !reduced) {
+    const hx = ax + Math.sin(th) * P.L * 0.75 * ppm - impulseFx * (30 + since * 40), hy = ay - Math.cos(th) * P.L * 0.75 * ppm;
+    c.globalAlpha = 1 - since / 0.45; c.fillStyle = C.acc; c.font = '800 22px system-ui, sans-serif'; c.fillText(impulseFx > 0 ? '»' : '«', hx, hy + 7); c.globalAlpha = 1;
+  }
+}
+function drawFace(c, fw, fh, fy) {
+  const cy = fy + fh * 0.48, ex = fw * 0.22, er = Math.max(2.5, Math.min(fh * 0.2, fw * 0.12));
+  const gaze = look.gaze * fw * 0.12;
+  c.fillStyle = '#ff8fab'; c.globalAlpha = .55;   // cheeks
+  for (const sx of [-fw * 0.36, fw * 0.36]) { c.beginPath(); c.ellipse(sx + gaze * 0.5, cy + fh * 0.24, er * 0.75, er * 0.42, 0, 0, Math.PI * 2); c.fill(); }
+  c.globalAlpha = 1;
+  c.strokeStyle = C.eye; c.fillStyle = C.eye; c.lineWidth = Math.max(2, er * 0.55); c.lineCap = 'round';
+  const tilt = Math.abs(s[2]);
+  if (fallen || (!on && tilt > 0.6)) {                 // dizzy x x
+    for (const sx of [-ex, ex]) { const X = sx + gaze; c.beginPath(); c.moveTo(X - er, cy - er); c.lineTo(X + er, cy + er); c.moveTo(X + er, cy - er); c.lineTo(X - er, cy + er); c.stroke(); }
+    c.beginPath(); c.arc(gaze, cy + fh * 0.3, er * 0.6, 0, Math.PI * 2); c.stroke();
+  } else if (sat || tilt > 0.22 || drag) {             // straining > <
+    c.beginPath(); c.moveTo(-ex - er + gaze, cy - er); c.lineTo(-ex + er * 0.6 + gaze, cy); c.lineTo(-ex - er + gaze, cy + er);
+    c.moveTo(ex + er + gaze, cy - er); c.lineTo(ex - er * 0.6 + gaze, cy); c.lineTo(ex + er + gaze, cy + er); c.stroke();
+    c.beginPath(); c.moveTo(-er + gaze, cy + fh * 0.3); c.lineTo(er + gaze, cy + fh * 0.3); c.stroke();
+  } else if (look.happy > 0.5) {                       // happy ^ ^
+    for (const sx of [-ex, ex]) { c.beginPath(); c.arc(sx + gaze, cy + er * 0.4, er, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }
+    c.beginPath(); c.arc(gaze, cy + fh * 0.18, er * 0.9, Math.PI * 0.15, Math.PI * 0.85); c.stroke();
+  } else {
+    const bl = look.blink > 0 ? 0.15 : 1;
+    for (const sx of [-ex, ex]) { c.beginPath(); c.ellipse(sx + gaze, cy, er * 0.8, er * bl, 0, 0, Math.PI * 2); c.fill(); }
+    c.beginPath(); c.arc(gaze, cy + fh * 0.2, er * 0.7, Math.PI * 0.2, Math.PI * 0.8); c.stroke();
+  }
+}
+
+// ---------- plots ----------
+const N = 500, PLOT_DT = 0.02;
+const pTh = new Float32Array(N), pX = new Float32Array(N), pRef = new Float32Array(N), pU = new Float32Array(N);
+let pHead = 0, pCount = 0, plotAcc = 0;
+function sample() {
+  pTh[pHead] = s[2] * 180 / Math.PI; pX[pHead] = s[0]; pRef[pHead] = xref; pU[pHead] = u;
+  pHead = (pHead + 1) % N; if (pCount < N) pCount++;
+}
+function drawPlots() {
+  const c = pctx, sz = size.plots; if (!sz) return;
+  const { w, h } = sz;
+  c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, w, h);
+  const left = 46, right = 10, rowH = (h - 26) / 3;
+  const rows = [
+    { name: t('tTheta'), unit: '°', data: pTh, col: C.acc, fixed: 10, dp: 1 },
+    { name: t('tX'), unit: 'm', data: pX, col: C.teal, ref: pRef, dp: 2 },
+    { name: t('tU'), unit: 'N', data: pU, col: C.violet, sym: P.uMax, lim: P.uMax, dp: 1 },
+  ];
+  const pw = w - left - right;
+  c.font = '600 11px system-ui, sans-serif';
+  rows.forEach((row, ri) => {
+    const top = 6 + ri * rowH, bot = top + rowH - 18;
+    let lo = Infinity, hi = -Infinity;
+    for (let k = 0; k < pCount; k++) { const v = row.data[k]; if (v < lo) lo = v; if (v > hi) hi = v; if (row.ref) { const r2 = row.ref[k]; if (r2 < lo) lo = r2; if (r2 > hi) hi = r2; } }
+    if (row.fixed != null) { const m = Math.max(row.fixed, Math.abs(lo), Math.abs(hi)) * 1.1; lo = -m; hi = m; }
+    else if (row.sym != null) { lo = -row.sym * 1.1; hi = row.sym * 1.1; }
+    else { if (!(hi > lo)) { lo = (lo || 0) - 0.5; hi = (hi || 0) + 0.5; } const pad = Math.max(0.25, (hi - lo) * 0.12); lo -= pad; hi += pad; }
+    const Y = v => bot - (v - lo) / (hi - lo) * (bot - top);
+    // frame, zero and ticks
+    c.strokeStyle = C.line; c.lineWidth = 1; c.strokeRect(left + .5, top + .5, pw, bot - top);
+    c.fillStyle = C.mute; c.textAlign = 'right';
+    const ticks = niceTicks(lo, hi, 3);
+    c.beginPath();
+    for (const tk of ticks) { const yy = Math.round(Y(tk)) + .5; c.moveTo(left, yy); c.lineTo(left + pw, yy); c.fillText(fmtTick(tk), left - 6, yy + 4); }
+    c.globalAlpha = .5; c.stroke(); c.globalAlpha = 1;
+    if (row.lim) { c.strokeStyle = C.bad; c.setLineDash([3, 4]); c.beginPath(); for (const v of [row.lim, -row.lim]) { c.moveTo(left, Y(v)); c.lineTo(left + pw, Y(v)); } c.stroke(); c.setLineDash([]); }
+    c.textAlign = 'left'; c.fillStyle = row.col; c.font = '800 11.5px system-ui, sans-serif';
+    const cur = pCount ? row.data[(pHead - 1 + N) % N] : 0;
+    c.fillText(`${row.name} [${row.unit}]  ${cur.toFixed(row.dp).replace('-', '−')}`, left + 6, top + 13);
+    c.font = '600 11px system-ui, sans-serif';
+    const line = (arr, col, dash) => {
+      c.strokeStyle = col; c.lineWidth = dash ? 1.5 : 2; if (dash) c.setLineDash([4, 4]);
+      c.beginPath();
+      for (let k = 0; k < pCount; k++) { const idx = (pHead - pCount + k + N) % N; const X = left + pw - (pCount - 1 - k) / (N - 1) * pw; const yy = Y(arr[idx]); k ? c.lineTo(X, yy) : c.moveTo(X, yy); }
+      c.stroke(); c.setLineDash([]);
+    };
+    c.save(); c.beginPath(); c.rect(left, top, pw, bot - top); c.clip();
+    if (row.ref) line(row.ref, C.mute, true);
+    line(row.data, row.col);
+    c.restore();
+  });
+  c.fillStyle = C.mute; c.textAlign = 'center';
+  for (let k = 0; k <= 10; k += 2) { c.textAlign = k === 10 ? 'right' : 'center'; c.fillText(k === 10 ? '0 s' : `−${10 - k}`, left + k / 10 * pw + (k === 10 ? 4 : 0), h - 8); }
+}
+function niceTicks(lo, hi, n) {
+  const span = hi - lo, raw = span / n, mag = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 5, 10].map(m => m * mag).find(m => m >= raw) || mag * 10;
+  const out = []; for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) out.push(Math.abs(v) < st * 1e-6 ? 0 : v); return out;
+}
+const fmtTick = v => (Math.abs(v) >= 10 || Number.isInteger(v) ? v.toFixed(0) : v.toFixed(Math.abs(v) < 1 ? 2 : 1)).replace('-', '−');
+
+// ---------- pole plot ----------
+const sl = v => Math.sign(v) * Math.log10(1 + Math.abs(v));   // signed log axis so 0.1 and 30 both show
+function drawPoles() {
+  const c = qctx, sz = size.poles; if (!sz) return;
+  const { w, h } = sz;
+  c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, w, h);
+  const all = [...ev, ...evOpen];
+  const m = Math.max(1.2, ...all.map(e => Math.max(Math.abs(sl(e.re)), Math.abs(sl(e.im))))) * 1.1;
+  const cx = w * 0.62, cy = h / 2, sc = Math.min((w * 0.58) / m, (h / 2 - 14) / m);
+  const X = v => cx + sl(v) * sc, Y = v => cy - sl(v) * sc;
+  c.fillStyle = C.bad; c.globalAlpha = .07; c.fillRect(cx, 0, w - cx, h); c.globalAlpha = 1;
+  c.strokeStyle = C.line; c.lineWidth = 1; c.beginPath(); c.moveTo(0, cy + .5); c.lineTo(w, cy + .5); c.moveTo(cx + .5, 0); c.lineTo(cx + .5, h); c.stroke();
+  c.fillStyle = C.mute; c.font = '600 10.5px system-ui, sans-serif'; c.textAlign = 'center';
+  for (const v of [-100, -10, -1, 1, 10]) { const xx = X(v); if (xx > 8 && xx < w - 8) { c.beginPath(); c.moveTo(xx, cy - 3); c.lineTo(xx, cy + 3); c.strokeStyle = C.mute; c.stroke(); c.fillText(String(v).replace('-', '−'), xx, cy + 15); } }
+  c.textAlign = 'left'; c.fillText('Re λ', w - 34, cy - 6); c.fillText('Im λ', cx + 5, 12);
+  c.fillText(lang === 'zh' ? '對數刻度' : 'log scale', 6, 12);
+  for (const e of evOpen) { c.strokeStyle = C.mute; c.lineWidth = 1.5; c.beginPath(); c.arc(X(e.re), Y(e.im), 6, 0, Math.PI * 2); c.stroke(); }
+  for (const e of ev) {
+    const st = e.re > 1e-5 ? C.bad : e.re > -1e-5 ? C.warn : C.good;
+    const xx = X(e.re), yy = Y(e.im);
+    c.strokeStyle = st; c.lineWidth = 3; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(xx - 5, yy - 5); c.lineTo(xx + 5, yy + 5); c.moveTo(xx + 5, yy - 5); c.lineTo(xx - 5, yy + 5); c.stroke();
+  }
+  poles.setAttribute('aria-label', `${t('poleAria')}: ${ev.map(fmtC).join(', ')} (${t(evState)})`);
+}
+
+// ---------- notes (MathML) ----------
+const mi = v => `<mi>${v}</mi>`, mn = v => `<mn>${v}</mn>`, mo = v => `<mo>${v}</mo>`;
+const dot = v => `<mover accent="true"><mi>${v}</mi><mo>˙</mo></mover>`, ddot = v => `<mover accent="true"><mi>${v}</mi><mo>¨</mo></mover>`;
+const fr = (a, b) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`, sup = (a, b) => `<msup><mrow>${a}</mrow><mrow>${b}</mrow></msup>`, sub = (a, b) => `<msub><mrow>${a}</mrow><mrow>${b}</mrow></msub>`;
+const half = fr(mn(1), mn(2)), ell = mi('ℓ'), th = mi('θ'), sin = `<mi>sin</mi><mo>&#x2061;</mo>${th}`, cos = `<mi>cos</mi><mo>&#x2061;</mo>${th}`;
+const par = x => `<mrow><mo>(</mo>${x}<mo>)</mo></mrow>`;
+// matrix brackets are drawn by CSS (.mat): stretchy [ ] need a math font with a MATH table, which many phones do not have
+const mat = rows => `<mtable class="mat">${rows.map(r => `<mtr>${r.map(v => `<mtd>${v}</mtd>`).join('')}</mtr>`).join('')}</mtable>`;
+const block = x => `<math display="block">${x}</math>`;
+const sp = '<mspace width="1.2em"/>';
+const bs = '<mi mathvariant="bold">s</mi>';
+const Iml2 = `${mi('I')}${mo('+')}${mi('m')}${sup(ell, mn(2))}`, Mm = par(`${mi('M')}${mo('+')}${mi('m')}`);
+const num = v => v === 0 ? mn('0') : v < 0 ? `<mo>−</mo>${mn(fmt(-v, 3))}` : mn(fmt(v, 3));
+const M_STATIC = {
+  pos: block(`${sub(mi('x'), mi('c'))}${mo('=')}${mi('x')}${mo('+')}${ell}${sin}${mo(',')}${sp}${sub(mi('y'), mi('c'))}${mo('=')}${ell}${cos}`),
+  energy: block(`<mtable columnalign="left"><mtr><mtd>${mi('T')}${mo('=')}${half}${Mm}${sup(dot('x'), mn(2))}${mo('+')}${mi('m')}${ell}${dot('x')}${dot('θ')}${cos}${mo('+')}${half}${par(Iml2)}${sup(dot('θ'), mn(2))}</mtd></mtr><mtr><mtd>${mi('V')}${mo('=')}${mi('m')}${mi('g')}${ell}${cos}${sp}${mi('ℒ')}${mo('=')}${mi('T')}${mo('−')}${mi('V')}</mtd></mtr></mtable>`),
+  lagrange: block(`${fr(mi('d'), `${mi('d')}${mi('t')}`)}${fr(`${mo('∂')}${mi('ℒ')}`, `${mo('∂')}${sub(dot('q'), mi('i'))}`)}${mo('−')}${fr(`${mo('∂')}${mi('ℒ')}`, `${mo('∂')}${sub(mi('q'), mi('i'))}`)}${mo('=')}${sub(mi('Q'), mi('i'))}${mo(',')}${sp}${sub(mi('q'), mi('i'))}${mo('∈')}${mo('{')}${mi('x')}${mo(',')}${th}${mo('}')}`),
+  eom: block(`<mtable columnalign="left"><mtr><mtd>${Mm}${ddot('x')}${mo('+')}${mi('m')}${ell}${cos}${ddot('θ')}${mo('−')}${mi('m')}${ell}${sup(dot('θ'), mn(2))}${sin}${mo('=')}${mi('u')}${mo('−')}${mi('b')}${dot('x')}</mtd></mtr><mtr><mtd>${mi('m')}${ell}${cos}${ddot('x')}${mo('+')}${par(Iml2)}${ddot('θ')}${mo('−')}${mi('m')}${mi('g')}${ell}${sin}${mo('=')}${mn(0)}</mtd></mtr></mtable>`),
+  small: block(`${sin}${mo('≈')}${th}${mo(',')}${sp}${cos}${mo('≈')}${mn(1)}${mo(',')}${sp}${sup(dot('θ'), mn(2))}${mo('≈')}${mn(0)}`),
+  lin: block(`<mtable columnalign="left"><mtr><mtd>${Mm}${ddot('x')}${mo('+')}${mi('m')}${ell}${ddot('θ')}${mo('=')}${mi('u')}${mo('−')}${mi('b')}${dot('x')}</mtd></mtr><mtr><mtd>${mi('m')}${ell}${ddot('x')}${mo('+')}${par(Iml2)}${ddot('θ')}${mo('=')}${mi('m')}${mi('g')}${ell}${th}</mtd></mtr></mtable>`),
+  ssym: block(`<mtable columnalign="left"><mtr><mtd>${fr(mi('d'), `${mi('d')}${mi('t')}`)}${mat([[mi('x')], [dot('x')], [th], [dot('θ')]])}${mo('=')}${mi('A')}${mat([[mi('x')], [dot('x')], [th], [dot('θ')]])}${mo('+')}${mi('B')}${mi('u')}</mtd></mtr><mtr><mtd>${mi('A')}${mo('=')}${mat([
+    [mn(0), mn(1), mn(0), mn(0)],
+    [mn(0), `${mo('−')}${fr(`${par(Iml2)}${mi('b')}`, mi('p'))}`, `${mo('−')}${fr(`${sup(mi('m'), mn(2))}${mi('g')}${sup(ell, mn(2))}`, mi('p'))}`, mn(0)],
+    [mn(0), mn(0), mn(0), mn(1)],
+    [mn(0), fr(`${mi('m')}${ell}${mi('b')}`, mi('p')), fr(`${Mm}${mi('m')}${mi('g')}${ell}`, mi('p')), mn(0)]])}</mtd></mtr><mtr><mtd>${mi('B')}${mo('=')}${mat([[mn(0)], [fr(Iml2, mi('p'))], [mn(0)], [`${mo('−')}${fr(`${mi('m')}${ell}`, mi('p'))}`]])}</mtd></mtr><mtr><mtd>${mi('p')}${mo('=')}${Mm}${par(Iml2)}${mo('−')}${sup(mi('m'), mn(2))}${sup(ell, mn(2))}</mtd></mtr></mtable>`),
+  openEig: block(`<mtable columnalign="left"><mtr><mtd>${mo('det')}${par(`${mi('λ')}${mi('I')}${mo('−')}${mi('A')}`)}${mo('=')}${sup(mi('λ'), mn(2))}${par(`${sup(mi('λ'), mn(2))}${mo('−')}${fr(`${Mm}${mi('m')}${mi('g')}${ell}`, mi('p'))}`)}${mo('=')}${mn(0)}</mtd></mtr><mtr><mtd>${mo('⇒')}${sp}${mi('λ')}${mo('=')}${mn(0)}${mo(',')}${mn(0)}${mo(',')}${mo('±')}<msqrt>${fr(`${Mm}${mi('m')}${mi('g')}${ell}`, mi('p'))}</msqrt></mtd></mtr></mtable>`),
+  pid: block(`<mtable columnalign="left"><mtr><mtd>${mi('u')}${mo('=')}${sub(mi('K'), mi('p'))}${mi('e')}${mo('+')}${sub(mi('K'), mi('i'))}<mo>∫</mo>${mi('e')}<mspace width=".2em"/>${mi('d')}${mi('t')}${mo('+')}${sub(mi('K'), mi('d'))}${dot('θ')}</mtd></mtr><mtr><mtd>${mi('e')}${mo('=')}${th}${mo('−')}${sub(th, mi('ref'))}</mtd></mtr></mtable>`),
+  outer: block(`${sub(th, mi('ref'))}${mo('=')}${sub(mi('k'), mi('x'))}${par(`${sub(mi('x'), mi('ref'))}${mo('−')}${mi('x')}`)}${mo('−')}${sub(mi('k'), mi('v'))}${dot('x')}`),
+  cost: block(`<mtable columnalign="left"><mtr><mtd>${mi('J')}${mo('=')}<msubsup><mo>∫</mo>${mn(0)}<mi>∞</mi></msubsup>${par(`${sup(bs, mi('T'))}${mi('Q')}${bs}${mo('+')}${mi('R')}${sup(mi('u'), mn(2))}`)}${mi('d')}${mi('t')}</mtd></mtr><mtr><mtd>${mi('Q')}${mo('=')}${mi('diag')}${par(`${sub(mi('q'), mi('x'))}${mo(',')}${sub(mi('q'), mi('v'))}${mo(',')}${sub(mi('q'), th)}${mo(',')}${sub(mi('q'), mi('ω'))}`)}</mtd></mtr></mtable>`),
+  care: block(`<mtable columnalign="left"><mtr><mtd>${sup(mi('A'), mi('T'))}${mi('P')}${mo('+')}${mi('P')}${mi('A')}${mo('−')}${mi('P')}${mi('B')}${sup(mi('R'), `${mo('−')}${mn(1)}`)}${sup(mi('B'), mi('T'))}${mi('P')}${mo('+')}${mi('Q')}${mo('=')}${mn(0)}</mtd></mtr><mtr><mtd>${mi('K')}${mo('=')}${sup(mi('R'), `${mo('−')}${mn(1)}`)}${sup(mi('B'), mi('T'))}${mi('P')}</mtd></mtr></mtable>`),
+  disc: block(`<mtable columnalign="left"><mtr><mtd>${sub(mi('A'), mi('d'))}${mo('=')}${sup(mi('e'), `${mi('A')}${mi('Δ')}${mi('t')}`)}${mo(',')}${sp}${sub(mi('B'), mi('d'))}${mo('=')}<msubsup><mo>∫</mo>${mn(0)}<mrow>${mi('Δ')}${mi('t')}</mrow></msubsup>${sup(mi('e'), `${mi('A')}${mi('τ')}`)}${mi('d')}${mi('τ')}<mspace width=".2em"/>${mi('B')}</mtd></mtr><mtr><mtd>${sub(mi('Q'), mi('d'))}${mo('=')}${mi('Q')}${mi('Δ')}${mi('t')}${mo(',')}${sp}${sub(mi('R'), mi('d'))}${mo('=')}${mi('R')}${mi('Δ')}${mi('t')}</mtd></mtr></mtable>`),
+  dare: block(`<mtable columnalign="left"><mtr><mtd>${mi('P')}${mo('←')}${sub(mi('Q'), mi('d'))}${mo('+')}${sup(sub(mi('A'), mi('d')), mi('T'))}${mi('P')}${sub(mi('A'), mi('d'))}</mtd></mtr><mtr><mtd><mspace width="1.5em"/>${mo('−')}${sup(sub(mi('A'), mi('d')), mi('T'))}${mi('P')}${sub(mi('B'), mi('d'))}${sup(par(`${sub(mi('R'), mi('d'))}${mo('+')}${sup(sub(mi('B'), mi('d')), mi('T'))}${mi('P')}${sub(mi('B'), mi('d'))}`), `${mo('−')}${mn(1)}`)}${sup(sub(mi('B'), mi('d')), mi('T'))}${mi('P')}${sub(mi('A'), mi('d'))}</mtd></mtr><mtr><mtd>${mi('K')}${mo('=')}${sup(par(`${sub(mi('R'), mi('d'))}${mo('+')}${sup(sub(mi('B'), mi('d')), mi('T'))}${mi('P')}${sub(mi('B'), mi('d'))}`), `${mo('−')}${mn(1)}`)}${sup(sub(mi('B'), mi('d')), mi('T'))}${mi('P')}${sub(mi('A'), mi('d'))}</mtd></mtr></mtable>`),
+  ctrb: block(`<mtable columnalign="left"><mtr><mtd>${mi('𝒞')}${mo('=')}${mat([[mi('B'), `${mi('A')}${mi('B')}`, `${sup(mi('A'), mn(2))}${mi('B')}`, `${sup(mi('A'), mn(3))}${mi('B')}`]])}</mtd></mtr><mtr><mtd>${mi('rank')}<mo>&#x2061;</mo>${mi('𝒞')}${mo('=')}${mn(4)}</mtd></mtr></mtable>`),
+};
+document.querySelectorAll('[data-m]').forEach(n => { n.innerHTML = M_STATIC[n.dataset.m] ?? ''; });
+const num2 = v => v === 0 ? mn('0') : v < 0 ? `<mo>−</mo>${mn(fmt(-v, 2))}` : mn(fmt(v, 2));
+const evLines = list => list.length > 2 ? `${mo('{')}${evRow(list.slice(0, 2))}${mo(',')}</mtd></mtr><mtr><mtd><mspace width="0.6em"/>${evRow(list.slice(2))}${mo('}')}` : `${mo('{')}${evRow(list)}${mo('}')}`;
+const evRow = list => list.map(e => e.im ? `${num2(e.re)}${mo('±')}${mn(fmt(Math.abs(e.im), 2))}${mi('i')}` : num2(e.re)).join(mo(','));
+function updateNotes() {
+  const { A, B } = lin, k = KC;
+  const live = {};
+  live.AB = block(`<mtable columnalign="left"><mtr><mtd>${mi('A')}${mo('≈')}${mat(A.map(r => r.map(num)))}</mtd></mtr><mtr><mtd>${mi('B')}${mo('≈')}${mat(B.map(r => [num(r[0])]))}${sp}${mi('p')}${mo('=')}${num(k.det)}</mtd></mtr></mtable>`);
+  const lam = Math.sqrt(k.a * k.c * 9.81 / k.det);
+  const evO = evOpen.filter(e => e.re > 1e-5);
+  live.openEig = block(`<mtable columnalign="left"><mtr><mtd>${mi('λ')}${mo('∈')}${mo('{')}${evRow(evOpen)}${mo('}')}</mtd></mtr><mtr><mtd><mtext>${lang === 'zh' ? '（b = 0 時：±' : '(with b = 0: ±'}${fmt(lam, 3)}${lang === 'zh' ? '）' : ')'}</mtext></mtd></mtr><mtr><mtd><mtext>${t('doubling')}</mtext>${mo('=')}${fr(mrowLn2(), sub(mi('λ'), mo('+')))}${mo('≈')}${mn(evO.length ? fmt(Math.LN2 / evO[0].re, 3) : '—')}<mtext> s</mtext></mtd></mtr></mtable>`);
+  const F = pidGain(cascade ? pid : { ...pid, px: 0, dx: 0 });
+  const evP = eig(pidClosed(A, B, cascade ? pid : { ...pid, px: 0, dx: 0 }));
+  live.pidF = block(`<mtable columnalign="left"><mtr><mtd>${mi('F')}${mo('=')}${mat([F.slice(0, pid.ki ? 5 : 4).map(num2)])}</mtd></mtr><mtr><mtd><mtext>eig</mtext>${mo(':')}</mtd></mtr><mtr><mtd>${evLines(evP)}<mtext> → ${t(stability(evP))}</mtext></mtd></mtr></mtable>`);
+  if (lqrInfo) {
+    const evL = eig(closed(A, B, lqrInfo.K));
+    live.lqrK = block(`<mtable columnalign="left"><mtr><mtd>${mi('K')}${mo('=')}${mat([lqrInfo.K.map(num2)])}</mtd></mtr><mtr><mtd><mtext>(${lqrInfo.iters} ${t('iters')})</mtext></mtd></mtr><mtr><mtd><mtext>eig</mtext>${par(`${mi('A')}${mo('−')}${mi('B')}${mi('K')}`)}${mo(':')}</mtd></mtr><mtr><mtd>${evLines(evL)}<mtext> → ${t(stability(evL))}</mtext></mtd></mtr></mtable>`);
+  }
+  const cm = ctrb(A, B);
+  live.ctrb = block(`<mtable columnalign="left"><mtr><mtd>${mi('𝒞')}${mo('≈')}${mat(cm.C.map(r => r.map(num)))}</mtd></mtr><mtr><mtd>${mi('rank')}${mo('=')}${mn(cm.rank)}</mtd></mtr></mtable>`);
+  document.querySelectorAll('[data-live]').forEach(n => { if (live[n.dataset.live]) n.innerHTML = live[n.dataset.live]; });
+}
+const mrowLn2 = () => `<mi>ln</mi><mo>&#x2061;</mo><mn>2</mn>`;
+
+// ---------- pointer ----------
+let downAt = null;
+function hitBody(px, py) {
+  const wpt = toWorld(px, py), dx = wpt.x - s[0], dy = wpt.y - P.r, sn = Math.sin(s[2]), cs = Math.cos(s[2]);
+  const along = dx * sn + dy * cs, across = dx * cs - dy * sn, slack = 22 / ppm;
+  return along > -P.r && along < P.L + slack && Math.abs(across) < 0.085 + slack ? clamp(along, 0.05, P.L) : null;
+}
+sim.addEventListener('pointerdown', e => {
+  const rect = sim.getBoundingClientRect(), px = e.clientX - rect.left, py = e.clientY - rect.top;
+  const h = standUp ? null : hitBody(px, py);
+  downAt = { px, py, t: performance.now(), h, id: e.pointerId };
+  if (h != null) { drag = { h, wx: s[0] + h * Math.sin(s[2]), F: 0 }; sim.classList.add('grabbing'); }
+  sim.setPointerCapture(e.pointerId);
+  hideHint();
+});
+sim.addEventListener('pointermove', e => {
+  const rect = sim.getBoundingClientRect(), px = e.clientX - rect.left, py = e.clientY - rect.top;
+  if (drag && downAt?.id === e.pointerId) drag.wx = toWorld(px, py).x;
+  else if (!downAt && e.pointerType === 'mouse') sim.classList.toggle('grab', hitBody(px, py) != null);
+});
+const up = e => {
+  if (!downAt || downAt.id !== e.pointerId) return;
+  const rect = sim.getBoundingClientRect(), px = e.clientX - rect.left, py = e.clientY - rect.top;
+  const moved = Math.hypot(px - downAt.px, py - downAt.py), quick = performance.now() - downAt.t < 260;
+  if (e.type === 'pointerup' && moved < 8) {
+    if (downAt.h != null && quick) { drag = null; const wpt = toWorld(px, py); push(wpt.x < s[0] + downAt.h * Math.sin(s[2]) ? 1 : -1); }
+    else if (downAt.h == null) setTarget(toWorld(px, py).x);
+  }
+  drag = null; downAt = null; sim.classList.remove('grabbing');
+};
+sim.addEventListener('pointerup', up); sim.addEventListener('pointercancel', up);
+let hintGone = false;
+function hideHint() { if (!hintGone) { hintGone = true; $('hint').style.opacity = 0; } }
+
+// ---------- HUD ----------
+let hudT = 0, lastStatus = '';
+function hud() {
+  let key, cls = '';
+  if (paused) { key = 'stPause'; cls = 'off'; }
+  else if (standUp) { key = 'stReset'; cls = 'warn'; }
+  else if (fallen) { key = 'stFall'; cls = 'bad'; }
+  else if (!on) { key = 'stOff'; cls = 'off'; }
+  else if (sat) { key = 'stSat'; cls = 'warn'; }
+  else if (Math.abs(s[2]) > 0.08) { key = 'stRec'; cls = 'warn'; }
+  else if (Math.abs(s[0] - xref) > 0.05 || Math.abs(s[1]) > 0.05) key = 'stMove';
+  else key = 'stBal';
+  if (key !== lastStatus) { $('stTxt').textContent = t(key); $('stPill').className = 'pill ' + cls; lastStatus = key; }
+  $('uPill').textContent = `θ ${fmt(s[2] * 180 / Math.PI, 1)}° · u ${fmt(u, 1)} N`;
+  // the canvas label doubles as a plain-text readout of the state (for screen readers, and for automated checks)
+  sim.setAttribute('aria-label', `${t(key)} · θ ${(s[2] * 180 / Math.PI).toFixed(2)}° · x ${s[0].toFixed(3)} m · ${t('target')} ${xref.toFixed(2)} m · u ${u.toFixed(2)} N`);
+}
+
+// ---------- loop ----------
+let last = performance.now(), acc = 0, raf = 0;
+function frame(now) {
+  raf = requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!paused) {
+    acc += dt;
+    while (acc >= H) { physicsStep(); acc -= H; plotAcc += H; if (plotAcc >= PLOT_DT) { plotAcc -= PLOT_DT; sample(); } }
+    if (standUp) {
+      standUp.t += dt;
+      const k = Math.min(1, standUp.t / (reduced ? 0.35 : 0.9)), e = k * k * (3 - 2 * k);
+      s[2] = standUp.th0 * (1 - e); s[3] = 0; s[1] *= Math.exp(-8 * dt);
+      if (k >= 1) { standUp = null; fallen = false; s[1] = 0; s[2] = 0; z = 0; if (!on) { on = true; drawButtons(); queue(); } say(t('upLive')); }
+    }
+    // face and antenna
+    look.gaze += (clamp(s[1] * 0.8, -1, 1) - look.gaze) * Math.min(1, dt * 6);
+    look.happy += ((on && !fallen && Math.abs(s[0] - xref) < 0.03 && Math.abs(s[1]) < 0.03 && Math.abs(s[2]) < 0.02 ? 1 : 0) - look.happy) * Math.min(1, dt * 2);
+    if (!reduced) {
+      look.blink -= dt; look.nextBlink -= dt;
+      if (look.nextBlink < 0) { look.blink = 0.12; look.nextBlink = 2 + Math.random() * 3; }
+      look.antV += ((-0.12 * s[3] - look.ant) * 140 - 5 * look.antV) * dt; look.ant = clamp(look.ant + look.antV * dt, -0.8, 0.8);
+    } else { look.ant = 0; look.blink = 0; }
+  }
+  if (simVisible) drawSim(dt);
+  if (plotsVisible) drawPlots();
+  if ((hudT += dt) > 0.1) { hudT = 0; hud(); }
+}
+function start() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+function stop() { cancelAnimationFrame(raf); raf = 0; }
+document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+
+// ---------- language ----------
+function applyLang() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+  document.documentElement.dataset.lang = lang;
+  document.title = lang === 'zh' ? '平衡小機器人 · Balance Bot' : 'Balance Bot · 平衡小機器人';
+  document.querySelectorAll('[data-t]').forEach(n => { n.textContent = t(n.dataset.t); });
+  document.querySelectorAll('[data-tl]').forEach(n => { n.setAttribute('aria-label', t(n.dataset.tl)); n.title = t(n.dataset.tl); });
+  $('langBtn').textContent = t('lang'); $('langBtn').setAttribute('aria-label', lang === 'zh' ? 'Switch to English' : '切換成中文');
+  $('toolsBar').setAttribute('aria-label', lang === 'zh' ? '操作' : 'Controls');
+  lastStatus = ''; drawButtons(); applyTheme(); drawKvec(); drawPoles(); updateNotes(); hud();
+}
+$('langBtn').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; store.set('balancebot.lang', lang); applyLang(); };
+
+// ---------- go ----------
+applyTheme();
+recompute();
+applyLang();
+if (!reduced) { s[2] = 0.12; }           // start a little tilted so the first thing you see is it catching itself
+fit(sim); fit(plots); fit(poles);
+start();
+</script>
+</body>
+</html>
