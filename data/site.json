@@ -812,8 +812,8 @@
           "games": {
             "value": 5,
             "basis": {
-              "zh": "「好玩的」分類有 11 件，是最多的一類；遊戲卡寫「我喜歡做打開就能玩的小東西」；自我介紹說有些東西是因為「應該很好玩」才開始。",
-              "en": "Play has 11 entries, the most of any category; the games card says I like making small things you can play the moment they open; the intro mentions things begun because they sounded fun."
+              "zh": "「好玩的」分類有 12 件，是最多的一類；遊戲卡寫「我喜歡做打開就能玩的小東西」；自我介紹說有些東西是因為「應該很好玩」才開始。",
+              "en": "Play has 12 entries, the most of any category; the games card says I like making small things you can play the moment they open; the intro mentions things begun because they sounded fun."
             },
             "projects": ["sky-hop", "tiny-drive", "paper-boat", "snack-train", "sprout-crew", "catch-star"]
           },
@@ -1024,6 +1024,22 @@
       "url": "games/egg-kitchen/",
       "placeholder": false,
       "icon": "egg",
+      "titleCard": true
+    },
+    {
+      "id": "nest-escape",
+      "label": { "zh": "逃出蟻穴", "en": "Nest Escape" },
+      "text": {
+        "zh": "野餐的食材被螞蟻拖進了蟻穴！選一個角色逃回地面：蛋跑得快但摔不得、高麗菜會滑翔卻怕風、豆腐重到能壓碎硬殼但碰水就化、香菇彈得最高。六個關卡一路從入口、糧倉、菇園、淹水的地窖、風口到蟻后的大廳。單檔 WebGL2。",
+        "en": "Picnic ingredients have been dragged into an ant nest! Pick one and run for daylight: the egg is fast but cracks on a long drop, the cabbage glides but the wind blows it away, the tofu smashes crusts but melts in water, the mushroom bounces highest. Six chambers, from the entrance through the food store, the fungus garden, a flooded cellar and a wind shaft to the queen's hall. One file of WebGL2."
+      },
+      "controls": {
+        "zh": "←→／A D 跑，↑、空白鍵或 W 跳（按久跳高），X 丟種子，↓ 是角色特技；手機橫放，用左下的方向鍵和右下的按鈕。",
+        "en": "←→ / A D to run, ↑, Space or W to jump (hold for higher), X tosses a seed, ↓ is each ingredient's trick; on a phone, turn it sideways and use the pad and buttons at the bottom."
+      },
+      "url": "games/nest-escape/",
+      "placeholder": false,
+      "icon": "nest",
       "titleCard": true
     }
   ]

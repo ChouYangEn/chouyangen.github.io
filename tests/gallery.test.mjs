@@ -76,7 +76,7 @@ test('topic is a filter like the category: each facet counts what picking it wou
 });
 test('category counts ignore the chosen category but follow the search', () => {
   const result = query(projects, { ...defaults, category: 'play', tag: 'WebGL' });
-  assert.deepEqual(result.items.map(p => p.slug), ['sky-hop', 'tiny-drive', 'paper-boat', 'snack-train', 'sprout-crew', '4d-slicer', 'castle-clash', 'egg-kitchen'], 'only play items: their order in the data');
+  assert.deepEqual(result.items.map(p => p.slug), ['sky-hop', 'tiny-drive', 'paper-boat', 'snack-train', 'sprout-crew', '4d-slicer', 'castle-clash', 'egg-kitchen', 'nest-escape'], 'only play items: their order in the data');
   assert.deepEqual(result.counts, { all: result.items.length, play: result.items.length }, 'one count per item shown');
 });
 test('state round-trips through the URL and keeps other params', () => {
@@ -130,7 +130,9 @@ test('in the default order the free mood spreads the play items again', () => {
   const { hard, free } = moods(query(projects, defaults).items, { interleaved: true });
   assert.ok(hard.every(p => !isPlay(p)));
   assert.deepEqual(free.map(p => p.slug), interleave(free).map(p => p.slug), 'already spread');
-  assert.ok(!isPlay(free[0]) && !isPlay(free[1]), 'starts with own projects');
+  assert.ok(!isPlay(free[0]), 'starts with an own project');
+  const own = free.filter(p => !isPlay(p)).length, play = free.length - own;
+  if (own - 1 >= play) assert.ok(!isPlay(free[1]), 'two own projects first while there are enough of them for the play items');
   const lastOwn = free.findLastIndex(p => !isPlay(p));
   for (let i = 1; i <= lastOwn; i++) assert.ok(!(isPlay(free[i]) && isPlay(free[i - 1])), `${free[i - 1].slug} and ${free[i].slug} touch`);
   const plain = moods([{ slug: 'p', category: 'play' }, { slug: 'r', category: 'tool' }]);
