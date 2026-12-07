@@ -81,7 +81,7 @@ test('evidence counts quoted in the radar match the data they point at', () => {
   const play = data.projects.filter(p => p.category === 'play').length;
   const tools = data.projects.filter(p => p.category === 'tool').length;
   assert.match(basis('interest', 'games'), new RegExp(`Play has ${play} entries`));
-  assert.equal(play, tools, '"tied with Tools" still holds');
+  assert.ok(play > tools, '"the most of any category" still holds');
   const ai = card(site, 'ai-agents').skills;
   assert.match(basis('ability', 'ai-agents'), new RegExp(`${ai.filter(s => s.status === 'known').length} of the ${ai.length} skill tags`));
 });

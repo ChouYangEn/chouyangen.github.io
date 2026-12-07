@@ -812,8 +812,8 @@
           "games": {
             "value": 5,
             "basis": {
-              "zh": "「好玩的」分類有 9 件，和「小工具」並列最多；遊戲卡寫「我喜歡做打開就能玩的小東西」；自我介紹說有些東西是因為「應該很好玩」才開始。",
-              "en": "Play has 9 entries, tied with Tools for the most; the games card says I like making small things you can play the moment they open; the intro mentions things begun because they sounded fun."
+              "zh": "「好玩的」分類有 10 件，是最多的一類；遊戲卡寫「我喜歡做打開就能玩的小東西」；自我介紹說有些東西是因為「應該很好玩」才開始。",
+              "en": "Play has 10 entries, the most of any category; the games card says I like making small things you can play the moment they open; the intro mentions things begun because they sounded fun."
             },
             "projects": ["sky-hop", "tiny-drive", "paper-boat", "snack-train", "sprout-crew", "catch-star"]
           },
@@ -993,6 +993,22 @@
       "url": "playground/robot-arm/",
       "placeholder": false,
       "icon": "arm"
+    },
+    {
+      "id": "castle-clash",
+      "label": { "zh": "城堡大作戰", "en": "Castle Clash" },
+      "text": {
+        "zh": "小勇者在格子戰場上守城、攻城，一路打到壞蛋大王的城堡。對面會一直派小怪，自己的城堡也會出騎士幫忙；賺金幣蓋箭塔、修城門，揮劍、衝刺、集氣重擊。10 關防守和進攻交錯，每關挑一個升級，有每日關卡。單一檔案 WebGL2。",
+        "en": "A little hero defends their castle and storms the enemy's across a springy tile battlefield, all the way to the Grumble King. The other side keeps sending troops while your keep sends knights; earn coins to build towers and fix the gate, then swing, dash and charge a slam. Ten stages mix defending and attacking, with an upgrade after each and a daily run. One file of WebGL2."
+      },
+      "controls": {
+        "zh": "WASD 或方向鍵移動，J／空白鍵揮劍（按住集氣），K／Shift 衝刺，E 蓋塔或修理，Q 派騎士；手機用左邊搖桿和右邊按鈕。",
+        "en": "WASD or arrows move, J/Space swings (hold to charge), K/Shift dashes, E builds or fixes, Q sends knights; on a phone, the stick on the left and the buttons on the right."
+      },
+      "url": "games/castle-clash/",
+      "placeholder": false,
+      "icon": "castle",
+      "titleCard": true
     }
   ]
 }
