@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 700" width="960" height="700" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">外部專案的接入路徑</title>
+<desc id="d">同事在自己的 repo 用 SDK 自驗，平台以 git 取得、建獨立虛擬環境、過換版閘門後以子進程執行</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ars" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="aas" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b45309"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ags" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#8a94a3"/></marker></defs>
+<rect x="1" y="1" width="958" height="698" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="480" y="40" font-size="17" text-anchor="middle" fill="#1c2430" font-weight="700">一個外部 repo 怎麼變成平台上的一張表單</text>
+<rect x="24" y="64" width="912" height="142" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="1.5" stroke-dasharray="0"/>
+<text x="36" y="83" font-size="13" text-anchor="start" fill="#b45309" font-weight="700">同事這一側：自己的 repo、自己的電腦</text>
+<rect x="40" y="98" width="160" height="92" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="120" y="139.5" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">原本的程式</text>
+<text x="120" y="156.5" font-size="13" text-anchor="middle" fill="#566173">演算法不動</text>
+<polyline points="200,144 216,144" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="216" y="98" width="160" height="92" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="296" y="131" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">SDK init</text>
+<text x="296" y="148" font-size="13" text-anchor="middle" fill="#566173">產生骨架：宣告檔</text>
+<text x="296" y="165" font-size="13" text-anchor="middle" fill="#566173">表單、執行函式</text>
+<polyline points="376,144 392,144" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="392" y="98" width="160" height="92" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="472" y="131" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">本機先跑</text>
+<text x="472" y="148" font-size="13" text-anchor="middle" fill="#566173">主控台，或本機網頁</text>
+<text x="472" y="165" font-size="13" text-anchor="middle" fill="#566173">（與平台同一套畫面）</text>
+<polyline points="552,144 568,144" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="568" y="98" width="160" height="92" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="648" y="131" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">check ＋ describe</text>
+<text x="648" y="148" font-size="13" text-anchor="middle" fill="#566173">與平台載入</text>
+<text x="648" y="165" font-size="13" text-anchor="middle" fill="#566173">同一段程式</text>
+<polyline points="728,144 744,144" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="744" y="98" width="160" height="92" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="824" y="131" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">git push</text>
+<text x="824" y="148" font-size="13" text-anchor="middle" fill="#566173">推到自己的 repo</text>
+<text x="824" y="165" font-size="13" text-anchor="middle" fill="#566173">何時合併由對方定</text>
+<rect x="24" y="232" width="912" height="142" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="0"/>
+<text x="36" y="251" font-size="13" text-anchor="start" fill="#1d4ed8" font-weight="700">平台這一側：取得與換版</text>
+<rect x="40" y="266" width="160" height="92" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="120" y="299" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">登記外部專案</text>
+<text x="120" y="316" font-size="13" text-anchor="middle" fill="#566173">子進程模式</text>
+<text x="120" y="333" font-size="13" text-anchor="middle" fill="#566173">宣告式表單</text>
+<polyline points="200,312 216,312" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="216" y="266" width="160" height="92" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="296" y="299" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">git 取得</text>
+<text x="296" y="316" font-size="13" text-anchor="middle" fill="#566173">釘在一個 commit</text>
+<text x="296" y="333" font-size="13" text-anchor="middle" fill="#566173">不是複製貼上</text>
+<polyline points="376,312 392,312" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="392" y="266" width="160" height="92" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="472" y="299" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">獨立虛擬環境</text>
+<text x="472" y="316" font-size="13" text-anchor="middle" fill="#566173">對方的相依</text>
+<text x="472" y="333" font-size="13" text-anchor="middle" fill="#566173">不進平台進程</text>
+<polyline points="552,312 568,312" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="568" y="266" width="160" height="92" rx="10" fill="#ffffff" stroke="#1c2430" stroke-width="2"/>
+<text x="648" y="299" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">換版閘門（三關）</text>
+<text x="648" y="316" font-size="13" text-anchor="middle" fill="#566173">check · describe＋id</text>
+<text x="648" y="333" font-size="13" text-anchor="middle" fill="#566173">撞號 · 前端簽章</text>
+<polyline points="728,312 744,312" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="744" y="266" width="160" height="92" rx="10" fill="#e3f4e8" stroke="#15803d" stroke-width="1.5"/>
+<text x="824" y="299" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">過：表單出現</text>
+<text x="824" y="316" font-size="13" text-anchor="middle" fill="#566173">更新宣告快取</text>
+<text x="824" y="333" font-size="13" text-anchor="middle" fill="#566173">重啟後生效</text>
+<rect x="568" y="418" width="336" height="50" rx="10" fill="#fde8e8" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="736" y="447" font-size="13" text-anchor="middle" fill="#b91c1c">沒過：退回舊 commit，自動寫一張單</text>
+<polyline points="648,358 648,418" fill="none" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#ar)"/>
+<rect x="24" y="486" width="912" height="142" rx="12" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5" stroke-dasharray="0"/>
+<text x="36" y="505" font-size="13" text-anchor="start" fill="#8a94a3" font-weight="700">執行時：跨進程只走 JSON、標準輸出、環境變數與檔案</text>
+<rect x="40" y="520" width="160" height="92" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="120" y="553" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">平台寫指令檔</text>
+<text x="120" y="570" font-size="13" text-anchor="middle" fill="#566173">JSON：參數、路徑</text>
+<text x="120" y="587" font-size="13" text-anchor="middle" fill="#566173">依宣告給最少的帳密</text>
+<polyline points="200,566 216,566" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="216" y="520" width="160" height="92" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="296" y="553" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">子進程殼</text>
+<text x="296" y="570" font-size="13" text-anchor="middle" fill="#566173">只用標準函式庫</text>
+<text x="296" y="587" font-size="13" text-anchor="middle" fill="#566173">由平台送進去</text>
+<polyline points="376,566 392,566" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="392" y="520" width="160" height="92" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="472" y="553" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">對方的執行函式</text>
+<text x="472" y="570" font-size="13" text-anchor="middle" fill="#566173">在自己的虛擬環境</text>
+<text x="472" y="587" font-size="13" text-anchor="middle" fill="#566173">跑自己的程式</text>
+<polyline points="552,566 568,566" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="568" y="520" width="160" height="92" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="648" y="553" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">回到平台</text>
+<text x="648" y="570" font-size="13" text-anchor="middle" fill="#566173">標準輸出的標記行</text>
+<text x="648" y="587" font-size="13" text-anchor="middle" fill="#566173">結束碼 · 產出檔</text>
+<polyline points="728,566 744,566" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="744" y="520" width="160" height="92" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="824" y="553" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">像內建功能一樣</text>
+<text x="824" y="570" font-size="13" text-anchor="middle" fill="#566173">進度、三面板</text>
+<text x="824" y="587" font-size="13" text-anchor="middle" fill="#566173">可當工作流節點</text>
+<polyline points="824,190 824,219 12,219 12,312 40,312" fill="none" stroke="#1c2430" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ak)"/>
+<text x="480" y="672" font-size="14" text-anchor="middle" fill="#566173">同事的程式從頭到尾沒有進平台的進程；平台也沒有改同事的演算法</text>
+</svg>

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 800" width="960" height="800" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Target architecture of the lab server</title>
+<desc id="d">A single entry, three source fences and loopback-only backends, with supervision, an ops tool and backup</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ars" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="aas" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b45309"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ags" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#8a94a3"/></marker></defs>
+<rect x="1" y="1" width="958" height="798" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="480" y="40" font-size="17" text-anchor="middle" fill="#1c2430" font-weight="700">One entry, layered source filtering, backends on loopback only</text>
+<rect x="200" y="66" width="230" height="58" rx="10" fill="#fde8e8" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="315" y="90.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Outside network</text>
+<text x="315" y="108.5" font-size="13" text-anchor="middle" fill="#566173">unreachable: timeout / refused</text>
+<rect x="490" y="66" width="230" height="58" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="605" y="90" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">Users on authorised ranges</text>
+<text x="605" y="108" font-size="13" text-anchor="middle" fill="#566173">HTTPS</text>
+<rect x="200" y="160" width="520" height="58" rx="10" fill="#ffffff" stroke="#1c2430" stroke-width="2"/>
+<text x="460" y="184.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Host firewall | fence 1</text>
+<text x="460" y="202.5" font-size="13" text-anchor="middle" fill="#566173">only authorised ranges reach the web entry</text>
+<rect x="200" y="252" width="520" height="76" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="460" y="276.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Reverse proxy | the only entry | fence 2</text>
+<text x="460" y="294.5" font-size="13" text-anchor="middle" fill="#566173">TLS termination · source checked again · HTTP → HTTPS</text>
+<text x="460" y="312.5" font-size="13" text-anchor="middle" fill="#566173">routes by path prefix</text>
+<polyline points="315,124 315,160" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="330" y="147" font-size="15" text-anchor="start" fill="#b91c1c" font-weight="700">✕</text>
+<polyline points="605,124 605,160" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<polyline points="605,218 605,252" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="184" y="362" width="552" height="176" rx="12" fill="none" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="200" y="398" width="118" height="122" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="259" y="445" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">Git service</text>
+<text x="259" y="463" font-size="13" text-anchor="middle" fill="#566173">self-hosted,</text>
+<text x="259" y="481" font-size="13" text-anchor="middle" fill="#566173">personal tokens</text>
+<rect x="334" y="398" width="118" height="122" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="393" y="445" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">Data platform</text>
+<text x="393" y="463" font-size="13" text-anchor="middle" fill="#566173">fence 3 (opt.)</text>
+<text x="393" y="481" font-size="13" text-anchor="middle" fill="#566173">+ login</text>
+<rect x="468" y="398" width="118" height="122" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="527" y="454" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">Task tracker</text>
+<text x="527" y="472" font-size="13" text-anchor="middle" fill="#566173">own login</text>
+<rect x="602" y="398" width="118" height="122" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="661" y="445" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">Test instance</text>
+<text x="661" y="463" font-size="13" text-anchor="middle" fill="#566173">prepared,</text>
+<text x="661" y="481" font-size="13" text-anchor="middle" fill="#566173">not deployed</text>
+<polyline points="259,328 259,398" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<polyline points="393,328 393,398" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<polyline points="527,328 527,398" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<polyline points="661,328 661,398" fill="none" stroke="#8a94a3" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ag)"/>
+<rect x="225.1150000000003" y="351" width="469.7699999999994" height="24" rx="12" fill="#f6f7f9" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="460" y="368" font-size="13" text-anchor="middle" fill="#1d4ed8" font-weight="700">Loopback: bound to localhost, plain HTTP, not reachable from outside</text>
+<text x="742" y="344" font-size="13" text-anchor="start" fill="#566173">path prefixes</text>
+<rect x="200" y="574" width="330" height="84" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="365" y="602.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Data</text>
+<text x="365" y="620.5" font-size="13" text-anchor="middle" fill="#566173">repositories · database files · attachments</text>
+<text x="365" y="638.5" font-size="13" text-anchor="middle" fill="#566173">config files (secrets live here, not in git)</text>
+<polyline points="259,520 259,574" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<polyline points="393,520 393,574" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<polyline points="497,520 497,574" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="570" y="574" width="150" height="84" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="645" y="602.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Backup target</text>
+<text x="645" y="620.5" font-size="13" text-anchor="middle" fill="#566173">off the system disk,</text>
+<text x="645" y="638.5" font-size="13" text-anchor="middle" fill="#566173">latest 7 kept</text>
+<polyline points="530,616 570,616" fill="none" stroke="#1c2430" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ak)"/>
+<rect x="24" y="398" width="140" height="122" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="94" y="438" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Supervision</text>
+<text x="94" y="455" font-size="13" text-anchor="middle" fill="#566173">wrapped as system</text>
+<text x="94" y="472" font-size="13" text-anchor="middle" fill="#566173">services; restart</text>
+<text x="94" y="489" font-size="13" text-anchor="middle" fill="#566173">on exit</text>
+<polyline points="164,459 184,459" fill="none" stroke="#8a94a3" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ag)"/>
+<polyline points="94,398 94,290 200,290" fill="none" stroke="#8a94a3" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ag)"/>
+<rect x="776" y="160" width="160" height="76" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="856" y="185.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Administrator</text>
+<text x="856" y="202.5" font-size="13" text-anchor="middle" fill="#566173">separate admin</text>
+<text x="856" y="219.5" font-size="13" text-anchor="middle" fill="#566173">channel</text>
+<rect x="776" y="410" width="160" height="110" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="856" y="452.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Ops tool</text>
+<text x="856" y="469.5" font-size="13" text-anchor="middle" fill="#566173">5 fixed stages,</text>
+<text x="856" y="486.5" font-size="13" text-anchor="middle" fill="#566173">health check, backup</text>
+<polyline points="856,236 856,410" fill="none" stroke="#b45309" stroke-width="1.6" marker-end="url(#aa)"/>
+<polyline points="856,520 856,694 645,694 645,658" fill="none" stroke="#b45309" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#aa)"/>
+<text x="795" y="712" font-size="13" text-anchor="middle" fill="#b45309">verified before marked “done”</text>
+<rect x="24" y="574" width="140" height="84" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="94" y="610.5" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="700">External DB/APIs</text>
+<text x="94" y="628.5" font-size="13" text-anchor="middle" fill="#566173">outbound only</text>
+<polyline points="354,520 354,548 94,548 94,574" fill="none" stroke="#8a94a3" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ag)"/>
+<text x="480" y="768" font-size="13" text-anchor="middle" fill="#566173">Generic sketch: no addresses, ports, hostnames or versions; dashed = not finished or optional</text>
+</svg>

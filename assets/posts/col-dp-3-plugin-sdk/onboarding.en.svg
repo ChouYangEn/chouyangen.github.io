@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 700" width="960" height="700" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">How an external repository comes onto the platform</title>
+<desc id="d">A colleague self-checks with the SDK in their own repo; the platform fetches it with git, builds a separate venv, runs the version gate and executes it as a subprocess</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ars" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="aas" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b45309"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ags" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#8a94a3"/></marker></defs>
+<rect x="1" y="1" width="958" height="698" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="480" y="40" font-size="17" text-anchor="middle" fill="#1c2430" font-weight="700">How an external repo becomes a form on the platform</text>
+<rect x="24" y="64" width="912" height="142" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="1.5" stroke-dasharray="0"/>
+<text x="36" y="83" font-size="13" text-anchor="start" fill="#b45309" font-weight="700">Colleague’s side: their repo, their machine</text>
+<rect x="40" y="98" width="160" height="92" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="120" y="139.5" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">Existing code</text>
+<text x="120" y="156.5" font-size="13" text-anchor="middle" fill="#566173">algorithms untouched</text>
+<polyline points="200,144 216,144" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="216" y="98" width="160" height="92" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="296" y="131" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">SDK init</text>
+<text x="296" y="148" font-size="13" text-anchor="middle" fill="#566173">scaffold: declaration,</text>
+<text x="296" y="165" font-size="13" text-anchor="middle" fill="#566173">form, run function</text>
+<polyline points="376,144 392,144" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="392" y="98" width="160" height="92" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="472" y="131" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">Run locally</text>
+<text x="472" y="148" font-size="13" text-anchor="middle" fill="#566173">console or local web</text>
+<text x="472" y="165" font-size="13" text-anchor="middle" fill="#566173">(same form as live)</text>
+<polyline points="552,144 568,144" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="568" y="98" width="160" height="92" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="648" y="131" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">check + describe</text>
+<text x="648" y="148" font-size="13" text-anchor="middle" fill="#566173">same loader code</text>
+<text x="648" y="165" font-size="13" text-anchor="middle" fill="#566173">the platform uses</text>
+<polyline points="728,144 744,144" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="744" y="98" width="160" height="92" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="824" y="131" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">git push</text>
+<text x="824" y="148" font-size="13" text-anchor="middle" fill="#566173">to their own repo;</text>
+<text x="824" y="165" font-size="13" text-anchor="middle" fill="#566173">they decide the merge</text>
+<rect x="24" y="232" width="912" height="142" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="0"/>
+<text x="36" y="251" font-size="13" text-anchor="start" fill="#1d4ed8" font-weight="700">Platform side: fetch and version change</text>
+<rect x="40" y="266" width="160" height="92" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="120" y="299" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">Register the project</text>
+<text x="120" y="316" font-size="13" text-anchor="middle" fill="#566173">subprocess mode,</text>
+<text x="120" y="333" font-size="13" text-anchor="middle" fill="#566173">declared form</text>
+<polyline points="200,312 216,312" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="216" y="266" width="160" height="92" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="296" y="299" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">git fetch</text>
+<text x="296" y="316" font-size="13" text-anchor="middle" fill="#566173">pinned to a commit,</text>
+<text x="296" y="333" font-size="13" text-anchor="middle" fill="#566173">not copy-paste</text>
+<polyline points="376,312 392,312" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="392" y="266" width="160" height="92" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="472" y="299" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">Separate venv</text>
+<text x="472" y="316" font-size="13" text-anchor="middle" fill="#566173">their dependencies,</text>
+<text x="472" y="333" font-size="13" text-anchor="middle" fill="#566173">outside the platform</text>
+<polyline points="552,312 568,312" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="568" y="266" width="160" height="92" rx="10" fill="#ffffff" stroke="#1c2430" stroke-width="2"/>
+<text x="648" y="299" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">Version gate ×3</text>
+<text x="648" y="316" font-size="13" text-anchor="middle" fill="#566173">check · describe + id</text>
+<text x="648" y="333" font-size="13" text-anchor="middle" fill="#566173">clash · UI signature</text>
+<polyline points="728,312 744,312" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="744" y="266" width="160" height="92" rx="10" fill="#e3f4e8" stroke="#15803d" stroke-width="1.5"/>
+<text x="824" y="299" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">Pass: form appears</text>
+<text x="824" y="316" font-size="13" text-anchor="middle" fill="#566173">declaration cached;</text>
+<text x="824" y="333" font-size="13" text-anchor="middle" fill="#566173">live after restart</text>
+<rect x="568" y="418" width="336" height="50" rx="10" fill="#fde8e8" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="736" y="447" font-size="13" text-anchor="middle" fill="#b91c1c">Fail: revert to the old commit, write a ticket</text>
+<polyline points="648,358 648,418" fill="none" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#ar)"/>
+<rect x="24" y="486" width="912" height="142" rx="12" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5" stroke-dasharray="0"/>
+<text x="36" y="505" font-size="13" text-anchor="start" fill="#8a94a3" font-weight="700">At run time: only JSON, stdout, environment variables and files cross the boundary</text>
+<rect x="40" y="520" width="160" height="92" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="120" y="553" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">Platform writes</text>
+<text x="120" y="570" font-size="13" text-anchor="middle" fill="#566173">a JSON command file;</text>
+<text x="120" y="587" font-size="13" text-anchor="middle" fill="#566173">least credentials</text>
+<polyline points="200,566 216,566" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="216" y="520" width="160" height="92" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="296" y="553" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">Child shell</text>
+<text x="296" y="570" font-size="13" text-anchor="middle" fill="#566173">standard library only,</text>
+<text x="296" y="587" font-size="13" text-anchor="middle" fill="#566173">shipped by platform</text>
+<polyline points="376,566 392,566" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="392" y="520" width="160" height="92" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="472" y="553" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">Their run function</text>
+<text x="472" y="570" font-size="13" text-anchor="middle" fill="#566173">runs in their venv</text>
+<text x="472" y="587" font-size="13" text-anchor="middle" fill="#566173">with their code</text>
+<polyline points="552,566 568,566" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="568" y="520" width="160" height="92" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="648" y="553" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">Back to platform</text>
+<text x="648" y="570" font-size="13" text-anchor="middle" fill="#566173">stdout marker lines,</text>
+<text x="648" y="587" font-size="13" text-anchor="middle" fill="#566173">exit code, result files</text>
+<polyline points="728,566 744,566" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="744" y="520" width="160" height="92" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="824" y="553" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">Like a built-in</text>
+<text x="824" y="570" font-size="13" text-anchor="middle" fill="#566173">progress, panels,</text>
+<text x="824" y="587" font-size="13" text-anchor="middle" fill="#566173">usable as a flow node</text>
+<polyline points="824,190 824,219 12,219 12,312 40,312" fill="none" stroke="#1c2430" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ak)"/>
+<text x="480" y="672" font-size="14" text-anchor="middle" fill="#566173">The colleague’s code never enters the platform process, and the platform never edits their algorithms</text>
+</svg>

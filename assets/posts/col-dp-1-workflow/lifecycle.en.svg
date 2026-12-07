@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 850" width="960" height="850" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Lifecycle of one workflow run</title>
+<desc id="d">From parameters, manual upload, gates, background jobs and confirm nodes to downloading artifacts, with the three exits when a gate fails</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ars" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="aas" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b45309"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ags" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#8a94a3"/></marker></defs>
+<rect x="1" y="1" width="958" height="848" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="480" y="40" font-size="17" text-anchor="middle" fill="#1c2430" font-weight="700">One run end to end: human steps, program steps, locks</text>
+<rect x="250" y="56" width="16" height="16" rx="4" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="272" y="69" font-size="13" text-anchor="start" fill="#566173">person</text>
+<rect x="337.68" y="56" width="16" height="16" rx="4" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="359.68" y="69" font-size="13" text-anchor="start" fill="#566173">program (one node = one job)</text>
+<rect x="569.01" y="56" width="16" height="16" rx="4" fill="#ffffff" stroke="#1c2430" stroke-width="2"/>
+<text x="591.01" y="69" font-size="13" text-anchor="start" fill="#566173">lock on an input port</text>
+<rect x="250" y="92" width="400" height="58" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="450" y="116.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">1  Fill the setup form → create a run</text>
+<text x="450" y="134.5" font-size="13" text-anchor="middle" fill="#566173">parameters become a file: the first node’s output</text>
+<rect x="250" y="174" width="400" height="58" rx="10" fill="#ffffff" stroke="#1c2430" stroke-width="2"/>
+<text x="450" y="198.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Lock on the parameters</text>
+<text x="450" y="216.5" font-size="13" text-anchor="middle" fill="#566173">all parameters present? is that data period loaded?</text>
+<rect x="250" y="256" width="400" height="58" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="450" y="280.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Stage A  fetch: external / manual nodes</text>
+<text x="450" y="298.5" font-size="13" text-anchor="middle" fill="#566173">a person uploads the fetched files to the node’s port</text>
+<rect x="250" y="338" width="400" height="58" rx="10" fill="#ffffff" stroke="#1c2430" stroke-width="2"/>
+<text x="450" y="362.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Lock on the input port</text>
+<text x="450" y="380.5" font-size="13" text-anchor="middle" fill="#566173">file exists · archive manifest · text encoding</text>
+<rect x="250" y="420" width="400" height="58" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="450" y="444.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Stage B  prepare: feature nodes</text>
+<text x="450" y="462.5" font-size="13" text-anchor="middle" fill="#566173">runs in the background, observable, cancellable</text>
+<rect x="250" y="502" width="400" height="58" rx="10" fill="#ffffff" stroke="#1c2430" stroke-width="2"/>
+<text x="450" y="526.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Lock on the edge</text>
+<text x="450" y="544.5" font-size="13" text-anchor="middle" fill="#566173">flow clauses + upstream ensures + downstream requires</text>
+<rect x="250" y="584" width="400" height="58" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="450" y="608.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Confirm node</text>
+<text x="450" y="626.5" font-size="13" text-anchor="middle" fill="#566173">a person ticks and signs before the run moves on</text>
+<rect x="250" y="666" width="400" height="58" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="450" y="690.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Stage C  output: feature nodes</text>
+<text x="450" y="708.5" font-size="13" text-anchor="middle" fill="#566173">report numbers → Word reports</text>
+<rect x="250" y="748" width="400" height="58" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="450" y="772.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Done page: download the artifacts</text>
+<text x="450" y="790.5" font-size="13" text-anchor="middle" fill="#566173">every action is already in this run’s log.jsonl</text>
+<polyline points="450,150 450,174" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<polyline points="450,232 450,256" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<polyline points="450,314 450,338" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<polyline points="450,396 450,420" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<polyline points="450,478 450,502" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<polyline points="450,560 450,584" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<polyline points="450,642 450,666" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<polyline points="450,724 450,748" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="690" y="352" width="240" height="330" rx="12" fill="#ffffff" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="0"/>
+<text x="702" y="371" font-size="13" text-anchor="start" fill="#b91c1c" font-weight="700">Lock failed (a blocking clause)</text>
+<text x="702" y="394" font-size="13" text-anchor="start" fill="#566173">node does not start; shown as</text>
+<text x="702" y="412" font-size="13" text-anchor="start" fill="#566173">“waiting for a person”. Three exits:</text>
+<rect x="702" y="428" width="216" height="66" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="810" y="456.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Fix upstream, rerun</text>
+<text x="810" y="474.5" font-size="13" text-anchor="middle" fill="#566173">downstream is reset too</text>
+<rect x="702" y="505" width="216" height="66" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="810" y="533.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Inject a file on the edge</text>
+<text x="810" y="551.5" font-size="13" text-anchor="middle" fill="#566173">reason required, logged</text>
+<rect x="702" y="580" width="216" height="84" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.5"/>
+<text x="810" y="608.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Waive</text>
+<text x="810" y="626.5" font-size="13" text-anchor="middle" fill="#566173">reason required, logged;</text>
+<text x="810" y="644.5" font-size="13" text-anchor="middle" fill="#566173">not for a permanent lock</text>
+<polyline points="650,531 690,531" fill="none" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="670" y="523" font-size="13" text-anchor="middle" fill="#b91c1c">fail</text>
+<rect x="28" y="92" width="194" height="92" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="125" y="115.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">run.json</text>
+<text x="125" y="133.5" font-size="13" text-anchor="middle" fill="#566173">the only state of the run</text>
+<text x="125" y="151.5" font-size="13" text-anchor="middle" fill="#566173">“runnable / blocked” is</text>
+<text x="125" y="169.5" font-size="13" text-anchor="middle" fill="#566173">computed, never stored</text>
+<rect x="28" y="412" width="194" height="112" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="125" y="436.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Advancing</text>
+<text x="125" y="454.5" font-size="13" text-anchor="middle" fill="#566173">job ends → callback →</text>
+<text x="125" y="472.5" font-size="13" text-anchor="middle" fill="#566173">queue → tick()</text>
+<text x="125" y="490.5" font-size="13" text-anchor="middle" fill="#566173">keeps going with the</text>
+<text x="125" y="508.5" font-size="13" text-anchor="middle" fill="#566173">browser closed</text>
+<rect x="28" y="646" width="194" height="112" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="125" y="672.5" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">Service restart</text>
+<text x="125" y="689.5" font-size="13" text-anchor="middle" fill="#566173">running runs are re-queued</text>
+<text x="125" y="706.5" font-size="13" text-anchor="middle" fill="#566173">the node that was running</text>
+<text x="125" y="723.5" font-size="13" text-anchor="middle" fill="#566173">is marked failed and must</text>
+<text x="125" y="740.5" font-size="13" text-anchor="middle" fill="#566173">be rerun by hand</text>
+</svg>
