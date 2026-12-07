@@ -40,7 +40,13 @@
         "en": "The first episode is the overview, six things I actually do on one page; the next four each take one of them further: one worktree per agent, why gates matter more than agent count, what writing my own agent loop taught me, and a curated note on context engineering. They are practice and reflection rather than research reports; the only evidence is my own projects, and everything written is something I have done. Much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine."
       },
       "status": "ongoing",
-      "episodes": ["how-i-direct-coding-agents", "one-worktree-per-agent", "gates-over-agent-count", "own-agent-loop", "curated-context-engineering"]
+      "episodes": [
+        "how-i-direct-coding-agents",
+        "one-worktree-per-agent",
+        "gates-over-agent-count",
+        "own-agent-loop",
+        "curated-context-engineering"
+      ]
     },
     {
       "id": "servers-and-services",
