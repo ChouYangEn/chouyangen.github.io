@@ -28,7 +28,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
  */
 export const GAMES = {
   'sky-hop': { order: 'low', unit: 'time', daily: false },
-  'tiny-drive': { order: 'low', unit: 'time', daily: false },
+  'tiny-drive': { order: 'high', unit: 'points', daily: false },
   'paper-boat': { order: 'high', unit: 'points', daily: false },
   'snack-train': { order: 'high', unit: 'points', daily: true },
   'catch-star': { order: 'high', unit: 'points', daily: true },

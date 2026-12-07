@@ -874,12 +874,12 @@
       "id": "tiny-drive",
       "label": { "zh": "小小開車", "en": "Tiny Drive" },
       "text": {
-        "zh": "一台可愛的低多邊形玩具車，在格子地磚拼成的小島上開。地磚會被壓下再彈回、落地時往外擴散漣漪、甩尾後留下像素輪痕。找齊 15 顆星，撞倒三角錐、木箱和海灘球。單一檔案的 WebGL2，無外部程式庫。",
-        "en": "A cute low-poly toy car on a small island of grid tiles. Tiles dip and spring back as you drive, ripple out when you land, and keep pixel skid marks after a drift. Find the 15 stars and knock over the cones, crates and beach balls. One file of plain WebGL2, no libraries."
+        "zh": "一台可愛的低多邊形玩具車，開在會被壓下再彈回的格子地磚上。先在小島教學學會甩尾、撞樹拿木頭、撞石頭拿石材和鐵，再穿過彩虹門開進無限延伸的世界：草原、森林、礦區、沙漠、雪地，開進水裡變成船，開上天空墊會展翅滑翔。路邊的修車廠可以升級速度、操控、裝甲和星星砲；陸上、海裡、天上都有小怪物，越遠越強，車子撞壞就結算分數。WebGL2，無外部程式庫。",
+        "en": "A cute low-poly toy car on grid tiles that dip and spring back. Learn on the tutorial island (drift, ram trees for wood and rocks for stone and iron), then drive through the rainbow gate into an endless world of meadows, forests, ore fields, desert and snow; the car turns into a boat on water and glides from sky pads. Workshops by the road upgrade speed, handling, armour and a star blaster; critters on land, at sea and in the air get tougher the farther you go, and a wrecked car ends the run with a score. Plain WebGL2, no libraries."
       },
       "controls": {
-        "zh": "WASD／方向鍵開車，轉彎時按住空白鍵甩尾，Shift 加速；手機用搖桿和 DRIFT、BOOST 鍵。",
-        "en": "WASD or arrows to drive, hold Space while turning to drift, Shift to boost; on a phone, the stick and the DRIFT and BOOST buttons."
+        "zh": "WASD／方向鍵開車，轉彎時按住空白鍵甩尾，Shift 加速，飛行時 W 爬升、S 俯衝；手機用搖桿和 DRIFT、BOOST 鍵。",
+        "en": "WASD or arrows to drive, hold Space while turning to drift, Shift to boost, W climbs and S dives while flying; on a phone, the stick and the DRIFT and BOOST buttons."
       },
       "url": "games/tiny-drive/",
       "placeholder": false,
