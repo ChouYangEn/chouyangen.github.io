@@ -152,6 +152,43 @@
       "last_result": "39 項全過；唯一的錯誤是 favicon 404（本來就沒有圖示）（舊路徑時的結果；日誌分頁、關於、回原位的細項還沒在根目錄重跑；頁面本身已在 themes-browser 載入無錯）"
     },
     {
+      "id": "about-radar-tests",
+      "what": "關於頁雷達圖的資料：三層（能力、投入時間、推測的興趣）每個軸都有 0–5 的值和中英依據、作品代號對得上、draft 時有說明；依據裡引用的數字（activity 天數、深潛寫了規範的篇數、AI 卡標籤數、「好玩的」件數）和資料一致；壞資料與舊的 charts 格式會被擋",
+      "run": [
+        "node",
+        "--test",
+        "tests/about-content.test.mjs"
+      ],
+      "cwd": ".",
+      "env": {},
+      "expect": "exit 0",
+      "needs": [],
+      "since": "2026-12-07",
+      "status": "pass",
+      "last_run": "2026-12-07",
+      "last_result": "8 個測試通過；全部測試 147 個通過（studio 偶發一次，重跑通過）"
+    },
+    {
+      "id": "about-radar-browser",
+      "what": "關於頁雷達圖在畫廊白、星空、石墨（1440／390、中英、白天晚上）與八種主題 × 日夜 × 中英的 390：沒有 console 錯誤、沒有水平溢出、軸名稱不出框不互疊；圖例按鈕切換 aria-pressed 並隱藏該層；Tab 到軸名稱與方向鍵換軸會更新說明面板；減少動態效果時沒有轉場（headless Chrome 經 CDP，自己的 profile，不用 --no-sandbox）",
+      "run": [
+        "node",
+        "tools/serve.mjs",
+        "0"
+      ],
+      "cwd": ".",
+      "env": {},
+      "expect": "伺服器開在 127.0.0.1；全部通過；結束要關掉自己開的 pid",
+      "needs": [
+        "port",
+        "heavy"
+      ],
+      "since": "2026-12-07",
+      "status": "pass",
+      "last_run": "2026-12-07",
+      "last_result": "48 個畫面 0 錯誤 0 溢出 0 出框；圖例與鍵盤操作照預期"
+    },
+    {
       "id": "themes-tests",
       "what": "八種主題：boot.js、chapters.js、themes.css 的代號一致、gallery 是預設且先開白天、每一頁先載 boot.js 再載樣式、頁首 logo 的外框不會套到頁尾名字",
       "run": [
