@@ -4,7 +4,8 @@
 //   "More games" (the games hub) and "About the maker" (the site's home page);
 // - the same two links appended once to every element marked data-promo (each game marks its pause and end/score cards).
 // The button hides while one of those cards is showing, and opening the panel sends the page a blur event, so games that pause when the
-// window loses focus pause politely. Key, pointer and touch events inside the layer stop here, so the game never sees them.
+// window loses focus pause politely. Pointer and touch events on the layer stop here, and so do keys inside the open panel; on the
+// button and the card links only Enter, Space and Esc stop, so the game's own keys keep working when the button has the focus.
 // On the site itself (or a local preview) the links are relative to the site and open in the top window (the site shows games in a frame);
 // anywhere else, for example a game portal, they point at https://chouyangen.github.io/ and open in a new tab.
 // Include it with <script type="module" src="../shared/promo.js"></script> (playground/<name>/ uses ../../games/shared/promo.js).
@@ -55,7 +56,10 @@ const CSS = `
 .gp-row a:hover{opacity:1}
 .gp-btn:focus-visible,.gp-panel a:focus-visible,.gp-x:focus-visible,.gp-row a:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
 `;
-const STOP = ['keydown', 'keyup', 'keypress', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click', 'dblclick', 'wheel', 'contextmenu'];
+const POINTER = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click', 'dblclick', 'wheel', 'contextmenu'];
+const KEYS = ['keydown', 'keyup', 'keypress'];
+/** Keys that operate a focused button or link; on the button and the card links only these stop, so the game's own keys still reach it. */
+export const ownKey = key => key === 'Enter' || key === ' ' || key === 'Spacebar' || key === 'Escape';
 
 function mount() {
   const script = document.querySelector('script[src*="shared/promo.js"]');
@@ -79,7 +83,12 @@ function mount() {
     return node;
   };
   const link = (key, extra = {}) => make('a', { href: to[key], target, ...(target === '_blank' ? { rel: 'noopener noreferrer' } : {}), ...extra }, t(key));
-  const isolate = node => { for (const type of STOP) node.addEventListener(type, e => e.stopPropagation()); return node; };
+  // pointer and touch never reach the game; keys: all of them inside the open panel, only the activation keys on the button and card links
+  const isolate = (node, allKeys = false) => {
+    for (const type of POINTER) node.addEventListener(type, e => e.stopPropagation());
+    for (const type of KEYS) node.addEventListener(type, e => { if (allKeys || ownKey(e.key)) e.stopPropagation(); });
+    return node;
+  };
 
   const style = make('style');
   style.textContent = CSS;
@@ -88,7 +97,7 @@ function mount() {
   // the corner button and its panel
   const button = isolate(make('button', { type: 'button', class: 'gp-btn', 'aria-label': t('menu'), title: t('menu'), 'aria-expanded': 'false', 'aria-controls': 'gp-panel' }, '⋯'));
   const close = make('button', { type: 'button', class: 'gp-x', 'aria-label': t('close') }, '×');
-  const panel = isolate(make('div', { id: 'gp-panel', class: 'gp-panel', role: 'group', 'aria-label': t('menu'), hidden: '' }));
+  const panel = isolate(make('div', { id: 'gp-panel', class: 'gp-panel', role: 'group', 'aria-label': t('menu'), hidden: '' }), true);
   panel.append(make('p', {}, t('heading')), link('games'), link('home'), close);
   place(button, 0);
   place(panel, 46);

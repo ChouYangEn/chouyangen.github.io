@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { gamesOf, playTarget, introHref, readGame, externalHost, isExternalUrl, leaveText, openArgs, HUB } from '../core/games.js';
-import { siteRoot, links, targetFor, pickLang, HOME } from '../games/shared/promo.js';
+import { siteRoot, links, targetFor, pickLang, ownKey, HOME } from '../games/shared/promo.js';
 import { brokenLinks } from '../tools/content.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -65,6 +65,9 @@ test('promo links: relative on the site and local previews, the public site anyw
   assert.equal(pickLang('', 'zh', 'en-US'), 'zh');
   assert.equal(pickLang('', null, 'zh-TW'), 'zh');
   assert.equal(pickLang('?lang=xx', 'xx', 'de'), 'en');
+  // on the corner button only the keys that operate it stop; the game's own keys pass
+  for (const key of ['Enter', ' ', 'Escape']) assert.equal(ownKey(key), true, key);
+  for (const key of ['w', 'p', 'ArrowLeft', 'Shift', 'm']) assert.equal(ownKey(key), false, key);
 });
 
 test('every game and playground loads the promo layer; pause and end cards carry data-promo', () => {
