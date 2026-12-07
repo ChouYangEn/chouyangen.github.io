@@ -13,6 +13,29 @@
       },
       "status": "ongoing",
       "episodes": ["col-ai-1-sdk", "col-ai-2-login", "col-ai-3-timer", "col-ai-4-mvp", "col-ai-5-system"]
+    },
+    {
+      "id": "dp-practice",
+      "title": {
+        "zh": "為什麼要懂設計模式：從做到、做穩到團隊不壞",
+        "en": "Why design patterns matter: from working, to reliable, to not breaking the team"
+      },
+      "dek": {
+        "zh": "不重教寫法。五篇講模式為什麼存在、原則怎麼讀、Python／C++／C# 的物件壽命怎麼改變實作、什麼時候一個函式加一個字典就夠，以及它在團隊裡實際出問題的樣子。",
+        "en": "Not another tutorial. Five episodes on why patterns exist, how to read the principles, how object lifetime in Python, C++ and C# changes an implementation, when one function plus one dictionary is enough, and how patterns actually go wrong in a team."
+      },
+      "intro": {
+        "zh": "模式的寫法我是跟別人學的，網路上到處都有，這個系列不再抄一遍。它要回答的是另一個問題：一個工程師為什麼非懂這些不可。主軸是一句話：每個模式都是拿掉一份知識、換來一層間接，只有那份知識真的會變時才划算。引用的例子來自我的筆記 DesignPatternPalace（全是 Python 的學習筆記，不是上線的系統）；C++ 與 C# 的片段是為了對照寫的，文中的程式片段都實際編譯或執行過，沒有量測的地方照實標明。",
+        "en": "I learned the implementations from other people and they are everywhere online, so this series does not copy them out again. It answers a different question: why an engineer cannot get by without understanding them. The spine is one sentence: every pattern removes one piece of knowledge and adds one level of indirection, and that only pays when the knowledge really will change. The examples cited come from my notes, DesignPatternPalace (Python study notes, not a production system); the C++ and C# snippets were written for comparison, the code snippets in the articles were actually compiled or run, and anything unmeasured is labelled as such."
+      },
+      "status": "done",
+      "episodes": [
+        "col-dpp-1-three-levels",
+        "col-dpp-2-principles",
+        "col-dpp-3-lifetime",
+        "col-dpp-4-drivers",
+        "col-dpp-5-practice"
+      ]
     }
   ]
 }
