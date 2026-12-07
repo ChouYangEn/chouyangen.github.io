@@ -89,3 +89,33 @@ test('broken-link check honours a relative <base href>', () => {
   assert.deepEqual(brokenLinks(html, 'games/index.html'), ['nope.html']);
   assert.deepEqual(brokenLinks(readFileSync(new URL('games/index.html', root), 'utf8'), 'games/index.html'), []);
 });
+
+test('upcoming games: locked by default, a cover only with reveal, a stable pattern per id', async () => {
+  const { upcomingOf, lockSvg, UPCOMING_STATUS } = await import('../core/games.js');
+  const list = upcomingOf(site.upcoming);
+  assert.ok(list.length >= 1);
+  assert.ok(list.every(u => u.cover === null), 'nothing is revealed yet');
+  assert.ok(list.every(u => UPCOMING_STATUS.includes(u.status)));
+  assert.ok(list.every(u => !projects.some(p => p.slug === u.id)), 'an upcoming game is not also a work');
+  const [hidden, shown] = upcomingOf([{ id: 'a', title: { zh: 'A', en: 'A' }, cover: 'x.png', reveal: false }, { id: 'b', title: { zh: 'B', en: 'B' }, cover: 'x.png', reveal: true }]);
+  assert.equal(hidden.cover, null);
+  assert.equal(shown.cover, 'x.png');
+  assert.deepEqual(upcomingOf([{ id: 'Bad Id', title: {} }, null]), []);
+  assert.equal(lockSvg('ninja'), lockSvg('ninja'));
+  assert.notEqual(lockSvg('ninja'), lockSvg('aracsabie'));
+  assert.ok(!/<img|https?:\/\/(?!www\.w3\.org)/.test(lockSvg('ninja')), 'only drawn shapes');
+});
+
+test('check-site guards the upcoming list', async () => {
+  const { validate } = await import('../tools/content.mjs');
+  const root = new URL('../', import.meta.url).pathname;
+  const data = json('data/lab-projects.json');
+  const ok = { id: 'zz-next', title: { zh: '甲', en: 'A' }, pitch: { zh: '甲', en: 'A' }, genre: null, status: 'coming-soon', target: null, reveal: false, cover: null };
+  const errs = u => validate({ ...site, upcoming: [u] }, data, root).filter(e => e.startsWith('即將推出'));
+  assert.deepEqual(errs(ok), []);
+  assert.equal(errs({ ...ok, reveal: true }).length, 1, 'reveal needs a cover');
+  assert.equal(errs({ ...ok, status: 'soon' }).length, 1);
+  assert.equal(errs({ ...ok, id: 'sky-hop' }).length, 1, 'already a work');
+  assert.equal(errs({ ...ok, extra: 1 }).length, 1);
+  assert.equal(errs({ ...ok, cover: 'assets/nope.png' }).length, 1);
+});

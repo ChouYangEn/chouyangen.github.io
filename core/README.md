@@ -670,6 +670,28 @@ window.GameScores?.record({ score, time, combo, daily: round?.daily });   // 每
 - **之後的線上榜**：`scores.js` 最後寫了介面（`submitScore`、`fetchBoard`）和研究裡的安全要求（只有兩個具名 POST、伺服器產生暱稱、Turnstile、限流、每日總量、開關、不收文字、不存 IP），細節見 `docs/research/20261207-game-scoreboard.md`。現在沒有任何實作；本機的紀錄永遠先存，線上只是加在旁邊。
 - 測試：`tests/scores.test.mjs`（每日種子固定、前 10 名排序、壞資料、大小上限、每個有分數的遊戲都接好、沒有 innerHTML 和網路）。
 
+### 即將推出的遊戲（`data/site.json` 的 `upcoming`）
+
+還沒做好、不能玩的遊戲，先讓訪客知道它要來了。作品頁（小遊戲區後面）和遊戲總覽（`games/`，最後一排）各有一區「即將推出」，
+一款一張鎖住的卡：名稱、一句話、類型、狀態。**預設不給看畫面**：封面是程式依 `id` 畫的圖樣加鎖頭（`core/games.js` 的 `lockSvg`，
+跟著主題換色），不是截圖；不連到任何頁、不能玩。畫在 `layout/upcoming.js`、`layout/upcoming.css`。
+
+```jsonc
+"upcoming": [
+  { "id": "ninja",                                   // 小寫英文、數字和 -；不能跟作品清單的代號重複
+    "title": { "zh": "忍者與怪物", "en": "Ninja & Monster" },
+    "pitch": { "zh": "一句話", "en": "One line" },     // 中英都要
+    "genre": { "zh": "動作", "en": "Action" },        // 或 null
+    "status": "in-development",                       // "in-development"（開發中）| "coming-soon"（即將推出）
+    "target": null,                                   // 預計時間，例如 "2027"；只寫確定的，不確定就 null
+    "reveal": false,                                  // true 才顯示 cover；一款一款自己決定
+    "cover": null }                                   // 網站裡的圖（png/jpg/webp…），例如 assets/games/upcoming/ninja.webp
+]
+```
+
+- 要公開封面：把圖放進網站，`cover` 寫路徑、`reveal` 改 `true`。只寫 `cover` 不改 `reveal` 照樣是鎖住的。
+- 上架了：照「加一個遊戲」加進作品清單，再從 `upcoming` 拿掉（代號重複 `node tools/check-site.mjs` 會擋）。
+
 ### 加一個遊戲（照這個清單；`node tools/check-site.mjs` 會檢查 1–4）
 
 1. **資料夾**：`games/<代號>/`（遊戲）或 `playground/<代號>/`（可以玩的筆記、模擬），裡面有 `index.html`。

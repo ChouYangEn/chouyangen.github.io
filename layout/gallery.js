@@ -1,5 +1,6 @@
 // Site layout — works: an intro tile, the counts per category, chips to filter by category and by topic (state in the URL), then one tile per project.
-// Resting on a tile shows a closer look (the peek); on touch the peek is a sheet. At the end, the play area: slots for small games, linking nowhere until filled, and a link to every game (games/).
+// Resting on a tile shows a closer look (the peek); on touch the peek is a sheet. At the end, the play area: slots for small games, linking nowhere until filled, and a link to every game (games/);
+// after it the upcoming games (layout/upcoming.js): locked cards, not playable.
 // With no search, category, tag or topic the tiles come in two moods: "problems others got stuck on" (focus: true, each with where it got hard and its deep dive)
 // and "made because I wanted it" (everything else). Any filter falls back to one plain grid. The split itself lives in core/gallery.js.
 import { loadSite, createGallery } from '../core/site.js';
@@ -7,6 +8,7 @@ import { unfiltered, moods, interleave, firstSentence, techTags } from '../core/
 import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, iconBox, peekCard, mountPeek, blocksFor, footerStage, categoryOf,
   LOAD, queryParam, setQuery, keepTheme } from './chapters.js';
 import { playArt } from './play-art.js';
+import { upcomingSection } from './upcoming.js';
 
 // activity gives project.live (latest release, archived, last update) for the status on each card; without it the status is left out
 const site = await loadSite({ ...LOAD, activity: true });
@@ -48,7 +50,8 @@ const tools = el('div', { class: 'sec-h', style: 'padding-top:28px' },
   el('div', { class: 'wall-tools' }, el('span', { class: 'row gap-10' }, status, resetBtn), hint));
 const wall = el('div', { class: 'grid', id: 'wall' });
 const play = el('div', { class: 'grid', id: 'play', style: 'margin-top:16px' });
-main.append(stage(2, { id: 'wall-stage', plain: true, children: [el('div', { class: 'grid', style: 'padding-top:24px' }, intro, counts, tools), wall, play,
+const upcoming = el('div', { class: 'grid', id: 'upcoming-wrap', style: 'margin-top:16px' });
+main.append(stage(2, { id: 'wall-stage', plain: true, children: [el('div', { class: 'grid', style: 'padding-top:24px' }, intro, counts, tools), wall, play, upcoming,
   ...blocksFor(site, page).length ? [el('div', { class: 'grid', style: 'margin-top:16px' }, ...blocksFor(site, page))] : []] }));
 document.querySelector('footer.lv')?.remove();
 main.after(footerStage(site));
@@ -164,6 +167,7 @@ const gallery = createGallery(site, ({ items, counts: byCat, total, state, tags 
   wall.classList.toggle('by-mood', unfiltered(state) && !topic && shownItems.length > 0);
   mountPeek(site, tiles);
   drawPlay();
+  upcoming.replaceChildren(...upcomingSection(site));
   keepTheme(document);
   reveal(document);
 });
