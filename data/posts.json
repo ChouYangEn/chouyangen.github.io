@@ -1,6 +1,76 @@
 {
   "posts": [
     {
+      "id": "local-llm-behind-a-tunnel",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "把自己的模型接出去：通道、加密、中繼各換到什麼",
+        "en": "Putting My Own Model on the Wire: What the Tunnel, the Encryption and the Relay Each Buy"
+      },
+      "summary": {
+        "zh": "agent 迴圈很吃雲端模型的用量，所以我把自己 GPU 上的模型開給外面用。記下三層設計各自換到什麼、付了什麼，以及資源有限時怎麼部署。",
+        "en": "An agent loop burns through cloud-model usage, so I opened the model on my own GPU to outside users. What each of the three layers buys, what it costs, and how to deploy when resources are limited."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["local LLM", "security", "ADR"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["llm-gateway", "synox"], "posts": [] },
+      "adr": {
+        "context": {
+          "zh": "agent 每次請求都重送整段 context，雲端模型的用量消耗得很快。自己的 GPU 上有模型，但它只聽本機；家用網路沒有固定 IP，也不打算開 port。要把這個模型開給外面的使用者（別台機器上的 agent、少數幾個人）。",
+          "en": "An agent resends its whole context on every request, so cloud-model usage drains fast. There is a model on my own GPU, but it only listens locally; the home network has no fixed IP and no port is to be opened. The model should be served to users outside: agents on other machines and a few people."
+        },
+        "options": [
+          {
+            "name": { "zh": "直接把模型伺服器的 port 開出去", "en": "Expose the model server's port directly" },
+            "tradeoff": {
+              "zh": "最省事；但模型伺服器沒有驗證，連得到的人就能用 GPU，也沒有用量上限。",
+              "en": "The least work, but the model server has no authentication: whoever reaches it uses the GPU, with no usage limits."
+            }
+          },
+          {
+            "name": { "zh": "閘道＋通道，只做直連（明文）", "en": "Gateway plus tunnel, direct (plaintext) only" },
+            "tradeoff": {
+              "zh": "任何 OpenAI 相容工具都能用，用戶端不必安裝東西；但通道會終結 TLS，通道業者與閘道都讀得到內容。",
+              "en": "Works with any OpenAI-compatible tool and needs nothing on the client, but the tunnel terminates TLS, so the tunnel operator and the gateway can read the content."
+            }
+          },
+          {
+            "name": { "zh": "閘道＋通道，再加端對端加密的中繼", "en": "Gateway plus tunnel, plus an end-to-end encrypted relay" },
+            "tradeoff": {
+              "zh": "閘道與通道只看得到密文與中繼資料；代價是用戶端要裝外掛或 SDK、沒有真串流、多了金鑰要交付與輪替。",
+              "en": "The gateway and the tunnel see ciphertext and metadata only; the price is a plugin or SDK on the client, no true streaming, and keys to hand over and rotate."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "閘道只綁 loopback，對外只靠一個指向 API 入口的 Cloudflare 通道。直連與加密在同一個閘道並存，由每把 key 決定是否必須加密；每把 key 另有用量上限與排隊順位。",
+          "en": "The gateway binds to loopback only and reaches the outside through one Cloudflare tunnel that points at the API listener. Direct and encrypted routes share that gateway, and each key says whether encryption is required; each key also carries usage limits and a queue priority."
+        },
+        "consequences": {
+          "zh": "好處：不開 port、管理頁沒有對外路徑；加密時閘道不持有私鑰，只轉送密文。代價：請求沒有前向保密；解密端那台機器看得到明文；非串流請求受通道約 100 秒的限制，加密路線因此改用輪詢；多一組金鑰與一個用戶端外掛要維運。",
+          "en": "Gains: no open ports and no outside route to the admin page; in encrypted mode the gateway holds no private key and relays ciphertext only. Costs: requests have no forward secrecy; the decryptor machine sees plaintext; non-streaming requests hit the tunnel's limit of about 100 seconds, so the encrypted route polls instead; and there is a set of keys and a client plugin to operate."
+        },
+        "evidence": [
+          {
+            "label": { "zh": "原始碼：LocalLLMOutsiderProvider", "en": "Source: LocalLLMOutsiderProvider" },
+            "url": "https://github.com/ChouYangEn/LocalLLMOutsiderProvider"
+          },
+          {
+            "label": { "zh": "密碼設計與安全邊界（repo 文件）", "en": "Cryptographic design and security boundary (repo docs)" },
+            "url": "https://github.com/ChouYangEn/LocalLLMOutsiderProvider/blob/master-init/docs/secure/SECURITY.md"
+          },
+          {
+            "label": { "zh": "第一輪真機整合紀錄（2026-12）", "en": "First real-machine integration report (2026-12)" },
+            "url": "https://github.com/ChouYangEn/LocalLLMOutsiderProvider/blob/master-init/docs/FIELD_REPORT_2026-12.md"
+          }
+        ]
+      }
+    },
+    {
       "id": "one-worktree-per-agent",
       "kind": "article",
       "status": "published",
