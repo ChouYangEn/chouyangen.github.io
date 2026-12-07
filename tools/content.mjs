@@ -124,6 +124,7 @@ export function validate(site, data, root = '.') {
     if (p.repo) bad(isRemote(p.repo), `${at}：原始碼網址要是 https:// 開頭`);
     if (p.added) bad(/^\d{4}-\d{2}-\d{2}$/.test(p.added), `${at}：加入日期要像 2026-12-03`);
     if (p.deep != null) validateDeep(p.deep, at, errors, local);
+    if (p.blurb != null) validateBlurb(p.blurb, at, errors);
   }
 
   bad(both(site.intro), '網站文字：自我介紹的中文和英文都要填');
@@ -376,6 +377,18 @@ function validateExtras(site, errors, local) {
       bad(c.placeholder === undefined || typeof c.placeholder === 'boolean', `${at}：「待補」只能是 true 或 false`);
       bad(c.icon === undefined || typeof c.icon === 'string' && SLUG.test(c.icon), `${at}：icon 要是一個小寫英文的名字（例如 drone），不要就不寫`);
     }
+  }
+}
+
+/** 作品卡上的一句閒聊（blurb）超過這麼多字就擋下：它只能是一行。中文一字算一，英文算字元。 */
+export const BLURB_LIMIT = { zh: 40, en: 90 };
+/** 作品的一句閒聊（blurb）：可以不寫或 null；寫了就中英文都要有，而且是一行。 */
+function validateBlurb(b, at, errors) {
+  if (!both(b)) return errors.push(`${at}：一句閒聊（blurb）要中英文都填，或整個拿掉（null）`);
+  for (const lang of ['zh', 'en']) {
+    const text = b[lang].trim();
+    if (/[\r\n]/.test(text)) errors.push(`${at}：一句閒聊（${lang}）只能有一行`);
+    if ([...text].length > BLURB_LIMIT[lang]) errors.push(`${at}：一句閒聊（${lang}）太長了，最多 ${BLURB_LIMIT[lang]} 個字`);
   }
 }
 

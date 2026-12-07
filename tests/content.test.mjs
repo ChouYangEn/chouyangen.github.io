@@ -99,6 +99,23 @@ test('a deep dive is validated field by field, unknown keys refused, missing fie
   p.deep = 'nope';
   assert.equal(validate(site, data).length, 1);
 });
+test('a project may carry a one-line blurb: both languages, one line, short', () => {
+  const [site, data] = fresh();
+  const p = data.projects[0];
+  p.blurb = null;
+  assert.deepEqual(validate(site, data), [], 'null is the same as not writing it');
+  p.blurb = { zh: '週末順手做的。', en: 'Made on a weekend.' };
+  assert.deepEqual(validate(site, data), []);
+  p.blurb = { zh: '只有中文', en: '' };
+  assert.match(validate(site, data).join('\n'), /一句閒聊（blurb）要中英文都填/);
+  p.blurb = { zh: '一\n二', en: 'x'.repeat(91) };
+  const errors = validate(site, data);
+  assert.equal(errors.length, 2);
+  assert.match(errors.join('\n'), /只能有一行/);
+  assert.match(errors.join('\n'), /太長了，最多 90 個字/);
+  p.blurb = 'text';
+  assert.equal(validate(site, data).length, 1);
+});
 test('play slots may carry an icon name', () => {
   const [site, data] = fresh();
   site.play = [{ id: 'g', label: { zh: '遊', en: 'Game' }, text: null, url: 'games/sky-hop/', placeholder: false, icon: 'drone' }];
