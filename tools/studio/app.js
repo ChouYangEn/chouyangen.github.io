@@ -214,7 +214,7 @@ function projectForm(p) {
         on ? next.add(tp.id) : next.delete(tp.id);
         if (next.size) p.topics = docs.site.topics.map(x => x.id).filter(id => next.has(id)); else delete p.topics;
       }, zhOf(tp.label) || tp.id))),
-      el('span', { class: 'hint' }, '這件作品屬於哪個領域（在「主題」分頁管理）。現在只有 style 14 會用到。')) : null,
+      el('span', { class: 'hint' }, '這件作品屬於哪個領域（在「主題」分頁管理）。主題頁、首頁的主題那一關和作品頁的主題篩選會用到。')) : null,
     el('div', { class: 'card-foot' }, button('從清單移除', () => removeProject(p), { class: 'danger' })));
 }
 
@@ -498,7 +498,7 @@ function topicsTab() {
   const used = id => docs.projects.projects.some(p => p.topics?.includes(id));
   return el('div', { class: 'stack narrow' },
     el('h2', { class: 'page-title' }, '主題'),
-    el('p', { class: 'hint' }, '作品、文章、日誌用 topics 指到這裡的代號。「有內容才公開」的主題，要等有作品、已發表的文章或日誌（範例不算）才會出現在網站上。現在只有 style 14 會用到。'),
+    el('p', { class: 'hint' }, '作品、文章、日誌用 topics 指到這裡的代號。「有內容才公開」的主題，要等有作品、已發表的文章或日誌（範例不算）才會出現在網站上。會出現在首頁的主題那一關、頁首頁尾和主題頁。'),
     el('p', { class: 'hint' }, '文章與日誌還沒有表單：直接改 data/posts.json、posts/<代號>.<zh|en>.md、data/log.json（欄位說明在 core/README.md），再用「檢查與發布」檢查。'),
     s.topics.map((tp, i) => el('section', { class: 'card' },
       el('div', { class: 'sub-head' }, el('h3', {}, zhOf(tp.label) || tp.id, ' ', el('code', {}, tp.id)),
@@ -773,7 +773,7 @@ function activityTab() {
   const thisWeek = isoWeek(today);
   return el('div', { class: 'stack narrow' },
     el('h2', { class: 'page-title' }, '最近動態'),
-    el('p', { class: 'hint' }, 'style 13 的「最近」那一段。GitHub 上的公開活動每天自動更新（data/activity.json）；這裡寫的是手寫的部分，改完按下面的「存檔」。'),
+    el('p', { class: 'hint' }, '首頁的「最近」那一關和日誌頁。GitHub 上的公開活動每天自動更新（data/activity.json）；這裡寫的是手寫的部分，改完按下面的「存檔」。'),
     nowCard(a, today), weeksCard(a, thisWeek), reposCard(a), itemsCard(a));
 }
 
@@ -857,8 +857,10 @@ function publishTab() {
   const copy = button('複製', async () => {
     try { await navigator.clipboard.writeText(commands); copy.textContent = '複製好了'; } catch { copy.textContent = '請自己選取複製'; }
   });
-  const pageLinks = design => docs.site.pages.filter(p => p.show)
-    .map(p => [zhOf(p.label) || p.id, p.file]).filter(([, file]) => design.files.includes(file.split('?')[0]));
+  // the site's pages that exist (one layout, pages in the root), then the gallery of the eight themes
+  const pageLinks = (S.sitePages ?? []).length ? [['首頁', 'index.html'], ...docs.site.pages.filter(p => p.show && p.file !== 'index.html')
+    .map(p => [zhOf(p.label) || p.id, p.file]).filter(([, file]) => S.sitePages.includes(file.split('?')[0])),
+    ...(S.sitePages.includes('index_style.html') ? [['八種主題', 'index_style.html']] : [])] : [];
   return el('div', { class: 'stack narrow' },
     el('h2', { class: 'page-title' }, '檢查與發布'),
     el('section', { class: 'card' }, el('h3', {}, '檢查'),
@@ -866,12 +868,12 @@ function publishTab() {
         : el('p', { class: 'ok-line' }, dirty ? '上次存檔的內容沒有問題。按存檔時會再檢查一次。' : '目前的內容沒有問題。')),
     el('section', { class: 'card' }, el('h3', {}, '預覽'),
       el('p', { class: 'hint' }, '預覽看到的是已經存檔的內容；改完先存檔再看。會在新分頁打開。'),
-      S.designs.length ? el('ul', { class: 'designs' }, S.designs.map(d => el('li', {},
-        el('strong', {}, d.name),
-        el('span', { class: 'links' }, [['首頁', 'index.html'], ...pageLinks(d).filter(([, f]) => f !== 'index.html')].map(([label, file]) =>
-          el('a', { href: `${S.preview}/lab/${d.name}/${file}`, target: '_blank', rel: 'noopener noreferrer' }, label))))))
-        : el('p', {}, '還沒有版型（lab/ 裡面沒有東西）。可以先看 ',
-          el('a', { href: `${S.preview}/`, target: '_blank', rel: 'noopener noreferrer' }, '目前的首頁'), '。')),
+      pageLinks.length ? el('ul', { class: 'designs' }, el('li', {},
+        el('strong', {}, '網站'),
+        el('span', { class: 'links' }, pageLinks.map(([label, file]) =>
+          el('a', { href: `${S.preview}/${file}`, target: '_blank', rel: 'noopener noreferrer' }, label)))))
+        : el('p', {}, '找不到網站的首頁（index.html）。可以先看 ',
+          el('a', { href: `${S.preview}/`, target: '_blank', rel: 'noopener noreferrer' }, '預覽的根目錄'), '。')),
     el('section', { class: 'card' }, el('h3', {}, '放上網站'),
       dirty ? el('p', { class: 'hint is-warn' }, '還有修改沒存，先按下面的「存檔」。') : null,
       el('p', {}, '在網站資料夾打開終端機，貼上這三行。推上去之後，GitHub Pages 過一兩分鐘就會更新。'),

@@ -130,3 +130,13 @@ test('non UTF-8 pages keep every byte', () => {
   assert.equal(utf8, false);
   assert.deepEqual(bytes.subarray(-7), Buffer.from([0x3c, 0x70, 0x3e, 0xa4, 0xa4, 0xa4, 0xe5]));
 });
+test('a shown page has to exist in the root, and needs has to be a page kind the layout has', () => {
+  const [site, data] = fresh();
+  site.pages.push({ id: 'gone', file: 'gone.html', label: { zh: '不見', en: 'Gone' }, show: true });
+  site.pages.push({ id: 'hidden', file: 'hidden.html', label: { zh: '藏', en: 'Hidden' }, show: false });
+  site.pages.push({ id: 'odd', file: 'page.html?id=odd', label: { zh: '怪', en: 'Odd' }, show: true, needs: 'forum' });
+  const errors = validate(site, data);
+  assert.equal(errors.length, 2, errors.join('\n'));
+  assert.match(errors.join('\n'), /頁面「不見」：網站裡沒有 gone\.html 這一頁/);
+  assert.match(errors.join('\n'), /頁面「怪」：網站的版面沒有「forum」這種頁（認得的：writing、log、topic、post）/);
+});

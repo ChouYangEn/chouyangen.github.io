@@ -1,6 +1,6 @@
 # 國界形狀（旅行地圖用）
 
-`countries.json`：給 style 14 的旅行地圖（`lab/f-atlas/travel.html`）畫地球用。
+`countries.json`：給網站的旅行地圖（`travel.html`，程式在 `layout/travel.js`）畫地球用。
 
 - 資料：Natural Earth 1:50m Admin 0 – Countries，公有領域（public domain）。https://www.naturalearthdata.com/about/terms-of-use/
 - 取得方式：npm 套件 `world-atlas` 2.0.2 的 `countries-50m.json`（`npm pack world-atlas`）。world-atlas 的授權是 ISC：

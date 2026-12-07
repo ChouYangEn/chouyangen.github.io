@@ -28,7 +28,7 @@
 4. 開工前先記基準：`node --test "tests/*.test.mjs"`（記下 pass/fail；`studio.test` 偶爾不穩，重跑再判）與 `node tools/check-site.mjs`。
 5. 本機預覽：`node tools/serve.mjs 0`（只綁 127.0.0.1，印出網址），用無頭瀏覽器截圖檢查；做完關掉。
 6. 開自己的分支（名字見各單），小步 commit，訊息寫做了什麼、為什麼，結尾空一行加 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`。**不要合併 main、不要 force push**；推自己的分支即可。
-7. 先讀 `core/README.md`、`data/*.json`、`lab/f-atlas/`（第 14 款，新架構的沙盒）。
+7. 先讀 `core/README.md`、`data/*.json`、根目錄的頁面與 `layout/`（原第 14 款；2026-12-07 起是網站唯一的版面）。
 - 分支：`feat/s14-about-cards`。
 
 ## [驗證清單集]

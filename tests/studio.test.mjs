@@ -20,7 +20,11 @@ for (const p of read('projects').projects) {
 }
 // 小遊戲區指到的檔案也放假的。
 for (const g of read('site').play ?? []) if (g.url && !/^https:/.test(g.url)) put(g.url.endsWith('/') ? g.url + 'index.html' : g.url, '<!doctype html><title>g</title>');
-put('lab/demo/index.html', '<!doctype html>lab');
+put('index.html', '<!doctype html>home');
+put('gallery.html', '<!doctype html>works');
+// the site's other pages that data/site.json shows (a shown page has to exist in the root)
+const shownPages = [...new Set(['page.html', ...read('site').pages.filter(p => p.show).map(p => p.file.split('?')[0])])];   // page.html is the custom-page template
+for (const f of shownPages) if (!['index.html', 'gallery.html'].includes(f)) put(f, '<!doctype html><title>p</title>');
 put('_inbox/note.txt', 'private');
 put('PRIVATE.txt', 'private');
 put('.hidden/secret.txt', 'private');
@@ -93,8 +97,8 @@ test('requests with another Host are refused on both ports', async () => {
   assert.equal((await call('/', { headers: { host: `localhost:${port}` } })).status, 200);
 });
 
-test('apps, lab and data are not served on the studio port, only on the preview port', async () => {
-  for (const path of ['/apps/synox/', '/apps/synox/index.html', '/lab/demo/', '/data/site.json', '/tools/studio.mjs', '/core/README.md', '/..%2f..%2fdata/site.json']) {
+test('apps, the site pages and data are not served on the studio port, only on the preview port', async () => {
+  for (const path of ['/apps/synox/', '/apps/synox/index.html', '/gallery.html', '/data/site.json', '/tools/studio.mjs', '/core/README.md', '/..%2f..%2fdata/site.json']) {
     const res = await call(path);
     assert.equal(res.status, 404, path);
     assert.ok(!res.text.includes(studio.token));
@@ -105,14 +109,17 @@ test('apps, lab and data are not served on the studio port, only on the preview 
   assert.ok(imports.length >= 8);
   for (const file of imports) assert.equal((await call(`/core/${file}`)).status, 200, file);
   assert.equal((await call('/apps/synox/', { to: previewPort })).status, 200);
-  assert.equal((await call('/lab/demo/', { to: previewPort })).status, 200);
+  assert.equal((await call('/gallery.html', { to: previewPort })).status, 200);
   assert.ok(!(await call('/', { to: previewPort })).text.includes(studio.token));
 });
 
 test('the preview port hides private and hidden files', async () => {
-  for (const path of ['/_inbox/note.txt', '/PRIVATE.txt', '/.hidden/secret.txt', '/%2e%2e/', '/data/../../x']) {
+  for (const path of ['/_inbox/note.txt', '/PRIVATE.txt', '/.hidden/secret.txt', '/%2e%2e/PRIVATE.txt', '/%2e%2e/%2e%2e/_inbox/note.txt', '/data/../../x']) {
     assert.equal((await call(path, { to: previewPort })).status, 404, path);
   }
+  // a climb out of the root is folded back into it: at most the site's own home page, never a file outside
+  const up = await call('/%2e%2e/', { to: previewPort });
+  assert.ok(up.status === 404 || up.text === '<!doctype html>home', `/%2e%2e/ gave ${up.status}`);
   assert.equal((await call('/data/site.json', { to: previewPort })).status, 200);
   assert.equal((await call('/data/site.json', { to: previewPort, method: 'POST' })).status, 405);
 });
@@ -284,7 +291,7 @@ test('uploads take real images only, with safe names', async () => {
   assert.equal(huge.status, 413);
   const s = await state();
   assert.ok(s.images.includes('assets/uploads/photo.png'));
-  assert.deepEqual(s.designs.map(d => d.name), ['demo']);
+  assert.deepEqual(s.sitePages, [...new Set(['index.html', 'gallery.html', ...shownPages])].sort());
 });
 
 test('preview videos: mp4 or webm only, placed by project, then saved as the preview', async () => {

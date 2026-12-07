@@ -1,7 +1,7 @@
 // studio：在瀏覽器裡改網站內容的本機小工具。用法：node tools/studio.mjs [port]（預設 8010），或雙擊 studio.cmd。
 // 只綁 127.0.0.1。會改檔的只有這幾個動作：save、import、upload、upload-video、refresh-activity。不會 commit、不會 push。
 // refresh-activity 只對外連到 GitHub（不帶任何 token），把結果寫進 data/activity.json；不開新的埠。
-// 預覽（含 apps/ 和 lab/）開在另一個埠，匯入的頁面讀不到這裡的通行碼。
+// 預覽（網站各頁和 apps/）開在另一個埠，匯入的頁面讀不到這裡的通行碼。
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, readdirSync, statSync, renameSync, rmSync, realpathSync, createWriteStream, copyFileSync } from 'node:fs';
 import { join, resolve, extname, dirname, sep } from 'node:path';
@@ -127,13 +127,12 @@ export async function startStudio({ root = '.', port = 8010, previewPort, maxVid
       .filter(f => [...IMAGE_EXT, '.svg'].includes(extname(f).toLowerCase())).slice(0, 2000);
     const videos = [...walk(join(root, 'apps')).map(f => `apps/${f}`), ...walk(join(root, 'assets', 'previews')).map(f => `assets/previews/${f}`)]
       .filter(f => VIDEO_EXT.includes(extname(f).toLowerCase())).slice(0, 500);
-    const lab = join(root, 'lab');
-    const designs = existsSync(lab) ? readdirSync(lab, { withFileTypes: true })
-      .filter(d => d.isDirectory() && !d.name.startsWith('.') && existsSync(join(lab, d.name, 'index.html')))
-      .map(d => ({ name: d.name, files: readdirSync(join(lab, d.name)).filter(f => f.endsWith('.html')) })) : [];
+    // the site's pages: the HTML files in the root (one layout; their code is in layout/)
+    const sitePages = existsSync(join(root, 'index.html')) ? readdirSync(root, { withFileTypes: true })
+      .filter(d => d.isFile() && d.name.endsWith('.html')).map(d => d.name).sort() : [];
     const apps = existsSync(join(root, 'apps')) ? readdirSync(join(root, 'apps')).filter(f => SLUG.test(f)) : [];
     return { site: site.data, projects: projects.data, versions: { site: site.version, projects: projects.version }, activity: localActivity(),
-      errors: validate(site.data, projects.data, root), apps, images, videos, designs, preview: previewUrl, changed: [...changed],
+      errors: validate(site.data, projects.data, root), apps, images, videos, sitePages, preview: previewUrl, changed: [...changed],
       nojekyll: existsSync(join(root, '.nojekyll')) };
   }
 

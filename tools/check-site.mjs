@@ -36,7 +36,7 @@ if (existsSync(FILES.log)) {
   try { raw = read('log'); } catch { errors.push(`${FILES.log}: 格式壞了（不是正確的 JSON）`); }
   if (raw) errors.push(...validateLog(raw, site, data, posts).map(e => `${FILES.log}: ${e}`));
 }
-// 旅行地圖（style 14 的 travel.html）：data/travel.json，有才檢查；國家形狀檔要在，沒有形狀的國家只提醒
+// 旅行地圖（travel.html）：data/travel.json，有才檢查；國家形狀檔要在，沒有形狀的國家只提醒
 if (existsSync(TRAVEL_FILE)) {
   let raw = null, geo = null;
   try { raw = JSON.parse(readFileSync(TRAVEL_FILE, 'utf8')); } catch { errors.push(`${TRAVEL_FILE}: 格式壞了（不是正確的 JSON）`); }
@@ -51,7 +51,8 @@ const walk = d => existsSync(d) ? readdirSync(d).flatMap(f => {
   const p = join(d, f);
   return statSync(p).isDirectory() ? walk(p) : [p];
 }) : [];
-const pages = [...walk('apps'), ...walk('lab')].filter(f => f.endsWith('.html'));
+// the site's own pages sit in the root (their code in layout/); apps/ are hosted projects
+const pages = [...readdirSync('.').filter(f => f.endsWith('.html') && statSync(f).isFile()), ...walk('apps').filter(f => f.endsWith('.html'))];
 for (const f of pages) {
   const html = readFileSync(f, 'utf8');
   // apps/ 是原樣放進來的作品，只擋分享平台外加的執行環境；自己寫的頁面不連過去。

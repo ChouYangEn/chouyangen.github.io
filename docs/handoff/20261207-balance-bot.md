@@ -15,7 +15,7 @@
 4. 控制器切換：PID（Kp Ki Kd，可選外圈位置控制＝串級）與 LQR（Q 對角線、R；在 JS 裡把模型離散化後反覆套用離散 Riccati 方程式）；即時顯示增益；複數平面上的閉迴路特徵值（不穩定變紅）。
 5. 即時曲線：θ(t)、x(t)、u(t)，最近 10 秒，自己畫的 canvas。
 6. 推導（中英）：受力圖 → 拉格朗日 → 線性化 → 狀態空間 A、B（含目前參數的數字）→ 開迴路特徵值在右半平面 → PID 直覺 → LQR 成本、Riccati、K → 可控性；原生 MathML，不用 KaTeX／MathJax。
-7. 登錄：`data/lab-projects.json`（category `play`、type `hosted`、open `embed`、標題寫「學習筆記」）、`data/site.json` 的 `play`（icon `bot`）、`lab/f-atlas/gallery.js` 的 `playArt` 加一張小 SVG。改動都只加不改。
+7. 登錄：`data/lab-projects.json`（category `play`、type `hosted`、open `embed`、標題寫「學習筆記」）、`data/site.json` 的 `play`（icon `bot`）、`layout/gallery.js` 的 `playArt` 加一張小 SVG。改動都只加不改。
 8. 測試：`tests/balance-bot.test.mjs`（開迴路不穩定、可控、LQR 讓 A−BK 穩定、Riccati 殘差、PID 預設穩定、非線性模型接得住 10°）。
 
 **不要做**：不改其他作品與遊戲；不用外部函式庫或素材；不開對外連線；不把作品說成專業能力。

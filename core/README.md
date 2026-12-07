@@ -6,10 +6,10 @@
 - `data/posts.json`＋`posts/<id>.<lang>.md`：文章的清單與正文；`data/log.json`：手寫的日誌（見「主題、文章、日誌」）
 - `core/site.js`：讀內容、雙語、經歷、Gallery、開啟作品、預覽短片、捲動位置（沒有樣式）
 - `core/gallery.js`、`core/journey.js`、`core/preview.js`、`core/activity.js`、`core/posts.js`、`core/log.js`、`core/topics.js`、`core/markdown.js`：上面用到的純邏輯（不碰畫面，`node --test` 測得到）
-- `lab/<版型>/`：只有畫面，內容一律從 core 拿
+- 根目錄的 `*.html`＋`layout/`：網站唯一的版面（2026-12-07 定案），只有畫面，內容一律從 core 拿；八種主題見下面「版面與主題」
 
 ```js
-import { loadSite, createGallery, linkAttrs, el, animate, reducedMotion } from '../../core/site.js';
+import { loadSite, createGallery, linkAttrs, el, animate, reducedMotion } from '../core/site.js';   // 從 layout/ 裡
 
 const site = await loadSite();            // name github photo intro about tracks journey journeyGroups pages projects featured categories
 site.onLang(() => { /* render，用 site.t(...) 取文字 */ });
@@ -27,6 +27,35 @@ el('a', linkAttrs(site, project.repo), site.t('source'));   // 也可以給網�
 - `photo` 是 `null` 代表待補，畫面要顯示 `site.t('photo')`。
 - `cover` 是 `null` 時由版型自己畫一張。
 - 作品的 `url`、`cover`、`preview.src`、`preview.poster` 已經轉成完整網址，不用自己補路徑。
+
+## 版面與主題（2026-12-07 定案）
+
+網站只有一種版面（原本的第 14 款「Atlas」）。頁面是根目錄的 `index.html`（首頁）、`gallery.html`（作品）、`writing.html`、`log.html`、`journey.html`（關於）、`focus.html`、`topic.html`、`post.html`、`project.html`、`travel.html`、`page.html`；它們的程式和樣式在 `layout/`：
+
+- `layout/boot.js`：放在每一頁的 `<head>`，畫面出來前先跑（一般 script，不是 module），決定主題（`<html data-skin>`）與白天／晚上（`data-theme`）。
+- `layout/chapters.js`、`layout/chapters.css`：各頁共用的畫面（場景、磁貼、電梯、頁尾、主題清單）；`chapters.css` 本身就是 atlas 主題。
+- `layout/themes.css`：其他七種主題。主題只換色票、字體、邊角和場景圖層，結構、資料、動態都不變。
+- 每一頁一支 `layout/<頁>.js`；關於頁與旅行地圖另有 `about.css`、`travel.css`。
+
+主題用網址的 `?theme=<代號>` 選，選了記到這次瀏覽結束（sessionStorage），每一頁頁尾的「主題」都列出八種、可以直接換。白天／晚上另外記，一直記著（localStorage）。
+
+| 代號 | 名稱 | 原本 | 沒選過日夜時 |
+|---|---|---|---|
+| `gallery` | 畫廊白 Gallery White | 13G | 白天；**網站的預設主題** |
+| `mint` | 薄荷 Studio Mint | 13D | 晚上 |
+| `starmap` | 星空 Starmap | 13E | 晚上 |
+| `dusk` | 黃昏到黎明 Dusk to Dawn | 13F | 晚上 |
+| `atlas` | 地圖 Atlas | 14A | 晚上（`chapters.css` 的基本樣子） |
+| `graphite` | 石墨 Graphite | 14B | 晚上 |
+| `blueprint` | 藍圖薄荷 Blueprint Mint | 14C | 晚上 |
+| `observatory` | 觀測站 Observatory | 14E | 晚上 |
+
+- 沒有 `?theme=`、或代號不認得時用 `gallery`（擁有者 2026-12-07 定的預設）。預設主題不寫進連結；選了別的主題，站內連結會帶上 `?theme=`，分享出去也是同一個主題。
+- 加或改一個主題要三處一致：`layout/boot.js` 的 `THEMES`、`layout/chapters.js` 的 `THEMES`（中英名稱與頁尾的順序）、`layout/themes.css` 開頭的表和那一段 CSS；`tests/themes.test.mjs` 會檢查。旅行地圖的第二個顏色在 `layout/travel.css`。
+- 主題的選擇器一律掛在 `:root[data-skin="<代號>"]` 底下；改頁首的 logo 外框時寫 `.site-header .logo`，不要只寫 `.logo`（頁尾名片裡的名字也是 `.logo`）。
+- `index_style.html` 是八種主題的一覽（不給搜尋引擎收錄），`preview.cmd` 會打開它。
+- 首頁的關卡編號：每一關的標籤（STAGE n）、場景裡的數字和側邊電梯都用同一份順序（`layout/home.js` 的 `plan`，沒有內容的關卡會跳過、號碼往前補）；其他頁的場景不顯示編號。
+- 以前的 01–13 款與 14D 已經刪除，git 歷史裡有。
 
 ## 經歷（journey）
 
@@ -68,7 +97,7 @@ entry.images               // [{ slug, src（完整網址）, alt, caption }]；
 ```
 
 - 圖片建議放 `assets/journey/`。不要放假的或示意的照片：沒有就不寫 `images`。
-- style 14 的關於頁把它們畫成小縮圖，按下去用作品檢視窗（`previewMedia`／`openProject` 那一個）打開大圖。別的版型想用，可以照樣把一張圖包成
+- 網站的關於頁把它們畫成小縮圖，按下去用作品檢視窗（`previewMedia`／`openProject` 那一個）打開大圖。別的版型想用，可以照樣把一張圖包成
   `{ slug, title: alt, url: src, cover: src, preview: null, open: 'embed', external: false }` 交給 `previewMedia`。
 
 - `org`、`summary`、`link`、`period(entry)` 是 `null`，或 `placeholder` 是 `true`，代表待補，畫面要顯示 `site.t('todo')` 之類的待補樣子。
@@ -133,7 +162,7 @@ project.live                // { stars, pushedAt, archived, url, release: { tag,
 - **一件作品的位置 = 它在 `data/lab-projects.json` 裡「同類別」作品中的序號**（第幾件）。studio 與 `tools/import-app.mjs` 都把新作品加在清單最後，所以序號只會往後長，不會變。
 - 版型為每個類別準備一份**排好順序的位置清單**（例如 `FIGURES[類別].order`），同類別第 n 件作品拿第 n 個位置；還沒輪到的位置可以畫成空的（暗星、空地）。
 - 位置用完時**照樣要畫**：多出來的作品放到一個合理的溢出位置（例如繞在圖形外圍），並 `console.info` 一次讓人注意到；要不要重畫圖形由擁有者決定。
-- 位置清單和這條規則寫在模組最上面的註解裡（例如 `lab/a-starmap/sky.js`），改圖形的人才知道哪些位置已經有作品、不能動。
+- 位置清單和這條規則寫在模組最上面的註解裡（以前的星圖版型就是這樣做的；那款已刪除，git 歷史裡有），改圖形的人才知道哪些位置已經有作品、不能動。
 
 ## 作品怎麼打開
 
@@ -277,7 +306,7 @@ main.append(...renderBlocks(site, page, project => card(project)));   // 放在 
 
 ## 主題、文章、日誌（新的網站結構）
 
-目前只有 style 14（`lab/f-atlas/`）用到；其他版型看不到、也不會多抓檔案。原則跟上面一樣：只加不改、缺了一律有樣子、core 給資料不給樣式。
+網站的版面（`layout/`）都用到。原則跟上面一樣：只加不改、缺了一律有樣子、core 給資料不給樣式。
 
 ### 只在有那一頁的版型出現：`pages[].needs` 與 `loadSite({ supports })`
 
@@ -290,6 +319,7 @@ const site = await loadSite({ posts: true, log: true, supports: ['writing', 'log
 ```
 
 - 寫了 `needs` 的頁，只有版型的 `supports` 有那個名字才會出現在 `site.pages`（和 `site.page(id)`）；沒有那一頁的版型就不會畫出壞連結。沒寫 `needs` 的頁照舊。
+- `node tools/check-site.mjs` 和 studio 存檔會檢查：顯示中（`show: true`）的頁要在根目錄有那個 `.html`；`needs` 要是網站版面認得的（`layout/chapters.js` 的 `SUPPORTS`，現在是 writing、log、topic、post），不然那一頁永遠不會出現。
 
 ### 主題（`data/site.json` 的 `topics`）
 
@@ -363,11 +393,11 @@ await site.postBody(post, { postUrl: id => `post.html?id=${id}` })
 
 - `title`、`author`、`url`（https）、`accessed` 一定要有，沒有就擋。
 - 規則【推測：依台灣著作權法第 52、64 條的一般理解整理，沒有核對條文，不是法律意見】：重點用自己的話寫，不整段翻譯；引文每則一兩句、全篇合計約 150 字內（check-site 超過會提醒）；一定要有「我的看法」（My take）段落（沒有會提醒）；不複製原文的圖表與大段程式碼；標題用自己的（例如「讀後筆記：…」）；付費內容只寫看法與連結。
-- 有 `contact.email` 時，style 14 的筆記頁尾會多一句「作者若希望撤下或修改，請來信」。
+- 有 `contact.email` 時，網站的筆記頁尾會多一句「作者若希望撤下或修改，請來信」。
 
 #### 研究專欄（`kind: "research"`）
 
-針對一個主題的深入理解，寫到決策紀錄（ADR）的程度。它是寫作裡的一種文章類型，不是另一個分頁：style 14 的寫作頁把已發表的研究置頂成「研究專欄」區（卡片較大、標 ADR），篩選多一個「研究」（`writing.html?kind=research`）。之後內容多了，要升級成獨立分頁，只要在選單加一個連到 `writing.html?kind=research` 的項目，不用搬資料。
+針對一個主題的深入理解，寫到決策紀錄（ADR）的程度。它是寫作裡的一種文章類型，不是另一個分頁：網站的寫作頁把已發表的研究置頂成「研究專欄」區（卡片較大、標 ADR），篩選多一個「研究」（`writing.html?kind=research`）。之後內容多了，要升級成獨立分頁，只要在選單加一個連到 `writing.html?kind=research` 的項目，不用搬資料。
 
 ```jsonc
 "kind": "research",
@@ -440,7 +470,7 @@ pageWeeks(weeks, page, size = PAGE_SIZE)   // 把（篩選過的）site.log.week
                      // 一週跨兩頁時後面那頁 continued 是 true、不重複每週一句；page 超出範圍會拉回最近的一頁
 ```
 
-style 14 的日誌頁把頁數與分類放在網址（`log.html?cat=games&page=2`），換頁會多一筆瀏覽紀錄，上一頁／下一頁可以來回；舊的 `?topic=<id>` 連結照樣能用。
+網站的日誌頁把頁數與分類放在網址（`log.html?cat=games&page=2`），換頁會多一筆瀏覽紀錄，上一頁／下一頁可以來回；舊的 `?topic=<id>` 連結照樣能用。
 
 ### 其他選填欄位（`data/site.json`）
 
@@ -448,16 +478,16 @@ style 14 的日誌頁把頁數與分類放在網址（`log.html?cat=games&page=2
 |---|---|---|
 | `identity` | `{ "text": { "zh", "en" }, "draft": true }` | 首頁的主線一句；`draft` 時標「草稿」 |
 | `capabilities` | `[{ "id", "label": { "zh", "en" }, "text": { "zh", "en" } 或 null, "placeholder": true }]`，選填欄位見下面「關於頁：能力卡與雷達圖」 | 關於頁的能力卡；`placeholder` 或沒有 `text` 時畫成待補 |
-| `radar` | 見下面「關於頁：能力卡與雷達圖」 | 關於頁的雷達圖（style 14） |
-| `play` | `[{ "id", "label", "text", "url": null, "placeholder": true, "icon": "drone" }]` | 作品頁的小遊戲區；`url` 是 null 或 `placeholder` 時不連結；`icon` 選填，版型用它畫一張小預覽（style 14 認得 `drone`、`car`、`star`，不認得的畫成一般方塊） |
-| `contact` | `{ "email": "…" 或 null, "links": [{ "label": { "zh", "en" }, "url": "https://…" 或 null }] }` | 聯絡方式。style 14 的關於頁「找到我」只畫有真的網址的（`https://`、`mailto:`）；`url` 是 null 或空的就當成留著的空位，畫面上什麼都不出現（不寫「待補」） |
+| `radar` | 見下面「關於頁：能力卡與雷達圖」 | 關於頁的雷達圖 |
+| `play` | `[{ "id", "label", "text", "url": null, "placeholder": true, "icon": "drone" }]` | 作品頁的小遊戲區；`url` 是 null 或 `placeholder` 時不連結；`icon` 選填，版型用它畫一張小預覽（`layout/gallery.js` 的 `playArt` 認得的才有圖，不認得的畫成一般方塊） |
+| `contact` | `{ "email": "…" 或 null, "links": [{ "label": { "zh", "en" }, "url": "https://…" 或 null }] }` | 聯絡方式。網站的關於頁「找到我」只畫有真的網址的（`https://`、`mailto:`）；`url` 是 null 或空的就當成留著的空位，畫面上什麼都不出現（不寫「待補」） |
 
 studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日誌目前直接改 JSON 和 `.md`，再跑 `node tools/check-site.mjs`。
 
 ### 關於頁：能力卡與雷達圖
 
 口吻是自我介紹，不是自我推銷：每張卡寫「信念（`text`）→ 做法（`how`）→ 例子（`examples`）」，不用浮誇形容詞。
-**只寫 repo 裡找得到的事實**；職稱、年份、人數、作品這類還沒有的，寫進 `todo`，畫面標「待補」。目前只有 style 14 的關於頁（`journey.html`）會畫這些欄位，其他版型照舊只讀 `label`、`text`。
+**只寫 repo 裡找得到的事實**；職稱、年份、人數、作品這類還沒有的，寫進 `todo`，畫面標「待補」。網站的關於頁（`journey.html`）會畫這些欄位，其他版型照舊只讀 `label`、`text`。
 
 ```jsonc
 "capabilities": [
@@ -496,7 +526,7 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
 
 ### 作品的深潛分頁（`data/lab-projects.json` 的 `deep`）
 
-前台的卡片給所有人看：一句話、標籤、打開。`deep` 是給資深工程師看的那一層（目前只有 style 14 的 `project.html?id=<slug>` 會畫），
+前台的卡片給所有人看：一句話、標籤、打開。`deep` 是給資深工程師看的那一層（網站的 `project.html?id=<slug>` 會畫），
 寫法是「信念或決策 → 機制 → 可驗證的例子」，不寫形容詞；每個欄位都可以不寫，缺的畫面寫「待補」，不要自己編。
 數字一定帶脈絡；量過才寫，沒量過就在 `label` 說明是怎麼來的。私有的東西只寫名字（`url: null`），不揭露程式與客戶。
 
@@ -517,10 +547,10 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
 ```
 
 - 不認得的欄位會被 `node tools/check-site.mjs` 擋下（通常是打錯字）。`evidence` 的相對路徑要找得到檔案。
-- 其他版型看不到 `deep`，也不會因為它多抓檔案；studio 存檔會原樣保留這個欄位。
+- studio 存檔會原樣保留這個欄位。
 - 版型只讀 `project.deep`，缺哪一欄就畫 `site.t('todo')`。
 
-### 作品頁的兩種心情（style 14 的 `gallery.html`）
+### 作品頁的兩種心情（網站的 `gallery.html`）
 
 沒有搜尋、分類、標籤、主題篩選時，作品頁分成兩組；一有篩選就回到一般的格子（照原本的排序）。
 
@@ -544,7 +574,7 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
 
 ## 旅行地圖（`data/travel.json`）
 
-目前只有 style 14 的 `lab/f-atlas/travel.html` 用（入口在頁尾「關於」欄的「旅行地圖」）。是擁有者自己的旅行地圖：想去的地方、去過的地方，各有故事和心得；不是給訪客玩的遊戲。
+網站的 `travel.html` 用（入口在頁尾「關於」欄的「旅行地圖」）。是擁有者自己的旅行地圖：想去的地方、去過的地方，各有故事和心得；不是給訪客玩的遊戲。
 
 為什麼是獨立的檔、不寫進 `site.json`：跟文章、日誌一樣是一整組自己的內容，只有這一頁要；其他版型不會多抓，也不會跟 `site.json` 的其他修改互相打架。
 

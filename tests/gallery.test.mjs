@@ -43,8 +43,8 @@ test('the viewer param is added and removed without touching filters or language
   assert.equal(readView(writeState({ ...defaults, tag: 'web' }, opened)), 'synox');
 });
 test('the scroll key ignores the viewer but not the filters', () => {
-  assert.equal(scrollKey('/lab/a/gallery.html', '?category=tool&view=synox'), scrollKey('/lab/a/gallery.html', '?category=tool'));
-  assert.notEqual(scrollKey('/lab/a/gallery.html', '?category=tool'), scrollKey('/lab/a/gallery.html', ''));
+  assert.equal(scrollKey('/gallery.html', '?category=tool&view=synox'), scrollKey('/gallery.html', '?category=tool'));
+  assert.notEqual(scrollKey('/gallery.html', '?category=tool'), scrollKey('/gallery.html', ''));
 });
 
 // ---- the two moods of the works page ----

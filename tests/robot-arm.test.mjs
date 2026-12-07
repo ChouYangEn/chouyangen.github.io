@@ -14,12 +14,12 @@ test('the robot arm notes are listed as an embedded play item', () => {
   assert.equal(p.url, 'playground/robot-arm/');
   assert.ok(existsSync(new URL('playground/robot-arm/README.md', root)));
   const slot = json('data/site.json').play.find(x => x.id === 'robot-arm');
-  assert.ok(slot, 'in the style 14 play area');
+  assert.ok(slot, 'in the works page play area');
   assert.equal(slot.url, p.url);
 });
 
 test('every play icon has a drawn preview', () => {
-  const art = readFileSync(new URL('lab/f-atlas/gallery.js', root), 'utf8');
+  const art = readFileSync(new URL('layout/gallery.js', root), 'utf8');
   for (const s of json('data/site.json').play) if (s.icon) assert.match(art, new RegExp(`icon === '${s.icon}'`), s.icon);
 });
 

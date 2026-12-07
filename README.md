@@ -2,6 +2,12 @@
 
 A responsive, static personal portfolio for GitHub Pages. Built with plain HTML, CSS and JavaScript. No npm, build step or framework required.
 
+## 網站的樣子：一種版面、八種主題
+
+- 頁面是根目錄的 `*.html`（首頁 `index.html`、作品 `gallery.html`、寫作、日誌、關於 `journey.html`，加上主題頁、文章頁、作品頁、旅行地圖），程式和樣式在 `layout/`，資料與共用邏輯在 `data/`、`core/`。
+- 主題用網址的 `?theme=<代號>` 選，每一頁最下面也能換：`gallery` 畫廊白（預設，2026-12-07 定）、`mint` 薄荷、`starmap` 星空、`dusk` 黃昏到黎明、`atlas` 地圖、`graphite` 石墨、`blueprint` 藍圖薄荷、`observatory` 觀測站。每個主題都有白天和晚上。
+- 細節（加主題要改哪裡、日夜怎麼記）在 `core/README.md` 的「版面與主題」。`index_style.html` 是八種主題的一覽。
+
 ## 用 studio 改網站內容
 
 studio 是只在自己電腦上跑的編輯小工具：在瀏覽器裡填表單，存檔後自己用 git 推上去，GitHub Pages 就會更新。需要 Node.js 24。
@@ -16,13 +22,13 @@ studio 是只在自己電腦上跑的編輯小工具：在瀏覽器裡填表單�
 3. 按下方的「存檔」。有沒填好的地方會列在存檔按鈕旁邊，修好才會寫進檔案；上一版設定留在 `.studio-backup/`（不進版控）。
 4. 到「檢查與發布」看預覽，照著上面的指令 `git add`、`git commit`、`git push`。studio 不會自己 commit 或 push。
 
-改的是 `data/site.json` 和 `data/lab-projects.json`（`lab/` 版型讀的內容）。舊的 `index*.html` 仍然讀 `data/projects.json`，studio 不會改它。
+改的是 `data/site.json` 和 `data/lab-projects.json`（網站讀的內容）。
 
 不用 studio 也可以：`node tools/import-app.mjs <html 或資料夾> <代號>` 匯入作品、`node tools/check-site.mjs` 檢查設定、`node --test "tests/*.test.mjs"` 跑測試。
 
 ## 最近在做什麼（GitHub 活動）
 
-style 13 的「最近」那一段讀 `data/activity.json`：GitHub 上公開 repo 的 commit、發布、星星，加上個人頁的貢獻日曆。
+首頁的「最近」那一段讀 `data/activity.json`：GitHub 上公開 repo 的 commit、發布、星星，加上個人頁的貢獻日曆。
 
 - **自動更新**：`.github/workflows/activity.yml` 每天跑一次（也可以在 Actions 分頁按「Run workflow」），檔案有變才由 github-actions[bot] commit，接著請 Pages 重建。
 - **排程被停用時**：公開 repo 60 天沒有活動，GitHub 會自動停用排程。網站不會壞（資料超過 30 天就退回作品的加入日期）。要重新打開：Actions 分頁 → 左邊「Refresh activity」→「Enable workflow」，或 `gh workflow enable activity.yml`。
@@ -58,4 +64,4 @@ After that, every `git push` to `main` updates the site within a minute or two.
 
 ## 在自己的電腦上看網站
 
-雙擊 `preview.cmd`，會打開 style 選單（`index_style.html`）；關掉黑色視窗就停止。不要直接雙擊 HTML 檔，瀏覽器會擋掉讀取內容的程式，只看得到空殼。
+雙擊 `preview.cmd`，會打開八種主題的一覽（`index_style.html`），點一個就用那個主題看網站（網站本身是 `index.html`）；關掉黑色視窗就停止。不要直接雙擊 HTML 檔，瀏覽器會擋掉讀取內容的程式，只看得到空殼。

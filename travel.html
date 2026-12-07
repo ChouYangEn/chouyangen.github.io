@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f4f4f2">
+<meta name="description" content="Chou YangEn — a travel map: places I would like to see and places I have been, each with its story.">
+<title>Chou YangEn — Travel map</title>
+<script src="layout/boot.js"></script>
+<link rel="modulepreload" href="layout/travel.js">
+<link rel="modulepreload" href="layout/chapters.js">
+<link rel="modulepreload" href="core/site.js">
+<link rel="preload" as="fetch" crossorigin href="data/site.json">
+<link rel="preload" as="fetch" crossorigin href="data/lab-projects.json">
+<link rel="preload" as="fetch" crossorigin href="data/posts.json">
+<link rel="preload" as="fetch" crossorigin href="data/log.json">
+<link rel="preload" as="fetch" crossorigin href="data/activity.json">
+<link rel="preload" as="fetch" crossorigin href="data/travel.json">
+<link rel="preload" as="fetch" crossorigin href="assets/geo/countries.json">
+<!-- No web fonts on this page: it makes no requests outside the site (the map shapes are local too), so the system fonts stand in. -->
+<link rel="stylesheet" href="layout/chapters.css">
+<link rel="stylesheet" href="layout/themes.css">
+<link rel="stylesheet" href="layout/travel.css">
+<script defer src="core/file-notice.js"></script>
+</head>
+<body>
+<main id="main"></main>
+<script type="module" src="layout/travel.js"></script>
+</body>
+</html>

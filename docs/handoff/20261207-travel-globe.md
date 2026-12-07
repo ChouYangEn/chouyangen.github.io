@@ -13,7 +13,7 @@
 ## [任務]
 1. **資料**：`data/travel.json`（獨立的檔，理由：跟文章、日誌一樣是自成一組的內容，只有這一頁要；不動 `site.json`，其他版型不會多抓）。每個地點：`id`、`country`（ISO 兩個字母）、選填 `city`＋`lat`/`lon`、`status`（`"wish"`｜`"visited"`）、中英 `title`、`story`、`reflection`、選填 `from`/`to`、`photos`、`refs`（作品、文章）、`sample`。想去改去過只改 `status` 一個值。在 `tools/content.mjs` 驗證（`validateTravel`），`tools/check-site.mjs` 檢查，寫進 `core/README.md`，加測試。
 2. **內容**：四筆示意（`sample: true`，畫面標「示意／Sample」），故事「待補」；`HumanTestList.md` 加一條請擁有者提供真的清單。
-3. **頁面**：`lab/f-atlas/travel.html`＋`travel.js`＋`travel.css`，沿用 f-atlas 的外觀與五種外觀（A–E）的色票，不改任何主題。地球用 WebGL2、不用外部套件：拖曳轉動有慣性、滾輪／雙指／按鈕縮放、國界、想去與去過兩種顏色（另加空心／斜線，不只靠顏色）與圖例、城市圖釘；點地點會飛過去並在側邊卡片打開故事（中英）。下面有文字清單（也是沒有 WebGL2 時的退路）。尊重「減少動態效果」；分頁藏起來或地球捲出畫面時不畫。手機 390px 可用；日夜都看得清楚。
+3. **頁面**：`travel.html`＋`travel.js`＋`travel.css`，沿用 f-atlas 的外觀與五種外觀（A–E）的色票，不改任何主題。地球用 WebGL2、不用外部套件：拖曳轉動有慣性、滾輪／雙指／按鈕縮放、國界、想去與去過兩種顏色（另加空心／斜線，不只靠顏色）與圖例、城市圖釘；點地點會飛過去並在側邊卡片打開故事（中英）。下面有文字清單（也是沒有 WebGL2 時的退路）。尊重「減少動態效果」；分頁藏起來或地球捲出畫面時不畫。手機 390px 可用；日夜都看得清楚。
 4. **國界資料**：Natural Earth（公有領域）1:50m，經 npm 套件 `world-atlas`（ISC）取得；用 `tools/travel-geo.mjs` 簡化成 `assets/geo/countries.json`（< 150 KB），出處與授權寫在 `assets/geo/README.md` 和頁面清單下方。頁面執行時不連任何外部網址（也不載入 Google Fonts）。
 5. **入口**：一個連結就好。放在所有 f-atlas 頁共用的頁尾「關於」欄（`chapters.js` 的 `footerTiles`），不加新的上方選單分頁，不碰關於頁。
 
