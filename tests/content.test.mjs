@@ -168,12 +168,16 @@ test('project icons are the project\'s own mark, never a screenshot; collections
   const zoo = data.projects.find(p => p.slug === 'tool-zoo');
   assert.ok(zoo.members.length >= 5, 'PersonalToolZoo lists its tools');
   for (const m of zoo.members) assert.ok(m.icon, `${m.slug} has its own mark`);
+  const libs = data.projects.find(p => p.slug === 'synox-libs');
+  assert.ok(libs.icon && typeof libs.icon === 'object', 'SYNOX Libs has its own glyph, not the SYNOX logo and not the fallback letter');
+  assert.notEqual(JSON.stringify(libs.icon), JSON.stringify(synox.icon));
+  for (const m of zoo.members) assert.match(m.download, /^https:\/\/github\.com\/ChouYangEn\/PersonalToolZoo\/releases\/tag\//, `${m.slug} links its GitHub release`);
   synox.icon = 'apps/synox/media/synox-intro-poster.jpg';                     // a screenshot, not a logo
   data.projects.find(p => p.slug === 'shunda').icon = { glyph: '順順順', fg: 'blue' };
   synox.showcase = 'huge';
-  zoo.members.push({ slug: 'git-helper-pro', title: { zh: 'x' }, summary: { zh: 'x', en: 'x' }, url: 'javascript:1' });
+  zoo.members.push({ slug: 'git-helper-pro', title: { zh: 'x' }, summary: { zh: 'x', en: 'x' }, url: 'javascript:1', download: 'javascript:2' });
   const errors = validate(site, data);
-  for (const bit of ['.svg、.png 或 .webp', 'glyph 要是一到兩個字', 'fg 要像', 'showcase 只能是', '代號要是唯一', '中文和英文標題都要填', '的連結']) {
+  for (const bit of ['.svg、.png 或 .webp', 'glyph 要是一到兩個字', 'fg 要像', 'showcase 只能是', '代號要是唯一', '中文和英文標題都要填', '的連結', '下載連結（download）']) {
     assert.ok(errors.some(e => e.includes(bit)), `missing error: ${bit}\n${errors.join('\n')}`);
   }
 });

@@ -19,6 +19,7 @@ const words = {
   deepLead: { zh: '信念 → 機制 → 可驗證的例子。數字一定帶脈絡；沒量過的寫明是怎麼來的。', en: 'Belief → mechanism → a verifiable example. Every number carries its context; unmeasured ones say where they come from.' },
   members: { zh: '裡面的 {n} 個工具', en: 'The {n} tools inside' },
   membersLead: { zh: '點一個看它的原始碼與說明。', en: 'Pick one for its source and README.' },
+  downloads: { zh: '下載（Windows 執行檔）', en: 'Download (Windows executables)' },
   noDeep: { zh: '這件作品的深潛還沒寫。', en: 'The deep dive for this project is not written yet.' },
   role: { zh: '角色', en: 'Role' }, problem: { zh: '問題', en: 'The problem' }, constraints: { zh: '限制', en: 'Constraints' },
   pipeline: { zh: '一行架構', en: 'Architecture in one line' }, architecture: { zh: '邊界為何這樣切', en: 'Why the boundaries sit here' },
@@ -75,6 +76,11 @@ function render() {
     ...members.filter(m => m.cover).map(m => showcaseBleed(site, m, { meta: [m.version, (m.tags ?? []).join(' / ')].filter(Boolean).join(' · ') })),
     ...members.filter(m => !m.cover).map(m => el('a', { class: 't mini member', ...linkAttrs(site, m), 'aria-label': `${t(copy.source)}：${t(m.title)}` },
       iconBox(site, m), el('b', {}, t(m.title)), el('span', { class: 'p' }, el('span', { class: 'ver' }, m.version ?? ''), m.version ? ' · ' : '', t(m.summary)))),
+    // each member that has a GitHub release: one pill to its release page (the cards above are whole links, so the pills cannot live inside them)
+    members.some(m => m.download) ? el('article', { class: 't c2 member-downloads' },
+      el('span', { class: 'k' }, t(words.downloads)),
+      el('div', { class: 'row gap-8', style: 'flex-wrap:wrap;margin-top:10px' }, members.filter(m => m.download).map(m =>
+        el('a', { class: 'pill pill-line pill-sm', ...linkAttrs(site, m.download) }, t(m.title), m.version ? ` ${m.version}` : '', el('span', { class: 'ext-mark' }))))) : null,
   ] : [];
   const others = site.featured.filter(x => x.slug !== p.slug);
   panels.front = el('div', { class: 'grid grid-auto tab-panel', id: 'panel-front', role: 'tabpanel', 'aria-labelledby': 'tab-front' },

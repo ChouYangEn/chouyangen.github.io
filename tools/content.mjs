@@ -575,7 +575,7 @@ export function validateIcon(icon, at, errors, local) {
   if (typeof icon.glyph !== 'string' || !icon.glyph.trim() || [...icon.glyph.trim()].length > 2) errors.push(`${at}：標誌的 glyph 要是一到兩個字`);
   for (const k of ['fg', 'bg']) if (icon[k] != null && !COLOR.test(icon[k])) errors.push(`${at}：標誌的 ${k} 要像 #2255D6`);
 }
-/** 合集（例如 PersonalToolZoo）裡的每一件：代號、中英標題與簡介、連結；icon、image（真的介面截圖）、version、tags 可選。 */
+/** 合集（例如 PersonalToolZoo）裡的每一件：代號、中英標題與簡介、連結；icon、image（真的介面截圖）、version、tags、download（發佈頁，https://）可選。 */
 export function validateMembers(members, at, errors, local) {
   if (!Array.isArray(members)) return errors.push(`${at}：members 要是一個清單`);
   const ids = new Set();
@@ -588,6 +588,7 @@ export function validateMembers(members, at, errors, local) {
     if (!both(m.summary)) errors.push(`${mat}：中文和英文簡介都要填`);
     local(m.url, `${mat}的連結`);
     if (m.image != null) local(m.image, `${mat}的截圖`);
+    if (m.download != null && !isRemote(m.download)) errors.push(`${mat}：下載連結（download）要是 https:// 開頭的網址`);
     if (m.icon != null) validateIcon(m.icon, mat, errors, local);
     if (m.tags != null && !(Array.isArray(m.tags) && m.tags.every(x => typeof x === 'string' && x.trim()))) errors.push(`${mat}：標籤格式不對`);
     if (m.version != null && typeof m.version !== 'string') errors.push(`${mat}：version 要是文字`);

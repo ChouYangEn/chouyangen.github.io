@@ -168,7 +168,7 @@ project.live                // { stars, pushedAt, archived, url, release: { tag,
 
 - **標誌 `icon`**：作品自己的 logo 檔（`assets/icons/*.svg`）或 `{ "glyph": "順", "fg": "#2255D6", "bg": "#FFFFFF" }`；不寫就畫標題第一個字配固定顏色。所有小方塊（作品牆、首頁、窺看卡、作品頁、日誌）都由 `iconBox` 畫，**不再拿封面截圖縮小**。
 - **展示卡**：首頁精選的兩種卡（介紹卡 intro、滿版卡 bleed）是正式樣板，規格、欄位與要／不要寫在 [`docs/design/showcase-card-template.md`](../docs/design/showcase-card-template.md)。
-- **合集 `members`**：一件作品底下的多個小作品（例如 PersonalToolZoo 的工具）。作品牆只佔一張寬卡（列出成員的標誌），點進作品頁看全部：有真截圖的用滿版卡，其餘用小卡；每個成員連到自己的原始碼資料夾。加一個工具＝在 `members` 加一筆，格式見樣板文件。
+- **合集 `members`**：一件作品底下的多個小作品（例如 PersonalToolZoo 的工具）。作品牆只佔一張寬卡（列出成員的標誌），點進作品頁看全部：有真截圖的用滿版卡，其餘用小卡；每個成員連到自己的原始碼資料夾；有 `download` 的成員，作品頁另有一排「下載」按鈕連到它的 GitHub 發佈頁。加一個工具＝在 `members` 加一筆，格式見樣板文件。
 
 ## 作品怎麼打開
 

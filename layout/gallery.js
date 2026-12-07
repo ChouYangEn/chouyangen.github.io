@@ -58,7 +58,8 @@ main.after(footerStage(site));
 const statusOf = p => {
   const live = p.live;
   if (live?.archived) return site.t(words.archived);
-  if (live?.release?.tag) return site.t(words.latest, { tag: live.release.tag });
+  // a collection's newest release tag is one member's (e.g. VideoDownloader_v2.1.1), which says nothing about the collection: show the update month instead
+  if (live?.release?.tag && !p.members?.length) return site.t(words.latest, { tag: live.release.tag });
   if (typeof live?.pushedAt === 'string') return site.t(words.updated, { month: live.pushedAt.slice(0, 7) });
   return '';
 };
