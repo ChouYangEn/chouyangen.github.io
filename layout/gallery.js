@@ -1,9 +1,9 @@
-// Atlas — works: an intro tile, the counts per category, chips to filter by category and by topic (state in the URL), then one tile per project.
+// Site layout — works: an intro tile, the counts per category, chips to filter by category and by topic (state in the URL), then one tile per project.
 // Resting on a tile shows a closer look (the peek); on touch the peek is a sheet. At the end, the play area: slots for small games, linking nowhere until filled.
 // With no search, category, tag or topic the tiles come in two moods: "problems others got stuck on" (focus: true, each with where it got hard and its deep dive)
 // and "made because I wanted it" (everything else). Any filter falls back to one plain grid. The split itself lives in core/gallery.js.
-import { loadSite, createGallery } from '../../core/site.js';
-import { unfiltered, moods, firstSentence, techTags } from '../../core/gallery.js';
+import { loadSite, createGallery } from '../core/site.js';
+import { unfiltered, moods, firstSentence, techTags } from '../core/gallery.js';
 import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, iconBox, peekCard, mountPeek, blocksFor, footerStage, categoryOf,
   LOAD, queryParam, setQuery, keepTheme } from './chapters.js';
 
@@ -108,7 +108,7 @@ function drawPlay() {
     ...slots.map((s, i) => {
       const live = s.url && !s.placeholder;
       // a slot is not a project, but the viewer only needs these fields
-      const game = live && { slug: s.id, title: s.label, url: new URL('../../' + s.url, import.meta.url).href, open: 'page', external: false, type: 'game' };
+      const game = live && { slug: s.id, title: s.label, url: new URL('../' + s.url, import.meta.url).href, open: 'page', external: false, type: 'game' };
       const art = el('span', { class: `play-art${live ? '' : ' dashed'}`, 'aria-hidden': 'true' }, playArt(s.icon, live ? null : i));
       const body = [art, el('b', { class: 'tt' }, t(s.label)), s.text ? el('span', { class: 'p' }, t(s.text)) : el('span', { class: 'todo-note' }, t(copy.todo))];
       return live

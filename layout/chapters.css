@@ -1,5 +1,5 @@
-/* Atlas (style 14, started from style 13 "Chapters") — a story told stage by stage. Bento tiles on an abstract scene of our own that changes per stage and per theme;
-   night by default, a daylight version on the toggle. Tokens live on :root and are static; everything the scripts write
+/* The site layout (started as style 14 "Atlas", from style 13 "Chapters"; the only layout since 2026-12-07) — a story told stage by stage. Bento tiles on an abstract scene of our own that changes per stage and per theme;
+   each theme opens in its own default (day or night) and the toggle switches. Tokens live on :root and are static; everything the scripts write
    (--i, --c, --elev-p, positions) goes on the element that uses it. */
 :root {
   --bg: #111214; --tile: #1b1c20; --soft: #26272c; --ink: #f2f2f3; --mute: #a6a7ae; --faint: #7f8088; --line: #2e2f35;
@@ -519,7 +519,7 @@ html.peek-lock { overflow: hidden; }
 @media print { .site-header, .elev, .lv-sky, .skip { display: none; } }
 
 /* ======================================================================================================
-   Atlas additions: the new site structure (topics, writing, a post, the log, about) on the same tiles and scenes.
+   Site structure additions: topics, writing, a post, the log, about — on the same tiles and scenes.
    ====================================================================================================== */
 /* labels for unfinished content: text, not colour alone */
 .badge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; white-space: nowrap;

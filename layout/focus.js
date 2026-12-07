@@ -1,6 +1,6 @@
-// Atlas — focus (copied from style 13; reached from Works and the home story, not the header): one pair of tiles per featured project. The picture is the preview (rest on it to play the clip, click to open);
+// Site layout — focus (copied from style 13; reached from Works and the home story, not the header): one pair of tiles per featured project. The picture is the preview (rest on it to play the clip, click to open);
 // beside it the facts and the case notes (problem, approach, result), which say "to be added" until the owner writes them.
-import { loadSite, previewMedia } from '../../core/site.js';
+import { loadSite, previewMedia } from '../core/site.js';
 import { copy, el, linkAttrs, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, blocksFor, footerStage, categoryOf, LOAD } from './chapters.js';
 
 const site = await loadSite(LOAD);

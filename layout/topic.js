@@ -1,7 +1,7 @@
-// Atlas — one topic (topic.html?id=ai): the intro (labelled draft until the owner rewrites it), what is happening now (the newest log line),
+// Site layout — one topic (topic.html?id=ai): the intro (labelled draft until the owner rewrites it), what is happening now (the newest log line),
 // the work, the writing (published, then planned), the learning path in order, and the last ten log lines. Every block is left out when empty.
 // A topic that is not public (show: auto with no real content yet) says it is still being prepared, with a way back.
-import { loadSite } from '../../core/site.js';
+import { loadSite } from '../core/site.js';
 import { copy, el, icons, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, badge, postRow, logRow, miniTile, keepTheme } from './chapters.js';
 
 const site = await loadSite(LOAD);

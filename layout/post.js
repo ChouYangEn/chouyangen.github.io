@@ -1,8 +1,8 @@
-// Atlas — one post (post.html?id=…): the title and facts, for a curated note the source card before the text, for a research post the ADR
+// Site layout — one post (post.html?id=…): the title and facts, for a curated note the source card before the text, for a research post the ADR
 // summary card (context, options, decision, consequences, evidence) before the text, a line when the text is in the other language, the body
 // (core/markdown.js through site.postBody, no innerHTML), then related work and posts. A planned post says it is planned;
 // a missing body says the text is not up yet; an unknown id says there is no such post.
-import { loadSite } from '../../core/site.js';
+import { loadSite } from '../core/site.js';
 import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, badge, kindOf, topicName, postRow, postHref, extra, iconBox, keepTheme, adrCard } from './chapters.js';
 
 const site = await loadSite(LOAD);

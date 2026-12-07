@@ -1,4 +1,4 @@
-// Atlas — the travel map, on the "about me" side: a globe of our own with the places the owner would like to see (wish) and the
+// Site layout — the travel map, on the "about me" side: a globe of our own with the places the owner would like to see (wish) and the
 // places they have been (visited), each with its story. Data: data/travel.json (core/travel.js reads it); country shapes:
 // assets/geo/countries.json (Natural Earth, simplified by tools/travel-geo.mjs). No libraries and no requests outside the site.
 //
@@ -9,8 +9,8 @@
 // and opens the side card. The list below is the text version of the same map and the fallback when WebGL2 is missing.
 // Frames are drawn only while something moves, and never while the tab is hidden or the globe is off screen; reduced motion turns
 // off the idle spin, the inertia and the flights (they jump).
-import { loadSite, previewMedia } from '../../core/site.js';
-import { loadTravel, groupPlaces, countryStatus, countryCenter, viewMatrix, project, unproject, lonDelta, countryAt } from '../../core/travel.js';
+import { loadSite, previewMedia } from '../core/site.js';
+import { loadTravel, groupPlaces, countryStatus, countryCenter, viewMatrix, project, unproject, lonDelta, countryAt } from '../core/travel.js';
 import { copy, el, linkAttrs, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, introTile, onTheme, postHref, reducedMotion, badge } from './chapters.js';
 
 const [site, travel] = await Promise.all([loadSite(LOAD), loadTravel()]);

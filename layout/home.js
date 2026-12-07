@@ -1,8 +1,8 @@
-// Atlas — home: the whole story in up to six stages. Start (who, the main line, now, two counts) → Topics (one tile per public topic)
+// Site layout — home: the whole story in up to six stages. Start (who, the main line, now, two counts) → Topics (one tile per public topic)
 // → Works (one big, one medium, a row of small) → Writing (the latest posts and the planned titles) → Lately (heat map, this week, the latest log lines,
 // big numbers) → Goal (contact and footer). A stage with nothing to show is left out and the stage numbers close up; background lives on the About page.
 // Everything comes from the shared data; where the owner has not filled something in, the tile says so instead of inventing.
-import { loadSite, previewMedia } from '../../core/site.js';
+import { loadSite, previewMedia } from '../core/site.js';
 import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, stageTag, reveal, heatMap, drawnCover, iconBox, miniTile, blocksFor, goalStage,
   latestFirst, extra, categoryOf, currentTheme, onTheme, themeClick, LOAD, badge, postRow, logRow } from './chapters.js';
 
@@ -24,7 +24,7 @@ function render() {
   const realPosts = published.filter(p => !p.sample);
   const planned = site.postsBy({ status: 'planned' });
   const topics = site.topics.filter(tp => tp.public);
-  document.title = `${site.name} — ${t(copy.theme)}`;
+  document.title = site.name;
 
   // which stages have something to show; numbers close up when one is left out
   const plan = [

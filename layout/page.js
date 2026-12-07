@@ -1,5 +1,5 @@
-// Atlas — a custom page (page.html?id=…): its blocks from data/site.json, each in a tile on the first stage's scene.
-import { loadSite } from '../../core/site.js';
+// Site layout — a custom page (page.html?id=…): its blocks from data/site.json, each in a tile on the first stage's scene.
+import { loadSite } from '../core/site.js';
 import { copy, el, mountChrome, mountElevator, stage, reveal, blocksFor, footerStage, LOAD } from './chapters.js';
 
 const site = await loadSite(LOAD);

@@ -17,17 +17,17 @@ const STYLES = [
   ['13A', '基本 Base', 'lab/e-chapters/index.html?theme=a', true],
   ['13B', '石墨 Graphite', 'lab/e-chapters/index.html?theme=b', true],
   ['13C', '紙與墨 Paper & Ink', 'lab/e-chapters/index.html?theme=c', true],
-  ['13G', '畫廊白 Gallery White', 'lab/f-atlas/index.html?theme=gallery'],
-  ['13D', '薄荷 Studio Mint', 'lab/f-atlas/index.html?theme=mint'],
-  ['13E', '星空 Starmap', 'lab/f-atlas/index.html?theme=starmap'],
-  ['13F', '黃昏到黎明 Dusk to Dawn', 'lab/f-atlas/index.html?theme=dusk'],
-  ['14A', '地圖 Atlas', 'lab/f-atlas/index.html?theme=atlas'],
-  ['14B', '石墨 Graphite', 'lab/f-atlas/index.html?theme=graphite'],
-  ['14C', '藍圖薄荷 Blueprint Mint', 'lab/f-atlas/index.html?theme=blueprint'],
-  ['14E', '觀測站 Observatory', 'lab/f-atlas/index.html?theme=observatory'],
+  ['13G', '畫廊白 Gallery White', 'index.html?theme=gallery'],
+  ['13D', '薄荷 Studio Mint', 'index.html?theme=mint'],
+  ['13E', '星空 Starmap', 'index.html?theme=starmap'],
+  ['13F', '黃昏到黎明 Dusk to Dawn', 'index.html?theme=dusk'],
+  ['14A', '地圖 Atlas', 'index.html?theme=atlas'],
+  ['14B', '石墨 Graphite', 'index.html?theme=graphite'],
+  ['14C', '藍圖薄荷 Blueprint Mint', 'index.html?theme=blueprint'],
+  ['14E', '觀測站 Observatory', 'index.html?theme=observatory'],
 ];
 // a folder with several looks remembers its pick per session under its own key
-const SKIN_KEYS = { 'lab/f-atlas/': 'site-theme' };
+const SKIN_KEYS = { '': 'site-theme' };
 
 const host = document.createElement('div');
 const root = host.attachShadow({ mode: 'open' });   // 跟各款的樣式互不影響

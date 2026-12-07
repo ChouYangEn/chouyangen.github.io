@@ -1,8 +1,8 @@
-// Atlas (style 14) — shared view code. A sandbox for the new site structure (Home · Works · Writing · Log · About, plus topic and post pages),
-// started from a copy of style 13 (Chapters) and its 13A/13B looks so nothing existing can break. Content and behaviour come from core/site.js;
+// The site's layout — shared view code for every page (Home · Works · Writing · Log · About, plus topic, post, project and travel pages).
+// The pages are the HTML files in the site root; their code and styles live here in layout/. Content and behaviour come from core/site.js;
 // this file only draws. Each stage is a scene of our own carrying a bento grid of tiles; an elevator on the side marks the stage you are on.
-// Night by default; a toggle opens a circle of daylight from where you clicked.
-import { el, linkAttrs, renderBlocks, reducedMotion } from '../../core/site.js';
+// Eight themes (THEMES below, themes.css); day or night per theme, and a toggle opens a circle of the other one from where you clicked.
+import { el, linkAttrs, renderBlocks, reducedMotion } from '../core/site.js';
 export { el, linkAttrs, reducedMotion };
 
 const THEME_KEY = 'chapters-theme';   // day/night, a visitor preference remembered across visits (the key keeps its old name so earlier choices stay)
@@ -31,7 +31,6 @@ const THEME_COLOR = { dark: '#111214', light: '#efeeea' };
 window.__motion = true;   // the inline head script drops html.anim if this module never arrives
 
 export const copy = {
-  theme: { zh: '地圖', en: 'Atlas' },
   skip: { zh: '跳到主要內容', en: 'Skip to main content' },
   stages: { zh: '關卡', en: 'Stages' },
   stage: { zh: 'STAGE', en: 'STAGE' },
@@ -144,7 +143,6 @@ export const copy = {
   copyMail: { zh: '複製 Email', en: 'Copy email' }, copied: { zh: '已複製', en: 'Copied' },
   brandLine: { zh: '把複雜的想法，變成真正能運作的東西。', en: 'Turning complicated ideas into things that actually run.' },
   pages: { zh: '頁面', en: 'Pages' }, elsewhere: { zh: '其他地方', en: 'Elsewhere' }, thisSite: { zh: '這個網站', en: 'This site' },
-  otherStyles: { zh: '其他版型', en: 'Other designs' }, mainSite: { zh: '正式首頁', en: 'Main site' },
   travelMap: { zh: '旅行地圖', en: 'Travel map' },
   colophon: { zh: '內容來自同一份資料；畫面與場景都是自己畫的。', en: 'Content from one shared data file; the scenes are hand-drawn.' },
   thanks: { zh: '謝謝你走完這一趟', en: 'Thanks for walking through' },
@@ -280,7 +278,7 @@ export function mountChrome(site, { pageId } = {}) {
    The jump is always instant, so reduced motion is respected. ---------- */
 const RETURN_KEY = lang => `atlas-home-return:${lang}`;
 const RETURN_ARM = 'atlas-home-return-armed';
-const HOME_DIR = new URL('./', import.meta.url).pathname;
+const HOME_DIR = new URL('../', import.meta.url).pathname;   // the pages sit in the site root, this file in layout/
 const isHomeLink = a => {
   if (!a || a.target && a.target !== '_self' || a.hasAttribute('download')) return false;
   try {
@@ -599,8 +597,7 @@ function footerTiles(site) {
     el('nav', { class: 't c2 footer-links', 'aria-label': t(copy.pages) },
       el('div', {}, el('span', { class: 'k' }, t(copy.colWorks)), link('gallery', copy.colWorks), link('focus', copy.featuredLink), page('gallery') && el('a', { href: 'gallery.html#play' }, t(copy.playTitle))),
       el('div', {}, el('span', { class: 'k' }, t(copy.colWriting)), link('writing'), link('log'), ...topics),
-      el('div', {}, el('span', { class: 'k' }, t(copy.colAbout)), link('journey'), el('a', { href: 'travel.html' }, t(copy.travelMap)), el('a', { ...linkAttrs(site, site.github) }, 'GitHub', el('span', { class: 'ext-mark' })),
-        el('a', { href: '../index.html' }, t(copy.otherStyles)), el('a', { href: '../../index.html' }, t(copy.mainSite)))));
+      el('div', {}, el('span', { class: 'k' }, t(copy.colAbout)), link('journey'), el('a', { href: 'travel.html' }, t(copy.travelMap)), el('a', { ...linkAttrs(site, site.github) }, 'GitHub', el('span', { class: 'ext-mark' })))));
 }
 /** The light footer for every page but home. */
 export function footerStage(site) {

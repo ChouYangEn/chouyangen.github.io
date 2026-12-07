@@ -1,8 +1,8 @@
-// Atlas — writing: every post, newest first, with chips for the kind (research, article, tutorial, curated note) and the topic and a year menu
+// Site layout — writing: every post, newest first, with chips for the kind (research, article, tutorial, curated note) and the topic and a year menu
 // (state in the URL), then the planned titles, faded and not links, as a road map. With nothing published yet the page says the first post is being written.
 // Published research posts are pinned above the list in a "research column" of larger cards (and left out of the list below so nothing shows twice);
 // the "research" chip shows that column alone.
-import { loadSite } from '../../core/site.js';
+import { loadSite } from '../core/site.js';
 import { copy, el, mountChrome, mountElevator, stage, reveal, footerStage, blocksFor, LOAD, postRow, researchCard, introTile, chipRow, queryParam, setQuery, keepTheme } from './chapters.js';
 
 const site = await loadSite(LOAD);

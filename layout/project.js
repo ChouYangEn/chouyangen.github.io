@@ -1,8 +1,8 @@
-// Atlas — one project (project.html?id=<slug>). Two tabs on the same page: "for everyone" (what it is, the picture, the facts, open it)
+// Site layout — one project (project.html?id=<slug>). Two tabs on the same page: "for everyone" (what it is, the picture, the facts, open it)
 // and "for engineers" (the deep dive from project.deep: role, problem, constraints, architecture, the hardest part, decisions, results,
 // conventions, what I would change, evidence). A field the owner has not written says "to be added"; nothing is invented.
 // Published research posts whose refs.projects names this project are listed at the end of the engineer view; with none, the tile is left out.
-import { loadSite, previewMedia } from '../../core/site.js';
+import { loadSite, previewMedia } from '../core/site.js';
 import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, footerStage, categoryOf, LOAD, badge, keepTheme, miniTile, researchCard } from './chapters.js';
 
 const site = await loadSite(LOAD);

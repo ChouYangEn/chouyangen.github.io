@@ -1,7 +1,7 @@
-// Atlas — About: the ability cards, the radar charts and the languages-and-tools table (data: site.json `capabilities` and `radar`,
+// Site layout — About: the ability cards, the radar charts and the languages-and-tools table (data: site.json `capabilities` and `radar`,
 // format in core/README.md "關於頁：能力卡與雷達圖"). Each card reads belief → how → examples; anything the owner has not written yet is
 // labelled "to be added", and radar values that are still placeholders are labelled "illustrative" on the chart itself. Draws only.
-import { el } from '../../core/site.js';
+import { el } from '../core/site.js';
 
 export const words = {
   cardsTitle: { zh: '我怎麼做事', en: 'How I work' },

@@ -1,9 +1,9 @@
-// Atlas — About (the file keeps the name journey.html so old links still work). Order: who (hero, photo, two counts) → how I work (the ability
+// Site layout — About (the file keeps the name journey.html so old links still work). Order: who (hero, photo, two counts) → how I work (the ability
 // cards, see about-cards.js; principles when the owner adds them) → the radar charts → what I use (the languages-and-tools table) → background at
 // the end (experience, then education, then competitions; photos and certificates as small thumbnails that open in the project viewer) → where to
 // find me (only channels with a real address). The list of things made is not repeated here: that is the Works page. Unwritten entries keep their
 // place and say so.
-import { loadSite, previewMedia } from '../../core/site.js';
+import { loadSite, previewMedia } from '../core/site.js';
 import { words as cardWords, cardTile, radarTile, toolsTile } from './about-cards.js';
 import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, blocksFor, footerStage, isTodo, extra, LOAD } from './chapters.js';
 

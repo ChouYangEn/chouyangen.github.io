@@ -1,10 +1,10 @@
-// Atlas — the log: one timeline of hand-written entries (data/log.json) and GitHub activity (data/activity.json), in weeks, newest first.
+// Site layout — the log: one timeline of hand-written entries (data/log.json) and GitHub activity (data/activity.json), in weeks, newest first.
 // Each week opens with the owner's line for that week and the week's numbers (only when the data covers it). Category chips (the five in
 // site.json's logCategories) filter it, and it is cut into pages of PAGE_SIZE entries (core/log.js). Category and page live in the URL
 // (?cat=…&page=…) and every change adds a history entry, so back and forward step through them. Old ?topic=… links still filter by that topic.
 // With no entries at all, the days projects were added stand in, as on the home page.
-import { loadSite, reducedMotion } from '../../core/site.js';
-import { pageWeeks } from '../../core/log.js';
+import { loadSite, reducedMotion } from '../core/site.js';
+import { pageWeeks } from '../core/log.js';
 import { copy, el, mountChrome, mountElevator, stage, reveal, footerStage, blocksFor, LOAD, logRow, introTile, chipRow, keepTheme, iconBox, latestFirst, topicName } from './chapters.js';
 
 const site = await loadSite(LOAD);
