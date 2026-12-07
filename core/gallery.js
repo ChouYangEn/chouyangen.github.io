@@ -61,3 +61,32 @@ export function withView(search, slug) {
 export function scrollKey(pathname, search) {
   return `scroll:${pathname}${withView(search, null)}`;
 }
+
+// ---- 作品頁的兩種心情（style 14 用；其他版型可以不理） ----
+
+/** 搜尋、分類、標籤都沒有用的時候才是 true（排序不算篩選；版型自己的篩選，例如主題，另外判斷）。 */
+export const unfiltered = state => !String(state.q ?? '').trim() && (state.category ?? defaults.category) === defaults.category && !state.tag;
+
+/** 分成兩組並保留原本的順序：hard＝focus 的作品（別人卡住的問題），free＝其他（想做就做）。 */
+export function moods(items) {
+  const hard = [], free = [];
+  for (const p of items) (p.focus ? hard : free).push(p);
+  return { hard, free };
+}
+
+/**
+ * 一段文字的第一句：中文到「。！？」（含後面的右引號），英文到句點、問號、驚嘆號後面接空白再接大寫或數字。
+ * 找不到句尾就回傳整段；不是字串回傳 ''。用來從 deep.hardest 拿出「難在哪」的一行，不改寫原文。
+ */
+export function firstSentence(text) {
+  if (typeof text !== 'string') return '';
+  const s = text.trim();
+  const m = s.match(/^[\s\S]+?(?:[。！？][」』）"”]*|[.!?]["”’)]*(?=\s+["“(]?[A-Z0-9]))/);
+  return m ? m[0] : s;
+}
+
+/** 卡片「技術」那一段：標籤去掉跟類型或分類代號一樣的（例如小遊戲的 game），最多 n 個，照原本的順序。 */
+export function techTags(project, n = 2) {
+  const same = new Set([project.type, project.category].filter(Boolean).map(x => String(x).toLowerCase()));
+  return (Array.isArray(project.tags) ? project.tags : []).filter(t => !same.has(String(t).toLowerCase())).slice(0, n);
+}
