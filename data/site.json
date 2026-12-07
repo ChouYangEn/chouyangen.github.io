@@ -15,6 +15,7 @@
       "show": true,
       "needs": "writing"
     },
+    { "id": "column", "file": "column.html", "label": { "zh": "專欄", "en": "Column" }, "show": true, "needs": "column" },
     { "id": "log", "file": "log.html", "label": { "zh": "日誌", "en": "Log" }, "show": true, "needs": "log" }
   ],
   "intro": {

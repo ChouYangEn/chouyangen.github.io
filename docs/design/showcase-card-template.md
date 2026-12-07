@@ -13,7 +13,7 @@
 | 適合 | 主力作品、要讓人讀完一段話再決定要不要點；有深潛、有原始碼 | 介面本身就好看、一張圖就說得清楚的作品；點下去就是去用 |
 | 手機 | 截圖藏起來，只留文字與按鈕 | 截圖移到上方，文字在下 |
 
-在哪裡用：首頁精選（`focus: true` 的前兩件，第一件 intro、第二件 bleed；作品可用 `showcase` 指定）、合集作品頁裡「有真截圖」的成員（例如 PersonalToolZoo 的 Git Helper Pro、影片下載器，用 bleed）。
+在哪裡用：首頁精選（`focus: true` 的前兩件，第一件 intro、第二件 bleed；作品可用 `showcase` 指定）、合集作品頁裡「有真截圖」的成員（例如 PersonalToolZoo 的 Git Helper Pro，用 bleed）。
 
 ## 需要的資料
 

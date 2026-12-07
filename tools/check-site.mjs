@@ -1,9 +1,9 @@
-// 靜態檢查：設定檔格式、最近動態的資料（data/activity.json，有才檢查）、文章與日誌（data/posts.json、posts/、data/log.json，有才檢查）、
+// 靜態檢查：設定檔格式、最近動態的資料（data/activity.json，有才檢查）、文章、專欄與日誌（data/posts.json、posts/、data/columns.json、data/log.json，有才檢查）、
 // 本地檔案存在、頁面內的相對連結、apps/ 沒有平台執行環境。用法：node tools/check-site.mjs
 // 錯誤要修好（結束代碼 1）；提醒（例如精選筆記的引文太長）只印出來，不擋。
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { read, validate, validateActivity, validatePosts, validateLog, brokenLinks, FILES } from './content.mjs';
+import { read, validate, validateActivity, validatePosts, validateLog, validateColumns, brokenLinks, FILES } from './content.mjs';
 import { allowList } from '../core/activity.js';
 import { validateTravel } from './content.mjs';
 import { TRAVEL_FILE, GEO_FILE } from '../core/travel.js';
@@ -30,6 +30,11 @@ if (existsSync(FILES.posts)) {
       errors.push('.nojekyll: 有已發表的文章，根目錄要有 .nojekyll（空檔案），上線的正文才會跟本機一樣');
     }
   }
+}
+if (existsSync(FILES.columns)) {
+  let raw = null;
+  try { raw = read('columns'); } catch { errors.push(`${FILES.columns}: 格式壞了（不是正確的 JSON）`); }
+  if (raw) errors.push(...validateColumns(raw, posts).map(e => `${FILES.columns}: ${e}`));
 }
 if (existsSync(FILES.log)) {
   let raw = null;
