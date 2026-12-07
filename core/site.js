@@ -59,6 +59,9 @@ async function getJson(path) {
  * supports：這個版型有哪些頁（例如 ['writing', 'log']）。pages 裡寫了 needs 的頁，只有 needs 在 supports 裡才會出現在 site.pages，
  * 所以沒有那一頁的版型不會畫出壞掉的連結。沒寫 needs 的頁照舊。
  */
+/** A project's own mark: a logo file (made into a full URL) or a { glyph, fg, bg } spec, as written; anything else → null (the initial is drawn). */
+const iconOf = icon => typeof icon === 'string' && icon ? new URL(icon, ROOT).href
+  : icon && typeof icon === 'object' && typeof icon.glyph === 'string' ? icon : null;
 export async function loadSite({ activity: withActivity = false, posts: withPosts = false, log: withLog = false, supports = [] } = {}) {
   let info, data, activityRaw = null, postsRaw = null, logRaw = null;
   try {
@@ -77,6 +80,10 @@ export async function loadSite({ activity: withActivity = false, posts: withPost
     preview: p.preview?.src ? { start: 0, end: null, ...p.preview, src: new URL(p.preview.src, ROOT).href,
       poster: p.preview.poster ? new URL(p.preview.poster, ROOT).href : null } : null,
     external: isExternal(p.url),
+    icon: iconOf(p.icon),
+    // a collection (e.g. PersonalToolZoo) lists its pieces in members; each becomes a small project-like object the cards can draw
+    members: Array.isArray(p.members) ? p.members.map(m => ({ type: 'repo', open: 'page', tags: [], category: p.category, ...m,
+      url: new URL(m.url, ROOT).href, external: isExternal(m.url), icon: iconOf(m.icon), cover: m.image ? new URL(m.image, ROOT).href : null, preview: null })) : [],
   }));
   const activity = buildActivity(activityRaw, info.activity, projects, { today: new Date() });
   for (const p of projects) p.live = activity.liveFor(p);   // { stars, pushedAt, archived, url, release, updated } 或 null

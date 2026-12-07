@@ -164,6 +164,12 @@ project.live                // { stars, pushedAt, archived, url, release: { tag,
 - 位置用完時**照樣要畫**：多出來的作品放到一個合理的溢出位置（例如繞在圖形外圍），並 `console.info` 一次讓人注意到；要不要重畫圖形由擁有者決定。
 - 位置清單和這條規則寫在模組最上面的註解裡（以前的星圖版型就是這樣做的；那款已刪除，git 歷史裡有），改圖形的人才知道哪些位置已經有作品、不能動。
 
+## 作品的標誌、展示卡與合集（2026-12-07）
+
+- **標誌 `icon`**：作品自己的 logo 檔（`assets/icons/*.svg`）或 `{ "glyph": "順", "fg": "#2255D6", "bg": "#FFFFFF" }`；不寫就畫標題第一個字配固定顏色。所有小方塊（作品牆、首頁、窺看卡、作品頁、日誌）都由 `iconBox` 畫，**不再拿封面截圖縮小**。
+- **展示卡**：首頁精選的兩種卡（介紹卡 intro、滿版卡 bleed）是正式樣板，規格、欄位與要／不要寫在 [`docs/design/showcase-card-template.md`](../docs/design/showcase-card-template.md)。
+- **合集 `members`**：一件作品底下的多個小作品（例如 PersonalToolZoo 的工具）。作品牆只佔一張寬卡（列出成員的標誌），點進作品頁看全部：有真截圖的用滿版卡，其餘用小卡；每個成員連到自己的原始碼資料夾。加一個工具＝在 `members` 加一筆，格式見樣板文件。
+
 ## 作品怎麼打開
 
 `linkAttrs(site, project)` 會依作品決定，版型不用自己判斷：
@@ -417,7 +423,7 @@ await site.postBody(post, { postUrl: id => `post.html?id=${id}` })
 - 背景、選項（至少兩個）、決定、後果缺一個，或文字少了一種語言，`check-site` 會擋；不認得的欄位也會擋。只有 `research` 能寫 `adr`。
 - core 的 `post.adr` 是 `{ context, options: [{ name, tradeoff }], decision, consequences, evidence: [{ label, url }] }` 或 `null`；不完整的不畫半張卡。
 - 數字一定帶脈絡；沒量過的寫明是推測。不要寫沒做過的經歷。
-- 目前有一篇範例 `sample-append-only-migrations`（`sample: true`，通用題目），寫好真的研究後拿掉或換掉。
+- 第一篇真的研究是 `local-llm-behind-a-tunnel`（關聯 `llm-gateway` 與 `synox`）；格式範例 `sample-append-only-migrations` 已拿掉，要看寫法就看這一篇。
 
 ### 日誌（`data/log.json`）
 

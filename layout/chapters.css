@@ -90,6 +90,14 @@ a.li:hover b, a.mk:hover b { color: var(--acc-t); }
 .icon-box.sm { width: 40px; height: 40px; border-radius: 12px; font-size: 15px; }
 .icon-box.xs { width: 28px; height: 28px; border-radius: 8px; font-size: 12px; }
 .icon-box img { width: 100%; height: 100%; object-fit: cover; }
+/* the project's own mark: a logo file fills the box; a glyph sits on the project's colour (iconBox in chapters.js) */
+.icon-box.has-logo { background: transparent; }
+.icon-box.has-logo img { object-fit: contain; }
+.icon-box.glyph { background: var(--ib-bg); color: var(--ib-fg); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
+/* a collection's members as a row of their marks (Works tile of a project with members) */
+.member-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.member-grid .t.member { gap: 8px; }
+.member .ver { font-variant-numeric: tabular-nums; }
 .icon-box.dashed { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--faint); }
 
 /* ---------- header ---------- */
