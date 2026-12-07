@@ -1,7 +1,8 @@
 // Gallery 與網址參數的純邏輯：不碰 DOM，Node 也能測。
 const text = v => [v.zh, v.en];
 
-export const defaults = { q: '', category: 'all', tag: '', sort: 'newest' };
+/** topic 是主題代號（data/site.json 的 topics[].id），'' 是不限主題；跟分類一樣是一個篩選面向。 */
+export const defaults = { q: '', category: 'all', tag: '', sort: 'newest', topic: '' };
 
 export function readState(search) {
   const params = new URLSearchParams(search);
@@ -20,15 +21,30 @@ export function writeState(state, search = '') {
   return params.size ? `?${params}` : '';
 }
 
+/** 搜尋看的文字：標題、簡介、一句閒聊（blurb）、標籤，合集（members）再加上每個成員的標題與標籤，所以搜工具名稱找得到它所在的合集。 */
+const haystackOf = p => [...text(p.title), ...text(p.summary), ...(p.blurb ? text(p.blurb) : []), ...p.tags,
+  ...(Array.isArray(p.members) ? p.members.flatMap(m => [...(m.title ? text(m.title) : []), ...(Array.isArray(m.tags) ? m.tags : [])]) : [])]
+  .filter(v => typeof v === 'string').join(' ').toLowerCase();
+const inTopic = (p, topic) => !topic || (Array.isArray(p.topics) && p.topics.includes(topic));
+
+/**
+ * 回傳 { items, counts, topics, shown, total }。分類與主題是兩個面向，各自的數字都「不看自己、但跟著其他條件」：
+ *   counts：每個分類有幾件（all 是合計），跟著搜尋、標籤、主題；topics：每個主題有幾件，跟著搜尋、標籤、分類。
+ * 所以畫面上每顆篩選鈕的數字，就是按下去會看到的件數。
+ */
 export function query(projects, state, lang = 'zh') {
   const words = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const topic = state.topic ?? defaults.topic;
   const matched = projects.filter(p => {
-    const haystack = [...text(p.title), ...text(p.summary), ...p.tags].join(' ').toLowerCase();
+    const haystack = haystackOf(p);
     return words.every(w => haystack.includes(w)) && (!state.tag || p.tags.includes(state.tag));
   });
-  const counts = { all: matched.length };
-  for (const p of matched) counts[p.category] = (counts[p.category] ?? 0) + 1;
-  const items = matched.filter(p => state.category === 'all' || p.category === state.category);
+  const inCategory = p => state.category === 'all' || p.category === state.category;
+  const counts = { all: 0 };
+  for (const p of matched) if (inTopic(p, topic)) { counts.all++; counts[p.category] = (counts[p.category] ?? 0) + 1; }
+  const topics = {};
+  for (const p of matched) if (inCategory(p)) for (const id of Array.isArray(p.topics) ? p.topics : []) topics[id] = (topics[id] ?? 0) + 1;
+  const items = matched.filter(p => inCategory(p) && inTopic(p, topic));
   const byName = (a, b) => a.title[lang].localeCompare(b.title[lang], lang === 'zh' ? 'zh-Hant' : 'en');
   if (state.sort === 'name') items.sort(byName);
   else {
@@ -37,7 +53,7 @@ export function query(projects, state, lang = 'zh') {
     const real = items.filter(p => !isPlay(p)).sort((a, b) => (b.added ?? '').localeCompare(a.added ?? '') || byName(a, b));
     items.splice(0, items.length, ...interleave([...real, ...items.filter(isPlay)]));
   }
-  return { items, counts, shown: items.length, total: projects.length };
+  return { items, counts, topics, shown: items.length, total: projects.length };
 }
 
 // ---- play items in the default order ----
@@ -98,8 +114,8 @@ export function scrollKey(pathname, search) {
 
 // ---- 作品頁的兩種心情（網站的作品頁 gallery.html 用） ----
 
-/** 搜尋、分類、標籤都沒有用的時候才是 true（排序不算篩選；版型自己的篩選，例如主題，另外判斷）。 */
-export const unfiltered = state => !String(state.q ?? '').trim() && (state.category ?? defaults.category) === defaults.category && !state.tag;
+/** 搜尋、分類、標籤、主題都沒有用的時候才是 true（排序不算篩選）。 */
+export const unfiltered = state => !String(state.q ?? '').trim() && (state.category ?? defaults.category) === defaults.category && !state.tag && !state.topic;
 
 /**
  * 分成兩組並保留原本的順序：hard＝focus 的作品（別人卡住的問題），free＝其他（想做就做）。

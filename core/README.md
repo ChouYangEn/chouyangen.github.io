@@ -15,8 +15,8 @@ const site = await loadSite();            // name github photo intro about track
 site.onLang(() => { /* render，用 site.t(...) 取文字 */ });
 site.toggleLang();                        // 留在同一頁；也支援 ?lang=en
 
-const gallery = createGallery(site, ({ items, counts, shown, total, state, tags }) => { /* render */ });
-gallery.set({ q: 'python', category: 'tool', tag: '', sort: 'name' });  // 給要改的欄位就好
+const gallery = createGallery(site, ({ items, counts, topics, shown, total, state, tags }) => { /* render */ });
+gallery.set({ q: 'python', category: 'tool', tag: '', sort: 'name', topic: 'ai' });  // 給要改的欄位就好；全部都記在網址上
 gallery.reset();
 
 el('a', linkAttrs(site, project), site.t(project.title));
@@ -168,6 +168,7 @@ project.live                // { stars, pushedAt, archived, url, release: { tag,
 
 - **標誌 `icon`**：作品自己的 logo 檔（`assets/icons/*.svg`）或 `{ "glyph": "順", "fg": "#2255D6", "bg": "#FFFFFF" }`；不寫就畫標題第一個字配固定顏色。所有小方塊（作品牆、首頁、窺看卡、作品頁、日誌）都由 `iconBox` 畫，**不再拿封面截圖縮小**。
 - **展示卡**：首頁精選的兩種卡（介紹卡 intro、滿版卡 bleed）是正式樣板，規格、欄位與要／不要寫在 [`docs/design/showcase-card-template.md`](../docs/design/showcase-card-template.md)。
+- **截圖 `cover`**：真的介面截圖。作品牆的卡片有 `cover` 就把它放在卡片最上面（滿版、不淡化；寬卡裁成上緣的一條），標誌照樣在下面；沒有就只有標誌，不另外畫圖。遊戲的 `cover` 是遊戲畫面截圖 `assets/games/<代號>.webp`，遊戲總覽的卡片用同一張。
 - **合集 `members`**：一件作品底下的多個小作品（例如 PersonalToolZoo 的工具）。作品牆只佔一張寬卡（列出成員的標誌），點進作品頁看全部：有真截圖的用滿版卡，其餘用小卡；每個成員連到自己的原始碼資料夾；有 `download` 的成員，作品頁另有一排「下載」按鈕連到它的 GitHub 發佈頁。加一個工具＝在 `members` 加一筆，格式見樣板文件。
 
 ## 作品怎麼打開
@@ -485,7 +486,7 @@ pageWeeks(weeks, page, size = PAGE_SIZE)   // 把（篩選過的）site.log.week
 | `identity` | `{ "text": { "zh", "en" }, "draft": true }` | 首頁的主線一句；`draft` 時標「草稿」 |
 | `capabilities` | `[{ "id", "label": { "zh", "en" }, "text": { "zh", "en" } 或 null, "placeholder": true }]`，選填欄位見下面「關於頁：能力卡與雷達圖」 | 關於頁的能力卡；`placeholder` 或沒有 `text` 時畫成待補 |
 | `radar` | 見下面「關於頁：能力卡與雷達圖」 | 關於頁的雷達圖 |
-| `play` | `[{ "id", "label", "text", "url": null, "placeholder": true, "icon": "drone" }]` | 作品頁的小遊戲區；`url` 是 null 或 `placeholder` 時不連結；`icon` 選填，版型用它畫一張小預覽（`layout/gallery.js` 的 `playArt` 認得的才有圖，不認得的畫成一般方塊） |
+| `play` | `[{ "id", "label", "text", "url": null, "placeholder": true, "icon": "drone" }]` | 遊戲總覽（`games/`）的每一格：名稱、介紹、操作、標題卡；`url` 是 null 或 `placeholder` 時不算一個遊戲；`icon` 是 `layout/play-art.js` 畫的小圖（總覽卡片的徽章、介紹頁的圖；不認得的畫成一般方塊）。作品頁不讀這一欄：遊戲在作品頁就是分類 `play` 的作品卡 |
 | `contact` | `{ "email": "…" 或 null, "links": [{ "label": { "zh", "en" }, "url": "https://…" 或 null }] }` | 聯絡方式。網站的關於頁「找到我」只畫有真的網址的（`https://`、`mailto:`）；`url` 是 null 或空的就當成留著的空位，畫面上什麼都不出現（不寫「待補」） |
 
 studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日誌目前直接改 JSON 和 `.md`，再跑 `node tools/check-site.mjs`。
@@ -580,7 +581,7 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
 
 ### 作品頁的兩種心情（網站的 `gallery.html`）
 
-沒有搜尋、分類、標籤、主題篩選時，作品頁分成兩組；一有篩選就回到一般的格子（照原本的排序）。
+沒有搜尋、分類、標籤、主題篩選時，作品頁分成兩組；一有篩選就回到一般的格子（照原本的排序）。整頁怎麼排見下面「作品頁的排列」。
 
 | 組 | 放什麼 | 卡片上 |
 |---|---|---|
@@ -598,7 +599,28 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
 ```
 
 - `node tools/check-site.mjs` 和 studio 存檔時會檢查；studio 的作品表單有「一句閒聊」。沒有就空著，不要為了填滿而編。
-- 純邏輯在 `core/gallery.js`：`unfiltered(state)`、`moods(items, { interleaved })`、`interleave(items)`、`firstSentence(text)`、`techTags(project, n)`。
+- 純邏輯在 `core/gallery.js`：`query(projects, state, lang)`、`unfiltered(state)`、`moods(items, { interleaved })`、`interleave(items)`、`firstSentence(text)`、`techTags(project, n)`。
+
+### 作品頁的排列（2026-12-07 檢討後定）
+
+原則：**一件作品在這一頁只出現一次**，同一個數字、同一個連結也只放一個地方。從上到下：
+
+1. **開頭一張卡**：頁名、一句話，右邊是搜尋框（手機在下面）。搜尋看標題、簡介、一句閒聊、標籤，合集還看成員的名稱與標籤（搜「Git Helper」找得到工具動物園）。
+2. **篩選**：「類別」一排、「主題」一排（主題那排右邊是「標籤」「排序」兩個選單），每一排前面有名稱。每顆鈕上的數字就是按下去會看到的件數
+   （類別的數字跟著搜尋、標籤、主題；主題的數字跟著搜尋、標籤、類別；`query()` 的 `counts`、`topics`），按下去會是 0 的鈕變淡、不能按，不是藏起來。
+   以前另有一張「各分類件數」的卡，數字跟這排一樣，已拿掉。
+3. **件數**一行；有篩選時旁邊才出現「清除條件」。
+4. **作品卡**：沒篩選時是兩種心情，有篩選時是一般格子。有 `cover` 的卡片最上面是真的截圖（遊戲就是遊戲畫面），其餘只有標誌。
+5. 頁尾。
+
+- **遊戲不另開一區**：以前頁尾還有一塊「小遊戲區」，把分類 `play` 的作品用大卡再列一次，已拿掉。遊戲就是 `play` 的作品卡；
+  要看每個遊戲的玩法、操作、最佳紀錄去遊戲總覽 `games/`，連結只有兩處：按了「好玩的」之後格子上面的一行，和「想做就做」標題旁邊。
+  舊網址 `gallery.html#play` 會轉到 `gallery.html?category=play`。
+- **連結放哪裡**：整張卡點下去是作品的主要去處（`linkAttrs`：網站裡的作品在檢視窗打開、外部 repo 開新分頁、遊戲開始玩或先到介紹頁、合集到自己的作品頁），
+  卡片右上的「在這個網站上／外部連結」說的就是這件事。其餘連結都在預覽卡（滑鼠停在卡片上；手機點一下從下面滑出來）：原始碼、深潛（作品頁 `project.html?id=…#deep`）、
+  遊戲的「怎麼玩」（遊戲總覽的介紹頁；只有點下去直接開始玩的遊戲才需要）。下載連結在合集的作品頁。「別人卡住的問題」的卡片本身不是連結，所以直接放「打開」「深潛」兩顆鈕。
+- 篩選全部記在網址（`?category=&topic=&tag=&q=&sort=`），所以每一種看法都能直接分享；`topic` 不是公開主題時當成沒有。
+- 加新作品不用改這一頁：加資料就會出現在對的分類、主題和數字裡；有截圖就寫 `cover`。
 
 ### 預設排序「最新」：小遊戲穿插在作品之間（2026-12-07 定）
 
@@ -639,7 +661,7 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
 ## 遊戲與遊戲總覽（`games/index.html`）
 
 - **遊戲總覽** `games/index.html`：從資料列出每一個遊戲和可以玩的筆記／模擬（`data/site.json` 的 `play` 接上 `data/lab-projects.json` 裡分類 `play` 的作品，`core/games.js` 的 `gamesOf`），
-  每張卡片有畫出來的預覽圖、一句簡介、「怎麼玩」、開始玩與介紹連結；用網站的版面和主題（`layout/games.js`、`layout/games.css`）。頁面在下一層資料夾，用 `<base href="../">`，所以裡面的相對網址都從網站根目錄算。
+  每張卡片有遊戲畫面截圖（作品的 `cover`，還沒有截圖時用畫出來的預覽圖）、一句簡介、開始玩與介紹連結；用網站的版面和主題（`layout/games.js`、`layout/games.css`）。頁面在下一層資料夾，用 `<base href="../">`，所以裡面的相對網址都從網站根目錄算。
 - **介紹頁** `games/?game=<代號>`：標題、預覽圖、簡介、怎麼玩、「開始玩」。遊戲自己有標題卡（有標題、操作、開始鈕）的，在 `play` 那一格寫 `"titleCard": true`，從作品頁和總覽按下去就直接開遊戲（標題卡就是介紹）；其他遊戲先到介紹頁。這條規則在 `core/games.js` 的 `playTarget`，`linkAttrs` 照它走，所以網站每個地方連到遊戲都一樣。
 - **外部遊戲**（放在別的網站，例如遊戲平台）：作品清單和 `play` 的 `url` 寫完整的 `https://` 網址（只接受 https）。一律先到介紹頁；按「開始玩」會先跳出確認視窗「你即將前往外部網站：<網域>。要繼續嗎？」，按「繼續前往」才在新分頁打開（`noopener,noreferrer`），Esc 或「留在這裡」取消。外部遊戲沒有資料夾和 README。
 - **每個遊戲裡的小選單** `games/shared/promo.js`：沒有外部程式庫、不用 innerHTML、不連網。角落一顆圓鈕（放在遊戲自己的按鈕旁邊，位置用 script 的 `data-corner="tl|tr|bl|br"`、`data-x`、`data-y` 調），打開是「更多小遊戲」與「關於作者」；
@@ -680,8 +702,10 @@ window.GameScores?.record({ score, time, combo, daily: round?.daily });   // 每
 1. **資料夾**：`games/<代號>/`（遊戲）或 `playground/<代號>/`（可以玩的筆記、模擬），裡面有 `index.html`。
 2. **README.md**：在那個資料夾裡，寫玩法、操作，第二行寫 `Made: YYYY-MM-DD`（真的日期只放這裡）。
 3. **作品清單**：`data/lab-projects.json` 加一筆，`category: "play"`、`url` 是資料夾（`games/<代號>/`，結尾有 `/`）、**不寫 `added`**；遊戲 `type: "game"`，筆記與模擬用 `hosted`（總覽會分成兩組）。新的一筆加在最後，它在作品頁的穿插順序就是這個位置。
-4. **小遊戲區的一格**：`data/site.json` 的 `play` 加一格，`id` 跟作品代號一樣、`url` 一樣，有中英 `label`、`text`、`controls`（一行操作提示）和 `icon`；遊戲自己的標題卡有寫操作和開始鈕，就加 `"titleCard": true`。
-5. **預覽圖**：`icon` 要在 `layout/play-art.js` 有一張畫（`tests/robot-arm.test.mjs` 會檢查每個 icon 都畫了）。
+4. **遊戲總覽的一格**：`data/site.json` 的 `play` 加一格，`id` 跟作品代號一樣、`url` 一樣，有中英 `label`、`text`、`controls`（一行操作提示）和 `icon`；遊戲自己的標題卡有寫操作和開始鈕，就加 `"titleCard": true`。
+5. **預覽圖與截圖**：`icon` 要在 `layout/play-art.js` 有一張畫（`tests/robot-arm.test.mjs` 會檢查每個 icon 都畫了）。
+   再拍一張真的遊戲畫面存成 `assets/games/<代號>.webp`（1280×800、跑真的遊戲拍，規則見 `docs/design/showcase-card-template.md`），在作品那一筆寫 `"cover": "assets/games/<代號>.webp"`：
+   遊戲總覽的卡片和作品頁的卡片都用這一張（`tests/games.test.mjs` 會檢查檔案與 `cover` 對得上）。還沒拍就先不寫 `cover`，總覽會先用畫的那張。
 6. **小選單**：在遊戲的 `</body>` 前加 `<script type="module" src="../shared/promo.js" data-corner="tr"></script>`（`playground/` 底下用 `../../games/shared/promo.js`），把角落放在不擋遊戲按鈕的地方；暫停卡與結算卡加 `data-promo`。`tests/games.test.mjs` 會檢查每個遊戲都有載入。
 7. **計分板**（有分數的遊戲；筆記與模擬不要）：`games/shared/scores.js` 的 `GAMES` 加一行（`order` 高分好或低分好、`unit` 分數／時間／種子、`daily` 有沒有每日關卡）；promo.js 後面加 `scoreboard.js` 的 script（`data-game`），結算卡加 `data-scores`，每局結束呼叫 `window.GameScores?.record(...)`。要每日關卡時，每局開始呼叫 `window.GameScores?.round()`，把關卡用到的 `Math.random` 換成它的 `random`（只換關卡，不換特效和聲音），標題卡放 `<div data-daily></div>`。細節在上面「計分板」；`tests/scores.test.mjs` 會檢查。
 8. 跑 `node --test "tests/*.test.mjs"` 和 `node tools/check-site.mjs`，再開 `games/` 看一次。

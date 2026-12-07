@@ -1,4 +1,4 @@
-// Games and playgrounds: the pure logic behind the games hub (games/index.html), the play area on Works and the links to each game.
+// Games and playgrounds: the pure logic behind the games hub (games/index.html), the game tiles on Works and the links to each game.
 // No DOM, so `node --test` covers it. A game is a project in data/lab-projects.json with category play plus a slot in data/site.json play
 // with the same id (see core/README.md, "加一個遊戲").
 

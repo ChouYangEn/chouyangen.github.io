@@ -3,6 +3,7 @@
 // this file only draws. Each stage is a scene of our own carrying a bento grid of tiles; an elevator on the side marks the stage you are on.
 // Eight themes (THEMES below, themes.css); day or night per theme, and a toggle opens a circle of the other one from where you clicked.
 import { el, linkAttrs, renderBlocks, reducedMotion, previewMedia } from '../core/site.js';
+import { gamesOf, playTarget, introHref } from '../core/games.js';
 export { el, linkAttrs, reducedMotion };
 
 const THEME_KEY = 'chapters-theme';   // day/night, a visitor preference remembered across visits (the key keeps its old name so earlier choices stay)
@@ -96,8 +97,8 @@ export const copy = {
   otherTopics: { zh: '其他主題', en: 'Other topics' },
   // about page (the ability cards, radar and tools table have their words in about-cards.js)
   backgroundTitle: { zh: '背景', en: 'Background' }, backgroundLead: { zh: '經歷、學歷與比賽，放在最後。', en: 'Experience, education and competitions, kept for the end.' },
-  // works page: the play area
-  playTitle: { zh: '小遊戲區', en: 'Play' }, allGames: { zh: '所有遊戲', en: 'All games' }, playLead: { zh: '可以直接在這裡玩的小遊戲，都是為這個網站寫的，沒有外部程式庫或素材。', en: 'Small games you can play right here, all written for this site with no libraries or external assets.' },
+  // the link to the games hub (works page, footer)
+  allGames: { zh: '所有遊戲', en: 'All games' }, howToPlay: { zh: '怎麼玩', en: 'How to play' },
   topicAll: { zh: '全部主題', en: 'All topics' },
   // footer columns
   colWorks: { zh: '作品', en: 'Works' }, colWriting: { zh: '寫的東西', en: 'Writing' }, colAbout: { zh: '關於', en: 'About' }, featuredLink: { zh: '代表作', en: 'Featured' },
@@ -606,7 +607,13 @@ export function mountPeek(site, tiles) {
   peek.addEventListener('focusout', e => { if (!peek.classList.contains('is-sheet') && !peek.contains(e.relatedTarget) && e.relatedTarget !== active) closeSoon(); });
   peekState = { stop() { removeEventListener('keydown', onKey); removeEventListener('scroll', onScroll); removeEventListener('resize', close); } };
 }
-/** The content of a peek card for one project. */
+/** A game's intro view on the games hub, when the game's own link does not already go there (core/games.js playTarget); otherwise null. */
+function introOf(site, project) {
+  if (project.category !== 'play') return null;
+  const game = gamesOf(site.play, site.projects).find(g => g.id === project.slug);
+  return game && !playTarget(game).intro ? new URL(`../${introHref(game.id)}`, import.meta.url).href : null;
+}
+/** The content of a peek card for one project: the picture, the words, and every link the project has (open, source, deep dive, how to play). */
 export function peekCard(site, project) {
   const t = (k, v) => site.t(k, v), title = t(project.title);
   return el('div', { class: 'peek-inner' },
@@ -620,7 +627,9 @@ export function peekCard(site, project) {
       el('div', { class: 'peek-actions' },
         el('a', { class: 'pill pill-dark pill-sm', ...linkAttrs(site, project) }, project.type === 'game' ? t(copy.play) : t(copy.openIt), project.external && el('span', { class: 'ext-mark' })),
         project.repo && project.repo !== project.url && el('a', { class: 'pill pill-line pill-sm', ...linkAttrs(site, project.repo) }, t(copy.source), el('span', { class: 'ext-mark' })),
-        project.deep && el('a', { class: 'pill pill-soft pill-sm', href: `project.html?id=${project.slug}#deep` }, t(copy.deepDive))),
+        project.deep && el('a', { class: 'pill pill-soft pill-sm', href: `project.html?id=${project.slug}#deep` }, t(copy.deepDive)),
+        // a game that opens straight into play (its own title card) still has an intro on the games hub: the controls and the visitor's best
+        introOf(site, project) && el('a', { class: 'pill pill-soft pill-sm', href: introOf(site, project) }, t(copy.howToPlay))),
       project.added && el('p', { class: 'peek-note' }, `${t(copy.added)} · ${project.added}`)));
 }
 
