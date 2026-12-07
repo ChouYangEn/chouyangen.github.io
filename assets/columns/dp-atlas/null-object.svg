@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="260" viewBox="0 0 440 260" role="img" aria-labelledby="t d">
+<title id="t">Null Object — UML class diagram</title>
+<desc id="d">Client calls speak() on whatever Animal the factory returns. Dog and NullAnimal both implement Animal; when nothing matches, the factory returns a NullAnimal whose speak() does nothing, instead of None, so the client needs no None check.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<rect class="box" x="10" y="22" width="100" height="28" rx="2"/>
+<text class="m" x="60" y="41" font-size="14" text-anchor="middle" font-weight="700">Client</text>
+<rect class="box" x="170" y="10" width="140" height="65" rx="2"/>
+<text class="m" x="240" y="25" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="240" y="42" font-size="14" text-anchor="middle" font-weight="700">Animal</text>
+<line class="ln" x1="170" y1="50" x2="310" y2="50"/>
+<text class="m" x="178" y="67" font-size="12.5" font-style="italic">+ speak()</text>
+<rect class="box" x="10" y="120" width="180" height="53" rx="2"/>
+<text class="m" x="100" y="139" font-size="14" text-anchor="middle" font-weight="700">AnimalFactory</text>
+<line class="ln" x1="10" y1="148" x2="190" y2="148"/>
+<text class="m" x="18" y="165" font-size="12.5">+ get(kind): Animal</text>
+<rect class="box" x="220" y="140" width="95" height="53" rx="2"/>
+<text class="m" x="267.5" y="159" font-size="14" text-anchor="middle" font-weight="700">Dog</text>
+<line class="ln" x1="220" y1="168" x2="315" y2="168"/>
+<text class="m" x="228" y="185" font-size="12.5">+ speak()</text>
+<rect class="box" x="330" y="140" width="100" height="53" rx="2"/>
+<text class="m" x="380" y="159" font-size="14" text-anchor="middle" font-weight="700">NullAnimal</text>
+<line class="ln" x1="330" y1="168" x2="430" y2="168"/>
+<text class="m" x="338" y="185" font-size="12.5">+ speak()</text>
+<polyline class="ln" points="110,36 170,36"/>
+<polyline class="ln" points="160,41 170,36 160,31"/>
+<polyline class="ln dash" points="267.5,140 267,112 240,112 240,88"/>
+<polygon class="head-hollow" points="240,75 246.5,88 233.5,88"/>
+<polyline class="ln dash" points="380,140 380,112 240,112 240,88"/>
+<polygon class="head-hollow" points="240,75 246.5,88 233.5,88"/>
+<polyline class="ln dash" points="60,50 69.4,120"/>
+<polyline class="ln" points="63.1,110.8 69.4,120 73,109.4"/>
+<path class="note" d="M200,215 H420 L430,225 V243 H200 Z"/><polyline class="ln" points="420,215 420,225 430,225"/>
+<text class="m" x="208" y="233" font-size="12">NullAnimal.speak(): pass</text>
+<line class="ln dash2" x1="380" y1="193" x2="380" y2="215"/>
+<path class="note" d="M10,200 H180 L190,210 V228 H10 Z"/><polyline class="ln" points="180,200 180,210 190,210"/>
+<text class="m" x="18" y="218" font-size="12">never returns None</text>
+<line class="ln dash2" x1="100" y1="172" x2="100" y2="200"/>
+</svg>

@@ -229,7 +229,7 @@
       "draft": true
     }
   ],
-  "logCategories": ["ai", "games", "code", "platforms", "automation"],
+  "logCategories": ["ai", "games", "code", "platforms", "automation", "trading"],
   "capabilities": [
     {
       "id": "ai-agents",
@@ -853,6 +853,47 @@
       }
     ]
   },
+  "upcoming": [
+    {
+      "id": "ninja",
+      "title": { "zh": "忍者與怪物", "en": "Ninja & Monster" },
+      "pitch": {
+        "zh": "用按鍵組合結印、放出忍術，擋下一波波怪物的動作遊戲。",
+        "en": "An action game where you chain keys into hand seals and cast jutsu against waves of monsters."
+      },
+      "genre": { "zh": "動作", "en": "Action" },
+      "status": "in-development",
+      "target": null,
+      "reveal": false,
+      "cover": null
+    },
+    {
+      "id": "aracsabie",
+      "title": { "zh": "AracSabie", "en": "AracSabie" },
+      "pitch": {
+        "zh": "沒有任何素材檔的動作遊戲：模型、音效和配樂都在遊戲啟動時由程式算出來。",
+        "en": "An action game with no asset files: models, sound effects and music are all generated in code when it starts."
+      },
+      "genre": { "zh": "動作", "en": "Action" },
+      "status": "in-development",
+      "target": null,
+      "reveal": false,
+      "cover": null
+    },
+    {
+      "id": "trash-game",
+      "title": { "zh": "Trash Game 小遊戲合集", "en": "Trash Game collection" },
+      "pitch": {
+        "zh": "一盒網頁小遊戲。每一款先讓機器人證明「認真玩一定比亂按強」，才算做好。",
+        "en": "A box of small web games. Each one has to prove, with bots, that playing well beats mashing buttons before it counts as done."
+      },
+      "genre": { "zh": "休閒合集", "en": "Casual collection" },
+      "status": "in-development",
+      "target": null,
+      "reveal": false,
+      "cover": null
+    }
+  ],
   "play": [
     {
       "id": "sky-hop",

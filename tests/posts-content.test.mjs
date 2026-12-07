@@ -124,8 +124,8 @@ test('log entries: Chinese required, English optional, references checked', () =
     { date: '2026-12-06', text: { zh: '寫完一篇', en: null }, topics: ['ai'], refs: { projects: ['synox'], posts: ['a'] }, pin: false, sample: true },
     { date: '2026-12-07', text: { zh: '只有中文' } }] };
   assert.deepEqual(validateLog(raw, withTopics(site), data, posts), []);
-  raw.entries.push({ date: '12/06', text: { zh: '', en: 'x' }, topics: ['nope'], refs: { projects: ['nope'], posts: ['nope'] }, pin: 'yes', sample: 1 }, null);
-  assert.equal(validateLog(raw, withTopics(site), data, posts).length, 8);
+  raw.entries.push({ date: '12/06', text: { zh: '', en: 'x' }, topics: ['nope'], refs: { projects: ['nope'], posts: ['nope'] }, pin: 'yes', sample: 1, approx: 'x' }, null);
+  assert.equal(validateLog(raw, withTopics(site), data, posts).length, 9);
   assert.equal(validateLog({}, site, data).length, 1);
 });
 
@@ -143,7 +143,7 @@ test('the real data passes', () => {
 
 test('log categories: the list must name topics once each, and an entry category must be on the list', () => {
   const [site, data] = fresh();
-  assert.deepEqual(site.logCategories, ['ai', 'games', 'code', 'platforms', 'automation'], 'the five categories, in this order');
+  assert.deepEqual(site.logCategories, ['ai', 'games', 'code', 'platforms', 'automation', 'trading'], 'the six categories, in this order');
   for (const id of site.logCategories) assert.ok(site.topics.some(t => t.id === id), `category ${id} is a topic`);
   const s = withTopics(site);
   const ok = { entries: [{ date: '2026-12-06', text: { zh: '一條', en: null }, category: 'ai' }, { date: '2026-12-06', text: { zh: '沒分類', en: null }, category: null }] };

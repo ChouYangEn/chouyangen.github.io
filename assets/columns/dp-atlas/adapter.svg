@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="300" viewBox="0 0 440 300" role="img" aria-labelledby="t d">
+<title id="t">Adapter (object adapter) — UML class diagram</title>
+<desc id="d">Client uses the Target interface. Adapter implements Target and holds a reference to Adaptee; its request() translates the call into adaptee.specificRequest(). Adaptee is left unchanged.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<rect class="box" x="10" y="20" width="110" height="28" rx="2"/>
+<text class="m" x="65" y="39" font-size="14" text-anchor="middle" font-weight="700">Client</text>
+<rect class="box" x="250" y="10" width="180" height="65" rx="2"/>
+<text class="m" x="340" y="25" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="340" y="42" font-size="14" text-anchor="middle" font-weight="700">Target</text>
+<line class="ln" x1="250" y1="50" x2="430" y2="50"/>
+<text class="m" x="258" y="67" font-size="12.5" font-style="italic">+ request()</text>
+<rect class="box" x="250" y="140" width="180" height="78" rx="2"/>
+<text class="m" x="340" y="159" font-size="14" text-anchor="middle" font-weight="700">Adapter</text>
+<line class="ln" x1="250" y1="168" x2="430" y2="168"/>
+<text class="m" x="258" y="185" font-size="12.5">- adaptee: Adaptee</text>
+<line class="ln" x1="250" y1="193" x2="430" y2="193"/>
+<text class="m" x="258" y="210" font-size="12.5">+ request()</text>
+<rect class="box" x="10" y="150" width="180" height="53" rx="2"/>
+<text class="m" x="100" y="169" font-size="14" text-anchor="middle" font-weight="700">Adaptee</text>
+<line class="ln" x1="10" y1="178" x2="190" y2="178"/>
+<text class="m" x="18" y="195" font-size="12.5">+ specificRequest()</text>
+<polyline class="ln" points="120,34 250,34"/>
+<polyline class="ln" points="240,39 250,34 240,29"/>
+<polyline class="ln dash" points="340,140 340,88"/>
+<polygon class="head-hollow" points="340,75 346.5,88 333.5,88"/>
+<polyline class="ln" points="250,171.2 190,171.2"/>
+<polyline class="ln" points="200,166.2 190,171.2 200,176.2"/>
+<text class="m" x="220" y="164.2" font-size="11.5" text-anchor="middle">adaptee</text>
+<path class="note" d="M200,245 H420 L430,255 V273 H200 Z"/><polyline class="ln" points="420,245 420,255 430,255"/>
+<text class="m" x="208" y="263" font-size="12">adaptee.specificRequest()</text>
+<line class="ln dash2" x1="340" y1="218" x2="340" y2="245"/>
+</svg>

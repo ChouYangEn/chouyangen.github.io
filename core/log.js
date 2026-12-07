@@ -14,7 +14,7 @@ export function ownerEntries(raw) {
     const text = isObject(e) && isDay(e.date) ? bilingual(e.text) : null;
     if (!text) return [];
     return [{ date: e.date, source: 'owner', text, topics: strings(e.topics), category: typeof e.category === 'string' && e.category ? e.category : null,
-      refs: { projects: strings(e.refs?.projects), posts: strings(e.refs?.posts) }, url: null, pin: e.pin === true, sample: e.sample === true, order }];
+      refs: { projects: strings(e.refs?.projects), posts: strings(e.refs?.posts) }, url: null, pin: e.pin === true, sample: e.sample === true, approx: e.approx === true, order }];
   });
 }
 
@@ -37,7 +37,8 @@ export function buildLog({ raw = null, activity = null, weeks: notes = [], topic
   const owner = ownerEntries(raw).map(e => ({ ...e, category: known.has(e.category) ? e.category : null }));
   const github = (activity?.items ?? []).map((i, order) => ({ date: i.date, source: 'github', text: i.text, topics: i.project ? topicsOf(i.project) : [],
     category: (i.project ? topicsOf(i.project) : []).find(id => known.has(id)) ?? null,
-    refs: { projects: i.project ? [i.project.slug] : [], posts: [] }, url: i.url ?? null, pin: false, sample: false, project: i.project ?? null, order }));
+    refs: { projects: i.project ? [i.project.slug] : [], posts: [] }, url: i.url ?? null, pin: false, sample: false, approx: false, project: i.project ?? null, order,
+    type: i.type ?? null, count: i.count ?? null, name: i.name ?? null, repo: i.repo ?? null }));
   const entries = [...owner, ...github].sort(byDate);
 
   const today = activity?.today ?? null;
@@ -111,4 +112,49 @@ export function pageWeeks(weeks = [], page = 1, size = PAGE_SIZE) {
     if (e) g.entries.push(e);
   }
   return { page: at, pages, total: rows.filter(r => r.e).length, weeks: out };
+}
+
+/**
+ * 日誌頁的摺疊：把（已篩選好的）週改成「年 → 月」兩層，新的在前。項目照自己的日期歸月（一週跨兩個月會拆開）；
+ * 每週一句放在那一週最後一天的那個月。GitHub 的 commit 項目在一個月裡每個 repo 併成一條（「本月 N 個 commit」，連到那個 repo 的 commits），
+ * release 照留；手寫的排在自動的前面，免得被自動項目淹掉。回傳 [{ year, n, months: [{ month: 'YYYY-MM', n, notes: [{zh,en}], entries }] }]，n 是日誌條數。
+ */
+export function foldMonths(weeks = []) {
+  const months = new Map();
+  const month = key => months.get(key) ?? months.set(key, { month: key, n: 0, notes: [], entries: [] }).get(key);
+  for (const w of Array.isArray(weeks) ? weeks : []) {
+    if (w?.note && isDay(w.to)) month(w.to.slice(0, 7)).notes.push(w.note);
+    for (const e of Array.isArray(w?.entries) ? w.entries : []) if (isDay(e?.date)) month(e.date.slice(0, 7)).entries.push(e);
+  }
+  const years = new Map();
+  for (const m of [...months.values()].sort((a, b) => b.month.localeCompare(a.month))) {
+    m.entries = collapseCommits(m.entries, m.month).sort(ownerFirst);
+    m.n = m.entries.length;
+    const y = m.month.slice(0, 4);
+    const g = years.get(y) ?? years.set(y, { year: y, n: 0, months: [] }).get(y);
+    g.months.push(m);
+    g.n += m.n;
+  }
+  return [...years.values()];
+}
+
+const ownerFirst = (a, b) => (a.source === b.source ? 0 : a.source === 'owner' ? -1 : 1) || byDate(a, b);
+
+/** 一個月裡同一個 repo 的 commit 項目併成一條；只有一條的照原樣。 */
+export function collapseCommits(entries = [], month = '') {
+  const byRepo = new Map(), out = [];
+  for (const e of entries) {
+    if (e.source === 'github' && e.type === 'commits' && e.repo) (byRepo.get(e.repo) ?? byRepo.set(e.repo, []).get(e.repo)).push(e);
+    else out.push(e);
+  }
+  for (const [repo, list] of byRepo) {
+    if (list.length === 1) { out.push(list[0]); continue; }
+    const latest = list.slice().sort(byDate)[0];
+    const n = list.reduce((s, e) => s + (Number(e.count) || 0), 0);
+    const name = latest.name ?? { zh: repo.split('/')[1], en: repo.split('/')[1] };
+    out.push({ ...latest, count: n, days: list.length, collapsed: true,
+      text: { zh: `${name.zh} · 本月 ${n} 個 commit（${list.length} 天）`, en: `${name.en} · ${n} commit${n === 1 ? '' : 's'} this month (${list.length} days)` },
+      url: `https://github.com/${repo}/commits` });
+  }
+  return out;
 }

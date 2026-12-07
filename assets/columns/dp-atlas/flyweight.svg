@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="350" viewBox="0 0 440 350" role="img" aria-labelledby="t d">
+<title id="t">Flyweight — UML class diagram</title>
+<desc id="d">FlyweightFactory keeps a pool of Flyweights keyed by their intrinsic state and returns the shared instance from get(key). ConcreteFlyweight stores only intrinsic, shareable state; the Client keeps the extrinsic state and passes it into operation(extrinsic).</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<rect class="box" x="10" y="20" width="160" height="53" rx="2"/>
+<text class="m" x="90" y="39" font-size="14" text-anchor="middle" font-weight="700">Client</text>
+<line class="ln" x1="10" y1="48" x2="170" y2="48"/>
+<text class="m" x="18" y="65" font-size="12.5">- extrinsic state</text>
+<rect class="box" x="230" y="10" width="200" height="78" rx="2"/>
+<text class="m" x="330" y="29" font-size="14" text-anchor="middle" font-weight="700">FlyweightFactory</text>
+<line class="ln" x1="230" y1="38" x2="430" y2="38"/>
+<text class="m" x="238" y="55" font-size="12.5">- pool: dict</text>
+<line class="ln" x1="230" y1="63" x2="430" y2="63"/>
+<text class="m" x="238" y="80" font-size="12.5">+ get(key): Flyweight</text>
+<rect class="box" x="230" y="160" width="200" height="65" rx="2"/>
+<text class="m" x="330" y="175" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="330" y="192" font-size="14" text-anchor="middle" font-weight="700">Flyweight</text>
+<line class="ln" x1="230" y1="200" x2="430" y2="200"/>
+<text class="m" x="238" y="217" font-size="12.5" font-style="italic">+ operation(extrinsic)</text>
+<rect class="box" x="230" y="270" width="200" height="78" rx="2"/>
+<text class="m" x="330" y="289" font-size="14" text-anchor="middle" font-weight="700">ConcreteFlyweight</text>
+<line class="ln" x1="230" y1="298" x2="430" y2="298"/>
+<text class="m" x="238" y="315" font-size="12.5">- intrinsic</text>
+<line class="ln" x1="230" y1="323" x2="430" y2="323"/>
+<text class="m" x="238" y="340" font-size="12.5">+ operation(extrinsic)</text>
+<polyline class="ln dash" points="170,34 230,34"/>
+<polyline class="ln" points="220,39 230,34 220,29"/>
+<text class="m" x="200" y="27" font-size="11.5" text-anchor="middle">get(key)</text>
+<polyline class="ln" points="330,105 330,160"/>
+<polyline class="ln" points="325,150 330,160 335,150"/>
+<polygon class="head-hollow" points="330,88 325,96.5 330,105 335,96.5"/>
+<text class="m" x="336" y="150" font-size="11.5">0..*</text>
+<text class="m" x="336" y="128" font-size="11.5">pool</text>
+<polyline class="ln dash" points="330,270 330,238"/>
+<polygon class="head-hollow" points="330,225 336.5,238 323.5,238"/>
+<polyline class="ln" points="90,73 90,199 230,199"/>
+<polyline class="ln" points="220,204 230,199 220,194"/>
+<path class="note" d="M10,245 H200 L210,255 V305 H10 Z"/><polyline class="ln" points="200,245 200,255 210,255"/>
+<text class="m" x="18" y="263" font-size="12">if key not in pool:</text>
+<text class="m" x="18" y="279" font-size="12" xml:space="preserve">  pool[key] = …(key)</text>
+<text class="m" x="18" y="295" font-size="12">return pool[key]</text>
+</svg>

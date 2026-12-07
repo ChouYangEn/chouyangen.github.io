@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="350" viewBox="0 0 460 350" role="img" aria-labelledby="t d">
+<title id="t">Factory Method — UML class diagram</title>
+<desc id="d">Abstract Creator declares the abstract factoryMethod(): Product and calls it inside someOperation(); ConcreteCreator overrides factoryMethod and creates ConcreteProduct, which implements the Product interface.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<path class="note" d="M10,8 H170 L180,18 V52 H10 Z"/><polyline class="ln" points="170,8 170,18 180,18"/>
+<text class="m" x="18" y="26" font-size="12">p = factoryMethod()</text>
+<text class="m" x="18" y="42" font-size="12">p.use()</text>
+<rect class="box" x="10" y="70" width="211" height="70" rx="2"/>
+<text class="m" x="115.5" y="89" font-size="14" text-anchor="middle" font-weight="700" font-style="italic">Creator</text>
+<line class="ln" x1="10" y1="98" x2="221" y2="98"/>
+<text class="m" x="18" y="115" font-size="12.5">+ someOperation()</text>
+<text class="m" x="18" y="132" font-size="12.5" font-style="italic">+ factoryMethod(): Product</text>
+<line class="ln dash2" x1="95" y1="52" x2="95" y2="70"/>
+<rect class="box" x="290" y="70" width="160" height="65" rx="2"/>
+<text class="m" x="370" y="85" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="370" y="102" font-size="14" text-anchor="middle" font-weight="700">Product</text>
+<line class="ln" x1="290" y1="110" x2="450" y2="110"/>
+<text class="m" x="298" y="127" font-size="12.5" font-style="italic">+ use()</text>
+<rect class="box" x="10" y="200" width="211" height="53" rx="2"/>
+<text class="m" x="115.5" y="219" font-size="14" text-anchor="middle" font-weight="700">ConcreteCreator</text>
+<line class="ln" x1="10" y1="228" x2="221" y2="228"/>
+<text class="m" x="18" y="245" font-size="12.5">+ factoryMethod(): Product</text>
+<rect class="box" x="290" y="200" width="160" height="53" rx="2"/>
+<text class="m" x="370" y="219" font-size="14" text-anchor="middle" font-weight="700">ConcreteProduct</text>
+<line class="ln" x1="290" y1="228" x2="450" y2="228"/>
+<text class="m" x="298" y="245" font-size="12.5">+ use()</text>
+<polyline class="ln" points="115.5,200 115.5,153"/>
+<polygon class="head-hollow" points="115.5,140 122,153 109,153"/>
+<polyline class="ln dash" points="370,200 370,148"/>
+<polygon class="head-hollow" points="370,135 376.5,148 363.5,148"/>
+<polyline class="ln dash" points="221,98 290,100.6"/>
+<polyline class="ln" points="279.8,105.2 290,100.6 280.2,95.2"/>
+<text class="m" x="255.5" y="91" font-size="11.5" text-anchor="middle">«use»</text>
+<polyline class="ln dash" points="221,226.5 290,226.5"/>
+<polyline class="ln" points="280,231.5 290,226.5 280,221.5"/>
+<text class="m" x="255.5" y="219.5" font-size="11.5" text-anchor="middle">«create»</text>
+<path class="note" d="M10,295 H210 L220,305 V323 H10 Z"/><polyline class="ln" points="210,295 210,305 220,305"/>
+<text class="m" x="18" y="313" font-size="12">return ConcreteProduct()</text>
+<line class="ln dash2" x1="110" y1="253" x2="110" y2="295"/>
+</svg>

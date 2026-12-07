@@ -171,6 +171,25 @@
       "series": { "id": "ai-engineering-method", "order": 4 }
     },
     {
+      "id": "tradeoff-not-perfection",
+      "kind": "article",
+      "status": "published",
+      "title": {
+        "zh": "最好的實作不是最完美的：我學到的 trade-off",
+        "en": "The Best Implementation Is Not the Most Perfect One: What I Learned About Trade-offs"
+      },
+      "summary": {
+        "zh": "我曾經一直想寫出完美的架構，後來才承認工程是技術、時間、成本、團隊能力之間的取捨。一個 function 加一個 dictionary 夠用時，就不必寫 event bus。",
+        "en": "I used to chase the perfect architecture, then accepted that engineering is a trade-off between technology, time, cost and team capability. When one function and one dictionary are enough, there is no need for an event bus."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["architecture", "design patterns", "trade-offs"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["design-pattern-palace"], "posts": [] }
+    },
+    {
       "id": "sample-note",
       "kind": "note",
       "status": "published",
@@ -741,6 +760,562 @@
           }
         ]
       }
+    },
+    {
+      "id": "col-dpp-1-three-levels",
+      "kind": "research",
+      "status": "published",
+      "title": { "zh": "三種「做完」：做到、做穩、團隊不壞", "en": "Three kinds of done: it works, it holds, the team survives it" },
+      "summary": {
+        "zh": "同一個功能有三種做完。壞味道是症狀，耦合（A 知道 B 的什麼）才是病；模式是有名字的「讓它不用知道」，每一個都是拿掉一份知識、換來一層間接。",
+        "en": "One feature can be done three ways. Smells are symptoms and coupling (what A knows about B) is the disease; a pattern is a named way of not having to know, each trading one piece of knowledge for one level of indirection."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["design patterns", "code smells", "coupling", "Python"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpp-2-principles"] },
+      "series": { "id": "dp-practice", "order": 1 },
+      "adr": {
+        "context": {
+          "zh": "要說明設計模式為什麼重要，而不是再教一次寫法。寫法是跟別人學的、網路上到處都有；DesignPatternPalace 只是筆記。需要一個讓「什麼時候該用、什麼時候不該用」講得出來的框架。",
+          "en": "The aim is to explain why design patterns matter, not to teach the implementations again. Those were learned from others and are everywhere online; DesignPatternPalace is only notes. A frame is needed in which \"when to use one and when not to\" can be stated."
+        },
+        "options": [
+          {
+            "name": {
+              "zh": "照目錄走：一個模式一篇，結構、範例、優缺點",
+              "en": "Follow the catalogue: one pattern per article, with structure, example, pros and cons"
+            },
+            "tradeoff": {
+              "zh": "完整、好查；但重抄既有教學，而且回答不了「為什麼需要」。",
+              "en": "Complete and easy to look up; but it recopies existing tutorials and cannot answer \"why is it needed\"."
+            }
+          },
+          {
+            "name": {
+              "zh": "從「三個層次」與耦合切入：先問 A 知道 B 的什麼，再看模式拿掉哪一份知識",
+              "en": "Start from three levels and coupling: ask what A knows about B, then which piece of knowledge a pattern removes"
+            },
+            "tradeoff": {
+              "zh": "講得出取捨與不用的時機；但不是查閱用的，個別模式的細節要另外找。",
+              "en": "It can state trade-offs and when not to use one; but it is not a reference, and details of individual patterns must be found elsewhere."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "用第二種。把「做完」分成做到、安全可靠地做到、團隊不會壞掉地做到；把耦合定義成「A 為了運作必須知道 B 的某件事」；把模式定義成一筆交易：拿掉一份知識，換來一層間接。查閱的需求交給平行的圖鑑系列。",
+          "en": "The second. \"Done\" is split into it works, it works safely and reliably, and it works without breaking the team; coupling is defined as \"A must know something about B in order to work\"; a pattern is defined as a trade: one piece of knowledge removed, one level of indirection added. Look-up needs are left to the parallel atlas series."
+        },
+        "consequences": {
+          "zh": "好處：每個模式都有一個可以問的條件句（那份知識真的會變嗎），而且範例的改寫不需要任何模式類別。代價：「三個層次」是自己的整理方式，不是業界標準；範例是教學尺寸；引用的筆記全是 Python、不是上線的系統。",
+          "en": "Gains: every pattern comes with a conditional that can be asked (will that knowledge really change), and the example's revision needs no pattern class. Costs: \"three levels\" is a personal way of organising, not an industry standard; the examples are teaching-sized; the notes cited are all Python and not a production system."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "筆記原始碼：ChouYangEn/DesignPatternPalace",
+              "en": "Notes source: ChouYangEn/DesignPatternPalace"
+            },
+            "url": "https://github.com/ChouYangEn/DesignPatternPalace"
+          },
+          {
+            "label": {
+              "zh": "筆記內：pack/Course 2/比較.txt（Template Method 與 Facade 的差別）",
+              "en": "In the notes: pack/Course 2/比較.txt (Template Method versus Facade)"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "Martin Fowler《Refactoring》第二版：壞味道一章",
+              "en": "Martin Fowler, Refactoring, 2nd ed.: the chapter on smells"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "Peter Norvig〈Design Patterns in Dynamic Languages〉（1996）",
+              "en": "Peter Norvig, \"Design Patterns in Dynamic Languages\" (1996)"
+            },
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "col-dpp-2-principles",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "原則不是清單：SOLID、三次法則、MVC，還有 MVCC",
+        "en": "Principles are not a checklist: SOLID, the Rule of Three, MVC, and MVCC"
+      },
+      "summary": {
+        "zh": "開放封閉原則只能對你選的那個方向封閉；三次法則管什麼時候抽象，童軍原則管什麼時候清理；MVC 一家在分配畫面狀態；MVCC 是資料庫的並行控制，不是 MVC 的變體。",
+        "en": "The Open-Closed Principle closes only the direction you choose; the Rule of Three governs when to abstract and the Boy Scout Rule when to clean; the MVC family allocates view state; MVCC is database concurrency control, not a variant of MVC."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["SOLID", "OCP", "Rule of Three", "MVC", "MVCC"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpp-1-three-levels", "col-dpp-3-lifetime"] },
+      "series": { "id": "dp-practice", "order": 2 },
+      "adr": {
+        "context": {
+          "zh": "模式只有在那份知識真的會變時才划算，所以需要判斷「哪裡會變」的依據。常被引用的原則（SOLID、三次法則、童軍原則）與架構名詞（MVC、MVCC）常被混用或當成清單套用。",
+          "en": "A pattern only pays when the knowledge really will change, so a basis for judging \"where change will come\" is needed. The commonly cited principles (SOLID, the Rule of Three, the Boy Scout Rule) and architecture terms (MVC, MVCC) are often conflated or applied as a checklist."
+        },
+        "options": [
+          {
+            "name": {
+              "zh": "把原則當檢查清單：每個類別逐條對照",
+              "en": "Treat the principles as a checklist: check every class against each"
+            },
+            "tradeoff": {
+              "zh": "容易執行、容易審查；但會製造只有一個實作的介面與過細的類別。",
+              "en": "Easy to follow and to review; but it manufactures single-implementation interfaces and over-fine classes."
+            }
+          },
+          {
+            "name": {
+              "zh": "把原則當提問方式：先問會多出來的是種類還是操作、重複出現第幾次、誰擁有介面",
+              "en": "Treat the principles as ways of asking: will there be more kinds or more operations, how many times has the duplication appeared, who owns the interface"
+            },
+            "tradeoff": {
+              "zh": "要靠判斷，沒有機械式的答案；但抽象只出現在有證據的地方。",
+              "en": "It relies on judgment and has no mechanical answer; but abstractions appear only where there is evidence."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "用第二種。OCP 先選要封閉的方向（expression problem）；有三個實際例子之前聽 YAGNI，例外是不能出錯的規則；童軍原則只做不改變結構的清理；MVC 各變體照「畫面狀態放哪、誰推更新」選；MVCC 一律先確認對方指的是多版本並行控制。",
+          "en": "The second. For OCP, choose the direction to close first (the expression problem); until there are three real examples listen to YAGNI, except for rules that must not go wrong; the Boy Scout Rule covers only cleaning that does not change structure; choose among MVC variants by \"where view state lives and who pushes updates\"; for MVCC, always confirm first that multi-version concurrency control is what is meant."
+        },
+        "consequences": {
+          "zh": "好處：原則之間的衝突（OCP 對 YAGNI、DRY 對解耦）有裁決的依據。代價：沒有可以自動檢查的規則；歷史出處照通行文獻寫、沒有逐一回頭核對原始論文；「沒有叫 MVCC 的畫面架構」是查過之後的結論，不是證明。",
+          "en": "Gains: conflicts between principles (OCP versus YAGNI, DRY versus decoupling) have a basis for arbitration. Costs: no rule that can be checked automatically; historical attributions follow the common literature without rereading each original paper; \"there is no UI architecture called MVCC\" is a conclusion after looking, not a proof."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "筆記原始碼：ChouYangEn/DesignPatternPalace",
+              "en": "Notes source: ChouYangEn/DesignPatternPalace"
+            },
+            "url": "https://github.com/ChouYangEn/DesignPatternPalace"
+          },
+          {
+            "label": {
+              "zh": "筆記內：pack/Course 2/VisitorPattern.py",
+              "en": "In the notes: pack/Course 2/VisitorPattern.py"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "Martin Fowler《Refactoring》：Rule of Three（引 Don Roberts）",
+              "en": "Martin Fowler, Refactoring: the Rule of Three (quoting Don Roberts)"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "Robert C. Martin《Clean Code》：Boy Scout Rule",
+              "en": "Robert C. Martin, Clean Code: the Boy Scout Rule"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "PostgreSQL 文件：Concurrency Control（MVCC）",
+              "en": "PostgreSQL documentation: Concurrency Control (MVCC)"
+            },
+            "url": "https://www.postgresql.org/docs/current/mvcc.html"
+          }
+        ]
+      }
+    },
+    {
+      "id": "col-dpp-3-lifetime",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "物件什麼時候死：Python、C++、C# 與模式的生命週期",
+        "en": "When an object dies: Python, C++, C# and the lifetime of a pattern"
+      },
+      "summary": {
+        "zh": "類別圖不畫誰擁有誰、誰先死。C++ 的風險是參照活得比物件久，GC 語言的風險是物件活得比你以為的久；Observer、Singleton、Command、Factory 在三個語言裡因此壞成不同的樣子。附三種語言實際跑過的程式。",
+        "en": "Class diagrams do not show who owns whom or who dies first. In C++ the risk is a reference outliving its object; in GC languages, an object outliving what you think. Observer, Singleton, Command and Factory therefore break differently in each, with code actually run in all three languages."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["C++", "C#", "Python", "RAII", "memory", "Observer"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpp-2-principles", "col-dpp-4-drivers"] },
+      "series": { "id": "dp-practice", "order": 3 },
+      "adr": {
+        "context": {
+          "zh": "模式的類別圖只畫誰認識誰。Python（參考計數加循環回收）、C++（RAII 與智慧指標）、C#（追蹤式 GC 與 IDisposable）釋放物件的方式不同，同一張圖在三個語言裡的實作責任不同。筆記全是 Python。",
+          "en": "A pattern's class diagram shows only who knows whom. Python (reference counting plus a cycle collector), C++ (RAII and smart pointers) and C# (tracing GC and IDisposable) release objects differently, so one diagram carries different implementation duties in each. The notes are all Python."
+        },
+        "options": [
+          {
+            "name": { "zh": "強參考加上手動退訂／釋放", "en": "Strong references with manual unsubscription / release" },
+            "tradeoff": {
+              "zh": "最直接，行為明確；忘了就洩漏（GC 語言）或懸空（C++）。",
+              "en": "Most direct, with explicit behaviour; forgetting means a leak (GC languages) or a dangling reference (C++)."
+            }
+          },
+          {
+            "name": {
+              "zh": "弱參考（weakref、weak_ptr、WeakReference）",
+              "en": "Weak references (weakref, weak_ptr, WeakReference)"
+            },
+            "tradeoff": {
+              "zh": "不會留住也不會懸空；但訂閱會安靜地消失，lambda 訂不了，C++ 還要求觀察者由 shared_ptr 管理。",
+              "en": "Neither retains nor dangles; but subscriptions vanish silently, lambdas cannot subscribe, and C++ additionally requires observers to be managed by shared_ptr."
+            }
+          },
+          {
+            "name": {
+              "zh": "把關係做成有明確壽命的物件：RAII 的 Subscription、回傳 IDisposable、context manager",
+              "en": "Make the relationship an object with an explicit lifetime: an RAII Subscription, a returned IDisposable, a context manager"
+            },
+            "tradeoff": {
+              "zh": "壽命寫在看得見的地方；C++ 由解構子保證，C# 與 Python 仍要有人記得 using／with。",
+              "en": "The lifetime is written where it can be seen; C++ guarantees it by destructor, while C# and Python still need someone to remember using / with."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "預設用第三種，弱參考只用在發布者遠比訂閱者長命、又沒有自然退訂時機的地方。工廠用回傳型別宣告所有權（unique_ptr、IDisposable、context manager）；會活過當下作用域的命令用值捕捉；通知前一律複製清單。",
+          "en": "Default to the third, with weak references only where the publisher far outlives the subscriber and there is no natural moment to unsubscribe. Factories declare ownership in the return type (unique_ptr, IDisposable, context manager); commands that outlive the current scope capture by value; the list is always copied before notifying."
+        },
+        "consequences": {
+          "zh": "好處：所有權在型別或協定上看得到。代價：C# 與 Python 的版本靠慣例與審查，不是編譯器。驗證範圍：片段在 CPython 3.13、g++ 13（C++17，開 ASan／UBSan）、.NET 8 上編譯並執行過；全是單一執行緒的玩具尺寸，沒有量任何效能，也沒在 PyPy 上驗證。",
+          "en": "Gains: ownership is visible in a type or a protocol. Costs: the C# and Python versions rest on convention and review, not the compiler. Scope of verification: the snippets were compiled and run on CPython 3.13, g++ 13 (C++17, with ASan/UBSan) and .NET 8; all are single-threaded and toy-sized, with no performance measured and nothing verified on PyPy."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "筆記原始碼：ChouYangEn/DesignPatternPalace",
+              "en": "Notes source: ChouYangEn/DesignPatternPalace"
+            },
+            "url": "https://github.com/ChouYangEn/DesignPatternPalace"
+          },
+          {
+            "label": {
+              "zh": "筆記內：pack/Course5/BehavioralPatterns - ObserverPattern4 - ObserverDecorator1.py（模組層級的 ObserverManager）",
+              "en": "In the notes: pack/Course5/BehavioralPatterns - ObserverPattern4 - ObserverDecorator1.py (the module-level ObserverManager)"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "筆記內：pack/Course 6/Command + Memento(Undo) Stack/notion.py、pack/Course 4/ObjectPoolPattern.py",
+              "en": "In the notes: pack/Course 6/Command + Memento(Undo) Stack/notion.py, pack/Course 4/ObjectPoolPattern.py"
+            },
+            "url": null
+          },
+          {
+            "label": { "zh": "Python 文件：weakref（WeakMethod）", "en": "Python documentation: weakref (WeakMethod)" },
+            "url": "https://docs.python.org/3/library/weakref.html"
+          },
+          {
+            "label": {
+              "zh": "C++ Core Guidelines：資源管理（R 節）",
+              "en": "C++ Core Guidelines: resource management (section R)"
+            },
+            "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-resource"
+          }
+        ]
+      }
+    },
+    {
+      "id": "col-dpp-4-drivers",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "一個函式、一個字典：事件、資料、函式驅動，以及不用模式的時候",
+        "en": "One function, one dictionary: event-, data- and function-driven design, and when not to use a pattern"
+      },
+      "summary": {
+        "zh": "架構簡單時函式就夠了：函式加字典是 event bus，閉包是 Strategy，一張表是狀態機。列出輕的做法少了什麼、哪個訊號出現才升級成模式類別，三種語言的程式都跑過。",
+        "en": "When the architecture is simple, functions are enough: a function plus a dictionary is an event bus, a closure is a Strategy, a table is a state machine. What the light versions lack, which signal justifies upgrading to a pattern class, with code run in three languages."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["event-driven", "data-driven", "functions", "Strategy", "State"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpp-3-lifetime", "col-dpp-5-practice"] },
+      "series": { "id": "dp-practice", "order": 4 },
+      "adr": {
+        "context": {
+          "zh": "常見的看法是用了設計模式的程式才是好程式。但模式是想法不是類別圖；在函式是一等公民的語言裡，很多模式有更輕的實作。需要知道輕的做法少了什麼、什麼時候該升級。",
+          "en": "A common view is that code with design patterns in it is good code. But a pattern is an idea, not a class diagram; in a language with first-class functions many patterns have lighter implementations. What the light versions lack, and when to upgrade, needs to be known."
+        },
+        "options": [
+          {
+            "name": {
+              "zh": "一開始就寫成完整的模式類別（Subject／Observer、Strategy 階層、State 類別）",
+              "en": "Write the full pattern classes from the start (Subject/Observer, a Strategy hierarchy, State classes)"
+            },
+            "tradeoff": {
+              "zh": "形狀一看就認得、之後不用搬；但沒有需求時是純成本，拆回去要說服每個依賴它的人。",
+              "en": "A recognisable shape and nothing to migrate later; but pure cost when the need is absent, and dismantling it means persuading everyone who depends on it."
+            }
+          },
+          {
+            "name": {
+              "zh": "從最輕的開始：函式當參數、字典查表、轉移表、規則表；訊號出現才升級",
+              "en": "Start with the lightest: functions as parameters, dictionary lookup, a transition table, a rule table; upgrade when the signal appears"
+            },
+            "tradeoff": {
+              "zh": "每一行都看得懂、可以窮舉測試；但少了名稱檢查、錯誤隔離、生命週期管理等，要知道少了什麼。",
+              "en": "Every line is readable and it can be tested exhaustively; but name checking, error isolation, lifetime management and so on are missing, and you need to know what is missing."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "從最輕的開始，照訊號升級：多個操作要一起換或需要身分與設定才用 Strategy 類別；每個狀態有大塊自己的行為才用 State 類別；要復原才用 Command 類別；規則表開始需要流程控制就寫回程式。對外的擴充點、框架規定的形狀、結構本身就是該模式的問題，直接用完整的模式。",
+          "en": "Start with the lightest and upgrade on a signal: a Strategy class when several operations must be swapped together or identity and configuration are needed; State classes when each state has a large block of its own behaviour; a Command class when undo is needed; when a rule table starts needing control flow, write it back as code. Externally exposed extension points, shapes a framework prescribes, and problems whose structure is the pattern get the full pattern directly."
+        },
+        "consequences": {
+          "zh": "好處：從函式升到類別，呼叫端通常只改一行。代價：事件驅動的可發現性問題不會因為輕而消失；資料驅動把錯誤從編譯期搬到執行期，要在載入時驗證。「函式驅動」是整理用的詞，不是通行術語。片段都跑過（Python 3.13、g++ 13、.NET 8），沒有量效能。",
+          "en": "Gains: going from a function to a class usually changes one line at the call site. Costs: the discoverability problem of event-driven code does not go away by being light; data-driven design moves errors from compile time to run time and needs validation at load. \"Function-driven\" is an organising word, not an established term. The snippets were all run (Python 3.13, g++ 13, .NET 8); no performance was measured."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "筆記原始碼：ChouYangEn/DesignPatternPalace",
+              "en": "Notes source: ChouYangEn/DesignPatternPalace"
+            },
+            "url": "https://github.com/ChouYangEn/DesignPatternPalace"
+          },
+          {
+            "label": {
+              "zh": "筆記內：pack/Course5/（同一個 Observer 的 11 個版本）",
+              "en": "In the notes: pack/Course5/ (eleven versions of one Observer)"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "筆記內：pack/Course 6/State Pattern + FSM/fsm1.py 與 fsm2.py",
+              "en": "In the notes: pack/Course 6/State Pattern + FSM/fsm1.py and fsm2.py"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "筆記內：pack/Course 1/BehavioralPatterns - StrategyPattern.py",
+              "en": "In the notes: pack/Course 1/BehavioralPatterns - StrategyPattern.py"
+            },
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "col-dpp-5-practice",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "實務上的問題：過度設計、可測試性、團隊讀不讀得懂",
+        "en": "Problems in practice: over-engineering, testability, and whether the team can read it"
+      },
+      "summary": {
+        "zh": "模式用錯多半是太早、太多、只有作者懂。過度設計的幾種長相、模式作為測試的接縫（以及 Singleton 怎麼把它封死）、執行期才出現的問題、拆掉模式也是重構，收成審查時問的七個問題。",
+        "en": "Patterns mostly go wrong by being too early, too many, or readable only by the author. The forms over-engineering takes, patterns as seams for testing (and how Singleton seals one shut), problems that appear only at run time, removing a pattern as a refactoring, gathered into seven review questions."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["over-engineering", "testing", "code review", "team"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpp-4-drivers"] },
+      "series": { "id": "dp-practice", "order": 5 },
+      "adr": {
+        "context": {
+          "zh": "模式放進多人、多年的程式庫之後，問題很少是選錯哪一個，而是用得太早、太多、或只有寫的人看得懂。過度設計在審查時看起來像用心，所以需要一套問得出口的判準。",
+          "en": "Once patterns are in a codebase shared by many people over years, the problem is rarely picking the wrong one; it is using them too early, too many, or in a way only the author can read. Over-engineering looks like care in review, so criteria that can actually be asked are needed."
+        },
+        "options": [
+          {
+            "name": {
+              "zh": "以設計的完整度為準：預留擴充點、層次分明、每個依賴都抽象化",
+              "en": "Judge by completeness of design: extension points reserved, clear layering, every dependency abstracted"
+            },
+            "tradeoff": {
+              "zh": "審查時好看、將來也許用得到；但間接的成本每天由每個讀的人付，而且團隊可能接不了。",
+              "en": "Looks good in review and may be useful one day; but the cost of indirection is paid daily by every reader, and the team may be unable to take it over."
+            }
+          },
+          {
+            "name": {
+              "zh": "以「這個團隊現在維護得動」為準：舉證責任在加抽象的那一方",
+              "en": "Judge by \"this team can maintain it now\": the burden of proof lies with whoever adds the abstraction"
+            },
+            "tradeoff": {
+              "zh": "紙上比較不漂亮、之後可能要再升級；但改得動、測得到、交接得出去。",
+              "en": "Less elegant on paper and may need upgrading later; but it can be changed, tested and handed over."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "用第二種。動手前寫下「這層讓＿＿變動時＿＿不用改，這種變動已經發生過＿＿次」；依賴寫在簽章上（不藏在 Singleton 裡）；註解寫意圖、識別字用領域的詞；引進模式留決策紀錄；始終只有一個實作的擴充點就拆掉。正確性與安全性不在遷就的範圍內。",
+          "en": "The second. Before starting, write \"this layer means that when ___ changes ___ does not have to, and that change has happened ___ times\"; put dependencies in signatures (not inside a Singleton); comment intent and name identifiers in domain words; record the decision when introducing a pattern; remove an extension point that has only ever had one implementation. Correctness and security are outside what is accommodated."
+        },
+        "consequences": {
+          "zh": "好處：審查有七個可以直接問的問題。代價：「團隊讀不讀得懂」是立場，不是可以證明的結論；整個系列沒有任何量測（缺陷率、開發速度、效能），主張都建立在「改動碰幾個地方、讀的人跳幾次」這類可以數的東西上；多執行緒只講了問題的形狀。",
+          "en": "Gains: review has seven questions that can be asked directly. Costs: \"whether the team can read it\" is a position, not a provable conclusion; the series contains no measurements (defect rates, development speed, performance), and its claims rest on countable things such as how many places a change touches and how many jumps a reader makes; multithreading is described only in outline."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "筆記原始碼：ChouYangEn/DesignPatternPalace",
+              "en": "Notes source: ChouYangEn/DesignPatternPalace"
+            },
+            "url": "https://github.com/ChouYangEn/DesignPatternPalace"
+          },
+          {
+            "label": {
+              "zh": "Michael Feathers《Working Effectively with Legacy Code》：seam",
+              "en": "Michael Feathers, Working Effectively with Legacy Code: seams"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "Joshua Kerievsky《Refactoring to Patterns》：Inline Singleton",
+              "en": "Joshua Kerievsky, Refactoring to Patterns: Inline Singleton"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "Martin Fowler《Refactoring》：Speculative Generality、Middle Man",
+              "en": "Martin Fowler, Refactoring: Speculative Generality, Middle Man"
+            },
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "col-dpa-1-map",
+      "kind": "article",
+      "status": "published",
+      "title": { "zh": "怎麼用這本圖鑑：從痛點走到 pattern 的總流程", "en": "How to use the atlas: from a pain to a pattern" },
+      "summary": {
+        "zh": "從手上的症狀出發，而不是從 pattern 的名字出發：先問一個函式或一張表夠不夠，再沿著總決策流程翻到建立型、結構型、行為型或 GoF 之外的那一頁。附 UML 記號圖例與症狀索引。",
+        "en": "Start from the symptom in front of you, not from a pattern's name: first ask whether a function or a dictionary is enough, then follow the master flowchart to the creational, structural, behavioural or beyond-GoF page. Includes a UML notation legend and a symptom index."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["design patterns", "GoF", "UML", "flowchart"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpa-2-creational"] },
+      "series": { "id": "dp-atlas", "order": 1 }
+    },
+    {
+      "id": "col-dpa-2-creational",
+      "kind": "article",
+      "status": "published",
+      "title": { "zh": "建立型：誰來決定要產生哪個物件", "en": "Creational: who decides which object gets made" },
+      "summary": {
+        "zh": "Simple Factory、Factory Method、Abstract Factory 先拆清楚，再看 Builder、Prototype、Singleton 與依賴注入、Object Pool：各自的意圖、適用時機、治的壞味道、什麼時候不該用，各附一張類別圖。",
+        "en": "First separate Simple Factory, Factory Method and Abstract Factory, then Builder, Prototype, Singleton with dependency injection, and Object Pool: intent, when to use, the smell each cures, when not to, each with a class diagram."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["design patterns", "GoF", "creational", "UML"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpa-1-map", "col-dpa-3-structural"] },
+      "series": { "id": "dp-atlas", "order": 2 }
+    },
+    {
+      "id": "col-dpa-3-structural",
+      "kind": "article",
+      "status": "published",
+      "title": { "zh": "結構型：接起來、包起來、組起來", "en": "Structural: connect, wrap, compose" },
+      "summary": {
+        "zh": "Adapter、Bridge、Composite、Decorator、Facade、Flyweight、Proxy：介面對不上、維度爆炸、樹狀結構、疊加功能、簡化入口、大量重複物件、控制存取，各自該翻哪一頁、什麼時候不該翻。",
+        "en": "Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy: mismatched interfaces, exploding dimensions, trees, stacking features, a simpler entrance, many duplicate objects, controlled access; which page to turn to, and when not to."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["design patterns", "GoF", "structural", "UML"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpa-2-creational", "col-dpa-4-behavioral"] },
+      "series": { "id": "dp-atlas", "order": 3 }
+    },
+    {
+      "id": "col-dpa-4-behavioral",
+      "kind": "article",
+      "status": "published",
+      "title": {
+        "zh": "行為型：行為怎麼換、請求怎麼傳、物件怎麼溝通",
+        "en": "Behavioural: varying behaviour, passing requests, objects talking"
+      },
+      "summary": {
+        "zh": "GoF 十一個行為型 pattern 一次走完：Strategy、State、Template Method、Command、Chain of Responsibility、Observer、Mediator、Memento、Iterator、Visitor、Interpreter，含 Visitor 的雙重分派循序圖。",
+        "en": "All eleven GoF behavioural patterns in one pass: Strategy, State, Template Method, Command, Chain of Responsibility, Observer, Mediator, Memento, Iterator, Visitor, Interpreter, including a sequence diagram of Visitor's double dispatch."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["design patterns", "GoF", "behavioural", "UML"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpa-3-structural", "col-dpa-5-beyond"] },
+      "series": { "id": "dp-atlas", "order": 4 }
+    },
+    {
+      "id": "col-dpa-5-beyond",
+      "kind": "article",
+      "status": "published",
+      "title": {
+        "zh": "GoF 之外：事件匯流排、Repository、Unit of Work 與韌性",
+        "en": "Beyond GoF: event bus, repository, unit of work and resilience"
+      },
+      "summary": {
+        "zh": "書出版之後才常見的幾個：Event Bus、Repository 與 Unit of Work、Specification、Null Object、Retry 與 Circuit Breaker（含狀態機）、Middleware pipeline，以及各自更簡單的替代做法。",
+        "en": "Patterns that became common after the book: Event Bus, Repository with Unit of Work, Specification, Null Object, Retry and Circuit Breaker (with its state machine), Middleware pipeline, and the simpler alternative to each."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["design patterns", "architecture", "resilience", "UML"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpa-4-behavioral", "col-dpa-6-lookalikes"] },
+      "series": { "id": "dp-atlas", "order": 5 }
+    },
+    {
+      "id": "col-dpa-6-lookalikes",
+      "kind": "article",
+      "status": "published",
+      "title": {
+        "zh": "長得像的 pattern：一個問題分出來，再談組合",
+        "en": "Look-alike patterns: one question to tell them apart, then combinations"
+      },
+      "summary": {
+        "zh": "類別圖長得幾乎一樣的幾組（Strategy／State／Command、Decorator／Proxy／Adapter／Facade、Observer／Mediator／Event Bus…），各用一個問題分開；最後整理常見的組合，以及為什麼是這樣組。",
+        "en": "Groups whose class diagrams look almost identical (Strategy/State/Command, Decorator/Proxy/Adapter/Facade, Observer/Mediator/Event Bus…), each told apart by one question; then the common combinations, and why they combine that way."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["design patterns", "GoF", "comparison", "flowchart"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpa-5-beyond"] },
+      "series": { "id": "dp-atlas", "order": 6 }
     },
     {
       "id": "col-dp-1-workflow",

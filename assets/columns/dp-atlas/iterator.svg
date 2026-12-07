@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="310" viewBox="0 0 440 310" role="img" aria-labelledby="t d">
+<title id="t">Iterator — UML class diagram, Python protocol names</title>
+<desc id="d">Iterable declares __iter__() returning an Iterator; Iterator declares __next__(), which raises StopIteration at the end. BookCollection implements Iterable and creates a BookIterator; BookIterator implements Iterator and keeps a reference to the collection plus its own position.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<rect class="box" x="10" y="10" width="195" height="65" rx="2"/>
+<text class="m" x="107.5" y="25" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="107.5" y="42" font-size="14" text-anchor="middle" font-weight="700">Iterable</text>
+<line class="ln" x1="10" y1="50" x2="205" y2="50"/>
+<text class="m" x="18" y="67" font-size="12.5" font-style="italic">+ __iter__(): Iterator</text>
+<rect class="box" x="235" y="10" width="195" height="65" rx="2"/>
+<text class="m" x="332.5" y="25" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="332.5" y="42" font-size="14" text-anchor="middle" font-weight="700">Iterator</text>
+<line class="ln" x1="235" y1="50" x2="430" y2="50"/>
+<text class="m" x="243" y="67" font-size="12.5" font-style="italic">+ __next__()</text>
+<rect class="box" x="10" y="160" width="175" height="78" rx="2"/>
+<text class="m" x="97.5" y="179" font-size="14" text-anchor="middle" font-weight="700">BookCollection</text>
+<line class="ln" x1="10" y1="188" x2="185" y2="188"/>
+<text class="m" x="18" y="205" font-size="12.5">- books: list</text>
+<line class="ln" x1="10" y1="213" x2="185" y2="213"/>
+<text class="m" x="18" y="230" font-size="12.5">+ __iter__()</text>
+<rect class="box" x="255" y="160" width="175" height="95" rx="2"/>
+<text class="m" x="342.5" y="179" font-size="14" text-anchor="middle" font-weight="700">BookIterator</text>
+<line class="ln" x1="255" y1="188" x2="430" y2="188"/>
+<text class="m" x="263" y="205" font-size="12.5">- coll</text>
+<text class="m" x="263" y="222" font-size="12.5">- index: int</text>
+<line class="ln" x1="255" y1="230" x2="430" y2="230"/>
+<text class="m" x="263" y="247" font-size="12.5">+ __next__()</text>
+<polyline class="ln dash" points="97.5,160 97,120 107,120 107.4,88"/>
+<polygon class="head-hollow" points="107.5,75 113.9,88.1 100.9,87.9"/>
+<polyline class="ln dash" points="342.5,160 342,120 332,120 332.4,88"/>
+<polygon class="head-hollow" points="332.5,75 338.9,88.1 325.9,87.9"/>
+<polyline class="ln dash" points="185,185 255,185"/>
+<polyline class="ln" points="245,190 255,185 245,180"/>
+<text class="m" x="220" y="178" font-size="11.5" text-anchor="middle">«create»</text>
+<polyline class="ln" points="255,222 185,222"/>
+<polyline class="ln" points="195,217 185,222 195,227"/>
+<text class="m" x="220" y="215" font-size="11.5" text-anchor="middle">coll</text>
+<path class="note" d="M255,262 H420 L430,272 V306 H255 Z"/><polyline class="ln" points="420,262 420,272 430,272"/>
+<text class="m" x="263" y="280" font-size="12">raise StopIteration</text>
+<text class="m" x="263" y="296" font-size="12">when exhausted</text>
+<line class="ln dash2" x1="342" y1="252" x2="342" y2="262"/>
+</svg>

@@ -1,34 +1,782 @@
 {
   "entries": [
     {
-      "date": "2026-12-07",
+      "date": "2026-12-02",
       "text": {
-        "zh": "範例：一條日誌寫一件做完的事，動詞開頭，可以連到作品或文章。",
-        "en": "Sample: one entry is one thing done, starting with a verb; it can link to a project or a post."
+        "zh": "開始這個個人網站：作品、文章、日誌與遊戲放在同一個沒有 build step 的靜態站。",
+        "en": "Started this personal site: projects, writing, the log and games on one static site with no build step."
       },
       "topics": ["code"],
       "category": "code",
-      "refs": { "projects": [], "posts": ["sample-note"] },
-      "pin": false,
-      "sample": true
+      "refs": { "projects": [], "posts": [] },
+      "pin": false
     },
     {
-      "date": "2026-12-06",
-      "text": { "zh": "範例：只有中文的一條（英文頁會顯示中文）。", "en": null },
+      "date": "2026-11-01",
+      "text": {
+        "zh": "順打輸入法把「好不好打」變成可量測、有回歸閘門的工程，十一月整理對外。",
+        "en": "Turned \"is Shunda IME nice to type with\" into measured engineering with regression gates, and prepared it for the public in November."
+      },
+      "topics": ["code"],
+      "category": "code",
+      "refs": { "projects": ["shunda"], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-11-01",
+      "text": {
+        "zh": "AI 代理編排原型依證據退場，可用的設計搬進 mvpPipelineStudy。",
+        "en": "Retired the agent orchestration prototype on evidence and moved the designs worth keeping into mvpPipelineStudy."
+      },
+      "topics": ["ai"],
+      "category": "ai",
+      "refs": { "projects": [], "posts": ["col-ai-4-mvp"] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-11-01",
+      "text": {
+        "zh": "做單日 AI 協作的文明模擬原型，記下「AI 自評九成完成」與實際跑不起來之間的落差。",
+        "en": "Made a one-day AI-built civilization-sim prototype, and recorded the gap between the AI's \"90% done\" and a game that did not run."
+      },
+      "topics": ["games"],
+      "category": "games",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-11-01",
+      "text": {
+        "zh": "開始團隊伺服器維運工具：架站、備份、還原與換機收進一支可重跑、失敗自動復原的安裝程式。",
+        "en": "Started a team server ops tool: setup, backup, restore and migration in one re-runnable installer that rolls back on failure."
+      },
+      "topics": ["automation"],
+      "category": "automation",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-11-01",
+      "text": {
+        "zh": "開始實驗室任務與專案管理網站：單一行程加 SQLite 撐起多人即時協作。",
+        "en": "Started a lab task and project site: one process and one SQLite file serve real-time team collaboration."
+      },
+      "topics": ["automation"],
+      "category": "automation",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-11-01",
+      "text": {
+        "zh": "做 usbtether：普通 USB 隨身碟變成「碟在場才能操作」的憑證，擋不住的攻擊明寫進威脅模型。",
+        "en": "Built usbtether: an ordinary USB drive becomes a presence-bound credential, with the attacks it cannot stop written into the threat model."
+      },
+      "topics": ["platforms"],
+      "category": "platforms",
+      "refs": { "projects": ["usbtether"], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-11-01",
+      "text": {
+        "zh": "做自架 LLM 共享閘道：本地模型以 OpenAI 相容 API 分給少數人用，可端對端加密、公平排隊。",
+        "en": "Built a self-hosted LLM sharing gateway: local models served to a few people over an OpenAI-compatible API, with end-to-end encryption and fair queueing."
+      },
+      "topics": ["ai"],
+      "category": "ai",
+      "refs": { "projects": ["llm-gateway"], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-11-01",
+      "text": {
+        "zh": "開始 AutoStrum：本機把歌與歌詞對成逐字時間軸、和弦與刷法，沒把握的地方會標出來。",
+        "en": "Started AutoStrum: locally aligns a song and its lyrics into word timings, chords and strumming, and flags what it is unsure of."
+      },
+      "topics": ["code"],
+      "category": "code",
+      "refs": { "projects": ["auto-strum"], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-11-01",
+      "text": {
+        "zh": "開始 SYNOX：假設模型會被騙、安全靠結構的自架個人 AI Agent 平台。",
+        "en": "Started SYNOX, a self-hosted personal AI agent platform that assumes the model can be fooled and puts safety in its structure."
+      },
+      "topics": ["ai"],
+      "category": "ai",
+      "refs": { "projects": ["synox"], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-10-15",
+      "text": {
+        "zh": "開始 mvpPipelineStudy：把 Claude Code 放進獨立 worktree 無人值守地做到只差人工 push，第一天就定下「範本是檔案、不改程式」。",
+        "en": "Started mvpPipelineStudy: Claude Code works unattended in its own worktree up to the human push; day one fixed that templates are files, not code."
+      },
+      "topics": ["ai"],
+      "category": "ai",
+      "refs": { "projects": [], "posts": ["col-ai-4-mvp"] },
+      "pin": false
+    },
+    {
+      "date": "2026-10-01",
+      "text": {
+        "zh": "開始音樂與交易練習的網頁小工具：和弦按法逐條驗音、畫線規則每個分數都能解釋。",
+        "en": "Started browser tools for music and trading practice: chord shapes verified note by note, every chart-line score explainable."
+      },
+      "topics": ["code"],
+      "category": "code",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-10-01",
+      "text": {
+        "zh": "開始查經內容工具組：經文引用寫錯就建置失敗，同一份原始碼產出線上版與離線單檔。",
+        "en": "Started a Bible-study toolkit where a wrong reference fails the build, and one source makes both the online and the offline single-file versions."
+      },
+      "topics": ["code"],
+      "category": "code",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-10-01",
+      "text": {
+        "zh": "開始本機優先的記帳系統：網站、命令列與 AI 助理共用一套核心，AI 寫錯可整批撤銷。",
+        "en": "Started a local-first ledger: web, CLI and AI assistant share one core, and AI mistakes can be undone in a batch."
+      },
+      "topics": ["automation"],
+      "category": "automation",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-10-01",
+      "text": {
+        "zh": "做桌遊角色卡 AI 美術產線：一套 prompt 規格批量產出約 50 張風格一致的狼人殺／阿瓦隆角色卡。",
+        "en": "Built an AI art pipeline for board-game role cards: one prompt spec for about 50 consistent Werewolf and Avalon cards."
+      },
       "topics": ["ai"],
       "category": "ai",
       "refs": { "projects": [], "posts": [] },
       "pin": false,
-      "sample": true
+      "approx": true
     },
     {
-      "date": "2026-12-01",
-      "text": { "zh": "範例：上週的一條，會排在上一週那一段。", "en": "Sample: an entry from last week, listed under that week." },
-      "topics": [],
+      "date": "2026-10-01",
+      "text": {
+        "zh": "做多 agent 平行開發看板 CLI：一張表看出哪個 AI agent 在等你。",
+        "en": "Built wt-board, a task-board CLI that shows which AI agent is waiting for you."
+      },
+      "topics": ["ai"],
+      "category": "ai",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-10-01",
+      "text": {
+        "zh": "做 AI 角色驅動的社群發佈中樞：一套執行器接 11 個平台，AI 擬稿、人核准才送出。",
+        "en": "Built an AI-persona social publishing hub: one executor for 11 platforms, AI drafts, a person approves before sending."
+      },
+      "topics": ["ai"],
+      "category": "ai",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-10-01",
+      "text": {
+        "zh": "開始 Unity 小遊戲合集：多款遊戲共用外殼，每款先用三個機器人量出操作有沒有意義。",
+        "en": "Started a Unity mini-game collection: games share one shell, and three bots first measure whether the controls matter."
+      },
+      "topics": ["games"],
+      "category": "games",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-10-01",
+      "text": {
+        "zh": "開始專案範本工廠與 Unity 跨平台共用套件：新專案一產生就帶著踩過坑的解法。",
+        "en": "Started a project template factory and a shared cross-platform Unity kit, so new projects start with past fixes built in."
+      },
+      "topics": ["platforms"],
+      "category": "platforms",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-10-01",
+      "text": {
+        "zh": "從自架 bot 抽出 Telegram Bot 共用底層 SDK：所有入口共用一個授權點，整支 bot 能在記憶體裡測。",
+        "en": "Extracted a shared Telegram bot SDK from a self-hosted bot: one authorization point for every entry, and the whole bot testable in memory."
+      },
+      "topics": ["platforms"],
+      "category": "platforms",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-10-01",
+      "text": {
+        "zh": "開始順打輸入法：每按一鍵整句重解，中英混打免切換，打錯聲調也救得回來。",
+        "en": "Started Shunda IME: every key re-decodes the whole phrase, mixed Chinese and English needs no switching, and early tones are forgiven."
+      },
+      "topics": ["code"],
+      "category": "code",
+      "refs": { "projects": ["shunda"], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-09-01",
+      "text": {
+        "zh": "忍者動作遊戲原型告一段落，規則與數值用單元測試守住。",
+        "en": "Paused the ninja action prototype, with its rules and balance guarded by unit tests."
+      },
+      "topics": ["games"],
+      "category": "games",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-09-01",
+      "text": {
+        "zh": "做一組開發前置小工具：參數化 prompt 庫、Unity 無介面建置佇列、固定版本的 Blender MCP 環境。",
+        "en": "Built small dev-setup tools: a parameterised prompt library, a headless Unity build queue and a pinned Blender MCP setup."
+      },
+      "topics": ["code"],
+      "category": "code",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-09-01",
+      "text": {
+        "zh": "做 Windows 自救工具組：查怪輸入、負載、開機項目與程序占用，預設唯讀、危險動作要確認。",
+        "en": "Built a Windows self-rescue toolkit for odd input, high load, startup items and locked files; read-only by default, risky actions need confirmation."
+      },
+      "topics": ["code"],
+      "category": "code",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-09-01",
+      "text": {
+        "zh": "開始人機協作的專案流程工作台：排程追蹤專案，重複流程做成只有設計節點花 token 的管線。",
+        "en": "Started a human-AI project workbench: plan and track projects, and turn repeated work into pipelines where only design nodes spend tokens."
+      },
+      "topics": ["automation"],
       "category": "automation",
       "refs": { "projects": [], "posts": [] },
       "pin": false,
-      "sample": true
+      "approx": true
+    },
+    {
+      "date": "2026-09-01",
+      "text": {
+        "zh": "開始零素材 Unity 原型：內容由程式生成，編譯、測試、截圖、重播都能在命令列完成，AI agent 才驗得出對錯。",
+        "en": "Started zero-asset Unity prototypes: content is generated by code, and build, test, screenshot and replay all run from the command line so AI agents can be checked."
+      },
+      "topics": ["games"],
+      "category": "games",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-09-01",
+      "text": {
+        "zh": "開始 K 線型態分群平台：無標籤時先用無監督分群挑候選，人只審核，練習作答變成訓練資料。",
+        "en": "Started a candlestick-pattern clustering platform: unsupervised clusters propose candidates, people only review, and practice answers become training data."
+      },
+      "topics": ["trading"],
+      "category": "trading",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-09-01",
+      "text": {
+        "zh": "開始台股基本面報告自動化：程式算數字、AI 寫判斷、程式再核對，資料不齊就不硬出。",
+        "en": "Started automated Taiwan-equity fundamental reports: code computes the numbers, AI writes the judgement, code checks it again, and nothing is published on incomplete data."
+      },
+      "topics": ["trading"],
+      "category": "trading",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-09-01",
+      "text": {
+        "zh": "開始教會服事表 LINE 提醒平台：每週讀服事表推播到各群組，出錯會主動通知。",
+        "en": "Started the church duty-roster LINE reminders: reads the roster weekly, pushes to each group, and reports its own failures."
+      },
+      "topics": ["automation"],
+      "category": "automation",
+      "refs": { "projects": ["line-reminders"], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-09-01",
+      "text": {
+        "zh": "開始情報桌：從 RSS、Reddit、Hacker News 收文章，AI 濃縮成附來源、有花費上限的每日簡報。",
+        "en": "Started Newsdesk: articles from RSS, Reddit and Hacker News condensed by AI into a daily briefing with sources and a spending cap."
+      },
+      "topics": ["ai"],
+      "category": "ai",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-09-01",
+      "text": {
+        "zh": "開始自架服務控制平面：服務用宣告檔接入、預設拒絕，對外只經簽發短效身分的門口。",
+        "en": "Started a self-hosted service control plane: services join by declaration, access is deny-by-default, and the only way in is a gate that issues short-lived identities."
+      },
+      "topics": ["platforms"],
+      "category": "platforms",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-09-01",
+      "text": {
+        "zh": "做 AI 代理編排原型：需求變成人核可的依賴圖，再由確定性排程器派 Claude Code 執行（後來成為 mvpPipelineStudy 的前身）。",
+        "en": "Built an agent orchestration prototype: requests become a human-approved dependency graph run by a deterministic scheduler (the forerunner of mvpPipelineStudy)."
+      },
+      "topics": ["ai"],
+      "category": "ai",
+      "refs": { "projects": [], "posts": ["col-ai-4-mvp"] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-09-01",
+      "text": {
+        "zh": "開始把多 agent 開發寫成規則：依失敗代價選模型、夜間可代做不代決、push 與合併留給人。",
+        "en": "Started writing multi-agent development down as rules: choose models by the cost of failure, night shifts may act but not decide, push and merge stay with people."
+      },
+      "topics": ["ai"],
+      "category": "ai",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-08-01",
+      "text": {
+        "zh": "Python 基礎框架 SDK 依下游真實用量寫成架構決議，拆出第一個獨立套件後告一段落。",
+        "en": "Closed out the Python foundation SDK after writing an architecture decision from real downstream usage and splitting out its first standalone package."
+      },
+      "topics": ["platforms"],
+      "category": "platforms",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-08-01",
+      "text": {
+        "zh": "做安全 SQL 存取套件原型：讓 SQL 注入與密碼外洩很難不小心寫出來。",
+        "en": "Prototyped a safe SQL access package that makes SQL injection and leaked passwords hard to write by accident."
+      },
+      "topics": ["platforms"],
+      "category": "platforms",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-08-01",
+      "text": {
+        "zh": "開始書籤知識庫：跨瀏覽器書籤收進本機，LLM 只能在人定的分類裡歸位，改動可整批復原。",
+        "en": "Started a bookmark knowledge base: bookmarks from every browser in one local store; the LLM may only file into human-owned categories, and changes can be undone in batches."
+      },
+      "topics": ["code"],
+      "category": "code",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-08-01",
+      "text": {
+        "zh": "做 AI 編碼對話的排程與安全接續工具：準時開用量視窗、在指定時間接回中斷的對話。",
+        "en": "Built a scheduler and safe resumer for an AI coding CLI: opens usage windows on time and resumes interrupted sessions at a set time."
+      },
+      "topics": ["automation"],
+      "category": "automation",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-07-01",
+      "text": {
+        "zh": "做確定性專案骨架產生器：一份 YAML 模板一種專案，結果可重現、不靠 AI 猜。",
+        "en": "Built a deterministic project scaffolding CLI: one YAML template per project type, reproducible results with no AI guessing."
+      },
+      "topics": ["code"],
+      "category": "code",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-07-01",
+      "text": {
+        "zh": "做研究用網頁擷取 CLI：搜尋、正文、論文一支指令，答案與來源分開存，預設遵守 robots。",
+        "en": "Built a research crawler CLI: search, article text and papers in one command, answers and sources stored apart, robots respected by default."
+      },
+      "topics": ["code"],
+      "category": "code",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-07-01",
+      "text": {
+        "zh": "開始 Unity 6 動作遊戲原型：先做能走完上架流程的骨架，再改成忍者結印玩法。",
+        "en": "Started a Unity 6 action-game prototype: first a skeleton that goes all the way to store release, then a ninja hand-seal game on top."
+      },
+      "topics": ["games"],
+      "category": "games",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-07-01",
+      "text": {
+        "zh": "開始 K 線回放練習平台：用真實 K 線練判讀與模擬下單，畫的線直接存成標註資料。",
+        "en": "Started a candlestick replay practice platform: read real charts and simulate orders; the lines drawn are saved as annotation data."
+      },
+      "topics": ["trading"],
+      "category": "trading",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-07-01",
+      "text": {
+        "zh": "開始勾選式日誌工具：挑題、勾選作答，離線輸出網頁與圖卡，寫下的字不會弄丟。",
+        "en": "Started the structured journaling tool: pick prompts, tick answers, export pages and cards offline, and never lose what was written."
+      },
+      "topics": ["code"],
+      "category": "code",
+      "refs": { "projects": ["journal-writer"], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-07-01",
+      "text": {
+        "zh": "開始個人時間管理系統：行程、待辦、習慣收成一份本機正本，AI agent 走宣告式動作、改動可整批退回。",
+        "en": "Started a personal time-management system: schedule, to-dos and habits in one local source of truth; AI agents use declared actions and changes can be rolled back in batches."
+      },
+      "topics": ["automation"],
+      "category": "automation",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-07-01",
+      "text": {
+        "zh": "做本地 LLM 無人值守程式工人原型：弱模型在自己的分支改、驗、提交，範圍與發布由程式擋住。",
+        "en": "Prototyped an unattended local-LLM coding worker: a weak model edits, checks and commits on its own branch while code guards scope and releases."
+      },
+      "topics": ["ai"],
+      "category": "ai",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-07-01",
+      "text": {
+        "zh": "接手一套約 16 萬行的舊書目／專利計量平台，先盤點、救援、建立標準答案，為重寫鋪路（8 月交接）。",
+        "en": "Took over a legacy bibliometric and patent analytics platform of about 160k lines: inventory, rescue and reference answers first, to pave the way for a rewrite (handed over in August)."
+      },
+      "topics": ["platforms"],
+      "category": "platforms",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-07-01",
+      "text": {
+        "zh": "開始研究資料平台：把人工接力的報表產線收進一張可續跑、可驗證的工作流。",
+        "en": "Started a research data platform that puts a hand-relayed reporting pipeline into one resumable, verifiable workflow."
+      },
+      "topics": ["platforms"],
+      "category": "platforms",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-06-01",
+      "text": {
+        "zh": "做短影音工作台：一個主題一鍵產出含旁白與字幕的直式影片，另一支把片段排成排行榜影片。",
+        "en": "Built a short-video studio: one topic becomes a vertical video with narration and subtitles, and a second tool cuts clips into ranking videos."
+      },
+      "topics": ["automation"],
+      "category": "automation",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-06-01",
+      "text": {
+        "zh": "做論文作者院系補齊工具：模糊比對＋LLM 封閉式查證＋人工審核，只自動回填唯一答案；當月交接。",
+        "en": "Built an author-department back-fill tool: fuzzy matching, closed-form LLM checks and human review, auto-filling only unique answers; handed over the same month."
+      },
+      "topics": ["platforms"],
+      "category": "platforms",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-06-01",
+      "text": {
+        "zh": "把綁在桌面應用裡的表格拆成獨立套件 Infinity Treeview：只畫可見列，資料再多也不卡。",
+        "en": "Extracted the table from a desktop app into the standalone Infinity Treeview package: it draws only visible rows, so size does not slow it."
+      },
+      "topics": ["code"],
+      "category": "code",
+      "refs": { "projects": ["infinity-treeview"], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-06-01",
+      "text": {
+        "zh": "開始把官方 AI 命令列工具（Claude Code 為主）包成固定輸出、錯誤分類的可呼叫元件，後來加上 Codex、Copilot 姊妹套件。",
+        "en": "Started wrapping official AI CLIs (Claude Code first) into callable components with fixed output and classified errors, later joined by Codex and Copilot siblings."
+      },
+      "topics": ["ai"],
+      "category": "ai",
+      "refs": { "projects": ["ai-cli-wrappers"], "posts": ["col-ai-2-login"] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-06-01",
+      "text": {
+        "zh": "做股價表徵學習的對照實驗，結論是走勢幅度可學、方向不可學，站不住的結論收回。",
+        "en": "Ran controlled market-representation experiments: the size of moves is learnable, the direction is not; conclusions that failed were withdrawn."
+      },
+      "topics": ["trading"],
+      "category": "trading",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-06-01",
+      "text": {
+        "zh": "開始 K 棒結構標記研究：規則引擎先切出急速、通道、區間，人在網頁上校對成訓練標籤。",
+        "en": "Started candlestick-structure labelling research: a rule engine drafts spikes, channels and ranges, a person corrects them on a web page into training labels."
+      },
+      "topics": ["trading"],
+      "category": "trading",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-05-01",
+      "text": {
+        "zh": "開始券商 API 下單執行層：下單、停損與介面拆成三個套件，不連線也能走完整流程。",
+        "en": "Started a broker-API order layer split into order, stop-loss and interface packages, runnable end to end without a connection."
+      },
+      "topics": ["trading"],
+      "category": "trading",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-05-01",
+      "text": {
+        "zh": "開始 K 棒逐根回放的策略引擎：指標、策略與繪圖分層，檢查策略在每根 K 棒當下怎麼判斷。",
+        "en": "Started a bar-by-bar strategy replay engine with separate indicator, strategy and chart layers, to see what a strategy decides at every bar."
+      },
+      "topics": ["trading"],
+      "category": "trading",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-04-01",
+      "text": {
+        "zh": "開始整理多市場行情資料：加密貨幣與外匯分鐘 K 可續傳存檔，台股補三大法人歷史。",
+        "en": "Started a multi-market data toolkit: resumable minute bars for crypto and FX, plus historical institutional flows for Taiwan stocks."
+      },
+      "topics": ["trading"],
+      "category": "trading",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-04-01",
+      "text": {
+        "zh": "開始個人量化研究平台：事件驅動回測加多關驗證，用來便宜地否決站不住的交易想法。",
+        "en": "Started a personal quant research platform: event-driven backtests plus staged validation, to cheaply reject trading ideas that do not hold up."
+      },
+      "topics": ["trading"],
+      "category": "trading",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-04-01",
+      "text": {
+        "zh": "開始 ClawBot：手機遙控的常駐 AI 代理主機，打字、按鈕、排程與 AI 都過同一個授權點。",
+        "en": "Started ClawBot, an always-on AI agent host run from a phone, where typing, buttons, schedules and AI all pass one authorization point."
+      },
+      "topics": ["ai"],
+      "category": "ai",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-04-01",
+      "text": {
+        "zh": "開始把機構名稱清理與比對收成一顆有版本、有測試的函式庫。",
+        "en": "Started collecting institution-name cleaning and matching into one versioned, tested library."
+      },
+      "topics": ["platforms"],
+      "category": "platforms",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-04-01",
+      "text": {
+        "zh": "開始 Python 基礎框架 SDK：事件、日誌、計時等共用機制，預設零第三方依賴並寫成 CI 檢查。",
+        "en": "Started a Python foundation SDK for shared events, logging and timing, with zero third-party dependencies by default, enforced in CI."
+      },
+      "topics": ["platforms"],
+      "category": "platforms",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-02-01",
+      "text": {
+        "zh": "開始把日常小痛點做成桌面工具（Git 誤操作、Excel 整理、檔案加密…），後來收成十五個工具的單一程式庫。",
+        "en": "Started turning everyday annoyances into desktop tools (Git slip-ups, Excel cleanup, file encryption…), later gathered into one monorepo of fifteen tools."
+      },
+      "topics": ["code"],
+      "category": "code",
+      "refs": { "projects": ["tool-zoo"], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-01-01",
+      "text": {
+        "zh": "開始做教會敬拜投影片產生器：每週歌單文件一鍵排成好改的 PowerPoint。",
+        "en": "Started the worship slide generator: the weekly song-list document becomes an easy-to-edit PowerPoint in one click."
+      },
+      "topics": ["automation"],
+      "category": "automation",
+      "refs": { "projects": ["slide-maker"], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2026-01-01",
+      "text": {
+        "zh": "開始寫多家 LLM 統一呼叫 SDK：一套契約接各家模型，後來接到 13 種來源、被 4 個專案釘版採用。",
+        "en": "Started a unified multi-provider LLM SDK: one contract for every model vendor, later covering 13 sources and pinned by 4 projects."
+      },
+      "topics": ["platforms"],
+      "category": "platforms",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2025-09-01",
+      "text": {
+        "zh": "名稱比對實驗告一段落，經驗收進後來的實體解析工具。",
+        "en": "Wrapped up the name-matching experiments; what they taught went into the later entity-resolution tool."
+      },
+      "topics": ["platforms"],
+      "category": "platforms",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2025-06-01",
+      "text": {
+        "zh": "開始做機構名稱實體解析桌面工具：寫法不一的校名對回標準清單，確定的自動配、模糊的交 AI 查證、有疑慮的留給人。",
+        "en": "Started an entity-resolution desktop tool that maps inconsistently written institution names to a standard list: sure matches automatic, fuzzy ones checked by AI, doubtful ones left to a person."
+      },
+      "topics": ["platforms"],
+      "category": "platforms",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
+    },
+    {
+      "date": "2025-04-01",
+      "text": {
+        "zh": "開始研究助理工作：機構與專利權人名稱比對實驗，把逐筆人工判讀改成有門檻、可複核的規則與分群。",
+        "en": "Started research-assistant work: name-matching experiments for institutions and patent assignees, turning one-by-one manual review into thresholded, reviewable rules and clusters."
+      },
+      "topics": ["platforms"],
+      "category": "platforms",
+      "refs": { "projects": [], "posts": [] },
+      "pin": false,
+      "approx": true
     }
   ]
 }

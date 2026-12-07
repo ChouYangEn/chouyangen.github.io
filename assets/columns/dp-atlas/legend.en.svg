@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="712" viewBox="0 0 440 712" role="img" aria-labelledby="t d">
+<title id="t">Notation used in this series: UML class relationships, the class box, flowchart shapes</title>
+<desc id="d">Top: six UML class-diagram relationships. Generalization is a solid line with a hollow triangle at the parent; realization is a dashed line with a hollow triangle at the interface; composition is a filled diamond at the owner; aggregation is a hollow diamond at the owner; association is a solid line whose arrow shows navigability; dependency is a dashed line with an open arrow pointing at what is used. Middle: the class box; italic means abstract, «interface» marks an interface, plus is public, minus private, hash protected, underline static. Bottom: flowchart shapes; rounded terminator, rectangular process, diamond decision, and the predefined process with double side lines, meaning defined elsewhere (here: a pattern or another episode).</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<text class="t" x="10" y="20" font-size="14" font-weight="700">UML class diagram: relationships</text>
+<rect class="box" x="10" y="36" width="40" height="28" rx="2"/>
+<text class="m" x="30" y="55" font-size="14" text-anchor="middle" font-weight="700">A</text>
+<rect class="box" x="140" y="36" width="40" height="28" rx="2"/>
+<text class="m" x="160" y="55" font-size="14" text-anchor="middle" font-weight="700">B</text>
+<polyline class="ln" points="50,50 127,50"/>
+<polygon class="head-hollow" points="140,50 127,56.5 127,43.5"/>
+<text class="t" x="196" y="46" font-size="13.5" font-weight="700">Generalization</text>
+<text class="t" x="196" y="63" font-size="12.5">A is a kind of B; triangle at parent</text>
+<rect class="box" x="10" y="82" width="40" height="28" rx="2"/>
+<text class="m" x="30" y="101" font-size="14" text-anchor="middle" font-weight="700">A</text>
+<rect class="box" x="140" y="82" width="40" height="28" rx="2"/>
+<text class="m" x="160" y="101" font-size="14" text-anchor="middle" font-weight="700">B</text>
+<polyline class="ln dash" points="50,96 127,96"/>
+<polygon class="head-hollow" points="140,96 127,102.5 127,89.5"/>
+<text class="t" x="196" y="92" font-size="13.5" font-weight="700">Realization</text>
+<text class="t" x="196" y="109" font-size="12.5">A implements interface B</text>
+<rect class="box" x="10" y="128" width="40" height="28" rx="2"/>
+<text class="m" x="30" y="147" font-size="14" text-anchor="middle" font-weight="700">A</text>
+<rect class="box" x="140" y="128" width="40" height="28" rx="2"/>
+<text class="m" x="160" y="147" font-size="14" text-anchor="middle" font-weight="700">B</text>
+<polyline class="ln" points="67,142 140,142"/>
+<polygon class="head-filled" points="50,142 58.5,147 67,142 58.5,137"/>
+<text class="t" x="196" y="138" font-size="13.5" font-weight="700">Composition</text>
+<text class="t" x="196" y="155" font-size="12.5">A owns B; B dies with A</text>
+<rect class="box" x="10" y="174" width="40" height="28" rx="2"/>
+<text class="m" x="30" y="193" font-size="14" text-anchor="middle" font-weight="700">A</text>
+<rect class="box" x="140" y="174" width="40" height="28" rx="2"/>
+<text class="m" x="160" y="193" font-size="14" text-anchor="middle" font-weight="700">B</text>
+<polyline class="ln" points="67,188 140,188"/>
+<polygon class="head-hollow" points="50,188 58.5,193 67,188 58.5,183"/>
+<text class="t" x="196" y="184" font-size="13.5" font-weight="700">Aggregation</text>
+<text class="t" x="196" y="201" font-size="12.5">A holds B; B can live alone</text>
+<rect class="box" x="10" y="220" width="40" height="28" rx="2"/>
+<text class="m" x="30" y="239" font-size="14" text-anchor="middle" font-weight="700">A</text>
+<rect class="box" x="140" y="220" width="40" height="28" rx="2"/>
+<text class="m" x="160" y="239" font-size="14" text-anchor="middle" font-weight="700">B</text>
+<polyline class="ln" points="50,234 140,234"/>
+<polyline class="ln" points="130,239 140,234 130,229"/>
+<text class="t" x="196" y="230" font-size="13.5" font-weight="700">Association</text>
+<text class="t" x="196" y="247" font-size="12.5">A keeps a reference to B</text>
+<rect class="box" x="10" y="266" width="40" height="28" rx="2"/>
+<text class="m" x="30" y="285" font-size="14" text-anchor="middle" font-weight="700">A</text>
+<rect class="box" x="140" y="266" width="40" height="28" rx="2"/>
+<text class="m" x="160" y="285" font-size="14" text-anchor="middle" font-weight="700">B</text>
+<polyline class="ln dash" points="50,280 140,280"/>
+<polyline class="ln" points="130,285 140,280 130,275"/>
+<text class="t" x="196" y="276" font-size="13.5" font-weight="700">Dependency</text>
+<text class="t" x="196" y="293" font-size="12.5">A uses B briefly (param, «create»)</text>
+<text class="t" x="10" y="330" font-size="14" font-weight="700">The class box</text>
+<rect class="box" x="10" y="344" width="170" height="112" rx="2"/>
+<text class="m" x="95" y="363" font-size="14" text-anchor="middle" font-weight="700" font-style="italic">Shape</text>
+<line class="ln" x1="10" y1="372" x2="180" y2="372"/>
+<text class="m" x="18" y="389" font-size="12.5"># api: DrawingAPI</text>
+<text class="m" x="18" y="406" font-size="12.5" text-decoration="underline">+ count: int</text>
+<line class="ln" x1="10" y1="414" x2="180" y2="414"/>
+<text class="m" x="18" y="431" font-size="12.5" font-style="italic">+ draw()</text>
+<text class="m" x="18" y="448" font-size="12.5">- check()</text>
+<rect class="box" x="10" y="470" width="170" height="40" rx="2"/>
+<text class="m" x="95" y="485" font-size="11.5" text-anchor="middle">«interface»</text>
+<text class="m" x="95" y="502" font-size="14" text-anchor="middle" font-weight="700">Renderer</text>
+<text class="t" x="196" y="368" font-size="12.5">italic = abstract</text>
+<text class="t" x="196" y="392" font-size="12.5" xml:space="preserve">+ public  - private  # protected</text>
+<text class="t" x="196" y="416" font-size="12.5">underline = static (class-level)</text>
+<text class="t" x="196" y="440" font-size="12.5">italic method = abstract method</text>
+<text class="t" x="196" y="464" font-size="12.5">«interface» = interface</text>
+<text class="t" x="10" y="535" font-size="14" font-weight="700">Flowchart (ISO 5807)</text>
+<rect class="fc term" x="10" y="553" width="80" height="32" rx="16"/>
+<text class="t" x="50" y="573.9" font-size="14" text-anchor="middle"></text>
+<rect class="fc proc" x="110" y="553" width="80" height="32"/>
+<text class="t" x="150" y="573.9" font-size="14" text-anchor="middle"></text>
+<polygon class="fc dec" points="250,547 290,569 250,591 210,569"/>
+<text class="t" x="250" y="573.9" font-size="14" text-anchor="middle"></text>
+<rect class="fc pre" x="310" y="553" width="80" height="32"/><line class="fcl" x1="319" y1="553" x2="319" y2="585"/><line class="fcl" x1="381" y1="553" x2="381" y2="585"/>
+<text class="t" x="350" y="573.9" font-size="14" text-anchor="middle" font-weight="700"></text>
+<text class="t" x="50" y="607" font-size="12.5" text-anchor="middle" font-weight="700">Terminator</text>
+<text class="t" x="150" y="607" font-size="12.5" text-anchor="middle" font-weight="700">Process</text>
+<text class="t" x="250" y="607" font-size="12.5" text-anchor="middle" font-weight="700">Decision</text>
+<text class="t" x="350" y="607" font-size="12.5" text-anchor="middle" font-weight="700">Predefined</text>
+<text class="t" x="10" y="635" font-size="12.5">Terminator: start / end</text>
+<text class="t" x="10" y="654" font-size="12.5">Process: one step</text>
+<text class="t" x="10" y="673" font-size="12.5">Decision: yes / no branch</text>
+<text class="t" x="10" y="692" font-size="12.5">Predefined: defined elsewhere (a pattern / an episode)</text>
+</svg>

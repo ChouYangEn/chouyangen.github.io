@@ -144,6 +144,7 @@ export function validate(site, data, root = '.') {
   validateTopics(site, errors);
   validateExtras(site, errors, local);
   validateGames(site, data, errors, root);
+  validateUpcoming(site, data, errors, root);
   validateAbout(site, data, errors);
 
   const pages = new Set();
@@ -437,6 +438,40 @@ function validateGames(site, data, errors, root) {
   for (const s of site.play) {
     if (!isObject(s) || s.placeholder || !s.url) continue;
     bad(games.some(p => p.slug === s.id), `小遊戲區「${zhOr(s.label, s.id)}」：作品清單裡也要有一筆分類 play、代號 ${s.id} 的作品`);
+  }
+}
+
+/** 即將推出的遊戲（site.json 的 upcoming）可以有的欄位。格式在 core/README.md「即將推出的遊戲」。 */
+export const UPCOMING_KEYS = ['id', 'title', 'pitch', 'genre', 'status', 'target', 'reveal', 'cover'];
+
+/**
+ * 即將推出的遊戲：還沒做好、不能玩，只有名字、一句話、類型和狀態。預設畫成鎖住的封面（程式產生的圖樣），
+ * reveal: true 而且 cover 是網站裡的圖，才顯示封面圖。代號不能跟作品清單重複（做好、上架後就從這裡搬到作品清單）。
+ */
+function validateUpcoming(site, data, errors, root) {
+  if (site.upcoming === undefined) return;
+  if (!Array.isArray(site.upcoming)) return errors.push('site.json 的 upcoming 要是一個清單');
+  const bad = (ok, message) => { if (!ok) errors.push(message); };
+  const slugs = new Set(data.projects.filter(isObject).map(p => p.slug)), seen = new Set();
+  for (const [i, u] of site.upcoming.entries()) {
+    if (!isObject(u)) { errors.push(`即將推出第 ${i + 1} 個：格式不對`); continue; }
+    const at = `即將推出「${zhOr(u.title, u.id ?? `第 ${i + 1} 個`)}」`;
+    for (const k of Object.keys(u)) bad(UPCOMING_KEYS.includes(k), `${at}：不認得的欄位「${k}」`);
+    bad(typeof u.id === 'string' && SLUG.test(u.id), `${at}：id 要是小寫英文、數字和 -`);
+    bad(!seen.has(u.id), `${at}：id 重複了`); seen.add(u.id);
+    bad(!slugs.has(u.id), `${at}：作品清單已經有 ${u.id}；上架後請從 upcoming 拿掉`);
+    bad(both(u.title), `${at}：名稱 title 的中文和英文都要填`);
+    bad(both(u.pitch), `${at}：一句話 pitch 的中文和英文都要填`);
+    bad(u.genre == null || both(u.genre), `${at}：類型 genre 要中英文都填，不要就寫 null`);
+    bad(['in-development', 'coming-soon'].includes(u.status), `${at}：status 只能是 "in-development"（開發中）或 "coming-soon"（即將推出）`);
+    bad(u.target == null || (typeof u.target === 'string' && u.target.trim() !== ''), `${at}：target（預計時間，例如 "2027"）是一段字，不要就寫 null`);
+    bad(typeof u.reveal === 'boolean', `${at}：reveal 要寫 true 或 false（預設 false：不給看畫面）`);
+    if (u.cover != null) {
+      const ok = typeof u.cover === 'string' && safeUrl(u.cover) && !isRemote(u.cover) && IMAGE_EXT.some(x => u.cover.toLowerCase().endsWith(x));
+      bad(ok, `${at}：cover 要是網站裡的圖片（${IMAGE_EXT.join('、')}），不要就寫 null`);
+      if (ok) bad(existsSync(join(root, fileOf(u.cover))), `${at}：找不到封面 ${u.cover}`);
+    }
+    bad(u.reveal !== true || typeof u.cover === 'string', `${at}：reveal 是 true 時要給 cover`);
   }
 }
 
@@ -865,6 +900,7 @@ export function validateLog(raw, site, data, posts = null) {
     }
     bad(e.pin === undefined || typeof e.pin === 'boolean', `${at}：釘選（pin）只能是 true 或 false`);
     bad(e.sample === undefined || typeof e.sample === 'boolean', `${at}：sample（範例）只能是 true 或 false`);
+    bad(e.approx === undefined || typeof e.approx === 'boolean', `${at}：approx（日期是大約）只能是 true 或 false`);
   }
   return errors;
 }

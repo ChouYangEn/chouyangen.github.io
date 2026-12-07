@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="832" viewBox="0 0 460 832" role="img" aria-labelledby="t d">
+<title id="t">總決策流程：痛點 → 家族 → 該讀哪一篇</title>
+<desc id="d">從「遇到一個設計上的痛點」開始，依序問五個問題，第一個答「是」的就往右走：一個函式或字典就能解決就先不用 pattern；痛在產生物件看建立型（第 2 篇）；痛在介面與組合看結構型（第 3 篇）；痛在行為與溝通看行為型（第 4 篇）；痛在資料存取、跨模組事件或外部失敗看第 5 篇；都不是，可能是架構邊界問題。</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+</style>
+<rect class="fc term" x="39" y="12" width="230" height="46" rx="23"/>
+<text class="t" x="154" y="39.9" font-size="14" text-anchor="middle">遇到一個設計上的痛點</text>
+<polygon class="fc dec" points="154,84 301,138 154,192 7,138"/>
+<text class="t" x="154" y="125.7" font-size="13.5" text-anchor="middle">一個函式、一個 dict</text>
+<text class="t" x="154" y="142.7" font-size="13.5" text-anchor="middle">或多一個參數</text>
+<text class="t" x="154" y="159.7" font-size="13.5" text-anchor="middle">就能解決？</text>
+<polyline class="fl" points="154,58 154,75"/>
+<polygon class="head-filled" points="154,84 150,75 158,75"/>
+<rect class="fc term" x="333" y="113" width="124" height="50" rx="25"/>
+<text class="t" x="395" y="134.1" font-size="13" text-anchor="middle">先不用 pattern</text>
+<text class="t" x="395" y="151.1" font-size="13" text-anchor="middle">等第三次再說</text>
+<polyline class="fl" points="301,138 324,138"/>
+<polygon class="head-filled" points="333,138 324,142 324,134"/>
+<text class="t lbl" x="307" y="131" font-size="12.5" font-weight="700" fill="#2b5fd9">是</text>
+<polygon class="fc dec" points="154,218 301,272 154,326 7,272"/>
+<text class="t" x="154" y="268.2" font-size="13.5" text-anchor="middle">痛在「要產生哪個物件、</text>
+<text class="t" x="154" y="285.2" font-size="13.5" text-anchor="middle">怎麼產生」？</text>
+<polyline class="fl" points="154,192 154,209"/>
+<polygon class="head-filled" points="154,218 150,209 158,209"/>
+<text class="t lbl" x="162" y="207" font-size="12.5" font-weight="700" fill="#2b5fd9">否</text>
+<rect class="fc pre" x="333" y="247" width="124" height="50"/><line class="fcl" x1="342" y1="247" x2="342" y2="297"/><line class="fcl" x1="448" y1="247" x2="448" y2="297"/>
+<text class="t" x="395" y="268.1" font-size="13" text-anchor="middle" font-weight="700">建立型</text>
+<text class="t" x="395" y="285.1" font-size="13" text-anchor="middle" font-weight="700">第 2 篇</text>
+<polyline class="fl" points="301,272 324,272"/>
+<polygon class="head-filled" points="333,272 324,276 324,268"/>
+<text class="t lbl" x="307" y="265" font-size="12.5" font-weight="700" fill="#2b5fd9">是</text>
+<polygon class="fc dec" points="154,352 301,406 154,460 7,406"/>
+<text class="t" x="154" y="402.2" font-size="13.5" text-anchor="middle">痛在「介面接不上、</text>
+<text class="t" x="154" y="419.2" font-size="13.5" text-anchor="middle">物件怎麼組合或包裝」？</text>
+<polyline class="fl" points="154,326 154,343"/>
+<polygon class="head-filled" points="154,352 150,343 158,343"/>
+<text class="t lbl" x="162" y="341" font-size="12.5" font-weight="700" fill="#2b5fd9">否</text>
+<rect class="fc pre" x="333" y="381" width="124" height="50"/><line class="fcl" x1="342" y1="381" x2="342" y2="431"/><line class="fcl" x1="448" y1="381" x2="448" y2="431"/>
+<text class="t" x="395" y="402.1" font-size="13" text-anchor="middle" font-weight="700">結構型</text>
+<text class="t" x="395" y="419.1" font-size="13" text-anchor="middle" font-weight="700">第 3 篇</text>
+<polyline class="fl" points="301,406 324,406"/>
+<polygon class="head-filled" points="333,406 324,410 324,402"/>
+<text class="t lbl" x="307" y="399" font-size="12.5" font-weight="700" fill="#2b5fd9">是</text>
+<polygon class="fc dec" points="154,486 301,540 154,594 7,540"/>
+<text class="t" x="154" y="527.7" font-size="13.5" text-anchor="middle">痛在「行為怎麼換、</text>
+<text class="t" x="154" y="544.7" font-size="13.5" text-anchor="middle">誰來處理、物件</text>
+<text class="t" x="154" y="561.7" font-size="13.5" text-anchor="middle">怎麼溝通」？</text>
+<polyline class="fl" points="154,460 154,477"/>
+<polygon class="head-filled" points="154,486 150,477 158,477"/>
+<text class="t lbl" x="162" y="475" font-size="12.5" font-weight="700" fill="#2b5fd9">否</text>
+<rect class="fc pre" x="333" y="515" width="124" height="50"/><line class="fcl" x1="342" y1="515" x2="342" y2="565"/><line class="fcl" x1="448" y1="515" x2="448" y2="565"/>
+<text class="t" x="395" y="536.1" font-size="13" text-anchor="middle" font-weight="700">行為型</text>
+<text class="t" x="395" y="553.1" font-size="13" text-anchor="middle" font-weight="700">第 4 篇</text>
+<polyline class="fl" points="301,540 324,540"/>
+<polygon class="head-filled" points="333,540 324,544 324,536"/>
+<text class="t lbl" x="307" y="533" font-size="12.5" font-weight="700" fill="#2b5fd9">是</text>
+<polygon class="fc dec" points="154,620 301,674 154,728 7,674"/>
+<text class="t" x="154" y="661.7" font-size="13.5" text-anchor="middle">痛在資料存取、</text>
+<text class="t" x="154" y="678.7" font-size="13.5" text-anchor="middle">跨模組事件、</text>
+<text class="t" x="154" y="695.7" font-size="13.5" text-anchor="middle">外部服務失敗？</text>
+<polyline class="fl" points="154,594 154,611"/>
+<polygon class="head-filled" points="154,620 150,611 158,611"/>
+<text class="t lbl" x="162" y="609" font-size="12.5" font-weight="700" fill="#2b5fd9">否</text>
+<rect class="fc pre" x="333" y="649" width="124" height="50"/><line class="fcl" x1="342" y1="649" x2="342" y2="699"/><line class="fcl" x1="448" y1="649" x2="448" y2="699"/>
+<text class="t" x="395" y="670.1" font-size="13" text-anchor="middle" font-weight="700">GoF 之外</text>
+<text class="t" x="395" y="687.1" font-size="13" text-anchor="middle" font-weight="700">第 5 篇</text>
+<polyline class="fl" points="301,674 324,674"/>
+<polygon class="head-filled" points="333,674 324,678 324,670"/>
+<text class="t lbl" x="307" y="667" font-size="12.5" font-weight="700" fill="#2b5fd9">是</text>
+<rect class="fc term" x="39" y="754" width="230" height="56" rx="28"/>
+<text class="t" x="154" y="778.1" font-size="13" text-anchor="middle">可能不是單一 pattern 的事：</text>
+<text class="t" x="154" y="795.1" font-size="13" text-anchor="middle">先看分層與模組邊界</text>
+<polyline class="fl" points="154,728 154,745"/>
+<polygon class="head-filled" points="154,754 150,745 158,745"/>
+<text class="t lbl" x="162" y="743" font-size="12.5" font-weight="700" fill="#2b5fd9">否</text>
+</svg>

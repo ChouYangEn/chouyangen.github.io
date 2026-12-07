@@ -381,7 +381,7 @@ site.topic('ai')
 
 - 正文是 Markdown，**不寫檔頭**（標題、日期都在 posts.json）。根目錄有 `.nojekyll`，GitHub Pages 會照原樣放上去。
 - 支援：`##` 標題（`#` 也畫成 `<h2>`，頁面的 `<h1>` 是文章標題）、段落、清單（可以有層次）、`>` 引文、``` 程式碼區塊、`---`、表格、`` `行內碼` ``、粗體、斜體、刪除線、連結、圖片。原始 HTML 照字面顯示。
-- 連結只收 `https:`、`http:`、`mailto:`、`#錨點`、網站裡的相對路徑（從網站根目錄算，例如 `apps/guitar/`）；連到另一篇寫 `[文字](post:<id>)`。圖片只收 `https:` 與相對路徑，建議放 `assets/posts/<id>/`。
+- 連結只收 `https:`、`http:`、`mailto:`、`#錨點`、網站裡的相對路徑（從網站根目錄算，例如 `apps/guitar/`）；連到另一篇寫 `[文字](post:<id>)`。圖片只收 `https:` 與相對路徑，建議放 `assets/posts/<id>/`。專欄的結構圖、流程圖放 `assets/columns/<系列 id>/*.svg`：深色線條、透明背景、要有 `<title>`、不帶腳本或外部資源（`tests/column-diagrams.test.mjs` 守著）；暗色主題下 `layout/chapters.css` 會把它反相（`invert(1) hue-rotate(180deg)`），所以不要自己畫底色。
 - `node tools/check-site.mjs` 會檢查：正文檔在、沒有檔頭、圖片和相對連結找得到、`post:` 指得到、主題與作品代號對得上、學習路線的文章存在。
 
 ```js
@@ -441,7 +441,8 @@ await site.postBody(post, { postUrl: id => `post.html?id=${id}` })
     "category": "ai",                             // 分類：site.json 的 logCategories 之一；可以是 null 或不寫（只在「全部」裡出現）
     "refs": { "projects": ["synox"], "posts": ["mcp-basics"] },
     "pin": false,                                // 首頁優先顯示
-    "sample": false }                            // 範例
+    "sample": false,                             // 範例
+    "approx": false }                            // 日期只確定到月份（寫成該月 1 號）：畫面顯示「~YYYY-MM」
 ] }
 ```
 
@@ -450,6 +451,7 @@ await site.postBody(post, { postUrl: id => `post.html?id=${id}` })
 ```js
 site.log.entries     // 手寫＋GitHub 自動項目，新到舊（同一天手寫的在前）：{ date, source: 'owner'|'github', text, topics, category, refs, url, pin, sample, project? }
 site.log.weeks       // 按 ISO 週分組，新的週在前：[{ week, from, to, note（每週一句）, numbers（{ commits, releases }，資料涵蓋那週才有）, entries }]
+foldMonths(weeks)    // 日誌頁用（core/log.js）：週 → [{ year, n, months: [{ month, n, notes, entries }] }]，新的在前；日誌頁只開最新的年與月，其餘摺起來，最後一行寫「2025 年 4 月以前沒有紀錄」；同一個月同一個 repo 的 commit 併成一條（`collapseCommits`），手寫的排在自動的前面
 site.log.latest(3)   // 首頁用：手寫的優先（釘選的最前面），不夠再補 GitHub 項目
 ```
 
@@ -458,7 +460,7 @@ GitHub 項目屬於哪個主題，看它的作品的 `topics`；分類是作品�
 #### 日誌的分類（`data/site.json` 的 `logCategories`）
 
 ```jsonc
-"logCategories": ["ai", "games", "code", "platforms", "automation"]   // 主題代號，照這個順序畫成篩選鈕
+"logCategories": ["ai", "games", "code", "platforms", "automation", "trading"]   // 主題代號，照這個順序畫成篩選鈕
 ```
 
 | 代號 | 中文 | English |
@@ -711,6 +713,28 @@ window.GameScores?.record({ score, time, combo, daily: round?.daily });   // 每
 - **要看到別人的紀錄（共用排行榜）就一定要有伺服器**：研究建議的是 Cloudflare Workers + D1 + Turnstile（暱稱由伺服器產生），見上面的介面和研究文件。
   若改成讓玩家自己打名字上榜，要再加：名字的長度與字元規則、髒話／冒名過濾、檢舉與刪除、限流與每日總量。現在都沒有做。
 - 測試：`tests/scores.test.mjs`（每日種子固定、前 10 名排序、壞資料、大小上限、名字清理、最近幾局、補名字、跨遊戲的活動、多久以前、每個有分數的遊戲都接好、沒有 innerHTML 和網路）。
+
+### 即將推出的遊戲（`data/site.json` 的 `upcoming`）
+
+還沒做好、不能玩的遊戲，先讓訪客知道它要來了。作品頁（作品磚後面；沒有篩選或篩「玩」時才出現）和遊戲總覽（`games/`，最後一排）各有一區「即將推出」，
+一款一張鎖住的卡：名稱、一句話、類型、狀態。**預設不給看畫面**：封面是程式依 `id` 畫的圖樣加鎖頭（`core/games.js` 的 `lockSvg`，
+跟著主題換色），不是截圖；不連到任何頁、不能玩。畫在 `layout/upcoming.js`、`layout/upcoming.css`。
+
+```jsonc
+"upcoming": [
+  { "id": "ninja",                                   // 小寫英文、數字和 -；不能跟作品清單的代號重複
+    "title": { "zh": "忍者與怪物", "en": "Ninja & Monster" },
+    "pitch": { "zh": "一句話", "en": "One line" },     // 中英都要
+    "genre": { "zh": "動作", "en": "Action" },        // 或 null
+    "status": "in-development",                       // "in-development"（開發中）| "coming-soon"（即將推出）
+    "target": null,                                   // 預計時間，例如 "2027"；只寫確定的，不確定就 null
+    "reveal": false,                                  // true 才顯示 cover；一款一款自己決定
+    "cover": null }                                   // 網站裡的圖（png/jpg/webp…），例如 assets/games/upcoming/ninja.webp
+]
+```
+
+- 要公開封面：把圖放進網站，`cover` 寫路徑、`reveal` 改 `true`。只寫 `cover` 不改 `reveal` 照樣是鎖住的。
+- 上架了：照「加一個遊戲」加進作品清單，再從 `upcoming` 拿掉（代號重複 `node tools/check-site.mjs` 會擋）。
 
 ### 加一個遊戲（照這個清單；`node tools/check-site.mjs` 會檢查 1–4）
 
