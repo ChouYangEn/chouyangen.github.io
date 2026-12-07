@@ -91,7 +91,7 @@ export const copy = {
   // about page (the ability cards, radar and tools table have their words in about-cards.js)
   backgroundTitle: { zh: '背景', en: 'Background' }, backgroundLead: { zh: '經歷、學歷與比賽，放在最後。', en: 'Experience, education and competitions, kept for the end.' },
   // works page: the play area
-  playTitle: { zh: '小遊戲區', en: 'Play' }, playLead: { zh: '可以直接在這裡玩的小遊戲，都是為這個網站寫的，沒有外部程式庫或素材。', en: 'Small games you can play right here, all written for this site with no libraries or external assets.' },
+  playTitle: { zh: '小遊戲區', en: 'Play' }, allGames: { zh: '所有遊戲', en: 'All games' }, playLead: { zh: '可以直接在這裡玩的小遊戲，都是為這個網站寫的，沒有外部程式庫或素材。', en: 'Small games you can play right here, all written for this site with no libraries or external assets.' },
   topicAll: { zh: '全部主題', en: 'All topics' },
   // footer columns
   colWorks: { zh: '作品', en: 'Works' }, colWriting: { zh: '寫的東西', en: 'Writing' }, colAbout: { zh: '關於', en: 'About' }, featuredLink: { zh: '代表作', en: 'Featured' },
@@ -340,9 +340,10 @@ export function stage(n, { id, tag = 'section', children = [], label, plain = fa
 }
 /** The theme on this page (boot.js put it on <html data-skin>). */
 export const skin = () => { const s = document.documentElement.dataset.skin; return THEMES.some(x => x.id === s) ? s : DEFAULT_THEME; };
-/** The theme picker in the credits: one link per theme, by name, to this same page with ?theme=<id>; the current one marked. */
+/** The theme picker in the credits: one link per theme, by name, to this same page with ?theme=<id>; the current one marked.
+    The links use the page's own path, so they also work on games/index.html, which sets <base href="../">. */
 export function skinPicker(site) {
-  const here = location.pathname.split('/').pop() || 'index.html';
+  const here = location.pathname;
   const q = new URLSearchParams(location.search);
   const current = skin();
   return el('span', { class: 'skin-pick', role: 'group', 'aria-label': site.t(copy.look) },
@@ -352,13 +353,13 @@ export function skinPicker(site) {
       return el('a', { href: here + '?' + q, 'data-skin': x.id, 'aria-current': x.id === current ? 'true' : null, title: site.t(copy.lookPick, { name: site.t(x.label) }) }, site.t(x.label));
     }));
 }
-/** Same-folder page links carry ?theme= so the pick survives the tabs, the language switch and sharing. */
+/** Same-folder page links (and the games hub, games/) carry ?theme= so the pick survives the tabs, the language switch and sharing. */
 export function keepTheme(root = document) {
   const s = skin();
   if (s === DEFAULT_THEME) return;
   for (const a of root.querySelectorAll('a[href]')) {
     const href = a.getAttribute('href');
-    if (!/^[a-z]+\.html(\?|#|$)/.test(href) || /[?&]theme=/.test(href)) continue;
+    if (!/^([a-z]+\.html|games\/(index\.html)?)(\?|#|$)/.test(href) || /[?&]theme=/.test(href)) continue;
     const [path, hash = ''] = href.split('#');
     a.setAttribute('href', path + (path.includes('?') ? '&' : '?') + 'theme=' + s + (hash ? '#' + hash : ''));
   }
@@ -598,7 +599,7 @@ function footerTiles(site) {
         el('a', { ...linkAttrs(site, site.github), 'aria-label': 'GitHub' }, icons.github()),
         mail && el('a', { class: 'footer-mail mono', href: `mailto:${mail}` }, mail))),
     el('nav', { class: 't c2 footer-links', 'aria-label': t(copy.pages) },
-      el('div', {}, el('span', { class: 'k' }, t(copy.colWorks)), link('gallery', copy.colWorks), link('focus', copy.featuredLink), page('gallery') && el('a', { href: 'gallery.html#play' }, t(copy.playTitle))),
+      el('div', {}, el('span', { class: 'k' }, t(copy.colWorks)), link('gallery', copy.colWorks), link('focus', copy.featuredLink), el('a', { href: 'games/' }, t(copy.allGames))),
       el('div', {}, el('span', { class: 'k' }, t(copy.colWriting)), link('writing'), link('log'), ...topics),
       el('div', {}, el('span', { class: 'k' }, t(copy.colAbout)), link('journey'), el('a', { href: 'travel.html' }, t(copy.travelMap)), el('a', { ...linkAttrs(site, site.github) }, 'GitHub', el('span', { class: 'ext-mark' })))));
 }

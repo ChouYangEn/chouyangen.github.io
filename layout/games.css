@@ -1,0 +1,18 @@
+/* The games hub (games/index.html, layout/games.js): game cards, one game's intro and the leave-the-site dialog.
+   Only the site's own tokens (--tile, --soft, --ink, --mute, --line, --r, --r-sm …), so every theme in themes.css applies as is. */
+.game-card { gap: 12px; }
+.game-card .play-art, .game-intro-art .play-art { display: block; }
+.game-card .tt a { color: inherit; text-decoration: none; }
+.game-card .tt a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.game-ext { display: inline-block; margin-left: 8px; vertical-align: middle; }
+.game-controls { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 10px 14px; border-radius: var(--r-sm); background: var(--soft); color: var(--ink); font-size: 14px; line-height: 1.5; }
+.game-intro-art { justify-content: center; }
+.game-intro .intro-tile { gap: 14px; }
+.game-intro .actions { align-items: center; }
+
+.leave-dialog { border: 0; border-radius: var(--r); padding: var(--pad); width: min(440px, calc(100vw - 2rem)); background: var(--tile); color: var(--ink); box-shadow: 0 30px 80px rgb(0 0 0 / .45); }
+.leave-dialog::backdrop { background: rgb(6 9 18 / .6); }
+.leave-dialog .tt { margin: 0 0 8px; }
+.leave-dialog .p { margin: 0 0 18px; overflow-wrap: anywhere; }
+.leave-dialog .actions { justify-content: flex-end; }
+.game-intro > .game-text { min-height: 0; }
