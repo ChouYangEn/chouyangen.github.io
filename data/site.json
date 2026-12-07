@@ -227,10 +227,10 @@
     },
     {
       "id": "leading",
-      "label": { "zh": "技術帶領（CTO／技術顧問）", "en": "Technical leadership (CTO / advisor)" },
+      "label": { "zh": "帶專案（PL）", "en": "Leading projects (PL)" },
       "text": {
-        "zh": "帶人的方式和帶 AI agent 一樣：先切邊界、寫驗收門檻，再平行開工；合併與發布由人按。曾替同事的專案定共用 SDK 契約與接入流程、以關卡標籤收斂多條施工線。正式職稱與團隊規模：待補。",
-        "en": "Leading people and leading AI agents work the same way: cut the boundaries and write the acceptance gates first, then work in parallel; merges and releases stay a human step. I have defined shared SDK contracts and onboarding for colleagues' projects and converged parallel work lanes with gate tags. Formal title and team size: to be added."
+        "zh": "擔任專案負責人（PL），也有過一段創業經驗。帶人的方式和帶 AI agent 一樣：先切邊界、寫驗收門檻，再分頭開工；合併與發布由人按。曾替同事的專案定共用 SDK 契約與接入流程，用關卡標籤收斂多條施工線。",
+        "en": "I work as a project lead (PL) and have some startup experience. Leading people and leading AI agents work the same way: cut the boundaries and write the acceptance gates first, then split the work; merges and releases stay a human step. I have defined shared SDK contracts and onboarding for colleagues' projects and converged parallel work lanes with gate tags."
       },
       "url": null,
       "placeholder": false

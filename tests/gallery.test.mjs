@@ -8,7 +8,7 @@ const ids = (patch, lang) => query(projects, { ...defaults, ...patch }, lang).it
 
 test('default shows everything, newest first', () => {
   assert.equal(ids({}).length, projects.length);
-  assert.equal(ids({})[0], 'guitar');
+  assert.equal(ids({})[0], 'tiny-drive');
 });
 test('search covers both languages and tags', () => {
   assert.deepEqual(ids({ q: '注音' }), ['shunda']);
@@ -16,9 +16,9 @@ test('search covers both languages and tags', () => {
   assert.ok(ids({ q: 'tkinter' }).includes('infinity-treeview'));
 });
 test('category counts ignore the chosen category but follow the search', () => {
-  const result = query(projects, { ...defaults, category: 'play', tag: 'web' });
-  assert.deepEqual(result.items.map(p => p.slug), ['catch-star']);
-  assert.deepEqual(result.counts, { all: 2, tool: 1, play: 1 });
+  const result = query(projects, { ...defaults, category: 'play', tag: 'WebGL' });
+  assert.deepEqual(result.items.map(p => p.slug), ['tiny-drive', 'sky-hop']);
+  assert.deepEqual(result.counts, { all: 2, play: 2 });
 });
 test('state round-trips through the URL and keeps other params', () => {
   const state = { q: 'a b', category: 'tool', tag: 'Python', sort: 'name' };
