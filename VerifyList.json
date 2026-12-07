@@ -3,7 +3,7 @@
   "items": [
     {
       "id": "check-site",
-      "what": "設定檔格式、本地檔案與連結、apps 沒有平台殘留（含作品的 preview 影片與靜態圖）；文章、正文檔與日誌（data/posts.json、posts/、data/log.json）",
+      "what": "設定檔格式、本地檔案與連結、apps 沒有平台殘留（含作品的 preview 影片與靜態圖）；文章、正文檔與日誌（data/posts.json、posts/、data/log.json）；作品的深潛欄位（deep）與小遊戲區的 icon",
       "run": [
         "node",
         "tools/check-site.mjs"
@@ -15,11 +15,11 @@
       "since": "2026-12-03",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "ok: 11 projects, 38 pages, 9 posts"
+      "last_result": "ok: 17 projects, 39 pages, 9 posts"
     },
     {
       "id": "core-tests",
-      "what": "Gallery 與網址參數（篩選、?view=、捲動位置的鍵）、經歷的排序／時間文字／格式檢查、設定檔驗證與匯入規則、studio 伺服器（存檔、衝突、匯入、安全檢查）、預覽短片（播放範圍、事件對應的動作、preview 欄位檢查、studio 上傳影片與存檔）",
+      "what": "Gallery 與網址參數（篩選、?view=、捲動位置的鍵）、經歷的排序／時間文字／格式檢查、設定檔驗證與匯入規則、studio 伺服器（存檔、衝突、匯入、安全檢查）、預覽短片（播放範圍、事件對應的動作、preview 欄位檢查、studio 上傳影片與存檔）、深潛欄位與小遊戲 icon 的格式檢查",
       "run": [
         "node",
         "--test",
@@ -32,7 +32,7 @@
       "since": "2026-12-03",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "90 pass（studio 測試偶爾在 Windows 失敗一次，重跑通過）"
+      "last_result": "92 pass"
     },
     {
       "id": "activity-tests",
@@ -112,6 +112,25 @@
       "status": "pass",
       "last_run": "2026-12-07",
       "last_result": "14 頁 × 1440/390 × 中英 無溢出、無錯誤（只有瀏覽器自動要的 favicon 404）；09–13 無新頁連結"
+    },
+    {
+      "id": "atlas-deep-browser",
+      "what": "style 14 首頁、作品、深潛（project.html?id=synox#deep）、關於、小遊戲區在 1440 與 390、中英各一次：沒有 console 錯誤、沒有水平溢出；09–13 各頁與根目錄首頁照樣載入沒有錯誤（headless Chrome 經 CDP，自己的 profile，不用 --no-sandbox）",
+      "run": [
+        "node",
+        "tools/serve.mjs",
+        "0"
+      ],
+      "cwd": ".",
+      "env": {},
+      "expect": "伺服器開在 127.0.0.1；頁面都載入，無錯誤、無溢出；結束要關掉自己開的 pid",
+      "needs": [
+        "port"
+      ],
+      "since": "2026-12-07",
+      "status": "pass",
+      "last_run": "2026-12-07",
+      "last_result": "28 頁（7 頁 × 2 寬 × 2 語言）0 錯誤 0 溢出；其他版型 17 頁 0 錯誤（favicon 404 是根目錄本來就沒有圖示）"
     }
   ]
 }
