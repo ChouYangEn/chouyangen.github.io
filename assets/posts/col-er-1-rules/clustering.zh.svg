@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 800" width="720" height="800" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">分群：先完全相同，再分桶模糊比對</title>
+<desc id="d">專利權人名稱兩階段分群：先把詞排序、去非英數、轉大寫，相同就合併；再用每個詞的首字母分桶，只和桶內比，RapidFuzz 97 分以上才合併；遞移關係交給並查集；最後清理群名。首字母拼錯的名稱會漏</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3d4756"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="a-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#566173"/></marker></defs>
+<rect x="1" y="1" width="718" height="798" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="360" y="40" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">分群：先完全相同，再分桶模糊比對</text>
+<rect x="40" y="62" width="480" height="100" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="280" y="95.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">三種寫法（編的例子）</text>
+<text x="280" y="119" font-size="16" text-anchor="middle" fill="#3d4756">"Example Tech Co., Ltd."</text>
+<text x="280" y="141.7" font-size="16" text-anchor="middle" fill="#3d4756">"EXAMPLE TECH CO LTD"　"Tech Example Co Ltd"</text>
+<path d="M280,162 L280,188" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="40" y="192" width="480" height="100" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="280" y="225.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">第一階段：正規化後完全相同</text>
+<text x="280" y="249" font-size="16" text-anchor="middle" fill="#3d4756">詞排序 · 去非英數 · 轉大寫</text>
+<text x="280" y="271.7" font-size="16" text-anchor="middle" fill="#3d4756">相同就直接合併</text>
+<path d="M280,292 L280,318" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="40" y="322" width="480" height="100" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="280" y="355.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">第二階段：字首分桶</text>
+<text x="280" y="379" font-size="16" text-anchor="middle" fill="#3d4756">用每個詞的首字母取候選</text>
+<text x="280" y="401.7" font-size="16" text-anchor="middle" fill="#3d4756">只和桶內的比</text>
+<path d="M280,422 L280,448" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="40" y="452" width="480" height="78" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="280" y="485.9" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">模糊比對</text>
+<text x="280" y="509.4" font-size="16" text-anchor="middle" fill="#3d4756">RapidFuzz 相似度 ≥ 97 分才合併</text>
+<path d="M280,530 L280,556" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="40" y="560" width="480" height="78" rx="10" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+<text x="280" y="593.9" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">並查集</text>
+<text x="280" y="617.4" font-size="16" text-anchor="middle" fill="#3d4756">A≈B、B≈C → 三個同一群</text>
+<path d="M280,638 L280,664" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="40" y="668" width="480" height="78" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="280" y="701.9" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">清理群名</text>
+<text x="280" y="725.4" font-size="16" text-anchor="middle" fill="#3d4756">空白、縮寫、大小寫、公司後綴、駝峰</text>
+<rect x="546" y="322" width="144" height="100" rx="10" fill="#fdecec" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="618" y="357" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">會漏</text>
+<text x="618" y="379.4" font-size="15" text-anchor="middle" fill="#3d4756">首字母</text>
+<text x="618" y="400.7" font-size="15" text-anchor="middle" fill="#3d4756">拼錯的名稱</text>
+<path d="M546,372 L524,372" fill="none" stroke="#b91c1c" stroke-width="2" stroke-dasharray="6 5"/>
+</svg>

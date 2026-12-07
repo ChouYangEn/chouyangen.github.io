@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 800" width="720" height="800" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">A name and a threshold above; the null policy before scoring</title>
+<desc id="d">Two downstreams, a desktop analysis tool and a web data platform, pass only a strategy name and a threshold; the library's strategy registry has 25 keys; once a strategy is found, the null policy runs before scoring and by default refuses a match when either side is null; only then does the matching strategy run, with core computation from rapidfuzz and 38 chainable cleaning functions; the result is success or not plus a score</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3d4756"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="a-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#566173"/></marker></defs>
+<rect x="1" y="1" width="718" height="798" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="360" y="40" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">A name and a threshold above; the null policy before scoring</text>
+<rect x="40" y="62" width="220" height="54" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="150" y="95.3" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Desktop analysis tool</text>
+<rect x="280" y="62" width="220" height="54" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="390" y="95.3" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Web data platform</text>
+<path d="M150,116 L150,132 L230,132 L230,146" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<path d="M390,116 L390,132 L310,132 L310,146" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="80" y="148" width="380" height="44" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="270" y="175.6" font-size="16" text-anchor="middle" fill="#1d4ed8">passes only: strategy name + threshold</text>
+<path d="M270,192 L270,216" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="40" y="220" width="460" height="78" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="270" y="253.9" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Strategy registry</text>
+<text x="270" y="277.4" font-size="16" text-anchor="middle" fill="#3d4756">25 keys · one constructor and result shape</text>
+<path d="M270,298 L270,324" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="40" y="328" width="460" height="104" rx="10" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+<text x="270" y="363.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Null policy: intercept before scoring</text>
+<text x="270" y="387" font-size="16" text-anchor="middle" fill="#3d4756">default: no match if either side is null</text>
+<text x="270" y="409.7" font-size="16" text-anchor="middle" fill="#3d4756">configurable: both-null match / as text</text>
+<path d="M500,380 L528,380" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#a-red)"/>
+<rect x="530" y="336" width="160" height="88" rx="10" fill="#fdecec" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="610" y="374.9" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">No match</text>
+<text x="610" y="398.4" font-size="16" text-anchor="middle" fill="#3d4756">never scored</text>
+<path d="M270,432 L270,458" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="40" y="462" width="460" height="78" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="270" y="495.9" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Matching strategy</text>
+<text x="270" y="519.4" font-size="16" text-anchor="middle" fill="#3d4756">core computation from rapidfuzz</text>
+<rect x="530" y="452" width="160" height="98" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="610" y="484.6" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Cleaners</text>
+<text x="610" y="508" font-size="16" text-anchor="middle" fill="#3d4756">38 functions</text>
+<text x="610" y="530.7" font-size="16" text-anchor="middle" fill="#3d4756">chainable</text>
+<path d="M530,501 L502,501" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<path d="M270,540 L270,566" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="40" y="570" width="460" height="78" rx="10" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+<text x="270" y="603.9" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Result</text>
+<text x="270" y="627.4" font-size="16" text-anchor="middle" fill="#3d4756">success or not + a score</text>
+<rect x="90" y="686" width="540" height="72" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="360" y="716.2" font-size="16" text-anchor="middle" fill="#1c2430">Two hand-maintained lists: the registry, and</text>
+<text x="360" y="739" font-size="16" text-anchor="middle" fill="#1c2430">"which strategies take the null policy" (19 keys)</text>
+</svg>
