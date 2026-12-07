@@ -192,7 +192,7 @@ function mount() {
   function entryRow(e, rank, mode) {
     const me = lastResult && e.at === lastResult.entry.at && e.s === lastResult.entry.s;
     const when = e.at === 0 ? t('earlier') : new Date(e.at).toLocaleString(lang() === 'zh' ? 'zh-TW' : 'en-GB',
-      mode === 'today' ? { hour: '2-digit', minute: '2-digit' } : { year: 'numeric', month: '2-digit', day: '2-digit' });
+      mode === 'today' ? { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } : { year: 'numeric', month: '2-digit', day: '2-digit' });
     const meta = [when];
     if (e.x?.combo) meta.push(t('combo', { n: e.x.combo }));
     return make('li', { class: me ? 'gs-me' : null, 'aria-current': me ? 'true' : null },
