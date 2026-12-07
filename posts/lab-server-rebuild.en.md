@@ -1,4 +1,4 @@
-Our lab has an internal server running a self-hosted Git service and the [research data platform](post:col-dp-1-workflow). It used to be kept alive by a few batch files and some manual steps: every service opened its own port to the network, guarded by firewall rules one by one; a backup script had been written, but it had never run to completion and was not scheduled.
+Our lab has an internal server running a self-hosted Git service and the [research data platform](post:col-dp-1-workflow). It used to be kept alive by a few batch files and some manual steps: every service opened its own port to the network, guarded by firewall rules one by one; and backup had no reliable, verified procedure.
 
 This post records how I re-planned it into a safer service architecture, and how I wrote it up so that the next person can take it over. The most important sentence of the conclusion first: **the design and the documents are done; the rebuild itself has not yet been carried all the way through on the production machine.** What is done and what is not are listed separately below.
 
@@ -6,11 +6,7 @@ This post records how I re-planned it into a safer service architecture, and how
 
 ## Starting point
 
-One incident, a repository read error, exposed three gaps at once:
-
-- There was no usable backup.
-- The Git service wrote no log to a file, so afterwards there was no way to see what had happened.
-- The script that rebuilt a service force-killed processes.
+One incident, a repository read error, made it clear that backup, the logs needed to investigate afterwards, and the way services were rebuilt were all less reliable than they should be. It was not one wrong setting; the whole machine was held together by people remembering steps.
 
 That incident still has no root-cause conclusion. What I can do is make sure the next one does not happen under the same conditions.
 
@@ -59,7 +55,7 @@ Services are registered as system services through a service wrapper; programs m
 
 Backup is done by the ops tool in a designed order: take an inventory of versions, copy the parts that need no downtime, then briefly stop the services that have a database and copy the data, and finally **verify that the backup set is complete before marking it "done"**. Only the latest 7 are kept, and it refuses to write to the system disk.
 
-The steps of a restore drill are written and labelled "not tested".
+The restore steps are written up as well. Carrying "back up, then restore from the backup" all the way through on the production machine is the verification under way now.
 
 ## Migration order and the way back
 
@@ -87,7 +83,7 @@ A few rules of the tool:
 - **Actions are idempotent.** Running again does no damage.
 - **Third-party installers are pinned by SHA-256**, all 6 of them.
 - A snapshot is taken before switching a service, and a failure rolls back automatically.
-- "Force-kill a process" is statically forbidden in the code, which answers the third gap at the starting point.
+- "Force-kill a process" is statically forbidden in the code: services are always stopped through their normal stop procedure, so the rebuild itself cannot damage data.
 
 Every time the firewall, the proxy or the allowlist is touched, everything is tested again from three positions: the host itself, on campus, and a mobile network off campus.
 
@@ -111,11 +107,9 @@ A few ways of writing I will use again:
 
 This section matters as much as the ones before it.
 
-- **The ops tool has not yet been fully installed on a real server.** The current priority is verifying "back up, then restore from the backup"; the migration route is labelled "being verified" and the other routes "not verified". I cannot say "the migration is complete".
-- **Scheduled backups and a restore drill on the production machine are not done.** A tool being ready is not the same as a backup existing.
-- **There is no automatic alerting.** Monitoring is currently a manual "five-step health check": are the services running, are the backends bound to localhost only, is the firewall profile on, one round of requests from the host itself, and whom the proxy has blocked recently.
-- The test instance is only a prepared configuration, not deployed; it still shares some external accounts and keys with production, which is listed in the risk table.
-- The network layer and several service settings still have items to do and to decide. They are numbered in the handoff book (52 to do, 18 to decide, 20 pieces of system information to fill in); their content is not listed here.
+- **The design and the handoff book are done; the rebuild has not yet been carried all the way through on the production machine.** What is under way now is verifying the rebuild on the production machine, and running "back up, then restore from the backup" end to end. Until then I cannot say "the migration is complete", nor that the backups are reliable.
+- The handoff book still has items to do and to decide, each numbered and labelled with a status; because this machine is in use, their content is not listed here.
+- The test instance is only a prepared configuration, not deployed yet.
 - The incident at the starting point has no root-cause conclusion.
 
 ## The same principles in another setting
@@ -142,7 +136,7 @@ The former trusts network location; the latter does not, and verifies identity i
 - 13 design decisions, a 13-step rebuild, 5 fixed stages, 20 chapters, 51 FAQ entries, 4 incident records (handoff book).
 - The guide has 38 pages and 7 routes (guide).
 - The access-control verification script passed all 80 checks, run on the host itself (handoff book).
-- The ops tool is about 13 thousand lines of PowerShell; 626 assertion calls, which is a static count that I did not execute; all 26 non-merge commits carry an AI co-author trailer; the git history spans only two days (project inventory record).
+- The ops tool is about 13 thousand lines; 626 assertion calls, which is a static count that I did not execute; all 26 non-merge commits carry an AI co-author trailer; the git history spans only two days (project inventory record).
 - On the control-plane side: about 31 thousand lines, 1,091 test functions (a count, not a pass count), 50 decision records, a policy table of 24 categories and 77 rules, a 15-second reconcile cycle, a 60-second identity assertion (project inventory record, static re-check).
 
 ## What a senior engineer would ask
@@ -156,5 +150,5 @@ Yes. Every backend has to know its prefix, and browser login flows can fail unde
 **Why not trust the progress file?**
 My reasoning: between two runs the machine's state may have been changed by hand. Re-verifying earlier stages before each step costs some speed and buys a tool that will not carry on from a wrong premise.
 
-**The tool has never been installed on the production machine. Does any of this count?**
-The design and the documents count; "the rebuild is finished" does not. That is why it is written in three states, being verified, not verified and not tested, rather than as done.
+**The rebuild is still being verified on the production machine. Does any of this count?**
+The design and the documents count; "the rebuild is finished" does not. That is why every route in the handoff book carries a status (being verified, not verified, not tested) rather than being written up as done.

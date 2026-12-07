@@ -1070,8 +1070,8 @@
         "en": "Rebuilding a lab server around a single entry: the design is done, the rebuild is not"
       },
       "summary": {
-        "zh": "單一入口、多層來源圍籬、後端只聽本機；機密只放設定檔；13 步重架收成 5 個會自己重查的階段；20 章的交接書。也照實寫還沒做到的：排程備份與還原演練、在真實伺服器完整安裝、自動告警。",
-        "en": "One entry, layered source filtering, backends on localhost only; secrets only in config files; a 13-step rebuild folded into 5 stages that re-check themselves; a 20-chapter handoff book. And, stated plainly, what is not done: scheduled backups and a restore drill, a full install on a real server, automatic alerting."
+        "zh": "單一入口、多層來源圍籬、後端只聽本機；機密只放設定檔；13 步重架收成 5 個會自己重查的階段；20 章的交接書。也照實寫進度：設計與交接做完了，正式機上的重架與備份還原驗證還在進行。",
+        "en": "One entry, layered source filtering, backends on localhost only; secrets only in config files; a 13-step rebuild folded into 5 stages that re-check themselves; a 20-chapter handoff book. And, stated plainly, where it stands: the design and the handoff are done; verifying the rebuild and a backup-and-restore on the production machine is still in progress."
       },
       "date": "2026-12-07",
       "updated": null,
@@ -1081,8 +1081,8 @@
       "refs": { "projects": [], "posts": ["col-dp-1-workflow", "col-dp-3-plugin-sdk", "local-llm-behind-a-tunnel"] },
       "adr": {
         "context": {
-          "zh": "一台實驗室內部伺服器跑自架 Git 服務與研究資料平台，原本每個服務各自對外開埠、靠逐條防火牆規則擋，維運靠批次檔與手動步驟，備份腳本從未成功跑完。一次倉庫讀取錯誤的事件暴露了沒有備份、沒有檔案紀錄、重建腳本會強制結束行程三個缺口。",
-          "en": "An internal lab server ran a self-hosted Git service and the research data platform; each service opened its own port behind firewall rules written one by one, operations relied on batch files and manual steps, and the backup script had never run to completion. A repository read-error incident exposed three gaps: no backup, no file log, and a rebuild script that force-killed processes."
+          "zh": "一台實驗室內部伺服器跑自架 Git 服務與研究資料平台，原本每個服務各自對外開埠、靠逐條防火牆規則擋，維運靠批次檔與手動步驟。一次倉庫讀取錯誤的事件，讓備份、事後追查用的紀錄與重建服務的方式不夠可靠這件事浮上來。",
+          "en": "An internal lab server ran a self-hosted Git service and the research data platform; each service opened its own port behind firewall rules written one by one, and operations relied on batch files and manual steps. A repository read-error incident showed that backup, the logs needed to investigate afterwards, and the way services were rebuilt were not reliable enough."
         },
         "options": [
           {
@@ -1108,8 +1108,8 @@
           "en": "Take the second approach: three fences, the host firewall, the reverse proxy's source allowlist and an optional source check in the application; the network layer decides whether you can connect and the account layer decides who you are; secrets live only in config files kept out of version control, and documents list only variable names; services are supervised as system services. The 13-step rebuild is folded by an ops tool into 5 fixed stages that re-verify earlier stages live before each step, with idempotent actions, third-party installers pinned by SHA-256 and automatic rollback on failure. A migration follows an order in which the old machine is kept offline as the way back, with no upgrades along the way."
         },
         "consequences": {
-          "zh": "有的：20 章的交接書（13 條設計決策、51 題 FAQ、4 則事件紀錄）、一頁一步的導覽、獨立審查的 40 項發現逐項列處置。還沒有的：維運工具尚未在真實伺服器完整安裝；正式機的排程備份與還原演練未完成；沒有自動告警；測試實例未部署；起點的事件沒有根因結論。另一個自用的服務控制平面採同一組原則，但它沒有部署在這台伺服器上。",
-          "en": "In place: a 20-chapter handoff book (13 design decisions, 51 FAQ entries, 4 incident records), a one-step-per-page guide, and 40 findings from an independent review each listed with a disposition. Not in place: the ops tool has not been fully installed on a real server; scheduled backups and a restore drill on the production machine are not done; there is no automatic alerting; the test instance is not deployed; the incident at the start has no root-cause conclusion. A separate personal service control plane follows the same principles, but it is not deployed on this server."
+          "zh": "有的：20 章的交接書（13 條設計決策、51 題 FAQ、4 則事件紀錄）、一頁一步的導覽、獨立審查的 40 項發現逐項列處置。還在進行的：在正式機上驗證重架，以及把備份與從備份還原完整走一次；測試實例未部署；起點的事件沒有根因結論。另一個自用的服務控制平面採同一組原則，但它沒有部署在這台伺服器上。",
+          "en": "In place: a 20-chapter handoff book (13 design decisions, 51 FAQ entries, 4 incident records), a one-step-per-page guide, and 40 findings from an independent review each listed with a disposition. Still in progress: verifying the rebuild on the production machine, and running a backup and a restore from it end to end; the test instance is not deployed; the incident at the start has no root-cause conclusion. A separate personal service control plane follows the same principles, but it is not deployed on this server."
         },
         "evidence": [
           {
