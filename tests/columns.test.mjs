@@ -1,0 +1,61 @@
+// 專欄（data/columns.json）：core/columns.js 的整理與定位、tools/content.mjs 的檢查，以及網站上真的那一份。
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { buildColumns, episodeOf, epLabel } from '../core/columns.js';
+import { buildPosts } from '../core/posts.js';
+import { read, format, validate, validateColumns, FILES } from '../tools/content.mjs';
+
+const post = (id, order, extra = {}) => ({ id, kind: 'research', status: 'planned', title: { zh: `第 ${order} 篇`, en: null }, summary: null,
+  date: null, topics: [], tags: [], langs: [], refs: { projects: [], posts: [] }, series: { id: 's', order }, ...extra });
+const series = (extra = {}) => ({ id: 's', title: { zh: '系列', en: 'Series' }, dek: null, intro: { zh: '介紹', en: 'Intro' }, status: 'ongoing',
+  episodes: ['a', 'b', 'c'], ...extra });
+const raw = () => ({ posts: [post('a', 1), post('b', 2), post('c', 3)] });
+
+test('series keep their episode order and skip what is not on the site', () => {
+  const posts = buildPosts({ posts: [post('a', 1, { status: 'published', date: '2026-12-01', langs: ['zh'] }), post('b', 2), post('c', 3, { status: 'draft' })] });
+  const [s, ...rest] = buildColumns({ series: [series(), series({ id: 'empty', episodes: ['nope'] }), { id: 'x', title: { zh: '' } }] }, posts);
+  assert.equal(rest.length, 0);
+  assert.deepEqual(s.episodes.map(p => p.id), ['a', 'b']);
+  assert.equal(s.title.en, 'Series');
+  assert.equal(s.dek, null);
+  assert.deepEqual(buildColumns(null, posts), []);
+});
+
+test('an episode knows its series, number and neighbours', () => {
+  const posts = buildPosts(raw());
+  const columns = buildColumns({ series: [series()] }, posts);
+  const b = episodeOf(columns, posts.find(p => p.id === 'b'));
+  assert.equal(b.series.id, 's');
+  assert.deepEqual([b.n, b.total, b.prev.id, b.next.id], [2, 3, 'a', 'c']);
+  const a = episodeOf(columns, posts.find(p => p.id === 'a'));
+  assert.equal(a.prev, null);
+  assert.equal(episodeOf(columns, { id: 'other' }), null);
+  assert.equal(epLabel(3), 'Ep.03');
+});
+
+test('the checker wants episodes that exist and point back to their series in order', () => {
+  assert.deepEqual(validateColumns({ series: [series()] }, raw()), []);
+  assert.match(validateColumns({}, raw()).join('\n'), /格式壞了/);
+  const p = raw();
+  p.posts[1].series.order = 5;
+  p.posts.push(post('d', 4));
+  const errors = validateColumns({ series: [series({ id: 's', status: 'paused', title: { zh: '系列', en: '' }, episodes: ['a', 'b', 'c', 'zz'], extra: 1 }),
+    series({ id: 's', episodes: ['a'] })] }, p).join('\n');
+  for (const part of ['代號要是獨一無二', '標題要中英文都填', '狀態要是 ongoing', '不認得的欄位 extra', '「b」：這篇文章的 series 要寫 \\{ "id": "s", "order": 2 \\}',
+    '「zz」：posts.json 裡沒有這篇文章', '一篇只能在一個系列', '文章「第 4 篇」：series 指到系列「s」']) assert.match(errors, new RegExp(part));
+  assert.match(validateColumns({ series: [series({ episodes: [] })] }, raw()).join('\n'), /單集（episodes）要是一個不空/);
+});
+
+test('the site\'s own columns.json is valid, formatted, and its page sits right after writing', () => {
+  const columns = read('columns');
+  assert.equal(format('columns', columns), readFileSync(FILES.columns, 'utf8'));
+  assert.deepEqual(validateColumns(columns, read('posts')), []);
+  const site = read('site');
+  assert.deepEqual(validate(site, read('projects')), []);
+  const ids = site.pages.map(p => p.id);
+  assert.equal(ids.indexOf('column'), ids.indexOf('writing') + 1);
+  const page = site.pages.find(p => p.id === 'column');
+  assert.deepEqual([page.file, page.needs, page.label.zh, page.label.en], ['column.html', 'column', '專欄', 'Column']);
+  assert.match(readFileSync('layout/chapters.js', 'utf8'), /export const SUPPORTS = \[[^\]]*'column'/);
+});

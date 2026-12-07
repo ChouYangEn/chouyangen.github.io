@@ -1,0 +1,37 @@
+/* The column page (column.html, layout/column.js): each series as a large magazine-style block with a numbered episode timeline;
+   and the series bar on an episode's post page (layout/post.js). Only the site's tokens (--ink, --mute, --acc…), so every theme carries it. */
+.series-block { gap: 14px; scroll-margin-top: calc(var(--hdr) + 16px); }
+.series-kicker .k b { color: var(--acc-t); text-transform: uppercase; letter-spacing: .12em; font-size: 12px; }
+.series-title { font-size: 40px; max-width: 22em; }
+.series-dek { color: var(--ink); max-width: 46em; }
+.series-intro { max-width: 52em; }
+.ep-list { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.ep + .ep { border-top: 1px solid var(--line); }
+.ep-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 18px; padding: 18px 0; align-items: start; }
+.ep-n { font-size: 40px; line-height: 1; font-weight: 700; color: var(--faint); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ep-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ep-title { font-size: 19px; line-height: 1.4; font-weight: 700; overflow-wrap: anywhere; }
+.ep-title .badge { margin-left: 8px; }
+a.ep-row .ep-n { color: var(--acc-t); }
+a.ep-row:hover .ep-title { color: var(--acc-t); }
+.ep.is-planned .ep-row { opacity: .55; }
+.ep.is-planned .ep-title { font-weight: 600; }
+@media (max-width: 600px) {
+  .series-title { font-size: 28px; }
+  .ep-row { grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 14px 0; }
+  .ep-n { font-size: 26px; }
+  .ep-title { font-size: 16.5px; }
+}
+
+/* the series bar on a post: series title (back to column.html#<id>), "Ep. n of m", previous and next */
+.series-bar { gap: 10px; }
+.series-bar .row { flex-wrap: wrap; gap: 8px 14px; }
+.series-bar-title { font-weight: 800; }
+.series-bar-title:hover { color: var(--acc-t); }
+.series-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.series-step { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: var(--r-sm); background: var(--soft); min-width: 0; }
+.series-step.next { text-align: right; grid-column: 2; }
+.series-step b { font-size: 15px; overflow-wrap: anywhere; }
+a.series-step:hover b { color: var(--acc-t); }
+.series-step.is-planned { opacity: .55; }
+@media (max-width: 600px) { .series-steps { grid-template-columns: 1fr; } .series-step.next { grid-column: auto; } }

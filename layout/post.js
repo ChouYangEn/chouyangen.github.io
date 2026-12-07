@@ -1,15 +1,18 @@
 // Site layout — one post (post.html?id=…): the title and facts, for a curated note the source card before the text, for a research post the ADR
-// summary card (context, options, decision, consequences, evidence) before the text, a line when the text is in the other language, the body
+// summary card (context, options, decision, consequences, evidence) before the text, for an episode of a column series (data/columns.json) a
+// series bar (the series, back to column.html#<id>, "Ep. n of m", previous and next episode), a line when the text is in the other language, the body
 // (core/markdown.js through site.postBody, no innerHTML), then related work and posts. A planned post says it is planned;
 // a missing body says the text is not up yet; an unknown id says there is no such post.
 import { loadSite } from '../core/site.js';
+import { loadColumns, episodeOf } from '../core/columns.js';
 import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, badge, kindOf, topicName, postRow, postHref, extra, iconBox, keepTheme, adrCard } from './chapters.js';
 
 const site = await loadSite(LOAD);
-mountChrome(site, { pageId: 'writing' });
+const post = site.post(new URLSearchParams(location.search).get('id') ?? '');
+const episode = post?.series ? episodeOf(await loadColumns(site), post) : null;
+mountChrome(site, { pageId: episode ? 'column' : 'writing' });   // an episode of a column series belongs to the column page
 mountElevator(site, []);
 const main = document.getElementById('main');
-const post = site.post(new URLSearchParams(location.search).get('id') ?? '');
 let drawn = 0;   // a newer render (language switch) wins over an older body still loading
 
 async function render() {
@@ -50,7 +53,7 @@ async function render() {
   // the body: fetched and rendered by core; planned and missing say so in words
   const bodyTile = el('article', { class: 't c4 post-body', 'aria-labelledby': 'post-h' }, el('div', { class: 'prose' }, el('p', { class: 'k' }, '…')));
   const related = relatedTiles(t);
-  paint([head, sourceCard, post.adr && adrCard(site, post.adr), bodyTile, ...related, el('div', { class: 'sec-h' }, back)]);
+  paint([head, episode && seriesBar(t), sourceCard, post.adr && adrCard(site, post.adr), bodyTile, ...related, el('div', { class: 'sec-h' }, back)]);
   const body = await site.postBody(post, { postUrl: id => postHref({ id }) });
   if (run !== drawn) return;
   const mail = extra(site).contact?.email;
@@ -61,6 +64,21 @@ async function render() {
     post.kind === 'note' && typeof mail === 'string' && mail.includes('@') && el('p', { class: 'post-foot' }, t(copy.takedown), el('a', { href: `mailto:${mail}` }, mail)));
   bodyTile.replaceChildren(prose);
   keepTheme(bodyTile);
+}
+
+/** The series bar: the series title (a link back to its block on the column page), "Ep. n of m", and the previous and next episodes (planned ones faded, not links). */
+function seriesBar(t) {
+  const { series, n, total, prev, next } = episode;
+  const step = (p, cls, key) => {
+    const parts = [el('span', { class: 'k' }, t(copy[key])), el('b', {}, t(p.title)), p.planned && badge(site, 'planned', 'soft')];
+    return p.planned ? el('div', { class: `series-step ${cls} is-planned` }, ...parts) : el('a', { class: `series-step ${cls}`, href: postHref(p) }, ...parts);
+  };
+  return el('nav', { class: 't c4 series-bar', 'aria-label': t(copy.seriesKicker) },
+    el('div', { class: 'row' },
+      el('span', { class: 'k' }, t(copy.seriesKicker)),
+      el('a', { class: 'series-bar-title', href: `column.html#${series.id}` }, t(series.title)),
+      el('span', { class: 'k mono' }, t(copy.epOf, { n, m: total }))),
+    (prev || next) && el('div', { class: 'series-steps' }, prev && step(prev, 'prev', 'prevEp'), next && step(next, 'next', 'nextEp')));
 }
 
 function relatedTiles(t) {

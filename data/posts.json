@@ -307,6 +307,437 @@
       "tags": [],
       "langs": [],
       "refs": { "projects": [], "posts": [] }
+    },
+    {
+      "id": "col-ai-1-sdk",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "起點：一個把各家 LLM API 收成一套的 SDK",
+        "en": "The starting point: an SDK that folds every LLM API into one"
+      },
+      "summary": {
+        "zh": "從「少寫三種呼叫方式」開始，十一個月後才發現難的不是統一成功的格式，而是分清楚失敗的意義：同樣是 429，只有一種該換來源。",
+        "en": "It began as \"write three call styles once\". Eleven months later the hard part turned out to be not the format of success but the meaning of failure: two kinds of 429, and only one of them means \"switch source\"."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["LLM", "SDK", "Python", "error handling"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["synox", "llm-gateway"], "posts": ["col-ai-2-login"] },
+      "series": { "id": "ai-harness", "order": 1 },
+      "adr": {
+        "context": {
+          "zh": "三家官方 SDK 的呼叫方式都不同。下游的 agent 主機需要多輪訊息、工具呼叫、token 用量、可指定的 base_url 與可測試的錯誤，舊的字串進字串出 API 都沒有；來源也越來越多（本機伺服器、API 金鑰、公司閘道、訂閱制 CLI）。",
+          "en": "The three official SDKs are all called differently. A downstream agent host needed multi-turn messages, tool calls, token usage, a configurable base_url and testable errors, none of which the old string-in, string-out API had; and the sources kept multiplying (local servers, API keys, a company gateway, subscription CLIs)."
+        },
+        "options": [
+          {
+            "name": { "zh": "繼續包官方 SDK，加上工具呼叫", "en": "Keep wrapping the official SDKs and add tool calling" },
+            "tradeoff": {
+              "zh": "省事、跟得上新功能；但相容端點只保證 /chat/completions 的形狀，一 import 就載入三家 SDK，測試得 mock 別人的 SDK。",
+              "en": "Least work and new features arrive for free; but compatible endpoints only promise the /chat/completions shape, an import loads three SDKs, and tests must mock someone else's SDK."
+            }
+          },
+          {
+            "name": {
+              "zh": "自己打 HTTP（標準函式庫），以 Chat Completions 形狀為共通格式",
+              "en": "Speak HTTP directly (standard library) with the Chat Completions shape as the common format"
+            },
+            "tradeoff": {
+              "zh": "一條路徑通吃相容端點、測試可注入假 HTTP；代價是 SSE、工具呼叫片段、各家錯誤內文都要自己維護，沒有連線池與內建重試。",
+              "en": "One path covers every compatible endpoint and tests can inject a fake HTTP layer; the cost is maintaining SSE, tool-call fragments and every provider's error bodies, with no connection pool or built-in retries."
+            }
+          },
+          {
+            "name": { "zh": "以 OpenAI Responses API 為共通格式", "en": "Use the OpenAI Responses API as the common format" },
+            "tradeoff": { "zh": "功能最新；但只有 OpenAI 自己吃這個格式。", "en": "Newest features, but only OpenAI speaks it." }
+          }
+        ],
+        "decision": {
+          "zh": "0.5 起新路徑自己打 HTTP：OpenAI、Gemini、本機伺服器共用 /chat/completions，Anthropic 走原生 Messages API。錯誤收成 16 種 ErrorKind，備援只看種類不看狀態碼；router 預設關閉，預設只有額度用完、金鑰失效、429 重試後仍失敗才換來源，trust 永不觸發。舊的公開 API 一字不改。",
+          "en": "From 0.5 the new path speaks HTTP itself: OpenAI, Gemini and local servers share /chat/completions, Anthropic uses its native Messages API. Errors become 16 ErrorKinds, and fallback looks at the kind, not the status code; the router is off by default and by default switches only on quota exhausted, invalid key, or a 429 that still fails after retries, while trust never triggers. The old public API is unchanged."
+        },
+        "consequences": {
+          "zh": "好處：新模組 import 不載入任何 SDK（有測試鎖住）、離線測試不靠 mock 函式庫。代價：三代 API 並存而且能力不對等（新路徑沒有網路搜尋、摘要壓縮、批次）；分類靠比對錯誤內文，19 處標為推測；0.6 的 adapter 只對假伺服器測過，真服務的人工驗證清單至今未勾，版本停在 0.6.0a5。",
+          "en": "Gains: importing the new modules loads no SDK (locked by a test), and offline tests need no mocking library. Costs: three generations of API coexist with unequal abilities (no web search, summarising or batching on the new path); classification matches error text, with 19 places marked as assumed; the 0.6 adapters have only run against fake servers, the manual real-service checklist is still unticked, and the version stays at 0.6.0a5."
+        },
+        "evidence": [
+          {
+            "label": { "zh": "原始碼：ChouYangEn/ntu_easy_llm", "en": "Source: ChouYangEn/ntu_easy_llm" },
+            "url": "https://github.com/ChouYangEn/ntu_easy_llm"
+          },
+          {
+            "label": {
+              "zh": "repo 內：docs/AGENT_NOTES-2026-11-10.md（下游需求盤點與「沒做」清單）",
+              "en": "In the repo: docs/AGENT_NOTES-2026-11-10.md (downstream requirements and the \"not built\" list)"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "repo 內：docs/design/20261123-v06-architecture.md（0.6 介面與各家差異，含「推測」標記）",
+              "en": "In the repo: docs/design/20261123-v06-architecture.md (0.6 interfaces and provider differences, with \"assumed\" marks)"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "repo 內：HumanTestList.md（真服務待測清單，未勾）",
+              "en": "In the repo: HumanTestList.md (real-service checklist, unticked)"
+            },
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "col-ai-2-login",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "訂閱當 API：借官方 CLI 的登入，呼叫 Claude／ChatGPT／Copilot",
+        "en": "Subscriptions as an API: borrowing the official CLIs' sign-in for Claude, ChatGPT and Copilot"
+      },
+      "summary": {
+        "zh": "三個套件裡沒有一行 OAuth：它們用 subprocess 驅動已登入的官方命令列工具。這篇講為什麼選這條路、兩支沒在真的 CLI 上驗證過，以及我自己一個還沒交代的矛盾。",
+        "en": "There is not one line of OAuth in the three packages: they drive the already signed-in official CLIs through subprocess. Why that route, why two of them were never verified against the real CLI, and one contradiction of my own that is still unaccounted for."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["Claude Code", "CLI", "subscription", "Python"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["ai-cli-wrappers"], "posts": ["col-ai-1-sdk", "col-ai-3-timer"] },
+      "series": { "id": "ai-harness", "order": 2 },
+      "adr": {
+        "context": {
+          "zh": "SDK 的預設來源是按量計費的 API 金鑰，但 Claude、ChatGPT、Copilot 的訂閱已經在付。各家都推出了裝在本機、用自己帳號登入、有非互動模式的官方命令列工具。",
+          "en": "The SDK defaults to usage-billed API keys, while subscriptions to Claude, ChatGPT and Copilot are already being paid. Each vendor shipped an official command-line tool that is installed locally, signed in with one's own account and has a non-interactive mode."
+        },
+        "options": [
+          {
+            "name": {
+              "zh": "讀出官方 CLI 存的 OAuth 憑證，自己打 API",
+              "en": "Read the OAuth credential the official CLI stores and call the API directly"
+            },
+            "tradeoff": {
+              "zh": "最快最輕；但我當時對 Anthropic 條款的判讀是明確禁止，OpenAI 文件稱該檔「跟密碼一樣」。",
+              "en": "Fastest and lightest; but my reading of Anthropic's terms at the time was \"explicitly prohibited\", and OpenAI's documentation treats that file as being as sensitive as a login secret."
+            }
+          },
+          {
+            "name": { "zh": "自己實作 OAuth 用戶端", "en": "Implement an OAuth client of my own" },
+            "tradeoff": {
+              "zh": "不依賴官方 CLI；但等於冒充官方用戶端，還得自己保管與刷新憑證。沒有做。",
+              "en": "No dependency on the official CLI; but it amounts to impersonating the official client and means storing and refreshing credentials myself. Not done."
+            }
+          },
+          {
+            "name": {
+              "zh": "用 subprocess 驅動官方 CLI 的非互動模式",
+              "en": "Drive the official CLI's non-interactive mode through subprocess"
+            },
+            "tradeoff": {
+              "zh": "授權責任留在官方程式、我不持有憑證；代價是慢、受限於 CLI 的旗標、輸出格式一改就壞。",
+              "en": "Authorisation stays with the vendor's program and I hold no credential; the cost is speed, being limited to the CLI's flags, and breaking when the output format changes."
+            }
+          },
+          {
+            "name": { "zh": "使用 API 金鑰", "en": "Use an API key" },
+            "tradeoff": {
+              "zh": "最沒有爭議、按量付費；這條路一直保留（auth=\"apikey\"）。",
+              "en": "Least controversial and billed per use; this route has always been kept (auth=\"apikey\")."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "驅動官方 CLI：claude -p、codex exec --json、copilot -p -s。三個套件不實作 OAuth、不讀不存憑證；Claude 那支只增減子行程的環境變數來確保走訂閱，預設工具全關。三者共用一組 ask() 介面與一張照實填寫的能力表。",
+          "en": "Drive the official CLIs: claude -p, codex exec --json, copilot -p -s. The three packages implement no OAuth and neither read nor store credentials; the Claude one only adds or removes environment variables in the child process to make sure the subscription is used, with tools off by default. All three share one ask() interface and a capability table filled in truthfully."
+        },
+        "consequences": {
+          "zh": "好處：不持有任何憑證，介面一致，SDK 可以把它們當成「只能聊天」的來源。代價：錯誤分類靠比對文字；Codex 無法把工具全關、Copilot 的 prompt 走命令列；Codex 與 Copilot 兩支沒在真的 CLI 上驗證過（verified_with_real_cli: False）；隔離模式不是沙箱，10 項真機清單未勾。另有一處未解：下一篇的專案直接讀訂閱憑證去查用量端點，與這裡「不碰憑證」的說法矛盾，尚未寫下立場。",
+          "en": "Gains: no credential is held, the interface is uniform, and the SDK can treat them as \"chat only\" sources. Costs: errors are classified by matching text; Codex cannot switch tools off entirely and Copilot's prompt travels on the command line; the Codex and Copilot wrappers were never verified against the real CLIs (verified_with_real_cli: False); isolated mode is not a sandbox and its 10-item real-machine checklist is unticked. One thing is unresolved: the next episode's project reads the subscription credential directly to query a usage endpoint, contradicting \"does not touch credentials\" here, and no position has been written down."
+        },
+        "evidence": [
+          {
+            "label": { "zh": "原始碼：ChouYangEn/ClaudeLogin", "en": "Source: ChouYangEn/ClaudeLogin" },
+            "url": "https://github.com/ChouYangEn/ClaudeLogin"
+          },
+          {
+            "label": { "zh": "原始碼：ChouYangEn/ChatGPTLogin", "en": "Source: ChouYangEn/ChatGPTLogin" },
+            "url": "https://github.com/ChouYangEn/ChatGPTLogin"
+          },
+          {
+            "label": { "zh": "原始碼：ChouYangEn/GithubCopilotLogin", "en": "Source: ChouYangEn/GithubCopilotLogin" },
+            "url": "https://github.com/ChouYangEn/GithubCopilotLogin"
+          },
+          {
+            "label": {
+              "zh": "成本數字：ClaudeLogin README 的本機實測表（非可重現基準）",
+              "en": "Cost figures: the measurements table in the ClaudeLogin README (my machine, not a reproducible benchmark)"
+            },
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "col-ai-3-timer",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "額度用完之後：讓 session 自己接回去",
+        "en": "After the quota runs out: letting a session pick itself back up"
+      },
+      "summary": {
+        "zh": "一個從不偵測「額度用完」的接回工具：重置時間只來自用量端點或人。它怎麼排程、哪三次壞過，以及讓它安靜停擺兩三週的兩美分預算上限。",
+        "en": "A resume tool that never detects \"quota exhausted\": the reset time comes only from a usage endpoint or from a person. How it schedules, the three times it broke, and the two-cent budget cap that quietly kept it out of service for two to three weeks."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["Claude Code", "scheduling", "Windows", "incident"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["ai-cli-wrappers"], "posts": ["col-ai-2-login", "col-ai-4-mvp"] },
+      "series": { "id": "ai-harness", "order": 3 },
+      "adr": {
+        "context": {
+          "zh": "訂閱是 5 小時的滾動視窗，重度工作兩三小時就用完。兩個痛點：視窗重置的時間點不巧；某一場對話被卡住時，人得守著等它恢復再按繼續。",
+          "en": "A subscription is a rolling 5-hour window that heavy work uses up in two or three hours. Two pains: the window resets at an awkward time, and when one conversation is stuck a person has to wait around to press continue."
+        },
+        "options": [
+          {
+            "name": {
+              "zh": "一支工具同時管「提早啟動視窗」與「到點接回」",
+              "en": "One tool for both \"start the window early\" and \"resume on time\""
+            },
+            "tradeoff": {
+              "zh": "少一個程式；但「該不該查用量」被迫成為共用規則，實際上曾因此壓住使用者排好的任務。",
+              "en": "One program fewer; but \"should usage be checked\" is forced to become a shared rule, and in practice it once held back a job the user had scheduled."
+            }
+          },
+          {
+            "name": {
+              "zh": "兩支獨立工具：resetter 查用量、自己算時間；resumer 由人給時間、到點就送",
+              "en": "Two separate tools: the resetter checks usage and computes times; the resumer takes a time from a person and sends when it comes"
+            },
+            "tradeoff": {
+              "zh": "職責清楚；代價是重置比宣告晚時白送一次，而且 resumer 不會為額度重試。",
+              "en": "Clear responsibilities; the cost is one wasted send when the reset comes later than announced, and the resumer does not retry for quota."
+            }
+          },
+          {
+            "name": {
+              "zh": "解析限額錯誤訊息來偵測額度用完與重置時間",
+              "en": "Parse the limit error message to detect exhaustion and the reset time"
+            },
+            "tradeoff": {
+              "zh": "不用人填時間；但那是從文字裡猜，沒有採用。",
+              "en": "No person has to fill in a time; but it is guessing from text, and was not adopted."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "兩支獨立工具。resetter 的重置時間來自非公開的用量端點；resumer 的時間由人填，不做用量閘門（加過一週後移除）。排程裡的等待用「下一次觸發」而不是 sleep。2026-10-15 事故之後：接手時繼承權限但永不繼承 bypass、只接管閒置且由人開的對話、成敗看結果 JSON 不看結束碼、接手前先存 git 快照。",
+          "en": "Two separate tools. The resetter's reset time comes from an undocumented usage endpoint; the resumer's time is supplied by a person, with no usage gate (added, then removed a week later). Waiting under the scheduler uses \"the next trigger\", not sleep. After the incident of 2026-10-15: a take-over inherits permissions but never bypass, only idle conversations opened by a person are taken over, success is judged from the result JSON rather than the exit code, and a git snapshot is saved first."
+        },
+        "consequences": {
+          "zh": "好處：兩邊規則不互相污染，失敗看得見。代價：不能偵測額度用完、一次只送一句 continue、沒有下一步（schema 裡的 after 欄位未實作）；依賴非公開端點與直接讀取訂閱憑證；接管仍是殺行程；只支援 Windows。單次預算上限 US$0.02 曾讓每日探針自 2026-11-14 起間歇失敗、11-26 起每次失敗，12-01 才修（成本由約 US$0.00025 變成約 US$0.03）。",
+          "en": "Gains: the two sides' rules do not contaminate each other, and failures are visible. Costs: it cannot detect exhaustion, sends a single continue and has no next step (the after field in the schema is unimplemented); it depends on an undocumented endpoint and on reading the subscription credential directly; a take-over is still killing a process; Windows only. A per-call cap of US$0.02 made the daily probe fail intermittently from 2026-11-14 and every time from 11-26, fixed only on 12-01 (the cost had gone from about US$0.00025 to about US$0.03)."
+        },
+        "evidence": [
+          {
+            "label": { "zh": "原始碼：ChouYangEn/ClaudeTimerResetter", "en": "Source: ChouYangEn/ClaudeTimerResetter" },
+            "url": "https://github.com/ChouYangEn/ClaudeTimerResetter"
+          },
+          {
+            "label": {
+              "zh": "repo 內：docs/design.md（兩支工具的分工、踩過的坑、已知限制）",
+              "en": "In the repo: docs/design.md (the split between the two tools, pitfalls, known limits)"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "repo 內：CHANGELOG.md v1.4.0（安全接管）與 v1.5.3（預算上限）",
+              "en": "In the repo: CHANGELOG.md v1.4.0 (safe take-over) and v1.5.3 (budget cap)"
+            },
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "col-ai-4-mvp",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "少一點機制，夠不夠用：一個刻意不加東西的 Claude Code harness 實驗",
+        "en": "Is less machinery enough? A Claude Code harness experiment that tried not to add any"
+      },
+      "summary": {
+        "zh": "拿掉 DAG、registry、排程器，只留範本、git 與一個紀錄資料夾，然後把每一次撞牆寫下來。四週、68 條紀錄之後的答案：拓撲不需要，邊界與收尾需要得比想像多。",
+        "en": "Remove the DAG, the registry and the scheduler; keep templates, git and a folder of records; then write down every wall you hit. The answer after four weeks and 68 entries: topology is not needed, boundaries and wrap-up are needed far more than expected."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["Claude Code", "agents", "harness", "permissions", "git"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["col-ai-3-timer", "col-ai-5-system"] },
+      "series": { "id": "ai-harness", "order": 4 },
+      "adr": {
+        "context": {
+          "zh": "先前較重的編排工具要先登記專案、宣告指令、產生 DAG、人核可、凍結規格、排程、預檢，才開得了一場 session。實際在做的只有四種事。要驗證的是：少掉這些機制還夠不夠用。",
+          "en": "An earlier, heavier orchestration tool needed a registered project, declared commands, a generated DAG, human approval, a frozen spec, scheduling and pre-checks before one session could open. The actual work was four kinds of task. The question to test: is it still enough without that machinery?"
+        },
+        "options": [
+          {
+            "name": {
+              "zh": "沿用完整的編排機制（DAG、registry、核可、排程器）",
+              "en": "Keep the full orchestration machinery (DAG, registry, approval, scheduler)"
+            },
+            "tradeoff": {
+              "zh": "什麼拓撲都能表達；但日常的一件事變得要想很久。",
+              "en": "Any topology can be expressed; but an everyday task takes a long time to think through."
+            }
+          },
+          {
+            "name": {
+              "zh": "只留範本、git 動作、紀錄資料夾；想加機制先寫下「少了它哪裡痛」",
+              "en": "Keep only templates, git actions and a records folder; before adding machinery, write down \"where it hurts without it\""
+            },
+            "tradeoff": {
+              "zh": "開工快、每個機制都有來歷；代價是要一次一次撞牆，而且確定性程式會越寫越多。",
+              "en": "Fast to start and every mechanism has a history; the cost is hitting walls one at a time, and the deterministic code keeps growing."
+            }
+          },
+          {
+            "name": { "zh": "不做工具，直接用 Claude Code 的原生功能", "en": "Build nothing and use Claude Code's native features" },
+            "tradeoff": {
+              "zh": "零維護；2026-11-09 之後，與原生功能重疊的部分改採這個立場。",
+              "en": "No maintenance; after 2026-11-09 this became the position for every part that overlaps with native features."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "採第二個做法，並守住：不加 DAG、registry、核可狀態機；權限規則只有一份、由每次工具呼叫前的 hook 判斷、壞了就擋；agent 不動目標分支、永不 push，收尾由程式做；一個概念只准有一個答案。例外（額度接回、一路做到完、排程、送出佇列、照步驟往下走）逐一具名放行，只碰人勾過的、不選路。2026-11-09 重新定位為「接線板」。",
+          "en": "Take the second approach and hold these lines: no DAG, registry or approval state machine; one copy of the permission rules, judged by a hook before every tool call, blocking when broken; the agent does not touch the target branch and never pushes, and wrap-up is done by the program; one concept has one answer. Exceptions (quota resume, run to the end, schedules, a submit queue, walking written steps) are let through one by one by name, touching only what a person ticked and never choosing a path. Repositioned as a \"patch board\" on 2026-11-09."
+        },
+        "consequences": {
+          "zh": "好處：四週內沒有任何一條紀錄是因為缺 DAG 而寫的；量測中勾了一路做到完的場次約 11% 真的需要人決定。代價：116 個 Python 檔、約四萬兩千行、近 1,600 個測試、整套約一小時；狀態從逐字稿推斷是最脆弱的一層；判斷器不是沙箱，有已知沒管到的寫法；樣本是單人、以單機 Windows 為主。",
+          "en": "Gains: in four weeks not one entry was written for lack of a DAG; in the measurement about 11% of run-to-the-end runs truly needed a human decision. Costs: 116 Python files, about forty-two thousand lines, close to 1,600 tests, about an hour for the full suite; inferring status from transcripts is the most fragile layer; the guard is not a sandbox and has known uncovered spellings; the sample is one person, mostly one Windows machine."
+        },
+        "evidence": [
+          {
+            "label": { "zh": "原始碼：ChouYangEn/mvpPipelineStudy", "en": "Source: ChouYangEn/mvpPipelineStudy" },
+            "url": "https://github.com/ChouYangEn/mvpPipelineStudy"
+          },
+          {
+            "label": {
+              "zh": "repo 內：docs/findings.md（68 條撞牆紀錄）",
+              "en": "In the repo: docs/findings.md (68 entries of walls hit)"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "repo 內：docs/records/ 2026-11-09 的兩份量測與重新定位紀錄",
+              "en": "In the repo: docs/records/, the two measurements and the repositioning record of 2026-11-09"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "repo 內：docs/design/permissions.md（判斷器與還沒管到的部分）",
+              "en": "In the repo: docs/design/permissions.md (the guard and what it does not cover yet)"
+            },
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "col-ai-5-system",
+      "kind": "research",
+      "status": "published",
+      "title": { "zh": "收成一套系統：給別人用的工具鏈", "en": "Bringing it together: a toolchain for other people to use" },
+      "summary": {
+        "zh": "五個專案排在一起像一條工具鏈，但只有一半是真的依賴。這篇分清楚哪些真的接在一起、別人現在能用什麼、這一年留下的八條做法，和還沒還的驗證欠帳。",
+        "en": "Side by side the five projects look like one toolchain, but only half of that is real dependency. What is really connected, what others can use today, eight practices the year left behind, and the verification debt still owed."
+      },
+      "date": "2026-12-07",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["agents", "architecture", "retrospective"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": ["synox", "ai-cli-wrappers", "llm-gateway"], "posts": ["col-ai-4-mvp"] },
+      "series": { "id": "ai-harness", "order": 5 },
+      "adr": {
+        "context": {
+          "zh": "一年內做了五個相關的專案：多來源 SDK、三個訂閱登入包裝、額度計時器、一個 harness 實驗。它們在時間上重疊，解的問題一個接一個。要決定它們之間怎麼接、哪些該留。",
+          "en": "Five related projects in one year: a multi-source SDK, three subscription sign-in wrappers, a quota timer and a harness experiment. They overlap in time and each picks up the previous one's problem. The decision: how they connect, and which should stay."
+        },
+        "options": [
+          {
+            "name": { "zh": "收成一個框架或 monorepo", "en": "Gather them into one framework or monorepo" },
+            "tradeoff": {
+              "zh": "少重複、一次安裝；但不同東西的規則會被迫共用（計時器的用量閘門是前例）。",
+              "en": "Less duplication and one install; but the rules of different things get forced together (the timer's usage gate is the precedent)."
+            }
+          },
+          {
+            "name": { "zh": "各自獨立，只靠窄介面接", "en": "Keep them separate, connected only by narrow interfaces" },
+            "tradeoff": {
+              "zh": "每一塊可以單獨被換掉；代價是重複（三個登入套件有逐行相同的程式，mvp 把學過的事重寫一遍）。",
+              "en": "Each piece can be replaced alone; the cost is duplication (the three sign-in packages share identical code, and mvp rewrote lessons already learned)."
+            }
+          },
+          {
+            "name": { "zh": "與原生功能重疊的部分停止投入", "en": "Stop investing in whatever overlaps with native features" },
+            "tradeoff": {
+              "zh": "不打輸定的賽跑；但已寫的程式變成只修不加。",
+              "en": "No lost races; but code already written becomes repair-only."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "維持各自獨立：SDK 以選裝 extras 接三個登入套件（只用共同的 ask()），計時器釘版本依賴 ClaudeLogin，mvp 依規定不 import 任何其他 repo、只承接問題不承接程式。與 Claude Code 原生功能重疊的部分進入維護模式。",
+          "en": "Keep them separate: the SDK connects the three sign-in packages as optional extras (using only the shared ask()), the timer depends on a pinned ClaudeLogin, and mvp by rule imports no other repository, inheriting problems but not code. Whatever overlaps with Claude Code's native features goes into maintenance mode."
+        },
+        "consequences": {
+          "zh": "好處：介面窄（一個函式、一張能力表、結束碼、固定形狀的 JSON），每塊可單獨替換。代價與未竟：真服務的人工驗證大多未做；訂閱憑證與用量端點的立場未寫；使用者只有我一個人；部分文件落後於程式。系列維持「連載中」。",
+          "en": "Gains: narrow interfaces (one function, one capability table, exit codes, JSON of a fixed shape), each piece replaceable alone. Costs and unfinished business: most manual real-service verification is not done; the position on the subscription credential and the usage endpoint is unwritten; the only user is me; some documentation lags behind the code. The series stays \"ongoing\"."
+        },
+        "evidence": [
+          {
+            "label": { "zh": "ChouYangEn/ntu_easy_llm", "en": "ChouYangEn/ntu_easy_llm" },
+            "url": "https://github.com/ChouYangEn/ntu_easy_llm"
+          },
+          {
+            "label": { "zh": "ChouYangEn/ClaudeLogin", "en": "ChouYangEn/ClaudeLogin" },
+            "url": "https://github.com/ChouYangEn/ClaudeLogin"
+          },
+          {
+            "label": { "zh": "ChouYangEn/ChatGPTLogin", "en": "ChouYangEn/ChatGPTLogin" },
+            "url": "https://github.com/ChouYangEn/ChatGPTLogin"
+          },
+          {
+            "label": { "zh": "ChouYangEn/GithubCopilotLogin", "en": "ChouYangEn/GithubCopilotLogin" },
+            "url": "https://github.com/ChouYangEn/GithubCopilotLogin"
+          },
+          {
+            "label": { "zh": "ChouYangEn/ClaudeTimerResetter", "en": "ChouYangEn/ClaudeTimerResetter" },
+            "url": "https://github.com/ChouYangEn/ClaudeTimerResetter"
+          },
+          {
+            "label": { "zh": "ChouYangEn/mvpPipelineStudy", "en": "ChouYangEn/mvpPipelineStudy" },
+            "url": "https://github.com/ChouYangEn/mvpPipelineStudy"
+          }
+        ]
+      }
     }
   ]
 }

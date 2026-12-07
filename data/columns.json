@@ -1,0 +1,18 @@
+{
+  "series": [
+    {
+      "id": "ai-harness",
+      "title": { "zh": "讓 AI 更好用：從 SDK 到 harness", "en": "Making AI more usable: from SDK to harness" },
+      "dek": {
+        "zh": "一條照時間走的路：統一各家 API、借訂閱當入口、額度用完自己接回，到一個「少一點機制夠不夠」的 harness 實驗。",
+        "en": "A path in the order it happened: unifying the providers' APIs, borrowing a subscription as the way in, resuming when the quota returns, and a harness experiment asking whether less machinery is enough."
+      },
+      "intro": {
+        "zh": "五篇照做的順序寫，每一篇是一個階段：遇到的問題、比較過的做法、決定與代價、壞掉的地方，以及還沒驗證的事。數字都帶出處；沒在真實服務上跑過的，照實標明。前一篇做不到的，就是下一篇的起點。程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責。",
+        "en": "Five episodes in the order the work was done, each one a stage: the problem, the approaches compared, the decision and its cost, what broke, and what is still unverified. Numbers come with their source, and anything never run against a real service is labelled as such. What one episode could not do is where the next begins. Much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine."
+      },
+      "status": "ongoing",
+      "episodes": ["col-ai-1-sdk", "col-ai-2-login", "col-ai-3-timer", "col-ai-4-mvp", "col-ai-5-system"]
+    }
+  ]
+}
