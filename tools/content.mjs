@@ -127,6 +127,9 @@ export function validate(site, data, root = '.') {
     if (p.category === 'play') bad(!p.added, `${at}：小遊戲（分類 play）不寫加入日期，日期寫在遊戲資料夾的 README（Made: YYYY-MM-DD）`);
     if (p.deep != null) validateDeep(p.deep, at, errors, local);
     if (p.blurb != null) validateBlurb(p.blurb, at, errors);
+    if (p.icon != null) validateIcon(p.icon, at, errors, local);
+    if (p.showcase != null) bad(SHOWCASES.includes(p.showcase), `${at}：showcase 只能是 ${SHOWCASES.join(' 或 ')}`);
+    if (p.members != null) validateMembers(p.members, at, errors, local);
   }
 
   bad(both(site.intro), '網站文字：自我介紹的中文和英文都要填');
@@ -554,6 +557,40 @@ function validateBlurb(b, at, errors) {
     const text = b[lang].trim();
     if (/[\r\n]/.test(text)) errors.push(`${at}：一句閒聊（${lang}）只能有一行`);
     if ([...text].length > BLURB_LIMIT[lang]) errors.push(`${at}：一句閒聊（${lang}）太長了，最多 ${BLURB_LIMIT[lang]} 個字`);
+  }
+}
+
+/** 首頁精選的兩種卡（docs/design/showcase-card-template.md）。 */
+export const SHOWCASES = ['intro', 'bleed'];
+const COLOR = /^#[0-9a-fA-F]{6}$/;
+/** 作品自己的標誌（icon）：logo 檔（.svg／.png／.webp，放網站裡）或 { glyph, fg?, bg? }。不能拿截圖（封面）當標誌。 */
+export function validateIcon(icon, at, errors, local) {
+  if (typeof icon === 'string') {
+    if (!/\.(svg|png|webp)$/i.test(icon)) return errors.push(`${at}：標誌（icon）檔要是 .svg、.png 或 .webp`);
+    if (/^assets\/covers\//.test(icon) || /\/media\//.test(icon)) errors.push(`${at}：標誌（icon）不能用截圖或封面，要用作品自己的 logo`);
+    return local(icon, `${at}的標誌`);
+  }
+  if (!icon || typeof icon !== 'object' || Array.isArray(icon)) return errors.push(`${at}：標誌（icon）要是檔案路徑或 { glyph, fg, bg }`);
+  for (const k of Object.keys(icon)) if (!['glyph', 'fg', 'bg'].includes(k)) errors.push(`${at}：標誌（icon）不認得「${k}」`);
+  if (typeof icon.glyph !== 'string' || !icon.glyph.trim() || [...icon.glyph.trim()].length > 2) errors.push(`${at}：標誌的 glyph 要是一到兩個字`);
+  for (const k of ['fg', 'bg']) if (icon[k] != null && !COLOR.test(icon[k])) errors.push(`${at}：標誌的 ${k} 要像 #2255D6`);
+}
+/** 合集（例如 PersonalToolZoo）裡的每一件：代號、中英標題與簡介、連結；icon、image（真的介面截圖）、version、tags 可選。 */
+export function validateMembers(members, at, errors, local) {
+  if (!Array.isArray(members)) return errors.push(`${at}：members 要是一個清單`);
+  const ids = new Set();
+  for (const m of members) {
+    const mat = `${at}的「${m?.slug ?? '?'}」`;
+    if (!m || typeof m !== 'object') { errors.push(`${at}：members 裡有一筆格式壞了`); continue; }
+    if (!SLUG.test(m.slug ?? '') || ids.has(m.slug)) errors.push(`${mat}：代號要是唯一的小寫英文、數字和 -`);
+    ids.add(m.slug);
+    if (!both(m.title)) errors.push(`${mat}：中文和英文標題都要填`);
+    if (!both(m.summary)) errors.push(`${mat}：中文和英文簡介都要填`);
+    local(m.url, `${mat}的連結`);
+    if (m.image != null) local(m.image, `${mat}的截圖`);
+    if (m.icon != null) validateIcon(m.icon, mat, errors, local);
+    if (m.tags != null && !(Array.isArray(m.tags) && m.tags.every(x => typeof x === 'string' && x.trim()))) errors.push(`${mat}：標籤格式不對`);
+    if (m.version != null && typeof m.version !== 'string') errors.push(`${mat}：version 要是文字`);
   }
 }
 
