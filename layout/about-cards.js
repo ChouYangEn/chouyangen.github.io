@@ -1,6 +1,6 @@
-// Site layout — About: the ability cards, the radar charts and the languages-and-tools table (data: site.json `capabilities` and `radar`,
-// format in core/README.md "關於頁：能力卡與雷達圖"). Each card reads belief → how → examples; anything the owner has not written yet is
-// labelled "to be added", and radar values that are still placeholders are labelled "illustrative" on the chart itself. Draws only.
+// Site layout — About: the ability cards, the radar and the languages-and-tools table (data: site.json `capabilities` and `radar`, format in
+// core/README.md "關於頁：能力卡與雷達圖"). Each card reads belief → how → examples; anything the owner has not written yet is labelled "to be
+// added". The radar is one chart with up to three layers, every score with its evidence; while `draft` is true it carries a badge and the note.
 import { el } from '../core/site.js';
 
 export const words = {
@@ -16,13 +16,18 @@ export const words = {
   deepLinks: { zh: '看專案深潛', en: 'See the project deep dives' },
   todo: { zh: '待補', en: 'To be added' },
   cardTodo: { zh: '這張還在寫', en: 'Still being written' },
-  radarTitle: { zh: '能力與興趣', en: 'Skills and interests' },
-  radarLead: { zh: '兩張圖用同樣的六個軸，一張是我比較會的，一張是我比較想做的。', en: 'Both charts share the same six axes: one for where my skills lean, one for where my interest leans.' },
-  sample: { zh: '示意', en: 'Illustrative' },
-  sampleNote: { zh: '數值還沒填，圖形只是示意，不代表實際程度。', en: 'The values are not filled in yet; the shape is illustrative and does not show real levels.' },
-  numbers: { zh: '看數字', en: 'Show the numbers' },
+  radarTitle: { zh: '能力、投入與興趣', en: 'Skills, time and interest' },
+  radarLead: { zh: '{n} 個軸疊 {k} 層：{names}。指向或點一個軸，看每個分數的依據。', en: '{n} axes, {k} layers: {names}. Point at or tap an axis to see the evidence behind each score.' },
+  draft: { zh: '初稿', en: 'Draft' },
+  asOf: { zh: '資料截至 {date}', en: 'data as of {date}' },
+  inferred: { zh: '推測', en: 'inferred' },
+  layers: { zh: '圖層：按一下隱藏或顯示', en: 'Layers: press to hide or show' },
+  chartLabel: { zh: '雷達圖：軸名稱是按鈕，按了在旁邊顯示三個分數和依據', en: 'Radar chart: the axis names are buttons that show the three scores and their evidence' },
+  pickAxis: { zh: '指向、點或用 Tab 選一個軸；方向鍵換軸。', en: 'Point at, tap or Tab to an axis; arrow keys move between axes.' },
+  from: { zh: '依據作品', en: 'From' },
+  numbers: { zh: '看全部的數字與依據', en: 'Show all the numbers and evidence' },
   axis: { zh: '軸', en: 'Axis' },
-  outOf: { zh: '{v} / {max}', en: '{v} of {max}' },
+  outOf: { zh: '{v} / {max}', en: '{v} / {max}' },
   name: { zh: '名稱', en: 'Name' },
   level: { zh: '熟悉程度', en: 'How well' },
   projects: { zh: '用在哪些作品', en: 'Used in' },
@@ -75,62 +80,138 @@ export function cardTile(site, c, { first = false } = {}) {
         c.todo?.length ? el('div', { class: 'cap-todo' }, c.todo.map(x => todoNote(site, x))) : null) : null));
 }
 
-/* ---------- radar ---------- */
-const W = 440, H = 292, CX = W / 2, CY = 142, R = 96;
+/* ---------- radar: one chart, up to three translucent layers ----------
+   Layer k (in data order) wears --radar-k (about.css: three hues that pass the colour-blind and contrast checks, day and night) plus its own line
+   style and point shape, so a layer is never told by colour alone. The axis names are real buttons laid over the drawing: pointing at, focusing or
+   tapping one shows the three values and their evidence in the panel; the legend buttons hide and show layers. The same numbers and evidence are a
+   table under the chart. State (which axis, which layers are off) survives a language switch. */
+const W = 440, H = 344, CX = W / 2, CY = 172, R = 112;
+const LINE = ['', '7 5', '1.5 5'];                       // solid, dashed, dotted
+const radarState = { active: 0, off: new Set() };
 const point = (i, n, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [CX + r * Math.cos(a), CY + r * Math.sin(a)]; };
 const pts = list => list.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-/** Long axis names go on two lines so the chart stays inside its box on a phone. */
-function wrap(text, max = 14) {
-  if (text.length <= max) return [text];
-  const words = text.split(/(?<=[\s／/])/);
-  if (words.length < 2) return [text];
-  let best = 1, bestDiff = Infinity;
-  for (let i = 1; i < words.length; i++) { const d = Math.abs(words.slice(0, i).join('').length - words.slice(i).join('').length); if (d < bestDiff) { bestDiff = d; best = i; } }
-  return [words.slice(0, best).join('').trim(), words.slice(best).join('').trim()];
+const clamp = (v, max) => Math.max(0, Math.min(max, Number(v) || 0));
+/** The point shape of layer k, centred on (x, y): a circle, a square, a diamond (biggest last in the data, drawn first, so equal values all show). */
+function marker(k, x, y) {
+  if (k === 0) return el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 4.5 });
+  if (k === 1) return el('rect', { x: (x - 5.5).toFixed(1), y: (y - 5.5).toFixed(1), width: 11, height: 11 });
+  return el('polygon', { points: pts([[x, y - 9], [x + 9, y], [x, y + 9], [x - 9, y]]) });
 }
-function chartSvg(site, radar, chart) {
-  const t = v => site.t(v);
-  const n = radar.axes.length, max = radar.max;
-  const label = `${t(chart.label)}${chart.placeholder ? paren(site, t(words.sample)) : ''}${colon(site)}` +
-    radar.axes.map(a => `${t(a.label)} ${site.t(words.outOf, { v: chart.values[a.id], max })}`).join(site.lang === 'zh' ? '、' : ', ');
-  const svg = el('svg', { class: 'radar-svg', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': label });
-  const rings = el('g', { class: 'radar-grid', 'aria-hidden': 'true' });
-  for (let k = 1; k <= max; k++) rings.append(el('polygon', { points: pts(radar.axes.map((_, i) => point(i, n, R * k / max))) }));
-  radar.axes.forEach((_, i) => { const [x, y] = point(i, n, R); rings.append(el('line', { x1: CX, y1: CY, x2: x.toFixed(1), y2: y.toFixed(1) })); });
-  const shape = radar.axes.map((a, i) => point(i, n, R * Math.max(0, Math.min(max, chart.values[a.id])) / max));
-  const area = el('g', { class: `radar-area${chart.placeholder ? ' is-sample' : ''}`, 'aria-hidden': 'true' },
-    el('polygon', { points: pts(shape) }), ...shape.map(([x, y]) => el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 4 })));
-  const labels = el('g', { class: 'radar-labels', 'aria-hidden': 'true' });
-  radar.axes.forEach((a, i) => {
-    const [x, y] = point(i, n, R + 16);
-    const dx = x - CX, anchor = Math.abs(dx) < 1 ? 'middle' : dx > 0 ? 'start' : 'end';
-    const lines = wrap(t(a.label));
-    const top = y < CY - 1 ? y - (lines.length - 1) * 16 - 2 : y > CY + 1 ? y + 12 : y + 5 - (lines.length - 1) * 8;
-    lines.forEach((line, j) => labels.append(el('text', { x: x.toFixed(1), y: (top + j * 16).toFixed(1), 'text-anchor': anchor }, line)));
-  });
-  svg.append(rings, area, labels);
-  if (chart.placeholder) svg.append(el('text', { class: 'radar-stamp', x: CX, y: CY + 8, 'text-anchor': 'middle', 'aria-hidden': 'true' }, t(words.sample)));
-  return svg;
+/** A small key: the layer's line style with its point shape on it. */
+const swatch = k => el('svg', { class: `radar-key k${k + 1}`, viewBox: '0 0 30 14', 'aria-hidden': 'true', focusable: 'false' },
+  el('line', { x1: 2, y1: 7, x2: 28, y2: 7, 'stroke-dasharray': LINE[k] || null }), marker(k, 15, 7));
+const layerName = (site, l) => `${site.t(l.label)}${l.inferred ? paren(site, site.t(words.inferred)) : ''}`;
+const score = (l, a) => l.scores?.[a.id] ?? { value: 0, basis: null, projects: [] };
+
+/** The note under the lead: the draft note while `draft` is true, and the date of the records the evidence was counted from. */
+function noteLine(site, radar) {
+  const parts = [radar.draft && radar.note ? site.t(radar.note) : null, radar.asOf ? site.t(words.asOf, { date: radar.asOf }) : null].filter(Boolean);
+  return parts.length ? el('p', { class: 'radar-note', role: 'note' }, parts.join(' · ')) : null;
 }
-/** The radar tile: the charts side by side (stacked on a phone), the "illustrative" note, and the numbers as a table. */
+/** The radar tile: heading and draft note, the legend, the chart with its axis buttons, the evidence panel, and the table. */
 export function radarTile(site) {
   const radar = site.radar;
-  if (!radar?.axes?.length || !radar.charts?.length) return null;
+  if (!radar?.axes?.length || !radar.layers?.length) return null;
   const t = v => site.t(v);
-  const sample = radar.charts.some(c => c.placeholder);
-  return el('section', { class: 't c4 radar-tile', 'aria-labelledby': 'radar-h' },
+  const { axes, max } = radar;
+  const layers = radar.layers.slice(0, 3);
+  const n = axes.length;
+  if (radarState.active >= n) radarState.active = 0;
+  const outOf = v => site.t(words.outOf, { v, max });
+
+  // the drawing
+  const svg = el('svg', { class: 'radar-svg', viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true', focusable: 'false' });
+  const grid = el('g', { class: 'radar-grid' });
+  for (let k = 1; k <= max; k++) grid.append(el('polygon', { points: pts(axes.map((_, i) => point(i, n, R * k / max))) }));
+  const spokes = axes.map((_, i) => { const [x, y] = point(i, n, R); return el('line', { x1: CX, y1: CY, x2: x.toFixed(1), y2: y.toFixed(1) }); });
+  grid.append(...spokes);
+  const areas = layers.map((l, k) => {
+    const shape = axes.map((a, i) => point(i, n, R * clamp(score(l, a).value, max) / max));
+    return el('g', { class: `radar-layer k${k + 1}`, 'data-layer': l.id },
+      el('polygon', { class: 'area', points: pts(shape), 'stroke-dasharray': LINE[k] || null }),
+      ...shape.map(([x, y]) => marker(k, x, y)));
+  });
+  // invisible wedges: pointing anywhere in an axis's slice picks that axis
+  const wedges = el('g', { class: 'radar-hit' }, axes.map((_, i) => {
+    const half = Math.PI / n, a = -Math.PI / 2 + i * 2 * Math.PI / n, rr = R + 20;
+    const p1 = [CX + rr * Math.cos(a - half), CY + rr * Math.sin(a - half)], p2 = [CX + rr * Math.cos(a + half), CY + rr * Math.sin(a + half)];
+    return el('polygon', { points: pts([[CX, CY], p1, p2]), onPointerenter: () => pick(i) });
+  }));
+  svg.append(grid, ...[...areas].reverse(), wedges);
+
+  // the axis names: buttons placed over the drawing in percent, so they keep their real font size at any width
+  const axisButtons = axes.map((a, i) => {
+    const [x, y] = point(i, n, R + 10);
+    const dx = x - CX, dy = y - CY;
+    const tx = dx > 1 ? 0 : dx < -1 ? -100 : -50, ty = Math.abs(dx) < 1 ? (dy < 0 ? -100 : 0) : -50;
+    const values = layers.map(l => `${layerName(site, l)} ${outOf(score(l, a).value)}`).join(site.lang === 'zh' ? '、' : ', ');
+    return el('button', {
+      type: 'button', class: `radar-axis ${tx === 0 ? 'is-start' : tx === -100 ? 'is-end' : 'is-mid'}`, 'aria-controls': 'radar-detail',
+      'aria-label': `${t(a.label)}${colon(site)}${values}`,
+      style: `left:${(x / W * 100).toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%;transform:translate(${tx}%,${ty}%)`,
+      onClick: () => pick(i), onFocus: () => pick(i), onPointerenter: () => pick(i),
+      onKeydown: e => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        const to = step ? (i + step + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : null;
+        if (to === null) return;
+        e.preventDefault();
+        axisButtons[to].focus();
+      },
+    }, t(a.short ?? a.label));
+  });
+
+  // the evidence panel for the chosen axis
+  const detail = el('div', { class: 'radar-detail', id: 'radar-detail', 'aria-live': 'polite' });
+  const drawDetail = () => {
+    const a = axes[radarState.active];
+    detail.replaceChildren(
+      el('h4', { class: 'radar-detail-h' }, t(a.label)),
+      el('ul', { class: 'radar-rows' }, layers.map((l, k) => {
+        const s = score(l, a);
+        return el('li', { class: `radar-row${radarState.off.has(l.id) ? ' is-off' : ''}` },
+          el('div', { class: 'radar-row-h' }, swatch(k), el('b', {}, layerName(site, l)), el('span', { class: 'radar-v' }, outOf(s.value))),
+          s.basis ? el('p', { class: 'radar-basis' }, t(s.basis)) : null,
+          s.projects?.length ? el('p', { class: 'radar-refs' }, el('span', { class: 'k' }, t(words.from), colon(site)), ...refList(site, s.projects)) : null);
+      })));
+  };
+  function pick(i) {
+    if (i === radarState.active && detail.childElementCount) return;
+    radarState.active = i;
+    spokes.forEach((s, j) => s.classList.toggle('is-on', j === i));
+    axisButtons.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+    drawDetail();
+  }
+
+  // the legend: one toggle per layer
+  const legendButtons = layers.map((l, k) => el('button', {
+    type: 'button', class: 'radar-toggle', 'aria-pressed': String(!radarState.off.has(l.id)),
+    onClick: e => {
+      const off = radarState.off.has(l.id) ? (radarState.off.delete(l.id), false) : (radarState.off.add(l.id), true);
+      e.currentTarget.setAttribute('aria-pressed', String(!off));
+      areas[k].classList.toggle('is-off', off);
+      drawDetail();
+    },
+  }, swatch(k), el('span', {}, layerName(site, l))));
+  layers.forEach((l, k) => areas[k].classList.toggle('is-off', radarState.off.has(l.id)));
+
+  const tile = el('section', { class: 't c4 radar-tile', 'aria-labelledby': 'radar-h' },
     el('div', { class: 'row between radar-head' },
-      el('h3', { class: 'tt', id: 'radar-h' }, t(words.radarTitle), sample ? el('span', { class: 'badge dashed' }, t(words.sample)) : null)),
-    el('p', { class: 'p' }, t(words.radarLead)),
-    sample ? el('p', { class: 'radar-note' }, el('b', {}, t(words.sample)), colon(site), t(words.sampleNote)) : null,
-    el('div', { class: 'radar-charts' }, radar.charts.map(c => el('figure', { class: 'radar' },
-      el('figcaption', {}, el('b', {}, t(c.label)), c.placeholder ? el('span', { class: 'badge dashed' }, t(words.sample)) : null),
-      chartSvg(site, radar, c)))),
+      el('h3', { class: 'tt', id: 'radar-h' }, t(words.radarTitle), radar.draft ? el('span', { class: 'badge dashed' }, t(words.draft)) : null)),
+    el('p', { class: 'p' }, site.t(words.radarLead, { n, k: layers.length, names: layers.map(l => layerName(site, l)).join(site.lang === 'zh' ? '、' : ', ') })),
+    noteLine(site, radar),
+    el('div', { class: 'radar-legend', role: 'group', 'aria-label': t(words.layers) }, legendButtons),
+    el('div', { class: 'radar-body' },
+      el('figure', { class: 'radar', 'aria-label': t(words.chartLabel) }, el('div', { class: 'radar-plot' }, svg, axisButtons),
+        el('figcaption', { class: 'radar-hint' }, t(words.pickAxis))),
+      detail),
     el('details', { class: 'radar-data' }, el('summary', {}, t(words.numbers)),
-      el('div', { class: 'table-wrap' }, el('table', {},
-        el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, t(words.axis)), radar.charts.map(c => el('th', { scope: 'col' }, t(c.label), c.placeholder ? paren(site, t(words.sample)) : '')))),
-        el('tbody', {}, radar.axes.map(a => el('tr', {}, el('th', { scope: 'row' }, t(a.label)),
-          radar.charts.map(c => el('td', {}, site.t(words.outOf, { v: c.values[a.id], max: radar.max }))))))))));
+      el('dl', { class: 'radar-how' }, layers.filter(l => l.hint).map(l => el('div', {}, el('dt', {}, layerName(site, l)), el('dd', {}, t(l.hint))))),
+      el('div', { class: 'table-wrap' }, el('table', { class: 'radar-table' },
+        el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, t(words.axis)), layers.map(l => el('th', { scope: 'col' }, layerName(site, l))))),
+        el('tbody', {}, axes.map(a => el('tr', {}, el('th', { scope: 'row' }, t(a.label)),
+          layers.map(l => { const s = score(l, a); return el('td', { 'data-label': layerName(site, l) }, el('b', { class: 'radar-v' }, outOf(s.value)), s.basis ? el('span', { class: 'radar-basis' }, t(s.basis)) : null); }))))))));
+  pick(radarState.active);
+  return tile;
 }
 
 /* ---------- the languages-and-tools table ---------- */

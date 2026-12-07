@@ -510,19 +510,41 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
     "url": null,
     "placeholder": false }                          // true：整張卡還在寫，畫成虛線待補
 ],
-"radar": {
+"radar": {                                          // 一張雷達圖，最多疊 3 層
   "max": 5,                                         // 每個軸的最大值
-  "axes": [{ "id": "architecture", "label": { "zh": "架構", "en": "Architecture" } }],   // 至少 3 個軸
-  "charts": [
-    { "id": "ability", "label": { "zh": "能力取向", "en": "…" },
-      "values": { "architecture": 3 },              // 每個軸都要有，0 到 max
-      "placeholder": true }                         // true：數值還沒填，圖上寫「示意」、外框畫成虛線
+  "draft": true,                                    // true：標題旁標「初稿」，並把 note 顯示出來；擁有者確認數字後改成 false
+  "note": { "zh": "依專案與紀錄推估的初稿，持續更新", "en": "Draft estimated from projects and records" },   // draft 是 true 時必填
+  "asOf": "2026-12-07",                            // 選填：依據是數哪一天的資料（例如 activity.json 的 generated），畫面上寫「資料截至 …」
+  "axes": [                                         // 3 到 10 個軸（網站用 6 到 8 個，手機上才排得下）
+    { "id": "architecture",
+      "label": { "zh": "系統架構與平台 SDK", "en": "…" },   // 完整名稱：說明面板和表格用
+      "short": { "zh": "架構與 SDK", "en": "Architecture" } }],   // 選填：圖上的短名稱，沒寫就用 label
+  "layers": [                                       // 依序是第 1、2、3 層，顏色、線型、點的形狀跟著順序（實線圓點、虛線方塊、點線菱形）
+    { "id": "ability", "label": { "zh": "能力", "en": "Ability" },
+      "hint": { "zh": "做得多好：…", "en": "…" },    // 選填：這層怎麼估，顯示在「看全部的數字與依據」裡
+      "inferred": false,                            // true：這層是推測，名稱後面自動加「（推測）」
+      "scores": {                                   // 每個軸都要有
+        "architecture": {
+          "value": 4,                               // 0 到 max
+          "basis": { "zh": "…", "en": "…" },        // 依據：一句話，指出是哪些作品、數字或紀錄（必填，不寫就擋）
+          "projects": ["synox", "synox-libs"] } } } // 選填：依據的作品代號，畫面連到作品頁
   ]
 }
 ```
 
-- 標籤要改狀態，只改那一個 `status`；熟悉程度只改那一列的 `level`；雷達圖填好後把 `placeholder` 改成 `false`。
-- `node tools/check-site.mjs` 會檢查：中英文都有、作品代號對得上、狀態與程度只用上面的值、雷達圖每個軸都有值且在範圍內。
+- 標籤要改狀態，只改那一個 `status`；熟悉程度只改那一列的 `level`。
+- 雷達圖改分數：改那一格的 `value`，**同時改 `basis`**，讓依據跟分數對得上。依據只寫 repo 裡找得到的事：作品代號、深潛的成果數字、
+  `data/activity.json` 的天數、卡片上寫的話；推測就放在 `inferred: true` 的那層，或在句子裡寫明。依據裡引用的幾個數字
+  （深潛有幾篇寫了規範、AI 卡標籤數、「好玩的」件數）由 `tests/about-content.test.mjs` 對照資料，資料變了測試會提醒改句子。
+  `data/activity.json` 每天由排程更新，所以活動天數是 `asOf` 那天的快照：只有 activity.json 的 `generated` 等於 `asOf` 時才對照（不同天就略過並說明）；
+  重新數天數時一起改 `asOf`。
+- 擁有者看過、確認數字後，把 `draft` 改成 `false`（`note` 可以留著或拿掉），「初稿」標記和說明就不再顯示。
+- 三層的顏色寫在 `layout/about.css` 的 `--radar-1..3`，每個主題都一樣、日夜各一組，用 dataviz 的配色檢查器驗過（任兩層色盲可分、對每個主題的方塊底色 ≥ 3:1）；
+  要換顏色請重跑檢查。文字一律用主題的字色，不用圖層色。
+- 網站的畫法：軸名稱是按鈕（指向、點、Tab、方向鍵），旁邊的面板顯示三層的分數、依據和作品連結；圖例按鈕可以隱藏或顯示一層；
+  圖下面的表格有全部的數字與依據（給讀螢幕的人與列印）。
+- `node tools/check-site.mjs` 會檢查：中英文都有、作品代號對得上、狀態與程度只用上面的值、雷達圖最多 3 層、每層每個軸都有 0 到 max 的值和依據、
+  `draft` 時有 `note`；舊格式（`charts` 與 `values`）會被擋下並提示改成 `layers`。
 
 ### 作品的深潛分頁（`data/lab-projects.json` 的 `deep`）
 

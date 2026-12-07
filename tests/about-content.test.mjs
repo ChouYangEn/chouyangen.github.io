@@ -1,6 +1,7 @@
-// The About page's ability cards and radar charts in data/site.json (format in core/README.md, "關於頁：能力卡與雷達圖").
+// The About page's ability cards and the three-layer radar in data/site.json (format in core/README.md, "關於頁：能力卡與雷達圖").
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { read, validate, SKILL_STATUS } from '../tools/content.mjs';
 
 const fresh = () => [read('site'), read('projects')];
@@ -37,13 +38,64 @@ test('team details and the ADR card stay marked as to be added', () => {
   assert.ok(card(site, 'tools').rows.every(r => r.level === null), 'levels stay null (to be added) until the owner fills them in');
 });
 
-test('the radar values are placeholders on every axis of both charts', () => {
-  const [site] = fresh();
-  assert.equal(site.radar.charts.length, 2);
-  for (const c of site.radar.charts) {
-    assert.equal(c.placeholder, true);
-    assert.deepEqual(Object.keys(c.values).sort(), site.radar.axes.map(a => a.id).sort());
+test('one radar, three layers: ability, time and an inferred interest; every score has a value and evidence', () => {
+  const [site, data] = fresh();
+  const r = site.radar;
+  assert.deepEqual(r.layers.map(l => l.id), ['ability', 'time', 'interest']);
+  assert.equal(r.layers.find(l => l.id === 'interest').inferred, true, 'interest is labelled as an inference');
+  assert.ok(r.layers.filter(l => l.id !== 'interest').every(l => !l.inferred));
+  assert.ok(r.axes.length >= 6 && r.axes.length <= 8, `6 to 8 axes, got ${r.axes.length}`);
+  for (const a of r.axes) assert.ok(a.short?.zh && a.short?.en, `${a.id} has a short label for the chart`);
+  const slugs = new Set(data.projects.map(p => p.slug));
+  for (const l of r.layers) {
+    assert.deepEqual(Object.keys(l.scores).sort(), r.axes.map(a => a.id).sort(), l.id);
+    for (const [id, s] of Object.entries(l.scores)) {
+      assert.ok(Number.isInteger(s.value * 2) && s.value >= 0 && s.value <= r.max, `${l.id}/${id}: whole or half steps, 0..max`);
+      assert.ok(s.basis.zh.length >= 12 && s.basis.en.length >= 24, `${l.id}/${id}: the evidence is a real sentence`);
+      for (const p of s.projects ?? []) assert.ok(slugs.has(p), `${l.id}/${id}: ${p}`);
+    }
   }
+  assert.equal(r.charts, undefined, 'the old two-chart format is gone');
+});
+
+test('a draft radar carries a visible note; once the owner confirms (draft: false) no note is needed', () => {
+  const [site, data] = fresh();
+  if (site.radar.draft) {   // the owner turns this off after reviewing the numbers (HumanTestList)
+    assert.match(site.radar.note.zh, /初稿/);
+    assert.match(site.radar.note.en, /Draft/);
+  }
+  site.radar.draft = true;
+  delete site.radar.note;
+  assert.match(validate(site, data).join('\n'), /draft 是 true 時要寫說明/);
+  site.radar.draft = false;
+  assert.deepEqual(validate(site, data), [], 'a confirmed radar needs no note');
+});
+
+test('evidence counts quoted in the radar match the data they point at', () => {
+  const [site, data] = fresh();
+  const deep = data.projects.filter(p => p.deep && Object.keys(p.deep).length);
+  const conv = deep.filter(p => (Array.isArray(p.deep.conventions) ? p.deep.conventions.length : p.deep.conventions));
+  const basis = (layer, axis) => site.radar.layers.find(l => l.id === layer).scores[axis].basis.en;
+  assert.match(basis('time', 'leading'), new RegExp(`${conv.length} of the ${deep.length} deep dives`));
+  assert.deepEqual(site.radar.layers.find(l => l.id === 'time').scores.leading.projects.sort(), conv.map(p => p.slug).sort());
+  const play = data.projects.filter(p => p.category === 'play').length;
+  const tools = data.projects.filter(p => p.category === 'tool').length;
+  assert.match(basis('interest', 'games'), new RegExp(`Play has ${play} entries`));
+  assert.equal(play, tools, '"tied with Tools" still holds');
+  const ai = card(site, 'ai-agents').skills;
+  assert.match(basis('ability', 'ai-agents'), new RegExp(`${ai.filter(s => s.status === 'known').length} of the ${ai.length} skill tags`));
+});
+
+// activity.json is refreshed every day by a workflow, so the day counts are a snapshot: they are checked only against the file of radar.asOf.
+test('activity day counts in the time layer match activity.json of the radar date', t => {
+  const [site, data] = fresh();
+  const activity = JSON.parse(readFileSync(new URL('../data/activity.json', import.meta.url), 'utf8'));
+  const days = repo => activity.days.filter(d => d.repos.includes(`ChouYangEn/${repo}`)).length;
+  const basis = (layer, axis) => site.radar.layers.find(l => l.id === layer).scores[axis].basis.en;
+  assert.match(basis('time', 'ai-agents'), new RegExp(`${days('SYNOX')} and ${days('SYNOX_Libs')} of ${activity.days.length} recorded days`));
+  assert.match(basis('time', 'architecture'), new RegExp(`of the ${activity.days.length} recorded days in the last 90, SYNOX was active on ${days('SYNOX')} and SYNOX_Libs on ${days('SYNOX_Libs')}`));
+  assert.match(site.radar.layers.find(l => l.id === 'time').hint.en, new RegExp(`as of ${site.radar.asOf}, ${activity.days.length} recorded days`));
+  assert.match(basis('time', 'dev-tools'), new RegExp(`shunda-ime was active on ${days('shunda-ime')} days, PersonalToolZoo on ${days('PersonalToolZoo')}`));
 });
 
 test('bad cards, tables and radars give readable errors', () => {
@@ -54,21 +106,29 @@ test('bad cards, tables and radars give readable errors', () => {
   card(site, 'teamwork').how.push({ zh: '只有中文', en: '' });
   card(site, 'tools').rows.push({ name: 'Rust', kind: 'language', level: 'guru', projects: [] }, { name: '', kind: 'x', level: null, projects: [] });
   card(site, 'adr-architecture').deep = ['nope'];
-  site.radar.charts[0].values['ai-agents'] = 9;
-  site.radar.charts[1].values.extra = 1;
-  delete site.radar.charts[1].values.leading;
+  const [ability, time, interest] = site.radar.layers;
+  ability.scores['ai-agents'].value = 9;
+  time.scores.extra = { value: 1, basis: { zh: 'x', en: 'x' } };
+  delete time.scores.leading;
+  interest.scores.games.basis = { zh: '只有中文', en: '' };
+  interest.scores.frontend.projects = ['nope2'];
+  site.radar.axes[0].short = { zh: '架構', en: '' };
+  site.radar.asOf = 'yesterday';
+  site.radar.layers.push({ id: 'fourth', label: { zh: '四', en: 'Four' }, scores: {} });
   const errors = validate(site, data).join('\n');
   for (const part of ['找不到作品「nope」', '代號要是獨一無二', '做法（how）每一條的中文和英文都要填', 'level 只能是 null（待補）', '名稱（name）要填', 'kind 只能是',
-    '深潛連結（deep）：找不到作品「nope」', '軸「ai-agents」的值要是 0 到 5 的數字', '「extra」不是任何一個軸', '軸「leading」的值要是 0 到 5']) assert.match(errors, new RegExp(part.replace(/[()]/g, '\\$&')));
+    '深潛連結（deep）：找不到作品「nope」', '軸「ai-agents」的值要是 0 到 5 的數字', '「extra」不是任何一個軸', '軸「leading」沒有分數',
+    '軸「games」要寫依據', '找不到作品「nope2」', '短名稱（short）', '最多 3 層', 'asOf（依據的資料日期）']) assert.match(errors, new RegExp(part.replace(/[()]/g, '\\$&')));
 });
 
-test('the radar may be left out; a broken one is refused', () => {
+test('the radar may be left out; a broken one or the old format is refused', () => {
   const [site, data] = fresh();
   delete site.radar;
   assert.deepEqual(validate(site, data), []);
-  site.radar = { max: 5, axes: [{ id: 'a', label: { zh: 'a', en: 'a' } }], charts: [] };
-  const errors = validate(site, data);
-  assert.equal(errors.length, 2);
+  site.radar = { max: 5, axes: [{ id: 'a', label: { zh: 'a', en: 'a' } }], layers: [] };
+  assert.equal(validate(site, data).length, 2);
+  site.radar = { max: 5, axes: [1, 2, 3].map(i => ({ id: `a${i}`, label: { zh: 'a', en: 'a' } })), charts: [{ id: 'x', values: {} }] };
+  assert.match(validate(site, data).join('\n'), /舊格式的 charts 已經換成 layers/);
   site.radar = 'nope';
   assert.equal(validate(site, data).length, 1);
 });
