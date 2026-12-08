@@ -1,13 +1,12 @@
 {
   "schema": "activity/1",
-  "generated": "2026-12-07",
+  "generated": "2026-12-08",
   "source": "actions",
-  "window": { "from": "2026-09-08", "to": "2026-12-07" },
+  "window": { "from": "2026-09-09", "to": "2026-12-08" },
   "calendar": {
     "from": "graphql",
     "private": false,
     "days": [
-      { "date": "2026-09-08", "count": 4 },
       { "date": "2026-09-11", "count": 4 },
       { "date": "2026-09-16", "count": 3 },
       { "date": "2026-09-17", "count": 11 },
@@ -54,29 +53,73 @@
       { "date": "2026-11-26", "count": 20 },
       { "date": "2026-11-27", "count": 15 },
       { "date": "2026-12-01", "count": 57 },
-      { "date": "2026-12-02", "count": 284 },
+      { "date": "2026-12-02", "count": 290 },
       { "date": "2026-12-03", "count": 31 },
       { "date": "2026-12-04", "count": 292 },
       { "date": "2026-12-05", "count": 34 },
       { "date": "2026-12-06", "count": 4 },
-      { "date": "2026-12-07", "count": 17 }
+      { "date": "2026-12-07", "count": 264 },
+      { "date": "2026-12-08", "count": 1 }
     ]
   },
   "days": [
+    { "date": "2026-09-11", "commits": 4, "releases": 0, "repos": ["ChouYangEn/LINEBotForChurch"] },
     { "date": "2026-09-12", "commits": 12, "releases": 0, "repos": ["ChouYangEn/PersonalToolZoo"] },
+    { "date": "2026-09-16", "commits": 3, "releases": 0, "repos": ["ChouYangEn/LINEBotForChurch"] },
+    { "date": "2026-09-17", "commits": 11, "releases": 0, "repos": ["ChouYangEn/LINEBotForChurch"] },
+    { "date": "2026-09-18", "commits": 1, "releases": 0, "repos": ["ChouYangEn/LINEBotForChurch"] },
+    { "date": "2026-09-20", "commits": 1, "releases": 0, "repos": ["ChouYangEn/LINEBotForChurch"] },
+    { "date": "2026-09-22", "commits": 4, "releases": 0, "repos": ["ChouYangEn/LINEBotForChurch"] },
     { "date": "2026-09-28", "commits": 8, "releases": 0, "repos": ["ChouYangEn/PersonalToolZoo"] },
-    { "date": "2026-10-01", "commits": 57, "releases": 0, "repos": ["ChouYangEn/shunda-ime"] },
-    { "date": "2026-10-02", "commits": 25, "releases": 0, "repos": ["ChouYangEn/shunda-ime"] },
+    { "date": "2026-09-29", "commits": 4, "releases": 0, "repos": ["ChouYangEn/LINEBotForChurch"] },
+    {
+      "date": "2026-09-30",
+      "commits": 23,
+      "releases": 0,
+      "repos": ["ChouYangEn/ChurchWorshipPPTMaker", "ChouYangEn/LINEBotForChurch"]
+    },
+    {
+      "date": "2026-10-01",
+      "commits": 58,
+      "releases": 0,
+      "repos": ["ChouYangEn/ChurchWorshipPPTMaker", "ChouYangEn/shunda-ime"]
+    },
+    {
+      "date": "2026-10-02",
+      "commits": 33,
+      "releases": 0,
+      "repos": ["ChouYangEn/LINEBotForChurch", "ChouYangEn/shunda-ime"]
+    },
     {
       "date": "2026-10-05",
       "commits": 92,
       "releases": 1,
       "repos": ["ChouYangEn/PersonalToolZoo", "ChouYangEn/shunda-ime"]
     },
-    { "date": "2026-10-06", "commits": 9, "releases": 0, "repos": ["ChouYangEn/PersonalToolZoo"] },
-    { "date": "2026-10-07", "commits": 31, "releases": 0, "repos": ["ChouYangEn/shunda-ime"] },
-    { "date": "2026-10-08", "commits": 34, "releases": 0, "repos": ["ChouYangEn/shunda-ime"] },
-    { "date": "2026-10-09", "commits": 6, "releases": 0, "repos": ["ChouYangEn/shunda-ime"] },
+    {
+      "date": "2026-10-06",
+      "commits": 24,
+      "releases": 0,
+      "repos": ["ChouYangEn/LINEBotForChurch", "ChouYangEn/PersonalToolZoo"]
+    },
+    {
+      "date": "2026-10-07",
+      "commits": 68,
+      "releases": 0,
+      "repos": ["ChouYangEn/LINEBotForChurch", "ChouYangEn/shunda-ime"]
+    },
+    {
+      "date": "2026-10-08",
+      "commits": 45,
+      "releases": 0,
+      "repos": ["ChouYangEn/ChurchWorshipPPTMaker", "ChouYangEn/LINEBotForChurch", "ChouYangEn/shunda-ime"]
+    },
+    {
+      "date": "2026-10-09",
+      "commits": 24,
+      "releases": 0,
+      "repos": ["ChouYangEn/LINEBotForChurch", "ChouYangEn/shunda-ime"]
+    },
     { "date": "2026-10-12", "commits": 5, "releases": 0, "repos": ["ChouYangEn/shunda-ime"] },
     {
       "date": "2026-10-13",
@@ -85,34 +128,70 @@
       "repos": ["ChouYangEn/MegaStringComparingToolKit", "ChouYangEn/shunda-ime"]
     },
     { "date": "2026-10-14", "commits": 2, "releases": 0, "repos": ["ChouYangEn/shunda-ime"] },
-    { "date": "2026-10-15", "commits": 15, "releases": 0, "repos": ["ChouYangEn/shunda-ime"] },
+    {
+      "date": "2026-10-15",
+      "commits": 20,
+      "releases": 0,
+      "repos": ["ChouYangEn/LINEBotForChurch", "ChouYangEn/shunda-ime"]
+    },
     { "date": "2026-10-19", "commits": 20, "releases": 0, "repos": ["ChouYangEn/shunda-ime"] },
     { "date": "2026-10-20", "commits": 3, "releases": 1, "repos": ["ChouYangEn/shunda-ime"] },
     { "date": "2026-10-22", "commits": 17, "releases": 0, "repos": ["ChouYangEn/shunda-ime"] },
     { "date": "2026-10-23", "commits": 23, "releases": 0, "repos": ["ChouYangEn/PersonalToolZoo"] },
-    { "date": "2026-10-27", "commits": 28, "releases": 0, "repos": ["ChouYangEn/PersonalToolZoo"] },
+    {
+      "date": "2026-10-27",
+      "commits": 34,
+      "releases": 0,
+      "repos": ["ChouYangEn/ChurchWorshipPPTMaker", "ChouYangEn/LINEBotForChurch", "ChouYangEn/PersonalToolZoo"]
+    },
     { "date": "2026-10-28", "commits": 4, "releases": 0, "repos": ["ChouYangEn/MegaStringComparingToolKit"] },
+    {
+      "date": "2026-11-02",
+      "commits": 18,
+      "releases": 0,
+      "repos": ["ChouYangEn/FastDailyJourneyWriter", "ChouYangEn/LINEBotForChurch"]
+    },
     { "date": "2026-11-03", "commits": 4, "releases": 1, "repos": ["ChouYangEn/MegaStringComparingToolKit"] },
-    { "date": "2026-11-04", "commits": 3, "releases": 0, "repos": ["ChouYangEn/MegaStringComparingToolKit"] },
+    {
+      "date": "2026-11-04",
+      "commits": 6,
+      "releases": 0,
+      "repos": ["ChouYangEn/FastDailyJourneyWriter", "ChouYangEn/MegaStringComparingToolKit"]
+    },
     { "date": "2026-11-06", "commits": 35, "releases": 1, "repos": ["ChouYangEn/usbtether"] },
     {
       "date": "2026-11-09",
-      "commits": 118,
-      "releases": 1,
-      "repos": ["ChouYangEn/MegaStringComparingToolKit", "ChouYangEn/SYNOX"]
+      "commits": 127,
+      "releases": 2,
+      "repos": [
+        "ChouYangEn/FastDailyJourneyWriter",
+        "ChouYangEn/MegaStringComparingToolKit",
+        "ChouYangEn/SYNOX",
+        "ChouYangEn/ntu_easy_llm"
+      ]
     },
     { "date": "2026-11-10", "commits": 30, "releases": 0, "repos": ["ChouYangEn/SYNOX"] },
     {
       "date": "2026-11-12",
-      "commits": 240,
+      "commits": 241,
       "releases": 0,
-      "repos": ["ChouYangEn/PersonalToolZoo", "ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"]
+      "repos": [
+        "ChouYangEn/FastDailyJourneyWriter",
+        "ChouYangEn/PersonalToolZoo",
+        "ChouYangEn/SYNOX",
+        "ChouYangEn/SYNOX_Libs"
+      ]
     },
     {
       "date": "2026-11-13",
-      "commits": 104,
+      "commits": 111,
       "releases": 11,
-      "repos": ["ChouYangEn/PersonalToolZoo", "ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"]
+      "repos": [
+        "ChouYangEn/LocalLLMOutsiderProvider",
+        "ChouYangEn/PersonalToolZoo",
+        "ChouYangEn/SYNOX",
+        "ChouYangEn/SYNOX_Libs"
+      ]
     },
     {
       "date": "2026-11-14",
@@ -124,18 +203,45 @@
     { "date": "2026-11-16", "commits": 67, "releases": 0, "repos": ["ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"] },
     {
       "date": "2026-11-17",
-      "commits": 71,
+      "commits": 72,
       "releases": 1,
-      "repos": ["ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs", "ChouYangEn/shunda-ime"]
+      "repos": [
+        "ChouYangEn/FastDailyJourneyWriter",
+        "ChouYangEn/SYNOX",
+        "ChouYangEn/SYNOX_Libs",
+        "ChouYangEn/shunda-ime"
+      ]
     },
     {
       "date": "2026-11-18",
-      "commits": 122,
+      "commits": 128,
       "releases": 2,
-      "repos": ["ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs", "ChouYangEn/shunda-ime", "ChouYangEn/usbtether"]
+      "repos": [
+        "ChouYangEn/LocalLLMOutsiderProvider",
+        "ChouYangEn/SYNOX",
+        "ChouYangEn/SYNOX_Libs",
+        "ChouYangEn/shunda-ime",
+        "ChouYangEn/usbtether"
+      ]
     },
-    { "date": "2026-11-19", "commits": 156, "releases": 2, "repos": ["ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"] },
-    { "date": "2026-11-23", "commits": 82, "releases": 0, "repos": ["ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"] },
+    {
+      "date": "2026-11-19",
+      "commits": 188,
+      "releases": 2,
+      "repos": ["ChouYangEn/LocalLLMOutsiderProvider", "ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"]
+    },
+    { "date": "2026-11-22", "commits": 1, "releases": 0, "repos": ["ChouYangEn/LocalLLMOutsiderProvider"] },
+    {
+      "date": "2026-11-23",
+      "commits": 133,
+      "releases": 1,
+      "repos": [
+        "ChouYangEn/LocalLLMOutsiderProvider",
+        "ChouYangEn/SYNOX",
+        "ChouYangEn/SYNOX_Libs",
+        "ChouYangEn/ntu_easy_llm"
+      ]
+    },
     {
       "date": "2026-11-24",
       "commits": 77,
@@ -154,6 +260,7 @@
       "releases": 0,
       "repos": ["ChouYangEn/EasyTasksSheet", "ChouYangEn/SYNOX_Libs"]
     },
+    { "date": "2026-11-27", "commits": 15, "releases": 0, "repos": ["ChouYangEn/Auto-Strum"] },
     {
       "date": "2026-12-01",
       "commits": 52,
@@ -162,20 +269,95 @@
     },
     {
       "date": "2026-12-02",
-      "commits": 197,
+      "commits": 277,
       "releases": 0,
-      "repos": ["ChouYangEn/EasyTasksSheet", "ChouYangEn/SYNOX_Libs"]
+      "repos": [
+        "ChouYangEn/Auto-Strum",
+        "ChouYangEn/EasyTasksSheet",
+        "ChouYangEn/SYNOX_Libs",
+        "ChouYangEn/ntu_easy_llm"
+      ]
     },
-    { "date": "2026-12-03", "commits": 12, "releases": 0, "repos": ["ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"] },
+    {
+      "date": "2026-12-03",
+      "commits": 26,
+      "releases": 0,
+      "repos": [
+        "ChouYangEn/Auto-Strum",
+        "ChouYangEn/LocalLLMOutsiderProvider",
+        "ChouYangEn/SYNOX",
+        "ChouYangEn/SYNOX_Libs"
+      ]
+    },
     {
       "date": "2026-12-04",
-      "commits": 141,
+      "commits": 203,
       "releases": 0,
-      "repos": ["ChouYangEn/PersonalToolZoo", "ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"]
+      "repos": [
+        "ChouYangEn/FastDailyJourneyWriter",
+        "ChouYangEn/LocalLLMOutsiderProvider",
+        "ChouYangEn/PersonalToolZoo",
+        "ChouYangEn/SYNOX",
+        "ChouYangEn/SYNOX_Libs",
+        "ChouYangEn/ntu_easy_llm"
+      ]
     },
-    { "date": "2026-12-05", "commits": 9, "releases": 0, "repos": ["ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"] }
+    {
+      "date": "2026-12-05",
+      "commits": 23,
+      "releases": 0,
+      "repos": [
+        "ChouYangEn/Auto-Strum",
+        "ChouYangEn/LocalLLMOutsiderProvider",
+        "ChouYangEn/SYNOX",
+        "ChouYangEn/SYNOX_Libs"
+      ]
+    },
+    { "date": "2026-12-06", "commits": 18, "releases": 0, "repos": ["ChouYangEn/Auto-Strum"] },
+    { "date": "2026-12-07", "commits": 74, "releases": 0, "repos": ["ChouYangEn/Auto-Strum"] },
+    { "date": "2026-12-08", "commits": 1, "releases": 0, "repos": ["ChouYangEn/isd_easy_llm_subscription"] }
   ],
   "items": [
+    {
+      "id": "commits:ChouYangEn/isd_easy_llm_subscription:2026-12-08",
+      "type": "commits",
+      "repo": "ChouYangEn/isd_easy_llm_subscription",
+      "count": 1,
+      "url": "https://github.com/ChouYangEn/isd_easy_llm_subscription/commits",
+      "date": "2026-12-08"
+    },
+    {
+      "id": "commits:ChouYangEn/Auto-Strum:2026-12-07",
+      "type": "commits",
+      "repo": "ChouYangEn/Auto-Strum",
+      "count": 74,
+      "url": "https://github.com/ChouYangEn/Auto-Strum/commits",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "commits:ChouYangEn/Auto-Strum:2026-12-06",
+      "type": "commits",
+      "repo": "ChouYangEn/Auto-Strum",
+      "count": 18,
+      "url": "https://github.com/ChouYangEn/Auto-Strum/commits",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "commits:ChouYangEn/Auto-Strum:2026-12-05",
+      "type": "commits",
+      "repo": "ChouYangEn/Auto-Strum",
+      "count": 10,
+      "url": "https://github.com/ChouYangEn/Auto-Strum/commits",
+      "date": "2026-12-05"
+    },
+    {
+      "id": "commits:ChouYangEn/LocalLLMOutsiderProvider:2026-12-05",
+      "type": "commits",
+      "repo": "ChouYangEn/LocalLLMOutsiderProvider",
+      "count": 4,
+      "url": "https://github.com/ChouYangEn/LocalLLMOutsiderProvider/commits",
+      "date": "2026-12-05"
+    },
     {
       "id": "commits:ChouYangEn/SYNOX:2026-12-05",
       "type": "commits",
@@ -191,6 +373,30 @@
       "count": 3,
       "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
       "date": "2026-12-05"
+    },
+    {
+      "id": "commits:ChouYangEn/FastDailyJourneyWriter:2026-12-04",
+      "type": "commits",
+      "repo": "ChouYangEn/FastDailyJourneyWriter",
+      "count": 2,
+      "url": "https://github.com/ChouYangEn/FastDailyJourneyWriter/commits",
+      "date": "2026-12-04"
+    },
+    {
+      "id": "commits:ChouYangEn/LocalLLMOutsiderProvider:2026-12-04",
+      "type": "commits",
+      "repo": "ChouYangEn/LocalLLMOutsiderProvider",
+      "count": 50,
+      "url": "https://github.com/ChouYangEn/LocalLLMOutsiderProvider/commits",
+      "date": "2026-12-04"
+    },
+    {
+      "id": "commits:ChouYangEn/ntu_easy_llm:2026-12-04",
+      "type": "commits",
+      "repo": "ChouYangEn/ntu_easy_llm",
+      "count": 10,
+      "url": "https://github.com/ChouYangEn/ntu_easy_llm/commits",
+      "date": "2026-12-04"
     },
     {
       "id": "commits:ChouYangEn/PersonalToolZoo:2026-12-04",
@@ -217,6 +423,22 @@
       "date": "2026-12-04"
     },
     {
+      "id": "commits:ChouYangEn/Auto-Strum:2026-12-03",
+      "type": "commits",
+      "repo": "ChouYangEn/Auto-Strum",
+      "count": 3,
+      "url": "https://github.com/ChouYangEn/Auto-Strum/commits",
+      "date": "2026-12-03"
+    },
+    {
+      "id": "commits:ChouYangEn/LocalLLMOutsiderProvider:2026-12-03",
+      "type": "commits",
+      "repo": "ChouYangEn/LocalLLMOutsiderProvider",
+      "count": 11,
+      "url": "https://github.com/ChouYangEn/LocalLLMOutsiderProvider/commits",
+      "date": "2026-12-03"
+    },
+    {
       "id": "commits:ChouYangEn/SYNOX:2026-12-03",
       "type": "commits",
       "repo": "ChouYangEn/SYNOX",
@@ -233,11 +455,27 @@
       "date": "2026-12-03"
     },
     {
+      "id": "commits:ChouYangEn/Auto-Strum:2026-12-02",
+      "type": "commits",
+      "repo": "ChouYangEn/Auto-Strum",
+      "count": 76,
+      "url": "https://github.com/ChouYangEn/Auto-Strum/commits",
+      "date": "2026-12-02"
+    },
+    {
       "id": "commits:ChouYangEn/EasyTasksSheet:2026-12-02",
       "type": "commits",
       "repo": "ChouYangEn/EasyTasksSheet",
       "count": 87,
       "url": "https://github.com/ChouYangEn/EasyTasksSheet/commits",
+      "date": "2026-12-02"
+    },
+    {
+      "id": "commits:ChouYangEn/ntu_easy_llm:2026-12-02",
+      "type": "commits",
+      "repo": "ChouYangEn/ntu_easy_llm",
+      "count": 4,
+      "url": "https://github.com/ChouYangEn/ntu_easy_llm/commits",
       "date": "2026-12-02"
     },
     {
@@ -281,6 +519,14 @@
       "date": "2026-12-01"
     },
     {
+      "id": "commits:ChouYangEn/Auto-Strum:2026-11-27",
+      "type": "commits",
+      "repo": "ChouYangEn/Auto-Strum",
+      "count": 15,
+      "url": "https://github.com/ChouYangEn/Auto-Strum/commits",
+      "date": "2026-11-27"
+    },
+    {
       "id": "commits:ChouYangEn/EasyTasksSheet:2026-11-26",
       "type": "commits",
       "repo": "ChouYangEn/EasyTasksSheet",
@@ -311,117 +557,13 @@
       "count": 15,
       "url": "https://github.com/ChouYangEn/shunda-ime/commits",
       "date": "2026-11-25"
-    },
-    {
-      "id": "commits:ChouYangEn/SYNOX_Libs:2026-11-25",
-      "type": "commits",
-      "repo": "ChouYangEn/SYNOX_Libs",
-      "count": 51,
-      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
-      "date": "2026-11-25"
-    },
-    {
-      "id": "release:ChouYangEn/shunda-ime:v0.10.1",
-      "type": "release",
-      "repo": "ChouYangEn/shunda-ime",
-      "tag": "v0.10.1",
-      "url": "https://github.com/ChouYangEn/shunda-ime/releases/tag/v0.10.1",
-      "date": "2026-11-24"
-    },
-    {
-      "id": "commits:ChouYangEn/EasyTasksSheet:2026-11-24",
-      "type": "commits",
-      "repo": "ChouYangEn/EasyTasksSheet",
-      "count": 23,
-      "url": "https://github.com/ChouYangEn/EasyTasksSheet/commits",
-      "date": "2026-11-24"
-    },
-    {
-      "id": "commits:ChouYangEn/shunda-ime:2026-11-24",
-      "type": "commits",
-      "repo": "ChouYangEn/shunda-ime",
-      "count": 37,
-      "url": "https://github.com/ChouYangEn/shunda-ime/commits",
-      "date": "2026-11-24"
-    },
-    {
-      "id": "commits:ChouYangEn/SYNOX_Libs:2026-11-24",
-      "type": "commits",
-      "repo": "ChouYangEn/SYNOX_Libs",
-      "count": 17,
-      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
-      "date": "2026-11-24"
-    },
-    {
-      "id": "commits:ChouYangEn/SYNOX:2026-11-23",
-      "type": "commits",
-      "repo": "ChouYangEn/SYNOX",
-      "count": 38,
-      "url": "https://github.com/ChouYangEn/SYNOX/commits",
-      "date": "2026-11-23"
-    },
-    {
-      "id": "commits:ChouYangEn/SYNOX_Libs:2026-11-23",
-      "type": "commits",
-      "repo": "ChouYangEn/SYNOX_Libs",
-      "count": 44,
-      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
-      "date": "2026-11-23"
-    },
-    {
-      "id": "release:ChouYangEn/SYNOX:v0.2.2-alpha.2",
-      "type": "release",
-      "repo": "ChouYangEn/SYNOX",
-      "tag": "v0.2.2-alpha.2",
-      "url": "https://github.com/ChouYangEn/SYNOX/releases/tag/v0.2.2-alpha.2",
-      "date": "2026-11-19"
-    },
-    {
-      "id": "release:ChouYangEn/SYNOX:v0.2.2-alpha.1",
-      "type": "release",
-      "repo": "ChouYangEn/SYNOX",
-      "tag": "v0.2.2-alpha.1",
-      "url": "https://github.com/ChouYangEn/SYNOX/releases/tag/v0.2.2-alpha.1",
-      "date": "2026-11-19"
-    },
-    {
-      "id": "commits:ChouYangEn/SYNOX:2026-11-19",
-      "type": "commits",
-      "repo": "ChouYangEn/SYNOX",
-      "count": 91,
-      "url": "https://github.com/ChouYangEn/SYNOX/commits",
-      "date": "2026-11-19"
-    },
-    {
-      "id": "commits:ChouYangEn/SYNOX_Libs:2026-11-19",
-      "type": "commits",
-      "repo": "ChouYangEn/SYNOX_Libs",
-      "count": 65,
-      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
-      "date": "2026-11-19"
-    },
-    {
-      "id": "release:ChouYangEn/shunda-ime:v0.10.0-beta.1",
-      "type": "release",
-      "repo": "ChouYangEn/shunda-ime",
-      "tag": "v0.10.0-beta.1",
-      "url": "https://github.com/ChouYangEn/shunda-ime/releases/tag/v0.10.0-beta.1",
-      "date": "2026-11-18"
-    },
-    {
-      "id": "release:ChouYangEn/usbtether:v0.3.0",
-      "type": "release",
-      "repo": "ChouYangEn/usbtether",
-      "tag": "v0.3.0",
-      "url": "https://github.com/ChouYangEn/usbtether/releases/tag/v0.3.0",
-      "date": "2026-11-18"
     }
   ],
   "repos": {
     "ChouYangEn/SYNOX": {
       "url": "https://github.com/ChouYangEn/SYNOX",
       "stars": 0,
-      "pushedAt": "2026-12-05",
+      "pushedAt": "2026-12-07",
       "archived": false,
       "release": {
         "tag": "v0.2.2-alpha.2",
@@ -443,7 +585,7 @@
     "ChouYangEn/SYNOX_Libs": {
       "url": "https://github.com/ChouYangEn/SYNOX_Libs",
       "stars": 0,
-      "pushedAt": "2026-12-05",
+      "pushedAt": "2026-12-07",
       "archived": false,
       "release": null
     },
@@ -493,8 +635,72 @@
         "url": "https://github.com/ChouYangEn/usbtether/releases/tag/v0.3.0",
         "date": "2026-11-18"
       }
+    },
+    "ChouYangEn/ntu_easy_llm": {
+      "url": "https://github.com/ChouYangEn/ntu_easy_llm",
+      "stars": 0,
+      "pushedAt": "2026-12-08",
+      "archived": false,
+      "release": {
+        "tag": "ntu_easy_llm-0.6.0a3",
+        "url": "https://github.com/ChouYangEn/ntu_easy_llm/releases/tag/ntu_easy_llm-0.6.0a3",
+        "date": "2026-11-23"
+      }
+    },
+    "ChouYangEn/ISDPythonFrameworkSDK": {
+      "url": "https://github.com/ChouYangEn/ISDPythonFrameworkSDK",
+      "stars": 0,
+      "pushedAt": "2026-07-16",
+      "archived": false,
+      "release": {
+        "tag": "v0.9.1",
+        "url": "https://github.com/ChouYangEn/ISDPythonFrameworkSDK/releases/tag/v0.9.1",
+        "date": "2026-06-29"
+      }
+    },
+    "ChouYangEn/isd_easy_llm_subscription": {
+      "url": "https://github.com/ChouYangEn/isd_easy_llm_subscription",
+      "stars": 0,
+      "pushedAt": "2026-12-08",
+      "archived": false,
+      "release": null
+    },
+    "ChouYangEn/FastDailyJourneyWriter": {
+      "url": "https://github.com/ChouYangEn/FastDailyJourneyWriter",
+      "stars": 0,
+      "pushedAt": "2026-12-04",
+      "archived": false,
+      "release": null
+    },
+    "ChouYangEn/Auto-Strum": {
+      "url": "https://github.com/ChouYangEn/Auto-Strum",
+      "stars": 0,
+      "pushedAt": "2026-12-07",
+      "archived": false,
+      "release": null
+    },
+    "ChouYangEn/LocalLLMOutsiderProvider": {
+      "url": "https://github.com/ChouYangEn/LocalLLMOutsiderProvider",
+      "stars": 0,
+      "pushedAt": "2026-12-05",
+      "archived": false,
+      "release": null
+    },
+    "ChouYangEn/LINEBotForChurch": {
+      "url": "https://github.com/ChouYangEn/LINEBotForChurch",
+      "stars": 0,
+      "pushedAt": "2026-11-17",
+      "archived": false,
+      "release": null
+    },
+    "ChouYangEn/ChurchWorshipPPTMaker": {
+      "url": "https://github.com/ChouYangEn/ChurchWorshipPPTMaker",
+      "stars": 0,
+      "pushedAt": "2026-10-28",
+      "archived": false,
+      "release": null
     }
   },
-  "totals": { "commits30": 1842, "releases90": 22, "activeRepos30": 7, "repos": 9, "partial": false },
+  "totals": { "commits30": 2228, "releases90": 24, "activeRepos30": 12, "repos": 16, "partial": false },
   "errors": 0
 }
