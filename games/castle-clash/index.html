@@ -2124,7 +2124,10 @@ addEventListener('keydown', e => {
   if (code === 'KeyQ') callKnights();
 });
 addEventListener('keyup', e => keys.delete(e.code));
-addEventListener('blur', () => { keys.clear(); mouseAtk = false; touch.active = false; touch.atk = false; if (state === 'play') pause(); });
+// A window blur pauses only when it means the player left. On a phone a real (trusted) blur also comes mid-play, again and again,
+// from the site's viewer frame handing focus to the page around it, LINE's in-app browser and the iOS toolbars; leaving the app
+// shows up as visibilitychange instead. The ⋯ menu's own blur (promo.js, untrusted) still pauses.
+addEventListener('blur', e => { keys.clear(); mouseAtk = false; if (TOUCH && e.isTrusted) return; touch.active = false; touch.atk = false; if (state === 'play') pause(); });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('pointerdown', e => {
   canvas.focus({ preventScroll: true }); audio();

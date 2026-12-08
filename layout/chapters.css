@@ -540,6 +540,10 @@ html.peek-lock { overflow: hidden; }
 .app-dialog-close[data-default] { background: var(--inv); color: var(--on-inv); }
 .app-dialog-frame { flex: 1; width: 100%; border: 0; background: #fff; }
 @media (max-width: 760px) { .app-dialog { width: 100vw; height: 100dvh; border-radius: 0; } }
+/* 作品在檢視窗裡玩的時候，後面的頁面不跟著被拉、被捲（手機下拉重新整理、回彈） */
+:root:has(.app-dialog[open]) { overflow: hidden; overscroll-behavior: none; }
+.app-dialog, .app-dialog-bar { overscroll-behavior: none; }
+.app-dialog-bar { touch-action: none; }
 
 /* ---------- day/night: the circle reveal (View Transition) ---------- */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

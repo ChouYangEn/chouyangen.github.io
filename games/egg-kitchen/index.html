@@ -2455,7 +2455,10 @@ $('#panelBtn').addEventListener('click', () => document.body.classList.toggle('p
 $('#panelX').addEventListener('click', () => document.body.classList.remove('panel'));
 for (const b of [$('#langHud'), $('#langTitle')]) b.addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('site-lang', lang); } catch { } applyLang(); });
 document.querySelector('[data-daily]').addEventListener('click', () => setTimeout(renderBook, 0));
-addEventListener('blur', () => pause());
+// A window blur pauses only when it means the player left. On a phone a real (trusted) blur also comes mid-play, again and again,
+// from the site's viewer frame handing focus to the page around it, LINE's in-app browser and the iOS toolbars; leaving the app
+// shows up as visibilitychange instead. The ⋯ menu's own blur (promo.js, untrusted) still pauses.
+addEventListener('blur', e => { if (!(COARSE && e.isTrusted)) pause(); });
 for (const el of ['#hud', '#panel', '#senses', '#dialBox', '#acts', '#meter']) $(el).addEventListener('pointerdown', e => e.stopPropagation());
 function applyLang() {
   document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';

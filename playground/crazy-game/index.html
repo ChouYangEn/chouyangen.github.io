@@ -1094,7 +1094,10 @@ document.addEventListener('visibilitychange', () => {
     loop();
   }
 });
-window.addEventListener('blur', () => pause());
+// A window blur pauses only when it means the player left. On a phone a real (trusted) blur also comes mid-play, again and again,
+// from the site's viewer frame handing focus to the page around it, LINE's in-app browser and the iOS toolbars; leaving the app
+// shows up as visibilitychange instead. The ⋯ menu's own blur (promo.js, untrusted) still pauses.
+window.addEventListener('blur', e => { if (!(matchMedia('(pointer: coarse)').matches && e.isTrusted)) pause(); });
 window.addEventListener('resize', resize);
 
 // ---------- input ----------
