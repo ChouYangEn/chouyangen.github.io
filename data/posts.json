@@ -210,7 +210,7 @@
       "topics": ["code"],
       "tags": ["architecture", "design patterns", "trade-offs"],
       "langs": ["zh", "en"],
-      "refs": { "projects": ["design-pattern-palace"], "posts": [] }
+      "refs": { "projects": [], "posts": [] }
     },
     {
       "id": "sample-note",
@@ -298,7 +298,7 @@
       "topics": ["ai", "code"],
       "tags": [],
       "langs": [],
-      "refs": { "projects": ["design-pattern-palace"], "posts": [] }
+      "refs": { "projects": [], "posts": [] }
     },
     {
       "id": "server-setup-notes",
@@ -798,7 +798,7 @@
       "topics": ["code"],
       "tags": ["design patterns", "code smells", "coupling", "Python"],
       "langs": ["zh", "en"],
-      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpp-2-principles"] },
+      "refs": { "projects": [], "posts": ["col-dpp-2-principles"] },
       "series": { "id": "dp-practice", "order": 1 },
       "adr": {
         "context": {
@@ -884,7 +884,7 @@
       "topics": ["code"],
       "tags": ["SOLID", "OCP", "Rule of Three", "MVC", "MVCC"],
       "langs": ["zh", "en"],
-      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpp-1-three-levels", "col-dpp-3-lifetime"] },
+      "refs": { "projects": [], "posts": ["col-dpp-1-three-levels", "col-dpp-3-lifetime"] },
       "series": { "id": "dp-practice", "order": 2 },
       "adr": {
         "context": {
@@ -977,7 +977,7 @@
       "topics": ["code"],
       "tags": ["C++", "C#", "Python", "RAII", "memory", "Observer"],
       "langs": ["zh", "en"],
-      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpp-2-principles", "col-dpp-4-drivers"] },
+      "refs": { "projects": [], "posts": ["col-dpp-2-principles", "col-dpp-4-drivers"] },
       "series": { "id": "dp-practice", "order": 3 },
       "adr": {
         "context": {
@@ -1074,7 +1074,7 @@
       "topics": ["code"],
       "tags": ["event-driven", "data-driven", "functions", "Strategy", "State"],
       "langs": ["zh", "en"],
-      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpp-3-lifetime", "col-dpp-5-practice"] },
+      "refs": { "projects": [], "posts": ["col-dpp-3-lifetime", "col-dpp-5-practice"] },
       "series": { "id": "dp-practice", "order": 4 },
       "adr": {
         "context": {
@@ -1160,7 +1160,7 @@
       "topics": ["code"],
       "tags": ["over-engineering", "testing", "code review", "team"],
       "langs": ["zh", "en"],
-      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpp-4-drivers"] },
+      "refs": { "projects": [], "posts": ["col-dpp-4-drivers"] },
       "series": { "id": "dp-practice", "order": 5 },
       "adr": {
         "context": {
@@ -1243,7 +1243,7 @@
       "topics": ["code"],
       "tags": ["design patterns", "GoF", "UML", "flowchart"],
       "langs": ["zh", "en"],
-      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpa-2-creational"] },
+      "refs": { "projects": [], "posts": ["col-dpa-2-creational"] },
       "series": { "id": "dp-atlas", "order": 1 }
     },
     {
@@ -1260,7 +1260,7 @@
       "topics": ["code"],
       "tags": ["design patterns", "GoF", "creational", "UML"],
       "langs": ["zh", "en"],
-      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpa-1-map", "col-dpa-3-structural"] },
+      "refs": { "projects": [], "posts": ["col-dpa-1-map", "col-dpa-3-structural"] },
       "series": { "id": "dp-atlas", "order": 2 }
     },
     {
@@ -1277,7 +1277,7 @@
       "topics": ["code"],
       "tags": ["design patterns", "GoF", "structural", "UML"],
       "langs": ["zh", "en"],
-      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpa-2-creational", "col-dpa-4-behavioral"] },
+      "refs": { "projects": [], "posts": ["col-dpa-2-creational", "col-dpa-4-behavioral"] },
       "series": { "id": "dp-atlas", "order": 3 }
     },
     {
@@ -1297,7 +1297,7 @@
       "topics": ["code"],
       "tags": ["design patterns", "GoF", "behavioural", "UML"],
       "langs": ["zh", "en"],
-      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpa-3-structural", "col-dpa-5-beyond"] },
+      "refs": { "projects": [], "posts": ["col-dpa-3-structural", "col-dpa-5-beyond"] },
       "series": { "id": "dp-atlas", "order": 4 }
     },
     {
@@ -1317,7 +1317,7 @@
       "topics": ["code"],
       "tags": ["design patterns", "architecture", "resilience", "UML"],
       "langs": ["zh", "en"],
-      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpa-4-behavioral", "col-dpa-6-lookalikes"] },
+      "refs": { "projects": [], "posts": ["col-dpa-4-behavioral", "col-dpa-6-lookalikes"] },
       "series": { "id": "dp-atlas", "order": 5 }
     },
     {
@@ -1337,7 +1337,7 @@
       "topics": ["code"],
       "tags": ["design patterns", "GoF", "comparison", "flowchart"],
       "langs": ["zh", "en"],
-      "refs": { "projects": ["design-pattern-palace"], "posts": ["col-dpa-5-beyond"] },
+      "refs": { "projects": [], "posts": ["col-dpa-5-beyond"] },
       "series": { "id": "dp-atlas", "order": 6 }
     },
     {

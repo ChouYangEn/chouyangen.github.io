@@ -495,7 +495,6 @@
             "synox-libs",
             "infinity-treeview",
             "string-toolkit",
-            "design-pattern-palace",
             "tool-zoo",
             "usbtether",
             "ai-cli-wrappers",
@@ -687,17 +686,10 @@
           "architecture": {
             "value": 4,
             "basis": {
-              "zh": "6 件作品；近 90 天有紀錄的 41 天裡，SYNOX 有 15 天、SYNOX_Libs 有 16 天。",
-              "en": "6 projects; of the 41 recorded days in the last 90, SYNOX was active on 15 and SYNOX_Libs on 16."
+              "zh": "5 件作品；近 90 天有紀錄的 41 天裡，SYNOX 有 15 天、SYNOX_Libs 有 16 天。",
+              "en": "5 projects; of the 41 recorded days in the last 90, SYNOX was active on 15 and SYNOX_Libs on 16."
             },
-            "projects": [
-              "synox",
-              "synox-libs",
-              "infinity-treeview",
-              "string-toolkit",
-              "llm-gateway",
-              "design-pattern-palace"
-            ]
+            "projects": ["synox", "synox-libs", "infinity-treeview", "string-toolkit", "llm-gateway"]
           },
           "ai-agents": {
             "value": 5,
