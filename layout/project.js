@@ -17,7 +17,7 @@ let tab = location.hash === '#deep' ? 'deep' : 'front';
 const words = {
   front: { zh: '給大家看', en: 'For everyone' }, deep: { zh: '給工程師看', en: 'For engineers' },
   deepLead: { zh: '信念 → 機制 → 可驗證的例子。數字一定帶脈絡；沒量過的寫明是怎麼來的。', en: 'Belief → mechanism → a verifiable example. Every number carries its context; unmeasured ones say where they come from.' },
-  members: { zh: '裡面的 {n} 個工具', en: 'The {n} tools inside' },
+  members: { zh: '裡面的 {n} 個{noun}', en: 'The {n} {noun} inside' },
   membersLead: { zh: '點一個看它的原始碼與說明。', en: 'Pick one for its source and README.' },
   downloads: { zh: '下載（Windows 執行檔）', en: 'Download (Windows executables)' },
   shotTodo: { zh: '截圖待補：現在這張是依名稱畫的示意圖。', en: 'Screenshots to come: this picture is drawn from the name.' },
@@ -76,7 +76,7 @@ function render() {
   // a collection's members: the ones with a real screenshot as the full-bleed showcase card, the rest as small tiles with their own mark
   const members = p.members ?? [];
   const memberTiles = members.length ? [
-    el('div', { class: 'sec-h', id: 'members' }, el('div', { class: 'stack' }, el('h2', { class: 'h-sec' }, t(words.members, { n: members.length }))), el('span', { class: 'k' }, t(words.membersLead))),
+    el('div', { class: 'sec-h', id: 'members' }, el('div', { class: 'stack' }, el('h2', { class: 'h-sec' }, t(words.members, { n: members.length, noun: t(p.memberNoun) }))), el('span', { class: 'k' }, t(words.membersLead))),
     ...members.filter(m => m.cover).map(m => showcaseBleed(site, m, { meta: [m.version, (m.tags ?? []).join(' / ')].filter(Boolean).join(' · ') })),
     ...members.filter(m => !m.cover).map(m => el('a', { class: 't mini member', ...linkAttrs(site, m), 'aria-label': withRating(site, m, `${t(copy.source)}：${t(m.title)}`) },
       markRow(site, m), el('b', {}, t(m.title)), el('span', { class: 'p' }, el('span', { class: 'ver' }, m.version ?? ''), m.version ? ' · ' : '', t(m.summary)))),

@@ -82,6 +82,8 @@ export async function loadSite({ activity: withActivity = false, posts: withPost
     external: isExternal(p.url),
     icon: iconOf(p.icon),
     // a collection (e.g. PersonalToolZoo) lists its pieces in members; each becomes a small project-like object the cards can draw
+    // what a collection calls its members (memberNoun: { zh, en }); 工具 / tools unless the collection says otherwise
+    memberNoun: p.memberNoun ?? { zh: '工具', en: 'tools' },
     members: Array.isArray(p.members) ? p.members.map(m => ({ type: 'repo', open: 'page', tags: [], category: p.category, ...m,
       url: new URL(m.url, ROOT).href, external: isExternal(m.url), icon: iconOf(m.icon), cover: m.image ? new URL(m.image, ROOT).href : null, preview: null })) : [],
   }));

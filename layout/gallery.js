@@ -31,7 +31,7 @@ const words = {
   latest: { zh: '最新 {tag}', en: 'latest {tag}' },
   updated: { zh: '{month} 更新', en: 'updated {month}' },
   archived: { zh: '已封存', en: 'Archived' },
-  seeMembers: { zh: '看裡面的 {n} 個工具', en: 'See the {n} tools inside' },
+  seeMembers: { zh: '看裡面的 {n} 個{noun}', en: 'See the {n} {noun} inside' },
   gamesNote: { zh: '每個遊戲怎麼玩、操作方式和你的最佳紀錄，都在遊戲總覽。', en: 'How each one plays, its controls and your best scores are on the games hub.' },
   shot: { zh: '{title} 的畫面截圖', en: 'Screenshot of {title}' },
   shotTodo: { zh: '截圖待補', en: 'Screenshots to come' },
@@ -100,7 +100,7 @@ const tile = p => {
   // a collection (members, e.g. PersonalToolZoo) is one wide tile with its members' marks; it opens its own page, where every member is shown
   const many = p.members?.length ? p.members : null;
   const link = many ? { href: `project.html?id=${p.slug}` } : linkAttrs(site, p);
-  const label = withRating(site, p, many ? `${t(words.seeMembers, { n: many.length })}：${title}` : `${open}：${title}`);
+  const label = withRating(site, p, many ? `${t(words.seeMembers, { n: many.length, noun: t(p.memberNoun) })}：${title}` : `${open}：${title}`);
   const a = el('a', { class: `t item${p.focus || many ? ' c2' : ''}${p.cover ? ' has-shot' : ''}${many ? ' collection' : ''}`, ...link, 'data-peek': title, 'aria-label': label },
     shotOf(p),
     el('div', { class: 'top' }, markRow(site, p), many ? placeOf({ external: false }) : placeOf(p)),
@@ -110,7 +110,7 @@ const tile = p => {
     p.blurb && el('span', { class: 'blurb' }, t(p.blurb)),
     el('span', { class: 'p', style: 'font-size:14px' }, t(p.summary)),
     many && el('span', { class: 'member-strip', 'aria-hidden': 'true' }, many.map(m => iconBox(site, m, 'xs'))),
-    many && el('span', { class: 'k' }, t(words.seeMembers, { n: many.length }), ' →'),
+    many && el('span', { class: 'k' }, t(words.seeMembers, { n: many.length, noun: t(p.memberNoun) }), ' →'),
     shotTodoOf(p));
   a.__peek = () => peekCard(site, p);
   a.__project = p;
@@ -156,11 +156,11 @@ const hardCard = (p, wide = false) => {
     el('p', { class: 'p', style: 'font-size:14px' }, t(p.summary)),
     line ? el('p', { class: 'hard-line' }, el('span', { class: 'k' }, t(words.hardPart)), el('span', {}, line)) : null,
     // the members by mark and short name (the part before the real name in parentheses), so the card says what is inside
-    many && el('a', { class: 'member-chips', href, 'aria-label': `${t(words.seeMembers, { n: many.length })}：${title}` },
+    many && el('a', { class: 'member-chips', href, 'aria-label': `${t(words.seeMembers, { n: many.length, noun: t(p.memberNoun) })}：${title}` },
       many.map(m => el('span', { class: 'member-chip' }, iconBox(site, m, 'xs'), t(m.title).replace(/\s*[（(].*$/, '')))),
     el('div', { class: 'actions' },
       many
-        ? el('a', { class: 'pill pill-dark pill-sm', href }, t(words.seeMembers, { n: many.length }), ' →')
+        ? el('a', { class: 'pill pill-dark pill-sm', href }, t(words.seeMembers, { n: many.length, noun: t(p.memberNoun) }), ' →')
         : el('a', { class: 'pill pill-dark pill-sm', ...linkAttrs(site, p) }, p.type === 'game' ? t(copy.play) : t(copy.openIt), p.external && el('span', { class: 'ext-mark' })),
       many && p.repo && el('a', { class: 'pill pill-line pill-sm', ...linkAttrs(site, p.repo) }, t(words.sourceLink), el('span', { class: 'ext-mark' })),
       p.deep && el('a', { class: 'pill pill-soft pill-sm', href: `${href}#deep` }, t(copy.deepDive))),

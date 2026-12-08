@@ -170,6 +170,7 @@ project.live                // { stars, pushedAt, archived, url, release: { tag,
 - **展示卡**：首頁精選的兩種卡（介紹卡 intro、滿版卡 bleed）是正式樣板，規格、欄位與要／不要寫在 [`docs/design/showcase-card-template.md`](../docs/design/showcase-card-template.md)。
 - **截圖 `cover`**：真的介面截圖。作品牆的卡片有 `cover` 就把它放在卡片最上面（滿版、不淡化；寬卡裁成上緣的一條），標誌照樣在下面；沒有就只有標誌，不另外畫圖。遊戲的 `cover` 是遊戲畫面截圖 `assets/games/<代號>.webp`，遊戲總覽的卡片用同一張。
 - **合集 `members`**：一件作品底下的多個小作品（例如 PersonalToolZoo 的工具）。作品牆只佔一張寬卡（列出成員的標誌），點進作品頁看全部：有真截圖的用滿版卡，其餘用小卡；每個成員連到自己的原始碼資料夾；有 `download` 的成員，作品頁另有一排「下載」按鈕連到它的 GitHub 發佈頁。加一個工具＝在 `members` 加一筆，格式見樣板文件。
+- **成員稱呼 `memberNoun`**（可選）：合集的成員數量旁邊那個名詞，預設「工具／tools」；寫 `"memberNoun": { "zh": "模組", "en": "modules" }` 就變成「看裡面的 13 個模組」（ISDPythonFrameworkSDK 用這個）。中英都要填；作品牆的卡、作品頁標題和無障礙標籤都跟著改。
 - **名稱**（2026-12-07 擁有者）：`title` 寫作品**真的名字**（repo 或產品名）。中文的描述名可以用，但一定把真名放在括號裡，例如「字串比對工具箱（MegaStringComparingToolKit）」；英文直接寫真名。
 - **不放在作品裡的專案**（2026-12-08 擁有者，已說過兩次）：設計模式宮殿（DesignPatternPalace，repo `ChouYangEn/DesignPatternPalace`）**不要**放進 `data/lab-projects.json`，也不要出現在 `data/site.json` 的技能／主題清單、`posts.json` 的 `refs.projects`、`data/activity.json` 裡。專欄（設計模式系列）仍可在文字裡把它當「我的筆記」來引用，但不再連到作品頁；是否把筆記原始碼連結也拿掉，由擁有者決定。
 - **LLM 三件組**（2026-12-08 擁有者）：三個專案各管一件事：`ntu-easy-llm`（API 金鑰，正更名為 isd_easy_llm_apikey）、`ai-cli-wrappers`（訂閱登入，isd_easy_llm_subscription，由 ClaudeLogin、ChatGPTLogin、GithubCopilotLogin 三個套件併成）、`llm-gateway`（本地模型，LocalLLMOutsiderProvider）。三張卡的 slug 不改，都帶 `LLM` 標籤；訂閱卡是三個成員的合集（`focus` 維持 `false`），成員連結在搬遷完成前指向舊 repo。

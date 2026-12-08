@@ -137,6 +137,7 @@ export function validate(site, data, root = '.') {
     if (p.icon != null) validateIcon(p.icon, at, errors, local);
     if (p.showcase != null) bad(SHOWCASES.includes(p.showcase), `${at}：showcase 只能是 ${SHOWCASES.join(' 或 ')}`);
     if (p.members != null) validateMembers(p.members, at, errors, local);
+    if (p.memberNoun != null) bad(both(p.memberNoun), `${at}：成員的稱呼（memberNoun）中文和英文都要填，例如 { "zh": "模組", "en": "modules" }；不改稱呼就整個拿掉（預設是 工具／tools）`);
     validateRating(p.rating, at, errors);
   }
 

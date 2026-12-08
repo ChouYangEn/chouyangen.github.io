@@ -236,3 +236,21 @@ test('a project may say what it is (positioning) and that its screenshots are st
   }
   assert.equal(errors.filter(e => e.includes('id 重複了')).length, 2, 'ids are unique across the upcoming games and the works in progress');
 });
+
+test('memberNoun: only the SDK collection says modules; the field needs zh and en, and the layouts read it with 工具/tools as default', () => {
+  const [site, data] = fresh();
+  const P = slug => data.projects.find(p => p.slug === slug);
+  assert.deepEqual(P('isd-framework-sdk').memberNoun, { zh: '模組', en: 'modules' });
+  for (const slug of ['tool-zoo', 'synox-libs']) assert.equal(P(slug).memberNoun, undefined, `${slug} keeps the default noun`);
+  assert.deepEqual(validate(site, data).filter(e => e.includes('memberNoun')), []);
+  P('tool-zoo').memberNoun = { zh: '模組' };
+  assert.ok(validate(site, data).some(e => e.includes('memberNoun')), 'a half-filled memberNoun is refused');
+  const root = resolve(import.meta.dirname, '..');
+  const siteJs = readFileSync(join(root, 'core/site.js'), 'utf8');
+  assert.match(siteJs, /memberNoun: p\.memberNoun \?\? \{ zh: '工具', en: 'tools' \}/);
+  for (const f of ['layout/gallery.js', 'layout/project.js']) {
+    const src = readFileSync(join(root, f), 'utf8');
+    assert.ok(!/個工具|\{n\} tools/.test(src), `${f} has no hard-coded member noun`);
+    assert.match(src, /noun: t\(p\.memberNoun\)/);
+  }
+});
