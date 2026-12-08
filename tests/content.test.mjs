@@ -206,7 +206,15 @@ test('the LLM trio: three cards tagged LLM, the pack is a collection of three me
   const pack = P('ai-cli-wrappers');
   assert.equal(pack.members.length, 3);
   assert.equal(pack.focus, false);
-  for (const m of pack.members) assert.match(m.url, /^https:\/\/github\.com\/ChouYangEn\//, `${m.slug} links a ChouYangEn repo`);
+  const modules = { claude: 'claude', codex: 'codex', copilot: 'copilot' };
+  for (const m of pack.members) {
+    assert.equal(m.url, `https://github.com/ChouYangEn/isd_easy_llm_subscription/blob/v0.6.0/src/isd_easy_llm_subscription/${modules[m.slug]}.py`, `${m.slug} links its module in the merged repo at the tag`);
+    assert.equal(m.download, 'https://github.com/ChouYangEn/isd_easy_llm_subscription/releases/tag/v0.6.0', `${m.slug} downloads from the v0.6.0 release`);
+    assert.equal(m.version, '0.6.0');
+  }
+  assert.ok(!/正在併|搬遷中/.test(JSON.stringify(pack)) && !/being merged|\(moving\)/.test(JSON.stringify(pack)), 'the merge is done: no "being merged" / "moving" wording left');
+  assert.match(pack.summary.zh, /合併成一個套件（v0\.6\.0）/);
+  assert.ok(pack.deep.evidence.some(e => e.url === 'https://github.com/ChouYangEn/isd_easy_llm_subscription'), 'evidence links the merged repo');
   assert.equal(P('ntu-easy-llm').repo, 'https://github.com/ChouYangEn/ntu_easy_llm', 'the repo is not renamed yet');
   const all = readdirSync(new URL('../data/', import.meta.url)).filter(f => f.endsWith('.json')).map(f => readFileSync(new URL(`../data/${f}`, import.meta.url), 'utf8')).join('\n');
   assert.ok(!/pypi\.org\/project\/(isd|ntu)[-_]easy|pip install (isd|ntu)[-_]easy/i.test(all), 'no PyPI install claim until the packages are published (an unrelated tksheet link in posts.json is fine)');

@@ -3,6 +3,17 @@
     {
       "date": "2026-12-08",
       "text": {
+        "zh": "訂閱登入整合包 isd_easy_llm_subscription 0.6.0：ClaudeLogin、GithubCopilotLogin、ChatGPTLogin 併成一個套件，Claude、Copilot、Codex 三個模組共用同一組介面；wheel 從 GitHub 發佈頁下載。",
+        "en": "isd_easy_llm_subscription 0.6.0: ClaudeLogin, GithubCopilotLogin and ChatGPTLogin are one package now, with Claude, Copilot and Codex modules sharing one interface; the wheel is downloaded from the GitHub release page."
+      },
+      "topics": ["ai"],
+      "category": "ai",
+      "refs": { "projects": ["ai-cli-wrappers"], "posts": [] },
+      "pin": false
+    },
+    {
+      "date": "2026-12-08",
+      "text": {
         "zh": "LLM 工具分成三件：API 金鑰（isd_easy_llm_apikey）、訂閱登入（isd_easy_llm_subscription，三個登入套件合併）、本地模型（llmop）；改名與搬遷進行中。",
         "en": "Split my LLM tools into three: API keys (isd_easy_llm_apikey), subscription logins (isd_easy_llm_subscription, merging the three login packages) and local models (llmop); the renaming and move are in progress."
       },
