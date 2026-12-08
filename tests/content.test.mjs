@@ -31,7 +31,7 @@ test('importing again keeps the existing entry', () => {
   assert.equal(newEntry(data, 'new-one', '<title>Hello</title>').title.zh, 'Hello');
 });
 
-import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { write, inside, brokenLinks, hostableBytes, reserved } from '../tools/content.mjs';
@@ -195,6 +195,21 @@ test('projects and collection members may carry the owner\'s rating: a whole num
   const errors = validate(site, data);
   assert.equal(errors.length, 3, errors.join('\n'));
   assert.ok(errors.every(e => e.includes('推薦（rating）要是 1 到 5 的整數')), errors.join('\n'));
+});
+test('the LLM trio: three cards tagged LLM, the pack is a collection of three members, no PyPI install claims yet', () => {
+  const [, data] = fresh();
+  const P = slug => data.projects.find(p => p.slug === slug);
+  for (const slug of ['ntu-easy-llm', 'ai-cli-wrappers', 'llm-gateway']) {
+    assert.ok(P(slug).tags.includes('LLM'), `${slug} carries the LLM tag`);
+    assert.ok(P(slug).positioning?.zh && P(slug).positioning?.en, `${slug} says what it is`);
+  }
+  const pack = P('ai-cli-wrappers');
+  assert.equal(pack.members.length, 3);
+  assert.equal(pack.focus, false);
+  for (const m of pack.members) assert.match(m.url, /^https:\/\/github\.com\/ChouYangEn\//, `${m.slug} links a ChouYangEn repo`);
+  assert.equal(P('ntu-easy-llm').repo, 'https://github.com/ChouYangEn/ntu_easy_llm', 'the repo is not renamed yet');
+  const all = readdirSync(new URL('../data/', import.meta.url)).filter(f => f.endsWith('.json')).map(f => readFileSync(new URL(`../data/${f}`, import.meta.url), 'utf8')).join('\n');
+  assert.ok(!/pypi\.org\/project\/(isd|ntu)[-_]easy|pip install (isd|ntu)[-_]easy/i.test(all), 'no PyPI install claim until the packages are published (an unrelated tksheet link in posts.json is fine)');
 });
 test('a project may say what it is (positioning) and that its screenshots are still to come (coverTodo); works in progress share the upcoming format', () => {
   const [site, data] = fresh();

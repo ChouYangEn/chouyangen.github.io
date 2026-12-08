@@ -262,8 +262,8 @@
         },
         {
           "text": {
-            "zh": "ClaudeLogin：把官方 Claude Code（另有 Codex、Copilot 版）包成固定輸出和五類結束碼；預設工具全關、用最便宜的模型。",
-            "en": "ClaudeLogin: the official Claude Code (with Codex and Copilot variants) wrapped with fixed output and five exit-code classes; by default tools are off and the cheapest model is used."
+            "zh": "訂閱登入整合包（原 ClaudeLogin 等三個套件）：把官方 Claude Code（另有 Codex、Copilot）包成固定輸出和五類結束碼；預設工具全關、用最便宜的模型。",
+            "en": "The subscription-login pack (formerly ClaudeLogin and two sibling packages): the official Claude Code (with Codex and Copilot) wrapped with fixed output and five exit-code classes; by default tools are off and the cheapest model is used."
           },
           "projects": ["ai-cli-wrappers"]
         },

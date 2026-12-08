@@ -172,6 +172,7 @@ project.live                // { stars, pushedAt, archived, url, release: { tag,
 - **合集 `members`**：一件作品底下的多個小作品（例如 PersonalToolZoo 的工具）。作品牆只佔一張寬卡（列出成員的標誌），點進作品頁看全部：有真截圖的用滿版卡，其餘用小卡；每個成員連到自己的原始碼資料夾；有 `download` 的成員，作品頁另有一排「下載」按鈕連到它的 GitHub 發佈頁。加一個工具＝在 `members` 加一筆，格式見樣板文件。
 - **名稱**（2026-12-07 擁有者）：`title` 寫作品**真的名字**（repo 或產品名）。中文的描述名可以用，但一定把真名放在括號裡，例如「字串比對工具箱（MegaStringComparingToolKit）」；英文直接寫真名。
 - **不放在作品裡的專案**（2026-12-08 擁有者，已說過兩次）：設計模式宮殿（DesignPatternPalace，repo `ChouYangEn/DesignPatternPalace`）**不要**放進 `data/lab-projects.json`，也不要出現在 `data/site.json` 的技能／主題清單、`posts.json` 的 `refs.projects`、`data/activity.json` 裡。專欄（設計模式系列）仍可在文字裡把它當「我的筆記」來引用，但不再連到作品頁；是否把筆記原始碼連結也拿掉，由擁有者決定。
+- **LLM 三件組**（2026-12-08 擁有者）：三個專案各管一件事：`ntu-easy-llm`（API 金鑰，正更名為 isd_easy_llm_apikey）、`ai-cli-wrappers`（訂閱登入，isd_easy_llm_subscription，由 ClaudeLogin、ChatGPTLogin、GithubCopilotLogin 三個套件併成）、`llm-gateway`（本地模型，LocalLLMOutsiderProvider）。三張卡的 slug 不改，都帶 `LLM` 標籤；訂閱卡是三個成員的合集（`focus` 維持 `false`），成員連結在搬遷完成前指向舊 repo。
 - **定位 `positioning`**（選填）：它**是什麼東西**、站在哪一層，例如「輸入法（IME）產品」「Agent loop 產品」「SDK／函式組」。`{ "zh", "en" }` 一行（中文 30 字、英文 72 字內），
   畫在作品頁卡片的名稱上面（`.positioning`）、作品頁開頭與預覽卡。主要作品都要寫；「為什麼難」交給 `deep.hardest` 的第一句（卡片上的「難在哪」）。
 - **截圖待補 `coverTodo`**（選填）：`true` 表示真截圖還沒拍。卡片與作品頁用字寫「截圖待補」，不畫假圖；有了 `cover` 就把它拿掉（`check-site` 會擋兩個同時有）。

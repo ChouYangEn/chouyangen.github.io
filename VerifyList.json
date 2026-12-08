@@ -14,8 +14,8 @@
       "needs": [],
       "since": "2026-12-03",
       "status": "pass",
-      "last_run": "2026-12-07",
-      "last_result": "ok: 25 projects, 26 pages, 20 posts"
+      "last_run": "2026-12-08",
+      "last_result": "ok: 29 projects, 29 pages, 49 posts"
     },
     {
       "id": "core-tests",
@@ -31,8 +31,8 @@
       "needs": [],
       "since": "2026-12-03",
       "status": "pass",
-      "last_run": "2026-12-07",
-      "last_result": "133 pass"
+      "last_run": "2026-12-08",
+      "last_result": "198 pass"
     },
     {
       "id": "activity-tests",
