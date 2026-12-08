@@ -514,6 +514,22 @@ export function iconBox(site, project, size = '') {
   box.textContent = spec.glyph ?? site.t(project.title).trim().charAt(0).toUpperCase();
   return box;
 }
+/**
+ * The picture a works card is laid on (layout/gallery.js, layout/upcoming.js; docs/design/showcase-card-template.md): the real screenshot (cover) when
+ * there is one. Without one a cover is generated from the project's own mark and never imitates a screenshot: its mark colour fading into near-black,
+ * the mark itself huge and faint, a dot pattern. Decorative (aria-hidden): the card's name and label say what it is.
+ */
+const lightColor = c => { const m = /^#([0-9a-f]{6})$/i.exec(c ?? ''); if (!m) return false; const n = parseInt(m[1], 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 200; };
+export function cardCover(site, project, { cover = project.cover } = {}) {
+  if (cover) return el('span', { class: 'item-bg', 'aria-hidden': 'true' }, el('img', { src: cover, alt: '', loading: 'lazy', decoding: 'async' }));
+  const ic = project.icon, spec = ic && typeof ic === 'object' ? ic : {};
+  const base = spec.bg && !lightColor(spec.bg) ? spec.bg : spec.fg && !lightColor(spec.fg) ? spec.fg : iconColor(project.slug);
+  const bg = el('span', { class: 'item-bg gen', 'aria-hidden': 'true' });
+  bg.style.setProperty('--c', base);
+  bg.append(typeof ic === 'string' && ic ? el('img', { class: 'gen-mark', src: ic, alt: '', loading: 'lazy', decoding: 'async' })
+    : el('span', { class: 'gen-mark' }, spec.glyph ?? site.t(project.title).trim().charAt(0).toUpperCase()));
+  return bg;
+}
 
 /* ---------- the owner's rating (data field `rating`, 1–5; docs/design/showcase-card-template.md) ----------
    A small pill by the project's mark: the word "Pick" and a row of RATING_MAX stars, the first n lit. Stars, not hearts: a lit/unlit row
@@ -570,6 +586,9 @@ export function mountPeek(site, tiles) {
   const backdrop = el('div', { class: 'peek-backdrop', hidden: true });
   document.body.append(backdrop, peek);
   let active = null, openTimer = 0, closeTimer = 0, returnTo = null, openedAt = 0;
+  // hover intent: the pointer has to rest on a tile for a moment before the card shows, so crossing the wall opens nothing; once a card is up,
+  // moving to the next tile switches quickly. Leaving before the wait is over cancels it. Keyboard focus opens at once; touch is a tap (below).
+  const REST = 350, SWITCH = 90, GRACE = 120;
   const position = tile => {
     const r = tile.getBoundingClientRect(), w = peek.offsetWidth, h = peek.offsetHeight, gap = 14, m = 12;
     let left, origin;
@@ -603,7 +622,7 @@ export function mountPeek(site, tiles) {
     setTimeout(() => { if (!active) peek.hidden = true; }, 160);
     if (sheet) returnTo?.focus({ preventScroll: true });
   };
-  const closeSoon = () => { clearTimeout(closeTimer); closeTimer = setTimeout(close, 140); };
+  const closeSoon = () => { clearTimeout(closeTimer); closeTimer = setTimeout(close, GRACE); };
   const onKey = e => { if (e.key === 'Escape') close(); };
   // scrolling closes the card, except the scroll that focusing a tile below the fold causes itself
   const onScroll = () => { if (active && !peek.classList.contains('is-sheet') && performance.now() - openedAt > 400) close(); };
@@ -612,9 +631,9 @@ export function mountPeek(site, tiles) {
   addEventListener('keydown', onKey); addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', close);
   for (const tile of tiles) {
     if (hoverable) {
-      tile.addEventListener('mouseenter', () => { clearTimeout(closeTimer); clearTimeout(openTimer); openTimer = setTimeout(() => open(tile, false), peek.hidden ? 260 : 60); });
+      tile.addEventListener('mouseenter', () => { clearTimeout(closeTimer); clearTimeout(openTimer); openTimer = setTimeout(() => open(tile, false), peek.hidden ? REST : SWITCH); });
       tile.addEventListener('mouseleave', () => { clearTimeout(openTimer); closeSoon(); });
-      tile.addEventListener('focus', () => open(tile, false));
+      tile.addEventListener('focus', () => { if (tile.matches(':focus-visible')) { clearTimeout(openTimer); open(tile, false); } });
       tile.addEventListener('blur', e => { if (!peek.contains(e.relatedTarget)) closeSoon(); });
     } else {
       // capture: runs before the link's own handler, which then sees defaultPrevented and leaves the viewer closed
@@ -633,11 +652,11 @@ function introOf(site, project) {
   return game && !playTarget(game).intro ? new URL(`../${introHref(game.id)}`, import.meta.url).href : null;
 }
 /** The content of a peek card for one project: the picture, the words, and every link the project has (open, source, deep dive, how to play). */
-export function peekCard(site, project) {
+export function peekCard(site, project, notes = []) {
   const t = (k, v) => site.t(k, v), title = t(project.title);
   return el('div', { class: 'peek-inner' },
     el('button', { class: 'peek-close', type: 'button', 'data-peek-close': true, 'aria-label': t('close') }, '×'),
-    el('div', { class: 'peek-shot' }, project.cover ? el('img', { src: project.cover, alt: '', loading: 'lazy', decoding: 'async' }) : drawnCover(site, project)),
+    el('div', { class: 'peek-shot' }, project.cover ? el('img', { src: project.cover, alt: '', loading: 'lazy', decoding: 'async' }) : cardCover(site, project)),
     el('div', { class: 'peek-body' },
       el('div', { class: 'peek-head' }, iconBox(site, project, 'sm'), el('div', {}, el('b', {}, title), el('span', { class: 'k' }, project.positioning ? t(project.positioning) : categoryOf(site, project))),
         el('span', { class: 'st' }, el('span', { class: `dot${project.external ? '' : ' live'}` }), project.external ? t(copy.external) : t(copy.hosted))),
@@ -649,7 +668,8 @@ export function peekCard(site, project) {
         project.deep && el('a', { class: 'pill pill-soft pill-sm', href: `project.html?id=${project.slug}#deep` }, t(copy.deepDive)),
         // a game that opens straight into play (its own title card) still has an intro on the games hub: the controls and the visitor's best
         introOf(site, project) && el('a', { class: 'pill pill-soft pill-sm', href: introOf(site, project) }, t(copy.howToPlay))),
-      project.added && el('p', { class: 'peek-note' }, `${t(copy.added)} · ${project.added}`)));
+      // the facts a small card leaves out (the caller's notes: latest release, last update…), then the date it was added
+      [...notes, project.added && `${t(copy.added)} · ${project.added}`].some(Boolean) && el('p', { class: 'peek-note' }, [...notes, project.added && `${t(copy.added)} · ${project.added}`].filter(Boolean).join(' · '))));
 }
 
 /* ---------- a small project tile (custom blocks and the "also made" row) ---------- */
