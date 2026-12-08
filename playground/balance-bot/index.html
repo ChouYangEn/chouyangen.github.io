@@ -130,7 +130,7 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="back" href="../../" data-t="back">← 回作品集</a>
+    <a class="back" href="../../games/" data-t="back">← 回到網站</a>
     <span class="sp"></span>
     <button class="chip" id="langBtn" type="button">EN</button>
     <button class="chip" id="themeBtn" type="button" aria-pressed="false"></button>
@@ -342,7 +342,7 @@ import { defaults, consts, rk4, linearize, lqr, closed, eig, ctrb, pidClosed, pi
 // ---------- text ----------
 const STR = {
   zh: {
-    back: '← 回作品集', tag: '學習筆記 · 我感興趣、邊玩邊學', title: '平衡小機器人',
+    back: '← 回到網站', tag: '學習筆記 · 我感興趣、邊玩邊學', title: '平衡小機器人',
     lead: '一台會自己站好的兩輪小機器人。推它、叫它走到別的地方、把控制器關掉看它倒下，再比較 PID 和 LQR 兩種控制器。下面是我把公式從頭推一次的筆記。',
     simTitle: '模擬', simDesc: '側面看的兩輪平衡機器人。點身體或拖曳身體可以推它；點地面設定目標位置；左右方向鍵移動目標。',
     hint: '拖曳身體推它 · 點地面設定目標', tLeft: '目標往左', tRight: '目標往右', pushL: '← 推', pushR: '推 →',
@@ -362,7 +362,7 @@ const STR = {
     fallLive: '機器人倒了。', upLive: '機器人站起來了。',
   },
   en: {
-    back: '← Back to the gallery', tag: "Learning notes · things I'm curious about", title: 'Balance Bot',
+    back: '← Back to the site', tag: "Learning notes · things I'm curious about", title: 'Balance Bot',
     lead: 'A little two-wheeled robot that keeps itself upright. Push it, send it somewhere else, turn the controller off and watch it fall, and compare a PID and an LQR controller. Below are my notes from working the maths out from scratch.',
     simTitle: 'Simulation', simDesc: 'A two-wheeled balancing robot seen from the side. Tap or drag the body to push it; tap the ground to set a target; the left and right arrow keys move the target.',
     hint: 'Drag the body to push it · tap the ground to set a target', tLeft: 'Target left', tRight: 'Target right', pushL: '← Push', pushR: 'Push →',

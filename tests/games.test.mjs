@@ -81,7 +81,7 @@ test('promo links: relative on the site and local previews, the public site anyw
   assert.equal(siteRoot('http://127.0.0.1:8000/games/sky-hop/', script), 'http://127.0.0.1:8000/');
   assert.equal(siteRoot('https://chouyangen.github.io/playground/robot-arm/', 'https://chouyangen.github.io/games/shared/promo.js'), 'https://chouyangen.github.io/');
   assert.equal(siteRoot('https://portal.example/play/sky-hop/', 'https://portal.example/play/shared/promo.js'), HOME);
-  assert.deepEqual(links(HOME), { games: 'https://chouyangen.github.io/games/', home: 'https://chouyangen.github.io/' });
+  assert.deepEqual(links(HOME), { games: 'https://chouyangen.github.io/games/' });
   assert.equal(targetFor('http://127.0.0.1:8000/', 'http://127.0.0.1:8000/games/sky-hop/'), '_top', 'on the site the links leave the viewer frame');
   assert.equal(targetFor(HOME, 'https://portal.example/play/'), '_blank');
   assert.equal(pickLang('?lang=en', 'zh', 'zh-TW'), 'en');

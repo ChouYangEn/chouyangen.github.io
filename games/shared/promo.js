@@ -1,13 +1,13 @@
 // A small "more from the maker" layer that every game and playground loads (no libraries, no innerHTML, no network requests):
 // - a round menu button in one corner (data-corner="tl|tr|bl|br" on the script tag, default "tr"; data-x / data-y move it that many
 //   pixels further in, past the game's own buttons) that opens a small panel with
-//   "More games" (the games hub) and "About the maker" (the site's home page);
-// - the same two links appended once to every element marked data-promo (each game marks its pause and end/score cards).
+//   one link, "More games", to the games hub (deliberately not to the maker's home page: "back to the site" from a game lands on the hub);
+// - the same link appended once to every element marked data-promo (each game marks its pause and end/score cards).
 // The button hides while one of those cards is showing, and opening the panel sends the page a blur event, so games that pause when the
 // window loses focus pause politely. Pointer and touch events on the layer stop here, and so do keys inside the open panel; on the
 // button and the card links only Enter, Space and Esc stop, so the game's own keys keep working when the button has the focus.
 // On the site itself (or a local preview) the links are relative to the site and open in the top window (the site shows games in a frame);
-// anywhere else, for example a game portal, they point at https://chouyangen.github.io/ and open in a new tab.
+// anywhere else, for example a game portal, they point at https://chouyangen.github.io/games/ and open in a new tab.
 // Other shared layers can add a button to the panel with addMenuItem (the scoreboard adds "Scores"); importing this file from them gives the
 // same module instance as the page's own <script> tag, so there is still only one corner button.
 // Include it with <script type="module" src="../shared/promo.js"></script> (playground/<name>/ uses ../../games/shared/promo.js).
@@ -16,10 +16,9 @@ export const HOME = 'https://chouyangen.github.io/';
 const LOCAL = ['127.0.0.1', 'localhost'];
 
 export const words = {
-  menu: { zh: '更多遊戲與作者', en: 'More games and the maker' },
+  menu: { zh: '更多小遊戲', en: 'More games' },
   heading: { zh: '喜歡這個小遊戲嗎？', en: 'Enjoying this one?' },
   games: { zh: '更多小遊戲', en: 'More games' },
-  home: { zh: '關於作者', en: 'About the maker' },
   close: { zh: '關閉', en: 'Close' },
 };
 
@@ -29,8 +28,8 @@ export function siteRoot(pageHref, scriptHref) {
   const onSite = page.origin === new URL(HOME).origin || LOCAL.includes(page.hostname);
   return onSite ? new URL('../../', scriptHref).href : HOME;
 }
-/** The two destinations, as absolute addresses. */
-export const links = root => ({ games: new URL('games/', root).href, home: new URL('./', root).href });
+/** The one destination, as an absolute address: the games hub. */
+export const links = root => ({ games: new URL('games/', root).href });
 /** Where a link opens: the top window on the site (games run inside the site's viewer frame), a new tab on any other site. */
 export const targetFor = (root, pageHref) => (new URL(root).origin === new URL(pageHref).origin ? '_top' : '_blank');
 /** zh or en: ?lang= first, then the site's saved choice, then the browser language. */
@@ -110,7 +109,7 @@ function mount() {
   const button = isolate(make('button', { type: 'button', class: 'gp-btn', 'aria-label': t('menu'), title: t('menu'), 'aria-expanded': 'false', 'aria-controls': 'gp-panel' }, '⋯'));
   const close = make('button', { type: 'button', class: 'gp-x', 'aria-label': t('close') }, '×');
   const panel = isolate(make('div', { id: 'gp-panel', class: 'gp-panel', role: 'group', 'aria-label': t('menu'), hidden: '' }), true);
-  panel.append(make('p', {}, t('heading')), link('games'), link('home'), close);
+  panel.append(make('p', {}, t('heading')), link('games'), close);
   place(button, 0);
   place(panel, 46);
   const open = show => {
@@ -139,7 +138,7 @@ function mount() {
   const cards = [...document.querySelectorAll('[data-promo]')];
   for (const card of cards) {
     const row = isolate(make('div', { class: 'gp-row', role: 'group', 'aria-label': t('menu') }));
-    row.append(link('games'), link('home'));
+    row.append(link('games'));
     card.append(row);
   }
   // hide the corner button while one of those cards is on screen (cheap check, twice a second)
