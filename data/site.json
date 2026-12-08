@@ -679,23 +679,23 @@
         "id": "time",
         "label": { "zh": "投入時間", "en": "Time invested" },
         "hint": {
-          "zh": "花了多少時間：作品的件數和大小，加上近 90 天公開 repo 的活動天數（2026-12-07 那份 data/activity.json，有紀錄的 41 天）。",
-          "en": "How much time: how many projects and how big, plus active days in public repos over the last 90 days (data/activity.json as of 2026-12-07, 41 recorded days)."
+          "zh": "花了多少時間：作品的件數和大小，加上近 90 天公開 repo 的活動天數（2026-12-07 那份 data/activity.json，有紀錄的 55 天）。",
+          "en": "How much time: how many projects and how big, plus active days in public repos over the last 90 days (data/activity.json as of 2026-12-07, 55 recorded days)."
         },
         "scores": {
           "architecture": {
             "value": 4,
             "basis": {
-              "zh": "5 件作品；近 90 天有紀錄的 41 天裡，SYNOX 有 15 天、SYNOX_Libs 有 16 天。",
-              "en": "5 projects; of the 41 recorded days in the last 90, SYNOX was active on 15 and SYNOX_Libs on 16."
+              "zh": "5 件作品；近 90 天有紀錄的 55 天裡，SYNOX 有 15 天、SYNOX_Libs 有 16 天。",
+              "en": "5 projects; of the 55 recorded days in the last 90, SYNOX was active on 15 and SYNOX_Libs on 16."
             },
             "projects": ["synox", "synox-libs", "infinity-treeview", "string-toolkit", "llm-gateway"]
           },
           "ai-agents": {
             "value": 5,
             "basis": {
-              "zh": "近 90 天最常動的就是 SYNOX 和 SYNOX_Libs（41 天裡 15、16 天）；主題標 AI 的作品有 5 件。",
-              "en": "SYNOX and SYNOX_Libs lead the last 90 days (15 and 16 of 41 recorded days); 5 projects carry the AI topic."
+              "zh": "近 90 天最常動的就是 SYNOX 和 SYNOX_Libs（55 天裡 15、16 天）；主題標 AI 的作品有 5 件。",
+              "en": "SYNOX and SYNOX_Libs lead the last 90 days (15 and 16 of 55 recorded days); 5 projects carry the AI topic."
             },
             "projects": ["synox", "synox-libs", "ai-cli-wrappers", "auto-strum", "llm-gateway"]
           },
