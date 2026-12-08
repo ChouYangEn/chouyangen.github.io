@@ -177,6 +177,7 @@ project.live                // { stars, pushedAt, archived, url, release: { tag,
 - **截圖待補 `coverTodo`**（選填）：`true` 表示真截圖還沒拍。卡片與作品頁用字寫「截圖待補」，不畫假圖；有了 `cover` 就把它拿掉（`check-site` 會擋兩個同時有）。
 - **主要作品裡的合集**：`focus: true` 又有 `members` 的作品（SYNOX_Libs）在「別人卡住的問題」那一組佔滿一整排：定位、簡介、難在哪，加上每個成員的標誌與短名，按鈕到它自己的作品頁（列出全部成員）。
   SYNOX_Libs 的成員照 `SYNOX_Libs/packs/*/pack.json` 列：只列公開的（`"publish": false` 的不列），版本、穩定度（`tags`）照 pack.json，連到 `packs/<名字>` 資料夾。工具庫加了新工具就照樣加一筆。
+- **ISDPythonFrameworkSDK 也是合集**（2026-12-08）：`isd-framework-sdk` 的成員是 `src/isd_py_framework_sdk/` 底下的子套件，一個模組一筆，描述照該模組的 README 與程式寫，連到 `tree/master/src/isd_py_framework_sdk/<模組>`；模組沒有各自的版本，所以不寫 `version`。不寫教授姓名、信箱與內部專案名。
 - **站長推薦 `rating`**（2026-12-07）：作品或合集成員都可以寫 `"rating": 1`～`5`（整數），意思是**我自己覺得它多好、多有用**，是個人推薦，不是別人的評分、也不是下載數。
   畫面上是標誌旁邊一顆小小的金色標籤「推薦 ★★★★☆」（英文 Pick），滑鼠停著或螢幕閱讀器會說「站長推薦 4/5：我自己覺得它多好用」。
   用星星不用愛心：亮／暗一排星一眼就讀成分數，愛心讀起來像「收藏、喜歡」。

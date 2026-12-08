@@ -206,6 +206,9 @@ test('a project may say what it is (positioning) and that its screenshots are st
   const libs = P('synox-libs');
   assert.ok(libs.focus && libs.members.length >= 20, 'SYNOX_Libs is featured and lists its packs');
   for (const m of libs.members) assert.match(m.url, /^https:\/\/github\.com\/ChouYangEn\/SYNOX_Libs\/tree\/main\/packs\/[a-z0-9-]+$/, `${m.slug} links its pack folder`);
+  const sdk = P('isd-framework-sdk');
+  assert.ok(sdk.positioning && sdk.members.length >= 10, 'ISDPythonFrameworkSDK is a collection of its modules');
+  for (const m of sdk.members) assert.match(m.url, /^https:\/\/github\.com\/ChouYangEn\/ISDPythonFrameworkSDK\/tree\/master\/src\/isd_py_framework_sdk\/[a-z_]+$/, `${m.slug} links its module folder`);
   P('synox').positioning = { zh: '一'.repeat(31), en: 'x' };
   P('shunda').positioning = { zh: '甲\n乙', en: 'x' };
   P('guitar').positioning = { zh: '甲' };

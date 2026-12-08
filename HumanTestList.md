@@ -2,6 +2,7 @@
 
 ## 待測
 
+- [ ] 2026-12-08 · ISDPythonFrameworkSDK 合集的描述與去識別（要你看）· 開作品頁找「ISD Python 框架 SDK」的寬卡，點「看裡面的 13 個工具」進 `project.html?id=isd-framework-sdk`；中英各讀一次，每個成員點一下 · 十三個模組的一句話描述都對（照 repo 的 README 與程式寫的）；每個連結開到 GitHub 上對的資料夾；畫面上沒有不想公開的東西（教授姓名、信箱、內部專案名都沒寫；只寫了版本 v0.9.2）。想補「ISD 是什麼的縮寫」、加入日期（`added`）、推薦星等或深潛內容，改 `data/lab-projects.json` 的 `isd-framework-sdk`；頁面上的字是「工具」不是「模組」，要改告訴主 session
 - [ ] 2026-12-08 · Infinity Treeview 的截圖有代表性（要你看）· 開作品頁，看 Infinity Treeview 卡片最上面的截圖（`assets/covers/infinity-treeview.webp`） · 是元件真的畫出來的（Linux 上用 xvfb 跑 Tkinter，掛 HeaderCheckboxPlugin＋ExcelIOPlugin）：10 萬列合成資料（SKU-0xxxxx、Sample item…），捲到第 48,213 列、選了三列、勾了 Item 和 Qty 欄；沒有真實資料、使用者名稱或本機路徑。覺得要換成 Windows 原生外觀、換資料或換畫面，告訴主 session
 - [ ] 2026-12-07 · 作品頁的名稱、定位與 SYNOX_Libs（要你看）· 開作品頁（不篩選），再點 SYNOX_Libs 的「看裡面的 25 個工具」；中英、電腦與手機各一次 · 「別人卡住的問題」是順打、SYNOX、SYNOX_Libs（整排，列出工具）、MegaStringComparingToolKit，每張名稱上面一行寫它是什麼（輸入法產品、agent loop 產品、工具生態、SDK）；ClaudeLogin 移到「想做就做」；ntu_easy_llm 是一般卡片；改過的名稱（括號裡是真名）你都認；SYNOX_Libs 作品頁 25 個工具的一句話都對（claude-relay 是私人的，沒列）；頁尾「還在做的作品」有 Mustisheet（MST）鎖住的卡；AutoStrum 和 Mustisheet 寫著「截圖待補」，之後給截圖就把 `coverTodo` 拿掉、寫 `cover`
 - [ ] 2026-12-07 · 新專欄「從報表腳本到研究資料平台」的事實與去識別（要你看）· 開 `column.html#research-data-platform`，四篇（`col-dp-1-workflow` … `col-dp-4-ai-lanes`）中英各讀一次，也看每篇開頭的 ADR 卡 · 每個數字你都認（18 條工作流、15 種檢查器、59 份決策紀錄／生效 30、18 筆接入 PR、49 個示範 commit、1,634 筆提交約 97% 等）；沒有同事姓名、內部代號、主機、資料表或機構規則；「在臺灣大學擔任研究助理時」這句願意公開；哪一句說得比實際強就告訴主 session
