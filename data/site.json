@@ -884,13 +884,13 @@
       "cover": null
     },
     {
-      "id": "trash-game",
-      "title": { "zh": "Trash Game 小遊戲合集", "en": "Trash Game collection" },
+      "id": "breakthrough-zombie-rush",
+      "title": { "zh": "Breakthrough Zombie Rush（暫名）", "en": "Breakthrough Zombie Rush (working title)" },
       "pitch": {
-        "zh": "一盒網頁小遊戲。每一款先讓機器人證明「認真玩一定比亂按強」，才算做好。",
-        "en": "A box of small web games. Each one has to prove, with bots, that playing well beats mashing buttons before it counts as done."
+        "zh": "殭屍射擊動作遊戲：單人、同一個鍵盤雙人合作，也能雙人對戰，之後還要做連線。Windows 電腦版，還在開發中。",
+        "en": "A zombie-shooting action game: solo, two players co-op on one keyboard, or head-to-head, with online play planned later. For Windows PC, still in development."
       },
-      "genre": { "zh": "休閒合集", "en": "Casual collection" },
+      "genre": { "zh": "動作射擊", "en": "Action shooter" },
       "status": "in-development",
       "target": null,
       "reveal": false,
