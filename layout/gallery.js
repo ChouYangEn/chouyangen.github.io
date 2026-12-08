@@ -8,7 +8,7 @@
 // After the tiles, the works still being made (site.upcomingWorks, no filter) and the upcoming games (layout/upcoming.js): locked cards that
 // link nowhere; the games show with no filter or with the Play filter. The arrangement is described in core/README.md, "作品頁的排列".
 import { loadSite, createGallery } from '../core/site.js';
-import { unfiltered, moods, firstSentence, techTags } from '../core/gallery.js';
+import { unfiltered, moods, firstSentence, techTags, pack, isPlay } from '../core/gallery.js';
 import { HUB } from '../core/games.js';
 import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, iconBox, peekCard, mountPeek, blocksFor, footerStage, categoryOf,
   LOAD, keepTheme, markRow, withRating } from './chapters.js';
@@ -113,8 +113,29 @@ const tile = p => {
     many && el('span', { class: 'k' }, t(words.seeMembers, { n: many.length }), ' →'),
     shotTodoOf(p));
   a.__peek = () => peekCard(site, p);
+  a.__project = p;
   return a;
 };
+
+/**
+ * The tiles (the wall's last children) in an order that leaves no empty cell for the current column count (core/gallery.js pack):
+ * a wide tile that would not fit the rest of its row waits for the next row while a later narrow tile fills the gap, and the last row
+ * is stretched to fill. A widened tile gets the wide picture band (.stretch). Run again when the column count changes.
+ */
+let packed = [];
+const arrange = () => {
+  if (!packed.length) return;
+  // clear the old spans first: a span wider than the new grid would add implicit columns and be counted as real ones
+  for (const a of packed) a.style.gridColumn = '';
+  const cols = getComputedStyle(wall).gridTemplateColumns.split(' ').filter(v => v && v !== 'none').length || 1;
+  const plan = pack(packed, cols, { span: a => a.classList.contains('c2') ? 2 : 1, play: a => isPlay(a.__project) });
+  for (const { item: a, span } of plan) {
+    a.style.gridColumn = span > 1 ? `span ${span}` : '';
+    a.classList.toggle('stretch', span > 1 && !a.classList.contains('c2'));
+  }
+  wall.append(...plan.map(x => x.item));
+};
+for (const q of ['(max-width: 900px)', '(max-width: 600px)']) matchMedia(q).addEventListener('change', arrange);
 
 /**
  * A featured project in the first mood: what it is (positioning), where it got hard (the first sentence of deep.hardest, as written), open it,
@@ -203,6 +224,8 @@ const gallery = createGallery(site, ({ items, counts: byCat, topics: byTopic, to
       ...tiles.length ? tiles : [el('div', { class: 'wall-empty' }, el('p', {}, t('empty')), el('button', { class: 'pill pill-line', type: 'button', onclick: () => gallery.reset() }, t('reset')))]);
   }
   wall.classList.toggle('by-mood', plain && items.length > 0);
+  packed = tiles;
+  arrange();
   mountPeek(site, tiles);
   // works still being made (site.upcomingWorks: locked, no page yet) with no filter; the upcoming games with no filter or the Play filter
   upcoming.replaceChildren(

@@ -400,7 +400,7 @@ a.doing:hover .doing-text { color: var(--ink); }
    (docs/design/showcase-card-template.md). Wide cards crop the picture to a band from its top, where a UI keeps its header. */
 .item-shot { display: block; flex: none; margin: calc(var(--pad) * -1) calc(var(--pad) * -1) 12px; aspect-ratio: 16 / 10; overflow: hidden; background: var(--soft); border-bottom: 1px solid var(--line); }
 .item-shot img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transition: transform .5s ease; }
-.item.c2 > .item-shot { aspect-ratio: 5 / 2; }
+.item.c2 > .item-shot, .item.stretch > .item-shot { aspect-ratio: 5 / 2; }
 a.item:hover .item-shot img, .item.is-peeking .item-shot img { transform: scale(1.03); }
 .wall-note { grid-column: 1 / -1; margin: 0; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; font-size: 14px; color: var(--mute); }
 .mood-lead { flex-wrap: wrap; justify-content: flex-end; }

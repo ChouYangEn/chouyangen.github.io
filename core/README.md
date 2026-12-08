@@ -614,7 +614,7 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
 ```
 
 - `node tools/check-site.mjs` 和 studio 存檔時會檢查；studio 的作品表單有「一句閒聊」。沒有就空著，不要為了填滿而編。
-- 純邏輯在 `core/gallery.js`：`query(projects, state, lang)`、`unfiltered(state)`、`moods(items, { interleaved })`、`interleave(items)`、`firstSentence(text)`、`techTags(project, n)`。
+- 純邏輯在 `core/gallery.js`：`query(projects, state, lang)`、`unfiltered(state)`、`moods(items, { interleaved })`、`interleave(items)`、`pack(items, cols, { span, play })`、`firstSentence(text)`、`techTags(project, n)`。
 
 ### 作品頁的排列（2026-12-07 檢討後定）
 
@@ -636,6 +636,10 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
   遊戲的「怎麼玩」（遊戲總覽的介紹頁；只有點下去直接開始玩的遊戲才需要）。下載連結在合集的作品頁。「別人卡住的問題」的卡片本身不是連結，所以直接放「打開」「深潛」兩顆鈕。
 - 篩選全部記在網址（`?category=&topic=&tag=&q=&sort=`），所以每一種看法都能直接分享；`topic` 不是公開主題時當成沒有。
 - 加新作品不用改這一頁：加資料就會出現在對的分類、主題和數字裡；有截圖就寫 `cover`。
+- **格子不留空格**（2026-12-08）：「想做就做」為了讓卡片不跑到標題上面，格子是一排一排照順序放（`grid-auto-flow: row`），
+  寬卡（合集）剛好排到一排只剩一格時會換排，留下一個洞。所以畫完卡片後照現在的欄數（4／2／1）重排一次（`pack(items, cols, { span, play })`）：
+  寬卡塞不進時，先把後面第一張塞得進的窄卡拉上來補（優先挑不會讓兩個小遊戲並排的），寬卡放下一排；沒排滿的最後一排把多的欄平均分給那排的卡片撐滿
+  （撐寬的卡加 `stretch`，截圖跟寬卡一樣切成 5:2）。視窗跨過 900px、600px 換欄數時再排一次。有篩選時的一般格子也一樣。
 
 ### 預設排序「最新」：小遊戲穿插在作品之間（2026-12-07 定）
 

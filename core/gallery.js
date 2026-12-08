@@ -128,6 +128,44 @@ export function moods(items, { interleaved = false } = {}) {
 }
 
 /**
+ * 把卡片排進 cols 欄的格子，不留空格。回傳 [{ item, span }]，照放進格子的順序。
+ *   span(item)：卡片本來佔幾欄（寬卡 2；超過 cols 就當 cols）；play(item)：是不是小遊戲（預設 isPlay）。
+ * 照原本的順序一張一張放；下一張塞不進這一排剩下的空位時，往後找第一張塞得進的先放（優先找不會讓兩個小遊戲並排、
+ * 拿走後也不會讓前後兩個小遊戲接在一起的），找不到才換排。最後，沒排滿的那一排（通常是最後一排）把多出來的欄平均分給那排的卡片撐滿，
+ * 跟「別人卡住的問題」落單的半張卡佔滿整排是同一個道理。
+ */
+export function pack(items, cols, { span = () => 1, play = isPlay } = {}) {
+  cols = Math.max(1, Math.floor(cols) || 1);
+  const width = p => Math.min(cols, Math.max(1, Math.floor(span(p)) || 1));
+  const rest = [...items], rows = [];
+  let row = [], used = 0;
+  const close = () => { if (row.length) rows.push(row); row = []; used = 0; };
+  while (rest.length) {
+    const room = cols - used;
+    let pick = 0;
+    if (width(rest[0]) > room) {
+      const prev = row.at(-1)?.item;
+      const fits = rest.map((p, k) => k).filter(k => width(rest[k]) <= room);
+      const besideOk = k => !(prev && play(prev) && play(rest[k]));
+      const gapOk = k => !(k > 0 && k + 1 < rest.length && play(rest[k - 1]) && play(rest[k + 1]));
+      pick = fits.find(k => besideOk(k) && gapOk(k)) ?? fits.find(besideOk) ?? fits[0] ?? -1;
+      if (pick < 0) { close(); continue; }   // nothing fits: this row stays short (it is stretched below)
+    }
+    const [item] = rest.splice(pick, 1);
+    row.push({ item, span: width(item) });
+    used += width(item);
+    if (used >= cols) close();
+  }
+  close();
+  for (const r of rows) {
+    let extra = cols - r.reduce((n, x) => n + x.span, 0);
+    // the narrowest tile grows first; ties go to the earlier one, so the result is the same every time
+    while (extra-- > 0) r.reduce((a, b) => (b.span < a.span ? b : a)).span++;
+  }
+  return rows.flat();
+}
+
+/**
  * 一段文字的第一句：中文到「。！？」（含後面的右引號），英文到句點、問號、驚嘆號後面接空白再接大寫或數字。
  * 找不到句尾就回傳整段；不是字串回傳 ''。用來從 deep.hardest 拿出「難在哪」的一行，不改寫原文。
  */

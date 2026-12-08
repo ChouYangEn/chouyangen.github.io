@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { defaults, readState, writeState, query, tagsOf, readView, withView, scrollKey, unfiltered, moods, firstSentence, techTags, interleave, isPlay, PLAY_EVERY, ratingOf, RATING_MAX } from '../core/gallery.js';
+import { defaults, readState, writeState, query, tagsOf, readView, withView, scrollKey, unfiltered, moods, firstSentence, techTags, interleave, isPlay, PLAY_EVERY, ratingOf, RATING_MAX, pack } from '../core/gallery.js';
 
 const { projects } = JSON.parse(readFileSync(new URL('../data/lab-projects.json', import.meta.url), 'utf8'));
 const ids = (patch, lang) => query(projects, { ...defaults, ...patch }, lang).items.map(p => p.slug);
@@ -164,4 +164,36 @@ test('the owner\'s rating is a whole number of stars from 1 to RATING_MAX, other
   for (const n of [1, 3, 5]) assert.equal(ratingOf({ rating: n }), n);
   for (const bad of [undefined, null, 0, 6, 2.5, '4', -1]) assert.equal(ratingOf({ rating: bad }), null, `rating ${bad}`);
   assert.equal(ratingOf(null), null);
+});
+
+// ---- packing the works grid without empty cells ----
+const W = (slug, span = 1, category = 'tool') => ({ slug, span, category });
+const packed = (items, cols) => pack(items, cols, { span: x => x.span }).map(x => x.span === x.item.span ? x.item.slug : `${x.item.slug}:${x.span}`).join(' ');
+const rowsFull = (plan, cols) => { let used = 0; for (const { span } of plan) { if (used + span > cols) return false; used = (used + span) % cols; } return used === 0; };
+test('pack: a wide tile that does not fit waits while a later narrow tile fills the gap', () => {
+  assert.equal(packed([W('a'), W('wide', 2), W('b')], 2), 'a b wide', 'two columns: b moves up beside a');
+  assert.equal(packed([W('a'), W('b'), W('c'), W('wide', 2), W('d'), W('e')], 4), 'a b c d wide e:2', 'four columns: d fills the row, the last row is stretched');
+  assert.equal(packed([W('a'), W('wide', 2), W('b')], 4), 'a wide b', 'it fits: nothing moves');
+});
+test('pack: the last row and a row nothing can fill are stretched, so no cell is left empty', () => {
+  assert.equal(packed([W('a'), W('b'), W('c')], 4), 'a:2 b c', 'the extra column goes to the first narrowest tile');
+  assert.equal(packed([W('a')], 4), 'a:4', 'a lone tile takes the whole row');
+  assert.equal(packed([W('a'), W('w1', 2), W('w2', 2)], 2), 'a:2 w1 w2', 'only wide tiles left: the short row is stretched');
+  assert.equal(packed([W('a'), W('b', 3)], 2), 'a:2 b:2', 'a span wider than the grid is capped');
+  assert.equal(packed([W('a'), W('w', 2), W('b')], 1), 'a w:1 b', 'one column: everything one wide, order kept');
+});
+test('pack: prefers a tile that keeps two play items apart', () => {
+  const items = [W('r1'), W('r2'), W('p1', 1, 'play'), W('wide', 2), W('p2', 1, 'play'), W('r3')];
+  assert.equal(packed(items, 2), 'r1 r2 p1 r3 wide p2:2', 'two columns: r3, not p2, moves up beside p1');
+  const three = [W('r1'), W('r2'), W('p1', 1, 'play'), W('wide', 2), W('p2', 1, 'play'), W('r3'), W('r4')];
+  assert.equal(packed(three, 4), 'r1 r2 p1 r3 wide p2 r4', 'r3 fills the row instead of p2, which would sit beside p1');
+});
+test('pack: the real works page leaves no empty cell at 4, 2 and 1 columns and keeps every tile once', () => {
+  const { free } = moods(query(projects, defaults).items, { interleaved: true });
+  for (const cols of [4, 2, 1]) {
+    const plan = pack(free, cols, { span: p => p.focus || p.members?.length ? 2 : 1 });
+    assert.equal(plan.length, free.length);
+    assert.deepEqual(new Set(plan.map(x => x.item)), new Set(free));
+    assert.ok(rowsFull(plan, cols), `${cols} columns: every row full`);
+  }
 });
