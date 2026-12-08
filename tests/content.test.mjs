@@ -256,9 +256,9 @@ test('memberNoun: only the SDK collection says modules; the field needs zh and e
   const root = resolve(import.meta.dirname, '..');
   const siteJs = readFileSync(join(root, 'core/site.js'), 'utf8');
   assert.match(siteJs, /memberNoun: p\.memberNoun \?\? \{ zh: '工具', en: 'tools' \}/);
-  for (const f of ['layout/gallery.js', 'layout/project.js']) {
+  for (const f of ['layout/chapters.js', 'layout/gallery.js', 'layout/project.js']) {
     const src = readFileSync(join(root, f), 'utf8');
     assert.ok(!/個工具|\{n\} tools/.test(src), `${f} has no hard-coded member noun`);
-    assert.match(src, /noun: t\(p\.memberNoun\)/);
   }
+  for (const f of ['layout/chapters.js', 'layout/project.js']) assert.match(readFileSync(join(root, f), 'utf8'), /noun: t\(p\.memberNoun\)/, `${f}: the works card reads memberNoun`);
 });

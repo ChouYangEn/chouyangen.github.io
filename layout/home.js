@@ -1,10 +1,11 @@
-// Site layout — home: the whole story in up to six stages. Start (who, the main line, now, two counts) → Topics (one tile per public topic)
-// → Works (one big, one medium, a row of small, then this browser's own game activity) → Writing (the latest posts and the planned titles) → Lately (heat map, this week, the latest log lines,
-// big numbers) → Goal (contact and footer). A stage with nothing to show is left out and the stage numbers close up; background lives on the About page.
-// Everything comes from the shared data; where the owner has not filled something in, the tile says so instead of inventing.
-import { loadSite, previewMedia } from '../core/site.js';
-import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, stageTag, reveal, heatMap, drawnCover, iconBox, miniTile, showcaseIntro, showcaseBleed, blocksFor, goalStage,
-  latestFirst, extra, categoryOf, currentTheme, onTheme, themeClick, LOAD, badge, postRow, logRow } from './chapters.js';
+// Site layout — home: the whole story in up to six stages. Start (who, the main line, now, the photo, two counts) → Topics (one tile per public topic)
+// → Works (the two featured projects as wide works cards, a row of four small ones, the categories, then this browser's own game activity; the cards are
+// chapters.js workCard / workCardWide, the same card the Works page draws) → Writing (the latest posts and the planned titles) → Lately (heat map,
+// this week, the latest log lines, big numbers) → Goal (contact and footer). A stage with nothing to show is left out and the stage numbers close up;
+// background lives on the About page. Everything comes from the shared data; where the owner has not filled something in, the tile says so instead of inventing.
+import { loadSite } from '../core/site.js';
+import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, stageTag, reveal, heatMap, iconBox, workCard, workCardWide, mountPeek, blocksFor, goalStage,
+  latestFirst, extra, LOAD, badge, postRow, logRow } from './chapters.js';
 import { playActivityTile, keepPlayActivity } from './play-activity.js';
 
 const site = await loadSite({ ...LOAD, activity: true });
@@ -59,15 +60,7 @@ function render() {
       el('a', { class: 'pill pill-dark', href: '#contact' }, t(copy.contactMe)),
       el('a', { class: 'pill pill-line', href: 'journey.html' }, t(copy.aboutMe)),
       el('span', { class: 'socials' }, el('a', { class: 'pill pill-line pill-ic', ...linkAttrs(site, site.github), 'aria-label': 'GitHub' }, icons.github()))));
-  const themeTile = el('button', { class: 't t-inv theme-tile', type: 'button' });
-  const paintThemeTile = () => {
-    const dark = currentTheme() === 'dark';
-    themeTile.replaceChildren(dark ? icons.sun() : icons.moon(), el('span', { class: 'theme-text' }, t(dark ? copy.themeTileLight : copy.themeTileDark)));
-    themeTile.setAttribute('aria-label', t(dark ? copy.toLight : copy.toDark));
-  };
-  paintThemeTile();
-  themeTile.addEventListener('click', themeClick(themeTile));
-  const photo = el('a', { class: 't t-img r2 photo', href: 'journey.html', 'aria-label': site.photo ? `${site.name} · ${t(copy.photoCap)}` : `${t(copy.photoTodo)} · ${t(copy.photoCap)}` },
+  const photo = el('a', { class: 't t-img r2 photo home-photo', href: 'journey.html', 'aria-label': site.photo ? `${site.name} · ${t(copy.photoCap)}` : `${t(copy.photoTodo)} · ${t(copy.photoCap)}` },
     site.photo ? el('img', { class: 'fill', src: site.photo, alt: '' }) : el('span', { class: 'photo-ph', 'aria-hidden': 'true' }, placeholderPortrait()),
     el('span', { class: 'cap' }, el('b', {}, site.photo ? site.name : t(copy.photoTodo)), el('span', { class: 'k' }, t(copy.photoCap))));
   // two counts: things made, and posts written (only once there is a real one; samples do not count)
@@ -76,11 +69,13 @@ function render() {
     el('span', { class: 'k' }, label),
     el('span', { class: 'num' }, el('span', { 'data-count': String(n) }, nf(n)), el('span', { class: 'unit' }, unit)),
     note && el('span', { class: 'p', style: 'font-size:14px' }, note));
+  // the grid: the hero (2 × 2), the two counts stacked in the third column, the photo (two rows) in the fourth; one count alone takes both rows
   const counts = [countTile('gallery.html', t(copy.madeThings), site.projects.length, t(copy.piece), t(copy.countNote)),
     realPosts.length ? countTile('writing.html', t(copy.madePosts), realPosts.length, t(copy.postUnit), null) : null].filter(Boolean);
+  if (counts.length === 1) counts[0].classList.add('r2');
   const s1 = stage(1, { id: at('start').id, children: [
     el('div', { class: 'lv-head' }, stageTag(site, 1, at('start').name)),
-    el('div', { class: 'grid' }, hero, themeTile, photo, ...counts)] });
+    el('div', { class: 'grid' }, hero, counts[0], photo, counts[1])] });
 
   /* ---- topics ---- */
   const topicTile = tp => {
@@ -100,11 +95,12 @@ function render() {
     head('topics', t(copy.topicsTitle)),
     ...topics.map(topicTile))] });
 
-  /* ---- works ---- */
-  const [first, second] = site.featured;
-  const small = site.projects.filter(p => !p.focus).sort(latestFirst).slice(0, 4);
-  // the two showcase cards live in chapters.js (docs/design/showcase-card-template.md); a project's `showcase` field may pick the variant
-  const showcase = (p, fallback) => (p.showcase ?? fallback) === 'bleed' ? showcaseBleed(site, p) : showcaseIntro(site, p);
+  /* ---- works: the two featured projects as wide cards, then the six newest of the rest as small cards (chapters.js, the Works page's card):
+     a row of four, then two beside the categories tile, so the grid has no hole. A collection would be a wide card, so it is left to the
+     Works page; the featured ones are always wide ---- */
+  const picks = site.featured.slice(0, 2);
+  const small = site.projects.filter(p => !p.focus && !p.members?.length).sort(latestFirst).slice(0, 6);
+  const cards = small.map(p => workCard(site, p));
   const catsTile = el('a', { class: 't c2 cats', href: 'gallery.html' },
     el('div', { class: 'row between' }, el('b', { class: 'tt' }, t(copy.byCategory)), el('span', { class: 'k' }, t(copy.piecesN, { n: site.projects.length }))),
     el('div', {}, site.categories.map(c => {
@@ -114,11 +110,10 @@ function render() {
     })));
   const sWorks = stage(at('works').n, { id: at('works').id, children: [el('div', { class: 'grid' },
     head('works', t(copy.pickTitle), el('a', { class: 'pill pill-line', href: 'gallery.html' }, t(copy.allN, { n: site.projects.length }), icons.arrow())),
-    first && showcase(first, 'intro'),
-    second && showcase(second, 'bleed'),
-    ...small.slice(0, 2).map(p => miniTile(site, p)),
+    ...picks.map(p => workCardWide(site, p, { wide: picks.length === 1 })),
+    ...cards.slice(0, 4),
+    ...cards.slice(4),
     catsTile,
-    ...small.slice(2).map(p => miniTile(site, p)),
     playActivityTile(site))] });
 
   /* ---- writing ---- */
@@ -177,11 +172,9 @@ function render() {
   document.querySelector('footer.lv')?.remove();
   main.after(sGoal);
   mountElevator(site, plan.map(s => ({ id: s.id, n: s.n, name: s.name })));
+  mountPeek(site, cards);   // the closer look on hover, as on the Works page
   reveal(document);
-  repaintThemeTile = paintThemeTile;
 }
-let repaintThemeTile = null;
-onTheme(() => repaintThemeTile?.());
 
 /** A drawn stand-in for the missing photo: a plain bust, clearly not a person's picture. */
 function placeholderPortrait() {

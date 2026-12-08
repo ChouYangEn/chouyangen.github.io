@@ -2,14 +2,25 @@
    so every theme (themes.css) and both day and night keep their own colours. States are never colour alone: "learning" tags are dashed,
    radar layers differ in line style and point shape as well as hue, missing levels say "to be added". */
 
-/* ---------- the cards ---------- */
-.cap-tile { gap: 16px; }
+/* ---------- the cards: short, and open to the rest ---------- */
+.grid > .cap-lead { min-height: 0; }
+.cap-lead .lead { margin: 0; max-width: 62ch; }
+.cap-tile { gap: 14px; }
 .cap-head { display: flex; align-items: center; gap: 12px; }
 .cap-head .tt { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
 .cap-body { display: flex; flex-direction: column; gap: 16px; }
-.cap-wide .cap-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 36px; }
-.cap-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.cap-belief { font-size: 16.5px; line-height: 1.7; color: var(--ink); font-weight: 600; }
+.cap-belief { margin: 0; font-size: 16px; line-height: 1.7; color: var(--ink); font-weight: 600; }
+/* "how and examples" / "see where each is used": a small pill that opens the rest of the card in place */
+.cap-more { margin-top: auto; }
+.cap-more > summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 13.5px; font-weight: 700; cursor: pointer; width: max-content; max-width: 100%; }
+.cap-more > summary::-webkit-details-marker { display: none; }
+.cap-more > summary::after { content: "+"; font-size: 16px; line-height: 1; font-weight: 800; color: var(--acc-t); }
+.cap-more[open] > summary::after { content: "−"; }
+.cap-more > summary:hover { background: var(--line); }
+.cap-more > .cap-body, .cap-more > .table-wrap { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+/* languages and tools: a row of tags per kind, each with how many projects use it */
+.tool-groups { display: flex; flex-direction: column; gap: 14px; }
+.tool-group { display: flex; flex-direction: column; gap: 8px; }
 .cap-part { display: flex; flex-direction: column; gap: 8px; }
 .cap-list { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 8px; color: var(--mute); font-size: 15px; line-height: 1.7; }
 .cap-list li::marker { color: var(--acc-t); }
@@ -117,7 +128,6 @@
 .tools-table .used-note { font-weight: 500; }
 
 @media (max-width: 900px) {
-  .cap-wide .cap-body { grid-template-columns: minmax(0, 1fr); }
   .radar-body { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {

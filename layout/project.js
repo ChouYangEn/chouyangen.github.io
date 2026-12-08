@@ -4,7 +4,7 @@
 // Published research posts whose refs.projects names this project are listed at the end of the engineer view; with none, the tile is left out.
 import { loadSite, previewMedia } from '../core/site.js';
 import { isPlay } from '../core/gallery.js';
-import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, footerStage, categoryOf, LOAD, badge, keepTheme, miniTile, researchCard, showcaseBleed, ratingBadge, withRating, markRow } from './chapters.js';
+import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, footerStage, categoryOf, LOAD, badge, keepTheme, researchCard, showcaseBleed, ratingBadge, withRating, markRow } from './chapters.js';
 
 const site = await loadSite(LOAD);
 mountChrome(site, { pageId: 'gallery' });

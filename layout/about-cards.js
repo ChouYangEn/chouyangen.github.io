@@ -1,11 +1,15 @@
-// Site layout — About: the ability cards, the radar and the languages-and-tools table (data: site.json `capabilities` and `radar`, format in
-// core/README.md "關於頁：能力卡與雷達圖"). Each card reads belief → how → examples; anything the owner has not written yet is labelled "to be
-// added". The radar is one chart with up to three layers, every score with its evidence; while `draft` is true it carries a badge and the note.
+// Site layout — About: the ability cards, the radar and the languages-and-tools tile (data: site.json `capabilities` and `radar`, format in
+// core/README.md "關於頁：能力卡與雷達圖"). A card shows the belief in a sentence or two; how I act on it, the examples and the techniques are
+// behind "how and examples" (a <details>), so the page reads short and opens deep. The tools are tag groups (languages, frameworks, tools) with
+// how many projects use each; the full table (level, which projects) is behind "see where each is used". Anything the owner has not written yet
+// is labelled "to be added". The radar is one chart with up to three layers, every score with its evidence; while `draft` is true it carries a badge and the note.
 import { el } from '../core/site.js';
 
 export const words = {
   cardsTitle: { zh: '我怎麼做事', en: 'How I work' },
-  cardsLead: { zh: '每張卡是一個想法、我的做法，和這個網站上找得到的例子。', en: 'Each card is a belief, how I act on it, and examples you can find on this site.' },
+  cardsLead: { zh: '一張卡一個想法；點開看做法和例子。', en: 'One belief a card; open it for how and examples.' },
+  moreHow: { zh: '做法與例子', en: 'How and examples' },
+  usedWhere: { zh: '看用在哪些作品', en: 'See where each is used' },
   how: { zh: '我會這樣做', en: 'What I do' },
   examples: { zh: '例子', en: 'Examples' },
   stack: { zh: '技術', en: 'Techniques' },
@@ -54,30 +58,29 @@ export const legend = t => el('div', { class: 'skill-legend', role: 'note' },
   el('span', { class: 'skill is-known' }, t(words.known)),
   el('span', { class: 'skill is-learning' }, t(words.learning)));
 
-/** One ability card (not the table one). */
+/** One ability card (not the table one): the belief, the deep-dive links, and the rest behind "how and examples". */
 export function cardTile(site, c, { first = false } = {}) {
   const t = v => site.t(v);
   const todo = c.placeholder || !c.text;
-  const wide = Boolean(c.skills?.length);
   const id = `cap-${c.id}`;
-  return el('article', { class: `t ${wide ? 'c4 cap-wide' : 'c2'} cap-tile${todo ? ' todo-tile' : ''}`, id, 'aria-labelledby': `${id}-h` },
+  const more = [
+    c.how?.length ? el('div', { class: 'cap-part' }, el('span', { class: 'k' }, t(words.how)), el('ul', { class: 'cap-list' }, c.how.map(h => el('li', {}, t(h))))) : null,
+    c.examples?.length ? el('div', { class: 'cap-part' }, el('span', { class: 'k' }, t(words.examples)),
+      el('ul', { class: 'cap-list' }, c.examples.map(x => el('li', {}, t(x.text), x.projects?.length ? el('span', { class: 'cap-refs' }, ...refList(site, x.projects)) : null)))) : null,
+    c.skills?.length ? el('div', { class: 'cap-part' },
+      el('span', { class: 'k' }, t(words.stack)),
+      el('ul', { class: 'skills' }, c.skills.map(s => el('li', { class: `skill is-${s.status === 'known' ? 'known' : 'learning'}` },
+        t(s.label), el('span', { class: 'sr-only' }, paren(site, t(s.status === 'known' ? words.known : words.learning)))))),
+      first ? legend(t) : null) : null,
+    c.todo?.length ? el('div', { class: 'cap-todo' }, c.todo.map(x => todoNote(site, x))) : null,
+  ].filter(Boolean);
+  return el('article', { class: `t c2 cap-tile${todo ? ' todo-tile' : ''}`, id, 'aria-labelledby': `${id}-h` },
     el('div', { class: 'cap-head' },
       el('span', { class: `icon-box sm${todo ? ' dashed' : ''}`, 'aria-hidden': 'true' }, t(c.label).trim().charAt(0)),
       el('h3', { class: 'tt', id: `${id}-h` }, t(c.label), todo ? el('span', { class: 'badge dashed' }, t(words.cardTodo)) : null)),
-    el('div', { class: 'cap-body' },
-      el('div', { class: 'cap-col' },
-        c.text ? el('p', { class: 'cap-belief' }, t(c.text)) : null,
-        c.how?.length ? el('div', { class: 'cap-part' }, el('span', { class: 'k' }, t(words.how)), el('ul', { class: 'cap-list' }, c.how.map(h => el('li', {}, t(h))))) : null,
-        c.deep?.length ? el('p', { class: 'cap-deep' }, el('span', { class: 'k' }, t(words.deepLinks), colon(site)), ...refList(site, c.deep, '#deep')) : null),
-      c.examples?.length || c.skills?.length || c.todo?.length ? el('div', { class: 'cap-col' },
-        c.examples?.length ? el('div', { class: 'cap-part' }, el('span', { class: 'k' }, t(words.examples)),
-          el('ul', { class: 'cap-list' }, c.examples.map(x => el('li', {}, t(x.text), x.projects?.length ? el('span', { class: 'cap-refs' }, ...refList(site, x.projects)) : null)))) : null,
-        c.skills?.length ? el('div', { class: 'cap-part' },
-          el('span', { class: 'k' }, t(words.stack)),
-          el('ul', { class: 'skills' }, c.skills.map(s => el('li', { class: `skill is-${s.status === 'known' ? 'known' : 'learning'}` },
-            t(s.label), el('span', { class: 'sr-only' }, paren(site, t(s.status === 'known' ? words.known : words.learning)))))),
-          first ? legend(t) : null) : null,
-        c.todo?.length ? el('div', { class: 'cap-todo' }, c.todo.map(x => todoNote(site, x))) : null) : null));
+    c.text ? el('p', { class: 'cap-belief' }, t(c.text)) : null,
+    c.deep?.length ? el('p', { class: 'cap-deep' }, el('span', { class: 'k' }, t(words.deepLinks), colon(site)), ...refList(site, c.deep, '#deep')) : null,
+    more.length ? el('details', { class: 'cap-more' }, el('summary', {}, t(words.moreHow)), el('div', { class: 'cap-body' }, ...more)) : null);
 }
 
 /* ---------- radar: one chart, up to three translucent layers ----------
@@ -214,17 +217,21 @@ export function radarTile(site) {
   return tile;
 }
 
-/* ---------- the languages-and-tools table ---------- */
+/* ---------- languages and tools: tag groups, the table behind "see where each is used" ---------- */
 const KIND_ORDER = ['language', 'framework', 'tool'];
 export function toolsTile(site, c) {
   const t = v => site.t(v);
   const id = `cap-${c.id}`;
   const groups = KIND_ORDER.map(k => [k, c.rows.filter(r => r.kind === k)]).filter(([, rows]) => rows.length);
+  const tag = r => el('span', { class: 'tag' }, r.name, r.projects?.length ? el('span', { class: 'n' }, String(r.projects.length)) : null);
   return el('section', { class: 't c4 cap-tile tools-tile', id, 'aria-labelledby': `${id}-h` },
     el('div', { class: 'cap-head' },
       el('span', { class: 'icon-box sm', 'aria-hidden': 'true' }, t(c.label).trim().charAt(0)),
       el('h3', { class: 'tt', id: `${id}-h` }, t(c.label))),
     c.text ? el('p', { class: 'cap-belief' }, t(c.text)) : null,
+    el('div', { class: 'tool-groups' }, groups.map(([kind, rows]) => el('div', { class: 'tool-group' },
+      el('span', { class: 'k' }, t(words.kinds[kind])), el('div', { class: 'tags' }, rows.map(tag))))),
+    el('details', { class: 'cap-more' }, el('summary', {}, t(words.usedWhere)),
     el('div', { class: 'table-wrap' }, el('table', { class: 'tools-table' },
       el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, t(words.name)), el('th', { scope: 'col' }, t(words.level)), el('th', { scope: 'col' }, t(words.projects)))),
       groups.map(([kind, rows]) => el('tbody', {},
@@ -232,5 +239,5 @@ export function toolsTile(site, c) {
         rows.map(r => el('tr', {},
           el('th', { scope: 'row' }, r.name),
           el('td', { class: 'lvl' }, r.level && words.levels[r.level] ? el('span', { class: 'lvl-tag' }, t(words.levels[r.level])) : el('span', { class: 'todo-note' }, t(words.todo))),
-          el('td', { class: 'used' }, ...refList(site, r.projects), r.note ? el('span', { class: 'k used-note' }, r.projects?.length ? ` · ${t(r.note)}` : t(r.note)) : null))))))));
+          el('td', { class: 'used' }, ...refList(site, r.projects), r.note ? el('span', { class: 'k used-note' }, r.projects?.length ? ` · ${t(r.note)}` : t(r.note)) : null)))))))));
 }
