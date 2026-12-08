@@ -79,6 +79,8 @@ body {
 }
 .wrap { max-width: 1120px; margin-inline: auto; }
 .wide { max-width: 1280px; margin-inline: auto; }
+/* 很大的螢幕（1600px 以上）才放寬一點；筆電與手機不變 */
+@media (min-width: 1600px) { .wrap { max-width: 1240px; } .wide { max-width: 1400px; } }
 h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.3; margin: 0; text-wrap: balance; }
 h2 { font-size: clamp(28px, 4.2vw, 40px); }
 h3 { font-size: 19px; }
@@ -867,29 +869,85 @@ footer a { color: var(--muted); }
     <p class="sub">SYNOX 本身是一個殼；它會做什麼，看你裝了哪些工具。</p>
   </div>
   <div class="feats">
-    <div class="feat"><div class="icon"><svg class="ico"><use href="#i-note"/></svg></div><i class="tag lib">工具庫</i><b>隨手記</b><span>「幫我記：買牛奶」</span><div class="acts"><a class="dl" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.3.1/notes-0.1.2.synoxpack" title="下載 notes-0.1.1.synoxpack">⬇ 下載</a><span class="info">說明：<a href="https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh" target="_blank" rel="noopener">隨手記</a></span></div></div>
-    <div class="feat"><div class="icon"><svg class="ico"><use href="#i-wallet"/></svg></div><i class="tag lib">工具庫</i><b>記帳</b><span>「午餐 120」，月底自己算好</span><div class="acts"><a class="dl" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.3.1/money-0.5.0-alpha.2.synoxpack" title="下載 money-0.2.0.synoxpack">⬇ 下載</a><span class="info">說明：<a href="https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d" target="_blank" rel="noopener">記帳</a></span></div></div>
-    <div class="feat"><div class="icon"><svg class="ico"><use href="#i-calendar"/></svg></div><i class="tag lib">工具庫</i><b>行事曆與待辦</b><span>「下週二下午三點看牙醫」</span><div class="acts"><a class="dl" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.3.1/calendar-0.2.0-alpha.1.synoxpack" title="下載 calendar-0.1.1.synoxpack">⬇ 行事曆</a> <a class="dl" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.3.1/todo-0.1.3-alpha.1.synoxpack" title="下載 todo-0.1.1.synoxpack">⬇ 待辦</a><span class="info">說明：<a href="https://claude.ai/artifact/Fm6dXH5oiua8zPY3U5RYQ5" target="_blank" rel="noopener">行事曆</a> <a href="https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961" target="_blank" rel="noopener">待辦</a></span></div></div>
-    <div class="feat"><div class="icon"><svg class="ico"><use href="#i-link"/></svg></div><i class="tag lib">工具庫</i><b>接你的服務</b><span>Notion、Todoist、Google 日曆</span><i class="sim">🧪 只用模擬測過</i><div class="acts"><a class="dl" href="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL" target="_blank" rel="noopener">看 4 個服務 →</a></div></div>
+    <div class="feat"><div class="icon"><svg class="ico"><use href="#i-note"/></svg></div><i class="tag lib">工具庫</i><b>隨手記</b><span>「幫我記：買牛奶」</span><div class="acts"><a class="dl" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.5.0/notes-0.1.2.synoxpack" title="下載 notes-0.1.2.synoxpack">⬇ 下載</a><span class="info">說明：<a href="https://claude.ai/artifact/NpYbd3FtMAkXmASXc1pJzh" target="_blank" rel="noopener">隨手記</a></span></div></div>
+    <div class="feat"><div class="icon"><svg class="ico"><use href="#i-wallet"/></svg></div><i class="tag lib">工具庫</i><b>記帳</b><span>「午餐 120」，月底自己算好</span><div class="acts"><a class="dl" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.5.0/money-0.5.0-alpha.2.synoxpack" title="下載 money-0.5.0-alpha.2.synoxpack">⬇ 下載</a><span class="info">說明：<a href="https://claude.ai/artifact/6kA9jSkwVFPPBthsCjmz6d" target="_blank" rel="noopener">記帳</a></span></div></div>
+    <div class="feat"><div class="icon"><svg class="ico"><use href="#i-calendar"/></svg></div><i class="tag lib">工具庫</i><b>行事曆與待辦</b><span>「下週二下午三點看牙醫」</span><div class="acts"><a class="dl" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.5.0/calendar-0.2.0-alpha.1.synoxpack" title="下載 calendar-0.2.0-alpha.1.synoxpack">⬇ 行事曆</a> <a class="dl" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.5.0/todo-0.1.3-alpha.1.synoxpack" title="下載 todo-0.1.3-alpha.1.synoxpack">⬇ 待辦</a><span class="info">說明：<a href="https://claude.ai/artifact/Fm6dXH5oiua8zPY3U5RYQ5" target="_blank" rel="noopener">行事曆</a> <a href="https://claude.ai/artifact/JuKURoMhZY58fWyR4j3961" target="_blank" rel="noopener">待辦</a></span></div></div>
+    <div class="feat"><div class="icon"><svg class="ico"><use href="#i-link"/></svg></div><i class="tag lib">工具庫</i><b>接你的服務</b><span>Notion、Todoist、Google 日曆與試算表、Apple 提醒事項</span><i class="sim">🧪 只用模擬測過</i><div class="acts"><a class="dl" href="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL" target="_blank" rel="noopener">看 5 個連外服務 →</a></div></div>
     <div class="feat"><div class="icon"><svg class="ico"><use href="#i-bell"/></svg></div><i class="tag">內建</i><b>提醒</b><span>每天 8 點提醒你吃藥</span></div>
     <div class="feat"><div class="icon"><svg class="ico"><use href="#i-clock"/></svg></div><i class="tag">內建</i><b>排程</b><span>每晚替你跑一次固定的事</span></div>
     <div class="feat"><div class="icon"><svg class="ico"><use href="#i-pulse"/></svg></div><i class="tag">內建</i><b>背景巡邏</b><span>定時看一輪，有事才叫你</span></div>
     <div class="feat"><div class="icon"><svg class="ico"><use href="#i-image"/></svg></div><i class="tag">內建</i><b>看照片</b><span>用 Telegram 傳圖，它看得懂</span><i class="sim">🧪 還沒用真的看圖模型試過</i></div>
-    <div class="feat more">
-      <div class="icon"><svg class="ico"><use href="#i-plus"/></svg></div>
-      <div><b>還想要別的？裝一個就會</b><span>官方工具庫現在有 9 個工具，下載後點兩下或拖進網頁就裝好。之後也要能裝 OpenClaw、Hermes 這些生態的工具（還在研究，見下面）。</span></div>
-      <div class="more-links">
-        <a href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.3.1/tools-0.3.1.zip">⬇ 一次下載全部工具</a>
-        <a href="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL" target="_blank" rel="noopener">工具庫：每個工具的說明 →</a>
-        <span class="soon-link">裝 OpenClaw／Hermes 的工具 <i class="wip">⏳ 尚未完成</i></span>
-        <a href="#dev">看怎麼寫工具 →</a>
-      </div>
-    </div>
+<style>
+/* 工具區：一句話＋兩顆鍵＋次要連結；「尚未完成」另放一行，不跟可以按的連結混在一起 */
+div.lib{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 32px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px 28px}
+.lib h3{font-size:22px;font-family:var(--display)}
+.lib .sub{color:var(--muted);font-size:15px;margin-top:6px;max-width:32em}
+.lib .sub b{color:var(--ink)}
+.lib .go{display:flex;flex-direction:column;gap:10px}
+.lib .go .btn{justify-content:center}
+.lib .minor{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;border-top:1px solid var(--line);padding-top:14px;font-size:14px}
+.lib .minor a{color:var(--accent);text-decoration:none;font-weight:500}
+.lib .minor a:hover{text-decoration:underline}
+.lib .minor .soon{margin-left:auto;color:var(--faint);display:inline-flex;align-items:center;gap:8px}
+@media(max-width:760px){div.lib{grid-template-columns:minmax(0,1fr);padding:22px 18px}.lib .minor .soon{margin-left:0}}
+</style>
+<div class="lib">
+  <div>
+    <h3>還想要別的？裝一個就會</h3>
+    <p class="sub">官方工具庫有 <b>24 個工具</b>。先到工具庫看每個在做什麼，挑好再下載，點兩下或拖進網頁就裝好。</p>
   </div>
-  <p class="note">出廠是空的：要記帳就裝記帳，要 Notion 就裝 Notion，不要的不裝。工具庫裡的工具目前都標 alpha。看照片要用看得到圖的 AI 模型。</p>
+  <div class="go">
+    <a class="btn primary" href="https://claude.ai/artifact/M8zGBGy9kRtGTjNS24wBVL" target="_blank" rel="noopener"><svg class="ico"><use href="#i-grid"/></svg>逛工具庫</a>
+    <a class="btn" href="https://github.com/ChouYangEn/SYNOX_Libs/releases/download/v0.5.0/tools-0.5.0.zip"><svg class="ico"><use href="#i-download"/></svg>一次下載全部（v0.5.0）</a>
+  </div>
+  <div class="minor">
+    <a href="#dev">自己寫一個工具 →</a>
+    <a href="https://claude.ai/artifact/USzGNERZ2477E7XzPaPCsR" target="_blank" rel="noopener">換外觀：逛衣櫃 →</a>
+    <span class="soon">裝 OpenClaw／Hermes 的工具 <i class="wip">⏳ 尚未完成</i></span>
+  </div>
+</div>
+  </div>
+  <p class="note">標「內建」的出廠就有，其他要用才裝：要記帳就裝記帳，要 Notion 就裝 Notion，不要的不裝。工具庫裡的工具目前都標 alpha。看照片要用看得到圖的 AI 模型。</p>
 </section>
 
 </div><!-- /wrap -->
+
+<!-- ============================================================ wardrobe -->
+<style>
+.ward{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center;background:linear-gradient(150deg,#0a7c70 0%,#0b4f6c 55%,#1b2547 100%);color:#fff;border-radius:28px;padding:clamp(28px,5vw,56px);overflow:hidden}
+.ward .eyebrow{color:#9ff3e4}
+.ward h2{color:#fff}
+.ward .sub{color:rgba(255,255,255,.82);font-size:17px;margin-top:14px;max-width:26em}
+.ward .btn{margin-top:26px;background:#fff;color:#0a4d55;border-color:#fff}
+.ward .btn:hover{border-color:#fff}
+.racks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.racks figure{margin:0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:16px 10px 10px;display:grid;justify-items:center;gap:8px;transition:transform .2s}
+.racks figure:hover{transform:translateY(-3px)}
+.racks svg{width:64px;height:64px}
+.racks figcaption{font-size:13px;color:rgba(255,255,255,.85)}
+.racks figcaption b{display:block;font-size:11px;color:#9ff3e4;letter-spacing:.08em;font-weight:600}
+@media(max-width:860px){.ward{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.racks{gap:8px}.racks svg{width:52px;height:52px}}
+@media(prefers-reduced-motion:reduce){.racks figure{transition:none}.racks figure:hover{transform:none}}
+</style>
+<section id="wardrobe" class="wrap" style="padding-block:0 32px">
+  <div class="ward">
+    <div>
+      <p class="eyebrow">衣櫃</p>
+      <h2>幫 SYNOX 換一套衣服</h2>
+      <p class="sub">28 套外觀，顏色、吉祥物、開場動畫一起換。只換樣子、不動資料，不喜歡隨時換回原本的 SYNOX。</p>
+      <a class="btn" href="https://claude.ai/artifact/USzGNERZ2477E7XzPaPCsR" target="_blank" rel="noopener"><svg class="ico"><use href="#i-eye"/></svg>逛衣櫃</a>
+    </div>
+    <div class="racks" aria-label="衣櫃裡的幾套外觀">
+      <figure><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 5h22a14 14 0 0 1 14 14v20a14 14 0 0 1-14 14H27L13 62l3-11A14 14 0 0 1 8 39V19A14 14 0 0 1 22 5z" fill="#0a8a7c"/><ellipse cx="25" cy="26" rx="3.8" ry="4.8" fill="#fff"/><ellipse cx="41" cy="26" rx="3.8" ry="4.8" fill="#fff"/><path d="M26 37q7 7 14 0" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg><figcaption><b>A</b>方方</figcaption></figure>
+      <figure><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="15" fill="#1f1d47"/><circle cx="32" cy="33" r="23" fill="#ffb84a" opacity=".22"/><rect x="18" y="16" width="28" height="33" rx="13" fill="#ffb84a"/><rect x="24" y="11" width="16" height="7" rx="2.5" fill="#f3ead7"/><rect x="26" y="47" width="12" height="6" rx="2" fill="#f3ead7"/><ellipse cx="27" cy="31" rx="2.7" ry="3.4" fill="#3b2200"/><ellipse cx="37" cy="31" rx="2.7" ry="3.4" fill="#3b2200"/></svg><figcaption><b>B</b>提燈</figcaption></figure>
+      <figure><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="7" fill="#c8321f"/><rect x="10" y="10" width="44" height="44" rx="3" fill="none" stroke="#fff7f0" stroke-width="3"/><rect x="20" y="20" width="7" height="10" fill="#fff7f0"/><rect x="37" y="20" width="7" height="10" fill="#fff7f0"/><path d="M21 36v6h22v-6" fill="none" stroke="#fff7f0" stroke-width="4"/></svg><figcaption><b>C</b>小印</figcaption></figure>
+      <figure><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 9c16 0 27 10 27 25 0 13-10.5 21-27 21S5 47 5 34C5 19 16 9 32 9z" fill="#ff9a85"/><ellipse cx="23" cy="32" rx="3.2" ry="4" fill="#3a2230"/><ellipse cx="41" cy="32" rx="3.2" ry="4" fill="#3a2230"/><ellipse cx="16" cy="40" rx="4.5" ry="2.6" fill="#ff5d73" opacity=".6"/><ellipse cx="48" cy="40" rx="4.5" ry="2.6" fill="#ff5d73" opacity=".6"/><path d="M27 40q5 5 10 0" fill="none" stroke="#3a2230" stroke-width="3" stroke-linecap="round"/></svg><figcaption><b>F</b>糰糰</figcaption></figure>
+      <figure><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="15" fill="#0b1018"/><rect x="14" y="14" width="36" height="36" rx="11" fill="#1a2333"/><rect x="18" y="25" width="28" height="11" rx="5.5" fill="#05080d"/><rect x="22" y="28" width="7" height="5" rx="2.5" fill="#5ff3ff"/><rect x="35" y="28" width="7" height="5" rx="2.5" fill="#5ff3ff"/></svg><figcaption><b>FANCY I</b>極光</figcaption></figure>
+      <figure><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="8" fill="#16181d"/><rect x="7" y="7" width="50" height="50" rx="4" fill="none" stroke="#c9a66b" stroke-width="1"/><path d="M32 13l15 6v12c0 9-6.5 15.5-15 19-8.5-3.5-15-10-15-19V19z" fill="#1d1f25" stroke="#c9a66b" stroke-width="1.5"/><circle cx="27" cy="29" r="2.4" fill="#f6e7c8"/><circle cx="37" cy="29" r="2.4" fill="#f6e7c8"/><path d="M28 36q4 3 8 0" fill="none" stroke="#c9a66b" stroke-width="1.8" stroke-linecap="round"/></svg><figcaption><b>FANCY II</b>香檳</figcaption></figure>
+    </div>
+  </div>
+</section>
 
 <!-- ============================================================ screens -->
 <section id="screens">
@@ -991,7 +1049,7 @@ footer a { color: var(--muted); }
   </div>
   <div class="trust">
     <div><svg class="ico"><use href="#i-hdd"/></svg><b>存在你的硬碟</b><span>沒有雲端帳號。筆記、記帳、提醒都加密存，只有這台電腦解得開。</span></div>
-    <div style="--tone:var(--warn)"><svg class="ico"><use href="#i-out"/></svg><b>只有兩條路出門</b><span>訊息會經過 Telegram／Discord；接了 AI 時，送出你那句話和最近幾輪對話。</span></div>
+    <div style="--tone:var(--warn)"><svg class="ico"><use href="#i-out"/></svg><b>預設只有兩條路出門</b><span>訊息會經過 Telegram／Discord；接雲端 AI 時，送出你那句話和最近幾輪對話。你自己裝的連外工具（如 Notion）才會再連到那個服務。</span></div>
     <div style="--tone:var(--bad)"><svg class="ico"><use href="#i-shield"/></svg><b>危險的事先問你</b><span>刪除、花錢、動到外面服務：AI 只能送確認卡，你按了才做。</span></div>
     <div style="--tone:var(--ok)"><svg class="ico"><use href="#i-box"/></svg><b>裝工具前先檢查</b><span>每個工具先掃描、給你看報告；裝好後被改過就不載入。</span></div>
   </div>
@@ -1091,7 +1149,7 @@ def greet(name: str):
 if __name__ == "__main__":
     serve()
 
-<span class="c"># 打包成一個檔，給別人點兩下就裝</span>
+<span class="c"># ── 以下在終端機執行：打包成一個檔，給別人點兩下就裝</span>
 synox-sdk init --from tool.py --name hello
 synox-sdk zip .   <span class="c">→ dist/hello-0.1.0.synoxpack</span></code></pre>
   </div>
@@ -1115,7 +1173,7 @@ synox-sdk zip .   <span class="c">→ dist/hello-0.1.0.synoxpack</span></code></
     </ul>
     <h3 class="st-h"><i class="sim">🧪 寫好了，還沒實測</i></h3>
     <ul class="honest sim-list">
-      <li><span><b>Discord</b>、<b>Notion／Todoist／Google 日曆／Apple 提醒事項</b>：只用模擬的連線測過。</span></li>
+      <li><span><b>Discord</b>、<b>Notion／Todoist／Google 日曆／Google 試算表／Apple 提醒事項</b>：只用模擬的連線測過。</span></li>
       <li><span><b>看照片</b>：還沒在真的看圖模型上跑過。</span></li>
       <li><span><b>GitHub Copilot、ChatGPT 訂閱登入</b>：經「訂閱登入」接上了（只給本人使用），還沒在真的訂閱帳號上試過。</span></li>
       <li><span><b>在全新的 Windows 上安裝</b>：<code>Setup.bat</code> 還沒在空白電腦上從頭跑過。</span></li>
