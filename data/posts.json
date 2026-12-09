@@ -221,6 +221,26 @@
       "refs": { "projects": [], "posts": ["tradeoff-not-perfection"] }
     },
     {
+      "id": "ci-cd-for-small-teams",
+      "hash": "dec7748",
+      "kind": "article",
+      "status": "published",
+      "title": {
+        "zh": "改文件不該重建 image：我想怎麼在小團隊推 CI/CD",
+        "en": "Editing Docs Should Not Rebuild the Image: How I Want to Bring CI/CD to a Small Team"
+      },
+      "summary": {
+        "zh": "準備和夥伴整合專案時，我決定推 GitHub Actions。CI/CD 是一筆工程投資，重點不在步驟多完整，而在每種改動走到對的地方：便宜的檢查和昂貴的 build 分開，只改文件就不重建 image。",
+        "en": "As a partner and I prepare to merge our projects, I want us to adopt GitHub Actions. CI/CD is an engineering investment, and what matters is not how complete the steps are but that each kind of change goes to the right place: cheap checks apart from expensive builds, and no image rebuild for docs-only changes."
+      },
+      "date": "2026-09-12",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["CI/CD", "GitHub Actions", "Docker", "automation", "collaboration"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": [] }
+    },
+    {
       "id": "tradeoff-not-perfection",
       "hash": "428221c",
       "kind": "article",

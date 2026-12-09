@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 740" width="720" height="740" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">一次 push 之後：先看改到什麼，再決定做多少</title>
+<desc id="d">push 之後先判斷這次改到哪些檔案。只有文件：停，不檢查也不 build。核心程式：先跑便宜的檢查；通過而且是 main 分支才 build Docker image 並發布，否則只回報結果。</desc>
+<defs><marker id="a-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#566173"/></marker></defs>
+<text x="360" y="34" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">一次 push 之後：先看改到什麼，再決定做多少</text>
+<rect x="240" y="60" width="240" height="50" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="360.0" y="91.0" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">push / PR</text>
+<path d="M360,110 L360,146" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="210" y="150" width="300" height="56" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="360.0" y="184.0" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">這次改到哪些檔案？</text>
+<path d="M210,178 L110,178 L110,260" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<text x="160" y="168" font-size="15" text-anchor="middle" fill="#1d4ed8" font-weight="700">只有文件</text>
+<rect x="20" y="264" width="180" height="78" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="110.0" y="299.0" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">停</text>
+<text x="110.0" y="323.0" font-size="16" text-anchor="middle" fill="#3d4756">不檢查、不 build</text>
+<path d="M360,206 L360,260" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<text x="372" y="240" font-size="15" text-anchor="start" fill="#1d4ed8" font-weight="700">核心程式</text>
+<rect x="240" y="264" width="240" height="78" rx="10" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+<text x="360.0" y="299.0" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">檢查：lint、測試</text>
+<text x="360.0" y="323.0" font-size="16" text-anchor="middle" fill="#3d4756">便宜，每次都跑</text>
+<path d="M360,342 L360,380" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="210" y="384" width="300" height="56" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="360.0" y="418.0" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">通過了，而且是 main？</text>
+<path d="M510,412 L610,412 L610,492" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<text x="560" y="402" font-size="15" text-anchor="middle" fill="#1d4ed8" font-weight="700">否</text>
+<rect x="515" y="496" width="190" height="78" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="610.0" y="531.0" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">只回報結果</text>
+<text x="610.0" y="555.0" font-size="16" text-anchor="middle" fill="#3d4756">不 build、不發布</text>
+<path d="M360,440 L360,492" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<text x="372" y="472" font-size="15" text-anchor="start" fill="#1d4ed8" font-weight="700">是</text>
+<rect x="230" y="496" width="260" height="78" rx="10" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+<text x="360.0" y="531.0" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">build Docker image</text>
+<text x="360.0" y="555.0" font-size="16" text-anchor="middle" fill="#3d4756">貴，只在需要時跑</text>
+<path d="M360,574 L360,612" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="240" y="616" width="240" height="56" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="360.0" y="650.0" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">發布／部署</text>
+<text x="360" y="716" font-size="15" text-anchor="middle" fill="#3d4756">示意：路徑和分支換成自己的</text>
+</svg>

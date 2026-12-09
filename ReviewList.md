@@ -8,6 +8,7 @@
 ## 單篇
 
 - [ ] `91fbcc3` · Rust 學習日誌 1：所有權，從一個工程師的直覺出發 · `rust-log-1-ownership`
+- [ ] `dec7748` · 改文件不該重建 image：我想怎麼在小團隊推 CI/CD · `ci-cd-for-small-teams`
 - [ ] `d88b0f4` · 先垂直，再水平：架構像蓋房子，一層一層來 · `vertical-then-horizontal`
 - [x] `428221c` · 最好的實作不是最完美的：我學到的 trade-off · `tradeoff-not-perfection` · 審過 2026-12-09
 - [ ] `88c2c0a` · 範例筆記：精選筆記長這樣 · `sample-note`
