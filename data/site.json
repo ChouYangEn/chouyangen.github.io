@@ -1090,8 +1090,8 @@
   ],
   "upcomingWorks": [
     {
-      "id": "mustisheet",
-      "title": { "zh": "Mustisheet 樂譜工作台（MST）", "en": "Mustisheet (MST)" },
+      "id": "musheefect",
+      "title": { "zh": "MuSheefecT 樂譜工作台", "en": "MuSheefecT" },
       "pitch": {
         "zh": "一份純文字 .mst 譜，同時畫出五線譜、簡譜和吉他譜；紙本譜拍照由 AI 讀成文字、逐條驗證，再移調、夾 Capo、播伴奏來練習。",
         "en": "One plain-text .mst score renders staff, numbered notation and guitar charts; a photo of a paper score is read into text by AI and checked line by line, then transposed, capo'd and played back for practice."
