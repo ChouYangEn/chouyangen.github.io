@@ -896,4 +896,5 @@ a.log-page:hover { color: var(--ink); }
 @media (max-width: 760px) { .play-cols { grid-template-columns: minmax(0, 1fr); } }
 /* a featured collection on a phone: the first ten members by name, the button says how many there are */
 @media (max-width: 600px) { .member-chips .member-chip:nth-child(n+11) { display: none; } }
-.post-hash { font-size: 12px; opacity: .55; user-select: all; }
+.post-hash { font-size: 11px; opacity: .28; user-select: all; transition: opacity .15s; }
+.post-hash:hover { opacity: .75; }
