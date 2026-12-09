@@ -719,6 +719,17 @@ export const cardFacts = (site, p) => [
   p.coverTodo && !p.cover && site.t(cardWords.shotTodo)];
 /** The name as a card shows it: without the real name in parentheses (the whole title is in the card's label, the peek and the project's page). */
 export const shortName = (site, p) => { const title = site.t(p.title); return title.replace(/\s*[（(].*$/, '') || title; };
+/**
+ * The real name the short name leaves out, for the card's kicker line (「小工具 · AutoStrum」), so a search hit on it shows on the card. Only when
+ * the parenthesis holds a name: its text is part of the English title. The English card already shows that name, so it gets nothing; neither do
+ * notes such as （學習筆記） or （原 ntu_easy_llm）.
+ */
+export const hiddenName = (site, p) => {
+  const title = site.t(p.title), en = p.title?.en, m = title.match(/[（(]\s*([^（()）]+?)\s*[)）]\s*$/);
+  return m && typeof en === 'string' && title !== en && en.includes(m[1]) ? m[1] : null;
+};
+/** The kicker line on a card: what it is (category or positioning), then the hidden real name if there is one. */
+const kindLine = (site, p, kind) => { const name = hiddenName(site, p); return name ? [kind, ' ', el('span', { class: 'kind-name' }, '· ', name)] : kind; };
 /** A collection says how many it holds and shows the first few members' marks. */
 const membersOf = (site, p) => el('span', { class: 'member-strip', 'aria-hidden': 'true' },
   el('span', { class: 'member-n' }, site.t(cardWords.count, { n: p.members.length, noun: site.t(p.memberNoun) })),
@@ -735,7 +746,7 @@ export function workCard(site, p) {
     cardCover(site, p),
     el('span', { class: 'top' }, markRow(site, p), statusPill(site, p)),
     el('span', { class: 'item-body' },
-      el('span', { class: 'kind' }, categoryOf(site, p)),
+      el('span', { class: 'kind' }, kindLine(site, p, categoryOf(site, p))),
       el('b', { class: 'name' }, shortName(site, p)),
       el('span', { class: 'desc' }, t(p.summary)),
       many && membersOf(site, p)));
@@ -761,7 +772,7 @@ export function workCardWide(site, p, { wide = false } = {}) {
     el('a', { class: 'cover-link', ...link, 'aria-label': withRating(site, p, `${go}：${title}`) }),
     el('div', { class: 'top' }, markRow(site, p), statusPill(site, p)),
     el('div', { class: 'item-body' },
-      el('span', { class: 'kind' }, p.positioning ? t(p.positioning) : categoryOf(site, p)),
+      el('span', { class: 'kind' }, kindLine(site, p, p.positioning ? t(p.positioning) : categoryOf(site, p))),
       el('h3', { class: 'name', id }, shortName(site, p)),
       el('p', { class: 'desc' }, t(p.summary)),
       line ? el('p', { class: 'hard-line' }, el('span', { class: 'hard-k' }, t(cardWords.hardPart)), el('span', { class: 'hard-t' }, line)) : null,

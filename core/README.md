@@ -171,7 +171,7 @@ project.live                // { stars, pushedAt, archived, url, release: { tag,
 - **截圖 `cover`**：真的介面截圖。作品牆的卡片有 `cover` 就把它放在卡片最上面（滿版、不淡化；寬卡裁成上緣的一條），標誌照樣在下面；沒有就只有標誌，不另外畫圖。遊戲的 `cover` 是遊戲畫面截圖 `assets/games/<代號>.webp`，遊戲總覽的卡片用同一張。
 - **合集 `members`**：一件作品底下的多個小作品（例如 PersonalToolZoo 的工具）。作品牆只佔一張寬卡（列出成員的標誌），點進作品頁看全部：有真截圖的用滿版卡，其餘用小卡；每個成員連到自己的原始碼資料夾；有 `download` 的成員，作品頁另有一排「下載」按鈕連到它的 GitHub 發佈頁。加一個工具＝在 `members` 加一筆，格式見樣板文件。
 - **成員稱呼 `memberNoun`**（可選）：合集的成員數量旁邊那個名詞，預設「工具／tools」；寫 `"memberNoun": { "zh": "模組", "en": "modules" }` 就變成「看裡面的 13 個模組」（ISDPythonFrameworkSDK 用這個）。中英都要填；作品牆的卡、作品頁標題和無障礙標籤都跟著改。
-- **名稱**（2026-12-07 擁有者）：`title` 寫作品**真的名字**（repo 或產品名）。中文的描述名可以用，但一定把真名放在括號裡，例如「字串比對工具箱（MegaStringComparingToolKit）」；英文直接寫真名。 例外：`isd-framework-sdk` 的中文名「ISD Python 開發框架」不附括號，是擁有者核可的例外（2026-12-08）。
+- **名稱**（2026-12-07 擁有者）：`title` 寫作品**真的名字**（repo 或產品名）。中文的描述名可以用，但一定把真名放在括號裡，例如「字串比對工具箱（MegaStringComparingToolKit）」；英文直接寫真名。卡片上名稱不帶括號，括號裡的真名改顯示在類別那行（「函式庫 · MegaStringComparingToolKit」）；只有出現在英文標題裡的才算真名。 例外：`isd-framework-sdk` 的中文名「ISD Python 開發框架」不附括號，是擁有者核可的例外（2026-12-08）。
 - **不放在作品裡的專案**（2026-12-08 擁有者，已說過兩次）：設計模式宮殿（DesignPatternPalace，repo `ChouYangEn/DesignPatternPalace`）**不要**放進 `data/lab-projects.json`，也不要出現在 `data/site.json` 的技能／主題清單、`posts.json` 的 `refs.projects`、`data/activity.json` 裡。專欄（設計模式系列）仍可在文字裡把它當「我的筆記」來引用，但不再連到作品頁；是否把筆記原始碼連結也拿掉，由擁有者決定。
 - **LLM 三件組**（2026-12-08 擁有者）：三個專案各管一件事：`ntu-easy-llm`（API 金鑰，正更名為 isd_easy_llm_apikey）、`ai-cli-wrappers`（訂閱登入，isd_easy_llm_subscription，由 ClaudeLogin、ChatGPTLogin、GithubCopilotLogin 三個套件併成）、`llm-gateway`（本地模型，LocalLLMOutsiderProvider）。三張卡的 slug 不改，都帶 `LLM` 標籤；訂閱卡是三個成員的合集（`focus` 維持 `false`），三個成員連到新 repo 在標籤 `v0.6.0` 的模組檔（`claude.py`、`codex.py`、`copilot.py`），`download` 指向 v0.6.0 的 GitHub 發佈頁（發佈頁由擁有者建立；沒上 PyPI，不寫 `pip install` 套件名）；舊 repo 只留在 `deep.evidence` 當「合併前」。
 - **定位 `positioning`**（選填）：它**是什麼東西**、站在哪一層，例如「輸入法（IME）產品」「Agent loop 產品」「SDK／函式組」。`{ "zh", "en" }` 一行（中文 30 字、英文 72 字內），
@@ -638,7 +638,7 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
    以前另有一張「各分類件數」的卡，數字跟這排一樣，已拿掉。
 3. **件數**一行；有篩選時旁邊才出現「清除條件」。右邊一句「停在卡片上可以多看一點」，觸控裝置不顯示。
 4. **作品卡**：沒篩選時是兩種心情，有篩選時是一般格子。每張卡是一整塊圖：有 `cover` 用真的截圖當背景，沒有就用標誌生成封面；
-   上面只放標誌、狀態、類別、名稱、一句簡介（樣子與規則見 `docs/design/showcase-card-template.md`「作品卡」）。卡片本體是 `layout/chapters.js` 的
+   上面只放標誌、狀態、類別、名稱、一句簡介；中文卡的類別那行接著括號裡的真名（「小工具 · AutoStrum」，`hiddenName`，2026-12-09），搜尋命中真名時卡上看得到（樣子與規則見 `docs/design/showcase-card-template.md`「作品卡」）。卡片本體是 `layout/chapters.js` 的
    `workCard`／`workCardWide`，首頁精選、主題頁用的是同一張（2026-12-08 統一）。
 5. 頁尾。
 
@@ -765,7 +765,7 @@ window.GameScores?.record({ score, time, combo, daily: round?.daily });   // 每
 
 - 要公開封面：把圖放進網站，`cover` 寫路徑、`reveal` 改 `true`。只寫 `cover` 不改 `reveal` 照樣是鎖住的。
 - 選填 `"coverTodo": true`：截圖還沒拍；卡片下面多一句「截圖待補」（作品頁上的那一區才畫）。
-- **還在做的作品**（`data/site.json` 的 `upcomingWorks`，2026-12-07）：不是遊戲、已經做出來但還沒整理成作品的東西（以前放過 MuSheetfacT 樂譜工作台，2026-12-09 整理好搬進作品清單，代號 `musheetfact`；現在清單是空的 `[]`，空的時候整區不畫）。格式跟 `upcoming` 一模一樣（`genre` 寫種類，例如「音樂工具」），
+- **還在做的作品**（`data/site.json` 的 `upcomingWorks`，2026-12-07）：不是遊戲、已經做出來但還沒整理成作品的東西（以前放過 MuSheefacT 樂譜工作台，2026-12-09 整理好搬進作品清單，代號 `musheefact`（原本 `musheetfact`，2026-12-09 照 repo 改名成 MuSheefacT）；現在清單是空的 `[]`，空的時候整區不畫）。格式跟 `upcoming` 一模一樣（`genre` 寫種類，例如「音樂工具」），
   代號跟 `upcoming`、作品清單都不能重複。只在作品頁、沒有篩選時出現，標題「還在做的作品」、角標「內容待補」，在即將推出的遊戲前面；遊戲總覽不畫。整理好了就搬到作品清單、從這裡拿掉。
 - 上架了：照「加一個遊戲」加進作品清單，再從 `upcoming` 拿掉（代號重複 `node tools/check-site.mjs` 會擋）。
 

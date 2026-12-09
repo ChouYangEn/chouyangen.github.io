@@ -225,8 +225,8 @@ test('a project may say what it is (positioning) and that its screenshots are st
   for (const slug of ['synox', 'shunda', 'string-toolkit', 'synox-libs']) assert.ok(P(slug).positioning?.zh && P(slug).positioning?.en, `${slug} says what it is`);
   assert.equal(P('ai-cli-wrappers').focus, false, 'ClaudeLogin is a small tool, not featured');
   assert.ok(P('auto-strum').cover && P('auto-strum').coverTodo === undefined, 'AutoStrum has a real screenshot now, so no coverTodo');
-  assert.deepEqual(site.upcomingWorks, [], 'MuSheetfacT moved from the works in progress to the works list');
-  assert.ok(P('musheetfact') && !site.upcoming.some(u => u.id === 'musheetfact'));
+  assert.deepEqual(site.upcomingWorks, [], 'MuSheefacT moved from the works in progress to the works list');
+  assert.ok(P('musheefact') && !site.upcoming.some(u => u.id === 'musheefact'));
   const wip = { id: 'score-desk', title: { zh: '樂譜工作台', en: 'Score desk' }, pitch: { zh: '一句話', en: 'One line' },
     genre: { zh: '音樂工具', en: 'Music tool' }, status: 'in-development', target: null, reveal: false, cover: null, coverTodo: true };
   const libs = P('synox-libs');
@@ -264,4 +264,20 @@ test('memberNoun: only the SDK collection says modules; the field needs zh and e
     assert.ok(!/個工具|\{n\} tools/.test(src), `${f} has no hard-coded member noun`);
   }
   for (const f of ['layout/chapters.js', 'layout/project.js']) assert.match(readFileSync(join(root, f), 'utf8'), /noun: t\(p\.memberNoun\)/, `${f}: the works card reads memberNoun`);
+});
+test('a zh card shows the real name it hides in parentheses on its kicker line; en cards and notes such as （學習筆記） get nothing', () => {
+  const [, data] = fresh();
+  const src = readFileSync(resolve(import.meta.dirname, '../layout/chapters.js'), 'utf8');
+  const fn = src.match(/export const hiddenName = (\(site, p\) => \{[\s\S]*?\n\};)/);
+  assert.ok(fn, 'chapters.js has hiddenName');
+  const hiddenName = new Function(`return ${fn[1]}`)();
+  const at = lang => ({ t: v => v[lang] ?? v.zh });
+  const named = data.projects.filter(p => hiddenName(at('zh'), p)).map(p => [p.slug, hiddenName(at('zh'), p)]);
+  const by = Object.fromEntries(named);
+  assert.equal(by['auto-strum'], 'AutoStrum');
+  assert.equal(by.musheefact, 'MuSheefacT');
+  assert.ok(named.length >= 10, `about ten cards show a hidden name (${named.length})`);
+  for (const slug of ['balance-bot', 'ntu-easy-llm']) assert.equal(hiddenName(at('zh'), data.projects.find(p => p.slug === slug)), null, `${slug}: the parenthesis is a note, not a name`);
+  assert.deepEqual(data.projects.filter(p => hiddenName(at('en'), p)).map(p => p.slug), [], 'en cards are unchanged');
+  assert.equal((src.match(/class: 'kind' \}, kindLine\(site, p, /g) ?? []).length, 2, 'both works cards (small and wide) use the kicker line');
 });
