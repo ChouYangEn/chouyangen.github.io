@@ -767,6 +767,11 @@ a.post-card:hover .post-title { color: var(--acc-t); }
 .post-foot { font-size: 14px; color: var(--mute); }
 .post-foot a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 600px) { .post-head { padding: 26px; } .post-head .h-page { font-size: 30px; } .post-body { padding: 26px 20px 30px; } .prose { font-size: 16px; } .src-card dl { grid-template-columns: 1fr; gap: 2px; } .src-card dd + dt { margin-top: 8px; } }
+/* the post page is one reading column: every card (head, series bar, source, ADR, body, related) is as wide as the text measure and they share
+   one left edge, so the title card is no wider than the text under it (it was the full 1200 grid over a 72ch column with empty bands) */
+#post-stage .grid { max-width: 768px; margin-inline: auto; }
+#post-stage .post-body .prose { max-width: none; }
+@media (min-width: 601px) { #post-stage .grid > .t { padding-left: 34px; padding-right: 34px; } }
 
 /* the research column (kind: "research"): larger cards on the writing page and a project's deep dive, the ADR card on a post */
 .research-tile { gap: 10px; }   /* a project's research posts (project.js) */
@@ -898,3 +903,4 @@ a.log-page:hover { color: var(--ink); }
 @media (max-width: 600px) { .member-chips .member-chip:nth-child(n+11) { display: none; } }
 .post-hash { font-size: 11px; opacity: .28; user-select: all; transition: opacity .15s; }
 .post-hash:hover { opacity: .75; }
+#post-stage .post-head h1 { text-wrap: balance; }   /* long titles break evenly instead of leaving one character on the second line */
