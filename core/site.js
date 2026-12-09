@@ -127,7 +127,7 @@ export async function loadSite({ activity: withActivity = false, posts: withPost
     logCategories: buildCategories(info.logCategories, info.topics, log.entries),
     /** 文章（published 與 planned，已排好）；loadSite({ posts: true }) 才有。 */
     posts,
-    post: id => posts.find(p => p.id === id),
+    post: key => posts.find(p => p.id === key || (p.hash && p.hash === key)),   // 代號或 7 碼 hash 都找得到同一篇
     /** 篩選文章：{ topic, kind, status, year, sample }。 */
     postsBy: query => filterPosts(posts, query),
     postYears: () => yearsOf(posts),

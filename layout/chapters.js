@@ -835,7 +835,7 @@ export function goalStage(site, n = 6) {
 export const badge = (site, key, cls = '') => el('span', { class: `badge${cls ? ` ${cls}` : ''}` }, site.t(copy[key]));
 export const kindOf = (site, post) => site.t(copy.kinds[post.kind] ?? { zh: post.kind, en: post.kind });
 export const topicName = (site, id) => { const x = site.topic(id); return x ? site.t(x.label) : id; };
-export const postHref = post => `post.html?id=${post.id}`;
+export const postHref = post => `post.html?id=${post.hash ?? post.id}`;   // 網址用短 hash；舊的 ?id=<代號> 照樣開得起來
 /** "Chinese only" when the English page is showing borrowed Chinese text. */
 const zhOnly = (site, text) => site.lang === 'en' && text?.enMissing ? badge(site, 'zhOnly', 'soft') : null;
 

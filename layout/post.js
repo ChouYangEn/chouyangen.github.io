@@ -55,7 +55,7 @@ async function render() {
   const bodyTile = el('article', { class: 't c4 post-body', 'aria-labelledby': 'post-h' }, el('div', { class: 'prose' }, el('p', { class: 'k' }, '…')));
   const related = relatedTiles(t);
   paint([head, episode && seriesBar(t), sourceCard, post.adr && adrCard(site, post.adr), bodyTile, ...related, el('div', { class: 'sec-h' }, back)]);
-  const body = await site.postBody(post, { postUrl: id => postHref({ id }) });
+  const body = await site.postBody(post, { postUrl: id => postHref(site.post(id) ?? { id }) });
   if (run !== drawn) return;
   const mail = extra(site).contact?.email;
   const prose = el('div', { class: 'prose' },
