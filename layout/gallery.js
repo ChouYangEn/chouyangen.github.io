@@ -1,6 +1,7 @@
 // Site layout — works. One list, each project once: an intro tile with the search box, then the filters (one row of category chips; topic, tag and
-// sort behind "more filters"; all of it in the URL), then one card per project. Every card is one picture block: the project's real screenshot
-// (cover) as its background, or a cover generated from its mark when there is none; on it the mark, a short status, the kind, the name and one line.
+// sort behind "more filters"; all of it in the URL), then one card per project: the works card (chapters.js workCard / workCardWide, the same card
+// the home's picks and every other list use). Every card is one picture block: the project's real screenshot (cover) as its background, or a cover
+// generated from its mark when there is none; on it the mark, a short status, the kind, the name and one line.
 // Resting on a card shows a closer look (the peek: the whole summary, tags, version, the secondary links); on touch the peek is a sheet.
 // With no search, category, tag or topic the cards come in two moods: "problems others got stuck on" (focus: true, wide, each with where it got
 // hard) and "made because I wanted it" (everything else). Any filter falls back to one plain grid. The split itself lives in core/gallery.js.
@@ -8,10 +9,9 @@
 // After the cards, the works still being made (site.upcomingWorks, no filter) and the upcoming games (layout/upcoming.js): cards that link nowhere.
 // The arrangement is described in core/README.md, "作品頁的排列"; the card in docs/design/showcase-card-template.md.
 import { loadSite, createGallery } from '../core/site.js';
-import { unfiltered, moods, firstSentence, pack, isPlay } from '../core/gallery.js';
+import { unfiltered, moods, pack, isPlay } from '../core/gallery.js';
 import { HUB } from '../core/games.js';
-import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, iconBox, peekCard, mountPeek, blocksFor, footerStage, categoryOf,
-  LOAD, keepTheme, markRow, withRating, cardCover } from './chapters.js';
+import { copy, el, icons, mountChrome, mountElevator, stage, reveal, mountPeek, blocksFor, footerStage, LOAD, keepTheme, workCard, workCardWide } from './chapters.js';
 import { upcomingSection } from './upcoming.js';
 
 // activity gives project.live (latest release, archived, last update) for the status on each card and the facts in the peek; without it they are left out
@@ -25,19 +25,8 @@ const words = {
   intro: { zh: '我做東西有兩種理由：別人解不開的問題，和我自己想用的東西。', en: 'I build for two reasons: problems others couldn\'t crack, and things I wanted to use myself.' },
   hardTitle: { zh: '別人卡住的問題', en: 'Problems others got stuck on' },
   freeTitle: { zh: '想做就做', en: 'Made because I wanted it' },
-  hardPart: { zh: '難在哪', en: 'Where it got hard' },
-  latest: { zh: '最新 {tag}', en: 'latest {tag}' },
-  updated: { zh: '{month} 更新', en: 'updated {month}' },
-  archived: { zh: '已封存', en: 'Archived' },
-  playable: { zh: '可以玩', en: 'Playable' },
-  released: { zh: '有發布', en: 'Released' },
-  onSite: { zh: '本站', en: 'On site' },
-  offSite: { zh: '外部', en: 'External' },
-  count: { zh: '{n} 個{noun}', en: '{n} {noun}' },
   more: { zh: '更多篩選', en: 'More filters' },
-  seeMembers: { zh: '看裡面的 {n} 個{noun}', en: 'See the {n} {noun} inside' },
   gamesNote: { zh: '每個遊戲怎麼玩、操作方式和你的最佳紀錄，都在遊戲總覽。', en: 'How each one plays, its controls and your best scores are on the games hub.' },
-  shotTodo: { zh: '截圖待補', en: 'Screenshots to come' },
   worksTitle: { zh: '還在做的作品', en: 'Works in progress' },
 };
 
@@ -76,52 +65,9 @@ main.append(stage(2, { id: 'wall-stage', plain: true, children: [el('div', { cla
 document.querySelector('footer.lv')?.remove();
 main.after(footerStage(site));
 
-/**
- * The status on a card: a dot and two to four characters, from data that exists and nothing else. In this order: archived (project.live), a game
- * played here, a published release (project.live.release; a collection's newest tag is one member's, so not for collections), an external link,
- * otherwise a page on this site. The version and the dates are in the peek (factsOf).
- */
-const statusOf = p => {
-  if (p.live?.archived) return { kind: 'off', text: site.t(words.archived) };
-  if (p.type === 'game') return { kind: 'play', text: site.t(words.playable) };
-  if (p.live?.release?.tag && !p.members?.length) return { kind: 'rel', text: site.t(words.released) };
-  return p.external && !p.members?.length ? { kind: 'ext', text: site.t(words.offSite) } : { kind: 'site', text: site.t(words.onSite) };
-};
-const statusPill = p => { const s = statusOf(p); return el('span', { class: `st st-${s.kind}` }, el('span', { class: 'dot' }), s.text); };
-/** What the small card leaves out, for the peek: the latest release, the month of the last update, screenshots still to be taken. */
-const factsOf = p => [
-  p.live?.release?.tag && !p.members?.length && site.t(words.latest, { tag: p.live.release.tag }),
-  typeof p.live?.pushedAt === 'string' && site.t(words.updated, { month: p.live.pushedAt.slice(0, 7) }),
-  p.coverTodo && !p.cover && site.t(words.shotTodo)];
-/** The name as a card shows it: without the real name in parentheses (the whole title is in the card's label, the peek and the project's page). */
-const shortName = p => { const title = site.t(p.title); return title.replace(/\s*[（(].*$/, '') || title; };
-/** A collection says how many it holds and shows the first few members' marks. */
-const membersOf = (p, t) => el('span', { class: 'member-strip', 'aria-hidden': 'true' },
-  el('span', { class: 'member-n' }, t(words.count, { n: p.members.length, noun: t(p.memberNoun) })),
-  p.members.slice(0, 5).map(m => iconBox(site, m, 'xs')),
-  p.members.length > 5 && el('span', { class: 'member-more' }, `+${p.members.length - 5}`));
 /** The one link to the games hub; the games themselves are tiles in the list like every other project. */
 const hubLink = () => el('a', { class: 'pill pill-line pill-sm hub-link', href: HUB }, site.t(copy.allGames), ' →');
-
-const tile = p => {
-  const t = (k, v) => site.t(k, v), title = t(p.title);
-  const open = p.type === 'game' ? t(copy.play) : t(copy.openIt);
-  // a collection (members, e.g. PersonalToolZoo) is one wide tile with its members' marks; it opens its own page, where every member is shown
-  const many = p.members?.length ? p.members : null;
-  const link = many ? { href: `project.html?id=${p.slug}` } : linkAttrs(site, p);
-  const label = withRating(site, p, many ? `${t(words.seeMembers, { n: many.length, noun: t(p.memberNoun) })}：${title}` : `${open}：${title}`);
-  const a = el('a', { class: `t item${p.focus || many ? ' c2' : ''}${p.cover ? ' has-shot' : ''}${many ? ' collection' : ''}`, ...link, 'data-peek': title, 'aria-label': label },
-    cardCover(site, p),
-    el('span', { class: 'top' }, markRow(site, p), statusPill(p)),
-    el('span', { class: 'item-body' },
-      el('span', { class: 'kind' }, categoryOf(site, p)),
-      el('b', { class: 'name' }, shortName(p)),
-      el('span', { class: 'desc' }, t(p.summary)),
-      many && membersOf(p, t)));
-  a.__peek = () => peekCard(site, p, factsOf(p));
-  a.__project = p;
-  return a;
-};
+const tile = p => workCard(site, p);
 
 /**
  * The tiles (the wall's last children) in an order that leaves no empty cell for the current column count (core/gallery.js pack):
@@ -143,35 +89,8 @@ const arrange = () => {
 };
 for (const q of ['(max-width: 900px)', '(max-width: 600px)']) matchMedia(q).addEventListener('change', arrange);
 
-/**
- * A featured project in the first mood, a wide card: the picture, and on it a panel with what it is (positioning), the name, one line, where it got
- * hard (the first sentence of deep.hardest, as written) and one button. One link covers the whole card (.cover-link), the button says where
- * it goes; a collection (members, e.g. SYNOX_Libs) opens its own page. The deep dive is a quiet link beside the button.
- */
-const hardCard = (p, wide = false) => {
-  const t = (k, v) => site.t(k, v), title = t(p.title), id = `hard-${p.slug}`;
-  const pick = [p.deep?.hardest, p.deep?.problem].find(v => v && typeof v === 'object');
-  const line = pick ? firstSentence(t(pick)) : '';
-  const many = p.members?.length ? p.members : null;
-  const href = `project.html?id=${p.slug}`;
-  const link = many ? { href } : linkAttrs(site, p);
-  const go = many ? t(words.seeMembers, { n: many.length, noun: t(p.memberNoun) }) : p.type === 'game' ? t(copy.play) : t(copy.openIt);
-  return el('article', { class: `t ${wide ? 'c4' : 'c2'} item hard${p.cover ? ' has-shot' : ''}${many ? ' collection' : ''}`, 'aria-labelledby': id },
-    cardCover(site, p),
-    el('a', { class: 'cover-link', ...link, 'aria-label': withRating(site, p, `${go}：${title}`) }),
-    el('div', { class: 'top' }, markRow(site, p), statusPill(p)),
-    el('div', { class: 'item-body' },
-      el('span', { class: 'kind' }, p.positioning ? t(p.positioning) : categoryOf(site, p)),
-      el('h3', { class: 'name', id }, shortName(p)),
-      el('p', { class: 'desc' }, t(p.summary)),
-      line ? el('p', { class: 'hard-line' }, el('span', { class: 'hard-k' }, t(words.hardPart)), el('span', { class: 'hard-t' }, line)) : null,
-      many && membersOf(p, t),
-      el('div', { class: 'actions' },
-        el('span', { class: 'pill pill-sm card-go', 'aria-hidden': 'true' }, go, many ? ' →' : p.external && el('span', { class: 'ext-mark' })),
-        p.deep && el('a', { class: 'quiet-link', href: `${href}#deep` }, t(copy.deepDive), ' →'))));
-};
-/** The featured cards in pairs, half the row each; one left alone at the end takes the whole row. */
-const hardCards = list => list.map((p, i) => hardCard(p, i === list.length - 1 && i % 2 === 0));
+/** The featured cards (chapters.js workCardWide) in pairs, half the row each; one left alone at the end takes the whole row. */
+const hardCards = list => list.map((p, i) => workCardWide(site, p, { wide: i === list.length - 1 && i % 2 === 0 }));
 const moodHead = (id, title, more = null) => el('div', { class: 'sec-h mood-h', id }, el('div', { class: 'stack' }, el('h2', { class: 'h-sec' }, title)), more);
 
 const chip = ({ label, n, on, disabled = false, pick }) => el('button', { class: 'chip', type: 'button', 'aria-pressed': String(on), disabled: disabled && !on, onclick: pick },

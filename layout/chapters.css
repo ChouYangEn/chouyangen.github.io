@@ -19,7 +19,7 @@
   color-scheme: light;
 }
 /* 1024–1280: a little less padding and type, and the elevator moves to the bottom bar before it can crowd the content */
-@media (max-width: 1280px) { :root { --pad: 22px; } .box { padding: 0 24px; } .h-hero { font-size: 38px; } .h-sec { font-size: 30px; } .contact-h { font-size: 32px; } .big .shot { width: 240px; top: 32px; right: 22px; } .big-text, .big .tags { max-width: calc(100% - 270px); } .stats .num { font-size: 34px; } }
+@media (max-width: 1280px) { :root { --pad: 22px; } .box { padding: 0 24px; } .h-hero { font-size: 38px; } .h-sec { font-size: 30px; } .contact-h { font-size: 32px; } .stats .num { font-size: 34px; } }
 @media (max-width: 960px) { :root { --hdr: 76px; } }
 @media (max-width: 600px) { :root { --r: 22px; --pad: 20px; --hdr: 118px; } }
 
@@ -111,10 +111,14 @@ a.li:hover b, a.mk:hover b { color: var(--acc-t); }
 .navp a:hover { color: var(--ink); }
 .navp a[aria-current] { background: var(--inv); color: var(--on-inv); }
 .header-tools { display: flex; align-items: center; gap: 4px; background: var(--tile); padding: 5px; border-radius: 999px; }
-.lang-switch, .theme-toggle { height: 36px; min-width: 36px; padding: 0 12px; border-radius: 999px; border: 0; background: transparent; color: var(--ink); display: inline-grid; place-items: center; font-size: 13px; font-weight: 700; cursor: pointer; }
-.theme-toggle { padding: 0; width: 38px; }
-.theme-toggle svg { width: 18px; height: 18px; }
-.lang-switch:hover, .theme-toggle:hover { background: var(--soft); }
+.lang-switch { height: 36px; min-width: 36px; padding: 0 12px; border-radius: 999px; border: 0; background: transparent; color: var(--ink); display: inline-grid; place-items: center; font-size: 13px; font-weight: 700; cursor: pointer; }
+.lang-switch:hover { background: var(--soft); }
+/* day/night: a switch (role switch; checked = night). The knob slides to the right for night and carries the icon of the side it is on. */
+.theme-toggle { position: relative; width: 56px; height: 30px; margin: 3px 2px 3px 4px; padding: 0; border: 0; border-radius: 999px; background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; transition: background .25s ease; }
+.theme-toggle:hover { background: var(--line); }
+.theme-knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--inv); color: var(--on-inv); display: grid; place-items: center; box-shadow: 0 2px 6px rgb(0 0 0 / .25); transition: translate .32s cubic-bezier(.3, 1.4, .5, 1); }
+.theme-toggle[aria-checked="true"] .theme-knob { translate: 26px 0; }
+.theme-knob svg { width: 14px; height: 14px; }
 @media (max-width: 600px) {
   /* the three pills do not fit one row on a phone: logo and tools first, the nav on its own row */
   .header-inner { gap: 8px; flex-wrap: wrap; height: auto; padding: 12px 0 8px; }
@@ -122,7 +126,8 @@ a.li:hover b, a.mk:hover b { color: var(--acc-t); }
   .logo { padding: 8px 12px; font-size: 16px; }
   .navp a { padding: 7px 10px; font-size: 13px; }
   .lang-switch { padding: 0 9px; min-width: 32px; }
-  .theme-toggle { width: 32px; }
+  .theme-toggle { width: 50px; }
+  .theme-toggle[aria-checked="true"] .theme-knob { translate: 20px 0; }
 }
 
 /* ---------- the bento grid ---------- */
@@ -256,9 +261,6 @@ a.doing:hover .doing-text { color: var(--ink); }
 .hero .small { font-size: 14.5px; max-width: 420px; }
 .hero-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .socials { margin-left: auto; display: flex; gap: 8px; }
-.theme-tile { border: 0; cursor: pointer; text-align: left; gap: 10px; font-family: inherit; }
-.theme-tile svg { width: 28px; height: 28px; }
-.theme-text { margin-top: auto; font-size: 14px; line-height: 1.5; opacity: .8; }
 .photo .cap { justify-content: space-between; }
 .photo-ph { position: absolute; inset: 0; background: linear-gradient(160deg, var(--soft), var(--tile)); display: grid; place-items: center; }
 .photo-ph svg { width: 56%; height: auto; opacity: .55; }
@@ -269,22 +271,13 @@ a.doing:hover .doing-text { color: var(--ink); }
 .count-mark { position: absolute; right: 18px; bottom: 16px; width: 64px; height: 64px; border-radius: 20px; background: var(--soft); display: grid; place-items: center; color: var(--acc-t); }
 .count-mark svg { width: 30px; height: 30px; }
 @media (max-width: 600px) {
-  .theme-tile { min-height: 0 !important; flex-direction: row; align-items: center; gap: 14px; padding: 18px 22px; }
-  .theme-text { margin-top: 0; }
   .photo { min-height: 300px !important; }
+  .home-photo { order: 1; }   /* one column: the two counts first, the photo after them */
   .hero { padding: 24px; }
   .socials { margin-left: 0; }
 }
 
-/* ---------- home: stage 2 ---------- */
-.big { gap: 10px; padding: 30px; }
-.big .name { font-size: 21px; letter-spacing: -.01em; }
-.big .tags { max-width: 260px; margin-top: 4px; }
-.big .shot { position: absolute; right: 28px; top: 40px; width: 300px; border-radius: 22px; overflow: hidden; box-shadow: 0 20px 40px rgb(0 0 0 / .25); }
-.big .shot .preview { border-radius: 22px; }
-.big-text, .big .tags { max-width: calc(100% - 340px); }
-.big .actions { margin-top: auto; }
-@media (max-width: 600px) { .big-text, .big .tags { max-width: none; } .big .shot { position: static; width: 100%; margin: 6px 0 4px; } }
+/* ---------- home: stage 2 (the works cards themselves are further down, with the Works page) ---------- */
 .shot-tile { background: #1f1f23; color: #f4f4f5; }
 .shot-tile .k, .shot-tile .p { color: inherit; opacity: .72; }
 .shot-tile > .shot-img { position: absolute; top: 0; right: 0; bottom: 0; width: 56%; height: 100%; object-fit: cover; object-position: 0 50%; -webkit-mask-image: linear-gradient(to left, #000 30%, transparent 92%); mask-image: linear-gradient(to left, #000 30%, transparent 92%); }
@@ -297,9 +290,6 @@ a.doing:hover .doing-text { color: var(--ink); }
   .shot-tile > .shot-img { width: 100%; height: 200px; bottom: auto; -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 92%); mask-image: linear-gradient(to bottom, #000 35%, transparent 92%); }
   .shot-tile .shot-text { max-width: none; }
 }
-.mini { gap: 6px; }
-.mini b { font-size: 18px; margin-top: auto; }
-.mini .p { font-size: 14px; }
 .cats { gap: 8px; }
 .cats .li .k { font-variant-numeric: tabular-nums; }
 .cats .li .icon-box { width: 12px; height: 12px; border-radius: 50%; background: var(--acc); margin: 0 14px; }
@@ -408,12 +398,13 @@ a.doing:hover .doing-text { color: var(--ink); }
   .wall-primary .chip { flex: none; }
 }
 #wall { grid-auto-flow: dense; }
-/* ---------- the works card (gallery.js tile / hardCard, upcoming.js; docs/design/showcase-card-template.md) ----------
+/* ---------- the works card (chapters.js workCard / workCardWide: the Works page, the home's picks, topic pages, custom blocks; upcoming.js
+   draws its own with the same classes; docs/design/showcase-card-template.md) ----------
    One picture block: the picture (the real screenshot, or the cover generated from the project's mark) is the card's background and the words sit
    on it. The card is always dark with white words whatever the theme, so the contrast is settled once: the words stand on their own dark gradient
    (small cards) or panel (wide cards), never on the bare picture. Themes only give the corner radius, the outer shadow and the focus ring. */
 .item { --card: #0c0e14; --on: #fff; --on-2: rgb(255 255 255 / .78); padding: 0; gap: 0; background: var(--card); color: var(--on); justify-content: space-between; isolation: isolate; aspect-ratio: 4 / 5; text-decoration: none; }
-#wall > .item, .upc-grid > .item { min-height: 0; }
+.grid > .item, .upc-grid > .item { min-height: 0; }
 .item::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); pointer-events: none; }
 .item-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; container-type: size; }
 .item-bg > img:not(.gen-mark) { display: block; width: 100%; height: 68%; object-fit: cover; object-position: 50% 0; transition: transform .3s ease;
@@ -444,8 +435,8 @@ a.item:hover .item-bg::after, .item.is-peeking .item-bg::after, .hard:hover .ite
 .item .rating { --r-star: #fbbf24; --r-bg: rgb(20 20 24 / .55); --r-ring: rgb(251 191 36 / .5); --r-ink: #f4f4f5; }
 /* wide cards (featured, collections, a tile widened to fill its row): the picture fills the card, the words are in a frosted panel at the bottom left */
 .item.c2, .item.c4, .item.stretch { aspect-ratio: auto; }
-#wall > .item.c2, #wall > .item.c4, #wall > .item.stretch { min-height: 300px; }
-#wall > .item.hard { min-height: 430px; }
+.grid > .item.c2, .grid > .item.c4, .grid > .item.stretch { min-height: 300px; }
+.grid > .item.hard { min-height: 430px; }
 .item.c2 .item-bg > img:not(.gen-mark), .item.c4 .item-bg > img:not(.gen-mark), .item.stretch .item-bg > img:not(.gen-mark) { height: 100%; -webkit-mask-image: none; mask-image: none; }
 .item.c2 .item-bg::after, .item.c4 .item-bg::after, .item.stretch .item-bg::after { background: linear-gradient(200deg, rgb(12 14 20 / .05) 0%, rgb(12 14 20 / .4) 50%, rgb(12 14 20 / .8) 100%); }
 .item.c2 > .item-body, .item.c4 > .item-body, .item.stretch > .item-body { align-self: flex-start; gap: 5px; margin: 16px; padding: 16px 18px; max-width: min(520px, calc(100% - 32px)); border-radius: 14px;
@@ -477,8 +468,9 @@ a.item:hover .item-bg::after, .item.is-peeking .item-bg::after, .hard:hover .ite
   .item .kind { font-size: 10.5px; }
   .item .name { font-size: 14.5px; }
   .item .desc { font-size: 12px; line-height: 1.5; }
-  #wall > .item.c2, #wall > .item.c4, #wall > .item.stretch { min-height: 240px; }
-  #wall > .item.hard { min-height: 380px; }
+  .grid > .item.c2, .grid > .item.c4, .grid > .item.stretch { min-height: 240px; }
+  .grid > .item.hard { min-height: 380px; }
+  .grid:not(#wall) > .item { aspect-ratio: 16 / 10; }   /* a small card alone in a phone's one-column grid: wide, not tall */
   .item.c2 > .item-body, .item.c4 > .item-body, .item.stretch > .item-body { margin: 10px; padding: 13px 14px; max-width: calc(100% - 20px); }
   .item.c2 .name, .item.c4 .name, .item.stretch .name { font-size: 16px; }
   .hard .name { font-size: 19px; }
@@ -623,9 +615,27 @@ html.peek-lock { overflow: hidden; }
 .app-dialog, .app-dialog-bar { overscroll-behavior: none; }
 .app-dialog-bar { touch-action: none; }
 
-/* ---------- day/night: the circle reveal (View Transition) ---------- */
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-old(root) { z-index: 1; } ::view-transition-new(root) { z-index: 2; }
+/* ---------- the page switch (cross-document View Transition): the old page lifts out (.25s), the new one rises in (.45s); the header's pills
+   are named, so they stay put, and the nav's dark pill slides to the new tab with a little spring. boot.js puts the kept header up before the
+   new page's first paint (keepChrome), so the pills have something to land on. ---------- */
+@view-transition { navigation: auto; }
+.header-inner > .logo { view-transition-name: site-logo; }
+.site-header .navp { view-transition-name: site-nav; }
+.site-header .navp a[aria-current] { view-transition-name: nav-on; }
+.site-header .header-tools { view-transition-name: site-tools; }
+::view-transition-old(root) { animation: vt-out .25s ease both; }
+::view-transition-new(root) { animation: vt-in .45s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-14px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(26px); } }
+::view-transition-group(nav-on) { animation-duration: .45s; animation-timing-function: cubic-bezier(.3, 1.35, .5, 1); }
+/* day/night (toggleTheme): the circle reveal uses the same transition with html.vt-still, which keeps the page still and the header in the page */
+html.vt-still::view-transition-old(root), html.vt-still::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.vt-still::view-transition-old(root) { z-index: 1; } html.vt-still::view-transition-new(root) { z-index: 2; }
+html.vt-still .header-inner > .logo, html.vt-still .site-header .navp, html.vt-still .site-header .navp a[aria-current], html.vt-still .site-header .header-tools { view-transition-name: none; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
 
 /* ---------- reduced motion: still versions of everything ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -671,9 +681,29 @@ html.peek-lock { overflow: hidden; }
 a.post-row:hover .post-title { color: var(--acc-t); }
 .post-row.is-planned { opacity: .55; }
 .post-row.is-planned .post-title { font-weight: 600; }
-.writing-tile, .planned-tile { gap: 8px; }
+.writing-tile, .planned-tile { gap: 8px; }   /* the home's latest posts and planned titles */
 .planned-tile .post-row { padding: 9px 0; }
 .planned-tile .post-title { font-size: 15px; }
+/* the Writing page: one section per topic (a heading, one line, the count), the posts as simple cards (chapters.js postCard), three a row */
+.kind-bar { padding-top: 8px; }
+.topic-h { padding-top: 40px; }
+.topic-h .stack { gap: 8px; }
+.topic-line { margin: 0; padding: 0 20px; font-size: 15px; }
+.post-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.post-card { gap: 10px; padding: 22px; min-height: 196px; text-decoration: none; }
+.post-card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.post-card .icon-box { color: var(--acc-t); }
+.post-card .icon-box svg { width: 20px; height: 20px; }
+.post-card .post-title { font-size: 17px; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.post-card .post-sum { line-height: 1.6; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.post-foot { margin-top: auto; padding-top: 8px; justify-content: space-between; gap: 6px 12px; }
+.post-foot .k { font-size: 12.5px; }
+a.post-card:hover .post-title { color: var(--acc-t); }
+.post-card.is-planned { opacity: .6; box-shadow: inset 0 0 0 1.5px var(--line); background: transparent; }
+.post-card.is-planned .post-title { font-weight: 600; }
+.writing-empty { align-items: center; justify-content: center; min-height: 160px; }
+@media (max-width: 900px) { .post-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .post-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; } .post-card { min-height: 0; padding: 18px; } .topic-h { padding-top: 28px; } .topic-line { padding: 0 4px; } }
 
 /* home: topics */
 .topic-tile { gap: 10px; }
@@ -739,7 +769,7 @@ a.post-row:hover .post-title { color: var(--acc-t); }
 @media (max-width: 600px) { .post-head { padding: 26px; } .post-head .h-page { font-size: 30px; } .post-body { padding: 26px 20px 30px; } .prose { font-size: 16px; } .src-card dl { grid-template-columns: 1fr; gap: 2px; } .src-card dd + dt { margin-top: 8px; } }
 
 /* the research column (kind: "research"): larger cards on the writing page and a project's deep dive, the ADR card on a post */
-.research-tile { gap: 10px; }
+.research-tile { gap: 10px; }   /* a project's research posts (project.js) */
 .research-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; margin-top: 4px; }
 .research-card { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px; border-radius: var(--r-sm); background: var(--soft); min-width: 0; }
 .research-card .post-title { font-size: 19px; }

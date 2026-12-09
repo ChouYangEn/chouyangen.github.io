@@ -19,7 +19,37 @@
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     root.classList.add('anim');
     setTimeout(function () { if (!window.__motion) root.classList.remove('anim'); }, 2500);
+    // the page switch (chapters.css @view-transition) is opted into here as well: the browser reads the opt-in as soon as the page starts, which
+    // can be before the stylesheet has arrived, and a page without it then gets no transition (seen with an uncached stylesheet)
+    var vt = document.createElement('style');
+    vt.textContent = '@view-transition { navigation: auto; }';
+    document.head.appendChild(vt);
   }
+  // The last page's header, kept by chapters.js (keepChrome, sessionStorage) with the language and day/night it was drawn for: put up before this
+  // page's first paint, so the page switch (chapters.css @view-transition) has the pills to carry over; mountChrome swaps in the real one.
+  // It is our own markup from this origin; the nav's current tab is reset to this page.
+  var chrome = null;
+  try { chrome = JSON.parse(sessionStorage.getItem('site-chrome')); } catch (e) { /* nothing kept */ }
+  function putChrome() {
+    if (!chrome || !document.body || document.querySelector('.site-header')) return;
+    var lang = null;
+    try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('site-lang'); } catch (e) { /* the default */ }
+    if (chrome.lang !== (lang === 'en' ? 'en' : 'zh') || chrome.theme !== (root.dataset.theme === 'light' ? 'light' : 'dark')) return;
+    var tpl = document.createElement('template');
+    tpl.innerHTML = chrome.html;
+    var h = tpl.content.firstElementChild;
+    if (!h || !h.classList.contains('site-header')) return;
+    h.classList.add('is-kept');
+    var here = location.pathname.replace(/.*\//, '') || 'index.html';
+    var links = h.querySelectorAll('.navp a');
+    for (var i = 0; i < links.length; i++) {
+      var file = (links[i].getAttribute('href') || '').split(/[?#]/)[0];
+      if (file === here || (file === 'index.html' && here === '')) links[i].setAttribute('aria-current', 'page'); else links[i].removeAttribute('aria-current');
+    }
+    document.body.insertBefore(h, document.body.firstChild);
+  }
+  window.addEventListener('pagereveal', putChrome);   // before the view transition captures the new page
+  document.addEventListener('DOMContentLoaded', putChrome);
   setTimeout(function () {
     var m = document.getElementById('main');
     if (m && !m.firstChild) { m.textContent = '內容沒有載入成功，請重新整理。 The content did not load. Please refresh.'; m.style.cssText = 'padding:2rem;font:16px system-ui'; }

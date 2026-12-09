@@ -2,7 +2,7 @@
 // the work, the writing (published, then planned), the learning path in order, and the last ten log lines. Every block is left out when empty.
 // A topic that is not public (show: auto with no real content yet) says it is still being prepared, with a way back.
 import { loadSite } from '../core/site.js';
-import { copy, el, icons, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, badge, postRow, logRow, miniTile, keepTheme } from './chapters.js';
+import { copy, el, icons, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, badge, postRow, logRow, workCard, keepTheme } from './chapters.js';
 
 const site = await loadSite(LOAD);
 mountChrome(site, { pageId: null });
@@ -28,7 +28,7 @@ function render() {
   const now = topic.latest && el('section', { class: 't c4 log' }, el('b', { class: 'tt' }, t(copy.topicNow)), logRow(site, topic.latest));
   const section = (title, extra) => el('div', { class: 'sec-h' }, el('h2', { class: 'h-sec' }, title), extra);
   const works = topic.projects.length ? [section(t(copy.topicWorks), el('a', { class: 'pill pill-line', href: `gallery.html?topic=${topic.id}` }, t(copy.allN, { n: topic.projects.length }), icons.arrow())),
-    ...topic.projects.slice(0, 8).map(p => miniTile(site, p))] : [];
+    ...topic.projects.slice(0, 8).map(p => workCard(site, p))] : [];
   const writing = topic.posts.length || topic.planned.length ? [section(t(copy.topicWriting), el('a', { class: 'pill pill-line', href: `writing.html?topic=${topic.id}` }, t(copy.sWriting), icons.arrow())),
     el('section', { class: `t ${topic.planned.length && topic.posts.length ? 'c2' : 'c4'} writing-tile` },
       el('b', { class: 'tt' }, t(copy.sWriting)),

@@ -1,5 +1,6 @@
-// Site layout — About (the file keeps the name journey.html so old links still work). Order: who (hero, photo, two counts) → how I work (the ability
-// cards, see about-cards.js; principles when the owner adds them) → the radar charts → what I use (the languages-and-tools table) → background at
+// Site layout — About (the file keeps the name journey.html so old links still work). Order: who (hero, photo, two counts) → how I work (the three
+// sentences of `about`, then the ability cards, short, each opening to its how and examples; see about-cards.js; principles when the owner adds
+// them) → the radar charts → what I use (the languages-and-tools tile: tag groups, the table behind a click) → background at
 // the end (experience, then education, then competitions; photos and certificates as small thumbnails that open in the project viewer) → where to
 // find me (only channels with a real address). The list of things made is not repeated here: that is the Works page. Unwritten entries keep their
 // place and say so.
@@ -26,7 +27,6 @@ site.onLang(() => {
     el('h1', { class: 'h-page', id: 'me-h' }, site.name),
     site.identity?.text && el('p', { class: 'role' }, t(site.identity.text), site.identity.draft ? el('span', { class: 'badge dashed', style: 'margin-left:10px' }, t(copy.draft)) : null),
     el('p', { class: 'lead' }, t(site.intro)),
-    el('p', { class: 'p' }, t(site.about)),
     el('div', { class: 'actions', style: 'margin-top:auto' },
       el('a', { class: 'pill pill-dark', ...linkAttrs(site, site.github) }, icons.github(), 'GitHub', el('span', { class: 'ext-mark' })),
       el('a', { class: 'pill pill-line', href: 'gallery.html' }, t(copy.seeWall), icons.arrow())));
@@ -93,6 +93,7 @@ site.onLang(() => {
   main.replaceChildren(stage(4, { id: 'about', plain: true, children: [el('div', { class: 'me' }, el('div', { class: 'grid' },
     hero, photo, stats, topicTile,
     capTiles.length || principles.length ? el('div', { class: 'sec-h', id: 'how-i-work' }, el('h2', { class: 'h-sec' }, t(cardWords.cardsTitle)), el('span', { class: 'k' }, t(cardWords.cardsLead))) : null,
+    site.about && (capTiles.length || principles.length) ? el('div', { class: 't c4 cap-lead' }, el('p', { class: 'lead' }, t(site.about))) : null,
     ...capTiles, ...principles,
     radar,
     el('div', { class: 'sec-h' }, el('h2', { class: 'h-sec' }, t(copy.skills))),

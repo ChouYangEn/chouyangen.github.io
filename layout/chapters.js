@@ -2,9 +2,10 @@
 // The pages are the HTML files in the site root; their code and styles live here in layout/. Content and behaviour come from core/site.js;
 // this file only draws. Each stage is a scene of our own carrying a bento grid of tiles; an elevator on the side marks the stage you are on.
 // Eight themes (THEMES below, themes.css); day or night per theme, and a toggle opens a circle of the other one from where you clicked.
-import { el, linkAttrs, renderBlocks, reducedMotion, previewMedia } from '../core/site.js';
+import { el, linkAttrs, renderBlocks, reducedMotion } from '../core/site.js';
 import { gamesOf, playTarget, introHref } from '../core/games.js';
-import { ratingOf, RATING_MAX } from '../core/gallery.js';
+import { ratingOf, RATING_MAX, firstSentence } from '../core/gallery.js';
+import { epLabel } from '../core/columns.js';
 export { el, linkAttrs, reducedMotion };
 
 const THEME_KEY = 'chapters-theme';   // day/night, a visitor preference remembered across visits (the key keeps its old name so earlier choices stay)
@@ -38,8 +39,6 @@ export const copy = {
   stage: { zh: 'STAGE', en: 'STAGE' },
   toLight: { zh: '切成白天', en: 'Switch to day' }, toDark: { zh: '切成晚上', en: 'Switch to night' },
   look: { zh: '主題', en: 'Theme' }, lookPick: { zh: '換成「{name}」主題', en: 'Switch to the {name} theme' },
-  themeTileLight: { zh: '按這格，把關卡切成白天。', en: 'Tap here to turn the stages to day.' },
-  themeTileDark: { zh: '按這格，把關卡切成晚上。', en: 'Tap here to turn the stages to night.' },
   // stage names (home order: start, topics, works, writing, lately, goal; a stage with nothing to show is left out)
   s1: { zh: '起點', en: 'Start' }, sTopics: { zh: '主題', en: 'Topics' }, s2: { zh: '作品', en: 'Works' }, sWriting: { zh: '寫作', en: 'Writing' },
   s3: { zh: '最近', en: 'Lately' }, s4: { zh: '經歷', en: 'Path' }, s5: { zh: '終點', en: 'Goal' },
@@ -61,11 +60,11 @@ export const copy = {
   firstPost: { zh: '第一篇在寫。', en: 'The first post is being written.' },
   madePosts: { zh: '寫的文章', en: 'Posts written' }, postUnit: { zh: '篇', en: '' },
   openLog: { zh: '看日誌', en: 'Open the log' },
-  // writing page
-  writingLead: { zh: '研究、原創、教學和精選筆記。淡色的是規劃中、還沒寫的。', en: 'Research, articles, tutorials and curated notes. Faded titles are planned and not written yet.' },
+  // writing page: the posts in sections by topic, each post one small card (postCard)
+  writingLead: { zh: '研究、原創、教學和精選筆記，一個主題一區。', en: 'Research, articles, tutorials and curated notes, one section per topic.' },
+  otherPosts: { zh: '其他', en: 'Other' }, postsN: { zh: '{n} 篇', en: '{n} posts' },
+  inSeries: { zh: '系列', en: 'Series' },
   // research column (kind: "research"): the pinned section on the writing page, the ADR card on a post, the list on a project's deep dive
-  researchTitle: { zh: '研究專欄', en: 'Research column' },
-  researchLead: { zh: '一個主題的深入理解，寫到決策紀錄（ADR）的程度：背景、選項、取捨、決定、後果、證據。', en: 'One topic understood in depth, written up to the level of a decision record (ADR): context, options, trade-offs, decision, consequences, evidence.' },
   adrBadge: { zh: 'ADR', en: 'ADR' }, adrCard: { zh: '決策摘要（ADR）', en: 'Decision summary (ADR)' },
   adrContext: { zh: '背景', en: 'Context' }, adrOptions: { zh: '選項', en: 'Options' }, adrDecision: { zh: '決定', en: 'Decision' },
   adrConsequences: { zh: '後果', en: 'Consequences' }, adrEvidence: { zh: '證據', en: 'Evidence' },
@@ -205,6 +204,11 @@ export const icons = {
   sun: () => svg('0 0 24 24', '<circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>'),
   moon: () => svg('0 0 24 24', '<path fill="currentColor" d="M14.5 2.5a9.5 9.5 0 1 0 7 15.5A8 8 0 0 1 14.5 2.5z"/>'),
   search: () => svg('0 0 24 24', '<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 16l5 5"/>'),
+  // the kinds of post: research (a flask), article (a pen), tutorial (an open book), curated note (a bookmark)
+  flask: () => svg('0 0 24 24', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M10 3v6.5L4.6 18.6A2 2 0 0 0 6.3 21.5h11.4a2 2 0 0 0 1.7-2.9L14 9.5V3M7 16h10"/>'),
+  pen: () => svg('0 0 24 24', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20zM14 7.5l2.5 2.5"/>'),
+  book: () => svg('0 0 24 24', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 6.5C10.5 5.2 8.6 4.5 6.5 4.5H3v14h3.5c2.1 0 4 .7 5.5 2 1.5-1.3 3.4-2 5.5-2H21v-14h-3.5c-2.1 0-4 .7-5.5 2zM12 6.5v14"/>'),
+  bookmark: () => svg('0 0 24 24', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 3.5h12v17l-6-4-6 4z"/>'),
   grid: () => svg('0 0 24 24', '<rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor"/><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor" opacity=".55"/><rect x="13" y="13" width="8" height="8" rx="2" fill="currentColor" opacity=".3"/>'),
 };
 
@@ -229,12 +233,14 @@ export function toggleTheme(x = innerWidth / 2, y = innerHeight / 2) {
   const next = currentTheme() === 'dark' ? 'light' : 'dark';
   const root = document.documentElement;
   if (!document.startViewTransition || reducedMotion() || document.hidden) { applyTheme(next); return; }
+  root.classList.add('vt-still');   // chapters.css: no page slide and no header morph during the circle
   const vt = document.startViewTransition(() => applyTheme(next));
   vt.ready.then(() => {
     const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
       { duration: 700, easing: 'cubic-bezier(.3, .8, .3, 1)', pseudoElement: '::view-transition-new(root)' });
   }).catch(() => {});
+  vt.finished.finally(() => root.classList.remove('vt-still'));
 }
 const clickPoint = (node, e) => e.clientX || e.clientY ? [e.clientX, e.clientY] : (b => [b.left + b.width / 2, b.top + b.height / 2])(node.getBoundingClientRect());
 export const themeClick = node => e => toggleTheme(...clickPoint(node, e));
@@ -254,7 +260,9 @@ export function mountChrome(site, { pageId } = {}) {
   const t = (k, v) => site.t(k, v);
   const skip = el('a', { class: 'skip', href: '#main' }, t(copy.skip));
   const nav = el('nav', { class: 'navp', 'aria-label': 'Site' });
-  const themeBtn = el('button', { class: 'theme-toggle', type: 'button' });
+  // day/night: a switch (role switch, checked = night); the knob carries the icon of the side it is on
+  const knob = el('span', { class: 'theme-knob', 'aria-hidden': 'true' });
+  const themeBtn = el('button', { class: 'theme-toggle', type: 'button', role: 'switch' }, knob);
   themeBtn.addEventListener('click', themeClick(themeBtn));
   const langBtn = el('button', { class: 'lang-switch', type: 'button', onclick: () => site.toggleLang() });
   const header = el('header', { class: 'site-header' },
@@ -264,7 +272,8 @@ export function mountChrome(site, { pageId } = {}) {
       el('div', { class: 'header-tools' }, langBtn, themeBtn)));
   const labelTheme = () => {
     const dark = currentTheme() === 'dark';
-    themeBtn.replaceChildren(dark ? icons.sun() : icons.moon());
+    knob.replaceChildren(dark ? icons.moon() : icons.sun());
+    themeBtn.setAttribute('aria-checked', String(dark));
     themeBtn.setAttribute('aria-label', t(dark ? copy.toLight : copy.toDark));
     themeBtn.title = t(dark ? copy.toLight : copy.toDark);
   };
@@ -274,12 +283,23 @@ export function mountChrome(site, { pageId } = {}) {
     langBtn.textContent = t('language');
     langBtn.setAttribute('lang', site.lang === 'zh' ? 'en' : 'zh-Hant');
     labelTheme();
+    keepChrome(header, site.lang);
   });
-  onTheme(labelTheme);
+  onTheme(() => { labelTheme(); keepChrome(header, site.lang); });
   syncThemeColor();
-  document.body.prepend(skip, header);
+  // boot.js may have put last page's header up already (keepChrome): the real one takes its place, so nothing moves
+  const early = document.querySelector('.site-header.is-kept');
+  if (early) { early.replaceWith(header); document.body.prepend(skip); } else document.body.prepend(skip, header);
   homeReturn(site, pageId === 'home');
   return header;
+}
+/* ---------- the header between pages: the pages draw everything after their data loads, so a new page would start with no header and the
+   page transition (chapters.css, @view-transition) would have nothing to carry over. The drawn header is kept in sessionStorage (with the
+   language and day/night it was drawn for) and boot.js puts it back before the next page's first paint; mountChrome then swaps in the real one.
+   Our own markup from the same origin, nothing from outside. ---------- */
+const CHROME_KEY = 'site-chrome';
+function keepChrome(header, lang) {
+  store(s => s.setItem(CHROME_KEY, JSON.stringify({ lang, theme: currentTheme(), html: header.outerHTML })));
 }
 
 /* ---------- coming back home: the visitor left home from a block, then clicked the site's Home link (logo, nav, footer) on another page:
@@ -546,24 +566,10 @@ export function ratingBadge(site, p) {
 /** A link card's aria-label with the rating added when there is one. */
 export const withRating = (site, p, label) => ratingOf(p) ? `${label}（${ratingNote(site, p)}）` : label;
 
-/* ---------- the two showcase cards (canonical; docs/design/showcase-card-template.md) ----------
-   showcaseIntro: logo + title + meta, summary, tag chips, buttons (open / source / deep dive), the screenshot (or clip) on the right.
-   showcaseBleed: a dark card, the screenshot fills it as background, title + summary + open overlaid.
-   Both take a project (or a collection member, see core/site.js) and read only data. */
+/* ---------- the full-bleed showcase card (docs/design/showcase-card-template.md): a dark card, the screenshot fills it as background,
+   title + summary + open overlaid. Used for a collection's members with a real screenshot on the project page. Everywhere a project is listed
+   (Works, the home's picks, a topic, custom blocks) the works card below is the one card. ---------- */
 const openLabelOf = (site, p) => p.type === 'game' ? site.t(copy.play) : site.t(copy.openIt);
-export function showcaseIntro(site, p, { deep = Boolean(p.deep), meta = null } = {}) {
-  const t = (k, v) => site.t(k, v), id = `big-${p.slug}`;
-  return el('article', { class: 't c2 r2 big showcase-intro', 'aria-labelledby': id },
-    el('div', { class: 'row' }, iconBox(site, p), el('div', { class: 'col gap-6' }, el('b', { class: 'name', id }, t(p.title)),
-      el('span', { class: 'k' }, meta ?? [categoryOf(site, p), p.added ? p.added.slice(0, 4) : ''].filter(Boolean).join(' · ')), ratingBadge(site, p))),
-    el('p', { class: 'p big-text', style: 'margin-top:8px' }, t(p.summary)),
-    el('div', { class: 'tags' }, (p.tags ?? []).map(s => el('span', { class: 'tag' }, s))),
-    el('div', { class: 'shot hide-m' }, previewMedia(site, p, { cover: p.cover ? undefined : drawnCover(site, p) })),
-    el('div', { class: 'actions row gap-8', style: 'margin-top:auto;flex-wrap:wrap' },
-      el('a', { class: 'pill pill-dark pill-sm', ...linkAttrs(site, p) }, openLabelOf(site, p), p.external && el('span', { class: 'ext-mark' })),
-      p.repo && p.repo !== p.url && el('a', { class: 'pill pill-line pill-sm', ...linkAttrs(site, p.repo) }, t(copy.source), el('span', { class: 'ext-mark' })),
-      deep && el('a', { class: 'pill pill-soft pill-sm', href: `project.html?id=${p.slug}#deep` }, t(copy.deepDive))));
-}
 export function showcaseBleed(site, p, { meta = null } = {}) {
   const t = (k, v) => site.t(k, v);
   return el('a', { class: 't c2 shot-tile showcase-bleed', ...linkAttrs(site, p), 'aria-label': withRating(site, p, `${openLabelOf(site, p)}：${t(p.title)}`) },
@@ -672,16 +678,99 @@ export function peekCard(site, project, notes = []) {
       [...notes, project.added && `${t(copy.added)} · ${project.added}`].some(Boolean) && el('p', { class: 'peek-note' }, [...notes, project.added && `${t(copy.added)} · ${project.added}`].filter(Boolean).join(' · '))));
 }
 
-/* ---------- a small project tile (custom blocks and the "also made" row) ---------- */
-/** The top of a small card: the project's mark, and its rating pill beside it when it has one. */
+/* ---------- the works card (canonical; docs/design/showcase-card-template.md "作品卡"): one picture block for every project, the same card
+   wherever a project is shown: the Works page (layout/gallery.js), the home's picks, a topic's work, custom blocks. The picture (the real
+   screenshot, or a cover generated from the mark: cardCover) is the background; on it the mark, a status, the kind, the name and one line.
+   workCard is the small card (a collection is wide, with its members' marks); workCardWide is the featured card (a project with focus: true)
+   with the panel, "where it got hard" and one button. Both read data only; a page that wants the peek (the closer look on hover) calls mountPeek. */
+/** The top of a card: the project's mark, and its rating pill beside it when it has one. */
 export const markRow = (site, p, size = '') => ratingOf(p) ? el('span', { class: 'mark-row' }, iconBox(site, p, size), ratingBadge(site, p)) : iconBox(site, p, size);
-export function miniTile(site, project) {
-  const t = (k, v) => site.t(k, v);
-  return el('a', { class: 't mini', ...linkAttrs(site, project), 'aria-label': withRating(site, project, `${t(copy.openIt)}：${t(project.title)}`) },
-    markRow(site, project), el('b', {}, t(project.title)), el('span', { class: 'p' }, categoryOf(site, project), ' · ', t(project.summary)));
+const cardWords = {
+  hardPart: { zh: '難在哪', en: 'Where it got hard' },
+  latest: { zh: '最新 {tag}', en: 'latest {tag}' },
+  updated: { zh: '{month} 更新', en: 'updated {month}' },
+  archived: { zh: '已封存', en: 'Archived' },
+  playable: { zh: '可以玩', en: 'Playable' },
+  released: { zh: '有發布', en: 'Released' },
+  onSite: { zh: '本站', en: 'On site' },
+  offSite: { zh: '外部', en: 'External' },
+  count: { zh: '{n} 個{noun}', en: '{n} {noun}' },
+  seeMembers: { zh: '看裡面的 {n} 個{noun}', en: 'See the {n} {noun} inside' },
+  shotTodo: { zh: '截圖待補', en: 'Screenshots to come' },
+};
+/**
+ * The status on a card: a dot and two to four characters, from data that exists and nothing else. In this order: archived (project.live), a game
+ * played here, a published release (project.live.release; a collection's newest tag is one member's, so not for collections), an external link,
+ * otherwise a page on this site. The version and the dates are in the peek (cardFacts).
+ */
+export const statusOf = (site, p) => {
+  if (p.live?.archived) return { kind: 'off', text: site.t(cardWords.archived) };
+  if (p.type === 'game') return { kind: 'play', text: site.t(cardWords.playable) };
+  if (p.live?.release?.tag && !p.members?.length) return { kind: 'rel', text: site.t(cardWords.released) };
+  return p.external && !p.members?.length ? { kind: 'ext', text: site.t(cardWords.offSite) } : { kind: 'site', text: site.t(cardWords.onSite) };
+};
+const statusPill = (site, p) => { const s = statusOf(site, p); return el('span', { class: `st st-${s.kind}` }, el('span', { class: 'dot' }), s.text); };
+/** What the small card leaves out, for the peek: the latest release, the month of the last update, screenshots still to be taken. */
+export const cardFacts = (site, p) => [
+  p.live?.release?.tag && !p.members?.length && site.t(cardWords.latest, { tag: p.live.release.tag }),
+  typeof p.live?.pushedAt === 'string' && site.t(cardWords.updated, { month: p.live.pushedAt.slice(0, 7) }),
+  p.coverTodo && !p.cover && site.t(cardWords.shotTodo)];
+/** The name as a card shows it: without the real name in parentheses (the whole title is in the card's label, the peek and the project's page). */
+export const shortName = (site, p) => { const title = site.t(p.title); return title.replace(/\s*[（(].*$/, '') || title; };
+/** A collection says how many it holds and shows the first few members' marks. */
+const membersOf = (site, p) => el('span', { class: 'member-strip', 'aria-hidden': 'true' },
+  el('span', { class: 'member-n' }, site.t(cardWords.count, { n: p.members.length, noun: site.t(p.memberNoun) })),
+  p.members.slice(0, 5).map(m => iconBox(site, m, 'xs')),
+  p.members.length > 5 && el('span', { class: 'member-more' }, `+${p.members.length - 5}`));
+/** The small works card. One link covers it; a collection (members) opens its own page, where every member is shown. */
+export function workCard(site, p) {
+  const t = (k, v) => site.t(k, v), title = t(p.title);
+  const open = p.type === 'game' ? t(copy.play) : t(copy.openIt);
+  const many = p.members?.length ? p.members : null;
+  const link = many ? { href: `project.html?id=${p.slug}` } : linkAttrs(site, p);
+  const label = withRating(site, p, many ? `${t(cardWords.seeMembers, { n: many.length, noun: t(p.memberNoun) })}：${title}` : `${open}：${title}`);
+  const a = el('a', { class: `t item${p.focus || many ? ' c2' : ''}${p.cover ? ' has-shot' : ''}${many ? ' collection' : ''}`, ...link, 'data-peek': title, 'aria-label': label },
+    cardCover(site, p),
+    el('span', { class: 'top' }, markRow(site, p), statusPill(site, p)),
+    el('span', { class: 'item-body' },
+      el('span', { class: 'kind' }, categoryOf(site, p)),
+      el('b', { class: 'name' }, shortName(site, p)),
+      el('span', { class: 'desc' }, t(p.summary)),
+      many && membersOf(site, p)));
+  a.__peek = () => peekCard(site, p, cardFacts(site, p));
+  a.__project = p;
+  return a;
 }
+/**
+ * The featured works card (a project with focus: true), wide: the picture, and on it a panel with what it is (positioning), the name, one line,
+ * where it got hard (the first sentence of deep.hardest, as written) and one button. One link covers the whole card (.cover-link), the button
+ * says where it goes; a collection (members) opens its own page. The deep dive is a quiet link beside the button. wide: the whole row.
+ */
+export function workCardWide(site, p, { wide = false } = {}) {
+  const t = (k, v) => site.t(k, v), title = t(p.title), id = `hard-${p.slug}`;
+  const pick = [p.deep?.hardest, p.deep?.problem].find(v => v && typeof v === 'object');
+  const line = pick ? firstSentence(t(pick)) : '';
+  const many = p.members?.length ? p.members : null;
+  const href = `project.html?id=${p.slug}`;
+  const link = many ? { href } : linkAttrs(site, p);
+  const go = many ? t(cardWords.seeMembers, { n: many.length, noun: t(p.memberNoun) }) : p.type === 'game' ? t(copy.play) : t(copy.openIt);
+  return el('article', { class: `t ${wide ? 'c4' : 'c2'} item hard${p.cover ? ' has-shot' : ''}${many ? ' collection' : ''}`, 'aria-labelledby': id },
+    cardCover(site, p),
+    el('a', { class: 'cover-link', ...link, 'aria-label': withRating(site, p, `${go}：${title}`) }),
+    el('div', { class: 'top' }, markRow(site, p), statusPill(site, p)),
+    el('div', { class: 'item-body' },
+      el('span', { class: 'kind' }, p.positioning ? t(p.positioning) : categoryOf(site, p)),
+      el('h3', { class: 'name', id }, shortName(site, p)),
+      el('p', { class: 'desc' }, t(p.summary)),
+      line ? el('p', { class: 'hard-line' }, el('span', { class: 'hard-k' }, t(cardWords.hardPart)), el('span', { class: 'hard-t' }, line)) : null,
+      many && membersOf(site, p),
+      el('div', { class: 'actions' },
+        el('span', { class: 'pill pill-sm card-go', 'aria-hidden': 'true' }, go, many ? ' →' : p.external && el('span', { class: 'ext-mark' })),
+        p.deep && el('a', { class: 'quiet-link', href: `${href}#deep` }, t(copy.deepDive), ' →'))));
+}
+/** A page's custom blocks (data/site.json pages[].blocks); a projects block lists works cards. */
 export const blocksFor = (site, page) => {
-  const blocks = renderBlocks(site, page, p => miniTile(site, p));
+  const blocks = renderBlocks(site, page, p => workCard(site, p));
   return blocks.length ? blocks.map(b => el('div', { class: 't c4 grid-auto-tile' }, b)) : [];
 };
 
@@ -757,6 +846,27 @@ export function postRow(site, post, { topics = true, summary = true } = {}) {
     summary && post.summary && el('span', { class: 'p post-sum' }, t(post.summary)),
     el('span', { class: 'post-meta' }, el('span', { class: 'k' }, meta), post.sample && badge(site, 'sample'), post.planned && badge(site, 'planned', 'soft'))];
   return post.planned ? el('div', { class: 'post-row is-planned' }, ...parts) : el('a', { class: 'post-row', href: postHref(post) }, ...parts);
+}
+
+/** The icon of a kind of post (icons above); an unknown kind gets the pen. */
+const KIND_ICON = { research: 'flask', article: 'pen', tutorial: 'book', note: 'bookmark' };
+export const kindIcon = kind => (icons[KIND_ICON[kind]] ?? icons.pen)();
+/**
+ * One post as a simple card (the Writing page): the kind's icon and name, the title, one line of summary, then the series and episode when the post
+ * is in one (core/columns.js episodeOf) and the date. A planned post is faded and is not a link.
+ */
+export function postCard(site, post, episode = null) {
+  const t = k => site.t(k);
+  const parts = [
+    el('span', { class: 'post-card-head' },
+      el('span', { class: `icon-box sm kind-${post.kind}`, 'aria-hidden': 'true' }, kindIcon(post.kind)),
+      el('span', { class: 'k' }, kindOf(site, post)), post.sample && badge(site, 'sample'), post.planned && badge(site, 'planned', 'soft')),
+    el('span', { class: 'post-title' }, t(post.title), zhOnly(site, post.title)),
+    post.summary && el('span', { class: 'p post-sum' }, t(post.summary)),
+    el('span', { class: 'post-meta post-foot' },
+      episode && el('span', { class: 'k post-ep' }, `${t(episode.series.title)} · ${epLabel(episode.n)}`),
+      post.date && el('span', { class: 'k' }, post.date))];
+  return post.planned ? el('div', { class: 't post-card is-planned' }, ...parts) : el('a', { class: 't post-card', href: postHref(post) }, ...parts);
 }
 
 /** A research post as a larger card: kind, ADR and sample labels, the title, the summary, the decision in one line, topics and date. */
