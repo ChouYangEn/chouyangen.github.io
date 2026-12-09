@@ -720,7 +720,7 @@ export const cardFacts = (site, p) => [
 /** The name as a card shows it: without the real name in parentheses (the whole title is in the card's label, the peek and the project's page). */
 export const shortName = (site, p) => { const title = site.t(p.title); return title.replace(/\s*[（(].*$/, '') || title; };
 /**
- * The real name the short name leaves out, for the card's kicker line (「小工具 · AutoStrum」), so a search hit on it shows on the card. Only when
+ * The real name the short name leaves out, for the card's kicker line (「小工具 · KaraStrum」), so a search hit on it shows on the card. Only when
  * the parenthesis holds a name: its text is part of the English title. The English card already shows that name, so it gets nothing; neither do
  * notes such as （學習筆記） or （原 ntu_easy_llm）.
  */

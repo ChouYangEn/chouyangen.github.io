@@ -260,7 +260,7 @@
       "releases": 0,
       "repos": ["ChouYangEn/EasyTasksSheet", "ChouYangEn/SYNOX_Libs"]
     },
-    { "date": "2026-11-27", "commits": 15, "releases": 0, "repos": ["ChouYangEn/Auto-Strum"] },
+    { "date": "2026-11-27", "commits": 15, "releases": 0, "repos": ["ChouYangEn/KaraStrum"] },
     {
       "date": "2026-12-01",
       "commits": 52,
@@ -272,7 +272,7 @@
       "commits": 277,
       "releases": 0,
       "repos": [
-        "ChouYangEn/Auto-Strum",
+        "ChouYangEn/KaraStrum",
         "ChouYangEn/EasyTasksSheet",
         "ChouYangEn/SYNOX_Libs",
         "ChouYangEn/ntu_easy_llm"
@@ -283,7 +283,7 @@
       "commits": 26,
       "releases": 0,
       "repos": [
-        "ChouYangEn/Auto-Strum",
+        "ChouYangEn/KaraStrum",
         "ChouYangEn/LocalLLMOutsiderProvider",
         "ChouYangEn/SYNOX",
         "ChouYangEn/SYNOX_Libs"
@@ -307,14 +307,14 @@
       "commits": 23,
       "releases": 0,
       "repos": [
-        "ChouYangEn/Auto-Strum",
+        "ChouYangEn/KaraStrum",
         "ChouYangEn/LocalLLMOutsiderProvider",
         "ChouYangEn/SYNOX",
         "ChouYangEn/SYNOX_Libs"
       ]
     },
-    { "date": "2026-12-06", "commits": 18, "releases": 0, "repos": ["ChouYangEn/Auto-Strum"] },
-    { "date": "2026-12-07", "commits": 74, "releases": 0, "repos": ["ChouYangEn/Auto-Strum"] },
+    { "date": "2026-12-06", "commits": 18, "releases": 0, "repos": ["ChouYangEn/KaraStrum"] },
+    { "date": "2026-12-07", "commits": 74, "releases": 0, "repos": ["ChouYangEn/KaraStrum"] },
     {
       "date": "2026-12-08",
       "commits": 61,
@@ -349,27 +349,27 @@
       "date": "2026-12-08"
     },
     {
-      "id": "commits:ChouYangEn/Auto-Strum:2026-12-07",
+      "id": "commits:ChouYangEn/KaraStrum:2026-12-07",
       "type": "commits",
-      "repo": "ChouYangEn/Auto-Strum",
+      "repo": "ChouYangEn/KaraStrum",
       "count": 74,
-      "url": "https://github.com/ChouYangEn/Auto-Strum/commits",
+      "url": "https://github.com/ChouYangEn/KaraStrum/commits",
       "date": "2026-12-07"
     },
     {
-      "id": "commits:ChouYangEn/Auto-Strum:2026-12-06",
+      "id": "commits:ChouYangEn/KaraStrum:2026-12-06",
       "type": "commits",
-      "repo": "ChouYangEn/Auto-Strum",
+      "repo": "ChouYangEn/KaraStrum",
       "count": 18,
-      "url": "https://github.com/ChouYangEn/Auto-Strum/commits",
+      "url": "https://github.com/ChouYangEn/KaraStrum/commits",
       "date": "2026-12-06"
     },
     {
-      "id": "commits:ChouYangEn/Auto-Strum:2026-12-05",
+      "id": "commits:ChouYangEn/KaraStrum:2026-12-05",
       "type": "commits",
-      "repo": "ChouYangEn/Auto-Strum",
+      "repo": "ChouYangEn/KaraStrum",
       "count": 10,
-      "url": "https://github.com/ChouYangEn/Auto-Strum/commits",
+      "url": "https://github.com/ChouYangEn/KaraStrum/commits",
       "date": "2026-12-05"
     },
     {
@@ -445,11 +445,11 @@
       "date": "2026-12-04"
     },
     {
-      "id": "commits:ChouYangEn/Auto-Strum:2026-12-03",
+      "id": "commits:ChouYangEn/KaraStrum:2026-12-03",
       "type": "commits",
-      "repo": "ChouYangEn/Auto-Strum",
+      "repo": "ChouYangEn/KaraStrum",
       "count": 3,
-      "url": "https://github.com/ChouYangEn/Auto-Strum/commits",
+      "url": "https://github.com/ChouYangEn/KaraStrum/commits",
       "date": "2026-12-03"
     },
     {
@@ -477,11 +477,11 @@
       "date": "2026-12-03"
     },
     {
-      "id": "commits:ChouYangEn/Auto-Strum:2026-12-02",
+      "id": "commits:ChouYangEn/KaraStrum:2026-12-02",
       "type": "commits",
-      "repo": "ChouYangEn/Auto-Strum",
+      "repo": "ChouYangEn/KaraStrum",
       "count": 76,
-      "url": "https://github.com/ChouYangEn/Auto-Strum/commits",
+      "url": "https://github.com/ChouYangEn/KaraStrum/commits",
       "date": "2026-12-02"
     },
     {
@@ -541,11 +541,11 @@
       "date": "2026-12-01"
     },
     {
-      "id": "commits:ChouYangEn/Auto-Strum:2026-11-27",
+      "id": "commits:ChouYangEn/KaraStrum:2026-11-27",
       "type": "commits",
-      "repo": "ChouYangEn/Auto-Strum",
+      "repo": "ChouYangEn/KaraStrum",
       "count": 15,
-      "url": "https://github.com/ChouYangEn/Auto-Strum/commits",
+      "url": "https://github.com/ChouYangEn/KaraStrum/commits",
       "date": "2026-11-27"
     },
     {
@@ -678,8 +678,8 @@
       "archived": false,
       "release": null
     },
-    "ChouYangEn/Auto-Strum": {
-      "url": "https://github.com/ChouYangEn/Auto-Strum",
+    "ChouYangEn/KaraStrum": {
+      "url": "https://github.com/ChouYangEn/KaraStrum",
       "stars": 0,
       "pushedAt": "2026-12-07",
       "archived": false,

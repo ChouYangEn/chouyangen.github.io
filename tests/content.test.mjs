@@ -224,7 +224,7 @@ test('a project may say what it is (positioning) and that its screenshots are st
   const P = slug => data.projects.find(p => p.slug === slug);
   for (const slug of ['synox', 'shunda', 'string-toolkit', 'synox-libs']) assert.ok(P(slug).positioning?.zh && P(slug).positioning?.en, `${slug} says what it is`);
   assert.equal(P('ai-cli-wrappers').focus, false, 'ClaudeLogin is a small tool, not featured');
-  assert.ok(P('auto-strum').cover && P('auto-strum').coverTodo === undefined, 'AutoStrum has a real screenshot now, so no coverTodo');
+  assert.ok(P('karastrum').cover && P('karastrum').coverTodo === undefined, 'KaraStrum has a real screenshot now, so no coverTodo');
   assert.deepEqual(site.upcomingWorks, [], 'MuSheefacT moved from the works in progress to the works list');
   assert.ok(P('musheefact') && !site.upcoming.some(u => u.id === 'musheefact'));
   const wip = { id: 'score-desk', title: { zh: '樂譜工作台', en: 'Score desk' }, pitch: { zh: '一句話', en: 'One line' },
@@ -238,7 +238,7 @@ test('a project may say what it is (positioning) and that its screenshots are st
   P('synox').positioning = { zh: '一'.repeat(31), en: 'x' };
   P('shunda').positioning = { zh: '甲\n乙', en: 'x' };
   P('guitar').positioning = { zh: '甲' };
-  P('auto-strum').coverTodo = 'yes';
+  P('karastrum').coverTodo = 'yes';
   P('string-toolkit').coverTodo = true; P('string-toolkit').cover = 'assets/covers/shunda-decode.png';
   site.upcomingWorks = [wip, { ...wip }, { ...wip, id: 'ninja' }];
   const errors = validate(site, data);
@@ -274,7 +274,7 @@ test('a zh card shows the real name it hides in parentheses on its kicker line; 
   const at = lang => ({ t: v => v[lang] ?? v.zh });
   const named = data.projects.filter(p => hiddenName(at('zh'), p)).map(p => [p.slug, hiddenName(at('zh'), p)]);
   const by = Object.fromEntries(named);
-  assert.equal(by['auto-strum'], 'AutoStrum');
+  assert.equal(by.karastrum, 'KaraStrum');
   assert.equal(by.musheefact, 'MuSheefacT');
   assert.ok(named.length >= 10, `about ten cards show a hidden name (${named.length})`);
   for (const slug of ['balance-bot', 'ntu-easy-llm']) assert.equal(hiddenName(at('zh'), data.projects.find(p => p.slug === slug)), null, `${slug}: the parenthesis is a note, not a name`);

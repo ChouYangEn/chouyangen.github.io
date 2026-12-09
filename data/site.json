@@ -287,7 +287,7 @@
           "id": "multi-agent",
           "label": { "zh": "多 agent 編排", "en": "Multi-agent orchestration" },
           "status": "known",
-          "projects": ["auto-strum", "llm-gateway"]
+          "projects": ["karastrum", "llm-gateway"]
         },
         {
           "id": "guardrails",
@@ -499,7 +499,7 @@
             "usbtether",
             "ai-cli-wrappers",
             "journal-writer",
-            "auto-strum",
+            "karastrum",
             "llm-gateway",
             "line-reminders",
             "slide-maker",
@@ -534,7 +534,7 @@
           "level": null,
           "projects": ["journal-writer", "llm-gateway", "line-reminders", "slide-maker"]
         },
-        { "name": "PyTorch", "kind": "framework", "level": null, "projects": ["auto-strum"] },
+        { "name": "PyTorch", "kind": "framework", "level": null, "projects": ["karastrum"] },
         { "name": "Tkinter", "kind": "framework", "level": null, "projects": ["infinity-treeview"] },
         {
           "name": "WebGL2",
@@ -544,7 +544,7 @@
         },
         { "name": "Canvas 2D", "kind": "framework", "level": null, "projects": ["catch-star"] },
         { "name": "Web Audio API", "kind": "framework", "level": null, "projects": ["sky-hop", "tiny-drive"] },
-        { "name": "Git (worktree, tag)", "kind": "tool", "level": null, "projects": ["auto-strum", "string-toolkit"] },
+        { "name": "Git (worktree, tag)", "kind": "tool", "level": null, "projects": ["karastrum", "string-toolkit"] },
         { "name": "Claude Code / Codex / Copilot CLI", "kind": "tool", "level": null, "projects": ["ai-cli-wrappers"] },
         {
           "name": "Node.js",
@@ -646,10 +646,10 @@
           "data-quant": {
             "value": 3,
             "basis": {
-              "zh": "量化卡寫了做法：事先登錄、跟隨機進場比、多重檢定校正、逐年 walk-forward、最後一次 lockbox、重寫回測核心後逐位元比對；但程式沒公開。公開的：字串比對工具箱 400 組固定種子變體、測試 325→637；AutoStrum 刷點 F1 76%→98.7%（合成資料）。",
-              "en": "The quant card states the method: pre-registration, a random-entry null, multiple-testing correction, yearly walk-forward, a one-shot lockbox, bit-for-bit checks after a rebuild; the code is not public. In public: 400 seeded variants and 325→637 tests in the string toolkit; stroke F1 76%→98.7% (synthetic) in AutoStrum."
+              "zh": "量化卡寫了做法：事先登錄、跟隨機進場比、多重檢定校正、逐年 walk-forward、最後一次 lockbox、重寫回測核心後逐位元比對；但程式沒公開。公開的：字串比對工具箱 400 組固定種子變體、測試 325→637；KaraStrum 刷點 F1 76%→98.7%（合成資料）。",
+              "en": "The quant card states the method: pre-registration, a random-entry null, multiple-testing correction, yearly walk-forward, a one-shot lockbox, bit-for-bit checks after a rebuild; the code is not public. In public: 400 seeded variants and 325→637 tests in the string toolkit; stroke F1 76%→98.7% (synthetic) in KaraStrum."
             },
-            "projects": ["string-toolkit", "auto-strum"]
+            "projects": ["string-toolkit", "karastrum"]
           },
           "leading": {
             "value": 3,
@@ -670,10 +670,10 @@
           "learning": {
             "value": 3,
             "basis": {
-              "zh": "平衡小機器人從受力圖推到 Riccati 方程、比較 PID 和 LQR；機械手臂推到 Jacobian、奇異點和 τ = Jᵀ F；AutoStrum 98% 的字起點誤差在 120 ms 內（合成歌）。是學習筆記的程度，不是發表的研究。",
-              "en": "The balance-bot notes go from a free-body diagram to the Riccati equation and compare PID with LQR; the robot-arm notes derive the Jacobian, singularities and τ = Jᵀ F; AutoStrum puts 98% of word onsets within 120 ms (synthetic song). Learning-note level, not published research."
+              "zh": "平衡小機器人從受力圖推到 Riccati 方程、比較 PID 和 LQR；機械手臂推到 Jacobian、奇異點和 τ = Jᵀ F；KaraStrum 98% 的字起點誤差在 120 ms 內（合成歌）。是學習筆記的程度，不是發表的研究。",
+              "en": "The balance-bot notes go from a free-body diagram to the Riccati equation and compare PID with LQR; the robot-arm notes derive the Jacobian, singularities and τ = Jᵀ F; KaraStrum puts 98% of word onsets within 120 ms (synthetic song). Learning-note level, not published research."
             },
-            "projects": ["balance-bot", "robot-arm", "auto-strum"]
+            "projects": ["balance-bot", "robot-arm", "karastrum"]
           }
         }
       },
@@ -699,7 +699,7 @@
               "zh": "近 90 天最常動的就是 SYNOX 和 SYNOX_Libs（55 天裡 15、16 天）；主題標 AI 的作品有 5 件。",
               "en": "SYNOX and SYNOX_Libs lead the last 90 days (15 and 16 of 55 recorded days); 5 projects carry the AI topic."
             },
-            "projects": ["synox", "synox-libs", "ai-cli-wrappers", "auto-strum", "llm-gateway"]
+            "projects": ["synox", "synox-libs", "ai-cli-wrappers", "karastrum", "llm-gateway"]
           },
           "dev-tools": {
             "value": 5,
@@ -742,7 +742,7 @@
               "zh": "公開紀錄看不太出來：量化研究的程式沒公開，activity.json 沒有對應的 repo，日誌的「交易」分類還沒有真的條目；公開的相關作品只有 2 件。",
               "en": "Hard to see in public records: the quant code is private, activity.json has no matching repo and the trading log category has no real entries yet; only 2 related public projects."
             },
-            "projects": ["string-toolkit", "auto-strum"]
+            "projects": ["string-toolkit", "karastrum"]
           },
           "leading": {
             "value": 3,
@@ -759,7 +759,7 @@
               "usbtether",
               "ai-cli-wrappers",
               "journal-writer",
-              "auto-strum",
+              "karastrum",
               "llm-gateway"
             ]
           },
@@ -774,10 +774,10 @@
           "learning": {
             "value": 2,
             "basis": {
-              "zh": "3 份互動筆記加 AutoStrum；文章有 7 篇還在計畫中，已發布的 3 篇是範例。",
-              "en": "3 interactive notes plus AutoStrum; 7 posts are still planned and the 3 published ones are samples."
+              "zh": "3 份互動筆記加 KaraStrum；文章有 7 篇還在計畫中，已發布的 3 篇是範例。",
+              "en": "3 interactive notes plus KaraStrum; 7 posts are still planned and the 3 published ones are samples."
             },
-            "projects": ["balance-bot", "robot-arm", "4d-slicer", "auto-strum"]
+            "projects": ["balance-bot", "robot-arm", "4d-slicer", "karastrum"]
           }
         }
       },
@@ -804,7 +804,7 @@
               "zh": "首頁那句是「我把判斷做成會自己跑的系統」；自己寫過 agent 迴圈；寫程式時同時開好幾個 coding agent。",
               "en": "The home page line is 'I turn judgement into systems that run on their own'; I wrote an agent loop myself and run several coding agents at once."
             },
-            "projects": ["synox", "auto-strum"]
+            "projects": ["synox", "karastrum"]
           },
           "dev-tools": {
             "value": 4,

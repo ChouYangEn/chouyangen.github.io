@@ -120,12 +120,12 @@
     {
       "date": "2026-11-01",
       "text": {
-        "zh": "開始 AutoStrum：本機把歌與歌詞對成逐字時間軸、和弦與刷法，沒把握的地方會標出來。",
-        "en": "Started AutoStrum: locally aligns a song and its lyrics into word timings, chords and strumming, and flags what it is unsure of."
+        "zh": "開始 KaraStrum（原名 AutoStrum）：本機把歌與歌詞對成逐字時間軸、和弦與刷法，沒把握的地方會標出來。",
+        "en": "Started KaraStrum (then called AutoStrum): locally aligns a song and its lyrics into word timings, chords and strumming, and flags what it is unsure of."
       },
       "topics": ["code"],
       "category": "code",
-      "refs": { "projects": ["auto-strum"], "posts": [] },
+      "refs": { "projects": ["karastrum"], "posts": [] },
       "pin": false,
       "approx": true
     },
