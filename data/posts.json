@@ -201,6 +201,23 @@
       "series": { "id": "ai-engineering-method", "order": 5 }
     },
     {
+      "id": "tech-debt-deliberate",
+      "hash": "035759b",
+      "kind": "article",
+      "status": "published",
+      "title": { "zh": "刻意留下的技術債：我目前懂到哪裡", "en": "Leaving Technical Debt on Purpose: Where My Understanding Stands" },
+      "summary": {
+        "zh": "上一篇說可以刻意留一點技術債，但它跟懶得做差在哪？我目前的答案：是選的、有寫下來、有還的時機。這篇記下我現在懂的部分，和幾個還沒有答案的問題。",
+        "en": "In the last piece I said some technical debt can be left on purpose, but how is that different from not getting round to it? My current answer: it is chosen, written down and has a trigger for repayment. A note on what I understand so far, and the questions I can't answer yet."
+      },
+      "date": "2026-04-12",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["technical debt", "trade-offs", "refactoring", "architecture"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["vertical-then-horizontal", "tradeoff-not-perfection"] }
+    },
+    {
       "id": "vertical-then-horizontal",
       "hash": "d88b0f4",
       "kind": "article",
