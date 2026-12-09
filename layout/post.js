@@ -100,3 +100,14 @@ function paint(children) {
   reveal(document);
 }
 site.onLang(render);
+
+// trial width switch (see .pw-toggle in chapters.css): narrow is the default; the choice is kept in this browser only
+{
+  const KEY = 'post-width-trial', widths = [['narrow', { zh: '窄', en: 'Narrow' }], ['mid', { zh: '中', en: 'Medium' }], ['wide', { zh: '寬', en: 'Wide' }]];
+  const apply = w => { document.documentElement.dataset.pw = w; bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.w === w))); };
+  const bar = el('div', { class: 'pw-toggle', role: 'group', 'aria-label': 'width' }, el('span', { class: 'k' }, site.t({ zh: '版寬（試用）', en: 'Width (trial)' })),
+    ...widths.map(([w, label]) => el('button', { type: 'button', 'data-w': w, onclick: () => { try { localStorage.setItem(KEY, w); } catch {} apply(w); } }, site.t(label))));
+  document.body.append(bar);
+  let saved = 'narrow'; try { saved = localStorage.getItem(KEY) || 'narrow'; } catch {}
+  apply(widths.some(([w]) => w === saved) ? saved : 'narrow');
+}

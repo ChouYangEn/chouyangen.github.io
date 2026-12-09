@@ -904,3 +904,11 @@ a.log-page:hover { color: var(--ink); }
 .post-hash { font-size: 11px; opacity: .28; user-select: all; transition: opacity .15s; }
 .post-hash:hover { opacity: .75; }
 #post-stage .post-head h1 { text-wrap: balance; }   /* long titles break evenly instead of leaving one character on the second line */
+/* trial: a width switch on the post page (narrow 768 / medium 960 / wide = the whole 1200 grid), so the owner can feel the widths; remove once chosen */
+:root[data-pw="mid"] #post-stage .grid { max-width: 960px; }
+:root[data-pw="wide"] #post-stage .grid { max-width: none; }
+.pw-toggle { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 999px; background: var(--tile); box-shadow: var(--shadow); font-size: 12.5px; }
+.pw-toggle .k { padding: 0 8px 0 6px; color: var(--mute); }
+.pw-toggle button { border: 0; background: none; padding: 6px 11px; border-radius: 999px; color: var(--mute); font: inherit; font-weight: 600; cursor: pointer; }
+.pw-toggle button[aria-pressed="true"] { background: var(--inv); color: var(--on-inv); }
+@media (max-width: 900px) { .pw-toggle { display: none; } }
