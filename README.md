@@ -8,6 +8,7 @@ A responsive, static personal portfolio for GitHub Pages. Built with plain HTML,
 - 主題用網址的 `?theme=<代號>` 選，每一頁最下面也能換：`gallery` 畫廊白（預設，2026-12-07 定）、`mint` 薄荷、`starmap` 星空、`dusk` 黃昏到黎明、`atlas` 地圖、`graphite` 石墨、`blueprint` 藍圖薄荷、`observatory` 觀測站。每個主題都有白天和晚上。
 - 細節（加主題要改哪裡、日夜怎麼記）在 `core/README.md` 的「版面與主題」。
 - 寫文章、研究、專欄系列（`data/posts.json`、`posts/`、`data/columns.json`）的步驟：`docs/column-authoring.md`。
+- 文章有沒有被你親自審過：`ReviewList.md`（進版控、不在網頁上顯示；新增文章記得補一行）。
 - 作品的展示卡（首頁精選那兩種）與標誌（icon）的規格：`docs/design/showcase-card-template.md`。`index_style.html` 是八種主題的一覽。
 - 作品頁（`gallery.html`）怎麼排：搜尋、類別／主題／標籤篩選、卡片上的截圖與連結、遊戲不另開一區，寫在 `core/README.md` 的「作品頁的排列」。
 - 小遊戲在 `games/<代號>/`、可以玩的筆記與模擬在 `playground/<代號>/`；`games/index.html` 是遊戲總覽（從資料列出全部，含介紹頁與外部遊戲）。
