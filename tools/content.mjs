@@ -726,12 +726,14 @@ export function validatePosts(raw, site, data, root = '.') {
   const topics = topicIdsOf(site);
   const projects = new Set(list(data?.projects).filter(isObject).map(p => p.slug));
   const ids = new Set(raw.posts.filter(isObject).map(p => p.id));
-  const seen = new Set();
+  const seen = new Set(), hashes = new Set();
   for (const [i, p] of raw.posts.entries()) {
     if (!isObject(p)) { errors.push(`第 ${i + 1} 篇文章：格式壞了`); continue; }
     const at = `文章「${zhOr(p.title, p.id ?? `第 ${i + 1} 篇`)}」`;
     bad(typeof p.id === 'string' && SLUG.test(p.id) && !reserved(p.id) && p.id.length <= 80 && !seen.has(p.id), `${at}：代號要是獨一無二的小寫英文、數字和 -（它也是正文的檔名）`);
     seen.add(p.id);
+    bad(typeof p.hash === 'string' && /^[0-9a-f]{7}$/.test(p.hash) && !hashes.has(p.hash), `${at}：hash 要是獨一無二的 7 碼小寫 16 進位（固定不改，用來指定改哪一篇）`);
+    hashes.add(p.hash);
     bad(KINDS.includes(p.kind), `${at}：類型要是 article（原創）、tutorial（教學）、note（精選筆記）或 research（研究專欄）`);
     if (p.status === 'draft') errors.push(`${at}：草稿不要放進 posts.json（這個檔案是公開的）。還沒寫好就先改成 planned（只顯示標題），寫好再改成 published`);
     else bad(STATUSES.includes(p.status), `${at}：狀態要是 published（公開）或 planned（規劃中，只顯示標題）`);

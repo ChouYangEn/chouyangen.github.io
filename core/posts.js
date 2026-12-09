@@ -31,7 +31,7 @@ export function buildPosts(raw) {
     if (!title) return;
     const published = p.status === 'published';
     posts.push({
-      id: p.id, kind: p.kind, status: p.status, planned: !published, order,
+      id: p.id, hash: typeof p.hash === 'string' ? p.hash : null, kind: p.kind, status: p.status, planned: !published, order,
       title, summary: bilingual(p.summary),
       date: typeof p.date === 'string' ? p.date : null, updated: typeof p.updated === 'string' ? p.updated : null,
       topics: strings(p.topics), tags: strings(p.tags),

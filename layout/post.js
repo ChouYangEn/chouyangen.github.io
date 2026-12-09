@@ -27,6 +27,7 @@ async function render() {
   const facts = el('div', { class: 'post-facts' },
     el('span', {}, kindOf(site, post)),
     post.date && el('span', { class: 'mono' }, post.date),
+    post.hash && el('span', { class: 'mono post-hash', title: 'hash' }, `#${post.hash}`),
     post.updated && el('span', {}, `${t(copy.updatedOn)} ${post.updated}`),
     ...post.topics.map(id => site.topic(id)?.public ? el('a', { href: `topic.html?id=${id}`, class: 'tag' }, topicName(site, id)) : el('span', { class: 'tag' }, topicName(site, id))),
     post.tags.length ? el('span', { class: 'tags' }, post.tags.map(x => el('span', { class: 'tag' }, x))) : null,

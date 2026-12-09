@@ -14,7 +14,7 @@ const root = mkdtempSync(join(tmpdir(), 'posts-check-'));
 const put = (rel, text) => { mkdirSync(join(root, rel, '..'), { recursive: true }); writeFileSync(join(root, rel), text); };
 test.after(() => rmSync(root, { recursive: true, force: true }));
 
-const post = (id, extra = {}) => ({ id, kind: 'article', status: 'published', title: { zh: `文章 ${id}`, en: null }, summary: null,
+const post = (id, extra = {}) => ({ id, hash: [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(16).padStart(7, '0').slice(-7), kind: 'article', status: 'published', title: { zh: `文章 ${id}`, en: null }, summary: null,
   date: '2026-12-01', topics: ['ai'], tags: [], langs: ['zh'], refs: { projects: [], posts: [] }, ...extra });
 
 test('topics, pages[].needs and project topics are checked', () => {

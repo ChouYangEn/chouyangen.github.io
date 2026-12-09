@@ -66,3 +66,7 @@ node tools/serve.mjs 0               # 本機預覽：看 writing.html、column.
 ```
 
 中英兩份正文的段落要對得上；英文暫缺時 `title.en` / `summary.en` 可以是 `null`、`langs` 只寫 `["zh"]`（研究的 `adr` 例外，一律中英都填）。
+
+## 文章 hash
+
+每篇文章在 `data/posts.json` 有固定的 `hash`（7 碼小寫 16 進位，`sha1(id)` 前 7 碼），顯示在文章頁的資訊列（`#abc1234`）。要改哪一篇直接講 hash；新增文章時用 `node -e "console.log(require('crypto').createHash('sha1').update('<id>').digest('hex').slice(0,7))"` 算出來填進去。固定後不改，即使 id 改名。

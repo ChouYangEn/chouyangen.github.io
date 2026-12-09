@@ -2,6 +2,7 @@
   "posts": [
     {
       "id": "local-llm-behind-a-tunnel",
+      "hash": "bec8212",
       "kind": "research",
       "status": "published",
       "title": {
@@ -73,6 +74,7 @@
     },
     {
       "id": "parallel-agents-git-history",
+      "hash": "e92434b",
       "kind": "article",
       "status": "published",
       "title": {
@@ -96,6 +98,7 @@
     },
     {
       "id": "one-worktree-per-agent",
+      "hash": "d046807",
       "kind": "article",
       "status": "published",
       "title": {
@@ -116,6 +119,7 @@
     },
     {
       "id": "curated-context-engineering",
+      "hash": "2a58abb",
       "kind": "note",
       "status": "published",
       "title": { "zh": "精選筆記：Context engineering 的五個要點", "en": "Curated: Five Takeaways on Context Engineering" },
@@ -142,6 +146,7 @@
     },
     {
       "id": "rust-log-1-ownership",
+      "hash": "91fbcc3",
       "kind": "article",
       "status": "published",
       "title": { "zh": "Rust 學習日誌 1：所有權，從一個工程師的直覺出發", "en": "Rust Log 1: Ownership from an Engineer’s Intuition" },
@@ -158,6 +163,7 @@
     },
     {
       "id": "gates-over-agent-count",
+      "hash": "450dd6c",
       "kind": "article",
       "status": "published",
       "title": { "zh": "閘門比 agent 數量重要", "en": "Gates Matter More Than Agent Count" },
@@ -175,6 +181,7 @@
     },
     {
       "id": "own-agent-loop",
+      "hash": "79487bd",
       "kind": "article",
       "status": "published",
       "title": {
@@ -195,6 +202,7 @@
     },
     {
       "id": "tradeoff-not-perfection",
+      "hash": "428221c",
       "kind": "article",
       "status": "published",
       "title": {
@@ -214,6 +222,7 @@
     },
     {
       "id": "sample-note",
+      "hash": "88c2c0a",
       "kind": "note",
       "status": "published",
       "sample": true,
@@ -240,6 +249,7 @@
     },
     {
       "id": "sample-note-zh",
+      "hash": "95f2b70",
       "kind": "note",
       "status": "published",
       "sample": true,
@@ -263,6 +273,7 @@
     },
     {
       "id": "agent-architecture",
+      "hash": "035f125",
       "kind": "article",
       "status": "planned",
       "title": { "zh": "Agent 架構怎麼設計？", "en": "How should an AI agent be structured?" },
@@ -276,6 +287,7 @@
     },
     {
       "id": "mcp-basics",
+      "hash": "f1ca1a0",
       "kind": "tutorial",
       "status": "planned",
       "title": { "zh": "MCP 是什麼、怎麼把自己的工具接上去？", "en": "What is MCP, and how do you connect your own tools?" },
@@ -289,6 +301,7 @@
     },
     {
       "id": "design-patterns-path",
+      "hash": "473282e",
       "kind": "article",
       "status": "planned",
       "title": { "zh": "設計模式要怎麼學？一條學習路線", "en": "How to learn design patterns: a path" },
@@ -302,6 +315,7 @@
     },
     {
       "id": "server-setup-notes",
+      "hash": "1f6f2c8",
       "kind": "tutorial",
       "status": "planned",
       "title": { "zh": "伺服器怎麼架？架設筆記", "en": "How to set up a server: notes" },
@@ -316,6 +330,7 @@
     },
     {
       "id": "bugs-met",
+      "hash": "aa99e3a",
       "kind": "tutorial",
       "status": "planned",
       "title": { "zh": "遇過的 bug 與怎麼解", "en": "Bugs met, and how they were fixed" },
@@ -329,6 +344,7 @@
     },
     {
       "id": "conventions",
+      "hash": "d3ab2b7",
       "kind": "article",
       "status": "planned",
       "title": { "zh": "我寫程式的慣例", "en": "The conventions I code by" },
@@ -342,6 +358,7 @@
     },
     {
       "id": "useful-tools",
+      "hash": "0dec995",
       "kind": "article",
       "status": "planned",
       "title": { "zh": "好用的工具", "en": "Useful tools" },
@@ -355,6 +372,7 @@
     },
     {
       "id": "col-ai-1-sdk",
+      "hash": "2f43d42",
       "kind": "research",
       "status": "published",
       "title": {
@@ -439,6 +457,7 @@
     },
     {
       "id": "col-ai-2-login",
+      "hash": "d565a4d",
       "kind": "research",
       "status": "published",
       "title": {
@@ -530,6 +549,7 @@
     },
     {
       "id": "col-ai-3-timer",
+      "hash": "b51142b",
       "kind": "research",
       "status": "published",
       "title": {
@@ -616,6 +636,7 @@
     },
     {
       "id": "col-ai-4-mvp",
+      "hash": "f8dbfe8",
       "kind": "research",
       "status": "published",
       "title": {
@@ -706,6 +727,7 @@
     },
     {
       "id": "col-ai-5-system",
+      "hash": "379ee64",
       "kind": "research",
       "status": "published",
       "title": { "zh": "收成一套系統：給別人用的工具鏈", "en": "Bringing it together: a toolchain for other people to use" },
@@ -786,6 +808,7 @@
     },
     {
       "id": "col-dpp-1-three-levels",
+      "hash": "b8def26",
       "kind": "research",
       "status": "published",
       "title": { "zh": "三種「做完」：做到、做穩、團隊不壞", "en": "Three kinds of done: it works, it holds, the team survives it" },
@@ -869,6 +892,7 @@
     },
     {
       "id": "col-dpp-2-principles",
+      "hash": "eee6c81",
       "kind": "research",
       "status": "published",
       "title": {
@@ -962,6 +986,7 @@
     },
     {
       "id": "col-dpp-3-lifetime",
+      "hash": "787dae9",
       "kind": "research",
       "status": "published",
       "title": {
@@ -1059,6 +1084,7 @@
     },
     {
       "id": "col-dpp-4-drivers",
+      "hash": "e21f468",
       "kind": "research",
       "status": "published",
       "title": {
@@ -1145,6 +1171,7 @@
     },
     {
       "id": "col-dpp-5-practice",
+      "hash": "79f1717",
       "kind": "research",
       "status": "published",
       "title": {
@@ -1231,6 +1258,7 @@
     },
     {
       "id": "col-dpa-1-map",
+      "hash": "8c3c3ce",
       "kind": "article",
       "status": "published",
       "title": { "zh": "怎麼用這本圖鑑：從痛點走到 pattern 的總流程", "en": "How to use the atlas: from a pain to a pattern" },
@@ -1248,6 +1276,7 @@
     },
     {
       "id": "col-dpa-2-creational",
+      "hash": "5984c4a",
       "kind": "article",
       "status": "published",
       "title": { "zh": "建立型：誰來決定要產生哪個物件", "en": "Creational: who decides which object gets made" },
@@ -1265,6 +1294,7 @@
     },
     {
       "id": "col-dpa-3-structural",
+      "hash": "d4fbaec",
       "kind": "article",
       "status": "published",
       "title": { "zh": "結構型：接起來、包起來、組起來", "en": "Structural: connect, wrap, compose" },
@@ -1282,6 +1312,7 @@
     },
     {
       "id": "col-dpa-4-behavioral",
+      "hash": "9b94701",
       "kind": "article",
       "status": "published",
       "title": {
@@ -1302,6 +1333,7 @@
     },
     {
       "id": "col-dpa-5-beyond",
+      "hash": "2d074b2",
       "kind": "article",
       "status": "published",
       "title": {
@@ -1322,6 +1354,7 @@
     },
     {
       "id": "col-dpa-6-lookalikes",
+      "hash": "8ae80bd",
       "kind": "article",
       "status": "published",
       "title": {
@@ -1342,6 +1375,7 @@
     },
     {
       "id": "col-dp-1-workflow",
+      "hash": "ef502d1",
       "kind": "research",
       "status": "published",
       "title": {
@@ -1424,6 +1458,7 @@
     },
     {
       "id": "col-dp-2-contract-gate",
+      "hash": "c2fb57d",
       "kind": "research",
       "status": "published",
       "title": {
@@ -1500,6 +1535,7 @@
     },
     {
       "id": "col-dp-3-plugin-sdk",
+      "hash": "703592d",
       "kind": "research",
       "status": "published",
       "title": {
@@ -1579,6 +1615,7 @@
     },
     {
       "id": "col-dp-4-ai-lanes",
+      "hash": "94d657b",
       "kind": "research",
       "status": "published",
       "title": {
@@ -1667,6 +1704,7 @@
     },
     {
       "id": "lab-server-rebuild",
+      "hash": "a35d983",
       "kind": "research",
       "status": "published",
       "title": {
@@ -1736,6 +1774,7 @@
     },
     {
       "id": "how-i-direct-coding-agents",
+      "hash": "c73e351",
       "kind": "article",
       "status": "published",
       "title": { "zh": "我怎麼指揮 coding agent", "en": "How I direct coding agents" },
@@ -1765,6 +1804,7 @@
     },
     {
       "id": "col-lm-1-inventory",
+      "hash": "f61c075",
       "kind": "research",
       "status": "published",
       "title": {
@@ -1838,6 +1878,7 @@
     },
     {
       "id": "col-lm-2-oracle",
+      "hash": "e07bcce",
       "kind": "research",
       "status": "published",
       "title": {
@@ -1914,6 +1955,7 @@
     },
     {
       "id": "col-lm-3-spec",
+      "hash": "fc82881",
       "kind": "research",
       "status": "published",
       "title": {
@@ -1990,6 +2032,7 @@
     },
     {
       "id": "col-er-1-rules",
+      "hash": "d605ae2",
       "kind": "research",
       "status": "published",
       "title": {
@@ -2063,6 +2106,7 @@
     },
     {
       "id": "col-er-2-ladder",
+      "hash": "09278f6",
       "kind": "research",
       "status": "published",
       "title": {
@@ -2150,6 +2194,7 @@
     },
     {
       "id": "col-er-3-library",
+      "hash": "cb7d36b",
       "kind": "research",
       "status": "published",
       "title": {
@@ -2233,6 +2278,7 @@
     },
     {
       "id": "col-qv-1-ladder",
+      "hash": "31e6d32",
       "kind": "research",
       "status": "published",
       "title": {
@@ -2306,6 +2352,7 @@
     },
     {
       "id": "col-qv-2-autopsy",
+      "hash": "75be181",
       "kind": "research",
       "status": "published",
       "title": {
@@ -2385,6 +2432,7 @@
     },
     {
       "id": "col-itv-1-design",
+      "hash": "e2434d1",
       "kind": "research",
       "status": "published",
       "title": {
@@ -2469,6 +2517,7 @@
     },
     {
       "id": "col-itv-2-landscape",
+      "hash": "cdb9fba",
       "kind": "research",
       "status": "published",
       "title": {
