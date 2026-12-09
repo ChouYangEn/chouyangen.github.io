@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1429" width="720" height="1429" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Vertical first, then horizontal: one floor at a time</title>
+<desc id="d">Architecture as building a house: first each feature gets a vertical-slice pillar on the ground, of uneven height; once the same thing has repeated two or three times and a stable pattern or smells appear, refactor into a horizontal floor, trimming the excess and filling the gaps so every pillar is the same height; then stack the next vertical slices on the floor quickly, and after two or three more, lay the next floor. The cycle repeats.</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker></defs>
+<text x="360" y="38" font-size="20" text-anchor="middle" fill="#1f2328" font-weight="700">Vertical first, then horizontal: one floor at a time</text>
+<text x="40" y="88" font-size="18" text-anchor="start" fill="#1f2328" font-weight="700">① Vertical slices: pillars on the ground</text>
+<text x="40" y="114" font-size="15" text-anchor="start" fill="#57606a">Each feature built end to end, shipped and checked</text>
+<rect x="158" y="170" width="44" height="150" fill="rgba(31,35,40,.07)" stroke="#1f2328" stroke-width="1.6"/>
+<rect x="278" y="140" width="44" height="180" fill="rgba(31,35,40,.07)" stroke="#1f2328" stroke-width="1.6"/>
+<rect x="398" y="205" width="44" height="115" fill="rgba(31,35,40,.07)" stroke="#1f2328" stroke-width="1.6"/>
+<line x1="90" y1="320" x2="510" y2="320" stroke="#1f2328" stroke-width="3"/>
+<line x1="100" y1="322" x2="90" y2="332" stroke="#1f2328" stroke-width="1"/>
+<line x1="120" y1="322" x2="110" y2="332" stroke="#1f2328" stroke-width="1"/>
+<line x1="140" y1="322" x2="130" y2="332" stroke="#1f2328" stroke-width="1"/>
+<line x1="160" y1="322" x2="150" y2="332" stroke="#1f2328" stroke-width="1"/>
+<line x1="180" y1="322" x2="170" y2="332" stroke="#1f2328" stroke-width="1"/>
+<line x1="200" y1="322" x2="190" y2="332" stroke="#1f2328" stroke-width="1"/>
+<line x1="220" y1="322" x2="210" y2="332" stroke="#1f2328" stroke-width="1"/>
+<line x1="240" y1="322" x2="230" y2="332" stroke="#1f2328" stroke-width="1"/>
+<line x1="260" y1="322" x2="250" y2="332" stroke="#1f2328" stroke-width="1"/>
+<line x1="280" y1="322" x2="270" y2="332" stroke="#1f2328" stroke-width="1"/>
+<line x1="300" y1="322" x2="290" y2="332" stroke="#1f2328" stroke-width="1"/>
+<line x1="320" y1="322" x2="310" y2="332" stroke="#1f2328" stroke-width="1"/>
+<line x1="340" y1="322" x2="330" y2="332" stroke="#1f2328" stroke-width="1"/>
+<line x1="360" y1="322" x2="350" y2="332" stroke="#1f2328" stroke-width="1"/>
+<line x1="380" y1="322" x2="370" y2="332" stroke="#1f2328" stroke-width="1"/>
+<line x1="400" y1="322" x2="390" y2="332" stroke="#1f2328" stroke-width="1"/>
+<line x1="420" y1="322" x2="410" y2="332" stroke="#1f2328" stroke-width="1"/>
+<line x1="440" y1="322" x2="430" y2="332" stroke="#1f2328" stroke-width="1"/>
+<line x1="460" y1="322" x2="450" y2="332" stroke="#1f2328" stroke-width="1"/>
+<line x1="480" y1="322" x2="470" y2="332" stroke="#1f2328" stroke-width="1"/>
+<line x1="500" y1="322" x2="490" y2="332" stroke="#1f2328" stroke-width="1"/>
+<text x="180" y="358" font-size="15" text-anchor="middle" fill="#1f2328">Feature A</text>
+<text x="300" y="358" font-size="15" text-anchor="middle" fill="#1f2328">Feature B</text>
+<text x="420" y="358" font-size="15" text-anchor="middle" fill="#1f2328">Feature C</text>
+<text x="530" y="170" font-size="15" text-anchor="start" fill="#57606a">Pillars of uneven</text>
+<text x="530" y="192" font-size="15" text-anchor="start" fill="#57606a">height, each built</text>
+<text x="530" y="214" font-size="15" text-anchor="start" fill="#57606a">its own way;</text>
+<text x="530" y="236" font-size="15" text-anchor="start" fill="#57606a">duplication left</text>
+<text x="530" y="258" font-size="15" text-anchor="start" fill="#57606a">alone for now</text>
+<polyline points="300,372 300,442" fill="none" stroke="#1f2328" stroke-width="1.8" marker-end="url(#ak)"/>
+<text x="316" y="400" font-size="15" text-anchor="start" fill="#2b5fd9" font-weight="700">The same thing repeats 2–3 times;</text>
+<text x="316" y="422" font-size="15" text-anchor="start" fill="#2b5fd9" font-weight="700">a stable pattern or smells show up</text>
+<text x="40" y="490" font-size="18" text-anchor="start" fill="#1f2328" font-weight="700">② Horizontal slice: lay the first floor</text>
+<text x="40" y="516" font-size="15" text-anchor="start" fill="#57606a">Refactor the first vertical slices so every pillar is the same height</text>
+<rect x="158" y="610" width="44" height="150" fill="rgba(31,35,40,.07)" stroke="#1f2328" stroke-width="1.6"/>
+<rect x="278" y="610" width="44" height="150" fill="rgba(31,35,40,.07)" stroke="#1f2328" stroke-width="1.6"/>
+<rect x="398" y="645" width="44" height="115" fill="rgba(31,35,40,.07)" stroke="#1f2328" stroke-width="1.6"/>
+<rect x="398" y="610" width="44" height="35" fill="rgba(26,127,55,.12)" stroke="#1a7f37" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="130" y="582" width="340" height="28" rx="3" fill="rgba(43,95,217,.14)" stroke="#2b5fd9" stroke-width="1.6"/>
+<text x="300" y="602" font-size="15" text-anchor="middle" fill="#1f2328" font-weight="700">Floor 1: shared abstraction layer</text>
+<rect x="278" y="552" width="44" height="30" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="5 4"/>
+<line x1="270" y1="548" x2="330" y2="586" stroke="#b91c1c" stroke-width="1.6"/>
+<text x="338" y="570" font-size="15" text-anchor="start" fill="#b91c1c" font-weight="700">trim the excess</text>
+<text x="452" y="634" font-size="15" text-anchor="start" fill="#1a7f37" font-weight="700">fill the gap</text>
+<line x1="90" y1="760" x2="510" y2="760" stroke="#1f2328" stroke-width="3"/>
+<line x1="100" y1="762" x2="90" y2="772" stroke="#1f2328" stroke-width="1"/>
+<line x1="120" y1="762" x2="110" y2="772" stroke="#1f2328" stroke-width="1"/>
+<line x1="140" y1="762" x2="130" y2="772" stroke="#1f2328" stroke-width="1"/>
+<line x1="160" y1="762" x2="150" y2="772" stroke="#1f2328" stroke-width="1"/>
+<line x1="180" y1="762" x2="170" y2="772" stroke="#1f2328" stroke-width="1"/>
+<line x1="200" y1="762" x2="190" y2="772" stroke="#1f2328" stroke-width="1"/>
+<line x1="220" y1="762" x2="210" y2="772" stroke="#1f2328" stroke-width="1"/>
+<line x1="240" y1="762" x2="230" y2="772" stroke="#1f2328" stroke-width="1"/>
+<line x1="260" y1="762" x2="250" y2="772" stroke="#1f2328" stroke-width="1"/>
+<line x1="280" y1="762" x2="270" y2="772" stroke="#1f2328" stroke-width="1"/>
+<line x1="300" y1="762" x2="290" y2="772" stroke="#1f2328" stroke-width="1"/>
+<line x1="320" y1="762" x2="310" y2="772" stroke="#1f2328" stroke-width="1"/>
+<line x1="340" y1="762" x2="330" y2="772" stroke="#1f2328" stroke-width="1"/>
+<line x1="360" y1="762" x2="350" y2="772" stroke="#1f2328" stroke-width="1"/>
+<line x1="380" y1="762" x2="370" y2="772" stroke="#1f2328" stroke-width="1"/>
+<line x1="400" y1="762" x2="390" y2="772" stroke="#1f2328" stroke-width="1"/>
+<line x1="420" y1="762" x2="410" y2="772" stroke="#1f2328" stroke-width="1"/>
+<line x1="440" y1="762" x2="430" y2="772" stroke="#1f2328" stroke-width="1"/>
+<line x1="460" y1="762" x2="450" y2="772" stroke="#1f2328" stroke-width="1"/>
+<line x1="480" y1="762" x2="470" y2="772" stroke="#1f2328" stroke-width="1"/>
+<line x1="500" y1="762" x2="490" y2="772" stroke="#1f2328" stroke-width="1"/>
+<text x="180" y="798" font-size="15" text-anchor="middle" fill="#1f2328">Feature A</text>
+<text x="300" y="798" font-size="15" text-anchor="middle" fill="#1f2328">Feature B</text>
+<text x="420" y="798" font-size="15" text-anchor="middle" fill="#1f2328">Feature C</text>
+<polyline points="300,812 300,872" fill="none" stroke="#1f2328" stroke-width="1.8" marker-end="url(#ak)"/>
+<text x="316" y="848" font-size="15" text-anchor="start" fill="#2b5fd9" font-weight="700">Carry on from the updated structure</text>
+<text x="40" y="920" font-size="18" text-anchor="start" fill="#1f2328" font-weight="700">③ Stack the next MVPs on the floor</text>
+<text x="40" y="946" font-size="15" text-anchor="start" fill="#57606a">New features stand on the floor: vertical slices again</text>
+<rect x="158" y="1155" width="44" height="150" fill="rgba(31,35,40,.07)" stroke="#1f2328" stroke-width="1.6"/>
+<rect x="278" y="1155" width="44" height="150" fill="rgba(31,35,40,.07)" stroke="#1f2328" stroke-width="1.6"/>
+<rect x="398" y="1155" width="44" height="150" fill="rgba(31,35,40,.07)" stroke="#1f2328" stroke-width="1.6"/>
+<rect x="130" y="1127" width="340" height="28" rx="3" fill="rgba(43,95,217,.14)" stroke="#2b5fd9" stroke-width="1.6"/>
+<text x="300" y="1147" font-size="15" text-anchor="middle" fill="#1f2328" font-weight="700">Floor 1: shared abstraction layer</text>
+<rect x="218" y="1022" width="44" height="105" fill="rgba(43,95,217,.07)" stroke="#2b5fd9" stroke-width="1.6"/>
+<text x="240" y="1012" font-size="15" text-anchor="middle" fill="#1f2328">Feature D</text>
+<rect x="338" y="992" width="44" height="135" fill="rgba(43,95,217,.07)" stroke="#2b5fd9" stroke-width="1.6"/>
+<text x="360" y="982" font-size="15" text-anchor="middle" fill="#1f2328">Feature E</text>
+<text x="530" y="1037" font-size="15" text-anchor="start" fill="#57606a">No need to rebuild</text>
+<text x="530" y="1059" font-size="15" text-anchor="start" fill="#57606a">what the floor</text>
+<text x="530" y="1081" font-size="15" text-anchor="start" fill="#57606a">already provides</text>
+<line x1="90" y1="1305" x2="510" y2="1305" stroke="#1f2328" stroke-width="3"/>
+<line x1="100" y1="1307" x2="90" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<line x1="120" y1="1307" x2="110" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<line x1="140" y1="1307" x2="130" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<line x1="160" y1="1307" x2="150" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<line x1="180" y1="1307" x2="170" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<line x1="200" y1="1307" x2="190" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<line x1="220" y1="1307" x2="210" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<line x1="240" y1="1307" x2="230" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<line x1="260" y1="1307" x2="250" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<line x1="280" y1="1307" x2="270" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<line x1="300" y1="1307" x2="290" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<line x1="320" y1="1307" x2="310" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<line x1="340" y1="1307" x2="330" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<line x1="360" y1="1307" x2="350" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<line x1="380" y1="1307" x2="370" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<line x1="400" y1="1307" x2="390" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<line x1="420" y1="1307" x2="410" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<line x1="440" y1="1307" x2="430" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<line x1="460" y1="1307" x2="450" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<line x1="480" y1="1307" x2="470" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<line x1="500" y1="1307" x2="490" y2="1317" stroke="#1f2328" stroke-width="1"/>
+<text x="180" y="1343" font-size="15" text-anchor="middle" fill="#1f2328">Feature A</text>
+<text x="300" y="1343" font-size="15" text-anchor="middle" fill="#1f2328">Feature B</text>
+<text x="420" y="1343" font-size="15" text-anchor="middle" fill="#1f2328">Feature C</text>
+<text x="40" y="1385" font-size="16" text-anchor="start" fill="#1f2328" font-weight="700">④ When the new pillars repeat 2–3 times,</text>
+<text x="40" y="1409" font-size="16" text-anchor="start" fill="#1f2328" font-weight="700">lay the next floor (back to ②)</text>
+<polyline points="560,1379 690,1379 690,411 640,411" fill="none" stroke="#1f2328" stroke-width="1.8" stroke-dasharray="7 5" stroke-linejoin="round" marker-end="url(#ak)"/>
+</svg>

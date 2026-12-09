@@ -201,6 +201,26 @@
       "series": { "id": "ai-engineering-method", "order": 5 }
     },
     {
+      "id": "vertical-then-horizontal",
+      "hash": "d88b0f4",
+      "kind": "article",
+      "status": "published",
+      "title": {
+        "zh": "先垂直，再水平：架構像蓋房子，一層一層來",
+        "en": "Vertical First, Then Horizontal: Building Architecture One Floor at a Time"
+      },
+      "summary": {
+        "zh": "我以前習慣先排架構、先建抽象層，覺得把功能直接做到底是菜鳥的做法。後來才把順序反過來：先做垂直切片上線驗證，同樣的事重複兩三次再重構出水平的抽象層，然後在新的樓板上繼續疊。",
+        "en": "I used to lay out the architecture and build the abstraction layers first, and thought building a feature straight through was how rookies work. Now I do it the other way round: ship a vertical slice and validate it, refactor into a horizontal layer once the same thing has repeated two or three times, then keep stacking on the new floor."
+      },
+      "date": "2026-04-05",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["architecture", "vertical slice", "horizontal slice", "refactoring", "trade-offs"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["tradeoff-not-perfection"] }
+    },
+    {
       "id": "tradeoff-not-perfection",
       "hash": "428221c",
       "kind": "article",
