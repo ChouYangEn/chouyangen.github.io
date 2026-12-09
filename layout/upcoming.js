@@ -3,7 +3,9 @@
 // Works uses the same card for the works still being made (data/site.json upcomingWorks) with its own heading words.
 // The card is the works card (layout/chapters.css .item): a cover generated from the entry's first character (chapters.js cardCover), slightly
 // desaturated, with its status as the pill; a real picture only when the entry says reveal: true and gives a cover image. No gameplay is shown.
-import { el, iconBox, cardCover } from './chapters.js';
+// So that "not done yet" reads at a glance (the old locked tile said it with a lock): the status pill is amber with a small lock, the card is
+// dimmed and has a dashed edge, and it cannot be clicked, unlike every other works card.
+import { el, icons, iconBox, cardCover } from './chapters.js';
 import { upcomingOf, upcomingWords as W } from '../core/games.js';
 
 function card(site, u) {
@@ -11,7 +13,7 @@ function card(site, u) {
   return el('article', { class: `t item upc-card${u.cover ? ' has-shot' : ''}`, 'aria-labelledby': id, 'data-upcoming': u.id },
     cardCover(site, mark, { cover: u.cover }),
     u.cover ? null : el('span', { class: 'sr-only' }, t(W.locked)),
-    el('div', { class: 'top' }, iconBox(site, mark), el('span', { class: 'st st-soon' }, el('span', { class: 'dot' }), t(W[u.status]))),
+    el('div', { class: 'top' }, iconBox(site, mark), el('span', { class: 'st st-soon' }, icons.lock(), t(W[u.status]))),
     el('div', { class: 'item-body' },
       u.genre || u.target ? el('span', { class: 'kind' }, [u.genre && t(u.genre), u.target].filter(Boolean).join(' · ')) : null,
       el('h3', { class: 'name', id }, t(u.title)),

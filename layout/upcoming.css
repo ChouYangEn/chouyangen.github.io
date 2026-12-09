@@ -1,7 +1,12 @@
-/* Upcoming games and works (layout/upcoming.js) on Works and the games hub: the works card (chapters.css .item) on a generated cover, slightly desaturated. */
+/* Upcoming games and works (layout/upcoming.js) on Works and the games hub: the works card (chapters.css .item) on a generated cover, but dimmed,
+   with a dashed edge and an amber status pill with a lock, so "not done yet" shows at a glance without a different card. */
 .upc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .upc-grid > .item { aspect-ratio: 16 / 10; }
-.upc-card .item-bg { filter: saturate(.55); }
+.upc-card { opacity: .86; }
+.upc-card .item-bg { filter: saturate(.45) brightness(.9); }
+.upc-card::after { box-shadow: none; outline: 1.5px dashed rgb(255 255 255 / .28); outline-offset: -1.5px; }
+.upc-card .st-soon { background: #f5b94a; color: #1a1304; box-shadow: none; gap: 5px; padding-left: 7px; }
+.upc-card .st-soon svg { width: 12px; height: 12px; }
 .upc-card .desc { -webkit-line-clamp: 3; line-clamp: 3; }
 @media (max-width: 900px) { .upc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .upc-grid > .item { aspect-ratio: 4 / 3; } }
 @media (max-width: 600px) { .upc-grid { gap: 12px; } .upc-grid > .item { aspect-ratio: 3 / 4; } }
