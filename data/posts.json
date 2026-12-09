@@ -201,6 +201,30 @@
       "series": { "id": "ai-engineering-method", "order": 5 }
     },
     {
+      "id": "smell-and-debt-tools",
+      "hash": "8972059",
+      "kind": "tutorial",
+      "status": "published",
+      "title": {
+        "zh": "壞味道要怎麼看到：拿這個網站的 repo 試四種工具",
+        "en": "How Do You Actually See the Smells? Four Kinds of Tools, Tried on This Site's Repo"
+      },
+      "summary": {
+        "zh": "先垂直再水平，前提是看得到重複和壞味道。我拿這個網站自己的 repo 跑了重複偵測、複雜度、git 熱點和依賴方向四種訊號，記下哪些是真的壞味道、哪些是誤報，以及為什麼工具只能告訴我該看哪裡。",
+        "en": "Vertical first, then horizontal assumes you can see the duplication and the smells. I ran four kinds of signal over this site's own repository (duplication, complexity, git hotspots and dependency direction) and noted which findings were real smells, which were false alarms, and why a tool can only tell me where to look."
+      },
+      "date": "2026-12-09",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["code smell", "technical debt", "static analysis", "refactoring"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["vertical-then-horizontal", "tech-debt-deliberate"] },
+      "tested": {
+        "env": "Linux, Node 22.23, git 2.43; jscpd 5.4.3, ESLint 10.16.0, madge 8.0.0, lizard 1.26.1",
+        "on": "2026-12-09"
+      }
+    },
+    {
       "id": "tech-debt-deliberate",
       "hash": "035759b",
       "kind": "article",
@@ -215,7 +239,10 @@
       "topics": ["code"],
       "tags": ["technical debt", "trade-offs", "refactoring", "architecture"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["vertical-then-horizontal", "tradeoff-not-perfection"] }
+      "refs": {
+        "projects": [],
+        "posts": ["vertical-then-horizontal", "tradeoff-not-perfection", "smell-and-debt-tools"]
+      }
     },
     {
       "id": "vertical-then-horizontal",
