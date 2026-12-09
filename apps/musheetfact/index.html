@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MuSheetfacT 使用說明</title>
+<meta name="claude:search" content="MuSheetfacT 樂譜工作台的圖文使用說明：五個步驟從樂譜圖片讀成 .mst 純文字、驗證、調整版面到練習與匯出，每一步都有介面截圖。另有五種譜型的切換展示與功能卡片。淺色紙張底、磚紅色重點、襯線標題的說明頁，也可稱為快速上手、教學、操作手冊。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* 版面：頂欄 → 左右兩欄的 hero（右邊是招牌的「一行文字 → 三種譜」）→ 畫面導覽 → 五個步驟一路往下 → 譜型 → 功能卡片。
+   顏色沿用 MuSheetfacT 介面自己的：磚紅＝品牌與主要按鈕；黃／紅／藍／綠＝驗證清單的四種意思。
+   五線譜的橫線和簡譜的數字（步驟編號下面那一劃）是整頁唯一的裝飾語彙。 */
+:root {
+  --bg:        #F3F1EB;
+  --surface:   #FFFFFF;
+  --sunk:      #ECE8DF;
+  --stage:     #E4DFD4;
+  --line:      #DDD6C8;
+  --line-2:    #BFB6A4;
+  --ink:       #1F1D1A;
+  --muted:     #5A544B;
+  --faint:     #877F71;
+  --accent:    #8A2A1A;  --accent-soft: #F3E2DD;  --on-accent: #FFFFFF;   /* 品牌、主要按鈕 */
+  --unsure:    #8A5E00;  --unsure-soft: #FBEEC2;                          /* 讀圖時不確定 */
+  --error:     #A23B3B;  --error-soft:  #F8E1E1;                          /* 格式、拍數問題 */
+  --auto:      #2B5C9E;  --auto-soft:   #DDE8F8;                          /* 自動檢查 */
+  --ok:        #1F6B3A;  --ok-soft:     #E0F1E5;                          /* 人工檢查通過 */
+  --shadow:     0 1px 2px rgba(31,29,26,.05), 0 10px 28px -14px rgba(31,29,26,.22);
+  --shadow-lg:  0 2px 4px rgba(31,29,26,.04), 0 30px 60px -30px rgba(31,29,26,.4);
+  --shot-shadow:0 1px 2px rgba(31,29,26,.1), 0 10px 22px -12px rgba(31,29,26,.35);
+  --display: "Noto Serif TC", "Source Han Serif TC", "PMingLiU", serif;
+  --body:    "Noto Sans TC", "Microsoft JhengHei UI", "PingFang TC", system-ui, sans-serif;
+  --mono:    "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141210; --surface: #1D1A17; --sunk: #181614; --stage: #2A2622; --line: #322D27; --line-2: #4A433A;
+    --ink: #EDE8DF; --muted: #B6AEA1; --faint: #867E71;
+    --accent: #E9917B; --accent-soft: #3A201A; --on-accent: #1B0C08;
+    --unsure: #E8BE5A; --unsure-soft: #3A2E10;
+    --error: #F09A9A; --error-soft: #3E1D1D;
+    --auto: #8FB6F2; --auto-soft: #1B2A44;
+    --ok: #74D195; --ok-soft: #143021;
+    --shadow: 0 1px 2px rgba(0,0,0,.45), 0 14px 36px -16px rgba(0,0,0,.75);
+    --shadow-lg: 0 2px 4px rgba(0,0,0,.4), 0 32px 70px -28px rgba(0,0,0,.9);
+    --shot-shadow: 0 1px 2px rgba(0,0,0,.5), 0 12px 26px -12px rgba(0,0,0,.8);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141210; --surface: #1D1A17; --sunk: #181614; --stage: #2A2622; --line: #322D27; --line-2: #4A433A;
+  --ink: #EDE8DF; --muted: #B6AEA1; --faint: #867E71;
+  --accent: #E9917B; --accent-soft: #3A201A; --on-accent: #1B0C08;
+  --unsure: #E8BE5A; --unsure-soft: #3A2E10;
+  --error: #F09A9A; --error-soft: #3E1D1D;
+  --auto: #8FB6F2; --auto-soft: #1B2A44;
+  --ok: #74D195; --ok-soft: #143021;
+  --shadow: 0 1px 2px rgba(0,0,0,.45), 0 14px 36px -16px rgba(0,0,0,.75);
+  --shadow-lg: 0 2px 4px rgba(0,0,0,.4), 0 32px 70px -28px rgba(0,0,0,.9);
+  --shot-shadow: 0 1px 2px rgba(0,0,0,.5), 0 12px 26px -12px rgba(0,0,0,.8);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--body); font-size: 16px; line-height: 1.75;
+  padding-inline: 16px; -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1160px; margin-inline: auto; }
+h1, h2, h3 { margin: 0; line-height: 1.3; text-wrap: balance; font-family: var(--display); font-weight: 900; }
+h2 { font-size: clamp(26px, 3.8vw, 38px); }
+h3 { font-size: 20px; font-weight: 700; }
+p { margin: 0; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+code { font-family: var(--mono); font-size: .88em; background: var(--sunk); border: 1px solid var(--line); padding: 0 5px; border-radius: 5px; overflow-wrap: anywhere; }
+kbd {
+  font-family: var(--mono); font-size: .8em; font-weight: 500; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; white-space: nowrap;
+}
+.ui { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; display: inline-block; }
+.ico { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.sec { padding-block: 76px 0; }
+.head { max-width: 760px; margin-bottom: 36px; }
+.eyebrow { font-family: var(--mono); font-size: 12.5px; font-weight: 700; letter-spacing: .14em; color: var(--accent); margin-bottom: 10px; }
+.sub { color: var(--muted); font-size: 17px; margin-top: 12px; max-width: 40em; }
+.note { font-size: 13.5px; color: var(--faint); }
+
+/* ------------------------------------------------------------ 頂欄 */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding-block: 20px; }
+.logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+.mark {
+  display: inline-grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px;
+  font-family: var(--display); font-weight: 900; font-size: 24px; color: var(--on-accent);
+  background: var(--accent); box-shadow: var(--shadow);
+  background-image: repeating-linear-gradient(180deg, transparent 0 6px, rgba(255,255,255,.2) 6px 7px);
+  background-position: 0 6px; background-repeat: no-repeat; background-size: 100% 30px;
+}
+.logo b { font-family: var(--display); font-size: 22px; font-weight: 900; color: var(--accent); letter-spacing: .01em; }
+.nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav a { color: var(--muted); text-decoration: none; font-size: 14.5px; font-weight: 500; padding: 6px 12px; border-radius: 999px; }
+.nav a:hover { color: var(--ink); background: var(--surface); }
+@media (max-width: 760px) { .nav { display: none; } }
+.pill {
+  display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 500; color: var(--muted);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px 5px 10px; white-space: nowrap;
+}
+.pill b { font-family: var(--mono); color: var(--ink); font-weight: 700; }
+
+/* ------------------------------------------------------------ hero */
+.hero { position: relative; padding-block: 36px 56px; display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); gap: 52px; align-items: center; }
+@media (max-width: 1000px) { .hero { grid-template-columns: minmax(0, 1fr); gap: 34px; padding-block: 24px 44px; } }
+.hero::before {
+  /* 五線譜的橫線，往左下淡出 */
+  content: ""; position: absolute; inset: -20px 0 0; pointer-events: none; z-index: -1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='112'%3E%3Cg stroke='%23978c7a' stroke-opacity='.42' stroke-width='1'%3E%3Cpath d='M0 20.5h40M0 30.5h40M0 40.5h40M0 50.5h40M0 60.5h40'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask-image: radial-gradient(75% 85% at 80% 28%, #000 0%, transparent 74%);
+  mask-image: radial-gradient(75% 85% at 80% 28%, #000 0%, transparent 74%);
+}
+.hero-copy { min-width: 0; }
+.hero-tag { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font-size: clamp(16px, 2vw, 19px); font-weight: 700; letter-spacing: .14em; color: var(--muted); }
+.hero-tag::before { content: ""; flex: none; width: 28px; height: 3px; border-radius: 2px; background: var(--accent); }
+.hero h1 { font-size: clamp(36px, 5.6vw, 60px); line-height: 1.18; letter-spacing: -.01em; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero h1 span { display: block; }
+.lede { font-size: 17.5px; color: var(--muted); margin-top: 20px; max-width: 30em; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 28px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 700; font-size: 15.5px; min-height: 48px;
+  padding: 10px 22px; border-radius: 12px; border: 1px solid var(--line-2); color: var(--ink); background: var(--surface);
+  transition: transform .12s, border-color .12s;
+}
+.btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:hover { transform: none; } }
+.run { margin-top: 14px; font-size: 13.5px; color: var(--faint); }
+.badges { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 20px; font-size: 13.5px; color: var(--muted); }
+.badges span { display: inline-flex; align-items: center; gap: 7px; }
+
+/* 招牌：一行文字 → 三種譜 */
+.decode { margin: 0; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-lg); overflow: hidden; }
+.decode-bar { display: flex; align-items: center; gap: 10px; padding: 10px 18px; background: var(--sunk); border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--faint); }
+.decode-bar b { font-family: var(--mono); font-weight: 700; color: var(--muted); letter-spacing: .06em; }
+.d-row { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 0 10px; padding: 12px 16px 12px 18px; border-top: 1px solid var(--line); }
+.d-row:first-of-type { border-top: 0; }
+@media (max-width: 560px) { .d-row { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px 14px; } }
+.d-row > b { font-size: 12px; font-weight: 500; color: var(--faint); white-space: nowrap; }
+.d-code { overflow-x: auto; min-width: 0; }
+.d-code pre { margin: 0; font-family: var(--mono); font-size: 12.5px; line-height: 1.9; color: var(--ink); white-space: pre; }
+.d-code .ch { color: var(--accent); font-weight: 700; }
+.d-code .bar { color: var(--faint); }
+.d-code .w { color: var(--muted); }
+.d-img { background: #fff; border-radius: 8px; border: 1px solid var(--line); overflow: hidden; }
+.d-img img { display: block; width: 100%; height: auto; }
+.decode figcaption { border-top: 1px solid var(--line); padding: 13px 18px 15px; font-size: 13.5px; color: var(--muted); line-height: 1.7; }
+
+/* ------------------------------------------------------------ 四種顏色 */
+.colors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; }
+.colors > div { padding: 15px 18px; border-left: 1px solid var(--line); min-width: 0; }
+.colors > div:first-child { border-left: 0; }
+.colors b { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--c); }
+.colors b i { width: 12px; height: 12px; border-radius: 4px; background: var(--c); flex: none; }
+.colors span { display: block; font-size: 13px; color: var(--muted); line-height: 1.55; margin-top: 2px; }
+@media (max-width: 760px) {
+  .colors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .colors > div { border-left: 0; border-top: 1px solid var(--line); }
+  .colors > div:nth-child(even) { border-left: 1px solid var(--line); }
+  .colors > div:nth-child(-n+2) { border-top: 0; }
+}
+.colors-note { margin-top: 12px; text-align: center; }
+
+/* ------------------------------------------------------------ 截圖 */
+.shot { display: block; width: min(100%, var(--w, 100%)); height: auto; border-radius: 7px; box-shadow: var(--shot-shadow); background: #fff; }
+button.zoom { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; width: min(100%, var(--w, 100%)); min-width: 0; border-radius: 7px; }
+button.zoom .shot { width: 100%; }
+.stage { background: var(--stage); display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 22px 18px; min-width: 0; }
+.stage.row { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+.stage.row > * { flex: 1 1 300px; min-width: 0; }
+.stage.flush { padding: 0; }
+.stage.flush .shot { border-radius: 0; box-shadow: none; }
+.window { margin: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--line-2); background: var(--surface); box-shadow: var(--shadow-lg); min-width: 0; }
+.window .bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: var(--sunk); border-bottom: 1px solid var(--line); }
+.window .bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--line-2); }
+.window .bar span { margin-left: 10px; font-size: 12.5px; color: var(--faint); }
+.window figcaption { padding: 12px 18px 14px; font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); line-height: 1.65; }
+.cap { font-size: 12.5px; color: var(--muted); text-align: center; margin-top: -6px; }
+
+/* ------------------------------------------------------------ 畫面導覽（編號標在圖上） */
+.tour-img { position: relative; }
+.tour-img img { display: block; width: 100%; height: auto; }
+.pin {
+  position: absolute; transform: translate(-50%, -50%); width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center; font-family: var(--mono); font-size: 12.5px; font-weight: 700; line-height: 1;
+  color: #fff; background: #8A2A1A; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35);
+}
+@media (max-width: 640px) { .pin { width: 17px; height: 17px; font-size: 9.5px; border-width: 1px; } }
+.legend { list-style: none; margin: 0; padding: 18px 20px 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 26px; border-top: 1px solid var(--line); }
+@media (max-width: 900px) { .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .legend { grid-template-columns: minmax(0, 1fr); } }
+.legend li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; font-size: 14.5px; color: var(--muted); line-height: 1.6; }
+.legend li > i { font-style: normal; width: 22px; height: 22px; margin-top: 2px; border-radius: 50%; display: grid; place-items: center; font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--on-accent); background: var(--accent); }
+.legend b { color: var(--ink); }
+
+/* ------------------------------------------------------------ 五個步驟 */
+.steps { display: grid; gap: 64px; }
+.step { display: grid; grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr); gap: 40px; align-items: start; }
+.step.wide { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+@media (max-width: 940px) { .step { grid-template-columns: minmax(0, 1fr); gap: 20px; } .steps { gap: 52px; } }
+.step-text { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+@media (min-width: 941px) { .step:not(.wide) .step-text { position: sticky; top: 24px; } }
+.step.wide .step-text { max-width: 860px; }
+.num { display: flex; align-items: baseline; gap: 12px; }
+.num b {
+  /* 簡譜的數字：下面一劃是八分音符 */
+  font-family: var(--display); font-weight: 900; font-size: 46px; line-height: 1; color: var(--accent);
+  padding-bottom: 5px; border-bottom: 4px solid var(--accent); min-width: 30px; text-align: center;
+}
+.num span { font-family: var(--mono); font-size: 12.5px; font-weight: 700; letter-spacing: .14em; color: var(--faint); }
+.step h3 { font-size: 25px; font-weight: 900; }
+.step ul { margin: 0; padding-left: 1.15em; display: grid; gap: 8px; color: var(--muted); font-size: 15.5px; }
+.step li::marker { color: var(--line-2); }
+
+/* ------------------------------------------------------------ 譜型（分頁） */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 22px; }
+.tab { font: inherit; font-size: 15px; font-weight: 500; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 7px 17px; min-height: 42px; cursor: pointer; }
+.tab:hover { color: var(--ink); border-color: var(--line-2); }
+.tab[aria-selected="true"] { color: var(--on-accent); background: var(--accent); border-color: var(--accent); font-weight: 700; }
+.view { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1.38fr); gap: 36px; align-items: center; }
+.view + .view { margin-top: 40px; }
+.tabbed .view + .view { margin-top: 0; }
+@media (max-width: 940px) { .view { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
+.view h3 { font-size: 23px; font-weight: 900; }
+.view p { color: var(--muted); font-size: 15.5px; margin-top: 8px; }
+.paper { margin: 0; background: #fff; border: 1px solid var(--line-2); border-radius: 12px; box-shadow: var(--shadow); padding: 14px 16px; min-width: 0; }
+.paper img { display: block; width: 100%; height: auto; }
+.views-note { margin-top: 22px; }
+
+/* ------------------------------------------------------------ 功能卡片 */
+.q-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 940px) { .q-cards { grid-template-columns: minmax(0, 1fr); } }
+.q-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.q-demo { background: var(--stage); padding: 16px; display: flex; align-items: center; justify-content: center; min-height: 190px; }
+.q-body { padding: 18px 20px 22px; }
+.q-body h3 { font-size: 18.5px; }
+.q-body p { font-size: 14.5px; color: var(--muted); margin-top: 8px; line-height: 1.7; }
+.feats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+@media (max-width: 940px) { .feats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .feats { grid-template-columns: minmax(0, 1fr); } }
+.feat { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px 22px 20px; min-width: 0; }
+.feat .icon { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; color: var(--c, var(--accent)); background: var(--cs, var(--accent-soft)); }
+.feat h3 { font-size: 18px; margin-top: 14px; }
+.feat p { font-size: 14.5px; color: var(--muted); margin-top: 6px; line-height: 1.7; }
+.c-ok { --c: var(--ok); --cs: var(--ok-soft); }
+.c-auto { --c: var(--auto); --cs: var(--auto-soft); }
+.c-unsure { --c: var(--unsure); --cs: var(--unsure-soft); }
+
+/* ------------------------------------------------------------ 提醒、頁尾 */
+.trust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 28px; }
+@media (max-width: 860px) { .trust { grid-template-columns: minmax(0, 1fr); } }
+.trust > div { min-width: 0; padding: 2px 0 0 18px; border-left: 2px solid var(--line-2); }
+.trust h3 { font-size: 18px; }
+.trust p { font-size: 14.5px; color: var(--muted); margin-top: 4px; line-height: 1.7; }
+footer { margin-top: 72px; border-top: 1px solid var(--line); padding-block: 30px 56px; color: var(--faint); font-size: 13.5px; display: grid; gap: 8px; }
+
+/* ------------------------------------------------------------ 點圖放大 */
+.lightbox { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(20,18,16,.82); cursor: zoom-out; }
+.lightbox img { max-width: 100%; max-height: calc(100vh - 40px); width: auto; height: auto; border-radius: 8px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.lightbox button { position: absolute; top: 14px; right: 14px; font: inherit; font-size: 14px; font-weight: 700; color: #1F1D1A; background: #fff; border: 0; border-radius: 999px; padding: 8px 16px; min-height: 40px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ============================================================ 頂欄 -->
+<header class="top">
+  <a class="logo" href="#top-of-page" aria-label="MuSheetfacT">
+    <span class="mark" aria-hidden="true">♪</span>
+    <b>MuSheetfacT</b>
+  </a>
+  <nav class="nav" aria-label="頁面段落">
+    <a href="#tour">畫面</a>
+    <a href="#start">五步上手</a>
+    <a href="#views">譜型</a>
+    <a href="#features">功能</a>
+  </nav>
+  <span class="pill"><i class="dot" style="background:var(--ok)"></i><b>v0.2.0</b>使用說明</span>
+</header>
+
+<!-- ============================================================ hero -->
+<section class="hero" id="top-of-page">
+  <div class="hero-copy">
+    <p class="hero-tag">一份文字，很多種譜。</p>
+    <h1><span>拍一張樂譜，</span><span><em>變成能改、能練的譜。</em></span></h1>
+    <p class="lede">
+      MuSheetfacT 是在你自己電腦上跑的樂譜工作台。樂譜圖片交給 AI 讀成 <code>.mst</code> 純文字，你逐條確認；
+      同一份文字畫成五線譜、簡譜、吉他譜，還能移調、配伴奏練習。
+    </p>
+    <div class="cta">
+      <a class="btn primary" href="#start">五步上手</a>
+      <a class="btn" href="#features">看有哪些功能</a>
+    </div>
+    <p class="run">啟動：雙擊專案資料夾裡的 <code>run.bat</code>，瀏覽器會自己打開。</p>
+    <div class="badges">
+      <span><i class="dot" style="background:var(--accent)"></i>PNG／JPG 讀圖</span>
+      <span><i class="dot" style="background:var(--ok)"></i>人工確認有紀錄</span>
+      <span><i class="dot" style="background:var(--auto)"></i>純文字，好改好存</span>
+    </div>
+  </div>
+
+  <figure class="decode">
+    <div class="decode-bar"><b>一行文字 → 三種譜</b></div>
+    <div class="d-row">
+      <b>.mst 文字</b>
+      <div class="d-code"><pre><span class="bar">|</span> <span class="ch">[D]</span> 1 1_ 2_ 3 5 <span class="bar">|</span> <span class="ch">[Bm7]</span> 3_ 2_ 1_ 6,_~ 6, 0 <span class="bar">|</span> <span class="ch">[G]</span> 4 4_ 3_ 2 1 <span class="bar">|</span> <span class="ch">[A]</span> 2 - - 0 <span class="bar">|</span>
+<span class="w">w: 晨 光 的 小 徑 慢 慢 向 前， 露 水 沾 濕 了 肩。</span></pre></div>
+    </div>
+    <div class="d-row">
+      <b>五線譜</b>
+      <div class="d-img"><img src="img/h-staff.jpg" width="1000" height="176" alt="同一段旋律畫成五線譜：D、Bm7、G、A 四個小節，歌詞「晨光的小徑慢慢向前，露水沾濕了肩。」"></div>
+    </div>
+    <div class="d-row">
+      <b>簡譜</b>
+      <div class="d-img"><img src="img/h-jianpu.jpg" width="1000" height="136" alt="同一段畫成簡譜：1 1 2 3 5｜3 2 1 6 6 0｜4 4 3 2 1｜2 - - 0"></div>
+    </div>
+    <div class="d-row">
+      <b>吉他譜</b>
+      <div class="d-img"><img src="img/h-chords.jpg" width="1000" height="128" alt="同一段畫成吉他譜：每小節一個和弦，下面是刷法箭頭和歌詞"></div>
+    </div>
+    <figcaption>
+      這四列是同一份文字。旋律寫級數 <code>1</code>–<code>7</code>，和弦放在方括號裡，<code>_</code> 是八分音符、<code>-</code> 延長一拍、<code>~</code> 是連結線。換調只改開頭的 <code>key:</code>。
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ 四種顏色 -->
+<section aria-label="介面上的四種顏色">
+  <div class="colors">
+    <div style="--c:var(--unsure)"><b><i></i>黃</b><span>讀圖時不確定（<code># ?</code>）</span></div>
+    <div style="--c:var(--error)"><b><i></i>紅</b><span>格式或拍數有問題</span></div>
+    <div style="--c:var(--auto)"><b><i></i>藍</b><span>自動檢查的提醒</span></div>
+    <div style="--c:var(--ok)"><b><i></i>綠</b><span>完成、人工檢查通過</span></div>
+  </div>
+  <p class="note colors-note">驗證清單、讀圖佇列和曲庫都用這四種顏色，意思到處一樣。</p>
+</section>
+
+<!-- ============================================================ 畫面導覽 -->
+<section class="sec" id="tour">
+  <div class="head">
+    <p class="eyebrow">畫面導覽</p>
+    <h2>左邊是文字，右邊是譜。</h2>
+    <p class="sub">改左邊的字，右邊馬上重畫。編輯模式下也可以直接點譜上的音、和弦或歌詞來改。</p>
+  </div>
+  <figure class="window">
+    <div class="bar"><i></i><i></i><i></i><span>MuSheetfacT · 編輯模式</span></div>
+    <div class="tour-img">
+      <button class="zoom" type="button" style="--w:100%" aria-label="放大：主畫面"><img src="img/cover.jpg" width="1600" height="1000" alt="MuSheetfacT 主畫面：上方是譜型分頁、匯入匯出與模式切換，第二列是調、Capo、每行小節等選項，左邊是 .mst 文字，右邊是示範曲《晨光小徑》的五線譜"></button>
+      <span class="pin" style="left:47%;top:2.9%" aria-hidden="true">1</span>
+      <span class="pin" style="left:54.4%;top:2.9%" aria-hidden="true">2</span>
+      <span class="pin" style="left:98.4%;top:1.3%" aria-hidden="true">3</span>
+      <span class="pin" style="left:12.5%;top:13.1%" aria-hidden="true">4</span>
+      <span class="pin" style="left:25.3%;top:17.7%" aria-hidden="true">5</span>
+      <span class="pin" style="left:35.5%;top:30%" aria-hidden="true">6</span>
+    </div>
+    <ol class="legend">
+      <li><i>1</i><span><b>譜型分頁</b>：五線譜、簡易和弦五線譜、簡譜、吉他譜、吉他分散譜。灰色的表示這首歌沒有那種資料。</span></li>
+      <li><i>2</i><span><b>匯入、匯出、曲庫</b>：讀圖和開檔在匯入；存過的歌在曲庫。</span></li>
+      <li><i>3</i><span><b>三種模式</b>：編輯、驗證、練習。</span></li>
+      <li><i>4</i><span><b>調、Capo、每行幾小節</b>：只改畫面，不動文字。</span></li>
+      <li><i>5</i><span><b>文字／驗證／原稿</b>：左邊的三個分頁，任何模式都能切。</span></li>
+      <li><i>6</i><span><b>樂譜</b>：照 A4 分頁，匯出時就是這個樣子。</span></li>
+    </ol>
+  </figure>
+</section>
+
+<!-- ============================================================ 五步上手 -->
+<section class="sec" id="start">
+  <div class="head">
+    <p class="eyebrow">五步上手</p>
+    <h2>從一張圖片，到一份能練的譜。</h2>
+    <p class="sub">第一次用，照這五步走一遍就會。點任何一張圖可以放大。</p>
+  </div>
+
+  <div class="steps">
+
+    <article class="step">
+      <div class="step-text">
+        <p class="num"><b>1</b><span>開始</span></p>
+        <h3>打開就是乾淨的畫面</h3>
+        <ul>
+          <li>四個入口：<span class="ui">讀圖</span>、<span class="ui">開啟 .mst</span>、<span class="ui">新的空白樂譜</span>、<span class="ui">曲庫</span>。</li>
+          <li>不會自動載入上一首。上次沒存的內容還留著，按 <span class="ui">↩ 還原上次草稿</span> 就回來。</li>
+        </ul>
+      </div>
+      <figure class="window">
+        <div class="bar"><i></i><i></i><i></i><span>開始畫面</span></div>
+        <div class="stage">
+          <button class="zoom" type="button" style="--w:574px" aria-label="放大：開始畫面"><img class="shot" src="img/s1-start.jpg" width="1148" height="600" alt="開始畫面：MuSheetfacT 標題下有讀圖、開啟 .mst、新的空白樂譜、曲庫四個按鈕，下面是「還原上次草稿：晨光小徑」"></button>
+        </div>
+      </figure>
+    </article>
+
+    <article class="step wide">
+      <div class="step-text">
+        <p class="num"><b>2</b><span>讀圖</span></p>
+        <h3>把圖片一次拖進佇列</h3>
+        <ul>
+          <li>可以一次放很多首、很多頁。檔名像「歌名 1.png、歌名 2.png」或「song_p1、song_p2」會自動併成一首，照頁碼排好。</li>
+          <li>分錯了就拖曳頁面，或按 <span class="ui">✂</span> 從這頁拆開、<span class="ui">⤴ 併入上一首</span>。</li>
+          <li>按 <span class="ui">開始辨識</span>。每首歌有自己的進度；失敗的會寫原因和建議，可以單獨重試。</li>
+          <li>按右上角的 <span class="ui">—</span> 把視窗縮到角落，辨識在背景繼續，你先做別的事。</li>
+        </ul>
+      </div>
+      <figure class="window">
+        <div class="bar"><i></i><i></i><i></i><span>讀圖佇列</span></div>
+        <div class="stage row">
+          <button class="zoom" type="button" aria-label="放大：分好組的讀圖佇列"><img class="shot" src="img/s2-queue.jpg" width="1400" height="1416" loading="lazy" alt="讀圖佇列：五張圖依檔名分成三首，第一首《晨光小徑》有第 1 頁、第 2 頁，第二首《河堤上的風》兩頁，第三首是沒有頁碼的 IMG_0042"></button>
+          <button class="zoom" type="button" aria-label="放大：辨識結果"><img class="shot" src="img/s2-done.jpg" width="1400" height="1290" loading="lazy" alt="辨識之後：第一首完成，寫著 120 個音符、已存曲庫、2 處 AI 不確定；第二首失敗，寫著第 2 張圖讀取逾時與處理建議；第三首還在辨識"></button>
+        </div>
+        <div class="stage" style="padding-top:0">
+          <button class="zoom" type="button" style="--w:520px" aria-label="放大：縮小後的佇列"><img class="shot" src="img/s2-dock.jpg" width="1040" height="210" loading="lazy" alt="縮小後的讀圖佇列：一條小膠囊，寫著 1 首辨識中、1 首完成、1 首失敗，右邊是進度條"></button>
+        </div>
+        <figcaption>左：五張圖自動分成三首。右：綠色完成、紅色失敗（附原因和建議）、其他繼續跑。下：縮小後變成角落的一條，點一下就回來。在「辨識設定」勾 <span class="ui">完成後自動存進曲庫</span>，就不用一首一首存。</figcaption>
+      </figure>
+    </article>
+
+    <article class="step">
+      <div class="step-text">
+        <p class="num"><b>3</b><span>驗證</span></p>
+        <h3>對照原稿，逐條確認</h3>
+        <ul>
+          <li>切到 <span class="ui">✅ 驗證</span>。AI 不確定的小節在譜上標黃色，清單裡一條一條列出來。</li>
+          <li>沒錯按 <span class="ui">✓ 正確</span>，有錯按 <span class="ui">去修正</span> 跳到那一行文字。</li>
+          <li><span class="ui">🖼 原稿</span> 分頁把原圖放在譜旁邊：按住拖曳、點一下放大 2 倍、<kbd>Ctrl</kbd>＋滾輪縮放。</li>
+          <li>都對過了，按 <span class="ui">✓ 標記人工檢查通過</span>。之後又改了文字，它會提醒「確認後有修改」。</li>
+        </ul>
+      </div>
+      <figure class="window">
+        <div class="bar"><i></i><i></i><i></i><span>驗證模式</span></div>
+        <div class="stage">
+          <button class="zoom" type="button" aria-label="放大：驗證清單"><img class="shot" src="img/s3-verify.jpg" width="1600" height="787" loading="lazy" alt="驗證分頁：左邊清單有兩條「不確定」，各有「✓ 正確」和「去修正」；右邊譜上對應的那一行標成黃色"></button>
+          <button class="zoom" type="button" aria-label="放大：原稿對照"><img class="shot" src="img/s3-source.jpg" width="1600" height="944" loading="lazy" alt="原稿分頁：左邊是原稿圖片，上方有縮小、放大、符合寬度；右邊是轉出來的譜，可以逐行比對"></button>
+          <button class="zoom" type="button" style="--w:420px" aria-label="放大：人工檢查通過"><img class="shot" src="img/s3-stamp.jpg" width="840" height="600" loading="lazy" alt="驗證清單上方的綠色標記：人工檢查通過 · 2026/12/9，右邊是取消標記"></button>
+        </div>
+        <figcaption>由上而下：驗證清單、原稿對照、標記通過之後的綠色戳記。截圖裡的「原稿」是示範曲自己輸出的圖。</figcaption>
+      </figure>
+    </article>
+
+    <article class="step">
+      <div class="step-text">
+        <p class="num"><b>4</b><span>調整</span></p>
+        <h3>換調、夾 Capo、排版面</h3>
+        <ul>
+          <li><span class="ui">調</span>：<span class="ui">−</span> <span class="ui">＋</span> 每按一次升降半音。只改畫面；要寫回文字按 <span class="ui">套用到文字</span>。</li>
+          <li><span class="ui">Capo</span>：選夾第幾格，再選「換指型（音高不變）」或「升音高（指型不變）」。</li>
+          <li><span class="ui">每行</span>：照原稿、依段落填滿，或固定 2–6 小節。段落標題一定換行。</li>
+        </ul>
+      </div>
+      <figure class="window">
+        <div class="bar"><i></i><i></i><i></i><span>選項列</span></div>
+        <div class="stage">
+          <button class="zoom" type="button" style="--w:770px" aria-label="放大：調與 Capo"><img class="shot" src="img/s4-key.jpg" width="1540" height="92" loading="lazy" alt="選項列左半：調 原調 (D)、減號、加號、Capo 無、換指型（音高不變）、和弦顯示 和弦名、套用到文字"></button>
+          <button class="zoom" type="button" style="--w:475px" aria-label="放大：每行小節"><img class="shot" src="img/s4-perline.jpg" width="950" height="92" loading="lazy" alt="選項列右半：歌詞、每行 依段落填滿、密度 自動、縮放 適合寬度"></button>
+          <button class="zoom" type="button" aria-label="放大：依段落填滿的樂譜"><img class="shot" src="img/s4-score.jpg" width="1400" height="1110" loading="lazy" alt="每行選「依段落填滿」之後的五線譜：同一段落的小節接成一行，Intro、Verse、Chorus 各自換行"></button>
+        </div>
+        <figcaption>每行選「依段落填滿」：同一段的小節接起來，整首排進一頁。</figcaption>
+      </figure>
+    </article>
+
+    <article class="step wide">
+      <div class="step-text">
+        <p class="num"><b>5</b><span>練習、匯出</span></p>
+        <h3>跟著播放練，或印出來</h3>
+        <ul>
+          <li>切到 <span class="ui">🎸 練習</span>，文字鎖住，出現播放列：速度、只循環某一段、預備拍；節拍器、伴奏、旋律各自開關。</li>
+          <li><span class="ui">匯出 ▾</span>：PNG、PDF（A4）、單檔 HTML（寄給別人，用瀏覽器就能開）、<code>.mst</code> 純文字。照目前的譜型、調和 Capo 輸出。</li>
+        </ul>
+      </div>
+      <figure class="window">
+        <div class="bar"><i></i><i></i><i></i><span>練習模式 · 播放列</span></div>
+        <div class="stage">
+          <button class="zoom" type="button" style="--w:1100px" aria-label="放大：練習播放列"><img class="shot" src="img/s5-practice.jpg" width="1800" height="180" loading="lazy" alt="練習播放列：播放、速度 84 與 Tap、範圍 全曲、循環、預備拍、照反覆記號、節拍器、伴奏 吉他、旋律、音量；第二列是伴奏型、標在譜上、輸出音檔、和弦替代"></button>
+          <button class="zoom" type="button" style="--w:230px" aria-label="放大：匯出選單"><img class="shot" src="img/s5-export.jpg" width="420" height="568" loading="lazy" alt="匯出選單：PNG（每頁一張）、PNG（全部合併成一張長圖）、PDF（A4，每頁一張）、MuSheetfacT HTML（單檔，可離線開啟）、.mst 純文字、複製 .mst 到剪貼簿"></button>
+        </div>
+        <figcaption>上：練習播放列，<span class="ui">⬇ 輸出音檔</span> 可以把整首存成音檔。下：匯出選單。</figcaption>
+      </figure>
+    </article>
+
+  </div>
+</section>
+
+<!-- ============================================================ 譜型 -->
+<section class="sec" id="views">
+  <div class="head">
+    <p class="eyebrow">譜型</p>
+    <h2>同一份文字，五種看法。</h2>
+    <p class="sub">在最上面的分頁切換。下面五張是同一段四小節。</p>
+  </div>
+
+  <div class="tabs" id="tabs" role="tablist" aria-label="譜型" hidden>
+    <button class="tab" role="tab" id="tab-staff" aria-controls="p-staff" aria-selected="true" type="button">五線譜</button>
+    <button class="tab" role="tab" id="tab-piano" aria-controls="p-piano" aria-selected="false" type="button">簡易和弦五線譜</button>
+    <button class="tab" role="tab" id="tab-jianpu" aria-controls="p-jianpu" aria-selected="false" type="button">簡譜</button>
+    <button class="tab" role="tab" id="tab-chords" aria-controls="p-chords" aria-selected="false" type="button">吉他譜</button>
+    <button class="tab" role="tab" id="tab-arp" aria-controls="p-arp" aria-selected="false" type="button">吉他分散譜</button>
+  </div>
+
+  <div id="panels">
+    <div class="view" id="p-staff" role="tabpanel" aria-labelledby="tab-staff">
+      <div><h3>五線譜</h3><p>旋律、和弦、歌詞。符槓自動照拍子分組，要自己決定也可以（見下面的「手動符槓」）。</p></div>
+      <figure class="paper"><img src="img/v-staff.jpg" width="1016" height="260" loading="lazy" alt="五線譜：D 大調 4/4，四個小節，上方和弦 D、Bm7、G、A，下方歌詞"></figure>
+    </div>
+    <div class="view" id="p-piano" role="tabpanel" aria-labelledby="tab-piano">
+      <div><h3>簡易和弦五線譜</h3><p>右手和弦、左手根音自動配好，給想照和弦彈琴的人。</p></div>
+      <figure class="paper"><img src="img/v-piano.jpg" width="1016" height="300" loading="lazy" alt="簡易和弦五線譜：大譜表，右手每小節一個和弦，左手一個根音，中間是歌詞"></figure>
+    </div>
+    <div class="view" id="p-jianpu" role="tabpanel" aria-labelledby="tab-jianpu">
+      <div><h3>簡譜</h3><p>數字是首調的級數，所以移調之後數字不變，只有左上角的「1=」會換。</p></div>
+      <figure class="paper"><img src="img/v-jianpu.jpg" width="1016" height="200" loading="lazy" alt="簡譜：1=D 4/4，數字旋律 1 1 2 3 5 等，上方和弦、下方歌詞"></figure>
+    </div>
+    <div class="view" id="p-chords" role="tabpanel" aria-labelledby="tab-chords">
+      <div><h3>吉他譜</h3><p>先列出本曲的和弦圖和刷法，下面每小節一格，歌詞對準拍子。</p></div>
+      <figure class="paper"><img src="img/v-chords.jpg" width="1016" height="400" loading="lazy" alt="吉他譜：本曲和弦 D、Bm7、G、A 的和弦圖，刷法 B-DU-UDU，下面四個小節的刷法箭頭與歌詞"></figure>
+    </div>
+    <div class="view" id="p-arp" role="tabpanel" aria-labelledby="tab-arp">
+      <div><h3>吉他分散譜</h3><p>照分散指法（例如 <code>T1213121</code>）自動產生每個和弦的 TAB。</p></div>
+      <figure class="paper"><img src="img/v-arp.jpg" width="1016" height="500" loading="lazy" alt="吉他分散譜：和弦圖、分散指法 T1213121、每個和弦的示範 TAB，下面是四個小節的六線譜與歌詞"></figure>
+    </div>
+  </div>
+  <p class="note views-note">TAB、鋼琴分譜、低音三個分頁，要文字裡寫了 <code>tab:</code>、<code>lh:</code>、<code>bass:</code> 行才會亮起來。</p>
+</section>
+
+<!-- ============================================================ 功能 -->
+<section class="sec" id="features">
+  <div class="head">
+    <p class="eyebrow">還有這些</p>
+    <h2>用熟了再回來看。</h2>
+  </div>
+
+  <div class="q-cards">
+    <article class="q-card">
+      <div class="q-demo"><button class="zoom" type="button" style="--w:300px" aria-label="放大：原稿分頁"><img class="shot" src="img/f-source.jpg" width="840" height="720" loading="lazy" alt="原稿分頁：上方有縮小、100%、放大、符合寬度，下面是原稿圖片"></button></div>
+      <div class="q-body">
+        <h3>原稿一直跟著譜</h3>
+        <p>讀圖來的歌會帶著原圖，存進曲庫也一起存。隔天打開，「🖼 原稿」分頁還在，隨時可以再對一次。</p>
+      </div>
+    </article>
+    <article class="q-card">
+      <div class="q-demo"><button class="zoom" type="button" aria-label="放大：曲庫"><img class="shot" src="img/f-library.jpg" width="1200" height="428" loading="lazy" alt="曲庫清單：《晨光小徑》標著人工檢查通過，《河堤上的風》標著確認後有修改，《週末練習曲》標著未人工確認"></button></div>
+      <div class="q-body">
+        <h3>曲庫看得出哪首能放心用</h3>
+        <p>每首歌後面有徽章：綠色「人工檢查通過」、橘色「確認後有修改」、灰色「未人工確認」。編輯器右上的 <span class="ui">💾 儲存</span> 把歌存進來。</p>
+      </div>
+    </article>
+    <article class="q-card">
+      <div class="q-demo"><button class="zoom" type="button" aria-label="放大：和弦替代"><img class="shot" src="img/f-subst.jpg" width="1100" height="636" loading="lazy" alt="和弦替代對話框：本曲和弦 D、G、A、Bm7 各一列，右邊選單建議 Dadd9、Gmaj7、Asus4、Bm9，各有套用按鈕"></button></div>
+      <div class="q-body">
+        <h3>和弦替代</h3>
+        <p>練習列的 <span class="ui">✨ 和弦替代</span> 依級數列出常見的替代（D → Dadd9、G → Gmaj7）。整段可以先試聽，喜歡再套用，也能全部復原。</p>
+      </div>
+    </article>
+  </div>
+
+  <div class="feats">
+    <article class="feat">
+      <div class="icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18V6h10v12"/><circle cx="5.5" cy="18" r="2"/><circle cx="15.5" cy="18" r="2"/></svg></div>
+      <h3>手動符槓</h3>
+      <p>音符後面加 <code>=</code> 連到下一個音（<code>5_= 6_</code>），加 <code>;</code> 在這裡斷開。沒寫就照拍子自動分組。編輯模式點譜上的音，也有這兩個按鈕。</p>
+    </article>
+    <article class="feat c-auto">
+      <div class="icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-2 6z"/></svg></div>
+      <h3>點譜就能改</h3>
+      <p>編輯模式下點音符、和弦或歌詞，旁邊出現工具列：升降音高、改時值、加連結線、換和弦。左邊的文字同步更新。</p>
+    </article>
+    <article class="feat c-unsure">
+      <div class="icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17.2v.1"/></svg></div>
+      <h3>錯誤說人話</h3>
+      <p>讀圖失敗時，卡片上寫是第幾張圖、什麼原因、接下來可以怎麼做，例如改用「逐行精讀」或稍後再試。</p>
+    </article>
+  </div>
+</section>
+
+<!-- ============================================================ 提醒 -->
+<section class="sec" aria-label="使用提醒">
+  <div class="head">
+    <p class="eyebrow">三件事先知道</p>
+    <h2>讀圖很快，但要你看過才算數。</h2>
+  </div>
+  <div class="trust">
+    <div>
+      <h3>讀完一定要對原圖</h3>
+      <p>五線譜的音高和節奏最容易讀錯。AI 沒把握的地方會留 <code># ?</code>，其他地方也請對著原稿掃過一遍。</p>
+    </div>
+    <div>
+      <h3>確認過的可以鎖住</h3>
+      <p>按「✓ 正確」會清掉那一條 <code># ?</code>。想讓某一行不被誤改，在行尾寫 <code># ✓</code>，譜上就點不動它。</p>
+    </div>
+    <div>
+      <h3>東西都在你的電腦</h3>
+      <p>曲庫存在專案的 <code>data/library/</code>，草稿留在瀏覽器。讀圖要用到你自己設定的 AI 服務。</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>MuSheetfacT（Music Sheet Artifact）使用說明 · 版本 0.2.0 · 僅供個人學習使用。</span>
+  <span>截圖裡的《晨光小徑》《河堤上的風》是為這份說明寫的示範曲。讀圖佇列的辨識結果和曲庫清單是示意，沒有真的呼叫 AI。</span>
+</footer>
+
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="放大的截圖" hidden>
+  <img id="lightbox-img" alt="">
+  <button type="button" id="lightbox-close">關閉</button>
+</div>
+
+<script>
+(function () {
+  // 譜型分頁：沒有 script 時五張圖全部攤開；有的話一次看一張
+  var tabs = document.getElementById('tabs'), panels = document.getElementById('panels');
+  if (tabs && panels) {
+    var list = Array.prototype.slice.call(tabs.querySelectorAll('[role=tab]'));
+    var show = function (tab, focus) {
+      list.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) tab.focus();
+    };
+    tabs.hidden = false; panels.classList.add('tabbed');
+    list.forEach(function (t, i) {
+      t.addEventListener('click', function () { show(t); });
+      t.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') { e.preventDefault(); show(list[(i + 1) % list.length], true); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); show(list[(i - 1 + list.length) % list.length], true); }
+      });
+    });
+    show(list[0]);
+  }
+  // 點圖放大
+  var box = document.getElementById('lightbox'), big = document.getElementById('lightbox-img'), last = null;
+  var close = function () { box.hidden = true; big.removeAttribute('src'); if (last) last.focus(); };
+  document.addEventListener('click', function (e) {
+    var z = e.target.closest && e.target.closest('button.zoom');
+    if (!z) return;
+    var im = z.querySelector('img'); last = z;
+    big.src = im.currentSrc || im.src; big.alt = im.alt; box.hidden = false;
+    document.getElementById('lightbox-close').focus();
+  });
+  box.addEventListener('click', close);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) close(); });
+})();
+</script>
+</body>
+</html>

@@ -9,7 +9,7 @@ const ids = (patch, lang) => query(projects, { ...defaults, ...patch }, lang).it
 test('default shows everything: own projects newest first, play items spread among them', () => {
   const list = query(projects, defaults).items;
   assert.equal(list.length, projects.length);
-  assert.equal(ids({})[0], 'guitar', 'the newest own project leads, not the games added the same day');
+  assert.equal(ids({})[0], 'bookmark-tagger', 'the newest own project leads, not the games added the same day');
   assert.ok(!isPlay(list[0]) && !isPlay(list[1]), 'the list opens with own projects');
   // own projects keep their real dates in order (newest first, undated after)
   const own = list.filter(p => !isPlay(p)).map(p => p.added ?? '');

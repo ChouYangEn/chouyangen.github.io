@@ -224,8 +224,11 @@ test('a project may say what it is (positioning) and that its screenshots are st
   const P = slug => data.projects.find(p => p.slug === slug);
   for (const slug of ['synox', 'shunda', 'string-toolkit', 'synox-libs']) assert.ok(P(slug).positioning?.zh && P(slug).positioning?.en, `${slug} says what it is`);
   assert.equal(P('ai-cli-wrappers').focus, false, 'ClaudeLogin is a small tool, not featured');
-  assert.equal(P('auto-strum').coverTodo, true);
-  assert.ok(site.upcomingWorks.some(u => u.id === 'musheefect' && u.coverTodo === true && u.reveal === false));
+  assert.ok(P('auto-strum').cover && P('auto-strum').coverTodo === undefined, 'AutoStrum has a real screenshot now, so no coverTodo');
+  assert.deepEqual(site.upcomingWorks, [], 'MuSheetfacT moved from the works in progress to the works list');
+  assert.ok(P('musheetfact') && !site.upcoming.some(u => u.id === 'musheetfact'));
+  const wip = { id: 'score-desk', title: { zh: '樂譜工作台', en: 'Score desk' }, pitch: { zh: '一句話', en: 'One line' },
+    genre: { zh: '音樂工具', en: 'Music tool' }, status: 'in-development', target: null, reveal: false, cover: null, coverTodo: true };
   const libs = P('synox-libs');
   assert.ok(libs.focus && libs.members.length >= 20, 'SYNOX_Libs is featured and lists its packs');
   for (const m of libs.members) assert.match(m.url, /^https:\/\/github\.com\/ChouYangEn\/SYNOX_Libs\/tree\/main\/packs\/[a-z0-9-]+$/, `${m.slug} links its pack folder`);
@@ -237,9 +240,9 @@ test('a project may say what it is (positioning) and that its screenshots are st
   P('guitar').positioning = { zh: '甲' };
   P('auto-strum').coverTodo = 'yes';
   P('string-toolkit').coverTodo = true; P('string-toolkit').cover = 'assets/covers/shunda-decode.png';
-  site.upcomingWorks = [...site.upcomingWorks, { ...site.upcomingWorks[0] }, { ...site.upcomingWorks[0], id: 'ninja' }];
+  site.upcomingWorks = [wip, { ...wip }, { ...wip, id: 'ninja' }];
   const errors = validate(site, data);
-  for (const bit of ['定位（zh）太長了', '定位（zh）只能有一行', '定位（positioning）要中英文都填', '截圖待補（coverTodo）要寫 true 或 false', '已經有截圖（cover）了', '還在做的作品「MuSheefecT 樂譜工作台」：id 重複了']) {
+  for (const bit of ['定位（zh）太長了', '定位（zh）只能有一行', '定位（positioning）要中英文都填', '截圖待補（coverTodo）要寫 true 或 false', '已經有截圖（cover）了', '還在做的作品「樂譜工作台」：id 重複了']) {
     assert.ok(errors.some(e => e.includes(bit)), `missing error: ${bit}\n${errors.join('\n')}`);
   }
   assert.equal(errors.filter(e => e.includes('id 重複了')).length, 2, 'ids are unique across the upcoming games and the works in progress');

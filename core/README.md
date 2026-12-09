@@ -765,7 +765,7 @@ window.GameScores?.record({ score, time, combo, daily: round?.daily });   // 每
 
 - 要公開封面：把圖放進網站，`cover` 寫路徑、`reveal` 改 `true`。只寫 `cover` 不改 `reveal` 照樣是鎖住的。
 - 選填 `"coverTodo": true`：截圖還沒拍；卡片下面多一句「截圖待補」（作品頁上的那一區才畫）。
-- **還在做的作品**（`data/site.json` 的 `upcomingWorks`，2026-12-07）：不是遊戲、已經做出來但還沒整理成作品的東西（例如 MuSheefecT 樂譜工作台，舊名 Mustisheet）。格式跟 `upcoming` 一模一樣（`genre` 寫種類，例如「音樂工具」），
+- **還在做的作品**（`data/site.json` 的 `upcomingWorks`，2026-12-07）：不是遊戲、已經做出來但還沒整理成作品的東西（以前放過 MuSheetfacT 樂譜工作台，2026-12-09 整理好搬進作品清單，代號 `musheetfact`；現在清單是空的 `[]`，空的時候整區不畫）。格式跟 `upcoming` 一模一樣（`genre` 寫種類，例如「音樂工具」），
   代號跟 `upcoming`、作品清單都不能重複。只在作品頁、沒有篩選時出現，標題「還在做的作品」、角標「內容待補」，在即將推出的遊戲前面；遊戲總覽不畫。整理好了就搬到作品清單、從這裡拿掉。
 - 上架了：照「加一個遊戲」加進作品清單，再從 `upcoming` 拿掉（代號重複 `node tools/check-site.mjs` 會擋）。
 
