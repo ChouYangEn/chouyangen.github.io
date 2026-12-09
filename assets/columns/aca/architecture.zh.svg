@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="650" viewBox="0 0 820 650" role="img" aria-labelledby="t d">
+<title id="t">ACA 的四層：主視窗、事件匯流排、模組視窗與自動化、演算法庫</title>
+<desc id="d">最上層是主視窗 v2：左邊是 ModuleButtonsProxy（按鈕解鎖規則），右邊四個 ToggleSectionFrame 各帶一個 WidgetBuilderFSM（區塊 A、B、E、H）。中間是 SingletonEventManager 事件匯流排，區塊與自動化框架用它發與訂事件。第三層是各 Module 的 Toplevel 視窗（C/G 清理、D/F 規則比對、H 合併回填）與自動化框架（JSON 腳本、AutomationRunner、Command 物件、WidgetManager）。最下層是演算法庫：EntireCompareTree 規則樹引擎、PRISTree 約束樹、isd_str_sdk 的策略表，以及 GlobalDFSingletonManager 的 DataFrame。虛線是事件，實線是直接呼叫或注入的 callback。</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.bg{fill:#ffffff;stroke:none}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+.grp{fill:rgba(43,95,217,.04);stroke:#2b5fd9;stroke-width:1.1;stroke-dasharray:5 4}
+.bus{fill:rgba(26,127,55,.10);stroke:#1a7f37;stroke-width:1.4}
+</style>
+<rect class="grp" x="10" y="12" width="760" height="152" rx="6"/>
+<text class="m" x="20" y="30" font-size="12.5" text-anchor="start" font-weight="700">主視窗 v2（main_window_v2.py）</text>
+<rect class="box" x="22" y="48" width="170" height="100" rx="3"/>
+<text class="t" x="107" y="87.5" font-size="12.5" text-anchor="middle" font-weight="700">ModuleButtonsProxy</text>
+<text class="t" x="107" y="102.5" font-size="10.5" text-anchor="middle">按鈕解鎖規則</text>
+<text class="t" x="107" y="117.5" font-size="10.5" text-anchor="middle">訂閱 OnTableCheckboxSelected</text>
+<rect class="box" x="215" y="48" width="124" height="100" rx="3"/>
+<text class="t" x="277" y="66" font-size="12.5" text-anchor="middle" font-weight="700">區塊一 A</text>
+<text class="t" x="277" y="81" font-size="11" text-anchor="middle">ToggleSectionFrame</text>
+<rect class="box st" x="225" y="102" width="104" height="38" rx="3"/>
+<text class="m" x="277" y="118" font-size="11.5" text-anchor="middle">WidgetBuilderFSM</text>
+<text class="m" x="277" y="132" font-size="9.5" text-anchor="middle">NULL→INIT→LOADED</text>
+<rect class="box" x="351" y="48" width="124" height="100" rx="3"/>
+<text class="t" x="413" y="66" font-size="12.5" text-anchor="middle" font-weight="700">區塊二 B</text>
+<text class="t" x="413" y="81" font-size="11" text-anchor="middle">ToggleSectionFrame</text>
+<rect class="box st" x="361" y="102" width="104" height="38" rx="3"/>
+<text class="m" x="413" y="118" font-size="11.5" text-anchor="middle">WidgetBuilderFSM</text>
+<text class="m" x="413" y="132" font-size="9.5" text-anchor="middle">NULL→INIT→LOADED</text>
+<rect class="box" x="487" y="48" width="124" height="100" rx="3"/>
+<text class="t" x="549" y="66" font-size="12.5" text-anchor="middle" font-weight="700">區塊三 E</text>
+<text class="t" x="549" y="81" font-size="11" text-anchor="middle">ToggleSectionFrame</text>
+<rect class="box st" x="497" y="102" width="104" height="38" rx="3"/>
+<text class="m" x="549" y="118" font-size="11.5" text-anchor="middle">WidgetBuilderFSM</text>
+<text class="m" x="549" y="132" font-size="9.5" text-anchor="middle">NULL→INIT→LOADED</text>
+<rect class="box" x="623" y="48" width="124" height="100" rx="3"/>
+<text class="t" x="685" y="66" font-size="12.5" text-anchor="middle" font-weight="700">區塊四 H</text>
+<text class="t" x="685" y="81" font-size="11" text-anchor="middle">ToggleSectionFrame</text>
+<rect class="box st" x="633" y="102" width="104" height="38" rx="3"/>
+<text class="m" x="685" y="118" font-size="11.5" text-anchor="middle">WidgetBuilderFSM</text>
+<text class="m" x="685" y="132" font-size="9.5" text-anchor="middle">NULL→INIT→LOADED</text>
+<rect class="bus" x="10" y="214" width="760" height="52" rx="4"/>
+<text class="t" x="390" y="235" font-size="13" text-anchor="middle" font-weight="700">SingletonEventManager　事件匯流排（isd_py_framework_sdk）</text>
+<text class="m" x="390" y="254" font-size="11" text-anchor="middle">OnFSMUpdate1–4 · OnTableCheckboxSelected · CommandAutomation*</text>
+<polyline class="ln dash" points="267,148 267,214"/>
+<polyline class="ln" points="262.5,205 267,214 271.5,205"/>
+<polyline class="ln dash" points="283,214 283,148"/>
+<polyline class="ln" points="287.5,157 283,148 278.5,157"/>
+<polyline class="ln dash" points="403,148 403,214"/>
+<polyline class="ln" points="398.5,205 403,214 407.5,205"/>
+<polyline class="ln dash" points="419,214 419,148"/>
+<polyline class="ln" points="423.5,157 419,148 414.5,157"/>
+<polyline class="ln dash" points="539,148 539,214"/>
+<polyline class="ln" points="534.5,205 539,214 543.5,205"/>
+<polyline class="ln dash" points="555,214 555,148"/>
+<polyline class="ln" points="559.5,157 555,148 550.5,157"/>
+<polyline class="ln dash" points="675,148 675,214"/>
+<polyline class="ln" points="670.5,205 675,214 679.5,205"/>
+<polyline class="ln dash" points="691,214 691,148"/>
+<polyline class="ln" points="695.5,157 691,148 686.5,157"/>
+<polyline class="ln dash" points="107,214 107,148"/>
+<polyline class="ln" points="111.5,157 107,148 102.5,157"/>
+<rect class="bg" x="37" y="175" width="61" height="15"/>
+<text class="t" x="99" y="186" font-size="11" text-anchor="end">發／訂事件</text>
+<rect class="box" x="22" y="302" width="130" height="70" rx="3"/>
+<text class="t" x="87" y="326.5" font-size="12.5" text-anchor="middle" font-weight="700">Module C／G</text>
+<text class="t" x="87" y="341.5" font-size="10.5" text-anchor="middle">清理視窗</text>
+<text class="t" x="87" y="356.5" font-size="10.5" text-anchor="middle">Toplevel</text>
+<rect class="box" x="168" y="302" width="180" height="70" rx="3"/>
+<text class="t" x="258" y="326.5" font-size="12.5" text-anchor="middle" font-weight="700">Module D／F</text>
+<text class="t" x="258" y="341.5" font-size="10.5" text-anchor="middle">規則比對 UI</text>
+<text class="t" x="258" y="356.5" font-size="10.5" text-anchor="middle">ModuleDF_UIFrame_Toplevel</text>
+<rect class="box" x="364" y="302" width="120" height="70" rx="3"/>
+<text class="t" x="424" y="326.5" font-size="12.5" text-anchor="middle" font-weight="700">Module H</text>
+<text class="t" x="424" y="341.5" font-size="10.5" text-anchor="middle">合併／回填</text>
+<text class="t" x="424" y="356.5" font-size="10.5" text-anchor="middle">Toplevel</text>
+<polyline class="ln" points="60,148 60,286 424,286 424,302"/>
+<polygon class="head-filled" points="424,302 419.5,293 428.5,293"/>
+<polyline class="ln" points="87,286 87,302"/>
+<polygon class="head-filled" points="87,302 82.5,293 91.5,293"/>
+<polyline class="ln" points="258,286 258,302"/>
+<polygon class="head-filled" points="258,302 253.5,293 262.5,293"/>
+<rect class="bg" x="227.5" y="269.5" width="142.9" height="14.5"/>
+<text class="t" x="300" y="280" font-size="10.5" text-anchor="middle">開視窗、注入回存 callback</text>
+<polyline class="ln" points="348,337 520,337 520,198 571,198 571,148"/>
+<polygon class="head-filled" points="571,148 575.5,157 566.5,157"/>
+<rect class="bg" x="523" y="267.5" width="175.3" height="14.5"/>
+<text class="m" x="524" y="278" font-size="10.5" text-anchor="start">export_callback → set_data</text>
+<polyline class="ln" points="468,302 468,204 707,204 707,148"/>
+<polygon class="head-filled" points="707,148 711.5,157 702.5,157"/>
+<rect class="grp" x="550" y="284" width="240" height="132" rx="6"/>
+<text class="m" x="560" y="300" font-size="11" text-anchor="start" font-weight="700">自動化框架（hyper_framework/api）</text>
+<rect class="box" x="560" y="310" width="100" height="30" rx="3"/>
+<text class="t" x="610" y="329.5" font-size="11.5" text-anchor="middle" font-weight="700">JSON 腳本</text>
+<rect class="box" x="672" y="310" width="108" height="30" rx="3"/>
+<text class="m" x="726" y="329.5" font-size="11" text-anchor="middle" font-weight="700">AutomationRunner</text>
+<rect class="box" x="560" y="368" width="100" height="30" rx="3"/>
+<text class="t" x="610" y="387.5" font-size="11.5" text-anchor="middle" font-weight="700">Command 物件</text>
+<rect class="box" x="672" y="368" width="108" height="30" rx="3"/>
+<text class="m" x="726" y="387.5" font-size="11" text-anchor="middle" font-weight="700">WidgetManager</text>
+<polyline class="ln" points="660,325 672,325"/>
+<polygon class="head-filled" points="672,325 663,329.5 663,320.5"/>
+<polyline class="ln" points="726,340 726,354 610,354 610,368"/>
+<polygon class="head-filled" points="610,368 605.5,359 614.5,359"/>
+<polyline class="ln" points="660,383 672,383"/>
+<polygon class="head-filled" points="672,383 663,387.5 663,378.5"/>
+<polyline class="ln dash" points="702,310 702,266"/>
+<polyline class="ln" points="706.5,275 702,266 697.5,275"/>
+<rect class="bg" x="705" y="267.5" width="69" height="14.5"/>
+<text class="t" x="706" y="278" font-size="10.5" text-anchor="start">執行狀態事件</text>
+<polyline class="ln" points="780,383 800,383 800,44 755,44"/>
+<polygon class="head-filled" points="755,44 764,39.5 764,48.5"/>
+<rect class="bg" x="563.7" y="185.5" width="231.3" height="14.5"/>
+<text class="m" x="796" y="196" font-size="10.5" text-anchor="end">get_widget(name).invoke()／insert()</text>
+<rect class="grp" x="10" y="444" width="780" height="114" rx="6"/>
+<text class="m" x="20" y="460" font-size="11" text-anchor="start" font-weight="700">演算法庫（src/lib）</text>
+<rect class="box" x="22" y="472" width="310" height="74" rx="3"/>
+<text class="t" x="177" y="498.5" font-size="12.5" text-anchor="middle" font-weight="700">EntireCompareTree 規則樹引擎</text>
+<text class="t" x="177" y="513.5" font-size="10.5" text-anchor="middle">Composite＋Strategy＋Context 注入</text>
+<text class="t" x="177" y="528.5" font-size="10.5" text-anchor="middle">ProcessPool，N×M</text>
+<rect class="box" x="350" y="472" width="170" height="74" rx="3"/>
+<text class="t" x="435" y="498.5" font-size="12.5" text-anchor="middle" font-weight="700">PRISTree</text>
+<text class="t" x="435" y="513.5" font-size="10.5" text-anchor="middle">權控詞的</text>
+<text class="t" x="435" y="528.5" font-size="10.5" text-anchor="middle">二元約束樹</text>
+<rect class="box" x="540" y="472" width="236" height="74" rx="3"/>
+<text class="t" x="658" y="498.5" font-size="12.5" text-anchor="middle" font-weight="700">isd_str_sdk</text>
+<text class="t" x="658" y="513.5" font-size="10.5" text-anchor="middle">STRATEGY_TABLE</text>
+<text class="t" x="658" y="528.5" font-size="10.5" text-anchor="middle">LCS、Jaro-Winkler…</text>
+<polyline class="ln" points="258,372 258,472"/>
+<polygon class="head-filled" points="258,472 253.5,463 262.5,463"/>
+<rect class="bg" x="263" y="421.5" width="233.8" height="14.5"/>
+<text class="m" x="264" y="432" font-size="10.5" text-anchor="start">main_outer_caller(df1, df2, config)</text>
+<polyline class="ln dash" points="332,509 350,509"/>
+<polyline class="ln" points="341,513.5 350,509 341,504.5"/>
+<polyline class="ln dash" points="520,509 540,509"/>
+<polyline class="ln" points="531,513.5 540,509 531,504.5"/>
+<polyline class="ln dash" points="302,472 302,456 658,456 658,472"/>
+<polyline class="ln" points="653.5,463 658,472 662.5,463"/>
+<rect class="box" x="22" y="578" width="754" height="34" rx="3"/>
+<text class="t" x="399" y="599.5" font-size="12.5" text-anchor="middle" font-weight="700">GlobalDFSingletonManager（SectionA／B／E／H 的 DataFrame）</text>
+<polyline class="ln dash" points="235,148 235,180 14,180 14,595 22,595"/>
+<polyline class="ln" points="13,599.5 22,595 13,590.5"/>
+<text class="t" x="410" y="638" font-size="11" text-anchor="middle">虛線＝事件（經匯流排）　實線＝直接呼叫或注入的 callback</text>
+</svg>

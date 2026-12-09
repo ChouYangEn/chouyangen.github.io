@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="520" viewBox="0 0 880 520" role="img" aria-labelledby="t d">
+<title id="t">Two versions of the table widget: the mixin stack of 2025-07 and the facade plus plugins of 2026-06</title>
+<desc id="d">Left: the July 2025 version. VirtualSimpleTreeViewWithHeaderCheckbox stacks ExcelExportImportMixin, HeaderCheckboxMixin and the base VirtualSimpleTreeView by multiple inheritance; all three override methods such as _create_headers_and_rows and _apply_column_widths and are chained by MRO and cooperative super. The base also holds the project-specific proj_specific_module_cg__update_data, and the df property returns the internal reference and prints every time; beside it the DoublyLinkedList manages column order and calls gc.collect on every operation. Right: the June 2026 rewrite. InfinityTable is a facade composing TableDataModel, VirtualTableView, HookRegistry and SelectionManager; HeaderCheckboxPlugin and ExcelIOPlugin are attached by composition, and grid geometry is computed in the View only; merging paired edit columns is a pure function merge_edit_paired_columns; the project keeps a thin compatibility shim that preserves the old class name and call shape. The arrow in the middle says rewrite, twelve headless tests, extracted into a pip package.</desc>
+<style>
+.t{font-family:system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif;fill:#1f2328}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;fill:#1f2328}
+.lbl{fill:#2b5fd9}
+.ln{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.dash2{stroke-dasharray:3 3}
+.box{fill:rgba(31,35,40,.04);stroke:#1f2328;stroke-width:1.3}
+.st{fill:rgba(43,95,217,.07)}
+.act{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}
+.bg{fill:#ffffff;stroke:none}
+.note{fill:rgba(191,135,0,.10);stroke:#1f2328;stroke-width:1.1}
+.pkg{fill:none;stroke:#1f2328;stroke-width:1.2;stroke-dasharray:0}
+.head-hollow{fill:none;stroke:#1f2328;stroke-width:1.3;stroke-linejoin:round}
+.head-filled{fill:#1f2328;stroke:#1f2328;stroke-width:1;stroke-linejoin:round}
+.init{fill:#1f2328}
+.fc{stroke-width:1.5;stroke:#1f2328}
+.term{fill:rgba(31,35,40,.07)}
+.proc{fill:rgba(31,35,40,.03)}
+.pre{fill:rgba(26,127,55,.10);stroke:#1a7f37}
+.fcl{stroke:#1a7f37;stroke-width:1.3}
+.dec{fill:rgba(43,95,217,.08);stroke:#2b5fd9}
+.fl{fill:none;stroke:#1f2328;stroke-width:1.5;stroke-linejoin:round}
+.grp{fill:rgba(43,95,217,.04);stroke:#2b5fd9;stroke-width:1.1;stroke-dasharray:5 4}
+.bus{fill:rgba(26,127,55,.10);stroke:#1a7f37;stroke-width:1.4}
+</style>
+<text class="m" x="20" y="24" font-size="12.5" text-anchor="start" font-weight="700">2025-07  exps/unlimited_treeview</text>
+<text class="m" x="500" y="24" font-size="12.5" text-anchor="start" font-weight="700">2026-06  infinity-treeview (pip package) + compat layer</text>
+<rect class="box" x="20" y="40" width="300" height="36" rx="2"/>
+<text class="m" x="170" y="62" font-size="11.5" text-anchor="middle" font-weight="700">VirtualSimpleTreeViewWithHeaderCheckbox</text>
+<rect class="box" x="28" y="84" width="284" height="36" rx="2"/>
+<text class="m" x="170" y="106" font-size="11.5" text-anchor="middle" font-weight="400">ExcelExportImportMixin</text>
+<polyline class="ln" points="170,84 170,88"/>
+<polygon class="head-hollow" points="170,76 176.5,89 163.5,89"/>
+<rect class="box" x="36" y="128" width="268" height="36" rx="2"/>
+<text class="m" x="170" y="150" font-size="11.5" text-anchor="middle" font-weight="400">HeaderCheckboxMixin</text>
+<polyline class="ln" points="170,128 170,132"/>
+<polygon class="head-hollow" points="170,120 176.5,133 163.5,133"/>
+<rect class="box" x="44" y="172" width="252" height="36" rx="2"/>
+<text class="m" x="170" y="194" font-size="11.5" text-anchor="middle" font-weight="700">VirtualSimpleTreeView(tk.Frame)</text>
+<polyline class="ln" points="170,172 170,176"/>
+<polygon class="head-hollow" points="170,164 176.5,177 163.5,177"/>
+<path class="note" d="M20,222 H310 L320,232 V279 H20 Z"/>
+<polyline class="ln" points="310,222 310,232 320,232"/>
+<text class="t" x="28" y="237" font-size="11" text-anchor="start" xml:space="preserve">each layer has its own _create_headers_and_rows,</text>
+<text class="t" x="28" y="252" font-size="11" text-anchor="start" xml:space="preserve">_apply_column_widths, _rebuild_rows;</text>
+<text class="t" x="28" y="267" font-size="11" text-anchor="start" xml:space="preserve">grid columns col*2 vs col*2+2 disagree</text>
+<path class="note" d="M20,289 H310 L320,299 V346 H20 Z"/>
+<polyline class="ln" points="310,289 310,299 320,299"/>
+<text class="m" x="28" y="304" font-size="10.5" text-anchor="start" xml:space="preserve">proj_specific_module_cg__update_data()</text>
+<text class="m" x="28" y="319" font-size="10.5" text-anchor="start" xml:space="preserve">    ← business logic inside a generic widget</text>
+<text class="m" x="28" y="334" font-size="10.5" text-anchor="start" xml:space="preserve">df property: returns internal ref, prints each time</text>
+<rect class="box" x="20" y="360" width="160" height="76" rx="3"/>
+<text class="t" x="100" y="380" font-size="12" text-anchor="middle" font-weight="700">DoublyLinkedList</text>
+<text class="t" x="100" y="395" font-size="10.5" text-anchor="middle">column order</text>
+<text class="t" x="100" y="410" font-size="10.5" text-anchor="middle">gc.collect() per operation</text>
+<text class="t" x="100" y="425" font-size="10.5" text-anchor="middle">unknown name Node → crash</text>
+<polyline class="ln dash" points="180,398 224,398 224,208"/>
+<polyline class="ln" points="228.5,217 224,208 219.5,217"/>
+<text class="t" x="230" y="402" font-size="10" text-anchor="start">held by main_window_v2</text>
+<text class="t" x="230" y="415" font-size="10" text-anchor="start">(dead code, removed 2026-06)</text>
+<polyline class="fl" points="340,150 480,150"/>
+<polygon class="head-filled" points="480,150 471,154.5 471,145.5"/>
+<text class="t" x="410" y="100" font-size="12" text-anchor="middle" font-weight="700">rewrite</text>
+<text class="t" x="410" y="118" font-size="10.5" text-anchor="middle">MVC layers</text>
+<text class="t" x="410" y="134" font-size="10.5" text-anchor="middle">composition over mixins</text>
+<text class="t" x="410" y="172" font-size="10.5" text-anchor="middle">12 headless tests</text>
+<text class="t" x="410" y="188" font-size="10.5" text-anchor="middle">packaged 2026-06-24</text>
+<rect class="box" x="500" y="40" width="360" height="196" rx="4"/>
+<text class="m" x="680" y="60" font-size="13" text-anchor="middle" font-weight="700">InfinityTable (Facade)</text>
+<rect class="box st" x="516" y="76" width="158" height="34" rx="3"/>
+<text class="m" x="595" y="97" font-size="11.5" text-anchor="middle">TableDataModel</text>
+<rect class="box st" x="686" y="76" width="158" height="34" rx="3"/>
+<text class="m" x="765" y="97" font-size="11.5" text-anchor="middle">VirtualTableView</text>
+<rect class="box st" x="516" y="120" width="158" height="34" rx="3"/>
+<text class="m" x="595" y="141" font-size="11.5" text-anchor="middle">HookRegistry</text>
+<rect class="box st" x="686" y="120" width="158" height="34" rx="3"/>
+<text class="m" x="765" y="141" font-size="11.5" text-anchor="middle">SelectionManager</text>
+<text class="t" x="680" y="180" font-size="10.5" text-anchor="middle">grid geometry computed only in the View</text>
+<text class="t" x="680" y="196" font-size="10.5" text-anchor="middle">before_* can cancel / rewrite, after_* only notify</text>
+<rect class="box" x="516" y="262" width="160" height="34" rx="3"/>
+<text class="m" x="596" y="283" font-size="11.5" text-anchor="middle">HeaderCheckboxPlugin</text>
+<polyline class="ln" points="596,248 596,236"/>
+<polygon class="head-filled" points="596,262 601,255 596,248 591,255"/>
+<rect class="box" x="702" y="262" width="160" height="34" rx="3"/>
+<text class="m" x="782" y="283" font-size="11.5" text-anchor="middle">ExcelIOPlugin</text>
+<polyline class="ln" points="782,248 782,236"/>
+<polygon class="head-filled" points="782,262 787,255 782,248 777,255"/>
+<text class="t" x="516" y="316" font-size="10.5" text-anchor="start">attached via plugins=[…], no method overrides</text>
+<rect class="box pre" x="500" y="332" width="230" height="44" rx="3"/>
+<text class="t" x="615" y="351" font-size="11.5" text-anchor="middle" font-weight="700">merge_edit_paired_columns()</text>
+<text class="t" x="615" y="366" font-size="10.5" text-anchor="middle">pure function, no GUI</text>
+<path class="note" d="M500,404 H850 L860,414 V476 H500 Z"/>
+<polyline class="ln" points="850,404 850,414 860,414"/>
+<text class="t" x="508" y="419" font-size="10.5" text-anchor="start" xml:space="preserve">compat layer: src/main_window/gui/components/</text>
+<text class="t" x="508" y="434" font-size="10.5" text-anchor="start" xml:space="preserve">  infinity_treeview_compat.py</text>
+<text class="t" x="508" y="449" font-size="10.5" text-anchor="start" xml:space="preserve">keeps the old name VirtualSimpleTreeViewWithHeaderCheckbox,</text>
+<text class="t" x="508" y="464" font-size="10.5" text-anchor="start" xml:space="preserve">the old argument order and proj_specific_* (now calls the pure fn)</text>
+<polyline class="ln dash" points="689,404 689,236"/>
+<polyline class="ln" points="693.5,245 689,236 684.5,245"/>
+<rect class="bg" x="694" y="382" width="269.2" height="14"/>
+<text class="t" x="695" y="392" font-size="10" text-anchor="start">subclasses InfinityTable for the old call sites</text>
+<polyline class="ln dash" points="560,404 560,376"/>
+<polyline class="ln" points="564.5,385 560,376 555.5,385"/>
+</svg>

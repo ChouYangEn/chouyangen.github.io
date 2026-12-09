@@ -165,6 +165,27 @@
       },
       "status": "done",
       "episodes": ["col-itv-1-design", "col-itv-2-landscape"]
+    },
+    {
+      "id": "aca",
+      "title": { "zh": "ACA：我第一次把多個 pattern 組在一起", "en": "ACA: the first time I combined several patterns" },
+      "dek": {
+        "zh": "一個做權控比對的桌面工具：FSM 加事件匯流排串起畫面、Command 讓它能被腳本驅動、Composite 加 Strategy 跑規則樹、虛擬捲動的表格元件。當時為什麼這樣選，現在回頭看哪裡過度設計。",
+        "en": "A desktop tool for authority matching: an FSM plus an event bus wiring the screen, Command letting a script drive it, Composite plus Strategy running the rule tree, a virtual-scrolling table widget. Why those choices then, and what looks over-designed now."
+      },
+      "intro": {
+        "zh": "六篇。開場寫 ACA 是什麼與四條設計線；中間四篇各講一條線：FSM 加事件匯流排、Command 自動化、規則樹、表格元件；最後一篇是總表。每一篇寫當時的選擇、考慮過的替代方案、「為什麼是這幾個模式的組合」、現在回頭看的代價，以及一位資深工程師會問的問題。程式庫是私有的，文中只給檔名、類別名與 commit 日期當證據；推測的標【推測】，沒量過的標【待實測】。2025 年的程式沒有 AI 協作署名，2026 年的分析與重寫由 AI coding agent 依我的要求執行，範圍與驗收由我決定。",
+        "en": "Six episodes. The opening says what ACA is and names four design lines; the middle four take one line each: FSM plus event bus, Command automation, the rule tree, the table widget; the last is a summary table. Each writes the choice at the time, the alternatives considered, \"why this combination of patterns\", the cost in hindsight, and the questions a senior engineer would ask. The repository is private, so the evidence given is file names, class names and commit dates; guesses are marked 【inferred】 and unmeasured claims 【to be measured】. The 2025 code carries no AI co-author line; the 2026 analysis and rewrite were done by an AI coding agent at my request, with scope and acceptance decided by me."
+      },
+      "status": "done",
+      "episodes": [
+        "col-aca-1-why",
+        "col-aca-2-fsm-bus",
+        "col-aca-3-command",
+        "col-aca-4-rule-tree",
+        "col-aca-5-treeview",
+        "col-aca-6-retro"
+      ]
     }
   ]
 }
