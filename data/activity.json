@@ -1,8 +1,8 @@
 {
   "schema": "activity/1",
-  "generated": "2026-12-08",
+  "generated": "2026-12-09",
   "source": "actions",
-  "window": { "from": "2026-09-09", "to": "2026-12-08" },
+  "window": { "from": "2026-09-10", "to": "2026-12-09" },
   "calendar": {
     "from": "graphql",
     "private": false,
@@ -315,15 +315,37 @@
     },
     { "date": "2026-12-06", "commits": 18, "releases": 0, "repos": ["ChouYangEn/Auto-Strum"] },
     { "date": "2026-12-07", "commits": 74, "releases": 0, "repos": ["ChouYangEn/Auto-Strum"] },
-    { "date": "2026-12-08", "commits": 1, "releases": 0, "repos": ["ChouYangEn/isd_easy_llm_subscription"] }
+    {
+      "date": "2026-12-08",
+      "commits": 61,
+      "releases": 0,
+      "repos": ["ChouYangEn/SYNOX_Libs", "ChouYangEn/isd_easy_llm_subscription"]
+    },
+    { "date": "2026-12-09", "commits": 1, "releases": 0, "repos": ["ChouYangEn/SYNOX_Libs"] }
   ],
   "items": [
+    {
+      "id": "commits:ChouYangEn/SYNOX_Libs:2026-12-09",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX_Libs",
+      "count": 1,
+      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
+      "date": "2026-12-09"
+    },
     {
       "id": "commits:ChouYangEn/isd_easy_llm_subscription:2026-12-08",
       "type": "commits",
       "repo": "ChouYangEn/isd_easy_llm_subscription",
       "count": 1,
       "url": "https://github.com/ChouYangEn/isd_easy_llm_subscription/commits",
+      "date": "2026-12-08"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX_Libs:2026-12-08",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX_Libs",
+      "count": 60,
+      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
       "date": "2026-12-08"
     },
     {
@@ -541,29 +563,13 @@
       "count": 18,
       "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
       "date": "2026-11-26"
-    },
-    {
-      "id": "commits:ChouYangEn/EasyTasksSheet:2026-11-25",
-      "type": "commits",
-      "repo": "ChouYangEn/EasyTasksSheet",
-      "count": 85,
-      "url": "https://github.com/ChouYangEn/EasyTasksSheet/commits",
-      "date": "2026-11-25"
-    },
-    {
-      "id": "commits:ChouYangEn/shunda-ime:2026-11-25",
-      "type": "commits",
-      "repo": "ChouYangEn/shunda-ime",
-      "count": 15,
-      "url": "https://github.com/ChouYangEn/shunda-ime/commits",
-      "date": "2026-11-25"
     }
   ],
   "repos": {
     "ChouYangEn/SYNOX": {
       "url": "https://github.com/ChouYangEn/SYNOX",
       "stars": 0,
-      "pushedAt": "2026-12-07",
+      "pushedAt": "2026-12-08",
       "archived": false,
       "release": {
         "tag": "v0.2.2-alpha.2",
@@ -585,7 +591,7 @@
     "ChouYangEn/SYNOX_Libs": {
       "url": "https://github.com/ChouYangEn/SYNOX_Libs",
       "stars": 0,
-      "pushedAt": "2026-12-07",
+      "pushedAt": "2026-12-09",
       "archived": false,
       "release": null
     },
@@ -701,6 +707,6 @@
       "release": null
     }
   },
-  "totals": { "commits30": 2228, "releases90": 24, "activeRepos30": 12, "repos": 16, "partial": false },
+  "totals": { "commits30": 2162, "releases90": 24, "activeRepos30": 11, "repos": 16, "partial": false },
   "errors": 0
 }
