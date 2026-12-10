@@ -1,8 +1,8 @@
 {
   "schema": "activity/1",
-  "generated": "2026-12-09",
+  "generated": "2026-12-10",
   "source": "actions",
-  "window": { "from": "2026-09-10", "to": "2026-12-09" },
+  "window": { "from": "2026-09-11", "to": "2026-12-10" },
   "calendar": {
     "from": "graphql",
     "private": false,
@@ -59,7 +59,8 @@
       { "date": "2026-12-05", "count": 34 },
       { "date": "2026-12-06", "count": 4 },
       { "date": "2026-12-07", "count": 264 },
-      { "date": "2026-12-08", "count": 1 }
+      { "date": "2026-12-08", "count": 4 },
+      { "date": "2026-12-09", "count": 4 }
     ]
   },
   "days": [
@@ -271,12 +272,7 @@
       "date": "2026-12-02",
       "commits": 277,
       "releases": 0,
-      "repos": [
-        "ChouYangEn/KaraStrum",
-        "ChouYangEn/EasyTasksSheet",
-        "ChouYangEn/SYNOX_Libs",
-        "ChouYangEn/ntu_easy_llm"
-      ]
+      "repos": ["ChouYangEn/EasyTasksSheet", "ChouYangEn/KaraStrum", "ChouYangEn/SYNOX_Libs", "ChouYangEn/ntu_easy_llm"]
     },
     {
       "date": "2026-12-03",
@@ -317,13 +313,56 @@
     { "date": "2026-12-07", "commits": 74, "releases": 0, "repos": ["ChouYangEn/KaraStrum"] },
     {
       "date": "2026-12-08",
-      "commits": 61,
+      "commits": 82,
       "releases": 0,
-      "repos": ["ChouYangEn/SYNOX_Libs", "ChouYangEn/isd_easy_llm_subscription"]
+      "repos": ["ChouYangEn/MuSheefacT", "ChouYangEn/SYNOX_Libs", "ChouYangEn/isd_easy_llm_subscription"]
     },
-    { "date": "2026-12-09", "commits": 1, "releases": 0, "repos": ["ChouYangEn/SYNOX_Libs"] }
+    {
+      "date": "2026-12-09",
+      "commits": 148,
+      "releases": 0,
+      "repos": [
+        "ChouYangEn/KaraStrum",
+        "ChouYangEn/MuSheefacT",
+        "ChouYangEn/SYNOX_Libs",
+        "ChouYangEn/chrome_bookmark_cleaner"
+      ]
+    },
+    { "date": "2026-12-10", "commits": 12, "releases": 0, "repos": ["ChouYangEn/MuSheefacT"] }
   ],
   "items": [
+    {
+      "id": "commits:ChouYangEn/MuSheefacT:2026-12-10",
+      "type": "commits",
+      "repo": "ChouYangEn/MuSheefacT",
+      "count": 12,
+      "url": "https://github.com/ChouYangEn/MuSheefacT/commits",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "commits:ChouYangEn/chrome_bookmark_cleaner:2026-12-09",
+      "type": "commits",
+      "repo": "ChouYangEn/chrome_bookmark_cleaner",
+      "count": 12,
+      "url": "https://github.com/ChouYangEn/chrome_bookmark_cleaner/commits",
+      "date": "2026-12-09"
+    },
+    {
+      "id": "commits:ChouYangEn/KaraStrum:2026-12-09",
+      "type": "commits",
+      "repo": "ChouYangEn/KaraStrum",
+      "count": 39,
+      "url": "https://github.com/ChouYangEn/KaraStrum/commits",
+      "date": "2026-12-09"
+    },
+    {
+      "id": "commits:ChouYangEn/MuSheefacT:2026-12-09",
+      "type": "commits",
+      "repo": "ChouYangEn/MuSheefacT",
+      "count": 96,
+      "url": "https://github.com/ChouYangEn/MuSheefacT/commits",
+      "date": "2026-12-09"
+    },
     {
       "id": "commits:ChouYangEn/SYNOX_Libs:2026-12-09",
       "type": "commits",
@@ -338,6 +377,14 @@
       "repo": "ChouYangEn/isd_easy_llm_subscription",
       "count": 1,
       "url": "https://github.com/ChouYangEn/isd_easy_llm_subscription/commits",
+      "date": "2026-12-08"
+    },
+    {
+      "id": "commits:ChouYangEn/MuSheefacT:2026-12-08",
+      "type": "commits",
+      "repo": "ChouYangEn/MuSheefacT",
+      "count": 21,
+      "url": "https://github.com/ChouYangEn/MuSheefacT/commits",
       "date": "2026-12-08"
     },
     {
@@ -477,19 +524,19 @@
       "date": "2026-12-03"
     },
     {
-      "id": "commits:ChouYangEn/KaraStrum:2026-12-02",
-      "type": "commits",
-      "repo": "ChouYangEn/KaraStrum",
-      "count": 76,
-      "url": "https://github.com/ChouYangEn/KaraStrum/commits",
-      "date": "2026-12-02"
-    },
-    {
       "id": "commits:ChouYangEn/EasyTasksSheet:2026-12-02",
       "type": "commits",
       "repo": "ChouYangEn/EasyTasksSheet",
       "count": 87,
       "url": "https://github.com/ChouYangEn/EasyTasksSheet/commits",
+      "date": "2026-12-02"
+    },
+    {
+      "id": "commits:ChouYangEn/KaraStrum:2026-12-02",
+      "type": "commits",
+      "repo": "ChouYangEn/KaraStrum",
+      "count": 76,
+      "url": "https://github.com/ChouYangEn/KaraStrum/commits",
       "date": "2026-12-02"
     },
     {
@@ -523,46 +570,6 @@
       "count": 5,
       "url": "https://github.com/ChouYangEn/PersonalToolZoo/commits",
       "date": "2026-12-01"
-    },
-    {
-      "id": "commits:ChouYangEn/SYNOX:2026-12-01",
-      "type": "commits",
-      "repo": "ChouYangEn/SYNOX",
-      "count": 6,
-      "url": "https://github.com/ChouYangEn/SYNOX/commits",
-      "date": "2026-12-01"
-    },
-    {
-      "id": "commits:ChouYangEn/SYNOX_Libs:2026-12-01",
-      "type": "commits",
-      "repo": "ChouYangEn/SYNOX_Libs",
-      "count": 10,
-      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
-      "date": "2026-12-01"
-    },
-    {
-      "id": "commits:ChouYangEn/KaraStrum:2026-11-27",
-      "type": "commits",
-      "repo": "ChouYangEn/KaraStrum",
-      "count": 15,
-      "url": "https://github.com/ChouYangEn/KaraStrum/commits",
-      "date": "2026-11-27"
-    },
-    {
-      "id": "commits:ChouYangEn/EasyTasksSheet:2026-11-26",
-      "type": "commits",
-      "repo": "ChouYangEn/EasyTasksSheet",
-      "count": 15,
-      "url": "https://github.com/ChouYangEn/EasyTasksSheet/commits",
-      "date": "2026-11-26"
-    },
-    {
-      "id": "commits:ChouYangEn/SYNOX_Libs:2026-11-26",
-      "type": "commits",
-      "repo": "ChouYangEn/SYNOX_Libs",
-      "count": 18,
-      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
-      "date": "2026-11-26"
     }
   ],
   "repos": {
@@ -591,7 +598,7 @@
     "ChouYangEn/SYNOX_Libs": {
       "url": "https://github.com/ChouYangEn/SYNOX_Libs",
       "stars": 0,
-      "pushedAt": "2026-12-09",
+      "pushedAt": "2026-12-10",
       "archived": false,
       "release": null
     },
@@ -681,7 +688,7 @@
     "ChouYangEn/KaraStrum": {
       "url": "https://github.com/ChouYangEn/KaraStrum",
       "stars": 0,
-      "pushedAt": "2026-12-07",
+      "pushedAt": "2026-12-10",
       "archived": false,
       "release": null
     },
@@ -705,8 +712,22 @@
       "pushedAt": "2026-10-28",
       "archived": false,
       "release": null
+    },
+    "ChouYangEn/MuSheefacT": {
+      "url": "https://github.com/ChouYangEn/MuSheefacT",
+      "stars": 0,
+      "pushedAt": "2026-12-10",
+      "archived": false,
+      "release": null
+    },
+    "ChouYangEn/chrome_bookmark_cleaner": {
+      "url": "https://github.com/ChouYangEn/chrome_bookmark_cleaner",
+      "stars": 0,
+      "pushedAt": "2026-12-09",
+      "archived": false,
+      "release": null
     }
   },
-  "totals": { "commits30": 2162, "releases90": 24, "activeRepos30": 11, "repos": 16, "partial": false },
+  "totals": { "commits30": 2312, "releases90": 24, "activeRepos30": 13, "repos": 18, "partial": false },
   "errors": 0
 }
