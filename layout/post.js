@@ -5,7 +5,7 @@
 // a missing body says the text is not up yet; an unknown id says there is no such post.
 import { loadSite } from '../core/site.js';
 import { loadColumns, episodeOf } from '../core/columns.js';
-import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, badge, kindOf, topicName, postRow, postHref, extra, iconBox, keepTheme, adrCard } from './chapters.js';
+import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, badge, kindOf, topicName, postRow, postHref, extra, iconBox, keepTheme, adrCard, markVisited } from './chapters.js';
 
 const site = await loadSite(LOAD);
 const post = site.post(new URLSearchParams(location.search).get('id') ?? '');
@@ -24,6 +24,7 @@ async function render() {
     return paint([el('div', { class: 't c4 notfound' }, el('h1', { class: 'h-page' }, t(copy.postNotFound)), el('p', {}, back))]);
   }
   document.title = `${site.name} — ${t(post.title)}`;
+  if (!post.planned) markVisited(post.id);   // reading this page is "having seen it"; a card on writing.html still being planned never counts
   const facts = el('div', { class: 'post-facts' },
     el('span', {}, kindOf(site, post)),
     post.date && el('span', { class: 'mono' }, post.date),
