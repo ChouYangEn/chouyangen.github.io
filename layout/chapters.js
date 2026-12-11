@@ -23,6 +23,13 @@ export function markVisited(id) {
   } catch { /* storage blocked: visited state just does not persist */ }
 }
 const isVisited = id => readVisited().includes(id);
+
+/* ---------- a column series' colour, fixed per series id (layout/writing.js's series banner and sort-by-series). The palette is 8 mid-tone,
+   fairly saturated colours spaced around the hue wheel so neighbours read as different at a glance but none clashes; all are dark enough for
+   white text (same contrast band as ICON_COLORS above). The hash (not Math.random) means a series keeps the same colour on every visit and
+   render, without storing anything. ---------- */
+const SERIES_COLORS = ['#2563eb', '#0d9488', '#b45309', '#be123c', '#7c3aed', '#0e7490', '#4d7c0f', '#a21caf'];
+export const seriesColor = id => SERIES_COLORS[[...String(id ?? '')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 11) % SERIES_COLORS.length];
 /**
  * The site's themes (?theme=<id>; boot.js sets <html data-skin> before the page paints, remembered for the visit). atlas is the base look in
  * chapters.css, the rest are in themes.css. The first one is the default (gallery, chosen 2026-12-07) and is never written into links.
@@ -78,6 +85,9 @@ export const copy = {
   writingLead: { zh: '研究、原創、教學和精選筆記，一個主題一區。', en: 'Research, articles, tutorials and curated notes, one section per topic.' },
   otherPosts: { zh: '其他', en: 'Other' }, postsN: { zh: '{n} 篇', en: '{n} posts' },
   visitedBadge: { zh: '已讀', en: 'Read' },
+  sortLabel: { zh: '排序', en: 'Sort' },
+  sortByTopic: { zh: '依主題', en: 'By topic' }, sortByTime: { zh: '依時間', en: 'By time' }, sortBySeries: { zh: '依系列', en: 'By series' },
+  seriesTagTitle: { zh: '屬於「{name}」系列', en: 'Part of the "{name}" series' },
   inSeries: { zh: '系列', en: 'Series' },
   // research column (kind: "research"): the pinned section on the writing page, the ADR card on a post, the list on a project's deep dive
   adrBadge: { zh: 'ADR', en: 'ADR' }, adrCard: { zh: '決策摘要（ADR）', en: 'Decision summary (ADR)' },
@@ -886,10 +896,13 @@ export const kindIcon = kind => (icons[KIND_ICON[kind]] ?? icons.pen)();
 export function postCard(site, post, episode = null) {
   const t = k => site.t(k);
   const visited = !post.planned && isVisited(post.id);
+  // the series banner: same fixed colour (seriesColor) for every post of the same series, so a glance at the grid groups them even unsorted
+  const seriesTag = episode && el('span', { class: 'series-tag', style: `--sc:${seriesColor(episode.series.id)}`, title: site.t(copy.seriesTagTitle, { name: t(episode.series.title) }) }, t(episode.series.title));
   const parts = [
     el('span', { class: 'post-card-head', 'data-visited-label': visited ? t(copy.visitedBadge) : null },
       el('span', { class: `icon-box sm kind-${post.kind}`, 'aria-hidden': 'true' }, kindIcon(post.kind)),
       el('span', { class: 'k' }, kindOf(site, post)), post.sample && badge(site, 'sample'), post.planned && badge(site, 'planned', 'soft')),
+    seriesTag,
     el('span', { class: 'post-title' }, t(post.title), zhOnly(site, post.title)),
     post.summary && el('span', { class: 'p post-sum' }, t(post.summary)),
     el('span', { class: 'post-meta post-foot' },

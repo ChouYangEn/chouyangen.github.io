@@ -708,6 +708,11 @@ a.post-card:hover .post-title { color: var(--acc-t); }
    so a read post stands out a little without looking unavailable. */
 .post-card.is-visited .post-title { color: var(--mute); }
 .post-card.is-visited .post-card-head::after { content: '✓ ' attr(data-visited-label); font-size: 11.5px; color: var(--faint); margin-left: auto; }
+/* the series banner (chapters.js seriesColor): a small coloured pill, one fixed colour per series id, white text for contrast on every colour
+   in the palette; wraps its own line below the kind row so it never competes with the visited check above. */
+.series-tag { align-self: flex-start; background: var(--sc); color: #fff; font-size: 11px; font-weight: 700; line-height: 1.3; padding: 3px 10px; border-radius: 999px; }
+/* the sort toggle above the sections: same look as the kind chips, its own row */
+.sort-bar { padding-top: 8px; }
 .writing-empty { align-items: center; justify-content: center; min-height: 160px; }
 @media (max-width: 900px) { .post-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .post-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; } .post-card { min-height: 0; padding: 18px; } .topic-h { padding-top: 28px; } .topic-line { padding: 0 4px; } }
