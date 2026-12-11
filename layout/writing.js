@@ -1,8 +1,8 @@
 // Site layout — writing: the posts in sections, one per topic (the topic with the most posts first), each post one simple card: the kind's icon
-// and name, the title, one line, the series and episode when it is in one, the date. One row of chips picks the kind (research, article, tutorial,
-// curated note; the state is in the URL); a topic page's link (writing.html?topic=) puts that topic's section first. A post with several topics is
-// under its first public one, so nothing shows twice; posts outside the public topics are under "other". The planned titles come last, faded and
-// not links. The research column has its own page (column.html), so it is not repeated here.
+// and name, the title, one line, the date. One row of chips picks the kind (article, tutorial, curated note; the state is in the URL); a topic
+// page's link (writing.html?topic=) puts that topic's section first. A post with several topics is under its first public one, so nothing shows
+// twice; posts outside the public topics are under "other". The planned titles come last, faded and not links. Research posts (kind: "research")
+// and any post that belongs to a column series (its `series` field) have their own page (column.html), so they are not repeated here.
 import { loadSite } from '../core/site.js';
 import { loadColumns, episodeOf } from '../core/columns.js';
 import { copy, el, mountChrome, mountElevator, stage, reveal, footerStage, blocksFor, LOAD, postCard, introTile, chipRow, queryParam, setQuery, keepTheme } from './chapters.js';
@@ -14,13 +14,15 @@ mountElevator(site, []);
 const main = document.getElementById('main');
 const page = site.page('writing');
 const state = { kind: queryParam('kind'), topic: queryParam('topic') };
-const KINDS = ['research', 'article', 'tutorial', 'note'];
+// research posts and anything in a column series live on column.html only; writing.html keeps the rest.
+const KINDS = ['article', 'tutorial', 'note'];
+const inScope = p => p.kind !== 'research' && !p.series;
 
 function render() {
   const t = (k, v) => site.t(k, v);
   document.title = `${site.name} — ${t(copy.sWriting)}`;
-  const published = site.postsBy({ status: 'published' });
-  const planned = site.postsBy({ status: 'planned' });
+  const published = site.postsBy({ status: 'published' }).filter(inScope);
+  const planned = site.postsBy({ status: 'planned' }).filter(inScope);
   const kinds = KINDS.filter(k => published.some(p => p.kind === k));
   if (!kinds.includes(state.kind)) state.kind = '';
   const pick = patch => { Object.assign(state, patch); setQuery(state); render(); };
