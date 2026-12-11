@@ -186,6 +186,20 @@
         "col-aca-5-treeview",
         "col-aca-6-retro"
       ]
+    },
+    {
+      "id": "scrap-map",
+      "title": { "zh": "屎山地圖：從爛 code 反向收斂", "en": "Map of the Mess: converging from bad code inward" },
+      "dek": {
+        "zh": "不講完美架構長什麼樣子，改把明確不行的寫法一個一個標出來：它一開始長什麼樣子、什麼時候開始變味、怎麼早點看到，以及什麼時候其實可以接受。",
+        "en": "Instead of describing the perfect architecture, mark the ways of writing that clearly do not work, one by one: what each looks like at first, when it turns, how to see it early, and when it is actually acceptable."
+      },
+      "intro": {
+        "zh": "架構和設計模式的目的，是劃出一塊讓人可以放心創意開發的範圍；範圍的邊界，就是架構該收手的地方。但「邊界以內可以放心寫」不等於怎麼寫都行。這個系列用負面案例反向收斂：坑標得夠多，合理寫法的那條線自然浮出來。它夾在兩個立場之間：不要為了完美過度設計，也不要拿「技術債」當放任屎山的藉口。例子都是通用改寫，不綁特定專案。",
+        "en": "The point of architecture and design patterns is to mark out a space where people can build creatively without worry; the edge of that space is where architecture should stop. But being free inside the boundary does not mean anything goes. This series converges from the negative side: mark enough pits and the line of reasonable code shows itself. It sits between two positions: do not over-engineer in pursuit of perfection, and do not use \"technical debt\" as an excuse to let the mess grow. Examples are generic rewrites, not tied to any particular project."
+      },
+      "status": "ongoing",
+      "episodes": ["col-scrap-1-reverse"]
     }
   ]
 }
