@@ -3203,6 +3203,30 @@
       "topics": ["code"],
       "langs": ["zh", "en"],
       "series": { "id": "aca", "order": 6 }
+    },
+    {
+      "id": "col-scrap-1-reverse",
+      "hash": "07777be",
+      "kind": "article",
+      "status": "published",
+      "title": {
+        "zh": "屎山地圖（一）：用爛 code 反向畫出架構的邊界",
+        "en": "Map of the Mess, part 1: drawing architecture's boundary from the bad code inward"
+      },
+      "summary": {
+        "zh": "架構是在劃創意的邊界，邊界以內可以放心寫，但那不等於怎麼寫都行。這個系列反著寫：把會讓專案滑進屎山的寫法一個一個標出來。開篇先標五個坑：上帝函式、複製後分岔、隱藏的全域狀態、什麼都知道的耦合、吞掉的錯誤。",
+        "en": "Architecture draws a boundary for creativity; inside it you can write freely, but that does not mean anything goes. This series works backwards, marking the ways of writing that slide a project into a mess. The opener marks five: god functions, drifting copies, hidden global state, coupling that knows everything, and swallowed errors."
+      },
+      "date": "2026-12-11",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["code smells", "technical debt", "anti-patterns", "architecture"],
+      "langs": ["zh"],
+      "refs": {
+        "projects": [],
+        "posts": ["smell-and-debt-tools", "tradeoff-not-perfection", "tech-debt-deliberate", "col-dpp-1-three-levels"]
+      },
+      "series": { "id": "scrap-map", "order": 1 }
     }
   ]
 }

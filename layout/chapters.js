@@ -6,9 +6,31 @@ import { el, linkAttrs, renderBlocks, reducedMotion } from '../core/site.js';
 import { gamesOf, playTarget, introHref } from '../core/games.js';
 import { ratingOf, RATING_MAX, firstSentence } from '../core/gallery.js';
 import { epLabel } from '../core/columns.js';
+import { toggleDevMode } from '../core/dev-mode.js';
 export { el, linkAttrs, reducedMotion };
 
 const THEME_KEY = 'chapters-theme';   // day/night, a visitor preference remembered across visits (the key keeps its old name so earlier choices stay)
+
+/* ---------- visited posts: which ones this browser has opened (layout/post.js records; the Writing cards below read it back). Front-end only,
+   one browser's own localStorage, never sent anywhere. A read that fails (storage blocked) is treated as "nothing visited yet". ---------- */
+const VISITED_KEY = 'visited-posts';
+const readVisited = () => { try { const v = JSON.parse(localStorage.getItem(VISITED_KEY) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+/** Called from a post page once it has a real post to show, so a card here knows it was opened. */
+export function markVisited(id) {
+  if (!id) return;
+  try {
+    const list = readVisited();
+    if (!list.includes(id)) localStorage.setItem(VISITED_KEY, JSON.stringify([...list, id]));
+  } catch { /* storage blocked: visited state just does not persist */ }
+}
+const isVisited = id => readVisited().includes(id);
+
+/* ---------- a column series' colour, fixed per series id (layout/writing.js's series banner and sort-by-series). The palette is 8 mid-tone,
+   fairly saturated colours spaced around the hue wheel so neighbours read as different at a glance but none clashes; all are dark enough for
+   white text (same contrast band as ICON_COLORS above). The hash (not Math.random) means a series keeps the same colour on every visit and
+   render, without storing anything. ---------- */
+const SERIES_COLORS = ['#2563eb', '#0d9488', '#b45309', '#be123c', '#7c3aed', '#0e7490', '#4d7c0f', '#a21caf'];
+export const seriesColor = id => SERIES_COLORS[[...String(id ?? '')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 11) % SERIES_COLORS.length];
 /**
  * The site's themes (?theme=<id>; boot.js sets <html data-skin> before the page paints, remembered for the visit). atlas is the base look in
  * chapters.css, the rest are in themes.css. The first one is the default (gallery, chosen 2026-12-07) and is never written into links.
@@ -63,6 +85,10 @@ export const copy = {
   // writing page: the posts in sections by topic, each post one small card (postCard)
   writingLead: { zh: '研究、原創、教學和精選筆記，一個主題一區。', en: 'Research, articles, tutorials and curated notes, one section per topic.' },
   otherPosts: { zh: '其他', en: 'Other' }, postsN: { zh: '{n} 篇', en: '{n} posts' },
+  visitedBadge: { zh: '已讀', en: 'Read' },
+  sortLabel: { zh: '排序', en: 'Sort' },
+  sortByTopic: { zh: '依主題', en: 'By topic' }, sortByTime: { zh: '依時間', en: 'By time' }, sortBySeries: { zh: '依系列', en: 'By series' },
+  seriesTagTitle: { zh: '屬於「{name}」系列', en: 'Part of the "{name}" series' },
   inSeries: { zh: '系列', en: 'Series' },
   // research column (kind: "research"): the pinned section on the writing page, the ADR card on a post, the list on a project's deep dive
   adrBadge: { zh: 'ADR', en: 'ADR' }, adrCard: { zh: '決策摘要（ADR）', en: 'Decision summary (ADR)' },
@@ -71,6 +97,7 @@ export const copy = {
   relatedResearch: { zh: '相關研究', en: 'Related research' },
   // the column page (column.html, data/columns.json): series of research episodes in order, and the series bar on an episode's post page
   columnLead: { zh: '一個主題一個區塊：每個系列是一組照順序寫下來的深入文章，一篇接著一篇讀。', en: 'One block per theme: each series is a set of in-depth posts written in order, meant to be read one episode after another.' },
+  allSeries: { zh: '全部系列', en: 'All series' }, pickSeries: { zh: '先挑一個系列，點進去看完整內容。', en: 'Pick a series, then open it to read in full.' },
   seriesKicker: { zh: '系列', en: 'Series' }, seriesOngoing: { zh: '連載中', en: 'Ongoing' }, seriesDone: { zh: '完結', en: 'Complete' },
   episodesN: { zh: '{n} 篇', en: '{n} episodes' }, publishedOfN: { zh: '已刊出 {n} 篇', en: '{n} out' },
   noSeries: { zh: '第一個系列正在寫。', en: 'The first series is being written.' },
@@ -247,6 +274,32 @@ export function toggleTheme(x = innerWidth / 2, y = innerHeight / 2) {
 const clickPoint = (node, e) => e.clientX || e.clientY ? [e.clientX, e.clientY] : (b => [b.left + b.width / 2, b.top + b.height / 2])(node.getBoundingClientRect());
 export const themeClick = node => e => toggleTheme(...clickPoint(node, e));
 
+/* ---------- developer mode: a hidden gesture on the day/night switch (core/dev-mode.js holds the flag itself). Flip it back and forth
+   7 full round trips (14 clicks) within DEV_GESTURE_WINDOW, mouse never leaving the button, and it toggles on (then the same gesture
+   turns it off again). Quiet on purpose: a small flash on the button, nothing that explains itself to someone who triggered it by accident. */
+const DEV_GESTURE_WINDOW = 10000;   // ms: the whole run of clicks has to fit in this long
+const DEV_GESTURE_CLICKS = 14;      // 7 round trips; every click flips the theme, so 14 clicks land back on the starting side
+function flashDevGesture(node) {
+  if (reducedMotion() || typeof node.animate !== 'function') return;
+  try { node.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.9) saturate(1.3)' }, { filter: 'brightness(1)' }],
+    { duration: 220, iterations: 2, easing: 'ease-in-out' }); } catch { /* no Web Animations: skip the flash, the flag is still set */ }
+}
+function wireDevGesture(themeBtn) {
+  let count = 0, firstAt = 0;
+  const reset = () => { count = 0; firstAt = 0; };
+  themeBtn.addEventListener('mouseleave', reset);
+  themeBtn.addEventListener('blur', reset);
+  themeBtn.addEventListener('click', () => {
+    const now = Date.now();
+    if (!firstAt || now - firstAt > DEV_GESTURE_WINDOW) { firstAt = now; count = 0; }
+    count += 1;
+    if (count < DEV_GESTURE_CLICKS) return;
+    reset();
+    toggleDevMode();
+    flashDevGesture(themeBtn);
+  });
+}
+
 /* ---------- motion: html.anim is set by the inline head script; pause everything while the tab is hidden ---------- */
 document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('paused', document.hidden));
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => { if (e.matches) document.documentElement.classList.remove('anim'); });
@@ -266,6 +319,7 @@ export function mountChrome(site, { pageId } = {}) {
   const knob = el('span', { class: 'theme-knob', 'aria-hidden': 'true' });
   const themeBtn = el('button', { class: 'theme-toggle', type: 'button', role: 'switch' }, knob);
   themeBtn.addEventListener('click', themeClick(themeBtn));
+  wireDevGesture(themeBtn);   // hidden: 7 fast round trips with the mouse staying on the button toggles dev mode (core/dev-mode.js)
   const langBtn = el('button', { class: 'lang-switch', type: 'button', onclick: () => site.toggleLang() });
   const header = el('header', { class: 'site-header' },
     el('div', { class: 'box header-inner' },
@@ -870,16 +924,21 @@ export const kindIcon = kind => (icons[KIND_ICON[kind]] ?? icons.pen)();
  */
 export function postCard(site, post, episode = null) {
   const t = k => site.t(k);
+  const visited = !post.planned && isVisited(post.id);
+  // the series banner: same fixed colour (seriesColor) for every post of the same series, so a glance at the grid groups them even unsorted
+  const seriesTag = episode && el('span', { class: 'series-tag', style: `--sc:${seriesColor(episode.series.id)}`, title: site.t(copy.seriesTagTitle, { name: t(episode.series.title) }) }, t(episode.series.title));
   const parts = [
-    el('span', { class: 'post-card-head' },
+    el('span', { class: 'post-card-head', 'data-visited-label': visited ? t(copy.visitedBadge) : null },
       el('span', { class: `icon-box sm kind-${post.kind}`, 'aria-hidden': 'true' }, kindIcon(post.kind)),
       el('span', { class: 'k' }, kindOf(site, post)), post.sample && badge(site, 'sample'), post.planned && badge(site, 'planned', 'soft')),
+    seriesTag,
     el('span', { class: 'post-title' }, t(post.title), zhOnly(site, post.title)),
     post.summary && el('span', { class: 'p post-sum' }, t(post.summary)),
     el('span', { class: 'post-meta post-foot' },
       episode && el('span', { class: 'k post-ep' }, `${t(episode.series.title)} · ${epLabel(episode.n)}`),
       post.date && el('span', { class: 'k' }, post.date))];
-  return post.planned ? el('div', { class: 't post-card is-planned' }, ...parts) : el('a', { class: 't post-card', href: postHref(post) }, ...parts);
+  return post.planned ? el('div', { class: 't post-card is-planned' }, ...parts)
+    : el('a', { class: `t post-card${visited ? ' is-visited' : ''}`, href: postHref(post) }, ...parts);
 }
 
 /** A research post as a larger card: kind, ADR and sample labels, the title, the summary, the decision in one line, topics and date. */

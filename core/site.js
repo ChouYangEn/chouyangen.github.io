@@ -4,6 +4,7 @@ import { sortJourney, groupJourney, period, journeyImages } from './journey.js';
 import { clipRange, pastEnd, decide, frugal } from './preview.js';
 import { buildActivity } from './activity.js';
 import { buildPosts, filterPosts, bodyFile, yearsOf } from './posts.js';
+import { isDevMode } from './dev-mode.js';
 import { buildLog, buildCategories } from './log.js';
 import { buildTopics } from './topics.js';
 import { parseMarkdown, renderMarkdown } from './markdown.js';
@@ -94,7 +95,9 @@ export async function loadSite({ activity: withActivity = false, posts: withPost
   const tracks = info.tracks ?? [];
   const can = new Set(Array.isArray(supports) ? supports : []);
   const listed = p => pageListed(p, can);
-  const posts = buildPosts(postsRaw);
+  // sample: true（範例文章）與 reviewed: false（AI 寫好、站長還沒審過）一般訪客都看不到；developer mode 開著才看得到全部，
+  // 用 core/dev-mode.js 的手勢觸發。從這裡濾掉就好：site.posts／site.post()／site.postsBy() 和用它們的 columns、topics 都跟著濾。
+  const posts = buildPosts(postsRaw).filter(p => isDevMode() || (!p.sample && p.reviewed));
   const log = buildLog({ raw: logRaw, activity: withLog ? activity : null, weeks: info.activity?.weeks,
     topicsOf: p => Array.isArray(p.topics) ? p.topics : [], categories: info.logCategories });
   const topics = buildTopics(info.topics, { projects, posts, entries: log.entries });

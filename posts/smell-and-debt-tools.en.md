@@ -43,16 +43,23 @@ The 18 "orphan" files it reported are actually page entry points loaded by `<scr
 
 ## Stacking the signals
 
-Any one signal on its own throws up plenty of false alarms. Stacked, they are more useful: code that is both complex and frequently changed is where every change pays interest. I took this idea from Adam Tornhill's writing on hotspots; what I use here is only the most basic version of it.
+Any one signal on its own throws up plenty of false alarms. Stacked, they are more useful: code that is both complex and frequently changed is where every change pays interest. I took this idea from Adam Tornhill's writing on hotspots, and I use only the most basic version: take the top twenty by complexity and the top twenty by number of commits, intersect them, and read what is in the intersection first.
 
-| Where | Complexity | Commits | My call |
-| --- | --- | --- | --- |
-| `render` in `tiny-drive` | 140 | 2 | Cold; leave it for now |
-| validators in `tools/content.mjs` | ~60 | 24 | Hot, but the score is inflated by the checklist; watch the file length (1,137 lines) |
-| WebGL engine shared by games | duplicated | 1–2 each | Real duplication, rarely changed; leave it |
-| four closing lines in `layout/` | 13 copies | spread out | A candidate; pull it out next time the footer changes |
+Refactor by one ranking alone and you tend to start with the code that least needs it: the most complex function may not have been touched in six months, so its debt is not charging interest, while the most frequently changed file may score high and still read like a plain checklist.
 
-The most complex function is barely touched, so its debt is not charging interest right now. The most frequently changed file scores high but is not hard to read. Had I refactored by the complexity ranking alone, I would have started with the code that least needed it.
+## Where the tools will take you
+
+Everything above was run on this site's own repo, but honestly a small personal site is too tame to be representative. Where tools earn their keep is in walking you up to a handful of common smells that always get more expensive if left alone. Here they are, with the signal that usually lights up first:
+
+- **Long functions that do everything.** One function reads config, queries data, computes, builds the view and writes logs. Complexity and length light up together. The problem is not the line count; it is that changing any one of those things means understanding the other four first.
+- **Copy-pasted logic that slowly drifts.** The same calculation copied to three places, one copy with a bug fix and two without. Duplication detection finds it, but cannot tell deliberate duplication from duplication that has started to drift, and the latter is the landmine.
+- **Hidden global state.** Mutable module-level variables, Singletons reachable from anywhere, functions that quietly mutate their arguments. Tools rarely report this directly; you usually find out when tests are hard to write or a change in call order breaks things.
+- **Over-coupling and tangled dependency direction.** Low-level modules importing high-level ones, two modules importing each other, every change to one file dragging three others along. A dependency graph shows the cycles; git's "changed together" ranking exposes files that are always tied.
+- **Shotgun surgery.** Adding one field means touching seven files: model, validation, serialisation, view, tests, docs, config. It is the other face of the previous item, and git history shows it most easily.
+- **Magic numbers and strings used as types.** `if status == 3`, `if kind == "vip2"`, scattered everywhere and defined nowhere. Lint rules catch some; the rest takes reading.
+- **Swallowed errors.** An empty `catch`, `except: pass`, returning `None` on failure and letting the caller guess. Tools catch the syntactically empty catch, not the "returned a normal-looking default".
+
+The list is not complete, and it is not a call to clear everything at once. It is a map of what you will probably find once a tool lights up.
 
 ## All-in-one platforms
 
@@ -64,9 +71,11 @@ I would keep some scepticism. Converting every issue into minutes and adding the
 
 My current understanding: a tool tells me **where to look**; a person decides **whether it is worth paying now**.
 
-The rule from the previous piece was to abstract once something has repeated two or three times and the pattern is stable. Tools fill in the first half: they help me notice duplication and smells, including ones I would not have spotted myself, like the 13 copies of the closing lines or the two drifting `Geo` classes. The second half is questions no tool can answer. Will this code keep changing? Once it is pulled out, can each game still open on its own? Pay now, or pay next time I actually have to change it?
+The rule from the previous piece was to abstract once something has repeated two or three times and the pattern is stable. Tools fill in the first half: they help me notice duplication and smells, including the ones I have stopped seeing in my own code. The second half is questions no tool can answer. Will this code keep changing? Once it is pulled out, will callers be harder to follow? Pay now, or pay next time I actually have to change it?
 
-So I treat a tool's output as a list of things to look at, not a list of things to do. For debt marked "leave it for now", writing down the trigger, such as "if I build another 3D mini-game, move the engine into `games/shared/`", is more useful than pushing the score under a threshold.
+So I treat a tool's output as a list of things to look at, not a list of things to do. For debt marked "leave it for now", writing down the trigger, such as "when a third place needs this calculation, pull it into a shared function", is more useful than pushing the score under a threshold.
+
+"Leave it for now" has one precondition, though: it was looked at, chosen and written down. If anything on the list above stays only because nobody wants to touch it, that is not deliberate debt; it is a pile that has not collapsed yet. Where that line falls is something I plan to work through from the opposite direction in a separate series (in Chinese for now).
 
 ## Try it yourself
 
