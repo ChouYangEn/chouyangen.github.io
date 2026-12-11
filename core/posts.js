@@ -42,6 +42,9 @@ export function buildPosts(raw) {
       source: p.kind === 'note' && isObject(p.source) ? { ...p.source } : null,
       adr: p.kind === 'research' ? buildAdr(p.adr) : null,
       sample: p.sample === true,
+      // 審核旗標（選填）：沒有這個欄位的既有文章一律當作已審核（true），不影響任何現有文章。AI 幫忙生出來、站長還沒看過的
+      // 文章可以先寫 reviewed: false；一般畫面（core/site.js 的 loadSite）devMode 關閉時會把它跟 sample 一起濾掉。
+      reviewed: p.reviewed !== false,
     });
   });
   return posts.sort((a, b) => a.planned !== b.planned ? (a.planned ? 1 : -1)

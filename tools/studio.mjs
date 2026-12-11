@@ -18,7 +18,7 @@ const ASSETS = { '/': join(UI, 'index.html'), '/app.js': join(UI, 'app.js'), '/s
   '/core/preview.js': join(CORE, 'preview.js'), '/core/activity.js': join(CORE, 'activity.js'),
   // core/site.js 也 import 這幾個；studio 的畫面 import site.js 時要拿得到，不然整個畫面打不開
   '/core/posts.js': join(CORE, 'posts.js'), '/core/log.js': join(CORE, 'log.js'), '/core/topics.js': join(CORE, 'topics.js'),
-  '/core/markdown.js': join(CORE, 'markdown.js'), '/core/games.js': join(CORE, 'games.js') };
+  '/core/markdown.js': join(CORE, 'markdown.js'), '/core/games.js': join(CORE, 'games.js'), '/core/dev-mode.js': join(CORE, 'dev-mode.js') };
 const MAX_JSON = 5 * 1024 * 1024;
 const MAX_IMAGE = 20 * 1024 * 1024;
 const MAX_IMPORT = 1024 * 1024 * 1024;   // GitHub Pages 整個網站的建議上限
