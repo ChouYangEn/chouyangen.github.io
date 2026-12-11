@@ -704,6 +704,10 @@ a.post-row:hover .post-title { color: var(--acc-t); }
 a.post-card:hover .post-title { color: var(--acc-t); }
 .post-card.is-planned { opacity: .6; box-shadow: inset 0 0 0 1.5px var(--line); background: transparent; }
 .post-card.is-planned .post-title { font-weight: 600; }
+/* visited (layout/post.js records the id in localStorage on open, read back here): the title fades slightly and a small check joins the kind label,
+   so a read post stands out a little without looking unavailable. */
+.post-card.is-visited .post-title { color: var(--mute); }
+.post-card.is-visited .post-card-head::after { content: '✓ ' attr(data-visited-label); font-size: 11.5px; color: var(--faint); margin-left: auto; }
 .writing-empty { align-items: center; justify-content: center; min-height: 160px; }
 @media (max-width: 900px) { .post-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .post-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; } .post-card { min-height: 0; padding: 18px; } .topic-h { padding-top: 28px; } .topic-line { padding: 0 4px; } }

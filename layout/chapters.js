@@ -9,6 +9,20 @@ import { epLabel } from '../core/columns.js';
 export { el, linkAttrs, reducedMotion };
 
 const THEME_KEY = 'chapters-theme';   // day/night, a visitor preference remembered across visits (the key keeps its old name so earlier choices stay)
+
+/* ---------- visited posts: which ones this browser has opened (layout/post.js records; the Writing cards below read it back). Front-end only,
+   one browser's own localStorage, never sent anywhere. A read that fails (storage blocked) is treated as "nothing visited yet". ---------- */
+const VISITED_KEY = 'visited-posts';
+const readVisited = () => { try { const v = JSON.parse(localStorage.getItem(VISITED_KEY) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+/** Called from a post page once it has a real post to show, so a card here knows it was opened. */
+export function markVisited(id) {
+  if (!id) return;
+  try {
+    const list = readVisited();
+    if (!list.includes(id)) localStorage.setItem(VISITED_KEY, JSON.stringify([...list, id]));
+  } catch { /* storage blocked: visited state just does not persist */ }
+}
+const isVisited = id => readVisited().includes(id);
 /**
  * The site's themes (?theme=<id>; boot.js sets <html data-skin> before the page paints, remembered for the visit). atlas is the base look in
  * chapters.css, the rest are in themes.css. The first one is the default (gallery, chosen 2026-12-07) and is never written into links.
@@ -63,6 +77,7 @@ export const copy = {
   // writing page: the posts in sections by topic, each post one small card (postCard)
   writingLead: { zh: '研究、原創、教學和精選筆記，一個主題一區。', en: 'Research, articles, tutorials and curated notes, one section per topic.' },
   otherPosts: { zh: '其他', en: 'Other' }, postsN: { zh: '{n} 篇', en: '{n} posts' },
+  visitedBadge: { zh: '已讀', en: 'Read' },
   inSeries: { zh: '系列', en: 'Series' },
   // research column (kind: "research"): the pinned section on the writing page, the ADR card on a post, the list on a project's deep dive
   adrBadge: { zh: 'ADR', en: 'ADR' }, adrCard: { zh: '決策摘要（ADR）', en: 'Decision summary (ADR)' },
@@ -870,8 +885,9 @@ export const kindIcon = kind => (icons[KIND_ICON[kind]] ?? icons.pen)();
  */
 export function postCard(site, post, episode = null) {
   const t = k => site.t(k);
+  const visited = !post.planned && isVisited(post.id);
   const parts = [
-    el('span', { class: 'post-card-head' },
+    el('span', { class: 'post-card-head', 'data-visited-label': visited ? t(copy.visitedBadge) : null },
       el('span', { class: `icon-box sm kind-${post.kind}`, 'aria-hidden': 'true' }, kindIcon(post.kind)),
       el('span', { class: 'k' }, kindOf(site, post)), post.sample && badge(site, 'sample'), post.planned && badge(site, 'planned', 'soft')),
     el('span', { class: 'post-title' }, t(post.title), zhOnly(site, post.title)),
@@ -879,7 +895,8 @@ export function postCard(site, post, episode = null) {
     el('span', { class: 'post-meta post-foot' },
       episode && el('span', { class: 'k post-ep' }, `${t(episode.series.title)} · ${epLabel(episode.n)}`),
       post.date && el('span', { class: 'k' }, post.date))];
-  return post.planned ? el('div', { class: 't post-card is-planned' }, ...parts) : el('a', { class: 't post-card', href: postHref(post) }, ...parts);
+  return post.planned ? el('div', { class: 't post-card is-planned' }, ...parts)
+    : el('a', { class: `t post-card${visited ? ' is-visited' : ''}`, href: postHref(post) }, ...parts);
 }
 
 /** A research post as a larger card: kind, ADR and sample labels, the title, the summary, the decision in one line, topics and date. */
