@@ -50,7 +50,7 @@ export function viewerRender(fn) {
    背景分頁的計時器會被節流變慢，所以門檻比間隔寬很多，分頁回到前景時也立刻補寫一次。 */
 const SEEN_KEY = 'dev-mode-seen';
 export const HEARTBEAT_MS = 3000;    // 開著的頁面多久寫一次心跳
-export const STALE_MS = 15000;       // 最後心跳超過這麼久 = 沒有分頁活著
+export const STALE_MS = 30 * 60 * 1000; // 最後心跳超過 30 分鐘 = 沒有分頁活著
 
 /** 開發者模式下寫一次心跳（時間可注入方便測試）；沒開就不寫。回傳有沒有寫。 */
 export function heartbeat(now = Date.now()) {

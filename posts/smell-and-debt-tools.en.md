@@ -1,55 +1,22 @@
-In [Vertical First, Then Horizontal](post:vertical-then-horizontal) I said to refactor once the same thing has repeated two or three times and a stable pattern or some code smells have appeared. What I did not answer is how you actually *see* the smells. You get used to the shape of your own code, and duplication spread across different folders is easy to forget.
+In [Vertical First, Then Horizontal](post:vertical-then-horizontal) and [Leaving Technical Debt on Purpose](post:tech-debt-deliberate) I said to refactor once the same thing has repeated two or three times and a stable pattern or some code smells have appeared. I left two questions open: how do you actually *see* a smell, and when does "technical debt" stop being a careful choice? You get used to the shape of your own code, wrong foundations breed wrong coupling, and duplication spread across different folders is easy to forget.
 
-Plenty of tools claim to find code smells and measure technical debt. I have no long-term experience with any of them, so this is not a recommendation. Instead I took this website's own repository as material, ran four kinds of signal over it, and wrote down what each tool said and whether I agreed after reading the code.
+This piece opens a small series. I am not recommending tools or analysing any particular project. It collects the bad smells and negative patterns I run into in practice, and makes one point: debt left on purpose should not be terrible code either. The next two pieces each go one direction further.
 
 ## Scope
 
-The repository is a static site in plain HTML, CSS and JS, with no build step. The JS is ESM and the tests use Node's built-in test runner. There are 85 tracked `.js`/`.mjs` files, about nineteen thousand lines, plus the HTML pages and a few single-file mini-games.
+The series covers bad smells and negative patterns common in real work. The examples are generic rewrites that point at no particular project, company or colleague; many are things I have written, or nearly written, myself.
 
-I left out `posts/` (article text) and `assets/` (images and SVGs), since they are not code. All tools were installed in a scratch folder outside the repository, and no config files were added to it. Versions: jscpd 5.4.3, ESLint 10.16.0, madge 8.0.0, lizard 1.26.1 as a cross-check on complexity, and git 2.43.
+Three terms, kept apart so they do not blur:
 
-## Signal one: duplication (jscpd)
+- **Bad smell**: a symptom in the code. It is not necessarily wrong, but it often points at something deeper, such as a function so long nobody wants to read it. You have to read the code to know whether there is a real problem.
+- **Negative pattern**: a way of working that keeps recurring and usually gets more expensive, such as copy-pasting and then editing each copy separately. It is bigger than one smell, with causes and typical consequences.
+- **Technical debt**: a simplification chosen now that you will have to come back to. The key word is chosen: you know what you owe.
 
-jscpd scanned 122 files (85 JS, 29 HTML, 8 CSS) and found 100 duplicated blocks. Overall, 1.99% of lines are duplicated: 0.72% for JS, 3.20% for HTML and none for CSS.
+The series sits between two positions: do not over-engineer in pursuit of perfection, and do not use "technical debt" as an excuse to let code rot.
 
-The number on its own says little. You have to look at the blocks one by one:
+## Common bad smells in practice
 
-- **Most of it is the top of each HTML page.** Pages like `column.html`, `post.html` and `writing.html` have nearly identical `<head>` sections: meta tags, the favicon, a run of modulepreload links. That is the price of having no build step: every page has to open on its own. Removing it would mean adding templates or a build, which costs more than it saves. I count it as a false alarm.
-- **The mini-games share copies of the same small WebGL engine.** Matrix helpers (`perspective`, `lookAt`), shader compilation and a `Geo` class for building models each exist in castle-clash, egg-kitchen, sprout-crew, tiny-drive and others. Comparing `Geo` in `games/sprout-crew/src/gfx.js` and `games/tiny-drive/engine.js`, the two copies have already started to drift: one `quad()` does `return this` and the other does not. This is real duplication, already showing the "fixed one copy, forgot the other" symptom.
-- **The four closing lines of each page in `layout/`.** jscpd only caught three near-identical `paint()` functions in `post.js`, `project.js` and `topic.js`, plus one pair in `log.js` and `writing.js`. I grepped for those four lines (remove the old footer, attach the new one, apply the theme, run the reveal animation) and found them in 13 of the 19 layout files. Because of its threshold (at least 50 tokens by default), the tool reported only part of it. There is more than it says.
-- The block in `apps/shunda/index.html` that duplicates itself is the dark-theme CSS variables, written once for the system setting and once for the manual toggle. That is how it has to be written: a false alarm.
-
-## Signal two: complexity and function length (ESLint)
-
-I did not add an ESLint config to the repository; I turned on three rules from the command line: `complexity` above 15, functions longer than 80 lines (not counting blank lines and comments), and nesting deeper than 4. Result: 91 complexity warnings, 19 long functions and 48 deep nestings. Of the 91 complexity warnings, 49 are in the mini-games.
-
-At the top are `render` in `games/tiny-drive/game.js` (complexity 140, 189 lines) and `stepEnemies` (125). Outside the games, the highest are three validation functions in `tools/content.mjs`, `validate`, `validateAbout` and `validatePosts`, all around 60. lizard gave almost the same numbers for the same functions, so this is not an ESLint quirk.
-
-After reading the code, I see the two differently. `render` draws everything in one frame. Comments split it into sections (sky, tiles, car, objects, clouds), and it is long but reads straight through. The validators are a long run of `bad(condition, message)` lines, one field check per line, and every `&&`, `??` and `?.` in a condition adds to the complexity score. The score looks like tangled logic; the code reads like a checklist. A high score does not mean hard to change.
-
-## Signal three: where the changes land (git history)
-
-Nothing to install here: count how many commits each file appears in. At the top are `core/README.md` (41 commits), `HumanTestList.md` and a few JSON files under `data/`. Those are docs and data, and changing them often is normal. Among code files, the most frequently changed is `tools/content.mjs` (24 commits).
-
-Next, count which pairs of files keep changing in the same commit. `tools/content.mjs` changed together with `tests/content.test.mjs` 14 times, and with `data/site.json` 14 times too. That is healthy coupling: add a data field, and the validator and its test change with it. `layout/gallery.js` and `layout/project.js` changed together 9 times, which deserves a closer look; there may be something shared that has not been pulled out yet. I have not looked into it.
-
-Two limits of this signal showed up in practice. First, this repository's public history starts from an import, with 203 files in the first commit, so it only reflects the recent stretch. Second, the deleted `lab/f-atlas/` folder still ranks near the top: counting history counts dead files too.
-
-## Signal four: dependency direction (madge)
-
-madge processed 61 files and found no circular dependencies. The direction is clean as well: 29 edges from `layout/` to `core/`, 11 from `tools/` to `core/`, and `core/` depends on nothing outside itself. The tool found nothing here, and that is a result too.
-
-The 18 "orphan" files it reported are actually page entry points loaded by `<script>` tags in the HTML; madge only follows JS imports and cannot see them. It also skipped 4 files, because `tools/studio/app.js` imports with site-root paths like `/core/site.js`, which it cannot resolve. You need to know a tool's blind spots yourself.
-
-## Stacking the signals
-
-Any one signal on its own throws up plenty of false alarms. Stacked, they are more useful: code that is both complex and frequently changed is where every change pays interest. I took this idea from Adam Tornhill's writing on hotspots, and I use only the most basic version: take the top twenty by complexity and the top twenty by number of commits, intersect them, and read what is in the intersection first.
-
-Refactor by one ranking alone and you tend to start with the code that least needs it: the most complex function may not have been touched in six months, so its debt is not charging interest, while the most frequently changed file may score high and still read like a plain checklist.
-
-## Where the tools will take you
-
-Everything above was run on this site's own repo, but honestly a small personal site is too tame to be representative. Where tools earn their keep is in walking you up to a handful of common smells that always get more expensive if left alone. Here they are, with the signal that usually lights up first:
+These are the ones I see most, each with the signal that usually lights up first:
 
 - **Long functions that do everything.** One function reads config, queries data, computes, builds the view and writes logs. Complexity and length light up together. The problem is not the line count; it is that changing any one of those things means understanding the other four first.
 - **Copy-pasted logic that slowly drifts.** The same calculation copied to three places, one copy with a bug fix and two without. Duplication detection finds it, but cannot tell deliberate duplication from duplication that has started to drift, and the latter is the landmine.
@@ -59,23 +26,63 @@ Everything above was run on this site's own repo, but honestly a small personal 
 - **Magic numbers and strings used as types.** `if status == 3`, `if kind == "vip2"`, scattered everywhere and defined nowhere. Lint rules catch some; the rest takes reading.
 - **Swallowed errors.** An empty `catch`, `except: pass`, returning `None` on failure and letting the caller guess. Tools catch the syntactically empty catch, not the "returned a normal-looking default".
 
-The list is not complete, and it is not a call to clear everything at once. It is a map of what you will probably find once a tool lights up.
+
+## What four kinds of signal can tell me
+
+Tools can help you see smells. I have no long-term experience with any particular one, so here are only the kinds of signal and where each tends to mislead:
+
+- **Duplication detection** (jscpd and similar): finds identical or similar fragments, but cannot tell deliberate duplication from duplication that has started to drift. Repeated page headers that exist so every page opens on its own are often false alarms; the same calculation copied three times, one copy with a bug fix, is what to look at. It also has a threshold, so smaller duplicates slip through.
+- **Complexity and function length** (ESLint rules, lizard and similar): a high score does not mean hard to change. A long run of one-field-per-line checks scores high because every `&&` and `??` counts, yet reads like a checklist. A function with an ordinary score but state mutated all over the place is the one that is actually hard to follow.
+- **Version history** (`git log` is enough): files that change often, and files that change together. Adding a data field and changing its validation and test in the same commit is healthy coupling; two unrelated files that always change together deserve a look. Limits: history may be truncated, and deleted files still get counted.
+- **Dependency direction** (madge and similar): circular dependencies, and low-level modules depending on high-level ones. Finding nothing is a result too. Know its blind spots: entry points loaded from HTML look like orphans, and unusual import paths may not resolve.
+
+What they share: a signal only says where to look. Whether it is a smell, a false alarm or debt you can leave takes someone reading the code.
+
+## Stacking the signals
+
+Any one signal on its own throws up plenty of false alarms. Stacked, they are more useful: code that is both complex and frequently changed is where every change pays interest. I took this idea from Adam Tornhill's writing on hotspots, and I use only the most basic version: take the top twenty by complexity and the top twenty by number of commits, intersect them, and read what is in the intersection first.
+
+Refactor by one ranking alone and you tend to start with the code that least needs it: the most complex function may not have been touched in six months, so its debt is not charging interest, while the most frequently changed file may score high and still read like a plain checklist.
+
+## Debt left on purpose is still not terrible code
+
+This is the point I most want to make clear. "It is technical debt, we will pay it back" is handy because it explains almost anything. But the more I look, the more deliberate debt and plain bad code can look identical from outside; the difference is what the writer did at the time.
+
+The questions I use to tell them apart for now:
+
+- **Was it chosen?** Good deliberate debt compared at least two approaches and picked the simpler. Bad code took the first idea.
+- **Does it have a boundary?** The simplification stays in a small area, such as inside one module, with a clear interface and errors still visible. Bad code leaks into callers, into data, into other modules.
+- **Can you give the reason?** One sentence on why this is enough for now. If you cannot, it probably was not thought through.
+- **Is there a repayment trigger?** Written down, such as "when a third place needs this, pull it out" or "past ten thousand records, change the approach". Debt with no trigger is really a permanent design.
+- **Can you see the interest?** When it gets expensive, something tells me: a test fails, a log warns, a metric crosses a line. Debt whose interest is invisible tends to be found last.
+- **Is the floor held?** Deliberate debt can be simple, rough, support only one case; it should not drop correctness, error handling or basic readability.
+
+Two generic examples. A small tool needs configuration. The good version hard-codes a constant table in one file with a comment: "two environments for now; switch to a config file when a third appears", and missing fields fail loudly. The other version reads environment variables separately in five functions, carries on with an empty string when one is missing, and nobody remembers the defaults. Both "skip the config system for now". The first owes a visible debt; in the second nobody knows how much is owed.
+
+I do not want to draw the line too hard. Prototypes, one-off scripts and ideas to be tested by tomorrow can be rough on purpose; what you can write down there is "this is throwaway". What turns it into a problem is usually that the throwaway thing never got thrown away.
 
 ## All-in-one platforms
 
 There is another class of platform that rolls all this up into a single "technical debt" figure. Take SonarQube: according to its documentation, each rule carries an estimated fix time in minutes, the total is the technical debt, and a day counts as 8 hours when it is shown in days. That debt is then compared with an estimated development cost to give an A-to-E maintainability rating. I have not run any of these platforms; the above is only the concept as their documentation describes it, and the rating thresholds may have changed between versions.
 
-I would keep some scepticism. Converting every issue into minutes and adding them up looks precise, but this exercise already showed that two functions with the same complexity of 60, one a checklist and one possibly truly tangled, cost very different amounts to fix.
+I would keep some scepticism. Converting every issue into minutes and adding them up looks precise, but two functions with the same complexity of 60, one a checklist and one possibly truly tangled, cost very different amounts to fix.
 
 ## How tools fit "vertical first, then horizontal"
 
 My current understanding: a tool tells me **where to look**; a person decides **whether it is worth paying now**.
 
-The rule from the previous piece was to abstract once something has repeated two or three times and the pattern is stable. Tools fill in the first half: they help me notice duplication and smells, including the ones I have stopped seeing in my own code. The second half is questions no tool can answer. Will this code keep changing? Once it is pulled out, will callers be harder to follow? Pay now, or pay next time I actually have to change it?
+The rule from those two pieces was to abstract once something has repeated two or three times and the pattern is stable. Tools fill in the first half: they help me notice duplication and smells, including the ones I have stopped seeing in my own code. The second half is questions no tool can answer. Will this code keep changing? Once it is pulled out, will callers be harder to follow? Pay now, or pay next time I actually have to change it?
 
 So I treat a tool's output as a list of things to look at, not a list of things to do. For debt marked "leave it for now", writing down the trigger, such as "when a third place needs this calculation, pull it into a shared function", is more useful than pushing the score under a threshold.
 
-"Leave it for now" has one precondition, though: it was looked at, chosen and written down. If anything on the list above stays only because nobody wants to touch it, that is not deliberate debt; it is a pile that has not collapsed yet. Where that line falls is something I plan to work through from the opposite direction in a separate series (in Chinese for now).
+"Leave it for now" has one precondition: it was looked at, chosen and written down, which means the questions in the previous section can roughly be answered. If anything on the list above stays only because nobody wants to touch it, that is not deliberate debt; it just has not failed yet.
+
+## The next two pieces
+
+This one only sets the scope and the yardstick. I plan two more:
+
+- [Habits That Drag a Team Down](post:smell-2-team-habits): from the team-management side, a few things junior and mid-level engineers commonly do in their workflow that cost the team the most.
+- [Misusing Advanced Syntax and Design Patterns](post:smell-3-pattern-misuse): more advanced syntax and architecture, and design patterns used for the wrong reasons.
 
 ## Try it yourself
 

@@ -9,10 +9,12 @@
 
 - [ ] `91fbcc3` · Rust 學習日誌 1：所有權，從一個工程師的直覺出發 · `rust-log-1-ownership`
 - [ ] `dec7748` · 改文件不該重建 image：我想怎麼在小團隊推 CI/CD · `ci-cd-for-small-teams`
-- [ ] `8972059` · 壞味道要怎麼看到：拿這個網站的 repo 試四種工具 · `smell-and-debt-tools`
+- [ ] `8972059` · 壞味道與負面寫法：技術債也不該是爛到極點的程式 · `smell-and-debt-tools`（已改寫，需重審）
 - [x] `428221c` · 最好的實作不是最完美的：我學到的 trade-off · `tradeoff-not-perfection` · 審過 2026-12-09
 - [x] `d88b0f4` · 先垂直，再水平：架構像蓋房子，一層一層來 · `vertical-then-horizontal` · 審過 2026-12-11
 - [x] `035759b` · 刻意留下的技術債：我目前懂到哪裡 · `tech-debt-deliberate` · 審過 2026-12-11
+- [ ] `a3c91e7` · 團隊裡常見的幾種習慣：負面寫法是怎麼累積的 · `smell-2-team-habits`
+- [ ] `5be0d42` · 進階語法與設計模式的誤用：抽象先於需求 · `smell-3-pattern-misuse`
 - [ ] `88c2c0a` · 範例筆記：精選筆記長這樣 · `sample-note`
 - [ ] `95f2b70` · 範例筆記：只有中文的一篇 · `sample-note-zh`
 

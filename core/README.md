@@ -33,7 +33,7 @@ el('a', linkAttrs(site, project.repo), site.t('source'));   // 也可以給網�
 - 同一個旗標（localStorage `dev-mode`）決定身分；`getViewer()` 回傳 `'developer'` 或 `'visitor'`，`isDevMode()` 照舊可用。
 - 怎麼進：頁首日夜開關的隱藏手勢（`layout/chapters.js` 的 `wireDevGesture`，按鈕上 10 秒內來回 7 次），或程式裡 `setDevMode(on)`／`toggleDevMode()`。
 - 提示：開發者身分時每頁左下角都有「開發者模式／離開」小條（`mountChrome` 裡的 `mountDevBanner`），「離開」就是 `setDevMode(false)`。
-- 生命週期：換頁、開新分頁都保持；關掉所有分頁再開網站就回 visitor。做法是心跳：開發者模式下每頁每 3 秒（和 pagehide、切回前景時）寫 `dev-mode-seen`，載入時最後心跳超過 15 秒就關旗標（`heartbeat(now)`／`expireIfStale(now)`）。
+- 生命週期：換頁、開新分頁都保持；關掉所有分頁再開網站就回 visitor。做法是心跳：開發者模式下每頁每 3 秒（和 pagehide、切回前景時）寫 `dev-mode-seen`，載入時最後心跳超過 30 分鐘就關旗標（`heartbeat(now)`／`expireIfStale(now)`）。
 - 切換時 window 發 `viewer-change`（detail 是新身分），別的分頁也會跟著發；`onViewerChange(fn)` 訂閱，回傳取消函式。
 - 只給開發者看的區塊一律這樣寫，切換時自動重畫、不用重載：`viewerRender(v => { node.hidden = v !== 'developer'; })`。
 - 文章（sample、`reviewed: false`）在 `loadSite` 時就依身分濾好；切換時若真的有這種文章會整頁重載（後備）。
