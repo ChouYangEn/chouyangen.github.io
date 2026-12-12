@@ -830,7 +830,8 @@ export function validateColumns(raw, posts) {
     bad(s.dek == null || both(s.dek), `${at}：副標（dek）要中英文都填，或是 null`);
     bad(s.intro == null || both(s.intro), `${at}：介紹（intro）要中英文都填，或是 null`);
     bad(SERIES_STATUSES.includes(s.status), `${at}：狀態要是 ongoing（連載中）或 done（完結）`);
-    const unknown = Object.keys(s).filter(k => !['id', 'title', 'dek', 'intro', 'status', 'episodes'].includes(k));
+    bad(s.reviewed === undefined || typeof s.reviewed === 'boolean', `${at}：reviewed 只能是 true 或 false（false＝還沒審，一般訪客看不到整個系列；不寫就是已審）`);
+    const unknown = Object.keys(s).filter(k => !['id', 'title', 'dek', 'intro', 'status', 'reviewed', 'episodes'].includes(k));
     bad(!unknown.length, `${at}：不認得的欄位 ${unknown.join('、')}`);
     if (!Array.isArray(s.episodes) || !s.episodes.length) { errors.push(`${at}：單集（episodes）要是一個不空的文章代號清單`); continue; }
     for (const [j, id] of s.episodes.entries()) {
