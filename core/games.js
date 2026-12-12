@@ -16,7 +16,7 @@ export const isExternalUrl = url => typeof url === 'string' && /^https:\/\/[^/?#
  */
 export function gamesOf(play, projects) {
   const list = Array.isArray(play) ? play : [];
-  const byId = new Map((Array.isArray(projects) ? projects : []).filter(p => p?.category === 'play').map(p => [p.slug, p]));
+  const byId = new Map((Array.isArray(projects) ? projects : []).filter(p => ['play', 'sim'].includes(p?.category)).map(p => [p.slug, p]));
   return list.filter(s => s && s.url && !s.placeholder && byId.has(s.id)).map(slot => {
     const project = byId.get(slot.id);
     const external = isExternalUrl(slot.url);

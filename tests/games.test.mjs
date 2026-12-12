@@ -12,7 +12,7 @@ const site = json('data/site.json'), { projects } = json('data/lab-projects.json
 test('the hub lists every live play slot with its project, games and playgrounds apart', () => {
   const games = gamesOf(site.play, projects);
   assert.deepEqual(games.map(g => g.id), site.play.filter(s => s.url && !s.placeholder).map(s => s.id), 'in the order of the play slots');
-  assert.ok(games.every(g => g.project.category === 'play' && g.project.slug === g.id));
+  assert.ok(games.every(g => ['play', 'sim'].includes(g.project.category) && g.project.slug === g.id));
   assert.deepEqual(games.filter(g => g.kind === 'playground').map(g => g.id), ['4d-slicer', 'balance-bot', 'robot-arm']);
   assert.ok(games.every(g => !g.external));
   // placeholders and slots without a project are left out
@@ -21,7 +21,7 @@ test('the hub lists every live play slot with its project, games and playgrounds
 });
 
 test('a game\'s gameplay screenshot is its cover: one picture for the hub card and the Works tile', () => {
-  const play = projects.filter(p => p.category === 'play');
+  const play = projects.filter(p => ['play', 'sim'].includes(p.category));   // games and simulators both have a hub card
   // every still in assets/games/ belongs to the play project of the same name, and that project names it as its cover
   for (const file of readdirSync(new URL('assets/games/', root))) {
     const p = play.find(x => `${x.slug}.webp` === file);

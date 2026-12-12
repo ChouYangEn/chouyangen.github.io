@@ -59,7 +59,8 @@ export function query(projects, state, lang = 'zh') {
 // ---- play items in the default order ----
 
 /** Games and playgrounds (category play). They are listed without a date (the date lives in each game's own README). */
-export const isPlay = p => p?.category === 'play';
+// playable things: the small games and the simulators (both open in the play hub and sit as small tiles on Works)
+export const isPlay = p => ['play', 'sim'].includes(p?.category);
 /** In the default order, one play item comes after every PLAY_EVERY of the owner's own projects. */
 export const PLAY_EVERY = 2;
 /**

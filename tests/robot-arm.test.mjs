@@ -9,7 +9,7 @@ const page = readFileSync(new URL('playground/robot-arm/index.html', root), 'utf
 test('the robot arm notes are listed as an embedded play item', () => {
   const p = json('data/lab-projects.json').projects.find(x => x.slug === 'robot-arm');
   assert.ok(p, 'in data/lab-projects.json');
-  assert.equal(p.category, 'play');
+  assert.equal(p.category, 'sim');   // a simulator (2026-12-12), still in the play hub
   assert.equal(p.open, 'embed');
   assert.equal(p.url, 'playground/robot-arm/');
   assert.ok(existsSync(new URL('playground/robot-arm/README.md', root)));

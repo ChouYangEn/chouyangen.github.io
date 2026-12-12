@@ -751,7 +751,7 @@ export function mountPeek(site, tiles) {
 }
 /** A game's intro view on the games hub, when the game's own link does not already go there (core/games.js playTarget); otherwise null. */
 function introOf(site, project) {
-  if (project.category !== 'play') return null;
+  if (!['play', 'sim'].includes(project.category)) return null;
   const game = gamesOf(site.play, site.projects).find(g => g.id === project.slug);
   return game && !playTarget(game).intro ? new URL(`../${introHref(game.id)}`, import.meta.url).href : null;
 }
