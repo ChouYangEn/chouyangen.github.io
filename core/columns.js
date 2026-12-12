@@ -17,11 +17,16 @@ export function buildColumns(raw, posts) {
   return list.filter(s => isObject(s) && typeof s.id === 'string').map(s => ({
     id: s.id, title: bilingual(s.title), dek: bilingual(s.dek), intro: bilingual(s.intro),
     status: SERIES_STATUSES.includes(s.status) ? s.status : 'ongoing', reviewed: s.reviewed !== false,
+    place: s.place === 'writing' ? 'writing' : 'column',   // column＝某個專案的詳細解說（column.html）；writing＝教學、反思的系列（writing.html）
     episodes: (Array.isArray(s.episodes) ? s.episodes : []).map(id => byId.get(id)).filter(Boolean),
   })).filter(s => s.title && s.episodes.length);
 }
 
 /** 一般訪客看不看得到這個系列：系列本身沒標 reviewed: false，而且至少有一集是公開的（core/posts.js isPublicPost）。 */
+/** 這個系列放在專欄頁（column.html）嗎；place: writing 的系列在寫作頁以系列呈現。 */
+export const isColumnSeries = series => series.place !== 'writing';
+/** 系列的去處：專欄頁展開它，或寫作頁「依系列」的那一段。 */
+export const seriesHref = series => isColumnSeries(series) ? `column.html?open=${encodeURIComponent(series.id)}#${encodeURIComponent(series.id)}` : `writing.html?sort=series#series-${encodeURIComponent(series.id)}`;
 export const isPublicSeries = series => series.reviewed !== false && series.episodes.some(isPublicPost);
 
 /** 依身分過濾系列（跟 postsFor 同一套規則）：developer 全部照舊；visitor 只留公開的系列，單集也只留公開的。 */

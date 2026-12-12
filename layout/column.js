@@ -6,11 +6,11 @@
 // layout/post.js). Everything — series, episodes, every number — comes from the viewer-filtered list (core/columns.js loadColumns → columnsFor):
 // a visitor never sees a series with reviewed: false or without one public episode; the developer sees it with the "Developer only" badge.
 import { loadSite } from '../core/site.js';
-import { loadColumns, columnsFor, isPublicSeries, epLabel, readOpen, withOpen, readProgress } from '../core/columns.js';
+import { loadColumns, isColumnSeries, columnsFor, isPublicSeries, epLabel, readOpen, withOpen, readProgress } from '../core/columns.js';
 import { copy, el, mountChrome, mountElevator, stage, reveal, footerStage, blocksFor, LOAD, badge, devBadge, postHref, introTile, keepTheme, readVisited, reducedMotion } from './chapters.js';
 
 const site = await loadSite(LOAD);
-const columns = await loadColumns(site);
+const columns = (await loadColumns(site)).filter(isColumnSeries);   // place: writing series live on writing.html
 mountChrome(site, { pageId: 'column' });
 mountElevator(site, []);
 const main = document.getElementById('main');

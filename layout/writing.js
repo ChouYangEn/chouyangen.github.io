@@ -15,7 +15,8 @@ mountElevator(site, []);
 const main = document.getElementById('main');
 const page = site.page('writing');
 const state = { kind: queryParam('kind'), topic: queryParam('topic'), sort: queryParam('sort') };
-// research posts and anything in a column series live on column.html only; writing.html keeps the rest.
+// writing.html: everything that is not a column episode (core/posts.js isWritingPost); the series with place: writing (teaching,
+// reflection) show here as series, see the 'series' sort.
 const KINDS = ['article', 'tutorial', 'note'];
 const inScope = isWritingPost;   // core/posts.js: the same split the home and about counts use
 // 'topic' (the usual sections), 'time' (one list, newest first) or 'series' (series grouped together, by episode order; the rest after, by time).

@@ -64,12 +64,13 @@ async function getJson(path) {
 const iconOf = icon => typeof icon === 'string' && icon ? new URL(icon, ROOT).href
   : icon && typeof icon === 'object' && typeof icon.glyph === 'string' ? icon : null;
 export async function loadSite({ activity: withActivity = false, posts: withPosts = false, log: withLog = false, supports = [] } = {}) {
-  let info, data, activityRaw = null, postsRaw = null, logRaw = null;
+  let info, data, activityRaw = null, postsRaw = null, logRaw = null, columnsRaw = null;
   try {
-    [info, data, activityRaw, postsRaw, logRaw] = await Promise.all([getJson('data/site.json'), getJson('data/lab-projects.json'),
+    [info, data, activityRaw, postsRaw, logRaw, columnsRaw] = await Promise.all([getJson('data/site.json'), getJson('data/lab-projects.json'),
       withActivity || withLog ? getJson('data/activity.json').catch(() => null) : null,
       withPosts ? getJson('data/posts.json').catch(() => null) : null,
-      withLog ? getJson('data/log.json').catch(() => null) : null]);
+      withLog ? getJson('data/log.json').catch(() => null) : null,
+      withPosts ? getJson('data/columns.json').catch(() => null) : null]);
   } catch (error) {
     document.querySelector('main')?.append(el('p', { class: 'load-error', role: 'alert' }, '內容沒有載入成功，請重新整理。 The content did not load. Please refresh.'));
     throw error;
@@ -101,7 +102,9 @@ export async function loadSite({ activity: withActivity = false, posts: withPost
   // 上一頁從快取回來時已經換了）就整頁重新載入，每一頁都一樣。?dev=1／?dev=0 在 dev-mode.js 載入時就處理完、網址也清掉了，
   // 那時還沒人訂閱，所以不會重載；重載後身分跟 site.viewer 一樣，也不會再重載。
   const viewer = getViewer();
-  const posts = postsFor(buildPosts(postsRaw), viewer);
+  // 一篇系列文是「專欄」還是「寫作」，看它的系列在 data/columns.json 的 place（core/posts.js isColumnPost／isWritingPost）
+  const writingSeries = new Set((columnsRaw?.series ?? []).filter(s => s?.place === 'writing').map(s => s.id));
+  const posts = postsFor(buildPosts(postsRaw).map(p => p.series ? { ...p, inColumn: !writingSeries.has(p.series.id) } : p), viewer);
   onViewerChange(v => { if (v !== viewer) location.reload(); });
   addEventListener('pageshow', e => { if (e.persisted && getViewer() !== viewer) location.reload(); });
   const log = buildLog({ raw: logRaw, activity: withLog ? activity : null, weeks: info.activity?.weeks,

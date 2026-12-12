@@ -4,7 +4,7 @@
 // (core/markdown.js through site.postBody, no innerHTML), then related work and posts. A planned post says it is planned;
 // a missing body says the text is not up yet; an unknown id says there is no such post.
 import { loadSite } from '../core/site.js';
-import { loadColumns, episodeOf } from '../core/columns.js';
+import { loadColumns, episodeOf, seriesHref } from '../core/columns.js';
 import { devHiddenNotice, copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, badge, devBadge, kindOf, topicName, postRow, postHref, extra, iconBox, keepTheme, adrCard, markVisited } from './chapters.js';
 
 const site = await loadSite(LOAD);
@@ -78,7 +78,7 @@ function seriesBar(t) {
   return el('nav', { class: 't c4 series-bar', 'aria-label': t(copy.seriesKicker) },
     el('div', { class: 'row' },
       el('span', { class: 'k' }, t(copy.seriesKicker)),
-      el('a', { class: 'series-bar-title', href: `column.html#${series.id}` }, t(series.title)),
+      el('a', { class: 'series-bar-title', href: seriesHref(series) }, t(series.title)),
       el('span', { class: 'k mono' }, t(copy.epOf, { n, m: total }))),
     (prev || next) && el('div', { class: 'series-steps' }, prev && step(prev, 'prev', 'prevEp'), next && step(next, 'next', 'nextEp')));
 }
