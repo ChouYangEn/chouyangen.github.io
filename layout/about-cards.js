@@ -4,6 +4,7 @@
 // how many projects use each; the full table (level, which projects) is behind "see where each is used". Anything the owner has not written yet
 // is labelled "to be added". The radar is one chart with up to three layers, every score with its evidence; while `draft` is true it carries a badge and the note.
 import { el } from '../core/site.js';
+import { viewerRender } from '../core/dev-mode.js';
 
 export const words = {
   cardsTitle: { zh: '我怎麼做事', en: 'How I work' },
@@ -112,7 +113,9 @@ function noteLine(site, radar) {
   return parts.length ? el('p', { class: 'radar-note', role: 'note' }, parts.join(' · ')) : null;
 }
 /** The radar tile: heading and draft note, the legend, the chart with its axis buttons, the evidence panel, and the table. */
+let stopRadarView = null;   // cancels the previous tile's viewerRender when the page is rebuilt (language switch)
 export function radarTile(site) {
+  stopRadarView?.(); stopRadarView = null;
   const radar = site.radar;
   if (!radar?.axes?.length || !radar.layers?.length) return null;
   const t = v => site.t(v);
@@ -214,6 +217,7 @@ export function radarTile(site) {
         el('tbody', {}, axes.map(a => el('tr', {}, el('th', { scope: 'row' }, t(a.label)),
           layers.map(l => { const s = score(l, a); return el('td', { 'data-label': layerName(site, l) }, el('b', { class: 'radar-v' }, outOf(s.value)), s.basis ? el('span', { class: 'radar-basis' }, t(s.basis)) : null); }))))))));
   pick(radarState.active);
+  stopRadarView = viewerRender(v => { tile.hidden = v !== 'developer'; });   // developer only
   return tile;
 }
 
