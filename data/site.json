@@ -817,8 +817,8 @@
           "games": {
             "value": 5,
             "basis": {
-              "zh": "「好玩的」分類有 12 件，是最多的一類；遊戲卡寫「我喜歡做打開就能玩的小東西」；自我介紹說有些東西是因為「應該很好玩」才開始。",
-              "en": "Play has 12 entries, the most of any category; the games card says I like making small things you can play the moment they open; the intro mentions things begun because they sounded fun."
+              "zh": "「好玩的」分類有 9 件，加上「模擬器」3 件，合起來是最多的一類；遊戲卡寫「我喜歡做打開就能玩的小東西」；自我介紹說有些東西是因為「應該很好玩」才開始。",
+              "en": "Play has 9 entries and Simulators 3, together the most of any category; the games card says I like making small things you can play the moment they open; the intro mentions things begun because they sounded fun."
             },
             "projects": ["sky-hop", "tiny-drive", "paper-boat", "snack-train", "sprout-crew", "catch-star"]
           },

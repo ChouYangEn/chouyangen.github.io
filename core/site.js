@@ -236,7 +236,7 @@ const externalAttrs = (site, href) => ({ href, target: '_blank', rel: 'noopener'
 export function linkAttrs(site, target, { intro = true } = {}) {
   if (typeof target === 'string') return isExternal(target) ? externalAttrs(site, target) : { href: new URL(target, ROOT).href };
   const project = target;
-  if (intro && project?.category === 'play') {
+  if (intro && ['play', 'sim'].includes(project?.category)) {
     const where = playTarget(gamesOf(site.play, site.projects).find(g => g.id === project.slug));
     if (where.intro) return { href: new URL(where.href, ROOT).href };
   }

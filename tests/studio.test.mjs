@@ -23,7 +23,7 @@ for (const p of read('projects').projects) {
 // 小遊戲區指到的檔案也放假的。
 for (const g of read('site').play ?? []) if (g.url && !/^https:/.test(g.url)) put(g.url.endsWith('/') ? g.url + 'index.html' : g.url, '<!doctype html><title>g</title>');
 // every game folder has a README (tools/content.mjs validateGames)
-for (const p of read('projects').projects) if (p.category === 'play' && p.url?.endsWith('/')) put(p.url + 'README.md', '# g\n');
+for (const p of read('projects').projects) if (['play', 'sim'].includes(p.category) && p.url?.endsWith('/')) put(p.url + 'README.md', '# g\n');
 put('index.html', '<!doctype html>home');
 put('gallery.html', '<!doctype html>works');
 // the site's other pages that data/site.json shows (a shown page has to exist in the root)

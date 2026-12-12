@@ -126,7 +126,7 @@ export function validate(site, data, root = '.') {
     if (p.repo) bad(isRemote(p.repo), `${at}：原始碼網址要是 https:// 開頭`);
     if (p.added) bad(/^\d{4}-\d{2}-\d{2}$/.test(p.added), `${at}：加入日期要像 2026-12-03`);
     // games and playgrounds take no part in the date order (core/gallery.js interleave); their date is in the game's own README
-    if (p.category === 'play') bad(!p.added, `${at}：小遊戲（分類 play）不寫加入日期，日期寫在遊戲資料夾的 README（Made: YYYY-MM-DD）`);
+    if (['play', 'sim'].includes(p.category)) bad(!p.added, `${at}：小遊戲（分類 play）不寫加入日期，日期寫在遊戲資料夾的 README（Made: YYYY-MM-DD）`);
     if (p.deep != null) validateDeep(p.deep, at, errors, local);
     if (p.blurb != null) validateBlurb(p.blurb, at, errors);
     if (p.positioning != null) validateLine(p.positioning, at, errors, '定位（positioning）', POSITIONING_LIMIT);
@@ -422,7 +422,7 @@ function validateExtras(site, errors, local) {
 function validateGames(site, data, errors, root) {
   if (!Array.isArray(site.play) || !Object.hasOwn(data.categories, 'play')) return;
   const bad = (ok, message) => { if (!ok) errors.push(message); };
-  const games = data.projects.filter(p => isObject(p) && p.category === 'play');
+  const games = data.projects.filter(p => isObject(p) && ['play', 'sim'].includes(p.category));   // small games and simulators both live in the play hub
   for (const p of games) {
     const at = `遊戲「${zhOr(p.title, p.slug)}」`;
     const slot = site.play.find(s => isObject(s) && s.id === p.slug);
@@ -443,7 +443,7 @@ function validateGames(site, data, errors, root) {
   }
   for (const s of site.play) {
     if (!isObject(s) || s.placeholder || !s.url) continue;
-    bad(games.some(p => p.slug === s.id), `小遊戲區「${zhOr(s.label, s.id)}」：作品清單裡也要有一筆分類 play、代號 ${s.id} 的作品`);
+    bad(games.some(p => p.slug === s.id), `小遊戲區「${zhOr(s.label, s.id)}」：作品清單裡也要有一筆分類 play 或 sim、代號 ${s.id} 的作品`);
   }
 }
 
