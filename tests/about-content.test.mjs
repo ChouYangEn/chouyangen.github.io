@@ -92,15 +92,19 @@ test('evidence counts quoted in the radar match the data they point at', () => {
 });
 
 // activity.json is refreshed every day by a workflow, so the day counts are a snapshot: they are checked only against the file of radar.asOf.
-test('activity day counts in the time layer match activity.json of the radar date', t => {
-  const [site, data] = fresh();
-  const activity = JSON.parse(readFileSync(new URL('../data/activity.json', import.meta.url), 'utf8'));
-  const days = repo => activity.days.filter(d => d.repos.includes(`ChouYangEn/${repo}`)).length;
-  const basis = (layer, axis) => site.radar.layers.find(l => l.id === layer).scores[axis].basis.en;
-  assert.match(basis('time', 'ai-agents'), new RegExp(`${days('SYNOX')} and ${days('SYNOX_Libs')} of ${activity.days.length} recorded days`));
-  assert.match(basis('time', 'architecture'), new RegExp(`of the ${activity.days.length} recorded days in the last 90, SYNOX was active on ${days('SYNOX')} and SYNOX_Libs on ${days('SYNOX_Libs')}`));
-  assert.match(site.radar.layers.find(l => l.id === 'time').hint.en, new RegExp(`as of ${site.radar.asOf}, ${activity.days.length} recorded days`));
-  assert.match(basis('time', 'dev-tools'), new RegExp(`shunda-ime was active on ${days('shunda-ime')} days, PersonalToolZoo on ${days('PersonalToolZoo')}`));
+// The radar is a snapshot dated radar.asOf; data/activity.json is a rolling 90-day window refreshed daily, so it cannot be compared
+// with it after that day. Check instead that the snapshot agrees with itself: one day total, and the same SYNOX counts everywhere.
+test('activity day counts in the time layer agree with each other (snapshot of the radar date)', () => {
+  const [site] = fresh();
+  const time = site.radar.layers.find(l => l.id === 'time');
+  const basis = axis => time.scores[axis].basis.en;
+  const total = time.hint.en.match(new RegExp(`as of ${site.radar.asOf}, (\\d+) recorded days`))?.[1];
+  assert.ok(total, 'the time hint names the radar date and its number of recorded days');
+  const [, a1, b1, n1] = basis('ai-agents').match(/(\d+) and (\d+) of (\d+) recorded days/);
+  const [, n2, a2, b2] = basis('architecture').match(/of the (\d+) recorded days in the last 90, SYNOX was active on (\d+) and SYNOX_Libs on (\d+)/);
+  assert.deepEqual([n1, n2], [total, total]);
+  assert.deepEqual([a1, b1], [a2, b2]);
+  assert.match(basis('dev-tools'), /shunda-ime was active on \d+ days, PersonalToolZoo on \d+/);
 });
 
 test('bad cards, tables and radars give readable errors', () => {

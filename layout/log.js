@@ -64,6 +64,8 @@ function render() {
   const years = foldMonths(weeks);
   const shownN = years.reduce((n, y) => n + y.n, 0);
   const total = site.log.entries.length;
+  // the chips count rows as the list shows them: GitHub commits are merged per repo and month (foldMonths), so count after folding
+  const rowsWhere = keep => foldMonths(site.log.weeks.map(w => ({ ...w, entries: w.entries.filter(keep) }))).reduce((n, y) => n + y.n, 0);
 
   const cats = site.logCategories;
   const topicChip = state.topic && el('div', { class: 'chips', role: 'group', 'aria-label': t(copy.topicLabel) },
@@ -71,7 +73,7 @@ function render() {
       onclick: () => go({ topic: '', page: 1 }) }, t(words.topicOn, { name: topicName(site, state.topic) }), el('span', { class: 'n', 'aria-hidden': 'true' }, '×')));
   const filters = total && cats.length ? el('div', { class: 'sec-h', style: 'padding-top:28px' }, el('div', { class: 'filters' },
     chipRow(site, { label: t(words.catLabel), value: state.cat, onPick: cat => go({ cat, page: 1 }),
-      items: [{ id: '', label: t(words.catAll), n: total }, ...cats.map(c => ({ id: c.id, label: t(c.label), n: c.n }))] }),
+      items: [{ id: '', label: t(words.catAll), n: rowsWhere(() => true) }, ...cats.map(c => ({ id: c.id, label: t(c.label), n: rowsWhere(e => e.category === c.id) }))] }),
     topicChip)) : null;
 
   // year → month, both foldable: the newest year and its newest month start open, the rest closed so a long history stays short

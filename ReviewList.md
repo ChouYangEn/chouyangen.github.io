@@ -93,5 +93,5 @@
 - `473282e` · 設計模式要怎麼學？一條學習路線 · `design-patterns-path`
 - `1f6f2c8` · 伺服器怎麼架？架設筆記 · `server-setup-notes`
 - `aa99e3a` · 遇過的 bug 與怎麼解 · `bugs-met`
-- `d3ab2b7` · 我寫程式的慣例 · `conventions`
+- `d3ab2b7` · 我在專案裡用的幾個做法 · `conventions`
 - `0dec995` · 好用的工具 · `useful-tools`

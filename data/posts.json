@@ -432,7 +432,7 @@
       "hash": "d3ab2b7",
       "kind": "article",
       "status": "planned",
-      "title": { "zh": "我寫程式的慣例", "en": "The conventions I code by" },
+      "title": { "zh": "我在專案裡用的幾個做法", "en": "A few practices I use in my own projects" },
       "summary": null,
       "date": null,
       "updated": null,
