@@ -42,17 +42,16 @@ export function buildPosts(raw) {
       source: p.kind === 'note' && isObject(p.source) ? { ...p.source } : null,
       adr: p.kind === 'research' ? buildAdr(p.adr) : null,
       sample: p.sample === true,
-      // 審核旗標（選填）：沒有這個欄位的既有文章一律當作已審核（true），不影響任何現有文章。AI 幫忙生出來、站長還沒看過的
-      // 文章可以先寫 reviewed: false；一般畫面（core/site.js 的 loadSite）devMode 關閉時會把它跟 sample 一起濾掉。
-      reviewed: p.reviewed !== false,
+      // 審核：站長看過、在 studio 勾了「已審」（reviewed: true）才公開；沒寫或 false 都算未審，只有開發者看得到。
+      reviewed: p.reviewed === true,
     });
   });
   return posts.sort((a, b) => a.planned !== b.planned ? (a.planned ? 1 : -1)
     : a.planned ? a.order - b.order : (b.date ?? '').localeCompare(a.date ?? '') || a.order - b.order);
 }
 
-/** 一般瀏覽者看得到的文章：不是範例（sample），也審過了（reviewed 不是 false）。 */
-export const isPublicPost = post => !post.sample && post.reviewed !== false;
+/** 一般瀏覽者看得到的文章：不是範例（sample），而且站長審過（reviewed: true）。全站唯一的公開規則。 */
+export const isPublicPost = post => !post.sample && post.reviewed === true;
 /** 依身分給文章（core/dev-mode.js 的 getViewer）：'developer' 全部，其他（visitor）只有公開的。全站的文章清單與數字都從這裡來。 */
 export const postsFor = (posts, viewer) => viewer === 'developer' ? posts : posts.filter(isPublicPost);
 

@@ -64,7 +64,7 @@ test('the site\'s own columns.json is valid, formatted, and its page sits right 
 });
 
 test('a visitor sees only reviewed series with a public episode; the developer sees all', async () => {
-  const pub = post('a', 1, { status: 'published', date: '2026-12-01', langs: ['zh'] });
+  const pub = post('a', 1, { status: 'published', date: '2026-12-01', langs: ['zh'], reviewed: true });
   const hidden = post('b', 2, { status: 'published', date: '2026-12-02', langs: ['zh'], reviewed: false });
   const posts = buildPosts({ posts: [pub, hidden, post('c', 1, { status: 'published', date: '2026-12-03', langs: ['zh'], reviewed: false })] });
   const columns = buildColumns({ series: [series({ episodes: ['a', 'b'] }), series({ id: 'all-hidden', episodes: ['c'] }), series({ id: 'unreviewed', episodes: ['a'], reviewed: false })] }, posts);

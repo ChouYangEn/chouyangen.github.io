@@ -147,6 +147,7 @@
     {
       "id": "rust-log-1-ownership",
       "hash": "91fbcc3",
+      "reviewed": true,
       "kind": "article",
       "status": "published",
       "title": { "zh": "Rust 學習日誌 1：所有權，從一個工程師的直覺出發", "en": "Rust Log 1: Ownership from an Engineer’s Intuition" },
@@ -228,6 +229,7 @@
     {
       "id": "tech-debt-deliberate",
       "hash": "035759b",
+      "reviewed": true,
       "kind": "article",
       "status": "published",
       "title": { "zh": "刻意留下的技術債：我目前懂到哪裡", "en": "Leaving Technical Debt on Purpose: Where My Understanding Stands" },
@@ -248,6 +250,7 @@
     {
       "id": "vertical-then-horizontal",
       "hash": "d88b0f4",
+      "reviewed": true,
       "kind": "article",
       "status": "published",
       "title": {
@@ -268,6 +271,7 @@
     {
       "id": "ci-cd-for-small-teams",
       "hash": "dec7748",
+      "reviewed": true,
       "kind": "article",
       "status": "published",
       "title": {
@@ -288,6 +292,7 @@
     {
       "id": "tradeoff-not-perfection",
       "hash": "428221c",
+      "reviewed": true,
       "kind": "article",
       "status": "published",
       "title": {
