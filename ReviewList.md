@@ -85,6 +85,7 @@
 
 - [ ] `e2434d1` · 只建畫面上那幾格：Infinity Treeview 怎麼設計 · `col-itv-1-design`
 - [ ] `cdb9fba` · 我是第一個嗎？Tkinter 虛擬表格的前人與一份誠實比較 · `col-itv-2-landscape`
+- （系列簡介已改：補上第三篇規劃、狀態改為連載中，需重審）
 
 ## 規劃中（不用審）
 
@@ -95,3 +96,4 @@
 - `aa99e3a` · 遇過的 bug 與怎麼解 · `bugs-met`
 - `d3ab2b7` · 我在專案裡用的幾個做法 · `conventions`
 - `0dec995` · 好用的工具 · `useful-tools`
+- `b7e41c9` · 延伸研究：Cython 與 .pyd 能替 Tkinter 表格加速多少？ · `col-itv-3-cython`

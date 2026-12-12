@@ -2696,6 +2696,24 @@
       }
     },
     {
+      "id": "col-itv-3-cython",
+      "hash": "b7e41c9",
+      "kind": "research",
+      "status": "planned",
+      "title": {
+        "zh": "延伸研究：Cython 與 .pyd 能替 Tkinter 表格加速多少？",
+        "en": "Further study: how much can Cython and .pyd extension modules speed up a Tkinter table?"
+      },
+      "summary": null,
+      "date": null,
+      "updated": null,
+      "topics": ["code"],
+      "tags": [],
+      "langs": [],
+      "refs": { "projects": ["infinity-treeview"], "posts": ["col-itv-1-design"] },
+      "series": { "id": "infinity-treeview", "order": 3 }
+    },
+    {
       "id": "col-aca-1-why",
       "hash": "deb21d0",
       "kind": "research",
