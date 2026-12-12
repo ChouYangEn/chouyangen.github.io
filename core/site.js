@@ -4,7 +4,7 @@ import { sortJourney, groupJourney, period, journeyImages } from './journey.js';
 import { clipRange, pastEnd, decide, frugal } from './preview.js';
 import { buildActivity } from './activity.js';
 import { buildPosts, filterPosts, bodyFile, yearsOf } from './posts.js';
-import { isDevMode } from './dev-mode.js';
+import { getViewer, onViewerChange } from './dev-mode.js';
 import { buildLog, buildCategories } from './log.js';
 import { buildTopics } from './topics.js';
 import { parseMarkdown, renderMarkdown } from './markdown.js';
@@ -97,7 +97,12 @@ export async function loadSite({ activity: withActivity = false, posts: withPost
   const listed = p => pageListed(p, can);
   // sample: true（範例文章）與 reviewed: false（AI 寫好、站長還沒審過）一般訪客都看不到；developer mode 開著才看得到全部，
   // 用 core/dev-mode.js 的手勢觸發。從這裡濾掉就好：site.posts／site.post()／site.postsBy() 和用它們的 columns、topics 都跟著濾。
-  const posts = buildPosts(postsRaw).filter(p => isDevMode() || (!p.sample && p.reviewed));
+  // 身分（core/dev-mode.js 的 getViewer）只在載入時看一次，site.posts 是固化的；切換身分時，若真的有文章會因此出現或消失，
+  // 就整頁重新載入當後備（不為此重寫 loadSite）。沒有這種文章時不重載，畫面自己用 onViewerChange／viewerRender 跟著換。
+  const allPosts = buildPosts(postsRaw);
+  const visible = p => !p.sample && p.reviewed;
+  const posts = getViewer() === 'developer' ? allPosts : allPosts.filter(visible);
+  if (allPosts.some(p => !visible(p))) onViewerChange(() => location.reload());
   const log = buildLog({ raw: logRaw, activity: withLog ? activity : null, weeks: info.activity?.weeks,
     topicsOf: p => Array.isArray(p.topics) ? p.topics : [], categories: info.logCategories });
   const topics = buildTopics(info.topics, { projects, posts, entries: log.entries });

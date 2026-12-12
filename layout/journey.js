@@ -4,6 +4,7 @@
 // the end (experience, then education, then competitions; photos and certificates as small thumbnails that open in the project viewer) → where to
 // find me (only channels with a real address). The list of things made is not repeated here: that is the Works page. Unwritten entries keep their
 // place and say so.
+import { viewerRender } from '../core/dev-mode.js';
 import { loadSite, previewMedia } from '../core/site.js';
 import { words as cardWords, cardTile, radarTile, toolsTile } from './about-cards.js';
 import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, blocksFor, footerStage, isTodo, extra, LOAD } from './chapters.js';
@@ -18,7 +19,9 @@ const words = { viewImage: { zh: '看大圖', en: 'view larger' } };
 /** A contact address that leads somewhere: https:// or mailto:. Empty slots in the data (null, '') are skipped, with nothing shown in their place. */
 const realUrl = url => typeof url === 'string' && /^(https:\/\/\S+|mailto:[^\s@]+@[^\s@]+)$/i.test(url.trim());
 
+let stopBackgroundView = null;   // cancels the previous render's viewerRender when the page is rebuilt (language switch)
 site.onLang(() => {
+  stopBackgroundView?.(); stopBackgroundView = null;
   const t = (k, v) => site.t(k, v);
   const x = extra(site);
   document.title = `${site.name} — ${t(copy.nav.journey)}`;
@@ -102,6 +105,9 @@ site.onLang(() => {
     ...groups,
     find,
     ...blocksFor(site, page)))] }));
+  // the background section (heading, track headings, entries) is for developers only
+  const bgNodes = [...main.querySelectorAll('#background, #background ~ .sec-h[id^="track-"], #background ~ .job')];
+  stopBackgroundView = viewerRender(v => bgNodes.forEach(n => { n.hidden = v !== 'developer'; }));
   document.querySelector('footer.lv')?.remove();
   main.after(footerStage(site));
   reveal(document);

@@ -4,6 +4,7 @@
 // this week, the latest log lines, big numbers) → Goal (contact and footer). A stage with nothing to show is left out and the stage numbers close up;
 // background lives on the About page. Everything comes from the shared data; where the owner has not filled something in, the tile says so instead of inventing.
 import { loadSite } from '../core/site.js';
+import { getViewer, onViewerChange } from '../core/dev-mode.js';
 import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, stageTag, reveal, heatMap, iconBox, workCard, workCardWide, mountPeek, blocksFor, goalStage,
   latestFirst, extra, LOAD, badge, postRow, logRow } from './chapters.js';
 import { playActivityTile, keepPlayActivity } from './play-activity.js';
@@ -23,7 +24,10 @@ function render() {
   const hosted = site.projects.filter(p => !p.external);
   const clips = site.projects.filter(p => p.preview);
   const published = site.postsBy({ status: 'published' });
-  const realPosts = published.filter(p => !p.sample);
+  // the two counts follow who is looking (core/dev-mode.js): a visitor counts public posts only (site.posts already drops sample and
+  // unreviewed ones); the developer counts every published post, samples included. Works have no unpublished flag yet: all of them, both ways.
+  const dev = getViewer() === 'developer';
+  const realPosts = dev ? published : published.filter(p => !p.sample);
   const planned = site.postsBy({ status: 'planned' });
   const topics = site.topics.filter(tp => tp.public);
   document.title = site.name;
@@ -184,4 +188,5 @@ function placeholderPortrait() {
 }
 
 site.onLang(render);
+onViewerChange(render);   // redraw the counts when the viewer switches (core/dev-mode.js)
 keepPlayActivity(site);
