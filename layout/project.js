@@ -3,7 +3,8 @@
 // conventions, what I would change, evidence). A field the owner has not written says "to be added"; nothing is invented.
 // Published research posts whose refs.projects names this project are listed at the end of the engineer view; with none, the tile is left out.
 import { loadSite, previewMedia } from '../core/site.js';
-import { loadColumns, isPublicSeries } from '../core/columns.js';
+import { loadColumns, isPublicSeries, isColumnSeries, seriesHref } from '../core/columns.js';
+import { isColumnPost } from '../core/posts.js';
 import { isPlay } from '../core/gallery.js';
 import { postRow, copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, footerStage, categoryOf, LOAD, badge, keepTheme, researchCard, showcaseBleed, ratingBadge, withRating, markRow } from './chapters.js';
 
@@ -132,10 +133,10 @@ function render() {
 function researchTile(t, p) {
   const posts = site.postsBy({ status: 'published', project: p.slug });
   const ids = new Set(posts.map(x => x.id));
-  const series = columns.filter(s => s.id === p.slug || s.episodes.some(e => ids.has(e.id)));
-  const loose = posts.filter(x => !x.series);
+  const series = columns.filter(s => isColumnSeries(s) && (s.id === p.slug || s.episodes.some(e => ids.has(e.id))));
+  const loose = posts.filter(x => !isColumnPost(x));
   if (!series.length && !loose.length) return null;
-  const seriesCard = s => el('a', { class: 'li', href: `column.html?open=${encodeURIComponent(s.id)}#${encodeURIComponent(s.id)}` },
+  const seriesCard = s => el('a', { class: 'li', href: seriesHref(s) },
     el('span', { class: 'grow' }, el('b', {}, t(s.title)), s.dek ? el('span', { class: 'k', style: 'display:block' }, t(s.dek)) : null),
     !isPublicSeries(s) && badge(site, 'devOnly', 'soft dev-only'),   // developer: this series is not public yet
     el('span', { class: 'k mono' }, t(copy.seriesEpisodesN, { n: s.episodes.filter(e => !e.planned).length })), icons.arrow());
