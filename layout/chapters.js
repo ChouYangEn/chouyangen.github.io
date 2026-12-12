@@ -6,7 +6,7 @@ import { el, linkAttrs, renderBlocks, reducedMotion } from '../core/site.js';
 import { gamesOf, playTarget, introHref } from '../core/games.js';
 import { ratingOf, RATING_MAX, firstSentence } from '../core/gallery.js';
 import { epLabel } from '../core/columns.js';
-import { toggleDevMode } from '../core/dev-mode.js';
+import { toggleDevMode, setDevMode, viewerRender } from '../core/dev-mode.js';
 export { el, linkAttrs, reducedMotion };
 
 const THEME_KEY = 'chapters-theme';   // day/night, a visitor preference remembered across visits (the key keeps its old name so earlier choices stay)
@@ -104,6 +104,8 @@ export const copy = {
   epOf: { zh: '第 {n} 篇，共 {m} 篇', en: 'Ep. {n} of {m}' }, prevEp: { zh: '上一篇', en: 'Previous' }, nextEp: { zh: '下一篇', en: 'Next' },
   kindLabel: { zh: '類型', en: 'Kind' }, topicLabel: { zh: '主題', en: 'Topic' }, yearLabel: { zh: '年份', en: 'Year' }, allYears: { zh: '全部年份', en: 'All years' },
   noPosts: { zh: '這個條件下還沒有文章。', en: 'No posts match yet.' },
+  // the developer-mode banner (mountDevBanner)
+  devBanner: { zh: '開發者模式', en: 'Developer mode' }, devLeave: { zh: '離開', en: 'Leave' },
   // post page
   onlyIn: { zh: '這篇目前只有{lang}。', en: 'This post is only in {lang} for now.' }, langName: { zh: { zh: '中文', en: 'Chinese' }, en: { zh: '英文', en: 'English' } },
   bodyMissing: { zh: '這篇的內容還沒放上來。', en: 'The text of this post is not up yet.' },
@@ -299,6 +301,26 @@ function wireDevGesture(themeBtn) {
     flashDevGesture(themeBtn);
   });
 }
+/* the developer banner: a small fixed pill (bottom left) on every page while the viewer is a developer, so the mode is never a secret
+   to the person in it; "Leave" turns the flag off. Fades in and out, instantly under reduced motion. */
+function mountDevBanner(site) {
+  const label = el('span', { class: 'dev-banner-k' });
+  const leave = el('button', { type: 'button', class: 'dev-banner-leave', onclick: () => setDevMode(false) });
+  const banner = el('div', { class: 'dev-banner', role: 'status', hidden: true }, el('i', { 'aria-hidden': 'true' }), label, leave);
+  site.onLang(() => { label.textContent = site.t(copy.devBanner); leave.textContent = site.t(copy.devLeave); });
+  const fade = (from, to) => reducedMotion() || typeof banner.animate !== 'function' ? null
+    : banner.animate([{ opacity: from, translate: `0 ${8 * (1 - from)}px` }, { opacity: to, translate: `0 ${8 * (1 - to)}px` }], { duration: 200, easing: 'ease-out' });
+  let showing = false;
+  viewerRender(v => {
+    showing = v === 'developer';
+    if (showing) { if (banner.hidden) { banner.hidden = false; fade(0, 1); } return; }
+    if (banner.hidden) return;
+    const out = fade(1, 0);
+    if (out) out.onfinish = () => { banner.hidden = showing ? banner.hidden : true; };   // re-entered mid-fade: stay up
+    else banner.hidden = true;
+  });
+  document.body.append(banner);
+}
 
 /* ---------- motion: html.anim is set by the inline head script; pause everything while the tab is hidden ---------- */
 document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('paused', document.hidden));
@@ -346,6 +368,7 @@ export function mountChrome(site, { pageId } = {}) {
   // boot.js may have put last page's header up already (keepChrome): the real one takes its place, so nothing moves
   const early = document.querySelector('.site-header.is-kept');
   if (early) { early.replaceWith(header); document.body.prepend(skip); } else document.body.prepend(skip, header);
+  mountDevBanner(site);
   homeReturn(site, pageId === 'home');
   return header;
 }
