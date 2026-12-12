@@ -173,7 +173,7 @@ export const copy = {
   less: { zh: '少', en: 'Less' }, more: { zh: '多', en: 'More' },
   hereTitle: { zh: '在這裡就能打開', en: 'Opens right here' },
   hereNote: { zh: '放在這個網站上的作品', en: 'Projects hosted on this site' },
-  nProjects: { zh: '件作品', en: 'projects' }, nCategories: { zh: '個類別', en: 'categories' }, nHosted: { zh: '件可在站內打開', en: 'open on this site' }, nClips: { zh: '件有預覽短片', en: 'with a clip' },
+  nProjects: { zh: '件作品', en: 'projects' }, nCategories: { zh: '類作品', en: 'kinds of work' }, nHosted: { zh: '件可在站內打開', en: 'open on this site' }, nClips: { zh: '件有預覽短片', en: 'with a clip' },
   // stage 4
   pathTitle: { zh: '走過的路，和常用的工具', en: 'The road so far, and the tools' },
   fullPath: { zh: '完整經歷', en: 'Full journey' },

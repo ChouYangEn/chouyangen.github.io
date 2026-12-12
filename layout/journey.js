@@ -41,7 +41,8 @@ site.onLang(() => {
   const published = site.postsBy({ status: 'published' });
   const stats = el('div', { class: 't stats' },
     el('div', {}, el('div', { class: 'num', 'data-count': String(site.projects.length) }, String(site.projects.length)), el('div', { class: 'k' }, t(copy.nProjects))),
-    el('div', {}, el('div', { class: 'num', 'data-count': String(site.categories.length) }, String(site.categories.length)), el('div', { class: 'k' }, t(copy.nCategories))),
+    el('div', {}, el('div', { class: 'num', 'data-count': String(site.categories.length) }, String(site.categories.length)), el('div', { class: 'k' }, t(copy.nCategories)),
+      el('div', { class: 'k', style: 'font-weight:400;opacity:.8' }, site.categories.map(c => t(c.label)).join(site.lang === 'zh' ? '、' : ', '))),   // which kinds, so the number reads on its own
     ...[[published.filter(isWritingPost), copy.nArticles], [published.filter(isColumnPost), copy.nColumnPosts]].map(([list, label]) => {
       const dev = devCounts(site, list);   // articles and column episodes apart, as on writing.html and column.html
       return list.length ? el('div', { title: dev }, el('div', { class: 'num', 'data-count': String(list.length) }, String(list.length)), el('div', { class: 'k' }, t(label)),
