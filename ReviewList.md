@@ -7,8 +7,8 @@
 
 ## 單篇
 
-- [ ] `91fbcc3` · Rust 學習日誌 1：所有權，從一個工程師的直覺出發 · `rust-log-1-ownership`
-- [ ] `dec7748` · 改文件不該重建 image：我想怎麼在小團隊推 CI/CD · `ci-cd-for-small-teams`
+- [x] `91fbcc3` · Rust 學習日誌 1：所有權，從一個工程師的直覺出發 · `rust-log-1-ownership` · 審過 2026-12-12
+- [x] `dec7748` · 改文件不該重建 image：我想怎麼在小團隊推 CI/CD · `ci-cd-for-small-teams` · 審過 2026-12-12
 - [ ] `8972059` · 壞味道與負面寫法：技術債也不該是爛到極點的程式 · `smell-and-debt-tools`（已改寫，需重審）
 - [x] `428221c` · 最好的實作不是最完美的：我學到的 trade-off · `tradeoff-not-perfection` · 審過 2026-12-09
 - [x] `d88b0f4` · 先垂直，再水平：架構像蓋房子，一層一層來 · `vertical-then-horizontal` · 審過 2026-12-11

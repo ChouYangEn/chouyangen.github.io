@@ -6,7 +6,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, exis
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { startStudio } from '../tools/studio.mjs';
-import { read, validateActivity } from '../tools/content.mjs';
+import { read, format, validateActivity } from '../tools/content.mjs';
 import { allowList } from '../core/activity.js';
 
 const root = mkdtempSync(join(tmpdir(), 'studio-test-'));
@@ -340,4 +340,49 @@ test('preview videos: mp4 or webm only, placed by project, then saved as the pre
     { src: 'assets/previews/demo.webm', poster: null, start: 5, end: 9.5 });
   assert.equal((await call(`/assets/previews/demo.webm`, { to: previewPort, headers: { range: 'bytes=0-3' } })).status, 206);
   assert.match((await call('/')).headers['content-security-policy'], new RegExp(`media-src http://127\.0\.0\.1:${previewPort} `));
+});
+
+test('review: checking a post writes "reviewed": true after status, unchecking removes it, nothing else changes', async () => {
+  const file = join(root, 'data', 'posts.json');
+  const post = (id, hash, extra = {}) => ({ id, hash, kind: 'article', status: 'published', ...extra,
+    title: { zh: `標題 ${id}`, en: null }, summary: null, date: '2026-12-01', langs: ['zh'] });
+  const original = format('posts', { posts: [post('a', 'aaaaaaa'), post('b', 'bbbbbbb', { reviewed: false }), post('c', 'ccccccc', { reviewed: true })] });
+  writeFileSync(file, original);
+  const listed = (await state()).posts;
+  assert.deepEqual(listed.map(p => [p.id, p.reviewed, p.title]), [['a', false, '標題 a'], ['b', false, '標題 b'], ['c', true, '標題 c']]);
+  const review = (id, reviewed, headers = auth()) => call('/api/review', { method: 'POST', headers: { ...headers, 'content-type': 'application/json' },
+    body: JSON.stringify({ id, reviewed }) });
+
+  // 跟其他會改檔的動作一樣要通行碼和 studio 的 Origin。
+  assert.equal((await review('a', true, { 'x-studio-token': studio.token })).status, 403);
+  assert.equal((await review('a', true, { origin })).status, 403);
+  assert.equal(readFileSync(file, 'utf8'), original);
+
+  const on = await review('a', true);
+  assert.equal(on.status, 200, on.text);
+  assert.equal(on.json.posts.find(p => p.id === 'a').reviewed, true);
+  assert.ok(on.json.changed.includes('data/posts.json'));
+  const a = read('posts', root).posts[0];
+  assert.deepEqual(Object.keys(a).slice(0, 5), ['id', 'hash', 'kind', 'status', 'reviewed'], 'reviewed sits right after status');
+  assert.equal(a.reviewed, true);
+  const text = readFileSync(file, 'utf8');
+  assert.equal(text, format('posts', read('posts', root)), 'written in the project format');
+  assert.equal(text.replace('\n      "reviewed": true,', ''), original, 'only one line added');
+  assert.ok(readdirSync(join(root, '.studio-backup')).some(f => f.startsWith('posts-')), 'a backup was kept');
+
+  // false 也算未審：勾了變 true；取消就拿掉欄位。
+  assert.equal((await review('b', true)).status, 200);
+  assert.equal(read('posts', root).posts[1].reviewed, true);
+  for (const id of ['a', 'b', 'c']) assert.equal((await review(id, false)).status, 200, id);
+  assert.ok(read('posts', root).posts.every(p => !Object.hasOwn(p, 'reviewed')), 'unchecking removes the field');
+  assert.ok(!readFileSync(file, 'utf8').includes('reviewed'));
+
+  // 壞的要求不改檔。
+  const before = readFileSync(file, 'utf8');
+  assert.equal((await review('nope', true)).status, 404);
+  assert.equal((await review('a', 'yes')).status, 400);
+  assert.equal((await call('/api/review', { method: 'POST', headers: auth(), body: 'not json' })).status, 400);
+  assert.equal(readFileSync(file, 'utf8'), before);
+  rmSync(file);
+  assert.equal((await state()).posts, null);
 });

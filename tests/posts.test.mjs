@@ -191,15 +191,15 @@ test('collapseCommits: one row per repo per month, hand-written entries untouche
   assert.ok(out.includes(own));
 });
 
-test('posts by viewer: a visitor gets public posts only (no sample, no reviewed: false), the developer all of them', () => {
-  const posts = buildPosts({ posts: [post('plain'), post('sample', { sample: true }), post('unreviewed', { reviewed: false }),
-    post('reviewed', { reviewed: true }), post('planned', { status: 'planned', date: null, langs: [] })] });
-  assert.deepEqual(posts.filter(isPublicPost).map(p => p.id).sort(), ['plain', 'planned', 'reviewed']);
-  assert.deepEqual(postsFor(posts, 'visitor').map(p => p.id).sort(), ['plain', 'planned', 'reviewed']);
+test('posts by viewer: a visitor gets only posts marked reviewed: true (never samples), the developer all of them', () => {
+  const posts = buildPosts({ posts: [post('plain'), post('sample', { sample: true, reviewed: true }), post('unreviewed', { reviewed: false }),
+    post('reviewed', { reviewed: true }), post('planned', { status: 'planned', date: null, langs: [], reviewed: true })] });
+  assert.deepEqual(posts.filter(isPublicPost).map(p => p.id).sort(), ['planned', 'reviewed'], 'no reviewed field = not reviewed');
+  assert.deepEqual(postsFor(posts, 'visitor').map(p => p.id).sort(), ['planned', 'reviewed']);
   assert.deepEqual(postsFor(posts, 'developer').map(p => p.id).sort(), ['plain', 'planned', 'reviewed', 'sample', 'unreviewed']);
-  assert.equal(postsFor(posts, undefined).length, 3, 'anything but developer is a visitor');
+  assert.equal(postsFor(posts, undefined).length, 2, 'anything but developer is a visitor');
   // the numbers come from the same lists, so a visitor's count is never above the developer's
   const published = viewer => filterPosts(postsFor(posts, viewer), { status: 'published' }).length;
-  assert.equal(published('visitor'), 2);
+  assert.equal(published('visitor'), 1);
   assert.equal(published('developer'), 4);
 });

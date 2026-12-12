@@ -110,7 +110,7 @@ export const copy = {
   // the developer-mode banner (mountDevBanner)
   devBanner: { zh: '開發者模式', en: 'Developer mode' }, devLeave: { zh: '離開', en: 'Leave' },
   // what only the developer sees (devOnly, devCounts): a quiet badge on posts a visitor cannot see, and all-vs-public beside the counts
-  devOnly: { zh: '僅開發者可見', en: 'Developer only' }, devCounts: { zh: '開發者：全部 {all}／公開 {pub}', en: 'Developer: all {all} / public {pub}' },
+  devOnly: { zh: '未審', en: 'Not reviewed' }, devCounts: { zh: '開發者：全部 {all}／公開 {pub}', en: 'Developer: all {all} / public {pub}' },
   // post page
   onlyIn: { zh: '這篇目前只有{lang}。', en: 'This post is only in {lang} for now.' }, langName: { zh: { zh: '中文', en: 'Chinese' }, en: { zh: '英文', en: 'English' } },
   bodyMissing: { zh: '這篇的內容還沒放上來。', en: 'The text of this post is not up yet.' },
@@ -944,7 +944,7 @@ export const postHref = post => `post.html?id=${post.hash ?? post.id}`;   // 網
 const zhOnly = (site, text) => site.lang === 'en' && text?.enMissing ? badge(site, 'zhOnly', 'soft') : null;
 /** "Developer only" on a post a visitor cannot see (sample, reviewed: false); such posts only reach the developer's page (core/site.js), so a
     visitor never sees this badge. */
-export const devBadge = (site, post) => post && !site.isPublicPost(post) ? badge(site, 'devOnly', 'soft dev-only') : null;
+export const devBadge = (site, post) => post && !post.sample && !site.isPublicPost(post) ? badge(site, 'devOnly', 'soft dev-only') : null;   // samples carry their own badge
 /** Beside a count of posts, for the developer only: "Developer: all N / public M" (null for a visitor, whose list is already the public one). */
 export const devCounts = (site, posts) => site.viewer === 'developer' ? site.t(copy.devCounts, { all: posts.length, pub: posts.filter(site.isPublicPost).length }) : null;
 
