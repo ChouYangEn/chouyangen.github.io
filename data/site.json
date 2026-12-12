@@ -395,8 +395,8 @@
       "id": "adr-architecture",
       "label": { "zh": "ADR 與架構", "en": "ADRs and architecture" },
       "text": {
-        "zh": "這張還在寫。想先看實際的決策紀錄，可以看各專案的深潛分頁。",
-        "en": "This card is still being written. For the actual decision records, see the deep dive on each project."
+        "zh": "這張還在寫。想先看實際的決策紀錄，可以看各專案的詳情說明頁。",
+        "en": "This card is still being written. For the actual decision records, see the details page of each project."
       },
       "deep": ["synox", "string-toolkit", "llm-gateway"],
       "url": null,
@@ -609,7 +609,7 @@
       {
         "id": "ability",
         "label": { "zh": "能力", "en": "Ability" },
-        "hint": { "zh": "做得多好：看深潛、成果數字、測試和規模。", "en": "How strong: deep dives, measured results, tests and scale." },
+        "hint": { "zh": "做得多好：看詳情說明、成果數字、測試和規模。", "en": "How strong: deep dives, measured results, tests and scale." },
         "scores": {
           "architecture": {
             "value": 4,
@@ -638,7 +638,7 @@
           "games": {
             "value": 3,
             "basis": {
-              "zh": "9 款遊戲都是不用函式庫的 WebGL2 或 Canvas 2D，7 款是單檔、小小開車和芽芽小隊拆成幾個 ES 模組；整座小鎮一次繪製、上千格一次 instanced 繪製；接住小星星每幀約 1 ms。但還沒有深潛，各裝置的幀率待補。",
+              "zh": "9 款遊戲都是不用函式庫的 WebGL2 或 Canvas 2D，7 款是單檔、小小開車和芽芽小隊拆成幾個 ES 模組；整座小鎮一次繪製、上千格一次 instanced 繪製；接住小星星每幀約 1 ms。但還沒有詳情說明，各裝置的幀率待補。",
               "en": "9 games, all plain WebGL2 or Canvas 2D with no libraries, 7 of them one file each and Tiny Drive and Sprout Crew split into a few ES modules; a whole town in one draw call, a thousand tiles in one instanced draw; Catch the Little Star takes about 1 ms a frame. No deep dives yet, and per-device frame rates are still to be added."
             },
             "projects": ["sky-hop", "tiny-drive", "catch-star"]
@@ -747,7 +747,7 @@
           "leading": {
             "value": 3,
             "basis": {
-              "zh": "帶隊的期間還沒寫（待補）；16 篇深潛裡有 10 篇寫了規範。",
+              "zh": "帶隊的期間還沒寫（待補）；16 篇詳情說明裡有 10 篇寫了規範。",
               "en": "The team periods are not written yet (to be added); 10 of the 16 deep dives have a conventions section."
             },
             "projects": [
@@ -766,7 +766,7 @@
           "frontend": {
             "value": 2,
             "basis": {
-              "zh": "4 件作品，前端多半是大專案裡的一部分；EasyTasksSheet 還沒有深潛。",
+              "zh": "4 件作品，前端多半是大專案裡的一部分；EasyTasksSheet 還沒有詳情說明。",
               "en": "4 projects; the front end is mostly one part of a larger project; EasyTasksSheet has no deep dive yet."
             },
             "projects": ["guitar", "slide-maker", "easy-tasks", "journal-writer"]

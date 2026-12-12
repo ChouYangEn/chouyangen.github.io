@@ -18,7 +18,7 @@ export const words = {
   learning: { zh: '學習中', en: 'Learning' },
   legend: { zh: '圖例', en: 'Key' },
   usedIn: { zh: '用在：{list}', en: 'Used in: {list}' },
-  deepLinks: { zh: '看專案深潛', en: 'See the project deep dives' },
+  deepLinks: { zh: '看專案詳情說明', en: 'See the project details' },
   todo: { zh: '待補', en: 'To be added' },
   cardTodo: { zh: '這張還在寫', en: 'Still being written' },
   radarTitle: { zh: '能力、投入與興趣', en: 'Skills, time and interest' },

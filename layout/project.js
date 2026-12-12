@@ -3,10 +3,12 @@
 // conventions, what I would change, evidence). A field the owner has not written says "to be added"; nothing is invented.
 // Published research posts whose refs.projects names this project are listed at the end of the engineer view; with none, the tile is left out.
 import { loadSite, previewMedia } from '../core/site.js';
+import { loadColumns, isPublicSeries } from '../core/columns.js';
 import { isPlay } from '../core/gallery.js';
-import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, footerStage, categoryOf, LOAD, badge, keepTheme, researchCard, showcaseBleed, ratingBadge, withRating, markRow } from './chapters.js';
+import { postRow, copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, footerStage, categoryOf, LOAD, badge, keepTheme, researchCard, showcaseBleed, ratingBadge, withRating, markRow } from './chapters.js';
 
 const site = await loadSite(LOAD);
+const columns = await loadColumns(site);   // already filtered by viewer (core/columns.js): a visitor gets reviewed series and episodes only
 mountChrome(site, { pageId: 'gallery' });
 mountElevator(site, []);
 const main = document.getElementById('main');
@@ -21,7 +23,7 @@ const words = {
   membersLead: { zh: '點一個看它的原始碼與說明。', en: 'Pick one for its source and README.' },
   downloads: { zh: '下載（Windows 執行檔）', en: 'Download (Windows executables)' },
   shotTodo: { zh: '截圖待補：現在這張是依名稱畫的示意圖。', en: 'Screenshots to come: this picture is drawn from the name.' },
-  noDeep: { zh: '這件作品的深潛還沒寫。', en: 'The deep dive for this project is not written yet.' },
+  noDeep: { zh: '這件作品的詳情說明還沒寫。', en: 'The details for this project are not written yet.' },
   role: { zh: '角色', en: 'Role' }, problem: { zh: '問題', en: 'The problem' }, constraints: { zh: '限制', en: 'Constraints' },
   pipeline: { zh: '一行架構', en: 'Architecture in one line' }, architecture: { zh: '邊界為何這樣切', en: 'Why the boundaries sit here' },
   hardest: { zh: '最難的一件事', en: 'The hardest part' }, decisions: { zh: '決策', en: 'Decisions' }, results: { zh: '結果', en: 'Results' },
@@ -124,12 +126,25 @@ function render() {
   show();
 }
 
-/** Research posts that name this project (refs.projects), as cards; null when there are none, so no empty tile is drawn. */
+/** The columns and writing that name this project (refs.projects), for the details page; links go to column.html (that series opened) and to
+ *  each post. Everything comes from the viewer's own lists (site.postsBy, loadColumns), so a visitor never sees an unreviewed post or series.
+ *  null when there is nothing, so no empty tile is drawn. */
 function researchTile(t, p) {
-  const posts = site.postsBy({ kind: 'research', status: 'published', project: p.slug });
-  return posts.length ? el('section', { class: 't c4 research-tile', 'aria-labelledby': 'deep-research' },
-    el('h2', { class: 'k', id: 'deep-research' }, t(copy.relatedResearch)),
-    el('div', { class: 'research-grid' }, posts.map(x => researchCard(site, x)))) : null;
+  const posts = site.postsBy({ status: 'published', project: p.slug });
+  const ids = new Set(posts.map(x => x.id));
+  const series = columns.filter(s => s.id === p.slug || s.episodes.some(e => ids.has(e.id)));
+  const loose = posts.filter(x => !x.series);
+  if (!series.length && !loose.length) return null;
+  const seriesCard = s => el('a', { class: 'li', href: `column.html?open=${encodeURIComponent(s.id)}#${encodeURIComponent(s.id)}` },
+    el('span', { class: 'grow' }, el('b', {}, t(s.title)), s.dek ? el('span', { class: 'k', style: 'display:block' }, t(s.dek)) : null),
+    !isPublicSeries(s) && badge(site, 'devOnly', 'soft dev-only'),   // developer: this series is not public yet
+    el('span', { class: 'k mono' }, t(copy.seriesEpisodesN, { n: s.episodes.filter(e => !e.planned).length })), icons.arrow());
+  return el('section', { class: 't c4 research-tile', 'aria-labelledby': 'deep-research' },
+    el('h2', { class: 'k', id: 'deep-research' }, t(copy.relatedReading)),
+    series.length ? el('div', {}, el('b', { class: 'tt' }, t(copy.sColumns)), el('div', {}, series.map(seriesCard))) : null,
+    loose.length ? el('div', { style: 'margin-top:16px' }, el('b', { class: 'tt' }, t(copy.sWriting)),
+      el('div', { class: 'research-grid' }, loose.filter(x => x.kind === 'research').map(x => researchCard(site, x))),
+      el('div', { class: 'post-list' }, loose.filter(x => x.kind !== 'research').map(x => postRow(site, x, { topics: false })))) : null);
 }
 
 function paint(children) {
