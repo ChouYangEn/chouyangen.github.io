@@ -12,9 +12,10 @@ export { el, linkAttrs, reducedMotion };
 const THEME_KEY = 'chapters-theme';   // day/night, a visitor preference remembered across visits (the key keeps its old name so earlier choices stay)
 
 /* ---------- visited posts: which ones this browser has opened (layout/post.js records; the Writing cards below read it back). Front-end only,
-   one browser's own localStorage, never sent anywhere. A read that fails (storage blocked) is treated as "nothing visited yet". ---------- */
+   one browser's own localStorage, never sent anywhere. A read that fails (storage blocked) is treated as "nothing visited yet". The column page
+   (layout/column.js) reads the same list for its episodes' "Read" mark and each series' progress. ---------- */
 const VISITED_KEY = 'visited-posts';
-const readVisited = () => { try { const v = JSON.parse(localStorage.getItem(VISITED_KEY) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+export const readVisited = () => { try { const v = JSON.parse(localStorage.getItem(VISITED_KEY) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 /** Called from a post page once it has a real post to show, so a card here knows it was opened. */
 export function markVisited(id) {
   if (!id) return;
@@ -97,9 +98,11 @@ export const copy = {
   relatedResearch: { zh: '相關研究', en: 'Related research' },
   // the column page (column.html, data/columns.json): series of research episodes in order, and the series bar on an episode's post page
   columnLead: { zh: '一個主題一個區塊：每個系列是一組照順序寫下來的深入文章，一篇接著一篇讀。', en: 'One block per theme: each series is a set of in-depth posts written in order, meant to be read one episode after another.' },
-  allSeries: { zh: '全部系列', en: 'All series' }, pickSeries: { zh: '先挑一個系列，點進去看完整內容。', en: 'Pick a series, then open it to read in full.' },
+  allSeries: { zh: '全部系列', en: 'All series' }, pickSeries: { zh: '點一個系列，就在下面展開它的單集；可以同時打開好幾個，再點一次收起。', en: 'Click a series to open its episodes below; several can be open at once, and a second click closes it.' },
   seriesKicker: { zh: '系列', en: 'Series' }, seriesOngoing: { zh: '連載中', en: 'Ongoing' }, seriesDone: { zh: '完結', en: 'Complete' },
   episodesN: { zh: '{n} 篇', en: '{n} episodes' }, publishedOfN: { zh: '已刊出 {n} 篇', en: '{n} out' },
+  readOfN: { zh: '已讀 {n}／{total}', en: 'Read {n} / {total}' }, seriesCountN: { zh: '{n} 個系列 · 已刊出 {eps} 篇', en: '{n} series · {eps} episodes out' },
+  closeSeries: { zh: '收起這個系列', en: 'Close this series' },
   noSeries: { zh: '第一個系列正在寫。', en: 'The first series is being written.' },
   epOf: { zh: '第 {n} 篇，共 {m} 篇', en: 'Ep. {n} of {m}' }, prevEp: { zh: '上一篇', en: 'Previous' }, nextEp: { zh: '下一篇', en: 'Next' },
   kindLabel: { zh: '類型', en: 'Kind' }, topicLabel: { zh: '主題', en: 'Topic' }, yearLabel: { zh: '年份', en: 'Year' }, allYears: { zh: '全部年份', en: 'All years' },

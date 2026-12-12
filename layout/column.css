@@ -1,23 +1,25 @@
-/* The column page (column.html, layout/column.js): an overview grid of small series cards above a collapsible block per series, each with a
-   numbered episode timeline; and the series bar on an episode's post page (layout/post.js). Only the site's tokens (--ink, --mute, --acc…),
+/* The column page (column.html, layout/column.js): a grid of series cards (toggle buttons) and, below it, only the series the reader opened, each
+   with a numbered episode timeline; and the series bar on an episode's post page (layout/post.js). Only the site's tokens (--ink, --mute, --acc…),
    so every theme carries it. */
 .series-overview { gap: 10px; }
 .series-overview-grid { margin-top: 4px; }
-.series-card { gap: 10px; text-decoration: none; cursor: pointer; }
+.series-card { gap: 10px; text-align: left; border: 0; font: inherit; color: var(--ink); cursor: pointer; }
+.series-card[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--acc-t), var(--shadow); }
 .series-card-title { font-size: 19px; line-height: 1.35; }
 .series-card:hover .series-card-title { color: var(--acc-t); }
 .series-card-dek { color: var(--mute); max-width: 36em; }
-.series-block { gap: 14px; scroll-margin-top: calc(var(--hdr) + 16px); padding: 0; }
-.series-summary { display: block; list-style: none; cursor: pointer; padding: var(--pad); gap: 14px; }
-.series-summary::-webkit-details-marker { display: none; }
-.series-summary::marker { content: ''; }
+.series-progress { margin-top: auto; color: var(--faint); }
+.series-progress.has-read { color: var(--mute); }
+.series-open { display: contents; }
+.series-block { gap: 14px; scroll-margin-top: calc(var(--hdr) + 16px); }
+.series-close { border: 0; background: none; padding: 0; cursor: pointer; border-radius: 50%; display: inline-flex; }
 .series-toggle { width: 22px; height: 22px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line); position: relative; }
 .series-toggle::before, .series-toggle::after { content: ''; position: absolute; top: 50%; left: 50%; background: var(--faint); transform: translate(-50%, -50%); }
 .series-toggle::before { width: 10px; height: 1.5px; }
-.series-toggle::after { width: 1.5px; height: 10px; transition: transform .2s ease; }
-.series-block[open] .series-toggle::after { transform: translate(-50%, -50%) rotate(90deg) scale(0); }
-.series-summary:hover .series-toggle { box-shadow: inset 0 0 0 1.5px var(--acc-t); }
-.series-block > .series-intro, .series-block > .ep-list { padding: 0 var(--pad) var(--pad); }
+.series-toggle::after { width: 1.5px; height: 10px; }
+.anim .series-toggle::after { transition: transform .2s ease; }
+.series-card[aria-expanded="true"] .series-toggle::after, .series-close .series-toggle::after { transform: translate(-50%, -50%) rotate(90deg) scale(0); }
+.series-card:hover .series-toggle, .series-close:hover .series-toggle { box-shadow: inset 0 0 0 1.5px var(--acc-t); }
 .series-kicker .k b { color: var(--acc-t); text-transform: uppercase; letter-spacing: .12em; font-size: 12px; }
 .series-title { font-size: 40px; max-width: 22em; }
 .series-dek { color: var(--ink); max-width: 46em; }
@@ -27,6 +29,10 @@
 .ep-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 18px; padding: 18px 0; align-items: start; }
 .ep-n { font-size: 40px; line-height: 1; font-weight: 700; color: var(--faint); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .ep-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ep-head { display: flex; align-items: baseline; gap: 10px; }
+/* read (same mark as a visited card on writing.html, chapters.css .post-card.is-visited): a small check at the end of the date line, title faded */
+.ep-read { font-size: 11.5px; color: var(--faint); margin-left: auto; }
+.ep.is-visited .ep-title { color: var(--mute); }
 .ep-title { font-size: 19px; line-height: 1.4; font-weight: 700; overflow-wrap: anywhere; }
 .ep-title .badge { margin-left: 8px; }
 a.ep-row .ep-n { color: var(--acc-t); }

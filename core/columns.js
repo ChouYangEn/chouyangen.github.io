@@ -1,5 +1,5 @@
 // 專欄（data/columns.json）的純邏輯：把系列和 data/posts.json 的文章接起來、算一篇在系列裡的位置。不碰畫面，node --test 測得到。說明見 core/README.md「專欄」。
-import { bilingual } from './posts.js';
+import { bilingual, isPublicPost } from './posts.js';
 
 export const COLUMNS_FILE = 'data/columns.json';
 export const SERIES_STATUSES = ['ongoing', 'done'];
@@ -8,17 +8,40 @@ const isObject = v => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 
 /**
  * data/columns.json ＋ 已整理好的文章（core/posts.js buildPosts）→ 網站上看得到的系列：
- * [{ id, title, dek, intro, status, episodes: [post…] }]。單集照 episodes 的順序；找不到的（草稿、打錯）跳過。
- * 標題沒有中文、或一集都沒有的系列不顯示。
+ * [{ id, title, dek, intro, status, reviewed, episodes: [post…] }]。單集照 episodes 的順序；找不到的（草稿、打錯）跳過。
+ * 標題沒有中文、或一集都沒有的系列不顯示。reviewed：系列層的選填欄位，只有寫 false 才是「還沒審」，沒寫就是已審。
  */
 export function buildColumns(raw, posts) {
   const list = isObject(raw) && Array.isArray(raw.series) ? raw.series : [];
   const byId = new Map((posts ?? []).map(p => [p.id, p]));
   return list.filter(s => isObject(s) && typeof s.id === 'string').map(s => ({
     id: s.id, title: bilingual(s.title), dek: bilingual(s.dek), intro: bilingual(s.intro),
-    status: SERIES_STATUSES.includes(s.status) ? s.status : 'ongoing',
+    status: SERIES_STATUSES.includes(s.status) ? s.status : 'ongoing', reviewed: s.reviewed !== false,
     episodes: (Array.isArray(s.episodes) ? s.episodes : []).map(id => byId.get(id)).filter(Boolean),
   })).filter(s => s.title && s.episodes.length);
+}
+
+/** 一般訪客看不看得到這個系列：系列本身沒標 reviewed: false，而且至少有一集是公開的（core/posts.js isPublicPost）。 */
+export const isPublicSeries = series => series.reviewed !== false && series.episodes.some(isPublicPost);
+
+/** 依身分過濾系列（跟 postsFor 同一套規則）：developer 全部照舊；visitor 只留公開的系列，單集也只留公開的。 */
+export const columnsFor = (columns, viewer) => viewer === 'developer' ? columns
+  : columns.filter(isPublicSeries).map(s => ({ ...s, episodes: s.episodes.filter(isPublicPost) }));
+
+/** 專欄頁展開了哪些系列：網址的 ?open=a,b（照寫的順序、去重複；不認得的代號由呼叫的人自己濾掉）。 */
+export const readOpen = search => [...new Set((new URLSearchParams(search).get('open') ?? '').split(',').map(x => x.trim()).filter(Boolean))];
+/** 把展開的系列寫回查詢字串（保留其他參數，例如 lang、dev）；一個都沒展開就拿掉 open。回傳不含「?」的字串。 */
+export function withOpen(search, ids) {
+  const q = new URLSearchParams(search);
+  if (ids.length) q.set('open', ids.join(',')); else q.delete('open');
+  return q.toString().replace(/%2C/gi, ',');
+}
+
+/** 一個系列讀了幾集：{ read, total }，只算已刊出（不是規劃中）的單集；visited 是讀過的文章代號（layout/chapters.js 的已讀紀錄）。 */
+export function readProgress(series, visited) {
+  const out = series.episodes.filter(p => !p.planned);
+  const seen = new Set(visited ?? []);
+  return { read: out.filter(p => seen.has(p.id)).length, total: out.length };
 }
 
 /** 一篇文章在哪個系列、第幾集：{ series, n（從 1 算）, total, prev, next }（前後集可能是規劃中的）；不在任何系列回傳 null。 */
@@ -33,10 +56,10 @@ export function episodeOf(columns, post) {
 /** 第幾集的標號：Ep.01。 */
 export const epLabel = n => `Ep.${String(n).padStart(2, '0')}`;
 
-/** 讀 data/columns.json 接上 site.posts（loadSite({ posts: true })）；檔案不在或壞了就是空的清單。 */
+/** 讀 data/columns.json 接上 site.posts（loadSite({ posts: true })），再依 site.viewer 過濾（columnsFor）；檔案不在或壞了就是空的清單。 */
 export async function loadColumns(site) {
   try {
     const response = await fetch(new URL(`../${COLUMNS_FILE}`, import.meta.url));
-    return response.ok ? buildColumns(await response.json(), site.posts) : [];
+    return response.ok ? columnsFor(buildColumns(await response.json(), site.posts), site.viewer) : [];
   } catch { return []; }
 }

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildColumns, episodeOf, epLabel } from '../core/columns.js';
+import { buildColumns, episodeOf, epLabel, columnsFor, isPublicSeries, readOpen, withOpen, readProgress } from '../core/columns.js';
 import { buildPosts } from '../core/posts.js';
 import { read, format, validate, validateColumns, FILES } from '../tools/content.mjs';
 
@@ -61,4 +61,28 @@ test('the site\'s own columns.json is valid, formatted, and its page sits right 
   const page = site.pages.find(p => p.id === 'column');
   assert.deepEqual([page.file, page.needs, page.label.zh, page.label.en], ['column.html', 'column', '專欄', 'Column']);
   assert.match(readFileSync('layout/chapters.js', 'utf8'), /export const SUPPORTS = \[[^\]]*'column'/);
+});
+
+test('a visitor sees only reviewed series with a public episode; the developer sees all', async () => {
+  const pub = post('a', 1, { status: 'published', date: '2026-12-01', langs: ['zh'] });
+  const hidden = post('b', 2, { status: 'published', date: '2026-12-02', langs: ['zh'], reviewed: false });
+  const posts = buildPosts({ posts: [pub, hidden, post('c', 1, { status: 'published', date: '2026-12-03', langs: ['zh'], reviewed: false })] });
+  const columns = buildColumns({ series: [series({ episodes: ['a', 'b'] }), series({ id: 'all-hidden', episodes: ['c'] }), series({ id: 'unreviewed', episodes: ['a'], reviewed: false })] }, posts);
+  assert.deepEqual(columns.map(s => [s.id, s.reviewed, isPublicSeries(s)]), [['s', true, true], ['all-hidden', true, false], ['unreviewed', false, false]]);
+  assert.equal(columnsFor(columns, 'developer'), columns);
+  const seen = columnsFor(columns, 'visitor');
+  assert.deepEqual(seen.map(s => [s.id, s.episodes.map(p => p.id)]), [['s', ['a']]]);
+  assert.equal(columns[0].episodes.length, 2);   // the developer's list is untouched
+  assert.deepEqual(validateColumns({ series: [series({ reviewed: false })] }, raw()), []);
+  assert.match(validateColumns({ series: [series({ reviewed: 'no' })] }, raw()).join('\n'), /reviewed 只能是 true 或 false/);
+});
+
+test('the open series live in ?open=a,b and read progress counts published episodes only', () => {
+  assert.deepEqual(readOpen('?open=a,b,a,,%20c'), ['a', 'b', 'c']);
+  assert.deepEqual(readOpen(''), []);
+  assert.equal(withOpen('?lang=en&open=x', ['a', 'b']), 'lang=en&open=a,b');
+  assert.equal(withOpen('?lang=en&open=x', []), 'lang=en');
+  const s = { episodes: [{ id: 'a' }, { id: 'b' }, { id: 'c', planned: true }] };
+  assert.deepEqual(readProgress(s, ['a', 'c', 'zz']), { read: 1, total: 2 });
+  assert.deepEqual(readProgress(s, null), { read: 0, total: 2 });
 });
