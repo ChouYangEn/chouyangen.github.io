@@ -37,7 +37,9 @@ el('a', linkAttrs(site, project.repo), site.t('source'));   // 也可以給網�
 - 生命週期：換頁、開新分頁都保持；關掉所有分頁再開網站就回 visitor。做法是心跳：開發者模式下每頁每 3 秒（和 pagehide、切回前景時）寫 `dev-mode-seen`，載入時最後心跳超過 30 分鐘就關旗標（`heartbeat(now)`／`expireIfStale(now)`）。
 - 切換時 window 發 `viewer-change`（detail 是新身分），別的分頁也會跟著發；`onViewerChange(fn)` 訂閱，回傳取消函式。
 - 只給開發者看的區塊一律這樣寫，切換時自動重畫、不用重載：`viewerRender(v => { node.hidden = v !== 'developer'; })`。
-- 文章（sample、`reviewed: false`）在 `loadSite` 時就依身分濾好；切換時若真的有這種文章會整頁重載（後備）。
+- 文章在 `loadSite` 時就依身分濾好（`core/posts.js` 的 `postsFor(posts, viewer)`：visitor 只有 `isPublicPost` 的，也就是不是 sample、`reviewed` 不是 false；developer 全部），`site.posts`、`site.postsBy()`、專欄、主題與每一個文章數字都從這裡來。`site.viewer` 是載入時的身分，`site.isPublicPost(post)` 判斷一篇 visitor 看不看得到。
+- 身分一變（這一頁、別的分頁、上一頁從快取回來時已經換了）每一頁都整頁重新載入，所以畫面只要照 `site.viewer` 畫一次。`?dev=` 在任何人訂閱前就處理完、網址也清掉，重載後身分和 `site.viewer` 相同，不會一直重載。
+- 開發者看得到差別：visitor 看不到的文章在卡片上有「僅開發者可見」徽章（`layout/chapters.js` 的 `devBadge`），文章數字旁有「開發者：全部 N／公開 M」（`devCounts`，visitor 是 null、不畫）。
 
 ## 版面與主題（2026-12-07 定案）
 

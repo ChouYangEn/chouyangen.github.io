@@ -2,7 +2,7 @@
 // the work, the writing (published, then planned), the learning path in order, and the last ten log lines. Every block is left out when empty.
 // A topic that is not public (show: auto with no real content yet) says it is still being prepared, with a way back.
 import { loadSite } from '../core/site.js';
-import { copy, el, icons, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, badge, postRow, logRow, workCard, keepTheme } from './chapters.js';
+import { copy, el, icons, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, badge, devCounts, postRow, logRow, workCard, keepTheme } from './chapters.js';
 
 const site = await loadSite(LOAD);
 mountChrome(site, { pageId: null });
@@ -20,8 +20,10 @@ function render() {
       el('p', {}, el('a', { class: 'pill pill-dark', href: 'index.html' }, t(copy.backHome))))]);
   }
   document.title = `${site.name} — ${t(topic.label)}`;
+  const devNote = devCounts(site, topic.posts);   // developer only: all vs public posts in this topic
   const head = el('section', { class: 't c4 post-head', 'aria-labelledby': 'topic-h' },
     el('span', { class: 'k' }, t(copy.sTopics), ' · ', t(copy.topicN, { n: topic.count })),
+    devNote && el('span', { class: 'k dev-counts' }, `${t(copy.sWriting)} · ${devNote}`),
     el('h1', { class: 'h-page', id: 'topic-h' }, t(topic.label), topic.draft ? badge(site, 'draft', 'dashed') : null),
     topic.line && el('p', { class: 'topic-line' }, t(topic.line)),
     topic.intro ? el('p', { class: 'lead' }, t(topic.intro)) : el('span', { class: 'todo-note' }, t(copy.introTodo)));

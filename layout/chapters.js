@@ -106,6 +106,8 @@ export const copy = {
   noPosts: { zh: '這個條件下還沒有文章。', en: 'No posts match yet.' },
   // the developer-mode banner (mountDevBanner)
   devBanner: { zh: '開發者模式', en: 'Developer mode' }, devLeave: { zh: '離開', en: 'Leave' },
+  // what only the developer sees (devOnly, devCounts): a quiet badge on posts a visitor cannot see, and all-vs-public beside the counts
+  devOnly: { zh: '僅開發者可見', en: 'Developer only' }, devCounts: { zh: '開發者：全部 {all}／公開 {pub}', en: 'Developer: all {all} / public {pub}' },
   // post page
   onlyIn: { zh: '這篇目前只有{lang}。', en: 'This post is only in {lang} for now.' }, langName: { zh: { zh: '中文', en: 'Chinese' }, en: { zh: '英文', en: 'English' } },
   bodyMissing: { zh: '這篇的內容還沒放上來。', en: 'The text of this post is not up yet.' },
@@ -935,6 +937,11 @@ export const topicName = (site, id) => { const x = site.topic(id); return x ? si
 export const postHref = post => `post.html?id=${post.hash ?? post.id}`;   // 網址用短 hash；舊的 ?id=<代號> 照樣開得起來
 /** "Chinese only" when the English page is showing borrowed Chinese text. */
 const zhOnly = (site, text) => site.lang === 'en' && text?.enMissing ? badge(site, 'zhOnly', 'soft') : null;
+/** "Developer only" on a post a visitor cannot see (sample, reviewed: false); such posts only reach the developer's page (core/site.js), so a
+    visitor never sees this badge. */
+export const devBadge = (site, post) => post && !site.isPublicPost(post) ? badge(site, 'devOnly', 'soft dev-only') : null;
+/** Beside a count of posts, for the developer only: "Developer: all N / public M" (null for a visitor, whose list is already the public one). */
+export const devCounts = (site, posts) => site.viewer === 'developer' ? site.t(copy.devCounts, { all: posts.length, pub: posts.filter(site.isPublicPost).length }) : null;
 
 /** One post in a list: title, a line of summary, kind · topics · date. Planned posts are faded and are not links. */
 export function postRow(site, post, { topics = true, summary = true } = {}) {
@@ -943,7 +950,7 @@ export function postRow(site, post, { topics = true, summary = true } = {}) {
   const parts = [
     el('span', { class: 'post-title' }, t(post.title), zhOnly(site, post.title)),
     summary && post.summary && el('span', { class: 'p post-sum' }, t(post.summary)),
-    el('span', { class: 'post-meta' }, el('span', { class: 'k' }, meta), post.sample && badge(site, 'sample'), post.planned && badge(site, 'planned', 'soft'))];
+    el('span', { class: 'post-meta' }, el('span', { class: 'k' }, meta), post.sample && badge(site, 'sample'), devBadge(site, post), post.planned && badge(site, 'planned', 'soft'))];
   return post.planned ? el('div', { class: 'post-row is-planned' }, ...parts) : el('a', { class: 'post-row', href: postHref(post) }, ...parts);
 }
 
@@ -962,7 +969,7 @@ export function postCard(site, post, episode = null) {
   const parts = [
     el('span', { class: 'post-card-head', 'data-visited-label': visited ? t(copy.visitedBadge) : null },
       el('span', { class: `icon-box sm kind-${post.kind}`, 'aria-hidden': 'true' }, kindIcon(post.kind)),
-      el('span', { class: 'k' }, kindOf(site, post)), post.sample && badge(site, 'sample'), post.planned && badge(site, 'planned', 'soft')),
+      el('span', { class: 'k' }, kindOf(site, post)), post.sample && badge(site, 'sample'), devBadge(site, post), post.planned && badge(site, 'planned', 'soft')),
     seriesTag,
     el('span', { class: 'post-title' }, t(post.title), zhOnly(site, post.title)),
     post.summary && el('span', { class: 'p post-sum' }, t(post.summary)),
@@ -978,7 +985,7 @@ export function researchCard(site, post) {
   const t = k => site.t(k);
   const meta = [post.topics.map(id => topicName(site, id)).join(site.lang === 'zh' ? '、' : ', '), post.date].filter(Boolean).join(' · ');
   return el('a', { class: 'research-card', href: postHref(post) },
-    el('span', { class: 'post-meta' }, el('span', { class: 'k' }, kindOf(site, post)), post.adr && badge(site, 'adrBadge', 'dashed'), post.sample && badge(site, 'sample')),
+    el('span', { class: 'post-meta' }, el('span', { class: 'k' }, kindOf(site, post)), post.adr && badge(site, 'adrBadge', 'dashed'), post.sample && badge(site, 'sample'), devBadge(site, post)),
     el('span', { class: 'post-title' }, t(post.title), zhOnly(site, post.title)),
     post.summary && el('span', { class: 'p post-sum' }, t(post.summary)),
     post.adr && el('span', { class: 'p research-decision' }, el('b', {}, t(copy.adrDecision), site.lang === 'zh' ? '：' : ': '), t(post.adr.decision)),
@@ -1016,9 +1023,10 @@ export function logRow(site, entry, { date = true } = {}) {
     date && el('span', { class: 'k mono', title: entry.approx ? site.t(copy.approxDate) : null }, entry.approx ? `~${entry.date.slice(0, 7)}` : entry.date));
 }
 
-/** The intro tile at the top of the new pages: a small label, the page title, a lead line. */
-export const introTile = (site, { label, title, lead, id = 'page-h', cls = 'c4' }) => el('section', { class: `t ${cls} intro-tile`, 'aria-labelledby': id },
-  label && el('span', { class: 'k' }, label), el('h1', { class: 'h-page', id }, title), lead && el('p', { class: 'lead' }, lead));
+/** The intro tile at the top of the new pages: a small label, the page title, a lead line, and the developer's all-vs-public note (devCounts). */
+export const introTile = (site, { label, title, lead, id = 'page-h', cls = 'c4', devNote = null }) => el('section', { class: `t ${cls} intro-tile`, 'aria-labelledby': id },
+  label && el('span', { class: 'k' }, label), el('h1', { class: 'h-page', id }, title), lead && el('p', { class: 'lead' }, lead),
+  devNote && el('p', { class: 'k dev-counts' }, devNote));
 /** A row of filter chips; value is the current id ('' is "all"). */
 export function chipRow(site, { label, items, value, onPick }) {
   return el('div', { class: 'chips', role: 'group', 'aria-label': label }, items.map(x =>

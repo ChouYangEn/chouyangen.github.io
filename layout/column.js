@@ -5,7 +5,7 @@
 // series bar on a post links back to; visiting that anchor (or an overview card) opens the matching block and scrolls it into view.
 import { loadSite } from '../core/site.js';
 import { loadColumns, epLabel } from '../core/columns.js';
-import { copy, el, mountChrome, mountElevator, stage, reveal, footerStage, blocksFor, LOAD, badge, postHref, introTile, keepTheme } from './chapters.js';
+import { copy, el, mountChrome, mountElevator, stage, reveal, footerStage, blocksFor, LOAD, badge, devBadge, devCounts, postHref, introTile, keepTheme } from './chapters.js';
 
 const site = await loadSite(LOAD);
 const columns = await loadColumns(site);
@@ -23,7 +23,7 @@ function episode(post, n) {
       el('span', { class: 'k mono' }, epLabel(n), post.date && ` · ${post.date}`),
       el('span', { class: 'ep-title' }, t(post.title), site.lang === 'en' && post.title.enMissing ? badge(site, 'zhOnly', 'soft') : null),
       post.summary && el('span', { class: 'p' }, t(post.summary)),
-      (post.planned || post.sample) && el('span', { class: 'post-meta' }, post.sample && badge(site, 'sample'), post.planned && badge(site, 'planned', 'soft')))];
+      (post.planned || !site.isPublicPost(post)) && el('span', { class: 'post-meta' }, post.sample && badge(site, 'sample'), devBadge(site, post), post.planned && badge(site, 'planned', 'soft')))];
   return el('li', { class: `ep${post.planned ? ' is-planned' : ''}` },
     post.planned ? el('div', { class: 'ep-row' }, ...parts) : el('a', { class: 'ep-row', href: postHref(post) }, ...parts));
 }
@@ -34,7 +34,7 @@ function seriesCard(series) {
   const t = (k, v) => site.t(k, v);
   return el('a', { class: 't c2 series-card', href: `#${series.id}`, onclick: () => { const d = document.getElementById(series.id); if (d) d.open = true; } },
     el('div', { class: 'row between series-kicker' },
-      el('span', { class: 'k' }, t(copy.episodesN, { n: series.episodes.length })),
+      el('span', { class: 'k', title: devCounts(site, series.episodes) }, t(copy.episodesN, { n: series.episodes.length })),
       badge(site, series.status === 'done' ? 'seriesDone' : 'seriesOngoing', series.status === 'done' ? '' : 'dashed')),
     el('b', { class: 'series-card-title' }, t(series.title)),
     series.dek && el('p', { class: 'p series-card-dek' }, t(series.dek)));
@@ -48,7 +48,7 @@ function seriesBlock(series) {
   return el('details', { class: 't c4 series-block', id: series.id },
     el('summary', { class: 'series-summary' },
       el('div', { class: 'row between series-kicker' },
-        el('span', { class: 'k' }, el('b', {}, t(copy.seriesKicker)), ' · ', t(copy.episodesN, { n: series.episodes.length }), out ? ` · ${t(copy.publishedOfN, { n: out })}` : ''),
+        el('span', { class: 'k', title: devCounts(site, series.episodes) }, el('b', {}, t(copy.seriesKicker)), ' · ', t(copy.episodesN, { n: series.episodes.length }), out ? ` · ${t(copy.publishedOfN, { n: out })}` : ''),
         el('span', { class: 'row gap-10 series-kicker-right' },
           badge(site, series.status === 'done' ? 'seriesDone' : 'seriesOngoing', series.status === 'done' ? '' : 'dashed'),
           el('span', { class: 'series-toggle', 'aria-hidden': 'true' }))),
@@ -63,7 +63,7 @@ function render() {
   const label = page ? t(page.label) : t(copy.seriesKicker);
   document.title = `${site.name} — ${label}`;
   main.replaceChildren(stage(4, { id: 'column-stage', plain: true, children: [el('div', { class: 'grid grid-auto', style: 'padding-top:24px' },
-    introTile(site, { label, title: label, lead: t(copy.columnLead) }),
+    introTile(site, { label, title: label, lead: t(copy.columnLead), devNote: devCounts(site, columns.flatMap(s => s.episodes).filter(p => !p.planned)) }),
     ...(columns.length ? [
       el('section', { class: 't c4 series-overview', 'aria-labelledby': 'series-overview-h' },
         el('h2', { class: 'h-sec', id: 'series-overview-h' }, t(copy.allSeries)),

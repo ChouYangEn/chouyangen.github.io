@@ -5,7 +5,7 @@
 // and any post that belongs to a column series (its `series` field) have their own page (column.html), so they are not repeated here.
 import { loadSite } from '../core/site.js';
 import { loadColumns, episodeOf } from '../core/columns.js';
-import { copy, el, mountChrome, mountElevator, stage, reveal, footerStage, blocksFor, LOAD, postCard, introTile, chipRow, queryParam, setQuery, keepTheme } from './chapters.js';
+import { copy, el, mountChrome, mountElevator, stage, reveal, footerStage, blocksFor, LOAD, devCounts, postCard, introTile, chipRow, queryParam, setQuery, keepTheme } from './chapters.js';
 
 const site = await loadSite(LOAD);
 const columns = await loadColumns(site);
@@ -42,7 +42,7 @@ function render() {
 
   const card = p => postCard(site, p, episodeOf(columns, p));
   const section = (id, title, line, list, cls = '') => [
-    el('div', { class: 'sec-h topic-h', id }, el('div', { class: 'stack' }, el('h2', { class: 'h-sec' }, title), line ? el('p', { class: 'p topic-line' }, line) : null), el('span', { class: 'k' }, t(copy.postsN, { n: list.length }))),
+    el('div', { class: 'sec-h topic-h', id }, el('div', { class: 'stack' }, el('h2', { class: 'h-sec' }, title), line ? el('p', { class: 'p topic-line' }, line) : null), el('span', { class: 'k', title: devCounts(site, list) }, t(copy.postsN, { n: list.length }))),
     el('div', { class: `c4 post-grid${cls}` }, list.map(card))];
 
   // 'topic': the sections as before (the topic asked for first, then by number of posts; "other" last among equals).
@@ -72,7 +72,7 @@ function render() {
   const plannedPart = shownPlanned.length ? section('planned', t(copy.plannedTitle), null, shownPlanned, ' is-planned') : [];
 
   main.replaceChildren(stage(4, { id: 'writing-stage', plain: true, children: [el('div', { class: 'grid grid-auto', style: 'padding-top:24px' },
-    introTile(site, { label: t(copy.sWriting), title: t(copy.writingTitle), lead: t(copy.writingLead) }),
+    introTile(site, { label: t(copy.sWriting), title: t(copy.writingTitle), lead: t(copy.writingLead), devNote: devCounts(site, published) }),
     chips, sortBar, empty, ...sections, ...plannedPart, ...blocksFor(site, page))] }));
   document.querySelector('footer.lv')?.remove();
   main.after(footerStage(site));
