@@ -15,6 +15,8 @@ const put = (path, text = 'x') => { mkdirSync(dirname(join(root, path)), { recur
 mkdirSync(join(root, 'data'));
 for (const f of ['site.json', 'lab-projects.json']) copyFileSync(join('data', f), join(root, 'data', f));
 // 設定檔用到的本地檔案，放一個假的就好。
+const sitePhoto = JSON.parse(readFileSync(join('data', 'site.json'), 'utf8')).photo;
+if (sitePhoto) put(sitePhoto);
 for (const p of read('projects').projects) {
   const own = [p.url, p.cover, p.preview?.src, p.preview?.poster, typeof p.icon === 'string' ? p.icon : null,
     ...(p.members ?? []).flatMap(m => [m.url, m.image, typeof m.icon === 'string' ? m.icon : null])];

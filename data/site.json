@@ -1,7 +1,7 @@
 {
   "name": "Chou YangEn",
   "github": "https://github.com/ChouYangEn",
-  "photo": null,
+  "photo": "assets/photo/portrait.webp",
   "pages": [
     { "id": "home", "file": "index.html", "label": { "zh": "首頁", "en": "Home" }, "show": true },
     { "id": "journey", "file": "journey.html", "label": { "zh": "經歷", "en": "Journey" }, "show": true },
