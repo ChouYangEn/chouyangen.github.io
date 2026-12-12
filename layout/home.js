@@ -4,7 +4,8 @@
 // this week, the latest log lines, big numbers) → Goal (contact and footer). A stage with nothing to show is left out and the stage numbers close up;
 // background lives on the About page. Everything comes from the shared data; where the owner has not filled something in, the tile says so instead of inventing.
 import { loadSite } from '../core/site.js';
-import { devOnly, copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, stageTag, reveal, heatMap, iconBox, workCard, workCardWide, mountPeek, blocksFor, goalStage,
+import { isWritingPost, isColumnPost } from '../core/posts.js';
+import { reducedMotion, devOnly, copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, stageTag, reveal, heatMap, iconBox, workCard, workCardWide, mountPeek, blocksFor, goalStage,
   latestFirst, extra, LOAD, badge, devCounts, postRow, logRow } from './chapters.js';
 import { playActivityTile, keepPlayActivity } from './play-activity.js';
 
@@ -66,15 +67,50 @@ function render() {
     site.photo ? el('img', { class: 'fill', src: site.photo, alt: '' }) : el('span', { class: 'photo-ph', 'aria-hidden': 'true' }, placeholderPortrait()),
     el('span', { class: 'cap' }, el('b', {}, site.photo ? site.name : [el('span', { class: 'dev-only' }, t(copy.photoTodo)), el('span', { class: 'visitor-only' }, site.name)]), el('span', { class: 'k' }, t(copy.photoCap))));
   // two counts: things made, and posts written (only once there is one; the viewer's own list, see published above)
-  const countTile = (href, label, n, unit, note, dev = null) => el('a', { class: 't count', href, title: dev },
-    el('span', { class: 'count-mark', 'aria-hidden': 'true' }, icons.grid()),
-    el('span', { class: 'k' }, label),
-    el('span', { class: 'num' }, el('span', { 'data-count': String(n) }, nf(n)), el('span', { class: 'unit' }, unit)),
-    note && el('span', { class: 'p', style: 'font-size:14px' }, note),
-    dev && el('span', { class: 'k dev-counts' }, dev));
   // the grid: the hero (2 × 2), the two counts stacked in the third column, the photo (two rows) in the fourth; one count alone takes both rows
-  const counts = [countTile('gallery.html', t(copy.madeThings), site.projects.length, t(copy.piece), t(copy.countNote)),
-    published.length ? countTile('writing.html', t(copy.madePosts), published.length, t(copy.postUnit), null, devNote) : null].filter(Boolean);
+  // the count tiles are widget stacks: pages that swipe sideways (scroll-snap; touch, trackpad, or the dots). A page with nothing in it is left out.
+  const stackTile = pages => {
+    pages = pages.filter(pg => pg.n > 0);
+    if (!pages.length) return null;
+    const page = pg => el('a', { class: 'count-page', href: pg.href },
+      el('span', { class: 'k' }, pg.label),
+      el('span', { class: 'num' }, el('span', { 'data-count': String(pg.n) }, nf(pg.n)), el('span', { class: 'unit' }, pg.unit)),
+      pg.note && el('span', { class: 'p', style: 'font-size:14px' }, pg.note),
+      pg.dev && el('span', { class: 'k dev-counts' }, pg.dev));
+    const track = el('div', { class: 'count-track' }, pages.map(page));
+    const dots = pages.length > 1 ? el('div', { class: 'count-dots', role: 'tablist' }, pages.map((pg, k) =>
+      el('button', { type: 'button', role: 'tab', 'aria-label': pg.label, 'aria-selected': String(k === 0),
+        onclick: () => track.scrollTo({ left: k * track.clientWidth, behavior: reducedMotion() ? 'instant' : 'smooth' }) }))) : null;
+    if (dots) track.addEventListener('scroll', () => {
+      const k = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+      [...dots.children].forEach((d, n) => d.setAttribute('aria-selected', String(n === k)));
+    }, { passive: true });
+    const tile = el('div', { class: 't count count-stack' }, el('span', { class: 'count-mark', 'aria-hidden': 'true' }, icons.grid()), track, dots);
+    // like a widget stack it turns by itself every few seconds; a hand on it (hover, focus, touch) holds it, and it goes on 8 s after
+    if (pages.length > 1 && !reducedMotion()) {
+      let held = 0;
+      const hold = () => { held = Date.now() + 8000; };
+      ['pointerenter', 'pointerdown', 'focusin', 'wheel', 'touchstart'].forEach(ev => tile.addEventListener(ev, hold, { passive: true }));
+      tile.addEventListener('pointerleave', () => { held = Date.now() + 3000; });
+      const turn = setInterval(() => {
+        if (!tile.isConnected) return clearInterval(turn);
+        if (document.hidden || Date.now() < held) return;
+        const k = (Math.round(track.scrollLeft / Math.max(1, track.clientWidth)) + 1) % pages.length;
+        track.scrollTo({ left: k * track.clientWidth, behavior: 'smooth' });
+      }, 5000);
+    }
+    return tile;
+  };
+  // works: what is made, and what is coming (site.json upcomingWorks + upcoming games, shown at the end of gallery.html)
+  const coming = [...(site.upcomingWorks ?? []), ...(site.upcoming ?? [])];
+  // posts split the same way as the pages they live on: articles (writing.html) and column episodes (column.html)
+  const articles = published.filter(isWritingPost), columnPosts = published.filter(isColumnPost);
+  const counts = [
+    stackTile([{ href: 'gallery.html', label: t(copy.madeThings), n: site.projects.length, unit: t(copy.piece), note: t(copy.countNote) },
+      { href: 'gallery.html#upcoming', label: t(copy.sComing), n: coming.length, unit: t(copy.piece) }]),
+    stackTile([{ href: 'writing.html', label: t(copy.sArticles), n: articles.length, unit: t(copy.postUnit), dev: devCounts(site, articles) },
+      { href: 'column.html', label: t(copy.sColumns), n: columnPosts.length, unit: t(copy.postUnit), dev: devCounts(site, columnPosts) }]),
+  ].filter(Boolean);
   if (counts.length === 1) counts[0].classList.add('r2');
   const s1 = stage(1, { id: at('start').id, children: [
     el('div', { class: 'lv-head' }, stageTag(site, 1, at('start').name)),

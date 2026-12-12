@@ -53,6 +53,9 @@ export function buildPosts(raw) {
 /** 一般瀏覽者看得到的文章：不是範例（sample），而且站長審過（reviewed: true）。全站唯一的公開規則。 */
 export const isPublicPost = post => !post.sample && post.reviewed === true;
 /** 依身分給文章（core/dev-mode.js 的 getViewer）：'developer' 全部，其他（visitor）只有公開的。全站的文章清單與數字都從這裡來。 */
+/** 文章與專欄分開算：專欄＝排進系列的單集（series 欄位，column.html）；文章＝其餘、不是研究文的（writing.html）。 */
+export const isColumnPost = post => Boolean(post.series);
+export const isWritingPost = post => post.kind !== 'research' && !post.series;
 export const postsFor = (posts, viewer) => viewer === 'developer' ? posts : posts.filter(isPublicPost);
 
 /**
