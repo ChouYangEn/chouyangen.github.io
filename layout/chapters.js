@@ -935,6 +935,8 @@ export function goalStage(site, n = 6) {
 /* ---------- writing, log and topics: the pieces the new pages share ---------- */
 /** A small label that marks unfinished content: draft, sample, planned, Chinese only. Always visible, never only a colour. */
 export const badge = (site, key, cls = '') => el('span', { class: `badge${cls ? ` ${cls}` : ''}` }, site.t(copy[key]));
+/** Mark a node as developer-only (hidden from visitors by CSS, see .dev-only in chapters.css). */
+export const devOnly = node => { node.classList.add('dev-only'); return node; };
 export const kindOf = (site, post) => site.t(copy.kinds[post.kind] ?? { zh: post.kind, en: post.kind });
 export const topicName = (site, id) => { const x = site.topic(id); return x ? site.t(x.label) : id; };
 export const postHref = post => `post.html?id=${post.hash ?? post.id}`;   // 網址用短 hash；舊的 ?id=<代號> 照樣開得起來

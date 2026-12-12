@@ -28,14 +28,14 @@ site.onLang(() => {
   const hero = el('section', { class: 't c2 r2 me-hero', 'aria-labelledby': 'me-h' },
     el('span', { class: 'k row gap-8' }, el('span', { class: 'dot live' }), t(copy.nav.journey)),
     el('h1', { class: 'h-page', id: 'me-h' }, site.name),
-    site.identity?.text && el('p', { class: 'role' }, t(site.identity.text), site.identity.draft ? el('span', { class: 'badge dashed', style: 'margin-left:10px' }, t(copy.draft)) : null),
+    site.identity?.text && el('p', { class: 'role' }, t(site.identity.text), site.identity.draft ? el('span', { class: 'badge dashed dev-only', style: 'margin-left:10px' }, t(copy.draft)) : null),
     el('p', { class: 'lead' }, t(site.intro)),
     el('div', { class: 'actions', style: 'margin-top:auto' },
       el('a', { class: 'pill pill-dark', ...linkAttrs(site, site.github) }, icons.github(), 'GitHub', el('span', { class: 'ext-mark' })),
       el('a', { class: 'pill pill-line', href: 'gallery.html' }, t(copy.seeWall), icons.arrow())));
   const photo = el('div', { class: 't t-img r2 photo', role: 'img', 'aria-label': site.photo ? site.name : t(copy.photoTodo) },
     site.photo ? el('img', { class: 'fill', src: site.photo, alt: '' }) : el('span', { class: 'photo-ph' }, portrait()),
-    !site.photo && el('span', { class: 'cap' }, el('b', {}, t(copy.photoTodo))));
+    !site.photo && el('span', { class: 'cap dev-only' }, el('b', {}, t(copy.photoTodo))));
   // the viewer's own list (core/site.js): public posts for a visitor, all of them for the developer, with "all N / public M" beside it
   const published = site.postsBy({ status: 'published' });
   const devNote = devCounts(site, published);

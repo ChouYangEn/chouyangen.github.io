@@ -4,7 +4,7 @@
 // this week, the latest log lines, big numbers) → Goal (contact and footer). A stage with nothing to show is left out and the stage numbers close up;
 // background lives on the About page. Everything comes from the shared data; where the owner has not filled something in, the tile says so instead of inventing.
 import { loadSite } from '../core/site.js';
-import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, stageTag, reveal, heatMap, iconBox, workCard, workCardWide, mountPeek, blocksFor, goalStage,
+import { devOnly, copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, stageTag, reveal, heatMap, iconBox, workCard, workCardWide, mountPeek, blocksFor, goalStage,
   latestFirst, extra, LOAD, badge, devCounts, postRow, logRow } from './chapters.js';
 import { playActivityTile, keepPlayActivity } from './play-activity.js';
 
@@ -56,7 +56,7 @@ function render() {
       site.photo ? el('img', { class: 'avatar', src: site.photo, alt: '', width: 56, height: 56 }) : el('span', { class: 'avatar-ph', 'aria-hidden': 'true' }, site.name.trim().charAt(0)),
       doing),
     el('h1', { class: 'h-hero', id: 'hero-h' }, `${t(copy.hi)} `, el('span', { class: 'acc' }, site.name), el('br'),
-      identity ?? intro[0] ?? '', identity && site.identity.draft ? badge(site, 'draft', 'dashed') : null),
+      identity ?? intro[0] ?? '', identity && site.identity.draft ? devOnly(badge(site, 'draft', 'dashed')) : null),
     el('p', { class: 'p small' }, identity ? t(site.intro) : intro.slice(1).join(' ')),
     el('div', { class: 'hero-actions' },
       el('a', { class: 'pill pill-dark', href: '#contact' }, t(copy.contactMe)),
@@ -64,7 +64,7 @@ function render() {
       el('span', { class: 'socials' }, el('a', { class: 'pill pill-line pill-ic', ...linkAttrs(site, site.github), 'aria-label': 'GitHub' }, icons.github()))));
   const photo = el('a', { class: 't t-img r2 photo home-photo', href: 'journey.html', 'aria-label': site.photo ? `${site.name} · ${t(copy.photoCap)}` : `${t(copy.photoTodo)} · ${t(copy.photoCap)}` },
     site.photo ? el('img', { class: 'fill', src: site.photo, alt: '' }) : el('span', { class: 'photo-ph', 'aria-hidden': 'true' }, placeholderPortrait()),
-    el('span', { class: 'cap' }, el('b', {}, site.photo ? site.name : t(copy.photoTodo)), el('span', { class: 'k' }, t(copy.photoCap))));
+    el('span', { class: 'cap' }, el('b', {}, site.photo ? site.name : [el('span', { class: 'dev-only' }, t(copy.photoTodo)), el('span', { class: 'visitor-only' }, site.name)]), el('span', { class: 'k' }, t(copy.photoCap))));
   // two counts: things made, and posts written (only once there is one; the viewer's own list, see published above)
   const countTile = (href, label, n, unit, note, dev = null) => el('a', { class: 't count', href, title: dev },
     el('span', { class: 'count-mark', 'aria-hidden': 'true' }, icons.grid()),
@@ -90,8 +90,8 @@ function render() {
       .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))[0] ?? (tp.projects[0] && { date: null, label: t(tp.projects[0].title), kind: t(copy.s2) });
     return el('a', { class: `t topic-tile${topics.length === 1 ? ' c4' : topics.length === 2 ? ' c2' : ''}`, href: `topic.html?id=${tp.id}`, 'aria-label': `${t(copy.topicOpen)}：${t(tp.label)}` },
       el('span', { class: 'k', title: devCounts(site, tp.posts) }, t(copy.topicN, { n: tp.count })),
-      el('b', { class: 'tt' }, t(tp.label), tp.draft ? badge(site, 'draft', 'dashed') : null),
-      tp.line ? el('p', { class: 'topic-line' }, t(tp.line)) : el('span', { class: 'todo-note' }, t(copy.introTodo)),
+      el('b', { class: 'tt' }, t(tp.label), tp.draft ? devOnly(badge(site, 'draft', 'dashed')) : null),
+      tp.line ? el('p', { class: 'topic-line' }, t(tp.line)) : el('span', { class: 'todo-note dev-only' }, t(copy.introTodo)),
       el('div', { class: 'topic-latest' }, el('span', { class: 'k' }, newest ? `${t(copy.topicLatest)} · ${newest.kind}${newest.date ? ` · ${newest.date}` : ''}` : t(copy.nothingYet)), newest && el('b', {}, newest.label)));
   };
   const sTopics = at('topics') && stage(at('topics').n, { id: at('topics').id, children: [el('div', { class: 'grid grid-auto' },
