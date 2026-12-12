@@ -1090,5 +1090,13 @@
       "titleCard": true
     }
   ],
-  "upcomingWorks": []
+  "upcomingWorks": [],
+  "activity": {
+    "now": {
+      "text": { "zh": "KaraStrum、MuSheefacT 和書籤整理器", "en": "KaraStrum, MuSheefacT and Bookmark Tagger" },
+      "since": "2026-12-12",
+      "until": "2026-12-31"
+    },
+    "focus": ["karastrum", "musheefact", "bookmark-tagger"]
+  }
 }

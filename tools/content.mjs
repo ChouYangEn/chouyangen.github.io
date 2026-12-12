@@ -5,7 +5,7 @@ import { join, resolve, dirname, sep } from 'node:path';
 import { isUtf8 } from 'node:buffer';
 import { randomBytes } from 'node:crypto';
 import { DATE, NOW, inOrder } from '../core/journey.js';
-import { SCHEMA, DAY, REPO, ITEM_ID, MAX_ITEMS, weekRange, repoOf } from '../core/activity.js';
+import { SCHEMA, DAY, REPO, ITEM_ID, MAX_ITEMS, MAX_FOCUS, weekRange, repoOf } from '../core/activity.js';
 import { KINDS, STATUSES, LANGS, ADR_KEYS } from '../core/posts.js';
 import { SHOW } from '../core/topics.js';
 import { parseMarkdown, quotedText, headings, textLength, safeHref, safeSrc } from '../core/markdown.js';
@@ -331,6 +331,11 @@ function validateActivitySettings(site, data, errors) {
     weeks.add(w.week);
     bad(both(w.text), `${at}：中文和英文都要填`);
   }
+  const slugs = new Set(data.projects.map(p => p?.slug));
+  const focus = strings(a.focus, '最近在忙');
+  for (const slug of focus) bad(slugs.has(slug), `最近動態：最近在忙的「${slug.slice(0, 80)}」不是作品的代號`);
+  bad(new Set(focus).size === focus.length, '最近動態：最近在忙有重複的作品');
+  bad(focus.length <= MAX_FOCUS, `最近動態：最近在忙最多 ${MAX_FOCUS} 件（現在 ${focus.length} 件）`);
   for (const key of ['hide', 'pin']) {
     for (const id of strings(a[key], key === 'hide' ? '藏起來的項目' : '釘選的項目')) {
       bad(ITEM_ID.test(id), `最近動態：${key === 'hide' ? '藏起來' : '釘選'}的項目「${id.slice(0, 80)}」格式不對`);

@@ -313,6 +313,16 @@ a.doing:hover .doing-text { color: var(--ink); }
 .here-list .list { display: flex; flex-direction: column; justify-content: space-evenly; flex: 1; margin-top: 8px; }
 .here-list .li { font-size: 15px; line-height: 1.5; font-weight: 600; padding: 14px 0; }
 .here-list .li .icon-box { width: 36px; height: 36px; border-radius: 10px; font-size: 14px; }
+/* 最近在忙 (activity.focus): beside it the log tile takes two rows (.log.r2) on the four-column grid only */
+.focus-list .list { display: flex; flex-direction: column; justify-content: space-evenly; flex: 1; margin-top: 4px; }
+.focus-row { color: inherit; text-decoration: none; padding: 12px 0; }
+.focus-row .icon-box { width: 36px; height: 36px; border-radius: 10px; font-size: 14px; flex: none; }
+.focus-txt { display: flex; flex-direction: column; gap: 2px; }
+.focus-line { font-size: 13.5px; line-height: 1.45; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.focus-when { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; white-space: nowrap; font-family: var(--mono); font-weight: 600; flex: none; }
+.focus-tag { font-weight: 500; opacity: .8; }
+@media (max-width: 900px) { .grid > .log.r2 { grid-row: auto; } }
+@media (max-width: 600px) { .focus-row b { white-space: normal; } }
 .stats { justify-content: space-between; gap: 14px; }
 .stats .num { font-size: 40px; }
 .stats > div { display: flex; flex-direction: column; gap: 6px; }

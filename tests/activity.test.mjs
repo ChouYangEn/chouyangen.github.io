@@ -1,7 +1,7 @@
 // core/activity.js 的 buildActivity：版型拿到的 site.activity。全部用假資料。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildActivity, currentNow } from '../core/activity.js';
+import { buildActivity, currentNow, focusList, MAX_FOCUS } from '../core/activity.js';
 import { OWNER, sampleActivity } from './fixtures/activity.mjs';
 
 const projects = [
@@ -53,6 +53,20 @@ test('hide drops items and pin puts them first', () => {
   assert.deepEqual(a.items.map(i => i.id), [`release:${OWNER}/alpha:v1.0.0`, `commits:${OWNER}/alpha:2026-12-03`, `commits:${OWNER}/alpha:2026-12-01`]);
 });
 
+test('focus: the owner\'s picks in their order with the newest line of each; unknown slugs dropped; no data, no date', () => {
+  const a = buildActivity(sampleActivity(), { focus: ['beta', 'nope', 'local', 'alpha', 'beta'] }, projects, { today: TODAY });
+  assert.deepEqual(a.focus.map(f => [f.project.slug, f.latest?.id ?? null]),
+    [['beta', `commits:${OWNER}/beta:2026-12-03`], ['local', null], ['alpha', `commits:${OWNER}/alpha:2026-12-03`]]);
+  // a release on the same day as commits is the line shown
+  const day = [{ id: 'c', type: 'commits', date: '2026-12-03', project: projects[0] }, { id: 'r', type: 'release', date: '2026-12-03', project: projects[0] }];
+  assert.equal(focusList(['alpha'], projects, day)[0].latest.id, 'r');
+  // without activity data the picks are still there, with no invented date
+  assert.deepEqual(buildActivity(null, { focus: ['alpha'] }, projects, { today: TODAY }).focus.map(f => [f.project.slug, f.latest]), [['alpha', null]]);
+  assert.deepEqual(buildActivity(sampleActivity(), {}, projects, { today: TODAY }).focus, []);
+  const many = Array.from({ length: MAX_FOCUS + 2 }, (_, i) => ({ slug: `p${i}`, title: { zh: 'x', en: 'x' } }));
+  assert.equal(focusList(many.map(p => p.slug), many).length, MAX_FOCUS);
+});
+
 test('this week: numbers when fresh, only the written note when stale, nothing invented when missing', () => {
   const settings = { weeks: [{ week: '2026-W49', text: { zh: '寫測試', en: 'Writing tests' } }] };
   const week = buildActivity(sampleActivity(), settings, projects, { today: TODAY }).week(0);
@@ -94,4 +108,12 @@ test('the now status shows only between since and until', () => {
   assert.deepEqual(currentNow({ text: now.text }, TODAY), { text: now.text, since: null, until: null });
   assert.equal(currentNow({ text: { zh: '只有中文', en: '' } }, TODAY), null);
   assert.equal(buildActivity(null, { now }, projects, { today: '2026-12-22' }).now, null);
+});
+
+test('the home page draws 最近在忙 from site.activity.focus, with no work named in the layout', async () => {
+  const { readFileSync } = await import('node:fs');
+  const home = readFileSync(new URL('../layout/home.js', import.meta.url), 'utf8');
+  assert.match(home, /act\.focus\.map\(focusRow\)/);
+  assert.match(home, /focusTile && logTile\) logTile\.classList\.add\('r2'\)/, 'the log tile takes two rows beside it, so the grid has no hole');
+  for (const slug of ['karastrum', 'musheefact', 'bookmark-tagger']) assert.ok(!home.includes(slug), `${slug} is data, not layout`);
 });

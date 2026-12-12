@@ -19,6 +19,20 @@ test('custom page blocks are validated', () => {
   page.blocks.push({ type: 'projects', slugs: ['nope'] }, { type: 'embed', url: 'javascript:alert(1)' }, { type: 'image', url: '../x.png', alt: { zh: 'a', en: 'a' } });
   assert.equal(validate(site, data).length, 3);
 });
+test('activity.focus names works by slug: unknown, repeated or too many are errors', () => {
+  const [site, data] = fresh();
+  const slugs = data.projects.map(p => p.slug);
+  site.activity = { ...site.activity, focus: slugs.slice(0, 3) };
+  assert.deepEqual(validate(site, data), []);
+  site.activity.focus = [slugs[0], 'no-such-work', slugs[0]];
+  const errors = validate(site, data);
+  assert.equal(errors.length, 2);
+  assert.ok(errors.some(e => e.includes('no-such-work')) && errors.some(e => e.includes('重複')));
+  site.activity.focus = slugs.slice(0, 5);
+  assert.match(validate(site, data).join('\n'), /最多 4 件/);
+  site.activity.focus = 'karastrum';
+  assert.match(validate(site, data).join('\n'), /最近在忙要是一個文字清單/);
+});
 test('pages are kept verbatim apart from the platform wrapper', () => {
   const page = '<!DOCTYPE html>\n<html><body>hi</body></html>\n';
   assert.equal(hostable(page), page);

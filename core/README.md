@@ -135,7 +135,8 @@ entry.images               // [{ slug, src（完整網址）, alt, caption }]；
   "now": { "text": { "zh": "…", "en": "…" }, "since": "2026-12-01", "until": "2026-12-21" },   // until 過了就不顯示；null＝不會過期
   "weeks": [{ "week": "2026-W49", "text": { "zh": "…", "en": "…" } }],                          // ISO 週，週一開始
   "hide": ["commits:帳號/名稱:2026-12-03"],   // 自動項目的 id
-  "pin": ["release:帳號/名稱:v0.3.1"]
+  "pin": ["release:帳號/名稱:v0.3.1"],
+  "focus": ["karastrum", "musheefact", "bookmark-tagger"]   // 首頁「最近在忙」：作品代號，照這個順序，最多 4 件；不寫或空的就沒有那一格
 }
 ```
 
@@ -152,10 +153,16 @@ site.activity.items         // 最新項目（新的在前，釘選的最前面�
 site.activity.week(0)       // 這週（n＝幾週前）：{ week, from, to, commits, releases, contributions, private, repos [{zh,en}], note {zh,en}|null, auto: true }
                             //   資料沒涵蓋那一週時只回手寫的 { week, from, to, note, auto: false }；連手寫都沒有就是 null。不會憑空說「這週 0 個 commit」
 site.activity.now           // 有效的「正在做」{ text, since, until } 或 null
+site.activity.focus         // 「最近在忙」[{ project, latest }]：照 activity.focus 的順序；latest 是那件作品 repo 最新的一筆項目（同一天發布排在 commit 前），沒資料是 null
 site.activity.totals        // [{ key, n, label {zh,en}, hint {zh,en} }]：近 30 天 commit、近 90 天發布、近 30 天有動的專案、公開的程式庫；missing 時是空的
 project.live                // { stars, pushedAt, archived, url, release: { tag, url, date } | null, updated } 或 null
 ```
 
+- **最近在忙**（2026-12-12）：`activity.focus` 是擁有者自己挑的「現在花最多時間的作品」，跟作品的 `focus: true`（主要作品、「別人卡住的問題」）是兩回事，不要混用。
+  首頁「最近」那一關多一格「最近在忙／Focused on lately」（寬兩格）：每件一行，標誌、名稱、簡介第一句（一行，放不下用 …），右邊是最新那筆的日期（是發布就多一行版本），
+  滑鼠停著看得到整句（「最近一次 · KaraStrum 發布 v0.3.0 · 2026-12-11」）；整行點下去跟作品卡一樣（`linkAttrs`）。有這一格時，四欄寬的畫面上「GitHub 上的動態」佔兩排，
+  右邊上面是這一格、下面是「在這裡就能打開」和數字，格子沒有洞；兩欄以下照順序往下排。「在這裡就能打開」不再重複列這幾件。
+  `check-site` 擋不認得的代號、重複和超過 4 件；studio「最近動態」分頁的「最近在忙」用勾選的。
 - 「一天」「一週」用台灣時間（Asia/Taipei）切。貢獻日曆的日子是 GitHub 自己切的（【推測】UTC），所以跟 repo 的日子可能差一天。
 - 版型只讀 `site.activity` 與 `project.live`，**不要在瀏覽器裡呼叫 GitHub API**（未登入每個 IP 每小時只有 60 次）。
 - status 是 'missing' 時照以前的方式畫（作品數、加入日期），'stale' 時要寫出資料日期、不要說「這週」。

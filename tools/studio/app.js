@@ -3,7 +3,7 @@
 import { el } from '/core/site.js';
 import { sortJourney, period, DATE, NOW } from '/core/journey.js';
 import { clipRange, pastEnd } from '/core/preview.js';
-import { allowList, isoWeek, dayIn, addDays, weekRange } from '/core/activity.js';
+import { allowList, isoWeek, dayIn, addDays, weekRange, MAX_FOCUS } from '/core/activity.js';
 
 const token = document.querySelector('meta[name="studio-token"]').content;
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
@@ -774,7 +774,7 @@ function activityTab() {
   return el('div', { class: 'stack narrow' },
     el('h2', { class: 'page-title' }, '最近動態'),
     el('p', { class: 'hint' }, '首頁的「最近」那一關和日誌頁。GitHub 上的公開活動每天自動更新（data/activity.json）；這裡寫的是手寫的部分，改完按下面的「存檔」。'),
-    nowCard(a, today), weeksCard(a, thisWeek), reposCard(a), itemsCard(a));
+    nowCard(a, today), focusCard(a), weeksCard(a, thisWeek), reposCard(a), itemsCard(a));
 }
 
 function nowCard(a, today) {
@@ -791,6 +791,18 @@ function nowCard(a, today) {
       field('到期日', input(now.until, v => { now.until = v || null; }, { type: 'date' }), '空著就不會過期。')),
     now.until && now.until < today ? el('p', { class: 'hint is-warn' }, '已經過了到期日，網站上不會顯示。') : null,
     el('div', { class: 'card-foot' }, button('拿掉', () => { delete act().now; touch(); render(); }, { class: 'quiet' })));
+}
+
+function focusCard(a) {
+  const picked = a.focus ?? [];
+  return el('section', { class: 'card' }, el('h3', {}, '最近在忙'),
+    el('p', { class: 'hint' }, `首頁「最近」那一關的「最近在忙」：勾選現在花最多時間的作品（最多 ${MAX_FOCUS} 件，照勾的順序列）。不勾就不顯示這一格。跟作品的「放在首頁的主要作品」是兩回事。`),
+    el('div', { class: 'checks' }, docs.projects.projects.map(p => checkbox(picked.includes(p.slug), on => {
+      const rest = (act().focus ?? []).filter(x => x !== p.slug);
+      act().focus = on ? [...rest, p.slug] : rest;
+      if (!act().focus.length) delete act().focus;
+    }, zhOf(p.title) || p.slug))),
+    picked.length > MAX_FOCUS ? el('p', { class: 'hint is-warn' }, `勾了 ${picked.length} 件，最多 ${MAX_FOCUS} 件，存檔時會被擋下。`) : null);
 }
 
 function weeksCard(a, thisWeek) {

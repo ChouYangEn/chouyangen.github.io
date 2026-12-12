@@ -10,6 +10,8 @@ export const STALE_DAYS = 30;
 /** 涵蓋的日子：今天往前 WINDOW_DAYS 天（13 週）。 */
 export const WINDOW_DAYS = 91;
 export const MAX_ITEMS = 30;
+/** 首頁「最近在忙」最多幾件（site.json 的 activity.focus）。 */
+export const MAX_FOCUS = 4;
 
 export const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export const WEEK = /^(\d{4})-W(\d{2})$/;
@@ -106,6 +108,22 @@ export function currentNow(now, today) {
 }
 
 /**
+ * 手寫的「最近在忙」（site.json 的 activity.focus：作品代號，照擁有者排的順序）→ [{ project, latest }]。
+ * 不認得的代號、重複的略過（check-site 會擋）；最多 MAX_FOCUS 件。latest 是那件作品 repo 最新的一筆自動項目
+ * （同一天發布排在 commit 前面），沒有資料就是 null：不會編出日期。
+ */
+export function focusList(focus, projects = [], items = []) {
+  const bySlug = new Map(projects.filter(p => typeof p?.slug === 'string').map(p => [p.slug, p]));
+  const slugs = [...new Set((Array.isArray(focus) ? focus : []).filter(s => typeof s === 'string' && bySlug.has(s)))].slice(0, MAX_FOCUS);
+  return slugs.map(slug => {
+    const project = bySlug.get(slug);
+    const mine = items.filter(i => i.project === project)
+      .sort((a, b) => a.date !== b.date ? (a.date < b.date ? 1 : -1) : (a.type === 'release' ? 0 : 1) - (b.type === 'release' ? 0 : 1));
+    return { project, latest: mine[0] ?? null };
+  });
+}
+
+/**
  * 把 data/activity.json（raw，可以是 null）、site.json 的 activity 設定、作品清單整理成版型要的東西。
  * 只留允許清單裡的 repo（就算檔案裡多寫了別的也不會出現）。今天用台灣時間算。
  */
@@ -183,6 +201,8 @@ export function buildActivity(raw, settings, projects = [], { today = new Date()
     days: heat.days,
     heatSource: heat.source,
     now: currentNow(s.now, todayDay),
+    /** 首頁「最近在忙」：[{ project, latest }]，見 focusList。 */
+    focus: focusList(s.focus, projects, items),
     today: todayDay,
     /**
      * 第 n 週前（0＝這週）的摘要。自動的數字只在資料涵蓋那一週時才給（auto: true）；

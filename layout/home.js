@@ -1,10 +1,11 @@
 // Site layout — home: the whole story in up to six stages. Start (who, the main line, now, the photo, two counts) → Topics (one tile per public topic)
 // → Works (the two featured projects as wide works cards, a row of four small ones, the categories, then this browser's own game activity; the cards are
 // chapters.js workCard / workCardWide, the same card the Works page draws) → Writing (the latest posts and the planned titles) → Lately (heat map,
-// this week, the latest log lines, big numbers) → Goal (contact and footer). A stage with nothing to show is left out and the stage numbers close up;
+// this week, the latest log lines, what the owner is focused on lately, big numbers) → Goal (contact and footer). A stage with nothing to show is left out and the stage numbers close up;
 // background lives on the About page. Everything comes from the shared data; where the owner has not filled something in, the tile says so instead of inventing.
 import { loadSite } from '../core/site.js';
 import { isWritingPost, isColumnPost } from '../core/posts.js';
+import { firstSentence } from '../core/gallery.js';
 import { reducedMotion, devOnly, copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, stageTag, reveal, heatMap, iconBox, workCard, workCardWide, mountPeek, blocksFor, goalStage,
   latestFirst, extra, LOAD, badge, devCounts, postRow, logRow } from './chapters.js';
 import { playActivityTile, keepPlayActivity } from './play-activity.js';
@@ -194,15 +195,29 @@ function render() {
     el('div', { class: 'row between' }, el('span', { class: 'k', style: 'font-weight:500' }, heatNote),
       el('span', { class: 'heat-legend' }, t(copy.less), el('span', { class: 'hc' }), el('span', { class: 'hc l1' }), el('span', { class: 'hc l2' }), el('span', { class: 'hc l3' }), el('span', { class: 'hc l4' }), t(copy.more))),
     el('div', {}, weekRow, latestRows));
-  const hereTile = hosted.length ? el('div', { class: 't here-list' },
+  // what the owner is focused on lately (site.json activity.focus, in their order): icon, name, one line, and the newest GitHub line for it when
+  // there is one (a release before commits of the same day); with the tile there, the log tile takes two rows beside it, so the grid has no hole
+  const focusRow = ({ project: p, latest }) => el('a', { class: 'li focus-row', ...linkAttrs(site, p),
+    title: latest ? t(copy.focusLatest, { text: t(latest.text), date: latest.date }) : null },
+    iconBox(site, p, 'sm'),
+    el('span', { class: 'grow focus-txt' }, el('b', {}, t(p.title)), el('span', { class: 'focus-line' }, firstSentence(t(p.summary)))),
+    latest && el('span', { class: 'k focus-when' }, latest.date, latest.type === 'release' && el('span', { class: 'focus-tag' }, latest.tag)));
+  const focusTile = act.focus.length ? el('div', { class: 't c2 focus-list' },
+    el('div', { class: 'row between' }, el('b', { class: 'tt' }, t(copy.focusTitle)), el('span', { class: 'k' }, t(copy.focusNote))),
+    el('div', { class: 'list' }, act.focus.map(focusRow))) : null;
+  if (focusTile && logTile) logTile.classList.add('r2');
+  const focused = new Set(act.focus.map(f => f.project));
+  const here = hosted.filter(p => !focused.has(p));
+  const hereTile = here.length ? el('div', { class: 't here-list' },
     el('b', { class: 'tt' }, t(copy.hereTitle)), el('span', { class: 'k' }, t(copy.hereNote)),
-    el('div', { class: 'list' }, hosted.slice(0, 3).map(p => el('a', { class: 'li', ...linkAttrs(site, p) }, iconBox(site, p, 'sm'), el('b', {}, t(p.title)))))) : null;
+    el('div', { class: 'list' }, here.slice(0, 3).map(p => el('a', { class: 'li', ...linkAttrs(site, p) }, iconBox(site, p, 'sm'), el('b', {}, t(p.title)))))) : null;
   const figures = gh && act.totals.length ? act.totals.slice(0, 3).map(f => [f.n, f.label, f.hint])
     : [[site.projects.length, copy.nProjects], [site.categories.length, copy.nCategories], [hosted.length, copy.nHosted], clips.length && [clips.length, copy.nClips]].filter(Boolean).slice(0, 3);
   const statsTile = el('div', { class: 't stats' }, figures.map(([n, k, hint]) => el('div', { title: hint ? t(hint) : null }, el('div', { class: 'num', 'data-count': String(n), style: 'font-size:40px' }, nf(n)), el('div', { class: 'k' }, t(k)))));
+  if (focusTile && !hereTile) statsTile.classList.add('c2');
   const sLately = stage(at('lately').n, { id: at('lately').id, children: [el('div', { class: 'grid' },
     head('lately', t(copy.latelyTitle), el('a', { class: 'pill pill-line', href: 'log.html' }, t(copy.openLog), icons.arrow())),
-    logTile, hereTile, statsTile, ...blocksFor(site, page))] });
+    logTile, focusTile, hereTile, statsTile, ...blocksFor(site, page))] });
 
   /* ---- goal + footer ---- */
   const sGoal = goalStage(site, at('goal').n);
