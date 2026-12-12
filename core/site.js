@@ -3,7 +3,7 @@ import { defaults, readState, writeState, query, tagsOf, readView, withView, scr
 import { sortJourney, groupJourney, period, journeyImages } from './journey.js';
 import { clipRange, pastEnd, decide, frugal } from './preview.js';
 import { buildActivity } from './activity.js';
-import { buildPosts, filterPosts, bodyFile, yearsOf } from './posts.js';
+import { buildPosts, filterPosts, bodyFile, yearsOf, postsFor, isPublicPost } from './posts.js';
 import { getViewer, onViewerChange } from './dev-mode.js';
 import { buildLog, buildCategories } from './log.js';
 import { buildTopics } from './topics.js';
@@ -95,14 +95,15 @@ export async function loadSite({ activity: withActivity = false, posts: withPost
   const tracks = info.tracks ?? [];
   const can = new Set(Array.isArray(supports) ? supports : []);
   const listed = p => pageListed(p, can);
-  // sample: true（範例文章）與 reviewed: false（AI 寫好、站長還沒審過）一般訪客都看不到；developer mode 開著才看得到全部，
-  // 用 core/dev-mode.js 的手勢觸發。從這裡濾掉就好：site.posts／site.post()／site.postsBy() 和用它們的 columns、topics 都跟著濾。
-  // 身分（core/dev-mode.js 的 getViewer）只在載入時看一次，site.posts 是固化的；切換身分時，若真的有文章會因此出現或消失，
-  // 就整頁重新載入當後備（不為此重寫 loadSite）。沒有這種文章時不重載，畫面自己用 onViewerChange／viewerRender 跟著換。
-  const allPosts = buildPosts(postsRaw);
-  const visible = p => !p.sample && p.reviewed;
-  const posts = getViewer() === 'developer' ? allPosts : allPosts.filter(visible);
-  if (allPosts.some(p => !visible(p))) onViewerChange(() => location.reload());
+  // sample: true（範例文章）與 reviewed: false（AI 寫好、站長還沒審過）一般訪客都看不到；developer 才看得到全部（core/posts.js postsFor）。
+  // 從這裡濾掉就好：site.posts／site.post()／site.postsBy() 和用它們的 columns、topics、每一個數字都跟著濾。
+  // 身分（core/dev-mode.js 的 getViewer）只在載入時看一次（site.viewer），所有資料都依它算好；身分一變（這一頁、別的分頁、
+  // 上一頁從快取回來時已經換了）就整頁重新載入，每一頁都一樣。?dev=1／?dev=0 在 dev-mode.js 載入時就處理完、網址也清掉了，
+  // 那時還沒人訂閱，所以不會重載；重載後身分跟 site.viewer 一樣，也不會再重載。
+  const viewer = getViewer();
+  const posts = postsFor(buildPosts(postsRaw), viewer);
+  onViewerChange(v => { if (v !== viewer) location.reload(); });
+  addEventListener('pageshow', e => { if (e.persisted && getViewer() !== viewer) location.reload(); });
   const log = buildLog({ raw: logRaw, activity: withLog ? activity : null, weeks: info.activity?.weeks,
     topicsOf: p => Array.isArray(p.topics) ? p.topics : [], categories: info.logCategories });
   const topics = buildTopics(info.topics, { projects, posts, entries: log.entries });
@@ -133,7 +134,11 @@ export async function loadSite({ activity: withActivity = false, posts: withPost
     topic: id => topics.find(t => t.id === id),
     /** 日誌的分類：[{ id, label, n }]，照 site.json 的 logCategories 的順序；名稱就是那個主題的名稱。說明見 core/README.md。 */
     logCategories: buildCategories(info.logCategories, info.topics, log.entries),
-    /** 文章（published 與 planned，已排好）；loadSite({ posts: true }) 才有。 */
+    /** 載入時的身分：'developer' 或 'visitor'（core/dev-mode.js）；身分一變整頁重載，所以整頁都用這一個。 */
+    viewer,
+    /** 這篇一般瀏覽者看不看得到（core/posts.js isPublicPost）；false 的只會出現在 developer 的畫面。 */
+    isPublicPost,
+    /** 文章（published 與 planned，已排好，已依身分濾好）；loadSite({ posts: true }) 才有。 */
     posts,
     post: key => posts.find(p => p.id === key || (p.hash && p.hash === key)),   // 代號或 7 碼 hash 都找得到同一篇
     /** 篩選文章：{ topic, kind, status, year, sample }。 */

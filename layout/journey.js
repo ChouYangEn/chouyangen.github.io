@@ -7,7 +7,7 @@
 import { viewerRender } from '../core/dev-mode.js';
 import { loadSite, previewMedia } from '../core/site.js';
 import { words as cardWords, cardTile, radarTile, toolsTile } from './about-cards.js';
-import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, blocksFor, footerStage, isTodo, extra, LOAD } from './chapters.js';
+import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, blocksFor, footerStage, isTodo, extra, LOAD, devCounts } from './chapters.js';
 
 const site = await loadSite(LOAD);
 mountChrome(site, { pageId: 'journey' });
@@ -36,11 +36,14 @@ site.onLang(() => {
   const photo = el('div', { class: 't t-img r2 photo', role: 'img', 'aria-label': site.photo ? site.name : t(copy.photoTodo) },
     site.photo ? el('img', { class: 'fill', src: site.photo, alt: '' }) : el('span', { class: 'photo-ph' }, portrait()),
     !site.photo && el('span', { class: 'cap' }, el('b', {}, t(copy.photoTodo))));
-  const published = site.postsBy({ status: 'published', sample: false });
+  // the viewer's own list (core/site.js): public posts for a visitor, all of them for the developer, with "all N / public M" beside it
+  const published = site.postsBy({ status: 'published' });
+  const devNote = devCounts(site, published);
   const stats = el('div', { class: 't stats' },
     el('div', {}, el('div', { class: 'num', 'data-count': String(site.projects.length) }, String(site.projects.length)), el('div', { class: 'k' }, t(copy.nProjects))),
     el('div', {}, el('div', { class: 'num', 'data-count': String(site.categories.length) }, String(site.categories.length)), el('div', { class: 'k' }, t(copy.nCategories))),
-    published.length ? el('div', {}, el('div', { class: 'num', 'data-count': String(published.length) }, String(published.length)), el('div', { class: 'k' }, t(copy.madePosts))) : null);
+    published.length ? el('div', { title: devNote }, el('div', { class: 'num', 'data-count': String(published.length) }, String(published.length)), el('div', { class: 'k' }, t(copy.madePosts)),
+      devNote && el('div', { class: 'k dev-counts' }, devNote)) : null);
   const topicTile = el('div', { class: 't find' }, el('b', { class: 'tt' }, t(copy.sTopics)),
     el('div', { class: 'list' }, site.topics.filter(tp => tp.public).map(tp => el('a', { class: 'li', href: `topic.html?id=${tp.id}` }, el('b', {}, t(tp.label)), icons.arrow()))));
 

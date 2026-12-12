@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPosts, filterPosts, bodyFile, bilingual, yearsOf, buildAdr } from '../core/posts.js';
+import { buildPosts, filterPosts, bodyFile, bilingual, yearsOf, buildAdr, isPublicPost, postsFor } from '../core/posts.js';
 import { buildLog, ownerEntries, buildCategories, pageWeeks, PAGE_SIZE, foldMonths, collapseCommits } from '../core/log.js';
 import { buildTopics } from '../core/topics.js';
 import { buildActivity } from '../core/activity.js';
@@ -189,4 +189,17 @@ test('collapseCommits: one row per repo per month, hand-written entries untouche
   assert.match(row.text.zh, /本月 5 個 commit/);
   assert.equal(row.url, 'https://github.com/me/synox/commits');
   assert.ok(out.includes(own));
+});
+
+test('posts by viewer: a visitor gets public posts only (no sample, no reviewed: false), the developer all of them', () => {
+  const posts = buildPosts({ posts: [post('plain'), post('sample', { sample: true }), post('unreviewed', { reviewed: false }),
+    post('reviewed', { reviewed: true }), post('planned', { status: 'planned', date: null, langs: [] })] });
+  assert.deepEqual(posts.filter(isPublicPost).map(p => p.id).sort(), ['plain', 'planned', 'reviewed']);
+  assert.deepEqual(postsFor(posts, 'visitor').map(p => p.id).sort(), ['plain', 'planned', 'reviewed']);
+  assert.deepEqual(postsFor(posts, 'developer').map(p => p.id).sort(), ['plain', 'planned', 'reviewed', 'sample', 'unreviewed']);
+  assert.equal(postsFor(posts, undefined).length, 3, 'anything but developer is a visitor');
+  // the numbers come from the same lists, so a visitor's count is never above the developer's
+  const published = viewer => filterPosts(postsFor(posts, viewer), { status: 'published' }).length;
+  assert.equal(published('visitor'), 2);
+  assert.equal(published('developer'), 4);
 });

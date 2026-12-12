@@ -4,9 +4,8 @@
 // this week, the latest log lines, big numbers) → Goal (contact and footer). A stage with nothing to show is left out and the stage numbers close up;
 // background lives on the About page. Everything comes from the shared data; where the owner has not filled something in, the tile says so instead of inventing.
 import { loadSite } from '../core/site.js';
-import { getViewer, onViewerChange } from '../core/dev-mode.js';
 import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, stageTag, reveal, heatMap, iconBox, workCard, workCardWide, mountPeek, blocksFor, goalStage,
-  latestFirst, extra, LOAD, badge, postRow, logRow } from './chapters.js';
+  latestFirst, extra, LOAD, badge, devCounts, postRow, logRow } from './chapters.js';
 import { playActivityTile, keepPlayActivity } from './play-activity.js';
 
 const site = await loadSite({ ...LOAD, activity: true });
@@ -23,11 +22,10 @@ function render() {
   const dated = site.projects.filter(p => p.added).sort(latestFirst);
   const hosted = site.projects.filter(p => !p.external);
   const clips = site.projects.filter(p => p.preview);
+  // every count follows who is looking: site.posts is already the viewer's list (core/site.js: a visitor gets public posts only, the developer
+  // all of them, samples and unreviewed included; switching reloads the page). Works have no unpublished flag yet: all of them, both ways.
   const published = site.postsBy({ status: 'published' });
-  // the two counts follow who is looking (core/dev-mode.js): a visitor counts public posts only (site.posts already drops sample and
-  // unreviewed ones); the developer counts every published post, samples included. Works have no unpublished flag yet: all of them, both ways.
-  const dev = getViewer() === 'developer';
-  const realPosts = dev ? published : published.filter(p => !p.sample);
+  const devNote = devCounts(site, published);   // the developer sees "all N / public M" beside the post counts; null for a visitor
   const planned = site.postsBy({ status: 'planned' });
   const topics = site.topics.filter(tp => tp.public);
   document.title = site.name;
@@ -67,15 +65,16 @@ function render() {
   const photo = el('a', { class: 't t-img r2 photo home-photo', href: 'journey.html', 'aria-label': site.photo ? `${site.name} · ${t(copy.photoCap)}` : `${t(copy.photoTodo)} · ${t(copy.photoCap)}` },
     site.photo ? el('img', { class: 'fill', src: site.photo, alt: '' }) : el('span', { class: 'photo-ph', 'aria-hidden': 'true' }, placeholderPortrait()),
     el('span', { class: 'cap' }, el('b', {}, site.photo ? site.name : t(copy.photoTodo)), el('span', { class: 'k' }, t(copy.photoCap))));
-  // two counts: things made, and posts written (only once there is a real one; samples do not count)
-  const countTile = (href, label, n, unit, note) => el('a', { class: 't count', href },
+  // two counts: things made, and posts written (only once there is one; the viewer's own list, see published above)
+  const countTile = (href, label, n, unit, note, dev = null) => el('a', { class: 't count', href, title: dev },
     el('span', { class: 'count-mark', 'aria-hidden': 'true' }, icons.grid()),
     el('span', { class: 'k' }, label),
     el('span', { class: 'num' }, el('span', { 'data-count': String(n) }, nf(n)), el('span', { class: 'unit' }, unit)),
-    note && el('span', { class: 'p', style: 'font-size:14px' }, note));
+    note && el('span', { class: 'p', style: 'font-size:14px' }, note),
+    dev && el('span', { class: 'k dev-counts' }, dev));
   // the grid: the hero (2 × 2), the two counts stacked in the third column, the photo (two rows) in the fourth; one count alone takes both rows
   const counts = [countTile('gallery.html', t(copy.madeThings), site.projects.length, t(copy.piece), t(copy.countNote)),
-    realPosts.length ? countTile('writing.html', t(copy.madePosts), realPosts.length, t(copy.postUnit), null) : null].filter(Boolean);
+    published.length ? countTile('writing.html', t(copy.madePosts), published.length, t(copy.postUnit), null, devNote) : null].filter(Boolean);
   if (counts.length === 1) counts[0].classList.add('r2');
   const s1 = stage(1, { id: at('start').id, children: [
     el('div', { class: 'lv-head' }, stageTag(site, 1, at('start').name)),
@@ -90,7 +89,7 @@ function render() {
       ...tp.projects.filter(p => p.added).map(p => ({ date: p.added, label: t(p.title), kind: t(copy.s2) }))]
       .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))[0] ?? (tp.projects[0] && { date: null, label: t(tp.projects[0].title), kind: t(copy.s2) });
     return el('a', { class: `t topic-tile${topics.length === 1 ? ' c4' : topics.length === 2 ? ' c2' : ''}`, href: `topic.html?id=${tp.id}`, 'aria-label': `${t(copy.topicOpen)}：${t(tp.label)}` },
-      el('span', { class: 'k' }, t(copy.topicN, { n: tp.count })),
+      el('span', { class: 'k', title: devCounts(site, tp.posts) }, t(copy.topicN, { n: tp.count })),
       el('b', { class: 'tt' }, t(tp.label), tp.draft ? badge(site, 'draft', 'dashed') : null),
       tp.line ? el('p', { class: 'topic-line' }, t(tp.line)) : el('span', { class: 'todo-note' }, t(copy.introTodo)),
       el('div', { class: 'topic-latest' }, el('span', { class: 'k' }, newest ? `${t(copy.topicLatest)} · ${newest.kind}${newest.date ? ` · ${newest.date}` : ''}` : t(copy.nothingYet)), newest && el('b', {}, newest.label)));
@@ -125,14 +124,14 @@ function render() {
   if (at('writing')) {
     const latestPosts = published.slice(0, 3);
     const listTile = el('div', { class: `t ${planned.length ? 'c2' : 'c4'} writing-tile` },
-      el('div', { class: 'row between' }, el('b', { class: 'tt' }, t(copy.sWriting)), el('span', { class: 'k' }, t(copy.allPosts, { n: published.length }))),
+      el('div', { class: 'row between' }, el('b', { class: 'tt' }, t(copy.sWriting)), el('span', { class: 'k', title: devNote }, t(copy.allPosts, { n: published.length }))),
       latestPosts.length ? el('div', { class: 'post-list' }, latestPosts.map(p => postRow(site, p, { summary: false })))
         : el('span', { class: 'todo-note' }, t(copy.firstPost)));
     const plannedTile = planned.length ? el('div', { class: 't c2 planned-tile' },
       el('div', { class: 'row between' }, el('b', { class: 'tt' }, t(copy.plannedTitle)), el('span', { class: 'k' }, t(copy.piecesN, { n: planned.length }))),
       el('div', { class: 'post-list' }, planned.slice(0, 5).map(p => postRow(site, p, { summary: false })))) : null;
     sWriting = stage(at('writing').n, { id: at('writing').id, children: [el('div', { class: 'grid grid-auto' },
-      head('writing', t(copy.writingTitle), el('a', { class: 'pill pill-line', href: 'writing.html' }, t(copy.allPosts, { n: published.length }), icons.arrow())),
+      head('writing', t(copy.writingTitle), el('a', { class: 'pill pill-line', href: 'writing.html', title: devNote }, t(copy.allPosts, { n: published.length }), icons.arrow())),
       listTile, plannedTile)] });
   }
 
@@ -187,6 +186,5 @@ function placeholderPortrait() {
   return s;
 }
 
-site.onLang(render);
-onViewerChange(render);   // redraw the counts when the viewer switches (core/dev-mode.js)
+site.onLang(render);   // a viewer switch reloads the page (core/site.js), so the counts are drawn for one viewer only
 keepPlayActivity(site);

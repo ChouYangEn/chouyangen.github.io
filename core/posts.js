@@ -51,6 +51,11 @@ export function buildPosts(raw) {
     : a.planned ? a.order - b.order : (b.date ?? '').localeCompare(a.date ?? '') || a.order - b.order);
 }
 
+/** 一般瀏覽者看得到的文章：不是範例（sample），也審過了（reviewed 不是 false）。 */
+export const isPublicPost = post => !post.sample && post.reviewed !== false;
+/** 依身分給文章（core/dev-mode.js 的 getViewer）：'developer' 全部，其他（visitor）只有公開的。全站的文章清單與數字都從這裡來。 */
+export const postsFor = (posts, viewer) => viewer === 'developer' ? posts : posts.filter(isPublicPost);
+
 /**
  * 研究文章的 ADR 摘要：{ context, options: [{ name, tradeoff }], decision, consequences, evidence: [{ label, url }] }，文字都是 { zh, en }。
  * 背景、決定、後果缺一個，或一個選項都沒有，就當作沒有（null），畫面不畫半張卡；格式錯的選項與證據跳過。

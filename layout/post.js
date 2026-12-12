@@ -5,7 +5,7 @@
 // a missing body says the text is not up yet; an unknown id says there is no such post.
 import { loadSite } from '../core/site.js';
 import { loadColumns, episodeOf } from '../core/columns.js';
-import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, badge, kindOf, topicName, postRow, postHref, extra, iconBox, keepTheme, adrCard, markVisited } from './chapters.js';
+import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, badge, devBadge, kindOf, topicName, postRow, postHref, extra, iconBox, keepTheme, adrCard, markVisited } from './chapters.js';
 
 const site = await loadSite(LOAD);
 const post = site.post(new URLSearchParams(location.search).get('id') ?? '');
@@ -35,7 +35,7 @@ async function render() {
     post.tested?.env && el('span', {}, `${t(copy.testedEnv)}：${post.tested.env}`),
     post.tested?.on && el('span', {}, `${t(copy.testedOn)} ${post.tested.on}`));
   const head = el('section', { class: 't c4 post-head', 'aria-labelledby': 'post-h' },
-    el('span', { class: 'k row gap-8' }, el('a', { href: 'writing.html' }, t(copy.sWriting)), ' / ', kindOf(site, post), post.adr && badge(site, 'adrBadge', 'dashed'), post.sample && badge(site, 'sample'), post.planned && badge(site, 'planned', 'soft')),
+    el('span', { class: 'k row gap-8' }, el('a', { href: 'writing.html' }, t(copy.sWriting)), ' / ', kindOf(site, post), post.adr && badge(site, 'adrBadge', 'dashed'), post.sample && badge(site, 'sample'), devBadge(site, post), post.planned && badge(site, 'planned', 'soft')),
     el('h1', { class: 'h-page', id: 'post-h' }, t(post.title), site.lang === 'en' && post.title.enMissing ? badge(site, 'zhOnly', 'soft') : null),
     post.summary && el('p', { class: 'lead' }, t(post.summary)),
     facts);
