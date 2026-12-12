@@ -28,6 +28,14 @@ el('a', linkAttrs(site, project.repo), site.t('source'));   // 也可以給網�
 - `cover` 是 `null` 時由版型自己畫一張。
 - 作品的 `url`、`cover`、`preview.src`、`preview.poster` 已經轉成完整網址，不用自己補路徑。
 
+## 兩種身分：開發者 developer／一般瀏覽者 visitor（`core/dev-mode.js`）
+
+- 同一個旗標（localStorage `dev-mode`）決定身分；`getViewer()` 回傳 `'developer'` 或 `'visitor'`，`isDevMode()` 照舊可用。
+- 怎麼切：頁首日夜開關的隱藏手勢（`layout/chapters.js` 的 `wireDevGesture`），或程式裡 `setDevMode(on)`／`toggleDevMode()`。
+- 切換時 window 發 `viewer-change`（detail 是新身分），別的分頁也會跟著發；`onViewerChange(fn)` 訂閱，回傳取消函式。
+- 只給開發者看的區塊一律這樣寫，切換時自動重畫、不用重載：`viewerRender(v => { node.hidden = v !== 'developer'; })`。
+- 文章（sample、`reviewed: false`）在 `loadSite` 時就依身分濾好；切換時若真的有這種文章會整頁重載（後備）。
+
 ## 版面與主題（2026-12-07 定案）
 
 網站只有一種版面（原本的第 14 款「Atlas」）。頁面是根目錄的 `index.html`（首頁）、`gallery.html`（作品）、`writing.html`、`column.html`（專欄）、`log.html`、`journey.html`（關於）、`focus.html`、`topic.html`、`post.html`、`project.html`、`travel.html`、`page.html`；它們的程式和樣式在 `layout/`：
