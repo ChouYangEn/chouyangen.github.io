@@ -68,7 +68,26 @@ export function expireIfStale(now = Date.now()) {
   return true;
 }
 
+/* 網址後門：?dev=1 進入、?dev=0 離開（手勢以外的可靠入口）。載入時先處理（在 expireIfStale 之前），再把 dev 參數從網址拿掉，
+   其他參數（例如 ?lang=）和 #hash 留著。這時其他模組還沒訂閱 viewer-change，所以不會觸發 core/site.js 的重載。 */
+/** 從 search 字串讀出 dev 參數：'1' → true，'0' → false，沒有或其他值 → null（不處理）。 */
+export function devParam(search) {
+  const v = new URLSearchParams(search).get('dev');
+  return v === '1' ? true : v === '0' ? false : null;
+}
+/** 回傳拿掉 dev 參數後的網址（保留其他參數與 hash）。 */
+export function withoutDevParam(href) {
+  const u = new URL(href);
+  u.searchParams.delete('dev');
+  return u.href;
+}
+
 if (globalThis.window) {
+  const fromUrl = devParam(location.search);
+  if (fromUrl !== null) {
+    setDevMode(fromUrl);
+    try { history.replaceState(history.state, '', withoutDevParam(location.href)); } catch { /* 換不了網址也沒關係 */ }
+  }
   // 別的分頁切換：storage 事件只在「其他」分頁觸發，轉成同一個 viewer-change。
   target.addEventListener('storage', e => {
     if (e.key === DEV_MODE_KEY) emit(e.newValue === '1' ? 'developer' : 'visitor');

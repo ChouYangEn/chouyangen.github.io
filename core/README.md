@@ -31,7 +31,8 @@ el('a', linkAttrs(site, project.repo), site.t('source'));   // 也可以給網�
 ## 兩種身分：開發者 developer／一般瀏覽者 visitor（`core/dev-mode.js`）
 
 - 同一個旗標（localStorage `dev-mode`）決定身分；`getViewer()` 回傳 `'developer'` 或 `'visitor'`，`isDevMode()` 照舊可用。
-- 怎麼進：頁首日夜開關的隱藏手勢（`layout/chapters.js` 的 `wireDevGesture`，按鈕上 10 秒內來回 7 次），或程式裡 `setDevMode(on)`／`toggleDevMode()`。
+- 怎麼進出（最可靠）：網址加 `?dev=1` 進入、`?dev=0` 離開，任何頁面都行（例 `index.html?dev=1&lang=en`）；`core/dev-mode.js` 載入時（`expireIfStale` 之前）處理，再用 `history.replaceState` 把 `dev` 拿掉，其他參數和 hash 保留（`devParam(search)`／`withoutDevParam(href)`）。
+- 隱藏手勢：頁首日夜開關 10 秒內點（或觸控點）14 下＝來回 7 次，滑鼠不離開按鈕，再做一次就關（`layout/chapters.js` 的 `wireDevGesture`）。依點擊位置計數，因為主題切換動畫（view transition）期間點擊會落在 `<html>` 上。程式裡則用 `setDevMode(on)`／`toggleDevMode()`。
 - 提示：開發者身分時每頁左下角都有「開發者模式／離開」小條（`mountChrome` 裡的 `mountDevBanner`），「離開」就是 `setDevMode(false)`。
 - 生命週期：換頁、開新分頁都保持；關掉所有分頁再開網站就回 visitor。做法是心跳：開發者模式下每頁每 3 秒（和 pagehide、切回前景時）寫 `dev-mode-seen`，載入時最後心跳超過 30 分鐘就關旗標（`heartbeat(now)`／`expireIfStale(now)`）。
 - 切換時 window 發 `viewer-change`（detail 是新身分），別的分頁也會跟著發；`onViewerChange(fn)` 訂閱，回傳取消函式。
