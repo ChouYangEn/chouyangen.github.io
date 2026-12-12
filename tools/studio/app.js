@@ -10,7 +10,7 @@ const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 const IMAGE_ACCEPT = '.png,.jpg,.jpeg,.webp,.gif,.avif';
 const VIDEO_ACCEPT = '.mp4,.webm';
 const MAX_VIDEO = 100 * 1024 * 1024;
-const TABS = [['projects', '作品'], ['import', '匯入作品'], ['text', '網站文字'], ['journey', '經歷'], ['topics', '主題'], ['pages', '頁面與板塊'], ['activity', '最近動態'], ['publish', '檢查與發布']];
+const TABS = [['projects', '作品'], ['import', '匯入作品'], ['text', '網站文字'], ['journey', '經歷'], ['topics', '主題'], ['pages', '頁面與板塊'], ['activity', '最近動態'], ['review', '文章審核'], ['publish', '檢查與發布']];
 const TYPE_NAMES = [['hosted', '放在網站裡的作品'], ['external', '外部網站'], ['repo', '只有原始碼'], ['game', '小遊戲']];
 const OPEN_NAMES = [['page', '整頁打開'], ['embed', '在網站裡的小視窗打開']];
 const BLOCK_NAMES = { text: '文字', projects: '作品', links: '連結', image: '圖片', embed: '嵌入頁面' };
@@ -22,7 +22,7 @@ let dirty = false;
 let errors = [];
 let saved = '';
 let note = null;     // 上方的提示 { kind: ok|warn|error, text, list, reload }
-const view = { tab: TABS.some(([id]) => `#${id}` === location.hash) ? location.hash.slice(1) : 'projects', project: null, page: null, entry: null, pending: null, catsOpen: false, tracksOpen: false };
+const view = { tab: TABS.some(([id]) => `#${id}` === location.hash) ? location.hash.slice(1) : 'projects', project: null, page: null, entry: null, pending: null, catsOpen: false, tracksOpen: false, onlyPending: false };
 
 // ---- 跟伺服器說話 ----
 
@@ -142,7 +142,7 @@ function render() {
   document.querySelector('#tabs').replaceChildren(...TABS.map(([id, label]) =>
     button(label, () => { view.tab = id; note = null; history.replaceState(null, '', `#${id}`); render(); },
       { class: 'tab', 'aria-current': view.tab === id ? 'page' : null })));
-  const tabs = { projects: projectsTab, import: importTab, text: textTab, journey: journeyTab, topics: topicsTab, pages: pagesTab, activity: activityTab, publish: publishTab };
+  const tabs = { projects: projectsTab, import: importTab, text: textTab, journey: journeyTab, topics: topicsTab, pages: pagesTab, activity: activityTab, review: reviewTab, publish: publishTab };
   document.querySelector('#main').replaceChildren(...[noteBox(), tabs[view.tab](),
     el('datalist', { id: 'app-urls' }, S.apps.map(a => el('option', { value: `apps/${a}/` })))].filter(Boolean));
   renderBar();
@@ -846,6 +846,52 @@ function itemsCard(a) {
       el('span', {}, `${i.date} · ${i.repo.split('/')[1]} · ${i.type === 'release' ? `發布 ${i.tag}` : `${i.count} 個 ${ITEM_TYPES.commits}`}`), ' ',
       checkbox(hide.has(i.id), on => toggle('hide', i.id, on), '藏起來'), ' ',
       checkbox(pin.has(i.id), on => toggle('pin', i.id, on), '釘選在最前面')))) : null);
+}
+
+// ---- 文章審核 ----
+
+const KIND_NAMES = { article: '原創', tutorial: '教學', note: '精選筆記', research: '研究專欄' };
+const STATUS_NAMES = { published: '已發表', planned: '規劃中' };
+
+/** data/posts.json 的每篇文章一列：勾「已審」就馬上寫回（reviewed: true），取消就拿掉 reviewed。不用按下面的「存檔」。 */
+function reviewTab() {
+  const posts = S.posts;
+  const intro = el('p', { class: 'hint' }, '文章要勾「已審」才會公開給一般訪客；沒勾的只有開發者模式看得到。先按「在網站上看」（會用開發者模式打開預覽）把內容看過，沒問題再勾。',
+    '勾選或取消會馬上寫進 data/posts.json，不用按下面的「存檔」；放上網站一樣要 commit、push（見「檢查與發布」）。');
+  if (!posts) return el('div', { class: 'stack' }, el('h2', { class: 'page-title' }, '文章審核'), intro,
+    el('p', { class: 'empty' }, '找不到 data/posts.json，或它的格式壞了。'));
+  const done = posts.filter(p => p.reviewed).length, published = posts.filter(p => p.status === 'published').length;
+  const shown = view.onlyPending ? posts.filter(p => !p.reviewed) : posts;
+  const row = p => {
+    const box = el('input', { type: 'checkbox', checked: p.reviewed, 'aria-label': `${p.title}：已審`, onchange: async e => {
+      const on = e.target.checked;
+      e.target.disabled = true;
+      try {
+        const result = await api('/api/review', JSON.stringify({ id: p.id, reviewed: on }), 'application/json');
+        Object.assign(S, { posts: result.posts, changed: result.changed });
+        note = { kind: 'ok', text: `${on ? '標成已審' : '取消已審'}：${p.title}。data/posts.json 要 commit、push 才會上網站。` };
+      } catch (error) { note = { kind: 'error', text: error.message }; }
+      render();
+    } });
+    return el('tr', { class: p.reviewed ? 'is-reviewed' : null },
+      el('td', { class: 'review-check' }, el('label', { class: 'check' }, box, '已審')),
+      el('td', {}, el('div', { class: 'review-title' }, p.title), el('code', { class: 'hint' }, p.id)),
+      el('td', {}, KIND_NAMES[p.kind] ?? p.kind ?? '—'),
+      el('td', {}, STATUS_NAMES[p.status] ?? p.status ?? '—', p.sample ? el('span', { class: 'hint' }, '（範例）') : null),
+      el('td', {}, p.series ? `${p.series.id}${p.series.order ? ` #${p.series.order}` : ''}` : el('span', { class: 'hint' }, '—')),
+      el('td', {}, el('a', { href: `${S.preview}/post.html?id=${encodeURIComponent(p.id)}&dev=1`, target: '_blank', rel: 'noopener noreferrer' }, '在網站上看')));
+  };
+  return el('div', { class: 'stack' },
+    el('h2', { class: 'page-title' }, '文章審核'), intro,
+    el('section', { class: 'card' },
+      el('div', { class: 'review-head' },
+        el('strong', { class: 'review-count' }, `已審 ${done}／全部 ${posts.length}（已發表 ${published}）`),
+        el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: view.onlyPending,
+          onchange: e => { view.onlyPending = e.target.checked; render(); } }), '只看未審')),
+      shown.length ? el('table', { class: 'review-table' },
+        el('thead', {}, el('tr', {}, ['', '標題', '類型', '狀態', '系列', ''].map(h => el('th', {}, h)))),
+        el('tbody', {}, shown.map(row)))
+        : el('p', { class: 'empty' }, posts.length ? '全部都審過了。' : 'posts.json 裡還沒有文章。')));
 }
 
 // ---- 檢查與發布 ----

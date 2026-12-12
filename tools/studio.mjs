@@ -1,5 +1,6 @@
 // studio：在瀏覽器裡改網站內容的本機小工具。用法：node tools/studio.mjs [port]（預設 8010），或雙擊 studio.cmd。
-// 只綁 127.0.0.1。會改檔的只有這幾個動作：save、import、upload、upload-video、refresh-activity。不會 commit、不會 push。
+// 只綁 127.0.0.1。會改檔的只有這幾個動作：save、import、upload、upload-video、refresh-activity、review。不會 commit、不會 push。
+// review 只改 data/posts.json 裡一篇文章的 reviewed（勾＝true，取消＝拿掉這個欄位），其他內容照原樣寫回。
 // refresh-activity 只對外連到 GitHub（不帶任何 token），把結果寫進 data/activity.json；不開新的埠。
 // 預覽（網站各頁和 apps/）開在另一個埠，匯入的頁面讀不到這裡的通行碼。
 import { createServer } from 'node:http';
@@ -132,8 +133,49 @@ export async function startStudio({ root = '.', port = 8010, previewPort, maxVid
       .filter(d => d.isFile() && d.name.endsWith('.html')).map(d => d.name).sort() : [];
     const apps = existsSync(join(root, 'apps')) ? readdirSync(join(root, 'apps')).filter(f => SLUG.test(f)) : [];
     return { site: site.data, projects: projects.data, versions: { site: site.version, projects: projects.version }, activity: localActivity(),
-      errors: validate(site.data, projects.data, root), apps, images, videos, sitePages, preview: previewUrl, changed: [...changed],
+      errors: validate(site.data, projects.data, root), apps, images, videos, sitePages, preview: previewUrl, changed: [...changed], posts: postList(),
       nojekyll: existsSync(join(root, '.nojekyll')) };
+  }
+
+  /** 「文章審核」用的清單：data/posts.json 每篇一列，照檔案裡的順序；沒有這個檔或壞了就是 null。 */
+  function postList() {
+    let raw;
+    try { raw = JSON.parse(readFileSync(join(root, FILES.posts), 'utf8')); } catch { return null; }
+    return (Array.isArray(raw?.posts) ? raw.posts : []).filter(p => p && typeof p === 'object').map(p => ({
+      id: p.id, hash: p.hash ?? null, kind: p.kind ?? null, status: p.status ?? null, date: p.date ?? null,
+      title: p.title?.zh || p.title?.en || p.id, series: typeof p.series?.id === 'string' ? { id: p.series.id, order: p.series.order ?? null } : null,
+      sample: p.sample === true, reviewed: p.reviewed === true }));
+  }
+
+  /**
+   * 文章審核：把一篇文章標成已審（"reviewed": true，放在 status 後面）或取消（拿掉 reviewed）。
+   * 每次都從硬碟重讀 posts.json、只動這一個欄位，所以別的程式同時改了其他文章也不會被蓋掉。
+   */
+  async function review(req) {
+    let sent;
+    try { sent = JSON.parse((await body(req, 4096)).toString('utf8')); } catch (e) { throw e instanceof Refusal ? e : new Refusal(400, '送來的資料看不懂。'); }
+    if (typeof sent?.id !== 'string' || typeof sent.reviewed !== 'boolean') throw new Refusal(400, '送來的資料看不懂。');
+    if (!existsSync(join(root, FILES.posts))) throw new Refusal(404, `找不到 ${FILES.posts}。`);
+    const current = disk('posts');
+    const posts = Array.isArray(current.data?.posts) ? current.data.posts : [];
+    const i = posts.findIndex(p => p?.id === sent.id);
+    if (i < 0) throw new Refusal(404, `${FILES.posts} 裡沒有「${sent.id}」這篇文章，可能被改名或刪掉了。請重新整理頁面。`);
+    const post = posts[i], before = format('posts', current.data);
+    if (sent.reviewed) {
+      if (Object.hasOwn(post, 'reviewed')) post.reviewed = true;
+      else {
+        const entries = Object.entries(post);
+        const at = entries.findIndex(([k]) => k === 'status');
+        entries.splice(at < 0 ? entries.length : at + 1, 0, ['reviewed', true]);
+        posts[i] = Object.fromEntries(entries);
+      }
+    } else delete post.reviewed;
+    if (format('posts', current.data) !== before) {
+      backup('posts', current.text);
+      write('posts', current.data, root);
+      changed.add(FILES.posts);
+    }
+    return { posts: postList(), changed: [...changed] };
   }
 
   /** 本機的 data/activity.json（給「最近動態」分頁列自動項目）；沒有或壞了就是 null。 */
@@ -310,7 +352,7 @@ export async function startStudio({ root = '.', port = 8010, previewPort, maxVid
   }
 
   const actions = { '/api/save': save, '/api/import': importApp, '/api/upload': upload, '/api/upload-video': uploadVideo,
-    '/api/refresh-activity': refreshActivityAction };
+    '/api/refresh-activity': refreshActivityAction, '/api/review': review };
   const previewOrigins = `${previewUrl} ${previewUrl.replace('127.0.0.1', 'localhost')}`;
   const security = {
     'Content-Security-Policy': `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; ` +

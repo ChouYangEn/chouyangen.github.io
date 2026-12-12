@@ -189,3 +189,14 @@ details.side-box[open] summary { margin-bottom: .25rem; }
 .activity-items { margin: .6rem 0 0; padding: 0; list-style: none; }
 .activity-items li { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .9rem; padding: .35rem 0; border-top: 1px solid var(--line); }
 .checks .check { overflow-wrap: anywhere; }
+
+/* 文章審核 */
+.review-head { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.review-head .check { margin: 0; }
+.review-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.review-table th { text-align: left; font-size: .8rem; color: var(--muted); font-weight: 600; padding: .4rem .6rem; border-bottom: 1px solid var(--line); }
+.review-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.review-table tr.is-reviewed td { background: var(--accent-soft); }
+.review-table td.review-check { white-space: nowrap; }
+.review-table td.review-check .check { margin: 0; }
+.review-title { font-weight: 600; }
