@@ -3,6 +3,7 @@
 // page's link (writing.html?topic=) puts that topic's section first. A post with several topics is under its first public one, so nothing shows
 // twice; posts outside the public topics are under "other". The planned titles come last, faded and not links. Research posts (kind: "research")
 // and any post that belongs to a column series (its `series` field) have their own page (column.html), so they are not repeated here.
+import { isWritingPost } from '../core/posts.js';
 import { loadSite } from '../core/site.js';
 import { loadColumns, episodeOf } from '../core/columns.js';
 import { copy, el, mountChrome, mountElevator, stage, reveal, footerStage, blocksFor, LOAD, devCounts, postCard, introTile, chipRow, queryParam, setQuery, keepTheme } from './chapters.js';
@@ -16,7 +17,7 @@ const page = site.page('writing');
 const state = { kind: queryParam('kind'), topic: queryParam('topic'), sort: queryParam('sort') };
 // research posts and anything in a column series live on column.html only; writing.html keeps the rest.
 const KINDS = ['article', 'tutorial', 'note'];
-const inScope = p => p.kind !== 'research' && !p.series;
+const inScope = isWritingPost;   // core/posts.js: the same split the home and about counts use
 // 'topic' (the usual sections), 'time' (one list, newest first) or 'series' (series grouped together, by episode order; the rest after, by time).
 // Note: writing.html excludes every post that is in a column series (see inScope above), so right now "by series" has no series posts to group
 // and falls back to the same single "other" bucket "by time" would give. Kept literal on purpose — see the commit message for the mismatch.

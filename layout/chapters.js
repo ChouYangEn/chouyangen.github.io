@@ -81,7 +81,7 @@ export const copy = {
   writingTitle: { zh: '寫下來的東西', en: 'Things written down' },
   allPosts: { zh: '全部 {n} 篇', en: 'All {n}' }, plannedTitle: { zh: '規劃中，還沒寫', en: 'Planned, not written yet' },
   firstPost: { zh: '第一篇在寫。', en: 'The first post is being written.' },
-  madePosts: { zh: '寫的文章', en: 'Posts written' }, postUnit: { zh: '篇', en: '' },
+  madePosts: { zh: '寫的文章', en: 'Posts written' }, nArticles: { zh: '篇文章', en: 'articles' }, sArticles: { zh: '寫的文章', en: 'Articles' }, sColumns: { zh: '專欄', en: 'Columns' }, sComing: { zh: '即將發佈', en: 'Coming soon' }, nColumnPosts: { zh: '篇專欄', en: 'column episodes' }, postUnit: { zh: '篇', en: '' },
   openLog: { zh: '看日誌', en: 'Open the log' },
   // writing page: the posts in sections by topic, each post one small card (postCard)
   writingLead: { zh: '研究、原創、教學和精選筆記，一個主題一區。', en: 'Research, articles, tutorials and curated notes, one section per topic.' },
