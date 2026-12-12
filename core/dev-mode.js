@@ -1,6 +1,7 @@
 // 開發者模式旗標：存在 localStorage，給其他模組讀（例如 core/site.js 的文章篩選、layout/chapters.js 的隱藏手勢）。
 // 同一個旗標決定看的人是哪一種身分：'developer'（開發者）或 'visitor'（一般瀏覽者）。
 // 切換時在 window 上發 'viewer-change' 事件（detail 是新身分）；別的分頁切換時也會跟著發（storage 事件）。
+// 關掉所有分頁再開網站會回到 visitor（心跳，見下方 heartbeat／expireIfStale）。
 // 拿不到 localStorage（例如某些測試環境、被擋的 iframe）就當作沒開；沒有 window（node --test）就只在模組裡發事件。
 const DEV_MODE_KEY = 'dev-mode';
 export const VIEWER_EVENT = 'viewer-change';
@@ -21,6 +22,7 @@ export function setDevMode(on) {
   const next = Boolean(on);
   const before = isDevMode();
   try { localStorage.setItem(DEV_MODE_KEY, next ? '1' : '0'); } catch { /* 存不了就算了 */ }
+  if (next) heartbeat();   // 剛打開就算一次心跳，不用等下一輪
   if (next !== before) emit(next ? 'developer' : 'visitor');
   return next;
 }
@@ -42,7 +44,38 @@ export function viewerRender(fn) {
   return onViewerChange(fn);
 }
 
-// 別的分頁切換：storage 事件只在「其他」分頁觸發，轉成同一個 viewer-change。
-if (globalThis.window) target.addEventListener('storage', e => {
-  if (e.key === DEV_MODE_KEY) emit(e.newValue === '1' ? 'developer' : 'visitor');
-});
+/* 生命週期：開發者模式跟著「網站還開著」走——換頁、開新分頁都保持，關掉所有分頁再開就回 visitor。
+   瀏覽器沒有「最後一個分頁關掉」的事件，所以用心跳：開發者模式下每個開著的頁面定期把時間寫進 'dev-mode-seen'；
+   頁面載入時若旗標是開的、但最後心跳太久以前（沒有分頁活著），就當作重開網站，關掉旗標。
+   背景分頁的計時器會被節流變慢，所以門檻比間隔寬很多，分頁回到前景時也立刻補寫一次。 */
+const SEEN_KEY = 'dev-mode-seen';
+export const HEARTBEAT_MS = 3000;    // 開著的頁面多久寫一次心跳
+export const STALE_MS = 15000;       // 最後心跳超過這麼久 = 沒有分頁活著
+
+/** 開發者模式下寫一次心跳（時間可注入方便測試）；沒開就不寫。回傳有沒有寫。 */
+export function heartbeat(now = Date.now()) {
+  if (!isDevMode()) return false;
+  try { localStorage.setItem(SEEN_KEY, String(now)); return true; } catch { return false; }
+}
+
+/** 載入時呼叫：旗標開著但心跳過期（或沒有心跳）就關掉旗標，回到 visitor。回傳有沒有關掉。 */
+export function expireIfStale(now = Date.now()) {
+  if (!isDevMode()) return false;
+  let seen = NaN;
+  try { seen = Number(localStorage.getItem(SEEN_KEY)); } catch { /* 讀不到就當過期 */ }
+  if (seen && now - seen <= STALE_MS) return false;
+  setDevMode(false);
+  return true;
+}
+
+if (globalThis.window) {
+  // 別的分頁切換：storage 事件只在「其他」分頁觸發，轉成同一個 viewer-change。
+  target.addEventListener('storage', e => {
+    if (e.key === DEV_MODE_KEY) emit(e.newValue === '1' ? 'developer' : 'visitor');
+  });
+  expireIfStale();   // 在任何頁面讀身分之前（這個模組載入時）先判斷是不是重開網站
+  heartbeat();
+  setInterval(() => heartbeat(), HEARTBEAT_MS);
+  target.addEventListener('pagehide', () => heartbeat());
+  document.addEventListener('visibilitychange', () => heartbeat());
+}
