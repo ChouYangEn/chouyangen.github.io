@@ -205,6 +205,7 @@
       "hash": "8972059",
       "kind": "tutorial",
       "status": "published",
+      "reviewed": false,
       "title": {
         "zh": "壞味道與負面寫法：技術債也不該是爛到極點的程式",
         "en": "Bad Smells and Negative Patterns: Deliberate Debt Is Still Not Terrible Code"
