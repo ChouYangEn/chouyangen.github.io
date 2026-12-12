@@ -206,23 +206,23 @@
       "kind": "tutorial",
       "status": "published",
       "title": {
-        "zh": "壞味道要怎麼看到：拿這個網站的 repo 試四種工具",
-        "en": "How Do You Actually See the Smells? Four Kinds of Tools, Tried on This Site's Repo"
+        "zh": "壞味道與負面寫法：技術債也不該是爛到極點的程式",
+        "en": "Bad Smells and Negative Patterns: Deliberate Debt Is Still Not Terrible Code"
       },
       "summary": {
-        "zh": "先垂直再水平，前提是看得到重複和壞味道。我拿這個網站自己的 repo 跑了重複偵測、複雜度、git 熱點和依賴方向四種訊號，記下哪些是真的壞味道、哪些是誤報，以及為什麼工具只能告訴我該看哪裡。",
-        "en": "Vertical first, then horizontal assumes you can see the duplication and the smells. I ran four kinds of signal over this site's own repository (duplication, complexity, git hotspots and dependency direction) and noted which findings were real smells, which were false alarms, and why a tool can only tell me where to look."
+        "zh": "先垂直再水平，前提是看得到壞味道。這篇是小系列的開頭：整理實務上常遇到的壞味道與負面寫法、四種訊號各自會誤導的地方，並說明刻意留下的技術債也不該是爛到極點的程式，以及我目前用來分辨的幾個問題。",
+        "en": "Vertical first, then horizontal assumes you can see the smells. This opens a small series: the bad smells and negative patterns common in practice, where each of four kinds of signal tends to mislead, and why debt left on purpose should not be terrible code, with the questions I currently use to tell them apart."
       },
       "date": "2026-12-09",
       "updated": null,
       "topics": ["code"],
       "tags": ["code smell", "technical debt", "static analysis", "refactoring"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["vertical-then-horizontal", "tech-debt-deliberate"] },
-      "tested": {
-        "env": "Linux, Node 22.23, git 2.43; jscpd 5.4.3, ESLint 10.16.0, madge 8.0.0, lizard 1.26.1",
-        "on": "2026-12-09"
-      }
+      "refs": {
+        "projects": [],
+        "posts": ["vertical-then-horizontal", "tech-debt-deliberate", "smell-2-team-habits", "smell-3-pattern-misuse"]
+      },
+      "series": { "id": "smell-series", "order": 1 }
     },
     {
       "id": "tech-debt-deliberate",
@@ -3227,6 +3227,53 @@
         "posts": ["smell-and-debt-tools", "tradeoff-not-perfection", "tech-debt-deliberate", "col-dpp-1-three-levels"]
       },
       "series": { "id": "scrap-map", "order": 1 }
+    },
+    {
+      "id": "smell-2-team-habits",
+      "hash": "a3c91e7",
+      "kind": "article",
+      "status": "published",
+      "reviewed": false,
+      "title": { "zh": "團隊裡常見的幾種習慣：負面寫法是怎麼累積的", "en": "Habits That Drag a Team Down: How Negative Patterns Accumulate" },
+      "summary": {
+        "zh": "從團隊管理的角度，寫資歷還在累積的工程師在工作流程上常見的七件事：需求沒問清楚、PR 過大、卡關不說、沒驗證就說完成、複製貼上後分岔、決定沒留下、臨時方案變永久。每項寫成因、對團隊的代價，以及帶人的人可以怎麼引導。",
+        "en": "From the team-management side, seven workflow habits common among engineers still building experience: unclear requirements, oversized PRs, not saying when stuck, calling it done without verifying, copies that drift, decisions not kept, and temporary fixes that become permanent. Each covers the cause, the cost to the team, and how whoever guides people can help."
+      },
+      "date": "2026-12-12",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["team", "code review", "technical debt", "engineering management"],
+      "langs": ["zh", "en"],
+      "refs": {
+        "projects": [],
+        "posts": ["smell-and-debt-tools", "smell-3-pattern-misuse", "vertical-then-horizontal", "tech-debt-deliberate"]
+      },
+      "series": { "id": "smell-series", "order": 2 }
+    },
+    {
+      "id": "smell-3-pattern-misuse",
+      "hash": "5be0d42",
+      "kind": "article",
+      "status": "published",
+      "reviewed": false,
+      "title": {
+        "zh": "進階語法與設計模式的誤用：抽象先於需求",
+        "en": "Misusing Advanced Syntax and Design Patterns: Abstraction Ahead of Need"
+      },
+      "summary": {
+        "zh": "七種比較進階、常因為「想用上」而寫出來的負面寫法：只有一種實作的 Factory 與 Strategy、當全域變數用的 Singleton、過深的繼承、層層轉發的 interface、取代簡單呼叫的 event bus、過度聰明的語法，以及到處用的 DI container。每項附反例、合理的情況與較簡單的做法。",
+        "en": "Seven negative patterns that more advanced code often falls into because someone wanted to use the technique: a Factory and Strategy for one implementation, a Singleton used as a global, deep inheritance, layers of forwarding interfaces, an event bus replacing a plain call, over-clever syntax, and a DI container everywhere. Each has a counter-example, when it is reasonable, and a simpler alternative."
+      },
+      "date": "2026-12-12",
+      "updated": null,
+      "topics": ["code"],
+      "tags": ["design patterns", "anti-patterns", "abstraction", "metaprogramming"],
+      "langs": ["zh", "en"],
+      "refs": {
+        "projects": [],
+        "posts": ["smell-and-debt-tools", "smell-2-team-habits", "col-dpp-1-three-levels", "tradeoff-not-perfection"]
+      },
+      "series": { "id": "smell-series", "order": 3 }
     }
   ]
 }

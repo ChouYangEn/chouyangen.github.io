@@ -200,6 +200,20 @@
       },
       "status": "ongoing",
       "episodes": ["col-scrap-1-reverse"]
+    },
+    {
+      "id": "smell-series",
+      "title": { "zh": "壞味道與負面寫法", "en": "Bad Smells and Negative Patterns" },
+      "dek": {
+        "zh": "實務上會遇到的壞味道與負面寫法：先講範圍和「刻意的技術債也不該爛到極點」的判斷標準，再分別看團隊流程上的習慣，和進階語法、設計模式的誤用。",
+        "en": "The bad smells and negative patterns met in practice: first the scope and a yardstick for why deliberate debt should not be terrible code, then team workflow habits, then misuse of advanced syntax and design patterns."
+      },
+      "intro": {
+        "zh": "三篇各看一個面向：第一篇整理壞味道、訊號與刻意技術債的判斷問題；第二篇從團隊管理的角度寫常見的工作習慣；第三篇寫比較進階的寫法與被錯用的設計模式。例子都是通用改寫，不指向任何特定的專案、公司或同事；寫法是「我看過、常見的是」，不是規定。",
+        "en": "Three pieces, one angle each: the first sets out smells, signals and the questions for judging deliberate debt; the second covers common working habits from a team-management view; the third covers more advanced code and misused design patterns. The examples are generic rewrites that point at no particular project, company or colleague, and they are written as what I have seen, not as rules."
+      },
+      "status": "ongoing",
+      "episodes": ["smell-and-debt-tools", "smell-2-team-habits", "smell-3-pattern-misuse"]
     }
   ]
 }
