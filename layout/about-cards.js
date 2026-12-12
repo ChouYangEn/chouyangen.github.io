@@ -73,12 +73,12 @@ export function cardTile(site, c, { first = false } = {}) {
       el('ul', { class: 'skills' }, c.skills.map(s => el('li', { class: `skill is-${s.status === 'known' ? 'known' : 'learning'}` },
         t(s.label), el('span', { class: 'sr-only' }, paren(site, t(s.status === 'known' ? words.known : words.learning)))))),
       first ? legend(t) : null) : null,
-    c.todo?.length ? el('div', { class: 'cap-todo' }, c.todo.map(x => todoNote(site, x))) : null,
+    c.todo?.length ? el('div', { class: 'cap-todo dev-only' }, c.todo.map(x => todoNote(site, x))) : null,
   ].filter(Boolean);
   return el('article', { class: `t c2 cap-tile${todo ? ' todo-tile' : ''}`, id, 'aria-labelledby': `${id}-h` },
     el('div', { class: 'cap-head' },
       el('span', { class: `icon-box sm${todo ? ' dashed' : ''}`, 'aria-hidden': 'true' }, t(c.label).trim().charAt(0)),
-      el('h3', { class: 'tt', id: `${id}-h` }, t(c.label), todo ? el('span', { class: 'badge dashed' }, t(words.cardTodo)) : null)),
+      el('h3', { class: 'tt', id: `${id}-h` }, t(c.label), todo ? el('span', { class: 'badge dashed dev-only' }, t(words.cardTodo)) : null)),
     c.text ? el('p', { class: 'cap-belief' }, t(c.text)) : null,
     c.deep?.length ? el('p', { class: 'cap-deep' }, el('span', { class: 'k' }, t(words.deepLinks), colon(site)), ...refList(site, c.deep, '#deep')) : null,
     more.length ? el('details', { class: 'cap-more' }, el('summary', {}, t(words.moreHow)), el('div', { class: 'cap-body' }, ...more)) : null);
@@ -227,21 +227,23 @@ export function toolsTile(site, c) {
   const t = v => site.t(v);
   const id = `cap-${c.id}`;
   const groups = KIND_ORDER.map(k => [k, c.rows.filter(r => r.kind === k)]).filter(([, rows]) => rows.length);
+  const noLevels = !c.rows.some(r => r.level && words.levels[r.level]);   // levels not filled in yet: the column and the note about it are developer-only
+  const lvlCls = noLevels ? ' dev-only' : '';
   const tag = r => el('span', { class: 'tag' }, r.name, r.projects?.length ? el('span', { class: 'n' }, String(r.projects.length)) : null);
   return el('section', { class: 't c4 cap-tile tools-tile', id, 'aria-labelledby': `${id}-h` },
     el('div', { class: 'cap-head' },
       el('span', { class: 'icon-box sm', 'aria-hidden': 'true' }, t(c.label).trim().charAt(0)),
       el('h3', { class: 'tt', id: `${id}-h` }, t(c.label))),
-    c.text ? el('p', { class: 'cap-belief' }, t(c.text)) : null,
+    c.text ? el('p', { class: `cap-belief${lvlCls}` }, t(c.text)) : null,
     el('div', { class: 'tool-groups' }, groups.map(([kind, rows]) => el('div', { class: 'tool-group' },
       el('span', { class: 'k' }, t(words.kinds[kind])), el('div', { class: 'tags' }, rows.map(tag))))),
     el('details', { class: 'cap-more' }, el('summary', {}, t(words.usedWhere)),
     el('div', { class: 'table-wrap' }, el('table', { class: 'tools-table' },
-      el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, t(words.name)), el('th', { scope: 'col' }, t(words.level)), el('th', { scope: 'col' }, t(words.projects)))),
+      el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, t(words.name)), el('th', { scope: 'col', class: lvlCls.trim() || null }, t(words.level)), el('th', { scope: 'col' }, t(words.projects)))),
       groups.map(([kind, rows]) => el('tbody', {},
         el('tr', { class: 'group' }, el('th', { scope: 'colgroup', colspan: '3' }, t(words.kinds[kind]))),
         rows.map(r => el('tr', {},
           el('th', { scope: 'row' }, r.name),
-          el('td', { class: 'lvl' }, r.level && words.levels[r.level] ? el('span', { class: 'lvl-tag' }, t(words.levels[r.level])) : el('span', { class: 'todo-note' }, t(words.todo))),
+          el('td', { class: `lvl${lvlCls}` }, r.level && words.levels[r.level] ? el('span', { class: 'lvl-tag' }, t(words.levels[r.level])) : el('span', { class: 'todo-note dev-only' }, t(words.todo))),
           el('td', { class: 'used' }, ...refList(site, r.projects), r.note ? el('span', { class: 'k used-note' }, r.projects?.length ? ` · ${t(r.note)}` : t(r.note)) : null)))))))));
 }

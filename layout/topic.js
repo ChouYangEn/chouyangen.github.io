@@ -2,7 +2,7 @@
 // the work, the writing (published, then planned), the learning path in order, and the last ten log lines. Every block is left out when empty.
 // A topic that is not public (show: auto with no real content yet) says it is still being prepared, with a way back.
 import { loadSite } from '../core/site.js';
-import { copy, el, icons, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, badge, devCounts, postRow, logRow, workCard, keepTheme } from './chapters.js';
+import { devOnly, copy, el, icons, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, badge, devCounts, postRow, logRow, workCard, keepTheme } from './chapters.js';
 
 const site = await loadSite(LOAD);
 mountChrome(site, { pageId: null });
@@ -24,9 +24,9 @@ function render() {
   const head = el('section', { class: 't c4 post-head', 'aria-labelledby': 'topic-h' },
     el('span', { class: 'k' }, t(copy.sTopics), ' · ', t(copy.topicN, { n: topic.count })),
     devNote && el('span', { class: 'k dev-counts' }, `${t(copy.sWriting)} · ${devNote}`),
-    el('h1', { class: 'h-page', id: 'topic-h' }, t(topic.label), topic.draft ? badge(site, 'draft', 'dashed') : null),
+    el('h1', { class: 'h-page', id: 'topic-h' }, t(topic.label), topic.draft ? devOnly(badge(site, 'draft', 'dashed')) : null),
     topic.line && el('p', { class: 'topic-line' }, t(topic.line)),
-    topic.intro ? el('p', { class: 'lead' }, t(topic.intro)) : el('span', { class: 'todo-note' }, t(copy.introTodo)));
+    topic.intro ? el('p', { class: `lead${topic.draft ? ' dev-only' : ''}` }, t(topic.intro)) : el('span', { class: 'todo-note dev-only' }, t(copy.introTodo)));
   const now = topic.latest && el('section', { class: 't c4 log' }, el('b', { class: 'tt' }, t(copy.topicNow)), logRow(site, topic.latest));
   const section = (title, extra) => el('div', { class: 'sec-h' }, el('h2', { class: 'h-sec' }, title), extra);
   const works = topic.projects.length ? [section(t(copy.topicWorks), el('a', { class: 'pill pill-line', href: `gallery.html?topic=${topic.id}` }, t(copy.allN, { n: topic.projects.length }), icons.arrow())),

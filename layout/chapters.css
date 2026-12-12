@@ -935,3 +935,5 @@ a.log-page:hover { color: var(--ink); }
 .dev-banner-leave:hover { filter: brightness(1.1); }
 .dev-banner-leave:focus-visible { outline: 2px solid var(--on-inv); outline-offset: 2px; }
 @media print { .dev-banner { display: none; } }
+/* 草稿徽章、「待補」這類未完成的標記只給開發者看；訪客看到的是替代文字（core/dev-mode.js 設 html[data-viewer]） */
+html:not([data-viewer="developer"]) .dev-only, html[data-viewer="developer"] .visitor-only { display: none !important; }

@@ -15,7 +15,9 @@ export function isDevMode() {
 /** 目前的身分：'developer' 或 'visitor'。 */
 export const getViewer = () => isDevMode() ? 'developer' : 'visitor';
 
-const emit = viewer => target.dispatchEvent(new CustomEvent(VIEWER_EVENT, { detail: viewer }));
+// <html data-viewer="developer|visitor">：CSS 用它藏「只有開發者看的標記」（.dev-only）與「只有訪客看的替代文字」（.visitor-only），見 layout/chapters.css。
+const mark = viewer => { if (globalThis.document) document.documentElement.dataset.viewer = viewer; };
+const emit = viewer => { mark(viewer); target.dispatchEvent(new CustomEvent(VIEWER_EVENT, { detail: viewer })); };
 
 /** 設定開發者模式（on 是布林），回傳設定後的狀態；身分有變才發事件。存不了就只回傳狀態，這次先不記住。 */
 export function setDevMode(on) {
@@ -97,4 +99,5 @@ if (globalThis.window) {
   setInterval(() => heartbeat(), HEARTBEAT_MS);
   target.addEventListener('pagehide', () => heartbeat());
   document.addEventListener('visibilitychange', () => heartbeat());
+  mark(getViewer());
 }
