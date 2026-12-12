@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 const store = new Map();
 globalThis.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)) };
-const { getViewer, isDevMode, setDevMode, toggleDevMode, onViewerChange, viewerRender, heartbeat, expireIfStale, STALE_MS } = await import('../core/dev-mode.js');
+const { getViewer, isDevMode, setDevMode, toggleDevMode, onViewerChange, viewerRender, heartbeat, expireIfStale, STALE_MS, devParam, withoutDevParam } = await import('../core/dev-mode.js');
 
 test('the viewer follows the one flag: visitor until it is on', () => {
   store.clear();
@@ -95,4 +95,22 @@ test('turning developer mode on writes a heartbeat right away', () => {
   setDevMode(true);
   assert.ok(Number(store.get('dev-mode-seen')) > 0);
   assert.equal(expireIfStale(Date.now()), false);
+});
+
+// The plain way in and out: ?dev=1 / ?dev=0 in the URL; anything else leaves the flag alone. The parameter is then taken out of the URL.
+test('?dev=1 means developer, ?dev=0 visitor, anything else is ignored', () => {
+  assert.equal(devParam('?dev=1'), true);
+  assert.equal(devParam('?lang=en&dev=1'), true);
+  assert.equal(devParam('dev=0'), false);
+  assert.equal(devParam('?dev=0&lang=zh'), false);
+  assert.equal(devParam(''), null);
+  assert.equal(devParam('?lang=en'), null);
+  assert.equal(devParam('?dev=yes'), null);
+  assert.equal(devParam('?dev'), null);
+});
+
+test('the dev parameter is taken out of the URL, other parameters and the hash stay', () => {
+  assert.equal(withoutDevParam('https://x.test/index.html?dev=1'), 'https://x.test/index.html');
+  assert.equal(withoutDevParam('https://x.test/index.html?dev=1&lang=en#top'), 'https://x.test/index.html?lang=en#top');
+  assert.equal(withoutDevParam('https://x.test/post.html?id=a&dev=0'), 'https://x.test/post.html?id=a');
 });

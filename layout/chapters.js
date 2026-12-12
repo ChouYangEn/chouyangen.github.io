@@ -276,11 +276,13 @@ export function toggleTheme(x = innerWidth / 2, y = innerHeight / 2) {
 const clickPoint = (node, e) => e.clientX || e.clientY ? [e.clientX, e.clientY] : (b => [b.left + b.width / 2, b.top + b.height / 2])(node.getBoundingClientRect());
 export const themeClick = node => e => toggleTheme(...clickPoint(node, e));
 
-/* ---------- developer mode: a hidden gesture on the day/night switch (core/dev-mode.js holds the flag itself). Flip it back and forth
-   7 full round trips (14 clicks) within DEV_GESTURE_WINDOW, mouse never leaving the button, and it toggles on (then the same gesture
-   turns it off again). Quiet on purpose: a small flash on the button, nothing that explains itself to someone who triggered it by accident. */
+/* ---------- developer mode: a hidden gesture on the day/night switch (core/dev-mode.js holds the flag itself; ?dev=1 / ?dev=0 in the URL
+   is the plain way in and out). Tap or click the switch 14 times (7 round trips) within DEV_GESTURE_WINDOW, the mouse never leaving it, and
+   it toggles on (then the same gesture turns it off again). Quiet on purpose: a small flash on the button, nothing that explains itself.
+   Counted by where the click lands, not by its target: during the 700 ms theme circle (a view transition) the browser hit-tests the whole
+   page as <html>, so clicks then never reach the button and it gets mouseleave/blur; listening on the button itself could never get past 1. */
 const DEV_GESTURE_WINDOW = 10000;   // ms: the whole run of clicks has to fit in this long
-const DEV_GESTURE_CLICKS = 14;      // 7 round trips; every click flips the theme, so 14 clicks land back on the starting side
+const DEV_GESTURE_CLICKS = 14;      // 7 round trips
 function flashDevGesture(node) {
   if (reducedMotion() || typeof node.animate !== 'function') return;
   try { node.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.9) saturate(1.3)' }, { filter: 'brightness(1)' }],
@@ -289,9 +291,16 @@ function flashDevGesture(node) {
 function wireDevGesture(themeBtn) {
   let count = 0, firstAt = 0;
   const reset = () => { count = 0; firstAt = 0; };
-  themeBtn.addEventListener('mouseleave', reset);
-  themeBtn.addEventListener('blur', reset);
-  themeBtn.addEventListener('click', () => {
+  const onButton = e => {
+    if (!themeBtn.isConnected) return false;
+    if (themeBtn.contains(e.target)) return true;
+    const r = themeBtn.getBoundingClientRect();   // keyboard clicks have no point (0,0) and a target, handled above
+    return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  };
+  // the mouse left the button (by position, so the transition's mouseleave does not count); touch has no hover, so taps elsewhere reset
+  document.addEventListener('pointermove', e => { if (count && e.pointerType === 'mouse' && !onButton(e)) reset(); }, { passive: true });
+  document.addEventListener('click', e => {
+    if (!onButton(e)) { reset(); return; }
     const now = Date.now();
     if (!firstAt || now - firstAt > DEV_GESTURE_WINDOW) { firstAt = now; count = 0; }
     count += 1;
@@ -299,7 +308,7 @@ function wireDevGesture(themeBtn) {
     reset();
     toggleDevMode();
     flashDevGesture(themeBtn);
-  });
+  }, true);
 }
 /* the developer banner: a small fixed pill (bottom left) on every page while the viewer is a developer, so the mode is never a secret
    to the person in it; "Leave" turns the flag off. Fades in and out, instantly under reduced motion. */
@@ -341,7 +350,7 @@ export function mountChrome(site, { pageId } = {}) {
   const knob = el('span', { class: 'theme-knob', 'aria-hidden': 'true' });
   const themeBtn = el('button', { class: 'theme-toggle', type: 'button', role: 'switch' }, knob);
   themeBtn.addEventListener('click', themeClick(themeBtn));
-  wireDevGesture(themeBtn);   // hidden: 7 fast round trips with the mouse staying on the button toggles dev mode (core/dev-mode.js)
+  wireDevGesture(themeBtn);   // hidden: 14 fast clicks/taps (7 round trips) on the switch toggle dev mode (core/dev-mode.js)
   const langBtn = el('button', { class: 'lang-switch', type: 'button', onclick: () => site.toggleLang() });
   const header = el('header', { class: 'site-header' },
     el('div', { class: 'box header-inner' },
