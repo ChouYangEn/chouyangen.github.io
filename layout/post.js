@@ -5,7 +5,7 @@
 // a missing body says the text is not up yet; an unknown id says there is no such post.
 import { loadSite } from '../core/site.js';
 import { loadColumns, episodeOf } from '../core/columns.js';
-import { copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, badge, devBadge, kindOf, topicName, postRow, postHref, extra, iconBox, keepTheme, adrCard, markVisited } from './chapters.js';
+import { devHiddenNotice, copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, badge, devBadge, kindOf, topicName, postRow, postHref, extra, iconBox, keepTheme, adrCard, markVisited } from './chapters.js';
 
 const site = await loadSite(LOAD);
 const post = site.post(new URLSearchParams(location.search).get('id') ?? '');
@@ -55,7 +55,7 @@ async function render() {
   // the body: fetched and rendered by core; planned and missing say so in words
   const bodyTile = el('article', { class: 't c4 post-body', 'aria-labelledby': 'post-h' }, el('div', { class: 'prose' }, el('p', { class: 'k' }, '…')));
   const related = relatedTiles(t);
-  paint([head, episode && seriesBar(t), sourceCard, post.adr && adrCard(site, post.adr), bodyTile, ...related, el('div', { class: 'sec-h' }, back)]);
+  paint([!post.planned && !post.sample && !site.isPublicPost(post) && devHiddenNotice(site, copy.devWhatPost), head, episode && seriesBar(t), sourceCard, post.adr && adrCard(site, post.adr), bodyTile, ...related, el('div', { class: 'sec-h' }, back)]);
   const body = await site.postBody(post, { postUrl: id => postHref(site.post(id) ?? { id }) });
   if (run !== drawn) return;
   const mail = extra(site).contact?.email;

@@ -72,7 +72,7 @@ export const copy = {
   // the owner's rating (data field `rating`, 1–5): the badge's word, and what the tooltip and screen readers say
   ratingWord: { zh: '推薦', en: 'Pick' },
   ratingSays: { zh: '站長推薦 {n}/{max}：我自己覺得它多好用', en: 'My pick, {n}/{max}: how good and useful I find it' },
-  deepDive: { zh: '深潛', en: 'Deep dive' }, featuredBadge: { zh: '代表作', en: 'Featured' }, privateBadge: { zh: '私有', en: 'Private' },
+  deepDive: { zh: '詳情說明', en: 'Details' }, featuredBadge: { zh: '代表作', en: 'Featured' }, privateBadge: { zh: '私有', en: 'Private' },
   kinds: { article: { zh: '原創', en: 'Article' }, tutorial: { zh: '教學', en: 'Tutorial' }, note: { zh: '精選筆記', en: 'Curated note' }, research: { zh: '研究', en: 'Research' } },
   // home: topics and writing stages
   topicsTitle: { zh: '同一套做法，用在這幾個地方', en: 'One way of working, a few places to use it' },
@@ -95,7 +95,7 @@ export const copy = {
   adrBadge: { zh: 'ADR', en: 'ADR' }, adrCard: { zh: '決策摘要（ADR）', en: 'Decision summary (ADR)' },
   adrContext: { zh: '背景', en: 'Context' }, adrOptions: { zh: '選項', en: 'Options' }, adrDecision: { zh: '決定', en: 'Decision' },
   adrConsequences: { zh: '後果', en: 'Consequences' }, adrEvidence: { zh: '證據', en: 'Evidence' },
-  relatedResearch: { zh: '相關研究', en: 'Related research' },
+  relatedResearch: { zh: '相關研究', en: 'Related research' }, relatedReading: { zh: '相關專欄與寫作', en: 'Related columns and writing' }, seriesEpisodesN: { zh: '{n} 篇', en: '{n} episodes' },
   // the column page (column.html, data/columns.json): series of research episodes in order, and the series bar on an episode's post page
   columnLead: { zh: '一個主題一個區塊：每個系列是一組照順序寫下來的深入文章，一篇接著一篇讀。', en: 'One block per theme: each series is a set of in-depth posts written in order, meant to be read one episode after another.' },
   allSeries: { zh: '全部系列', en: 'All series' }, pickSeries: { zh: '點一個系列，就在下面展開它的單集；可以同時打開好幾個，再點一次收起。', en: 'Click a series to open its episodes below; several can be open at once, and a second click closes it.' },
@@ -108,7 +108,9 @@ export const copy = {
   kindLabel: { zh: '類型', en: 'Kind' }, topicLabel: { zh: '主題', en: 'Topic' }, yearLabel: { zh: '年份', en: 'Year' }, allYears: { zh: '全部年份', en: 'All years' },
   noPosts: { zh: '這個條件下還沒有文章。', en: 'No posts match yet.' },
   // the developer-mode banner (mountDevBanner)
-  devBanner: { zh: '開發者模式', en: 'Developer mode' }, devLeave: { zh: '離開', en: 'Leave' },
+  devBanner: { zh: '開發者模式', en: 'Developer mode' }, devToReview: { zh: '待審 {n} 篇', en: '{n} to review' },
+  devHiddenNote: { zh: '一般瀏覽者看不到這{what}：還沒審。看完沒問題，到 studio 勾「已審」就會公開。', en: 'Visitors cannot see this {what}: not reviewed yet. Once it reads right, tick "Reviewed" in studio to publish it.' },
+  devWhatPost: { zh: '篇', en: 'post' }, devLeave: { zh: '離開', en: 'Leave' },
   // what only the developer sees (devOnly, devCounts): a quiet badge on posts a visitor cannot see, and all-vs-public beside the counts
   devOnly: { zh: '未審', en: 'Not reviewed' }, devCounts: { zh: '開發者：全部 {all}／公開 {pub}', en: 'Developer: all {all} / public {pub}' },
   // post page
@@ -319,9 +321,12 @@ function wireDevGesture(themeBtn) {
    to the person in it; "Leave" turns the flag off. Fades in and out, instantly under reduced motion. */
 function mountDevBanner(site) {
   const label = el('span', { class: 'dev-banner-k' });
+  // how much is still waiting for review (published, not a sample, not reviewed): the developer's to-do, always in sight
+  const toReview = site.viewer === 'developer' ? site.posts.filter(p => !p.planned && !p.sample && !site.isPublicPost(p)).length : 0;
+  const todo = el('span', { class: 'dev-banner-todo', hidden: !toReview });
   const leave = el('button', { type: 'button', class: 'dev-banner-leave', onclick: () => setDevMode(false) });
-  const banner = el('div', { class: 'dev-banner', role: 'status', hidden: true }, el('i', { 'aria-hidden': 'true' }), label, leave);
-  site.onLang(() => { label.textContent = site.t(copy.devBanner); leave.textContent = site.t(copy.devLeave); });
+  const banner = el('div', { class: 'dev-banner', role: 'status', hidden: true }, el('i', { 'aria-hidden': 'true' }), label, todo, leave);
+  site.onLang(() => { label.textContent = site.t(copy.devBanner); todo.textContent = site.t(copy.devToReview, { n: toReview }); leave.textContent = site.t(copy.devLeave); });
   const fade = (from, to) => reducedMotion() || typeof banner.animate !== 'function' ? null
     : banner.animate([{ opacity: from, translate: `0 ${8 * (1 - from)}px` }, { opacity: to, translate: `0 ${8 * (1 - to)}px` }], { duration: 200, easing: 'ease-out' });
   let showing = false;
@@ -945,6 +950,8 @@ const zhOnly = (site, text) => site.lang === 'en' && text?.enMissing ? badge(sit
 /** "Developer only" on a post a visitor cannot see (sample, reviewed: false); such posts only reach the developer's page (core/site.js), so a
     visitor never sees this badge. */
 export const devBadge = (site, post) => post && !post.sample && !site.isPublicPost(post) ? badge(site, 'devOnly', 'soft dev-only') : null;   // samples carry their own badge
+/** At the top of a page a visitor cannot see (developer only): a clear note that this is not public yet and how to publish it. */
+export const devHiddenNotice = (site, what) => el('div', { class: 't c4 dev-hidden-note dev-only', role: 'note' }, site.t(copy.devHiddenNote, { what: site.t(what) }));
 /** Beside a count of posts, for the developer only: "Developer: all N / public M" (null for a visitor, whose list is already the public one). */
 export const devCounts = (site, posts) => site.viewer === 'developer' ? site.t(copy.devCounts, { all: posts.length, pub: posts.filter(site.isPublicPost).length }) : null;
 
