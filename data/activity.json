@@ -1,8 +1,8 @@
 {
   "schema": "activity/1",
-  "generated": "2026-12-12",
+  "generated": "2026-12-13",
   "source": "actions",
-  "window": { "from": "2026-09-13", "to": "2026-12-12" },
+  "window": { "from": "2026-09-14", "to": "2026-12-13" },
   "calendar": {
     "from": "graphql",
     "private": false,
@@ -735,6 +735,6 @@
       "release": null
     }
   },
-  "totals": { "commits30": 2137, "releases90": 27, "activeRepos30": 13, "repos": 18, "partial": false },
+  "totals": { "commits30": 2026, "releases90": 27, "activeRepos30": 13, "repos": 18, "partial": false },
   "errors": 0
 }
