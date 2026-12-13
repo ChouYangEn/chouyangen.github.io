@@ -149,6 +149,7 @@ a.t:hover, button.t:hover, .t.is-peeking { transform: translateY(-6px); box-shad
 .t-inv .k, .t-inv .p { color: inherit; opacity: .7; }
 .t-img { padding: 0; }
 .t-img > .fill, .t-img > .preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo > .fill { object-position: 38% 50%; }   /* the face sits left of the portrait centre (~42%), so crop a little further left to land it mid-card */
 .t-img > .preview .preview-still, .t-img > .preview .preview-video { height: 100%; aspect-ratio: auto; }
 .cap { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 14px; padding: 14px 16px 14px 20px; border-radius: 20px; background: var(--tile); color: var(--ink); z-index: 2; pointer-events: none; }
 .cap b { font-size: 15px; }
