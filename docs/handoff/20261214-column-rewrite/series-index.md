@@ -63,9 +63,9 @@ place：column｜集數：5
 |---|---|---|---|
 | 1 | `col-ai-1-sdk` | `2f43d42` | 起點：一個把各家 LLM API 收成一套的 SDK |
 | 2 | `col-ai-2-login` | `d565a4d` | 訂閱當 API：借官方 CLI 的登入，呼叫 Claude／ChatGPT／Copilot |
-| 3 | `col-ai-3-timer` | `b51142b` | 額度用完之後：讓 session 自己接回去 |
-| 4 | `col-ai-4-mvp` | `f8dbfe8` | 少一點機制，夠不夠用：一個刻意不加東西的 Claude Code harness 實驗 |
-| 5 | `col-ai-5-system` | `379ee64` | 收成一套系統：給別人用的工具鏈 |
+| 3 | `col-ai-3-timer` | `b51142b` | 額度用完之後：到點替我把卡住的對話接回去 |
+| 4 | `col-ai-4-mvp` | `f8dbfe8` | 少一點機制，夠不夠用：不需要 DAG，缺的是權限與收尾 |
+| 5 | `col-ai-5-system` | `379ee64` | 五個專案放在一起：哪些真的接上了、還欠什麼 |
 
 ## `dp-practice`：為什麼要懂設計模式：從做到、做穩到團隊不壞
 
@@ -74,7 +74,7 @@ place：writing｜集數：5
 | 集 | id | hash | 標題 |
 |---|---|---|---|
 | 1 | `col-dpp-1-three-levels` | `b8def26` | 三種「做完」：做到、做穩、團隊不壞 |
-| 2 | `col-dpp-2-principles` | `eee6c81` | 原則不是清單：SOLID、三次法則、MVC，還有 MVCC |
+| 2 | `col-dpp-2-principles` | `eee6c81` | 原則不是清單：SOLID、三次法則、MVC 各自在問什麼 |
 | 3 | `col-dpp-3-lifetime` | `787dae9` | 物件什麼時候死：Python、C++、C# 與模式的生命週期 |
 | 4 | `col-dpp-4-drivers` | `e21f468` | 一個函式、一個字典：事件、資料、函式驅動，以及不用模式的時候 |
 | 5 | `col-dpp-5-practice` | `79f1717` | 實務上的問題：過度設計、可測試性、團隊讀不讀得懂 |
@@ -120,7 +120,7 @@ place：column｜集數：11
 | 8 | `col-er-8-what-i-later-learned` | `0a97c25` | 一年後對照教科書：我多做了什麼、沒做什麼 |
 | 9 | `col-er-9-aca-core` | `9bec519` | 五條比對流程收成一條產線，而且每一條逐格不變 |
 | 10 | `col-er-10-dictionary-gap` | `e4d9cb5` | 18 萬條配不到的地址裡，七成二是字典沒有：餵字典比改演算法重要 |
-| 11 | `col-er-11-one-stop` | `c6bdde9` | 九步停四次變成只停一次：三支功能一行不改的外殼 |
+| 11 | `col-er-11-one-stop` | `c6bdde9` | 九步停四次變成每段只停一次：三支功能一行不改的外殼 |
 
 ## `servers-and-services`：伺服器與服務架構
 
@@ -128,7 +128,7 @@ place：column｜集數：3
 
 | 集 | id | hash | 標題 |
 |---|---|---|---|
-| 1 | `lab-server-rebuild` | `a35d983` | 把實驗室伺服器重架成單一入口：設計做完了，重架還沒走完 |
+| 1 | `lab-server-rebuild` | `a35d983` | 把實驗室伺服器重架成單一入口：存取控制驗過了，完整重架與還原還沒走 |
 | 2 | `local-llm-behind-a-tunnel` | `bec8212` | 把自己的模型接出去：通道、加密、中繼各換到什麼 |
 | 3 | `server-setup-notes` | `1f6f2c8` | 給下一個人的手冊怎麼寫：六階段、一支腳本五模式、每階段先驗再走 |
 
@@ -151,7 +151,7 @@ place：column｜集數：3
 
 | 集 | id | hash | 標題 |
 |---|---|---|---|
-| 1 | `col-itv-1-design` | `e2434d1` | 只建畫面上那幾格：Infinity Treeview 怎麼設計 |
+| 1 | `col-itv-1-design` | `e2434d1` | 列再多也不卡的桌面表格：Infinity Treeview 只建畫面上那幾格 |
 | 2 | `col-itv-2-landscape` | `cdb9fba` | 我是第一個嗎？Tkinter 虛擬表格的前人與一份誠實比較 |
 | 3 | `col-itv-3-cython` | `b7e41c9` | 延伸研究：Cython 與 .pyd 能替 Tkinter 表格加速多少？ |
 

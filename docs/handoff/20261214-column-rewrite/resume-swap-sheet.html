@@ -10,6 +10,7 @@
 <meta name="artifact-lock" content="">
 <!-- artifact-lock format when taken:  session=<session-id>; since=<ISO time>; note=<what is being changed> -->
 <script type="application/json" id="doc-history">[
+{"at":"2026-12-14T16:50:46Z","project":"chouyangen.github.io · claude/laughing-heisenberg-hmihyr","who":"整合工程師","what":"修正 ?open= 與 # 錨點的說明：?open= 現在只單獨顯示該系列（專注模式），# 錨點仍是在全部系列中捲動到該系列。只改文字，artifact 尚未重發。"},
 {"at":"2026-12-14","project":"chouyangen.github.io · claude/laughing-heisenberg-hmihyr","who":"session_01PRCMmxnkeAJcoscv1vJySn（Fable 5.1 subagent）","what":"加「項目版本」機制：本輪有改的項目（含網址的項目、其他分享、個人網站／社群連結、附件）舊勾自動取消並標「⟲ 本輪有改，請重看」；沒改的項目勾保留。rev 2026-12-14.4。"},
 {"at":"2026-12-14","project":"chouyangen.github.io · claude/laughing-heisenberg-hmihyr","who":"session_01PRCMmxnkeAJcoscv1vJySn（Fable 5.1 subagent）","what":"每一項加綠／黃／紅完成狀態與「要作者做什麼」；新增「連結現況」（七條履歷連結逐條核對、要審的 8 篇、舊新對照）；網站端把兩個系列搬回專欄頁（commit 361785c）。"}
 ]</script>
@@ -172,7 +173,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:.92em;ov
 <tr><td data-l="舊">post.html?id=lab-server-rebuild</td><td data-l="建議">post.html?id=a35d983（同一篇，可選）</td><td data-l="備選">column.html#servers-and-services（審過後）</td></tr>
 <tr><td data-l="舊">/、gallery.html、project.html?id=synox、project.html?id=shunda</td><td data-l="建議">不變（現在就有效）</td><td data-l="備選">—</td></tr>
 </tbody></table></div>
-<p class="note" style="margin-top:10px">用 <code>?open=&lt;系列&gt;</code>（例如 <code>column.html?open=aca</code>）和 <code>#&lt;系列&gt;</code> 錨點效果相同，都會展開那個系列；寫作區的系列則兩個都沒用。</p>
+<p class="note" style="margin-top:10px"><code>?open=&lt;系列&gt;</code>（例如 <code>column.html?open=aca</code>）現在會單獨顯示那個系列、隱藏全部系列清單（專注模式，頁面上有「← 全部系列」可回去）；<code>#&lt;系列&gt;</code> 錨點則仍是在全部系列中捲動到該系列。寫作區的系列兩個都沒用。</p>
 </div>
 </section>
 
@@ -521,7 +522,7 @@ document.getElementById('roles').innerHTML = roles.map(r => `<tr><td data-l="順
 const LINKS = [
  ['https://chouyangen.github.io/column.html?theme=atlas','附件「專欄目錄」','✅','專欄頁是空的，只寫「第一個系列正在寫」（頁面能載入、無主控台錯誤）','任一系列有一集審過（先審下表 8 篇）'],
  ['https://chouyangen.github.io/post.html?id=lab-server-rebuild','專案成就 ④ 自架服務控制平面','✅ id 有效（＝ a35d983）','「沒有這篇文章。」（頁面能載入、無主控台錯誤）','a35d983'],
- ['https://chouyangen.github.io/column.html?open=entity-resolution','專長卡 2；台大延伸閱讀（那裡寫 #entity-resolution，效果相同）','✅','專欄頁空白；開發者模式看得到該系列','d605ae2'],
+ ['https://chouyangen.github.io/column.html?open=entity-resolution','專長卡 2；台大延伸閱讀（那裡寫 #entity-resolution，是在全部系列中捲動到該系列，不是單獨顯示；要單獨顯示用 ?open=）','✅','專欄頁空白；開發者模式看得到該系列','d605ae2'],
  ['https://chouyangen.github.io/column.html#legacy-modernization','專案成就 ①；台大延伸閱讀','✅ 已修（原本 ❌，併回 main 才生效）','專欄頁空白；開發者模式看得到該系列','f61c075'],
  ['https://chouyangen.github.io/column.html?open=research-data-platform','自傳；專案成就「研究資料平台與大型資料比對」；台大延伸閱讀','✅','專欄頁空白；開發者模式看得到該系列','ef502d1'],
  ['https://chouyangen.github.io/column.html#ai-engineering-method','自傳；專長卡 3','✅ 已修（原本 ❌，併回 main 才生效）','專欄頁空白；開發者模式看得到該系列','c73e351'],
