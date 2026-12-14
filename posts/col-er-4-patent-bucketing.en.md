@@ -21,7 +21,7 @@ And one thing no algorithm can cut: under one university there are campuses, leg
 | Train a model first | The LSTM conclusions of the previous post had pushed it down the list: few samples, and the problem had to be set correctly first |
 | Blocking plus union-find | The blocking key is mine to design; a misspelled first character is missed |
 
-I took the last. I did not know at the time that the literature calls it blocking; that lined up a year later.
+I took the last: split names roughly into buckets with a cheap key, and compare finely only inside a bucket. I did not know at the time that the literature calls it blocking; that lined up a year later.
 
 Not mine this time: the naming rules turned an existing manual SOP into a specification and were settled with colleagues; "do not force-merge affiliation" was decided after discussion with colleagues; which rows a person looks at in the end is the person's call. Mine were the bucket key, the threshold, closing with union-find, the parallel partition, and the two output columns.
 
@@ -39,13 +39,13 @@ One name enters several buckets to catch word order: `UNIV BUNIOS AIRES` and `AI
 
 This version had no cluster-size cap and relied on a strict threshold. With a low threshold, transitive closure chains the whole table into one cluster; that guard was added only in the November rewrite.
 
-### Two: parallelism, 280× in theory, 28× measured
+### Two: parallelism, the deck's 280× and 28×
 
-Buckets have no dependency between them, so they can go to different threads and cores. The arithmetic was 47 bucket keys, 4+2 words per name, 4 threads and 10 cores, for a theoretical 280×.
+Buckets have no dependency between them, so they can go to different threads and cores. The deck's theoretical figure was 280×, listing as factors 47 bucket keys, 4+2 words per name, 4 threads and 10 cores. The parallel half is 4 times 10, or 40×; the remaining 7× was credited to bucketing; the deck left no derivation, and I cannot reconstruct it now. What bucketing saves actually depends on the distribution of bucket sizes, not the number of buckets, so 280× can only stand as a rough figure of the time.
 
 [![The matching program's window at the time: 132,556 rows to match against 177,904 authority terms, first-layer threshold 0.9, progress bar running](assets/posts/col-er-4-patent-bucketing/shot-progress-window.webp)](assets/posts/col-er-4-patent-bucketing/shot-progress-window.webp)
 
-The measurement was 28×. Bucket sizes were wildly uneven, the A, U and I buckets far larger, so once handed to cores the big buckets kept everyone waiting; and the cross-bucket merge step was serial. I never chased the missing 10×, because 28× already finished two years of patent data within a day, and more work was queued behind it.
+The deck records 28× as measured, without saying which version was the baseline or how many rows were timed. What is certain is that two years of patent data finished within a day. My explanation of the gap at the time was that bucket sizes were wildly uneven, the A, U and I buckets far larger, so once handed to cores the big buckets kept everyone waiting; and the cross-bucket merge step was serial. I never chased the missing 10×; more work was queued behind it.
 
 ### Three: do not force-merge affiliation, output two columns
 
@@ -53,9 +53,9 @@ A colleague brought a set of examples: one university with four spellings, "univ
 
 [![Four spellings of one school: split by string they form a prefix tree, in reality a graph, with the same foundation reachable by three paths](assets/posts/col-er-4-patent-bucketing/ink-affiliation-graph.en.svg)](assets/posts/col-er-4-patent-bucketing/ink-affiliation-graph.en.svg)
 
-Split by string prefix it is a tree: the university at the root, the campus a child, the foundation below that. In reality the same foundation is reachable by three paths, and whether it belongs under the campus or is a legal entity at university level is not something a string can answer. After discussion it was settled: do not force-merge; clustering keeps the preliminary result, and hierarchy is handled when it is truly needed, by people. Eight months later that decision became the subject of the [seventh post](post:col-er-7-why-authority-is-hard).
+Split by string prefix it is a tree: the university at the root, the campus a child, the foundation below that. In reality the same foundation is reachable by three paths, and whether it belongs under the campus or is a legal entity at university level is not something a string can answer. After discussion it was settled: do not force-merge; clustering keeps the preliminary result, and hierarchy is handled when it is truly needed, by people. Eight months later that decision became the subject of [the post on one table doing three jobs](post:col-er-7-why-authority-is-hard).
 
-The output is not one cluster-id column but two. D1 is the minimal clustering, merging only names identical after normalisation or at full similarity, which the program will vouch for; D2 is a suggestion, D1's clusters merged further, for people. For `APLE`, `APLES`, `APPLE`, `APPLES`, D1 gives two clusters and D2 suggests one. People edit D2; D1 stays as it is. These two columns are the ancestor of the "matched / suggested / unmatched" three buckets in every later matching tool.
+The output has two cluster-id columns. D1 is the minimal clustering "the program will vouch for", merging only names identical after normalisation or at full similarity; D2 is a suggested clustering for people, D1's clusters merged further. For `APLE`, `APLES`, `APPLE`, `APPLES`, D1 gives two clusters and D2 suggests one. People edit D2; D1 stays as it is. These two columns are the ancestor of the "matched / suggested / unmatched" three buckets in every later matching tool.
 
 ## How far it is verified
 
@@ -68,20 +68,19 @@ There was one kind of verification: people reading D2 and the rows marked for th
 | Of the 9,460: full similarity / unique match / multi-match | 6,789 / 992 / 1,679 |
 | Hand corrections at the end | 87 rows |
 
-Two definitions need stating. The first run's "no match 41,923" and the settled "to be added 41,922" differ by one row because they are two runs. The total of authority terms fell from 181,730 to 141,269 within two weeks because the second cleaning applied company-word unification and `&`/`and` merging more thoroughly, not because data was lost.
+Three definitions need stating. In the second row the deck counts the first two figures in buckets and the last, 9,460, in rows, so they cannot be subtracted; what is certain is that 9,460 rows ended up with people and 87 were changed. The first run's "no match 41,923" and the settled "to be added 41,922" differ by one row because they are two runs. The total of authority terms fell from 181,730 to 141,269 within two weeks because the second cleaning applied company-word unification and `&`/`and` merging more thoroughly; no data was lost.
 
 Not verified:
 
 - No accuracy figure. Of the 9,460 rows for people, 87 were changed in the end, but nobody sampled D1, the rows "the program vouches for", for errors.
 - Hash collisions were only estimated in a table; the conclusion that they are negligible at this scale is an estimate, not a measurement.
 - How uneven the buckets were and how much time the large ones took was not measured; "core partitioning hit problems" describes a symptom.
-- Why Excel's deduplication disagreed was never run to ground; all that is certain is "do not count uniques in Excel".
 
 ## Costs and what is not done
 
 - A name whose first character is misspelled never reaches the right bucket, and is missed for good.
 - Comparing the same pair in several buckets is deliberate waste; pruning eats most of it, and what remained I did not measure.
-- 280× was only arithmetic; with ten times the data, the first move would be to split the large buckets one level further.
+- With ten times the data, the first move would be to split the large buckets one level further.
 - The program was never merged into any repository. The union-find inside the desktop tool was written separately in November, with a cluster-size cap and three phases of coarse, fine and singleton re-assignment, and deleted again in December; the code details in this post rest entirely on the decks.
 - Affiliation was not cut: it needs facts, not similarity.
 - Learned or probabilistic blocking keys, MinHash and the like, I still have not done.

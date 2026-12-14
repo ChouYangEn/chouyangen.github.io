@@ -1,8 +1,8 @@
 Every matching feature on the platform, whether it uses rules, similarity or AI, ends with a batch of cases the program does not dare decide. The project lead's principle is one sentence: every authority-control flow (authority control: mapping inconsistently written institution names onto standard codes) should have one human reading before it delivers a final answer. So the "③ human review" tab existed early; the problem was that there were five of it, one per feature, each missing one thing.
 
-This post is about how five copies became one page of the platform: why I deliberately did not act the first two times it appeared and extracted on the third; why the extraction took "deciding and recording" but not "stopping"; and the six questions the lead ruled on a month later.
+This post is about how five copies became one page of the platform: why I deliberately did not act while there were fewer than three cases; why the extraction took "deciding and recording" but not "stopping"; and the six questions the lead ruled on a month later.
 
-Background for anyone who has not read the earlier posts: I am a research assistant in a lab at National Taiwan University. From July 2026 I turned a set of hand-relayed report scripts into an internal research data platform, single machine, no CI, with most of the code written by AI coding agents and the rules and acceptance mine. A feature on the platform has four tabs: ① setup, ② run, ③ human review, ④ done; both write paths of [the previous post](post:col-dp-7-write-paths) stop at ③ to show a person the list.
+Background for anyone who has not read the earlier posts: this is the internal platform I built as a research assistant in a lab at National Taiwan University, on one machine with no CI, much of the code written by AI coding agents and the rules and acceptance mine. A feature on the platform has four tabs: ① setup, ② run, ③ human review, ④ done; both write paths of [the previous post](post:col-dp-7-write-paths) stop at ③ to show a person the list.
 
 ## The problem
 
@@ -18,17 +18,17 @@ Each of the five hand-written pages was missing one thing: one did not check the
 | Write each one separately, forever | The reality of the first three months; five copies each missing one thing, one more per feature |
 | Extract only when the same shape appears a third time, but reserve the place first | Until the third case comes, each copy carries its own gaps |
 
-I took the third and wrote it down as a rule (the rule of three: abstract from fewer than three real cases and the abstraction takes the first sample's shape). The first case was the last step of secondary-unit refilling, the second was expected to be the cell-by-cell check of a report, and the third had not appeared.
+I took the third, wrote it down as a rule that August (the rule of three: abstract from fewer than three real cases and the abstraction takes the first sample's shape), and reserved the place first. At the time there was only one real case: the last step of secondary-unit refilling (an author's affiliation filled in only to the university, with the department level empty, to be completed with the department). The second was expected to be the cell-by-cell check of a report and had not appeared.
 
-Not mine: "a human reads once before the final answer" is the lead's principle; the six rulings were the lead's, and I prepared the options and recommendations; the content of a verdict (are these two names the same institution) belongs to colleagues; the interface and the generic tab were mostly implemented by agents.
+A few things were outside my scope: "a human reads once before the final answer" is the lead's principle; the six rulings were the lead's, and I prepared the options and recommendations; the content of a verdict (are these two names the same institution) belongs to colleagues; the interface and the generic tab were mostly implemented by agents.
 
 ## What I did
 
 ### One: reserve the place, not the interface; extract "deciding and recording" on the third case
 
-The place was reserved first. The SDK holds a `reserved.py` with a placeholder for `IHumanCheck`, stating where the first case appeared, how many more are needed, and what the extraction must answer. The placeholder is not an interface contract: it is not in `__all__`, is not read by introspection, and every method raises `NotImplementedError`. It is a note, not a promise, so it cannot rot into dead code.
+The place was reserved first. The SDK holds a `reserved.py` with a placeholder for `IHumanCheck`, stating where the first case appeared, how many more are needed, and what the extraction must answer. The placeholder is not an interface contract: it is not in `__all__`, is not read by introspection, and every method raises `NotImplementedError`. It only holds a name and raises an error for anyone who calls it, so nobody can come to depend on it by accident.
 
-The third case came in October, and more than once: one-to-one mapping, new institutions, the platform version of secondary refilling, generic matching, dictionary cleaning, five features that within two weeks all grew a "the program does not dare decide, hand it to a person" step. The decision of 29 October turned the placeholder into a real interface, and its most important sentence: it is the interface for "deciding and recording", not for "stopping". The list a job needs decided, each item's decision, and writing the verdict table at the end (the verdict table: answers people or AI have given, used directly in the next round) belong to it; whether the job stops at "awaiting review" is still the feature's own decision. The stop was left alone because existing features have a "stop or not" option and workflows have locks attached to it, and changing it changes behaviour.
+In October the same shape appeared in five features at once: one-to-one mapping, new institutions, the platform version of secondary refilling, generic matching and dictionary cleaning all grew, within two weeks, a "the program does not dare decide, hand it to a person" step, taking the count past three in one go. The decision of 29 October turned the placeholder into a real interface, and its most important sentence: it is the interface for "deciding and recording", not for "stopping". The list a job needs decided, each item's decision, and writing the verdict table at the end (the verdict table: answers people or AI have given, used directly in the next round) belong to it; whether the job stops at "awaiting review" is still the feature's own decision. The stop was left alone because existing features have a "stop or not" option and workflows have locks attached to it, and changing it changes behaviour.
 
 A feature writes only three things: `build_items()`, which reads the pending list from the job's artifacts (the only mandatory one); `write_verdicts()`, which writes the verdict table at the end; `finish()`, what finishing does. Everything else belongs to the SDK and the platform:
 
@@ -38,11 +38,11 @@ A feature writes only three things: `build_items()`, which reads the pending lis
 - One generic route and one generic tab: a feature that declares `human_check` gets a ③ tab in the generic layout, with no template of its own.
 - Finishing is allowed only to the role that submitted the job, or root; viewing and deciding to anyone logged in.
 
-What was deliberately not done that day was written down too: do not touch the stop, do not change the three hand-written pages that already work, no "carry in verdicts from an old job", no "search the whole authority table". Each line ends with "wait for the second case of the same shape".
+What was deliberately not done that day was written down too: do not touch the stop, do not change the three hand-written pages that already work, no "carry in verdicts from an old job", no "search the whole authority table". Each line ends with "do it when a second feature needs it too".
 
 ### Two: six rulings
 
-A month later the second cases all arrived. I collected the ways eight features differed into six questions, each with options and a recommendation, and asked the lead to rule:
+A month later every one of those "wait for a second feature" items had its second feature. By then eight features were connected to ③, each in its own way; I collected the differences into six questions, each with options and a recommendation, and asked the lead to rule:
 
 | Question | Ruling |
 |:--|:--|
@@ -50,10 +50,10 @@ A month later the second cases all arrived. I collected the ways eight features 
 | Who produces the file at the end | Three routes as platform templates: produce directly / return to the worker to finish the rest / run checks first. The feature declares which |
 | Row-by-row decisions within one item | Promoted into the platform: an item may split into rows, each with its own decision word, the item's answer derived from the rows |
 | Carrying in from an old job | Promoted into the platform: the feature declares a stable cross-job identity, and candidates are checked to still exist on carry-in |
-| Permissions | Deciding = logged in; confirming = the submitter's role or root; 409 while another job on the same work line is running |
+| Permissions | Deciding = logged in; confirming = the submitter's role or root; refused while another job on the same line is running |
 | A decision found wrong afterwards | A retraction event in the verdict table, history kept; a retraction counts as a human verdict |
 
-Two more words on the second question. Producing the file in the web process is the least work, but it has no progress, no event stream, does not run the contracts, and the workflow does not learn it finished. Returning to the worker works like this: at finish, atomically claim a stamp and submit the same job again; the feature's run function sees the stamp and takes its own `finish()`, and contracts, the three panels and workflow notification all come back. The third route returns one sentence, which the platform turns into a 409: "a job is still running on this line" and "the doubtful-answer group is not empty" are both that sentence.
+Two more words on the second question. Producing the file in the web process is the least work, but it has no progress, no event stream, does not run the contracts, and the workflow does not learn it finished. Returning to the worker works like this: at finish, the job gets a stamp that can be set only once and the same job goes back to the worker; the feature sees the stamp and takes its own `finish()`, and contracts, the three panels and workflow notification all come back. The third route checks first and, if the check fails, returns a sentence of refusal to the screen, such as "a job is still running on this line".
 
 [![The state machine of human review: ② runs to the end, the stop is a switch on the form, the worker is released while awaiting review, the generic ③ tab and the progress file, three finish routes, ④ done and the closing step, the verdict table and history-first on the next round](assets/posts/col-dp-8-human-check/ink-human-check.en.svg)](assets/posts/col-dp-8-human-check/ink-human-check.en.svg)
 

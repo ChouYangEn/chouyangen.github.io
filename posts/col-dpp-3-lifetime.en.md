@@ -2,9 +2,9 @@ A pattern's class diagram shows "who knows whom". It almost never shows two othe
 
 The GoF book came out in 1994 with examples in C++ and Smalltalk: one frees memory by hand, the other has garbage collection. The same diagram already carried different implementation duties in the two languages, but what got passed down is usually just the diagram.
 
-This episode covers three languages: Python, C++ and C#. It compares not syntax but how objects are released, and how that makes the same pattern break in three different ways. The last row of the coupling table in the [first episode](post:col-dpp-1-three-levels) was "A knows when B is still alive"; this is that row unfolded.
+This episode covers three languages: Python, C++ and C#. It compares not syntax but how objects are released, and how that makes the same pattern break in three different ways. The last row of the coupling table in [the three-kinds-of-done episode](post:col-dpp-1-three-levels) was "A knows when B is still alive"; this is that row unfolded.
 
-My pattern notes are all Python. The C++ and C# snippets here were written for the comparison, and the end of the article says how they were verified.
+My pattern notes are all Python. The C++ and C# snippets here were written by me for the comparison, not lifted from a production project; how far they were verified, and whether readers can rerun them, is set out at the end.
 
 ## Three models of release
 
@@ -25,7 +25,7 @@ How each language thinks about pointers:
 - **C#** has no syntax for ownership. Every reference to a class instance is an equal, strong reference; as long as an object is reachable from a root (a static field, a live stack, a GC handle) it is alive. Memory needs no attention, but "releasing resources" runs on a separate track: `Dispose()` is called by you and is deterministic; a finalizer is called by the GC at an unknown time and is only a safety net.
 - **Python** names are all references, and CPython uses reference counting, so without cycles an object is released the instant its last reference goes. That is convenient and easy to lean on: `__del__` is not guaranteed to be called at interpreter exit, and other implementations (PyPy, for one) do not use reference counting. For a resource that must be released, use `with`.
 
-The difference in one sentence: **in C++ the risk is a reference outliving its object; in GC languages the risk is an object outliving what you think.** The first crashes. The second slowly eats memory and does work it should not be doing.
+The difference in one sentence: in C++ the risk is a reference outliving its object; in GC languages the risk is an object outliving what you think. The first crashes. The second slowly eats memory and does work it should not be doing.
 
 [![C++ risk: the reference outlives the object. GC risk: the object outlives what you assumed](assets/posts/col-dpp-3-lifetime/ink-release-models.en.svg)](assets/posts/col-dpp-3-lifetime/ink-release-models.en.svg)
 
@@ -65,7 +65,7 @@ subject.emit(1)                      # A got 1: a panel nobody wants still recei
 
 `panel.on_change` is a bound-method object holding `panel`. Put it in the list and `subject` owns `panel`. A panel the user believes is closed keeps handling every event in the background.
 
-My notes contain an enlarged version of the same problem. `pack/Course5/BehavioralPatterns - ObserverPattern4 - ObserverDecorator1.py` centralises subscriptions in a module-level `manager = ObserverManager()`, which internally is `self._subscriptions = {}` keyed by **the observed object itself**. The note lists this as an advantage ("using the subject object itself (not an ID string) as the key makes the API more intuitive and easier to use"), and as an API it is. From the lifetime side: a manager that lives until the program ends strongly references every subject and every observer. Unless someone calls `unsubscribe`, neither side is ever collected. That note practises the design of the subscription interface and does not deal with lifetime; put into a long-running program, this is the first hole to fill.
+Lesson five of my notes contains an enlarged version of the same problem: one version centralises subscriptions in a module-level `manager = ObserverManager()`, which internally is `self._subscriptions = {}` keyed by **the observed object itself**. The note lists this as an advantage ("using the subject object itself (not an ID string) as the key makes the API more intuitive and easier to use"), and as an API it is. From the lifetime side: a manager that lives until the program ends strongly references every subject and every observer. Unless someone calls `unsubscribe`, neither side is ever collected. That note practises the design of the subscription interface and does not deal with lifetime; put into a long-running program, this is the first hole to fill.
 
 The weak-reference version:
 
@@ -92,6 +92,8 @@ Three pitfalls:
 - A weak subscription **disappears silently**. That is its function and also its risk: an observer that should have stayed alive gets collected because nobody held it, with no error at all; it just stops receiving events.
 
 So weak references are not the default answer. First ask whether the subject should own the observer. If it should (a handler that exists only to log, say), a strong reference is the right one.
+
+In a real project these three traps are things you actually have to check. ACA's event bus was later extracted into a separate package, and a newer version of the package switched to weak references and refused lambda subscriptions. When ACA moved to that version, every subscription in the codebase had to be checked: no lambda subscriptions, every subscription a bound method of a long-lived object (a window, a container), so that weak references would not make subscriptions quietly vanish. A coding agent did that check item by item; it is recorded in [ACA's FSM and event bus](post:col-aca-2-fsm-bus).
 
 ### C++: the subscriber dies first
 
@@ -122,7 +124,7 @@ public:
 };
 ```
 
-The `shared_ptr` returned by `lock()` guarantees the object is not destroyed during that call, which is what makes it safer than "check, then use a raw pointer". The price is that observers must be managed by `shared_ptr`, a requirement that spreads through the whole design.
+The `shared_ptr` returned by `lock()` guarantees the object is not destroyed during that call, which is what makes it safer than "check, then use a raw pointer". The price is that observers must be managed by `shared_ptr`, a requirement that spreads through the whole design. Going the other way and using `shared_ptr` everywhere does not work either: two objects holding each other are never released, and when everyone owns it, nobody knows when it dies.
 
 The other route leaves the observers' ownership alone and **makes the subscription itself an object**, whose destructor unsubscribes:
 
@@ -237,13 +239,13 @@ This simplified version is not thread-safe. Used across threads, access to the l
 
 ### All three must handle it: the list changes mid-notification
 
-All three snippets copy the list before notifying, for the same reason: unsubscribing or subscribing inside a callback modifies the container being traversed. My notes show how this got learned. The Observer in lesson one (`pack/Course 1/BehavioralPatterns - ObserverPattern.py`) iterates `self._observers` directly; `pack/Course5/BehavioralPatterns - ObserverPattern2 - SmartUnregistry.py` in lesson five changes it to `self._observers[:]`, with the comment "copy the list to avoid mid-iteration modification problems".
+All three snippets copy the list before notifying, for the same reason: unsubscribing or subscribing inside a callback modifies the container being traversed. My notes show how this got learned. The Observer in lesson one iterates `self._observers` directly; a version in lesson five changes it to `self._observers[:]`, with the comment "copy the list to avoid mid-iteration modification problems".
 
 What happens without the copy differs by language. Python raises nothing, but removing an element from a list during iteration makes the next element get skipped. C#'s `List<T>` throws `InvalidOperationException`. A C++ `vector`'s iterators are invalidated, which is undefined behaviour. One logic error: one language quietly does the wrong thing, one complains loudly, one guarantees nothing.
 
 ## Singleton: when it is born and when it dies
 
-**Python.** The version in the notes (`pack/Course 1/CreationalPatterns - Singleton.py`) overrides `__new__`:
+**Python.** The version in lesson one of the notes overrides `__new__`:
 
 ```python
 class Singleton:
@@ -276,7 +278,7 @@ private:
 };
 ```
 
-C++11 solved the birth. The death remains: function-local statics are destroyed after `main` returns, in reverse order of construction. If another static object's destructor calls `Config::instance()` after `Config` has been destroyed, it receives a reference to an already-destructed object. This is a problem only C++ has: the Singleton's life has an end, and you do not fully control the order of endings.
+C++11 solved the birth. The death remains: function-local statics are destroyed after `main` returns, in reverse order of construction. If another static object's destructor calls `Config::instance()` after `Config` has been destroyed, it receives a reference to an already-destructed object. This is a problem only C++ has: the Singleton's life has an end, and you do not fully control the order of endings. The fixes are not covered here.
 
 **C#.**
 
@@ -290,15 +292,15 @@ public sealed class Config
 }
 ```
 
-It is never collected: a static field is a GC root. That has an often-missed consequence: **nothing the Singleton references is ever collected either.** A cache on a singleton, or an event on a singleton, is the ideal starting point for the kind of leak in the previous section.
+It is never collected: a static field is a GC root. That has an often-missed consequence: nothing the Singleton references is ever collected either. A cache on a singleton, or an event on a singleton, is the ideal starting point for the kind of leak in the previous section.
 
-What the three languages share is not a lifetime problem but the fact that it is global state. That is a subject for episode five.
+What the three languages share is that it is global state, which takes the dependency out of a function's signature. That is the subject of the series' last episode, "Problems in practice".
 
 ## Command: the references it holds
 
 Command turns "a request" into an object that can be stored and executed later. "Stored" is a lifetime question: when it runs, are the things it captured still there? Should they be?
 
-**GC languages: a command keeps things alive.** The undo stack in my notes (`pack/Course 6/Command + Memento(Undo) Stack/notion.py`) looks like this:
+**GC languages: a command keeps things alive.** The undo stack in lesson six of my notes looks like this:
 
 ```python
 class Invoker:
@@ -327,7 +329,7 @@ std::function<void()> make_greeter(std::string name) {
 }
 ```
 
-The first version compiles. After `make_greeter_bad(std::string("temp"))`, that temporary string is destroyed at the end of the full expression, and the returned command holds a dangling reference. The rule is simple: **a command that will outlive the current scope captures by value, or captures a `shared_ptr`/`weak_ptr`.** `[&]` is only for lambdas that finish executing on the spot.
+The first version compiles. After `make_greeter_bad(std::string("temp"))`, that temporary string is destroyed at the end of the full expression, and the returned command holds a dangling reference. The rule is simple: a command that will outlive the current scope captures by value, or captures a `shared_ptr`/`weak_ptr`. `[&]` is only for lambdas that finish executing on the spot.
 
 **A closure captures the variable, not the value.** This holds in both C# and Python, and has bitten many people in both:
 
@@ -387,7 +389,7 @@ using (var writer = Exporters.Open(path))
 
 That is only a convention; the type system does not enforce it, and it rests on analyzer warnings and code review. If the factory returns a shared instance (from a pool or a cache), a caller that `Dispose`s it is in the wrong. So such a factory's name and documentation must make clear whether it is Create (new, yours) or Get (shared, hands off).
 
-**Python** has no type-level tool; ownership is expressed with a context manager. The object pool in the notes (`pack/Course 4/ObjectPoolPattern.py`) offers a pair of methods, `get_connection()` and `release_connection()`. The caller has to remember to give it back, and an exception in between means it never is. Tie "borrow" and "return" into one `with`:
+**Python** has no type-level tool; ownership is expressed with a context manager. The object pool in lesson four of the notes offers a pair of methods, `get_connection()` and `release_connection()`. The caller has to remember to give it back, and an exception in between means it never is. Tie "borrow" and "return" into one `with`:
 
 ```python
 import queue
@@ -437,27 +439,10 @@ The answers change the code directly, as in every section above. That is also wh
 ## What was verified and what was not
 
 - The Python snippets in this episode were run on CPython 3.13; the output in the comments is the actual output.
-- The C++ snippets were compiled with g++ 13 (`-std=c++17 -Wall -Wextra`) with AddressSanitizer and UndefinedBehaviorSanitizer and run, with no warnings and no reports. `make_greeter_bad` was only confirmed to compile; I did not execute the dangling version, since what undefined behaviour happens to do is not worth presenting as evidence.
-- The C# snippets were compiled and run with the .NET 8 SDK, with nullable enabled and warnings treated as errors.
+- While writing, the C++ and C# snippets were compiled and run with g++ 13 (`-std=c++17 -Wall -Wextra`, plus AddressSanitizer and UndefinedBehaviorSanitizer) and the .NET 8 SDK (nullable enabled, warnings as errors), with no warnings or reports at the time. But the article shows only snippets; the complete files and commands used to build and run them are not published, so readers cannot rerun them. Treat the C++ and C# here as illustrative snippets, not as verifiable evidence.
+- `make_greeter_bad` was only confirmed to compile; I did not execute the dangling version, since what undefined behaviour happens to do is not worth presenting as evidence.
 - Everything is toy-sized and single-threaded. No performance figure was measured, so this episode makes no claim about which is faster.
 - "CPython releases immediately when there are no cycles" is implementation behaviour. I did not verify these snippets on PyPy or any other implementation.
-
-## What a senior engineer would ask
-
-**Wouldn't using `shared_ptr` everywhere remove the dangling problem?**
-In exchange for three others. Two objects holding `shared_ptr`s to each other are never released, and no collector will rescue you. Ownership becomes unclear: everyone owns it, so no one knows when it dies, and RAII's determinism is lost. And the count itself is an atomic operation, which is not free on a hot path. `shared_ptr` belongs where there really are several owners; elsewhere, `unique_ptr` plus non-owning references.
-
-**In a GC language, is ownership not a concern?**
-Ownership of memory is not; everything else is: who is responsible for `Dispose`, who unsubscribes, whose an object is once it has been put into a long-lived collection. The GC automated "free the memory". It did not automate "this object's work is finished".
-
-**If CPython is reference-counted and releases at once, why bother with `with`?**
-Three reasons. Once an object is in a cycle, its release time is no longer deterministic. An exception's traceback holds stack frames, and with them local variables, so objects live longer than you expect. And it is an implementation detail that stops holding under a different interpreter. `with` states an intent; reference counting just happens to help.
-
-**Should weak events be the default?**
-No. They turn "forgot to unsubscribe" from a leak into a silent failure, and the latter is harder to notice. Where they fit is specific: the publisher far outlives the subscriber, and the subscriber has no natural moment to unsubscribe. Where there is a clear ending (a window closes, a request ends, a `with` block exits), explicit unsubscription is easier to debug.
-
-**Rust puts all of this into the type system. Why is it not covered?**
-Because these three are the languages this series set out to compare. But the direction is the same: every section here ends at "write ownership down where it can be seen", and Rust hands the enforcement of that to the compiler.
 
 ## Next
 

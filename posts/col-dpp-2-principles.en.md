@@ -20,9 +20,9 @@ A few points that need to be stated precisely:
 
 ## The Open-Closed Principle: you cannot be closed against every change
 
-OCP has two versions. Bertrand Meyer's 1988 original relies on inheritance: once published, a module is not changed; to change it, inherit from it. In the 1990s Martin recast it into the version now in circulation: depend on abstractions, and add implementations through polymorphism.
+OCP has two versions. Bertrand Meyer's original relies on inheritance: once published, a module is not changed; to change it, inherit from it. Robert C. Martin later recast it into the version now in circulation: depend on abstractions, and add implementations through polymorphism.
 
-Neither version says one thing that Martin himself added: no program can be closed against every change, so the designer must **choose** which kind of change to be closed against. Choose wrongly and the abstraction is pure cost.
+One thing is easy to miss in both versions: no program can be closed against every change, so the designer must choose which kind of change to be closed against. Choose wrongly and the abstraction is pure cost.
 
 Take a report exporter:
 
@@ -49,7 +49,7 @@ A new format is a new class; `report` does not move. In the direction of "new fo
 
 But if the next requirement is not a new format but "every format also needs a `content_type()`", every class has to be opened and edited. In the direction of "new operations" it is wide open.
 
-That is not a flaw in this code. It is a structural dilemma: organise code by kind, and adding kinds is cheap while adding operations is expensive; organise it by operation (one function that `match`es over all kinds), and adding operations is cheap while adding kinds is expensive. Philip Wadler named it the expression problem in 1998. The Visitor pattern flips the axis: adding an operation becomes cheap (write one more visitor), at the price that adding a kind means editing every visitor. `pack/Course 2/VisitorPattern.py` in my notes is its smallest shape: `accept` hands itself to `visit`. The version in the notes has a single `visit(element)`; it has not reached the step of "one visit method per kind", and that step is exactly where a full Visitor pays its price.
+The code is not wrong; this is a structural dilemma: organise code by kind, and adding kinds is cheap while adding operations is expensive; organise it by operation (one function that `match`es over all kinds), and adding operations is cheap while adding kinds is expensive. Philip Wadler named it the expression problem in 1998. The Visitor pattern flips the axis: adding an operation becomes cheap (write one more visitor), at the price that adding a kind means editing every visitor. (The Visitor in my notes only reaches the smallest shape; it has not reached the step of "one visit method per kind", and that step is exactly where a full Visitor pays its price.)
 
 So before applying OCP, answer this: **what will there be more of here, kinds or operations?** When you cannot answer, the honest move is not to close anything yet.
 
@@ -78,6 +78,8 @@ These two are often mentioned together because both concern "when to tidy code".
 
 It answers: **when should duplication be extracted.** The reason is information. Two examples are not enough to tell which parts are truly common and which only happen to match; an abstraction drawn through two points tends to be stuffed with parameters and flags once the third example arrives. Sandi Metz put it more bluntly in 2016: duplication is far cheaper than the wrong abstraction. Once people depend on a wrong abstraction, removing it costs more than never extracting would have.
 
+I made one decision by this rule on the research data platform. When the human-review page first appeared, I only left a reserved slot in the shared SDK, noting where it first appeared and how many more cases were needed, without defining an interface; only when the same shape appeared a third time, with five features growing a "hand to a person what the program dare not decide" step within two weeks, did it become a formal interface. The cost is recorded in that episode too: until then five copies were written separately, each missing one thing, and one of them treated an unreadable progress file as empty and wiped everyone's review progress ([the human-review episode](post:col-dp-8-human-check)). The Rule of Three assumes you can see all three copies, so on the second copy I note in both places where the other one is.
+
 **The Boy Scout Rule** is Robert C. Martin borrowing the scouts' campsite rule: leave the campground cleaner than you found it. In code: check it in a little cleaner than you checked it out.
 
 It answers: **who cleans up, and when.** Everyone, a little, each time they pass through: rename a vague name, split an overlong function, delete code nobody uses. It needs no scheduling and should never grow into a ticket of its own.
@@ -91,7 +93,7 @@ It answers: **who cleans up, and when.** Everyone, a little, each time they pass
 
 The two do not conflict, but watch for one misuse: taking the Boy Scout Rule as licence to "extract any duplication you happen to see". That does, in the name of cleaning, what the Rule of Three says should not be done yet. Incidental cleaning should make the code easier to read, not add a layer to it.
 
-The Rule of Three has an exception too. If what is duplicated is **a rule that must not go wrong** (a permission check, rounding of money, input sanitising), fold it into one copy the second time, or put it in a single place from the first. That is not about saving lines. Two copies drift apart, and the difference is the vulnerability.
+The Rule of Three has an exception too. If what is duplicated is **a rule that must not go wrong** (a permission check, rounding of money, input sanitising), fold it into one copy the second time, or put it in a single place from the first. The reason has nothing to do with line counts: two copies drift apart, and the difference is the vulnerability.
 
 There is also a name collision: C++ has a Rule of Three that says something entirely different (if you write any one of the destructor, copy constructor or copy assignment operator, you usually need all three; since C++11, with moves, it became the Rule of Five, alongside the "better to write none" Rule of Zero). That rule is about object lifetime, and the [next episode](post:col-dpp-3-lifetime) runs into it.
 
@@ -121,28 +123,20 @@ MVC was proposed by Trygve Reenskaug in 1979 at Xerox PARC, for Smalltalk. The k
 |:--|:--|:--|:--|:--|
 | Original MVC (Smalltalk) | The Controller handles input | The View observes the Model directly (Observer) | Yes | Model |
 | Server-side MVC (Rails, ASP.NET MVC; Django calls it MTV) | The Controller handles one request | Regenerated per request; no ongoing observation | Reads it through a template | Model, Controller |
-| MVP | Presenter | The Presenter sets it through a View interface | Not in the passive form | Presenter (with a fake View) |
+| MVP | Presenter | The Presenter sets it through a View interface | No; it only passively takes what the Presenter sets | Presenter (with a fake View) |
 | MVVM | ViewModel | Data binding | No, only the ViewModel | ViewModel (no UI needed at all) |
 | Unidirectional data flow (Flux, Redux, Elm's MVU) | A reducer / update function | The state changes and the whole View is recomputed | It only receives state | Pure functions |
 
 Several points that are often confused:
 
 - The "MVC" of server-side frameworks is not the MVC of Smalltalk. A request comes in, a page is produced, it ends; no living View is observing the Model, so the Observer relationship at the heart of the original does not exist. What is borrowed is the division of "three kinds of responsibility kept apart".
-- MVP (proposed at Taligent in the 1990s; Martin Fowler later sorted it into Passive View and Supervising Controller) and MVVM (proposed by John Gossman in 2005 for WPF) differ in the update mechanism: in MVP the Presenter **commands** the View to change, in MVVM the View **binds** to the ViewModel and follows it. On a platform with a binding mechanism MVVM is the economical one; forcing it onto a platform without one produces a home-made binding system that is hard to debug.
+- MVP and MVVM differ in the update mechanism: in MVP the Presenter **commands** the View to change, in MVVM the View **binds** to the ViewModel and follows it. On a platform with a binding mechanism MVVM is the economical one; forcing it onto a platform without one produces a home-made binding system that is hard to debug.
 - These architectures are **compositions** of patterns, not another kind of pattern. In the original MVC the View observing the Model is Observer, the relationship of View and Controller is Strategy, and nested Views are Composite. That analysis is the GoF book's own.
-- The commonest practical problem is not picking the wrong one. It is that all the logic flows into whichever layer is most convenient, yielding a huge Controller or a huge ViewModel. The architecture provides three drawers and does not say how much each may hold.
+- The commonest practical problem is that all the logic flows into whichever layer is most convenient, yielding a huge Controller or a huge ViewModel. The architecture provides three drawers and does not say how much each may hold.
 
 [![The MVC family: each variant redistributes where view state lives and who pushes changes to the view](assets/posts/col-dpp-2-principles/ink-mvc-family.en.svg)](assets/posts/col-dpp-2-principles/ink-mvc-family.en.svg)
 
-## MVCC is something else
-
-In architecture discussions one occasionally hears "MVCC". Be clear first: **the accepted meaning of the acronym MVCC is Multi-Version Concurrency Control, a database concurrency-control technique, not a variant of MVC.**
-
-The problem it solves is reads and writes blocking each other. A write does not overwrite the old data; it produces a new version, and each transaction reads a consistent snapshot as of its start (or the start of the statement, depending on isolation level). The result is that readers do not block writers and writers do not block readers. PostgreSQL, MySQL's InnoDB and Oracle all work this way. The cost is that old versions have to be reclaimed by someone (VACUUM in PostgreSQL, undo-log purging in InnoDB), and a long-running transaction makes old versions pile up. And two transactions writing the same row still have a conflict to resolve; MVCC does not make write-write conflicts disappear.
-
-I have not found a widely accepted UI architecture called MVCC. Some people use MVCS (an extra Service or Store layer), but that is a different acronym. So when MVCC comes up in an architecture discussion, the best response is to ask which one is meant, not to nod.
-
-There is a loose analogy between the two, and it is only an analogy: unidirectional-data-flow architectures treat state as an immutable snapshot, each update producing a new one, with the view always reading one complete version. That is the same idea as MVCC's "readers get a consistent snapshot, writers produce a new version". But one is UI state in memory and the other is transaction isolation on disk; the mechanisms and guarantees differ, and the terms should not be borrowed across.
+A side note: "MVCC" occasionally comes up in architecture discussions. The accepted meaning of the acronym is Multi-Version Concurrency Control, the database technique that keeps reads and writes from blocking each other, used by PostgreSQL and MySQL's InnoDB; it is not a variant of MVC. I have not found a UI architecture called MVCC, so when I hear it, I first ask which one is meant.
 
 ## When principles disagree
 
@@ -150,27 +144,11 @@ There is a loose analogy between the two, and it is only an analogy: unidirectio
 - **DRY versus decoupling.** Extracting code shared by two modules into a third couples both of them to it. If the two pieces merely happen to look alike today and will change for different reasons, extracting them manufactures coupling. DRY originally says "every piece of **knowledge** has a single representation", not "every piece of **text** appears once".
 - **SRP versus readability.** The finer the split, the simpler each piece, and the more a reader has to reassemble in their head.
 
-No principle holds unconditionally. They are ways of asking questions, not answers.
-
 ## Limits
 
 - The historical attributions in this episode (years, originators) follow the commonly cited literature; I did not go back and reread each original paper.
 - Definitions of the MVC variants differ between communities; the table is what I take to be the most common reading.
 - "No UI architecture called MVCC could be found" is my conclusion after looking, not proof that none exists.
-
-## What a senior engineer would ask
-
-**Isn't SOLID outdated?**
-What gets criticised is mostly its use as class-level dogma. Replace "class" with "module", "service" or "function" and all five questions still stand: for how many reasons does it change, does adding something require touching old code, does a substitute honour the contract, are clients forced to depend on what they do not use, is the high level tied down by the low. What is outdated is mechanical application.
-
-**Does DIP mean every class needs an interface?**
-No. An interface with one implementation and no need for a test double is the last row of the previous episode's table: speculative generality. In a language with structural typing (Python's Protocol, Go's interface) it need not even be declared in advance; add it when the second implementation shows up.
-
-**If I wait for the third time, won't it be too late to change?**
-It will, if the three copies were pasted and then evolved separately for a long time. The Rule of Three assumes you can see all three. The practical remedy is to leave a marker: on the second copy, note in both places where the other one is.
-
-**What about a bloated Controller?**
-First sort out what is in it. Turning a request into domain calls is its job; business rules belong back in the Model or a separate service; only flows spanning several Models deserve another layer. Before adding a layer, make sure you are not just moving the same lump somewhere else.
 
 ## Next
 

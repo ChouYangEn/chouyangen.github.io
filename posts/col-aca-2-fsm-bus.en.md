@@ -1,6 +1,6 @@
 There is a commit from 25 July 2025 where I wrote "Beautiful. Learnable" in the parentheses of the message. That day I changed how each module window hands its result back to the main window, from a direct call to an event. Eleven months later, the `events/agent.md` and `FSM/agent.md` written for a coding agent list eight notes about the same mechanism, and the first is "silent failure".
 
-This post is about how the main window is wired: each of the four sections builds its content with a state machine, sections notify each other through events, and the button-unlock rules live in one object. The problem first, then which combination I chose and why, and finally where those eight notes came from.
+This post is about how the main window is wired: each of the four sections builds its content with a state machine, sections notify each other through events, and the button-unlock rules live in one object. The problem first, then which combination I chose and why, and finally where a few of the costs on that list came from.
 
 Background first. ACA is the Tkinter desktop tool I wrote in the lab in 2025 to map inconsistently written institution names onto standard names (authority control); the [previous post](post:col-aca-1-why) says what it is. The main window has four collapsible sections on the right: section one holds the data to be matched (A), section two the authority table (B), section three the matching or cleaning result (E), section four the merged result (H); on the left, five buttons C, D, F, G, H each open a module window. This layer is entirely my code; the event bus was later extracted into a public package, and the 2026 upgrade verification and `agent.md` files were done by a coding agent.
 
@@ -29,7 +29,7 @@ v1 did this with Notebook tabs and a singleton page manager, with a comment abov
 | A boolean flag per section instead of a state machine | Three states, two one-way transitions; a boolean is enough. The state machine adds a name and one fixed place where the event is fired |
 | Tkinter's own virtual events | No home-made bus, but the event is bound to a widget and carrying data takes a detour 【inferred: no record of a comparison】 |
 
-What I chose is a combination of four things: a transition-table state machine for the life cycle inside a section; a home-made event bus carrying "section changed" and "column ticked", where the sender does not know the listener; `ModuleButtonsProxy`, which knows the four sections and five buttons and is the only home of "D lights up only when A and B", so it is really a Mediator; and an injected callback for module results, one-to-one, fixed direction, no broadcast. The reason at the time is in the commit message ("Beautiful. Learnable"); in plain words, the line that fires an event is clean, and I wanted to learn this.
+What I chose is a combination of four things: a transition-table state machine for the life cycle inside a section; a home-made event bus carrying "section changed" and "column ticked", where the sender does not know the listener; `ModuleButtonsProxy`, which knows the four sections and five buttons and is the only home of "D lights up only when A and B", so it is really a Mediator; and an injected callback for module results, one-to-one, fixed direction, no broadcast. The reason at the time is in the commit message ("Beautiful. Learnable"); in plain words, the line that fires an event is clean, and I wanted to learn this. In hindsight it paid off in exactly one place: the table widget does not know the buttons, so when the table was replaced wholesale a year later the main window barely changed (details under "How far it is verified").
 
 Not mine this time: the module split A to I and the five-layer diagram were set in June (previous post); the bus switching to weak references in 0.9 and refusing lambda subscriptions in 0.9.1 were later changes on the package side; the line-by-line check for lambda subscriptions across the codebase during the 2026 upgrade was done by a coding agent.
 
@@ -51,13 +51,13 @@ The bus is the `SingletonEventManager` I wrote on 10 July, extracted into a stan
 
 One line in the diagram departs from "events everywhere": a module window sends its result back through an injected callback. When `ModuleButtonsProxy.run_module()` opens a module window it passes section three's `set_data` as `export_callback`, and the module calls it directly when done. The default when no callback is passed is `raise NotImplementedError("Please Connect The Correct Callback …")`; a miswired module blows up at once, by design.
 
-### Three: a data layer, one singleton holding four tables
+### Three: a third pattern, one singleton holding four tables
 
 `GlobalDFSingletonManager` is the only place in the program that holds tables: one `dict[str, DataFrame]` whose keys are pinned to `Literal["SectionA", "SectionB", "SectionE", "SectionH"]`. A and B are put in by the section's state machine on load, and modules C and G modify them in place (`get_data` returns the reference); E is put in from a D or F result and replaced wholesale on the next run; H feeds export. The usual way is to hang the df on the main window and pass it around as a parameter; the singleton buys module windows that need not know the main window, at the cost that who changed A, and when, is invisible from the types.
 
 ## How far it is verified
 
-- Who fires and who listens is visible nowhere in the code as a whole. For this post I compiled it with `git grep "TriggerEvent\|RegisterEvent"`: `Events.py` and `UIEvents.py` define 31 event classes, and fewer than half are both fired and listened to.
+- Who fires and who listens is visible nowhere in the code as a whole. For this post I compiled it with `git grep "TriggerEvent\|RegisterEvent"`: `Events.py` and `UIEvents.py` define 31 event classes; 16 are both fired and listened to, just over half. The unused ones cluster in the per-section tick events (7) and the table updates inside module windows (4). The extras do not break anything, but everyone who takes over has to check first whether they are alive.
 
 | Category | Count | In use |
 |:--|--:|:--|
@@ -69,7 +69,7 @@ One line in the diagram departs from "events everywhere": a module window sends 
 | v1 main window | 1 | v1 only |
 | Automation framework (next post) | 5 | 5 |
 
-- The boundary was used once for real: when the table widget was replaced wholesale in 2026 ([post 5](post:col-aca-5-treeview)), the main window changed three imports, because the table widget never knew the buttons existed.
+- The boundary was used once for real: when the table widget was replaced wholesale in 2026 (see [the post on the table widget's rewrite](post:col-aca-5-treeview)), the main window changed three imports, because the table widget never knew the buttons existed. Not all of that is to the bus's credit: the main window injecting a callback would give the same boundary (first row under "What was mine to decide").
 - The upgrade to 0.9.1 was verified line by line: no lambda subscriptions anywhere, no event instances passed as topics, every subscription a bound method of a long-lived object (window, container, Proxy), so weak references are safe for ACA. The verification is in `ANALYSIS_ISD_SDK_MIGRATION.md`, done by a coding agent, with the check method for each item.
 - Not verified: the data layer's `reset_data` and `add_listener` have zero call sites in production code, so "who to notify when a table changes" was designed but never happened, and tables are swapped by the state machine rebuilding the widget; reloading a file into A or B should go through `reset_data`, but the factories call `init_data` (which raises on an existing key); this layer has no automated tests.
 
@@ -81,7 +81,7 @@ One line in the diagram departs from "events everywhere": a module window sends 
 - There is a state machine, yet the same method decides whether section three is ready with `isinstance`, while button H's rule asks the FSM; both styles coexist.
 - Table updates inside a module window also go through events, with sender and listener in the same window, where one callback parameter would do.
 - `run_module()` maps A, B, E, H by index `[0]`–`[3]`, with the comment "a little danger, if the workflow is changed, will be broken".
-- Today I would make the main window the composition root: a section's state is one enum plus one callback, with undefined transitions raising; button rules are [one function plus one dictionary](post:col-dpp-4-drivers); the bus stays only where a boundary is truly crossed (the automation framework reporting status, module H's four modes).
+- Today I would make the main window the composition root (it creates the components and wires them together): a section's state is one enum plus one callback, with undefined transitions raising; button rules are [one function plus one dictionary](post:col-dpp-4-drivers); the bus stays only where a boundary is truly crossed (the automation framework reporting status, module H's four modes).
 
 ## Next
 

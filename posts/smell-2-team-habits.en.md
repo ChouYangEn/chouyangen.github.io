@@ -1,6 +1,6 @@
-This is the second piece in the [bad-smell series](post:smell-and-debt-tools). The opener set the scope and the yardstick; this one looks from the team-management side at a few workflow habits that engineers still building experience (junior to mid-level) commonly have.
+This piece belongs to the bad-smell series. The opener, [Bad Smells and Negative Patterns](post:smell-and-debt-tools), was about seeing smells in code and telling deliberate technical debt from bad code; this one looks upstream, because many smells in code grow out of the workflow. The opener's "copy-pasted logic that slowly drifts" often starts as item 5 below, and its "swallowed errors" often start as item 4, "saying done without verifying".
 
-First, how I mean to write it: none of this is a character flaw. In almost every case I have seen there was a reasonable cause: nobody taught it, the environment pushed for it, or I did the same thing myself years ago. So each item is written from "how the team gets dragged down", followed by "what whoever is guiding people can do". The examples are generic rewrites and point at no particular person, project or company.
+Here are seven common workflow habits. They are especially easy to fall into while you are still building experience, though senior people are not immune. None of this is a character flaw: in almost every case I have seen there was a reasonable cause, whether nobody taught it, the environment pushed for it, or I did the same thing myself years ago. Each item covers what it looks like, why it happens and what it costs the team, and ends with "what helps": practices I have lived through or seen others use and found useful, which does not mean I have rolled out every one of them in a team. The examples are generic rewrites and point at no particular person, project or company.
 
 ## 1. Starting before the requirement is clear
 
@@ -20,7 +20,7 @@ First, how I mean to write it: none of this is a character flaw. In almost every
 
 **What it costs the team**: review quality falls with size, and the problems slip through in the big PRs. When something has to be reverted, everything goes, good parts included.
 
-**What helps**: agree that a PR does one thing you can say in a sentence, and that the "while I'm here" changes get their own PR. In review, rather than sending it back, show how to split: "these three commits could be two PRs".
+**What helps**: agree that a PR does one thing you can say in a sentence, and that the "while I'm here" changes get their own PR. Whoever guides people can show how to split it during review: "these three commits could be two PRs", which is quicker than sending it back for the author to work out.
 
 ## 3. Stuck, but not saying so
 
@@ -30,7 +30,7 @@ First, how I mean to write it: none of this is a character flaw. In almost every
 
 **What it costs the team**: the later the news, the fewer options remain: swap people, cut scope, postpone something else. Estimates across the team get distorted too.
 
-**What helps**: a concrete threshold, such as "stuck on the same thing for an hour, say so", and treating early flagging explicitly as a good thing. I used to be someone who did not dare say it out loud: I was stuck for three days before I asked a senior colleague, and it turned out to be a company convention setting. It had nothing to do with ability; without a handover, nobody could have found that setting. I was still discouraged for those three days. When you take over a project or face an unfamiliar technical situation, I think the genuinely efficient move is to read the handover notes or confirm the direction directly, so the time is not lost later.
+**What helps**: a concrete threshold, such as "stuck on the same thing for an hour, say so", and treating early flagging explicitly as a good thing. I did not dare say it either: I was stuck for three days before I asked a senior colleague, and the problem was an internal company convention setting that nobody could have known about without a handover. Those three days had nothing to do with ability, but the discouragement was real. Since then, when I take over a project or meet an unfamiliar technology, I read the handover notes first or ask someone to confirm the direction, rather than losing the time to guessing.
 
 ## 4. Saying "done" without verifying
 
@@ -48,7 +48,7 @@ def load_price(item_id):
 
 **What it costs the team**: when the price cannot be fetched the system does not complain, it quietly shows 0. This is the expensive kind, because it ends up in the data rather than the logs, and nobody afterwards can tell whether 0 is real or a failure.
 
-**What helps**: write down what "done" means: which cases were tried, what happens on failure, whether there is an automated test. These days I review a lot of AI-produced work, and I always ask one question: **"if this fails, who finds out?"** It works better than demanding tests, because people think of it themselves.
+**What helps**: write down what "done" means: which cases were tried, what happens on failure, whether there is an automated test. These days much of my code is written first by a coding agent and accepted by me (how I check it is in [Acceptance Is Not Green](post:acceptance-is-not-green)), and in review I always ask one question: "if this fails, who finds out?" It works better than demanding tests, because people think of it themselves.
 
 ## 5. Copy, paste, then edit separately
 
@@ -58,7 +58,7 @@ def load_price(item_id):
 
 **What it costs the team**: one copy gets a bug fix, the others do not, and nobody remembers they were once the same thing.
 
-**What helps**: not forbidding copying, but asking for a marker when you copy, such as a comment "copied from X, differs in Y" or a ticket. The third copy is the signal to pull it out.
+**What helps**: copying is fine, but leave a marker when you do, such as a comment "copied from X, differs in Y" or a ticket. The third copy is the signal to pull it out.
 
 ## 6. Decisions that live only in heads or chat
 
@@ -68,7 +68,7 @@ def load_price(item_id):
 
 **What it costs the team**: a newcomer, or the same person six months later, either reopens the discussion or "fixes" it without knowing the constraint, and falls into the same hole again.
 
-**What helps**: it need not be a formal document. I prefer a very short note: context, what was chosen, what was not and why, and when to revisit. Next to the code or in the PR description is enough. Honestly, I do not have a great track record here either. I used to write these up as ADRs kept in the project's docs, but found that they quickly pile up context and make things harder to read. The benefit is obvious, yet I have not worked out how to deal with the documentation sprawl that comes with it.
+**What helps**: it need not be a formal document. I prefer a very short note: context, what was chosen, what was not and why, and when to revisit. Next to the code or in the PR description is enough. I have not got this right myself. I used to write decisions up as ADRs (architecture decision records, one short document per decision) in the project's docs. The benefit was obvious, but the documents soon piled up until there was more and more background to read and it was harder to find anything. I do not yet have a good way to rein in that sprawl.
 
 ## 7. A temporary fix that becomes permanent
 
@@ -76,7 +76,7 @@ def load_price(item_id):
 
 **Why it happens**: the temporary fix did solve the immediate problem, and "later" has no owner and no time.
 
-**What it costs the team**: what the opener said: deliberate debt should not be debt with no repayment plan. A temporary fix with no boundary becomes the foundation for something else.
+**What it costs the team**: what the series opener said: deliberate debt should not be debt with no repayment plan. A temporary fix with no boundary becomes the foundation for something else.
 
 **What helps**: ask that a temporary fix comes with **who**, **what condition**, and **what it becomes**, and that it is actually scheduled. If it cannot be scheduled, admit honestly that it is permanent and make it sturdier.
 
@@ -84,6 +84,6 @@ def load_price(item_id):
 
 [![What the seven habits share: information not flowing](assets/posts/smell-2-team-habits/ink-info-flow.en.svg)](assets/posts/smell-2-team-habits/ink-info-flow.en.svg)
 
-What these seven share is not technique but **information not flowing**: requirements not flowing in, being stuck not flowing out, decisions not being kept. My own impression is that most bad habits in a team come from the system: asking costs something, saying "stuck" gets you looked down on, nobody reads the notes, nobody values handovers, everyone is rushing deadlines while even the basic groundwork and handovers are not done well, and ownership of technical debt is never assigned, so in the end the PL is left to carry the refactoring alone. I think lowering those costs from the management side is what makes it possible for a lot of other things to improve along with it.
+Looking back at the seven, what they share is news that should have travelled and did not: requirements not flowing in, being stuck not flowing out, decisions not being kept. My impression is that most bad habits in a team come from the environment: asking costs something, saying "stuck" gets you looked down on, nobody reads the notes, handovers are never scheduled. I have also seen technical debt with no one assigned to repay it end up with the project lead (PL) refactoring it alone. So I care more about writing down "who repays it, and when" at the start; lowering those costs through the process works better than asking individuals to correct themselves.
 
-The next piece moves to the technical side: [Misusing Advanced Syntax and Design Patterns](post:smell-3-pattern-misuse).
+The last piece in the series moves to the technical side: [Misusing Advanced Syntax and Design Patterns](post:smell-3-pattern-misuse), on how more advanced techniques get overused.

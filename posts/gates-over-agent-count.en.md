@@ -1,22 +1,24 @@
-In [One Worktree per Agent](post:one-worktree-per-agent) I ended with a promise: more agents only help when the gates are good. This post is that follow-up. It is a reflection on where the value in a multi-agent setup actually sits, not a guide to building a test pipeline.
+In [One Worktree per Agent](post:one-worktree-per-agent) I ended with a promise: more agents only help when the gates are good. This post follows on from there: where the value in a multi-agent setup actually sits.
 
-By "gate" I mean any check that has to pass before work is accepted: a test baseline, an acceptance checklist, a validation script. The rule I work by is short: if the checks are not all green, it does not merge.
+By "gate" I mean any check that has to pass before work is accepted: a test baseline, an acceptance checklist, a validation script. The rule I work by is short: compared with the baseline taken before the work started, there may not be a single new failure, and the number of checks may not drop; if that does not hold, it does not merge.
 
-## What I expected
+## The first intuition
 
 The intuitive story is that parallel agents are a throughput tool. Split the work, run more agents, finish sooner. If that were the whole picture, the main question would be how many agents to run.
 
-## What actually happens
+## What makes parallel work usable
 
 Adding agents adds output. It does not add confidence in that output. Every extra branch is one more change that has to be checked before it joins the rest, and if that check is "read the diff and hope", whoever does the reading becomes the bottleneck.
 
 What makes parallel work usable is the part that runs after an agent says it is done:
 
-- **A baseline before the work starts.** The checks run on a clean tree first. If something is already failing, that is recorded, so a failure afterwards can be traced to the change and not to the starting point.
-- **An acceptance checklist in the brief.** "Done" is spelled out as checks to pass, not as a feeling. The agent runs them and reports the results, and the same checks run again at merge.
-- **No partial credit.** Not all green means not merged. There is no "mostly passes, merge it and fix later".
+- **A baseline before the work starts.** The checks run on a clean tree first, and anything already failing is recorded. A failure afterwards can then be traced to the change; what was broken at the start is not blamed on it.
+- **An acceptance checklist in the brief.** "Done" is spelled out as checks to pass. The agent runs them and reports the results, and the same checks run again at merge.
+- **No partial credit.** One more red than the baseline means not merged. There is no "mostly passes, merge it and fix later".
 
-With those in place, the number of agents becomes a cost question, not a quality question.
+So "all passing" means the same as the baseline or better. This site's baseline is zero failures, so a merge needs fail 0; the research data platform's baseline, saved in early November, was 67 validation scripts, 5,279 items passing and 1 failing, and that 1 is part of the baseline: what the gate stops is a newly appearing red.
+
+With those in place, how many agents I run is mostly a budget question; I do not have to worry that what gets merged breaks what used to work. The gate answers "did anything get broken"; whether what was built is right, it cannot answer, and that is the subject of [Acceptance is not a green run](post:acceptance-is-not-green).
 
 ## The cost side
 
@@ -24,23 +26,21 @@ Anthropic's write-up on their multi-agent research system ([link](https://www.an
 
 ## Once is not reliable
 
-The idea that changed how I think about gates is pass^k. Most benchmarks report whether a model solved a task at least once in k tries (pass@k). τ-bench ([arXiv 2406.12045](https://arxiv.org/abs/2406.12045)) asks the stricter question: does it succeed on *every one* of k tries? The gap in that paper is large: gpt-4o succeeded on fewer than half of the tasks, and when it had to succeed eight times out of eight, the rate fell below a quarter. Anthropic's guide to agent evals ([link](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)) makes the same point for anything that has to work in production: pass^k is closer to what users experience than pass@k. It also separates capability evals (can it do this at all?) from regression evals (does it still do what it used to?), and suggests starting from 20 to 50 tasks taken from real failures.
+A check that passed once will not necessarily pass every time. Evaluation research calls this pass^k: most benchmarks report whether a model solved a task at least once in k tries (pass@k); τ-bench ([arXiv 2406.12045](https://arxiv.org/abs/2406.12045)) asks whether it succeeds on *every one* of k tries. In that paper gpt-4o succeeded on fewer than half of the tasks, and when it had to succeed eight times out of eight, the rate fell below a quarter. Anthropic's guide to agent evals ([link](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)) also holds that pass^k is closer to what users experience, and suggests starting regression checks from 20 to 50 tasks taken from real failures.
 
-The lesson for gates is uncomfortable but simple: one green run on an agent's branch says the change *can* pass, not that it reliably *does*. That matters most for checks that depend on timing, the network, or a model.
+For gates: one green run on an agent's branch says the change can pass, not that it reliably does. That matters most for checks that depend on timing, the network, or a model. The research data platform has exactly this kind: move the background-process timing checks into a Linux sandbox and they turn red.
 
 ## Verification is the bottleneck
 
-METR's work on long tasks ([original study](https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/), [Q4 2026 update](https://metr.org/blog/2026-11-20-q4-2026-capability-update/)) measures how long a task models can complete, and finds that length doubling every few months (about 3.6 months in the latest update, with a wide confidence interval; METR stresses this is extrapolation, not prediction). Two details from the same update matter more to me than the headline: models remain clearly weaker on tasks that are hard to verify, and model judges tend to score stronger models too generously.
+METR's work on long tasks ([original study](https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/), [latest quarterly update](https://metr.org/blog/2026-11-20-q4-2026-capability-update/)) finds that the length of task models can complete doubles every few months; the same update also notes that models remain clearly weaker on tasks that are hard to verify, and that model judges score stronger models too generously. Agents can hand in longer and longer pieces of work, but checking that work does not get faster on its own, and handing the checking to another model has a known bias.
 
-Put together, that points one way. Agents can produce longer and longer pieces of work. Checking that work does not get faster on its own, and handing the checking to another model has a known bias. The gate is where effort is worth spending.
-
-My own projects supply one piece of evidence pointing the same way. Between 2026-09-04 and 10-07 the workflow subsystem of the research data platform grew by 97 commits, 7 flows and 12 kinds of checker (the commits I counted in the repo; the other two figures are the decision record's); in the same period, the first two segments of those flows were not run by anyone, not once. Agents made "building" stop being the bottleneck; "verifying" is. So on 10-08 I added a brake for myself: three questions before any mechanism, and no build if two have no answer, written up in [Three questions before adding a mechanism](post:mechanism-brake-three-questions).
+My own project has more direct evidence. Before launch, the research data platform (an internal platform that moves the unit's report scripts onto the web) had an acceptance table: of 22 migrated features, 5 had to be fixed first, and all 5 were green in their own checks. Writing speed is no longer the bottleneck; verifying is: run on real data, compared with the old system, and only then does it count. The details are in [Acceptance is not a green run](post:acceptance-is-not-green). The other side of building too fast, mechanisms growing faster than anyone uses them, is in [Three questions before adding a mechanism](post:mechanism-brake-three-questions).
 
 ## What I will do next
 
-- Keep "not all green, not merged" as a hard rule, including for small changes.
+- Keep "no worse than the baseline" as a hard rule, including for small changes.
 - Record a baseline before every task, so failures have a clear origin.
-- For checks that can be flaky, run them more than once before trusting a pass, in the spirit of pass^k.
+- For checks that can be flaky, run them more than once before trusting a pass.
 - Turn real failures into regression checks instead of only fixing them.
 - Decide the number of agents last, after the gates exist.
 

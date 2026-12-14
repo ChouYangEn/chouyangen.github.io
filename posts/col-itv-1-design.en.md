@@ -1,12 +1,12 @@
-Tkinter's built-in `ttk.Treeview` keeps one item per row. Loading a million rows took 7 seconds in my measurement, used almost 700 MB more memory, and every scroll step afterwards cost 62 ms. The same data in Infinity Treeview: 0.04 s to build, 2.8 ms per scroll step, and almost no extra memory.
+To scroll a table of a few hundred thousand rows in a desktop program, the obvious approach is to put every row into the table widget, and that is what `ttk.Treeview` in Tkinter (Python's built-in GUI toolkit) does. Loading a million rows took 7 seconds in my measurement, used almost 700 MB more memory, and every scroll step afterwards cost 62 ms. Yet the screen only ever shows a dozen or so rows.
 
-The whole difference is one decision: **build only as many cells as the screen shows.** This post is about where that decision came from, the three things I changed, what was verified and what was not.
+The idea of a virtual table: build only as many cells as the screen shows, and on scroll fill new data into the same cells. Infinity Treeview is the table widget I built on that idea; the same data takes 0.04 s to build, 2.8 ms per scroll step, and almost no extra memory. This post is about how it is designed, the three things I changed when extracting it into a package, and how far it is verified. These numbers compare only against the built-in Treeview; the comparison with similar packages is in the next post, and it is less flattering.
 
-Background first. In the lab I built a desktop tool whose job is to map hundreds of thousands of inconsistently written institution names onto standard ones. The data is a pandas DataFrame, and the people using it scroll, select rows and tick columns in a table. The table used to be bound into the main program and extended by stacking mixins. In June 2026 I extracted it into a standalone package, [Python-Infinity-Treeview](https://github.com/ChouYangEn/Python-Infinity-Treeview): 4 commits, about 1,690 lines under `src/`, 15 tests, tagged `release_0.2.0` on June 29. Most of the code in the extracted version was written by an AI coding agent; what to solve, how to layer it and how to accept it were mine.
+Background first. ACA is a Tkinter desktop tool I wrote in the lab to map hundreds of thousands of inconsistently written institution names onto standard ones; the data is a pandas DataFrame (the usual tabular data structure in Python), and users scroll and tick columns in a table. I wrote the first version of this table for ACA in July 2025, with no AI involved; the date at the top of this post is the day of the first experiment, "ten Labels showing twenty items". In June 2026 I rewrote it and extracted it into a standalone package, [Python-Infinity-Treeview](https://github.com/ChouYangEn/Python-Infinity-Treeview): 4 commits, about 1,690 lines under `src/`, 15 tests, and everything below describes that version. Most of its code was written by an AI coding agent; what to solve, how to layer it, what stays in the core and how to accept it were mine.
 
 ## The problem
 
-Every `insert()` into `ttk.Treeview` leaves another copy of that row inside Tk, from build until close. A few thousand rows are harmless; once a DataFrame of hundreds of thousands of rows arrives, build time, memory and scroll latency all grow together.
+Every `insert()` into `ttk.Treeview` stores another copy of that row inside Tk. A few thousand rows are harmless; once hundreds of thousands arrive, build time, memory and scroll latency all grow together.
 
 | Rows | `ttk.Treeview` build / one scroll step / extra memory | Infinity Treeview build / one scroll step / extra memory |
 |--:|:--|:--|
@@ -14,11 +14,11 @@ Every `insert()` into `ttk.Treeview` leaves another copy of that row inside Tk, 
 | 100 k | 0.64 s / 4.2 ms / 75 MB | 0.05 s / 2.9 ms / 1 MB |
 | 1 M | 7.15 s / 62.5 ms / 694 MB | 0.04 s / 2.8 ms / 0 MB |
 
-Method: a virtual display (Xvfb) in a cloud container, Python 3.12, Tk 8.6, 4 columns, 12 visible rows; "one scroll step" is the mean of 200 consecutive steps. Each cell ran once, so read orders of magnitude. The near-zero extra memory is because the DataFrame is already in memory and Infinity Treeview never copies it.
+At ten thousand rows the built-in Treeview still scrolls faster; the gap opens from a hundred thousand. Method: a virtual display (Xvfb) in a cloud container, 4 columns, 12 visible rows; one scroll step is the mean of 200 consecutive steps, each cell ran once, so read orders of magnitude. Memory stays near zero because the DataFrame is already in memory and is never copied.
 
 ## What was mine to decide
 
-Four roads were available:
+These four roads are laid out in hindsight; when I wrote the first version I kept no record of comparing them.
 
 | Approach | Example | Cost |
 |:--|:--|:--|
@@ -27,9 +27,9 @@ Four roads were available:
 | Draw only visible cells on a Canvas | tksheet, pandastable | text, borders, selection and hit-testing all computed by hand |
 | A fixed number of Labels, retexted on scroll | Infinity Treeview | columns are not virtualised; every scroll calls `config` on every cell |
 
-I took the fourth. Each cell is a real Tk widget, so clicks, fonts and borders come for free and the code stays short. The cost is that the column direction saves nothing, and I measure that below.
+The first version took the fourth, and that was my choice. I did not use the built-in Treeview because its column headings cannot hold a checkbox, and ACA needs people to tick, in the heading, which columns go into matching; for Labels over a Canvas, the reason I can give now is that each cell is a real Tk widget, so clicks, fonts and borders come for free and the code stays short. The cost is that the column direction saves nothing.
 
-"A fixed number of Labels, retexted" was not new this time. The old widget already drew that way; the first experiment in July 2025 was "ten Labels showing twenty items". What I changed in the extraction were three things: the window arithmetic moved into a class that never touches Tk, extension moved from inheritance to hooks, and plugins stopped computing grid coordinates themselves. The drawing layer was kept.
+When I extracted the package the drawing stayed; the scope was to separate the widget from ACA and replace how it is extended, and ACA only pointed its imports at a compatibility layer. I changed three things: the window arithmetic moved into a class that never touches Tk, extension moved from inheritance to hooks, and plugins stopped computing grid coordinates themselves. I also set the rule that the core holds no knowledge of ACA: the old base class had an ACA-specific method merging cleaned paired columns back into the table, and I turned it into a pure function that ACA calls itself. Starting from scratch, I would draw on a Canvas, so that columns could be virtualised too.
 
 ## What I did
 
@@ -39,17 +39,17 @@ I took the fourth. Each cell is a real Tk widget, so clicks, fonts and borders c
 
 The table's whole state is one `start_index`. Opening the table builds `visible_rows × columns` Labels; one wheel step down is `start_index + 1`, then `refresh()` writes `df.iloc[start_index + i]` into row i. The widget count has nothing to do with the row count.
 
-The scrollbar has to be wired by hand: Tk's scrollbar only knows "what fraction of the whole am I at", so dragging to 0.37 becomes `int(0.37 × N)` as the new `start_index`, and after each scroll `start_index / N` puts the thumb back. The other meaning of Infinity is circular: with `infinity_scroll` on, scrolling past the end returns to row 0; with `head_tail_connect` on, a window crossing the end shows the last rows on top and row 0 below. The same row can then appear twice, so an index column can be switched on to tell them apart.
+The scrollbar has to be wired by hand: Tk's scrollbar only knows "what fraction of the whole", so dragging to 0.37 becomes `int(0.37 × N)` as `start_index`. The other meaning of Infinity is circular: with `infinity_scroll` on, scrolling past the end returns to row 0; with `head_tail_connect` on, a window crossing the end shows the last rows on top and row 0 below. The same row can then appear twice; switch on the index column to tell them apart.
 
-All of this arithmetic lives in `TableDataModel`, which contains no Tk, so it is tested without opening a window: an empty table does not divide by zero, a short tail is padded with blank rows, the circular case takes the modulus.
+All of this arithmetic lives in `TableDataModel`, which never touches Tk, so the empty table, the blank-row padding at the tail and the circular modulus are tested without a window.
 
 ### Two: ask once before acting
 
 [![Hook pipeline diagram: an action such as set_data hands its main value in turn to the three callbacks of the before event. Returning None means do not intervene, the value passes on unchanged; returning a new value rewrites it and the next callback receives the new value; returning False or CANCEL cancels, the remaining callbacks do not run, the action does not happen, set_data returns False and the display is unchanged; a callback that raises is logged and skipped by default, or re-raised in strict mode. Only when all pass does the action run, after which emit notifies the after-event callbacks, which can only observe. 8 interceptable events, 7 notification events; one event may carry several callbacks.](assets/columns/infinity-treeview/hook-pipeline.en.svg)](assets/columns/infinity-treeview/hook-pipeline.en.svg)
 
-The most common question was "I want to check the data before it is swapped in; where do I change that?" The old answer was to subclass the table and override a method; the new one is to attach a hook, with the widget's source untouched.
+A typical need is "check the data before it is swapped in". The old answer was to subclass the table and override a method; the new one is to attach a hook (a function called before or after an action), with the widget's source untouched.
 
-One rule covers everything: `before_*` events run their callbacks in order through `pipe()`; returning `None` means stay out, a new value means rewrite, `False` or `CANCEL` means cancel, and the rest do not run and the action does not happen. `after_*` events use `emit()` and cannot cancel. A callback that raises is logged and skipped by default; `strict_hooks=True` at construction re-raises, for development. Eight events can be intercepted (set data, redraw, scroll, select row, resize column, tick column, export, import); seven are notifications.
+One rule covers everything: `before_*` events run their callbacks in order through `pipe()`; returning `None` means stay out, a new value means rewrite, `False` or `CANCEL` means cancel, and the rest do not run and the action does not happen. `after_*` events use `emit()` and cannot cancel. A callback that raises is logged and skipped by default; during development, `strict_hooks=True` re-raises. Set data, redraw, scroll, select row, resize column, tick column, export and import, these 8 actions can all be intercepted.
 
 ```python
 def validate(new_df, old_df):
@@ -62,18 +62,18 @@ table.on(Events.BEFORE_SET_DATA, validate)
 
 ### Three: plugins do no coordinate arithmetic
 
-In the old version the checkbox row and the exporter were each a mixin overriding the table-building method, and each computed grid coordinates on its own. Adding a checkbox row pushed the header down a row, the other mixin did not know, and the layout went out of line.
+In the old version the checkbox row and the exporter were each a mixin (a feature class stacked on by multiple inheritance), and each computed grid coordinates on its own. The checkbox layer shifted the data two grid columns right for a select-all box in the corner, another file's rebuild used the unshifted positions, and as soon as a user changed "rows shown" the data sat one column off from its heading.
 
-Now coordinates are computed once, in the render layer: the offset g is 2 with an index column and 0 without; column c sits in grid column `g + 2c`, and `g + 2c + 1` next to it is the resize handle. A plugin implements only `attach(table)`, where it registers hooks and adds toolbar buttons; one that needs space above the header implements `HeaderDecorator`, declares how many rows with `row_count()`, and the render layer pushes the header down and hands it the "which grid column does data column c map to" function. Plugins never compute coordinates, so several can be stacked without colliding.
+Now coordinates are computed once, in the render layer. Each column takes two grid cells, one for the text and one next to it for the resize handle; with an index column the whole row shifts right. A plugin implements only `attach(table)`, where it registers hooks and adds buttons; one that needs space above the header declares how many rows, and the render layer pushes the header down and hands it the "which grid cell holds data column c" function. Plugins compute no coordinates, so several can be stacked without colliding.
 
-Data access, in passing: the core is read-only throughout, the display reads with `iloc`, export takes a `.copy()` first; `get_row(label)` goes through `.loc`, `get_row_at(i)` through `.iloc`; selection records the data row, not the screen cell, so it survives scrolling away and back.
+The core is read-only throughout; selection records the data row, not the screen cell, so it survives scrolling away and back.
 
 ## How far it is verified
 
-- The tables above were measured while writing this post, once each, for orders of magnitude; the script is not in the repo.
-- 15 tests, 14 without a window (hook rewrite, cancel, chaining, exception handling; window arithmetic; three selection modes; column-width retention), 1 that builds a real table and checks the index column. All pass under the virtual display.
-- Four problems fixed in the old version keep their numbers in code comments: empty-table division by zero, data swap wiping user column widths, wheel events leaking to the parent window, the export thread reading data mid-swap. The original records are not in this repo.
-- Columns are not virtualised, and it shows. 20 k rows, 12 visible:
+- The table under "The problem" was measured while writing this post; the script is not in the repo.
+- 15 tests, 14 without a window (hooks, window arithmetic, three selection modes, column-width retention), 1 that builds a real table. All pass under the virtual display.
+- Four problems fixed in the old version keep their numbers in code comments: empty-table division by zero, data swap wiping user column widths, wheel events leaking to the parent window, the export thread reading data mid-swap.
+- Columns are not virtualised, and it shows. 20 k rows, 12 visible; every extra column adds 14 widgets:
 
 | Columns | Infinity Treeview widgets / one scroll step | tksheet widgets / one scroll step |
 |--:|:--|:--|
@@ -81,18 +81,15 @@ Data access, in passing: the core is read-only throughout, the display reads wit
 | 50 | 714 / 24.6 ms | 46 / 4.4 ms |
 | 200 | 2,814 / 113 ms | 46 / 4.2 ms |
 
-- Three things not verified: ten million rows (the window arithmetic is independent of row count, so I expect the same, but I did not measure it; the bottleneck will be the DataFrame itself); whether selection still points at the right rows after a data swap (same row count, different order points at other rows, with no guard and no test); whether calling `after()` from the background export thread to update the progress bar is safe on every platform.
+- Three things not verified: ten million rows (expected the same, not measured); whether selection still points at the right rows after a data swap (same row count, different order points at other rows, with no guard and no test); whether calling `after()` from the background export thread to update the progress bar is safe on every platform.
 
 ## Costs and what is not done
 
 - Not done: cell editing, sorting, filtering, keyboard navigation, copy and paste, search, column virtualisation. Visible row count is picked from a dropdown (5, 10, 20, 30), not tied to window height.
-- Range selection is "click start, click end", not Shift-click.
 - `False` is reserved for cancel, so a before hook cannot rewrite a value to `False`.
 - Event naming is inconsistent: `on_row_select` can intercept, `on_select_all` only notifies, and the names do not say which.
-- It is called Treeview but has no tree; the name comes from what it replaced.
 - The README says `pip install infinity-treeview`, but it is not on PyPI; install from source.
-- If I did it again I would draw on a Canvas, so that columns could be virtualised too.
 
 ## Next
 
-I assumed "a table that scrolls endlessly in Tkinter" had not been done. It had: the earliest predecessor dates from 1997 and the strongest rival is seven years older than mine. The [next post](post:col-itv-2-landscape) lists them and checks, item by item, which of my original claims hold.
+I assumed "a table that scrolls endlessly in Tkinter" had not been done. It had: the earliest predecessor dates from 1997, and the strongest rival is seven years older than mine. The [next post](post:col-itv-2-landscape) lists them and checks, item by item, which of my original claims hold.

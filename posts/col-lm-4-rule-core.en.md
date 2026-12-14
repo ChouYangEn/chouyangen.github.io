@@ -1,8 +1,8 @@
-In the legacy bibliometrics system, an authority-control term is a small Boolean expression, not a plain string. The dictionary holds over eighty thousand of them, and every period they are matched against 810,000 addresses. Moving this part to Python, my first decision was to prove it computes the same before talking about computing it better.
+Authority control in the legacy bibliometrics system rests on a dictionary of over eighty thousand entries: each authority term is a small Boolean expression, and every period they are matched against 810,000 addresses to decide which institution each address belongs to. I ported this part verbatim into Python. The result: over a full period of 815,111 addresses, old and new differ in only 46, each with a traceable cause; after that the full period went from 48 minutes to 15 seconds with not one result changed.
 
-This post is about how it was ported verbatim, how it was proven identical, how it was sped up without changing a result, and why "what the tables look like" was pulled into a separate layer.
+This post is about why I first proved it computes the same before talking about computing it better: how it was ported verbatim, how it was verified identical, how it was sped up without changing a result, and why "what the tables look like" was pulled into a separate layer.
 
-Background for those who have not read the rest. I am a research assistant in a university lab. I took over a legacy bibliometrics system of about 165,000 lines with almost no tests (VB/C#), porting it verbatim to Python while building my own research data platform. The first three posts were about its analysis modules (inventory, reference answers, specification, July and August 2026); this one jumps to October and to another block: first-level authority control. Authority control: mapping inconsistently written institution addresses in bibliographic records onto one set of standard codes. In this block the rule language is written in VB, the finder in C#, and every period's output sits in the database, a ready-made reference answer. The numbers come from the project's decision report and validation scripts; I did not re-run them.
+Background for those who have not read the rest. What this legacy system is and what my role was are at the start of the series, in "[IDs first, rescue the only copies, then talk about rewriting](post:col-lm-1-inventory)"; that post and the two after it cover the analysis modules in July and August 2026, later handed to a colleague. At the same time I was building an internal research data platform that turns report scripts relayed by hand into workflows; in October the platform began taking in programs from the old system and the desktop matching tool, the old system's authority control among them, so that is the subject here. Authority control: mapping inconsistently written institution addresses in bibliographic records onto one set of standard codes; first level is the layer of universities and companies, and there are also country and second-level kinds. In this block the rule language is written in VB, the finder in C#, and every period's output sits in the database, a ready-made reference answer. The numbers were left by the decision report and validation scripts of the time, the speed table by the re-run in early November; I did not run them again while writing this.
 
 ## The problem
 
@@ -14,7 +14,7 @@ NORTHBRIDGE UNIV HOSP SAME NOT ($RIVERTON$ OR $RIVER TON$)
 
 `SAME` is AND, `OR` is OR, `NOT` is unary negation, and parentheses are allowed. A leaf is a word, and the head and tail of a word each have three spellings: no symbol means "the whole comma-delimited segment is equal", `$word$` means "contained, on word boundaries", `*word*` means "contained as any substring". Before matching, the address is lower-cased and every full stop becomes a comma.
 
-The implementation has details that the results alone do not show: the parser is an SLR table, `or` and `same` have the same precedence and associate left, so there is no "AND before OR"; the original attaches the left and right subtrees the wrong way round, which only works out because the two operators are symmetric; how multiple hits are kept and in what order they are tried determines the row order of the output, and someone downstream depends on row order. "Understand it and rewrite it" would correct these without noticing.
+The implementation has details that the results alone do not show: the parser is an SLR table (a table-driven parser), `or` and `same` have the same precedence and associate left, so there is no "AND before OR"; the original attaches the left and right subtrees the wrong way round, which only works out because the two operators are symmetric; how multiple hits are kept and in what order they are tried determines the row order of the output, and someone downstream depends on row order. "Understand it and rewrite it" would correct these without noticing.
 
 Scale: 87,397 valid dictionary terms this period, 815,111 addresses. The verbatim Python port took 2,913 seconds for the full period (about 48 minutes) and 153.8 seconds for a 20,000-row sample. Runnable, but only a few parameter trials a day.
 
@@ -22,7 +22,7 @@ Scale: 87,397 valid dictionary terms this period, 815,111 addresses. The verbati
 
 | Approach | Cost |
 |:--|:--|
-| Redo the semantics with ordinary fuzzy matching (the tree route of another desktop tool from the same team: the dictionary flattened into a tree table, leaves matched by substring plus Levenshtein at 0.95) | different semantics: the three boundaries collapse into one; on the 20,000-row sample it produced 2,069 "hits" the old system did not, 93% of them differently named institutions. It produces a different answer |
+| Redo the semantics with ordinary fuzzy matching (the desktop matching tool's tree route: the dictionary flattened into a tree table, leaves matched by substring plus Levenshtein at 0.95) | different semantics: the three boundaries collapse into one; on the 20,000-row sample it produced 2,069 "hits" the old system did not, 93% of them differently named institutions, so it cannot replace the old results |
 | Call the old VB/C# components from Python | tied to Windows and .NET, will not run on a Linux server; the rule engine stays a black box, and later dictionary cleaning cannot see "why did this term not match" |
 | Port verbatim: same tokeniser, grammar and leaf matching; prove the trees and the results identical; then speed up without changing a result | slowest; the old system's known bugs have to be ported too |
 
@@ -32,15 +32,15 @@ Not mine to decide: the semantics of the rule language and the row-order rule ar
 
 ## What I did
 
-### One: same grammar, new parser, then a two-layer proof
+### One: same grammar, new parser, then two layers checked
 
 [![The AST a term parses into, the three leaf boundary modes, and its evaluation against one address](assets/posts/col-lm-4-rule-core/ink-rule-ast.en.svg)](assets/posts/col-lm-4-rule-core/ink-rule-ast.en.svg)
 
-The tokeniser is copied line for line: lower-case the whole string, pad parentheses with spaces, split on spaces; consecutive words stick together into one term; anything inside double quotes is one term verbatim, and an odd number of quotes is a parse failure. The grammar stays `E → E (or|same) T | T`, `T → not T | (E) | word`, but the SLR table becomes recursive descent, under 200 lines, every line mapping to a line of the original. The reversed subtrees were not ported, because both operators are symmetric.
+The tokeniser is copied line for line: lower-case the whole string, pad parentheses with spaces, split on spaces; consecutive words stick together into one term; anything inside double quotes is one term verbatim, and an odd number of quotes is a parse failure. The grammar stays `E → E (or|same) T | T`, `T → not T | (E) | word`, but the SLR table becomes recursive descent, under 200 lines, every line mapping to a line of the original, and checked with the old VB test cases. The reversed subtrees were not ported, because both operators are symmetric.
 
-The first layer of proof is structure. Every period the old system flattens the dictionary into a tree table, so I flattened the new ASTs into the same shape and compared: 86,923 of 86,924 trees identical, and the one that differs is a term edited after that run. To compare at all, the dictionary version of that run had to be reconstructed: the old system stores "every term ID used this time", match that set against every restore point of the dictionary, and the one with the smallest symmetric difference is the version in use; of the 1,330 IDs changed after the run, 473 could only be inferred from the tree table.
+The first layer checked is structure. Every period the old system flattens the dictionary into a tree table, so I flattened the new ASTs into the same shape and compared: 86,923 of 86,924 trees identical, and the one that differs is a term edited after that run. To compare at all, the dictionary version of that run had to be reconstructed: the old system stores "every term ID used this time", match that set against every restore point of the dictionary, and the one with the smallest symmetric difference is the version in use; of the 1,330 IDs changed after the run, 473 could only be inferred from the tree table.
 
-The second layer is results. Same dictionary, same addresses, compare the sets of matched codes: 19,999 of 20,000 in the sample; 815,065 of 815,111 for the full period. The 46 differences fall into three classes: 22 are terms with full-width spaces at the ends, which the old system (half-width only) could never match and the Python version revives; 4 are institution codes that drifted after the run; 20 come from those 473 inferred terms. The semantic difference is zero.
+The second layer is results. Same dictionary, same addresses, compare the sets of matched codes: 19,999 of 20,000 in the sample; 815,065 of 815,111 for the full period. The 46 differences fall into three classes: 22 are terms with full-width spaces at the ends, which the old system (half-width only) could never match and the Python version revives; 4 are institution codes that drifted after the run; 20 come from those 473 inferred terms. Apart from the full-width spaces, deliberately not ported, the other 24 all come from the dictionary or the codes changing after the run, not from different rule logic.
 
 ### Two: known bugs ported, fixes as switches
 
@@ -54,27 +54,27 @@ The full-width space is the only thing deliberately not ported: stripping it is 
 
 The old path tries every rule against every address. The vast majority of rules are AND trees, and an AND tree hits only when every leaf hits, so each rule yields a set of required tokens: for every leaf reached through AND only, split the pattern on spaces and commas; the middle segments are always whole tokens; the first and last segments count only when that end carries no `*` (and no `$` with `boundary_dash` on).
 
-With required tokens comes an inverted index: split the address into a token set, and try only those rules whose rarest required token occurs in this address; the rarest token is the anchor because it gives the smallest candidate set. A rule with no qualifying segment (say, one that is entirely `*…*`) falls back to a substring pre-filter on its longest pattern; a rule whose root is OR or NOT is tried against every address. All three paths must give the same result as a full scan.
+With required tokens comes an inverted index: split the address into a token set, and try only those rules whose rarest required token occurs in this address; the rarest token is the anchor because it gives the smallest candidate set (a word like univ, present in almost every address, would filter nothing). A rule with no qualifying segment (say, one that is entirely `*…*`) falls back to a substring pre-filter on its longest pattern; a rule whose root is OR or NOT is tried against every address. All three paths must give the same result as a full scan.
 
 | Data | Old path | Fast path | Different |
 |:--|--:|--:|--:|
 | 20,000 rows | 153.8 s | 0.5 s | 0 rows (including order and term IDs) |
 | Full period, 815,111 rows | 2,913 s | 14.7 to 15.2 s (two runs) | 0 rows |
 
-The average number of candidate rule groups actually evaluated per address falls from 1,438 to 1.4, and building the index takes 1.1 s. An inverted index with a rarest-term anchor is a basic move in full-text search; the work here was proving it stays lossless over this language with its three kinds of boundary plus OR and NOT.
+The average number of candidate rule groups actually evaluated per address falls from 1,438 to 1.4, and building the index takes 1.1 s. An inverted index with a rarest-term anchor is a basic move in full-text search; the work here was verifying it stays lossless over this language with its three kinds of boundary plus OR and NOT.
 
 ### Four: what the tables look like goes into a layer below the rule core
 
 [![One schema per external table: columns, a view per program, quirk tags for the old database; programs ask the view for column names, validate checks the code, probe checks the environment](assets/posts/col-lm-4-rule-core/ink-schema-views.en.svg)](assets/posts/col-lm-4-rule-core/ink-schema-views.en.svg)
 
-By the end of October three programs read the same dictionary table, each writing its own column names. So a layer was added: one JSON per external table, saying which server (by an environment-variable label, never an address), which database and table, the columns and types, and which columns each reader program needs (called a view). A program asks "which columns does the ruleset view of the dictionary table need" and never writes column names itself. This layer imports only the standard library and pandas, not even a database driver; the caller opens the connection, and the only SQL it emits is SELECT.
+With the rule core ported, the next thing that could break it was not in the rules but in the tables it reads. By the end of October three programs read the same dictionary table, each writing its own column names. So a layer was added: one JSON per external table, saying which server (by an environment-variable label, never an address), which database and table, the columns and types, and which columns each reader program needs (called a view). A program asks "which columns does the ruleset view of the dictionary table need" and never writes column names itself. This layer does not even import a database driver; the caller opens the connection, and the only SQL it emits is SELECT.
 
 The old database's quirks are written in the JSON too, each with a tag, and wherever the code works around one it carries the same tag in a comment, so one `grep` shows both where the data is dirty and which line of code accommodates it. `check()` blocks only when a required column is missing and warns on every other change; block too broadly and the first legitimate database change stops the whole line.
 
 ## How far it is verified
 
 - Trees 86,923 of 86,924; results 19,999 of 20,000 in the sample and 815,065 of 815,111 for the full period, each of the 46 differences with a cause; fast path against full scan 0 rows different, the full period run twice. 120 automatic validation items for the rule core.
-- The schema layer is two things: `validate` never connects to a database and checks that the column names a program obtains from a view agree with the JSON; `probe` connects to the real database and compares the JSON against the information schema column by column. One checks the code, one the environment, and when one fails it is clear which.
+- The schema layer is two things: `validate` never connects to a database and checks that the column names a program obtains agree with the JSON; `probe` connects to the real database and compares the JSON against its column definitions column by column. When something breaks, it is clear whether the code or the environment did.
 - Not verified: the behaviour with the two switches on rests on offline cases and two pieces of real-data evidence, not on a whole-period comparison. The tree comparison depends on the dictionary version I reconstructed; if the dictionary had been swapped mid-period, the method would find the closest one and would not say it is wrong. The proof covers one period: a 20,000-row sample from another period had 25 differences, all from dictionary edits after the run, and no full run was made. Full-period timings are single-machine, single-process.
 
 ## Costs and what is not done
@@ -86,4 +86,4 @@ The old database's quirks are written in the JSON too, each with a tag, and wher
 
 ## Next
 
-Beside this core sit a slightly earlier verbatim feature, a tree-based version using fuzzy matching, and a new version that appeared later. Which goes first, which is unlisted, which is frozen, and what a freeze has to say in writing, is the subject of the [sixth post](post:col-lm-6-strangler-order).
+Beside this core sit a slightly earlier verbatim feature, the desktop matching tool's tree route, and a new version that appeared later. Which goes first, which is unlisted, which is frozen, and what a freeze has to say in writing, is the subject of the [next post](post:col-lm-6-strangler-order).

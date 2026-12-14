@@ -18,7 +18,7 @@
 | 編譯成向量運算：每個葉規則一次算出 N×M 的分數矩陣，邏輯閘變成矩陣的 `&`、`\|` | 快得多。當時沒想到，簡報上把「字串無法向量化」當成定論；約束樹那片葉子要另外處理 |
 | Composite 加 Strategy 加 Context 注入 | 每個節點是一個可以被畫、被查、被掛東西的物件；代價是每一對資料都要走一遍物件樹 |
 
-我選第三條。三個需求裡「看得到每個節點為什麼是真」最重，它決定了節點必須保存狀態，後面大半的效率問題都從這裡來。這棵樹其實就是一個 [Interpreter](post:col-dpa-4-behavioral)：設定檔是句子、`build_tree` 是 parser、`execute_tree` 是 interpret，[Specification](post:col-dpa-5-beyond) 是它在業務規則上的名字；寫這篇時才意識到。
+我選第三條。三個需求裡「看得到每個節點為什麼是真」最重，它決定了節點必須保存狀態，後面大半的效率問題都從這裡來。
 
 不是我決定的：約束條件的字串格式與資料庫裡的 token 串，是校內既有系統的；「每個節點要看得到結果」是使用者的需求；邏輯閘策略在套件 0.4.6 讀了不存在的欄位、0.4.7 才修，中間 ACA 用自己的版本蓋過去，這是套件那邊的演化。
 
@@ -26,7 +26,7 @@
 
 ### 一、JSON 就是規則的 model
 
-[![EntireCompareTree 的 UML 類別圖：抽象的 Node 聚合零到多個子 Node，持有一個 Strategy 與可變的 result，宣告 run_strategy、node_type、display_value；CompositeNode、LeafNode、PRISLeafNode 繼承它；泛型的 Strategy 有 evaluate 回傳 StrategyResult 與 run 回傳 bool，AndStrategy 與 OrStrategy 吃 ChildrenValueComparisonContext，LetterLCS 等字串策略吃 TwoSeriesComparisonContext，PRISTreeWalkingStrategy 吃 PRISTreeStructureContext；三個 Context 都實作 IComparisonContext；TreeExecutor 從一對資料列建出 Context，用兩個堆疊做後序遍歷並依 node_type 注入；build_tree 從 STRATEGY_TABLE 建節點；ComparisonEngine 組合一個 TreeExecutor，用 ProcessPoolExecutor 以 5000 筆為一批跑 N×M。](assets/columns/aca/rule-tree-classes.svg)](assets/columns/aca/rule-tree-classes.svg)
+[![EntireCompareTree 的 UML 類別圖：抽象的 Node 聚合零到多個子 Node，持有一個 Strategy 與可變的 result，宣告 run_strategy、node_type、display_value；CompositeNode、LeafNode、約束樹葉節點繼承它；泛型的 Strategy 有 evaluate 回傳 StrategyResult 與 run 回傳 bool，AndStrategy 與 OrStrategy 吃 ChildrenValueComparisonContext，LetterLCS 等字串策略吃 TwoSeriesComparisonContext，走約束樹的策略吃約束樹 Context；三個 Context 都實作 IComparisonContext；TreeExecutor 從一對資料列建出 Context，用兩個堆疊做後序遍歷並依 node_type 注入；build_tree 從 STRATEGY_TABLE 建節點；ComparisonEngine 組合一個 TreeExecutor，用 ProcessPoolExecutor 以 5000 筆為一批跑 N×M。](assets/columns/aca/rule-tree-classes.svg)](assets/columns/aca/rule-tree-classes.svg)
 
 JSON 外層一定有 `"Rules"`，值是一個 list，第 0 項是邏輯運算子，其餘是子規則；子規則是 dict，裡面可以再有 list；葉規則是帶 `algo` 和 `standard` 的 dict。畫面上的規則編輯器（852 行）用四個可巢狀的元件對應這四層。往上，每個元件的 `get_config_data()` 收集下層結果拼出整份 JSON；往下，`_parse_config()` 照同樣的規則把 JSON 建回元件。一般做法是畫面有自己的 model、存檔時再序列化；我讓 JSON 本身就是 model，畫面只是它的一種檢視，「存檔、載回、無畫面跑」三件事不用三份格式。
 
@@ -40,7 +40,7 @@ JSON 外層一定有 `"Rules"`，值是一個 list，第 0 項是邏輯運算子
 
 ### 二、執行器在節點外面走樹
 
-[![一棵實際的規則樹與後序執行順序：左邊是 JSON 設定，Rules 以 OR 開頭，第一個子群組是 AND 包含「機構名稱對權控名稱 LetterLCS 大於等於 0.97」與「國家對國家 EXACT」兩條葉規則，第二個子項是 PRIS_Tree；右邊是建出來的樹，根是 OR，左子樹是 AND 帶兩個葉，右子樹是 PRIS_Tree 葉；圈號標出後序執行順序 LetterLCS、EXACT、AND、PRIS_Tree、OR；下方註記三種節點各拿哪一種 Context，以及每一對資料列都要重建 Context 走一遍整棵樹，共 N×M 次。](assets/columns/aca/rule-tree-example.zh.svg)](assets/columns/aca/rule-tree-example.zh.svg)
+[![一棵實際的規則樹與後序執行順序：左邊是 JSON 設定，Rules 以 OR 開頭，第一個子群組是 AND 包含「機構名稱對權控名稱 LetterLCS 大於等於 0.97」與「國家對國家 EXACT」兩條葉規則，第二個子項是約束樹葉；右邊是建出來的樹，根是 OR，左子樹是 AND 帶兩個葉，右子樹是約束樹葉；圈號標出後序執行順序 LetterLCS、EXACT、AND、約束樹、OR；下方註記三種節點各拿哪一種 Context，以及每一對資料列都要重建 Context 走一遍整棵樹，共 N×M 次。](assets/columns/aca/rule-tree-example.zh.svg)](assets/columns/aca/rule-tree-example.zh.svg)
 
 `TreeExecutor` 不遞迴：第一個堆疊做深度優先、推進第二個堆疊，彈出來就是後序。每彈一個節點，看 `node_type` 決定給它哪個 Context；邏輯閘拿的是子節點已算好的結果。`CompositeNode.run_strategy()` 裡留著一段被註解掉的遞迴，旁邊寫：「此部分邏輯，現在要把它搬到外面的 visitor 去，以確保 Node 之間關係平等，且遍歷邏輯由外部管理。」這就是把走訪從節點裡搬到執行器的決定；名字借了 visitor，實際是執行器依字串分支。
 
@@ -50,11 +50,11 @@ JSON 外層一定有 `"Rules"`，值是一個 list，第 0 項是邏輯運算子
 
 [![權控詞約束條件的 token 串與二元樹：上半部九個 token，TokenPattern、TokenDOP、TokenSOP、TokenLPT、TokenPattern、TokenDOP、TokenPattern、TokenRPT、TokenEnd；下半部依 token 建出的二元樹，根是 and，右子樹 not 底下接 or；右側註記這條路從 2025-07 到 10-31 的四個時間點。機構名以占位詞代替。](assets/posts/col-aca-4-rule-tree/ink-token-tree.svg)](assets/posts/col-aca-4-rule-tree/ink-token-tree.svg)
 
-約束條件原本就是一棵二元樹（`left` 是約束、`right` 是詞本身），每個節點有自己的策略與記憶化的結果，`And` 先算右邊、右邊為假就短路。在 8 月的規則樹之前，7 月走的是另一條路：校內既有系統有一個 VB 寫的工具包把約束字串切成 token 串存進資料庫，簡報並列兩條整合路線：以資料庫為媒介、兩支程式各自執行，或讓 Python 直接執行對方的 C#／VB 套件。結論是前者「相對簡單、第一階段測試成功、預計採用」，缺點也寫了：「後期維護不好做（Python、VB、C#、SQL）」。這條路走了三個多月，從「Successfully Run DLL Using Python」到 10 月底的「try not to use dll in my project」。留下的是 token 串的格式和 Python 這邊的約束樹節點；放棄的理由就是 7 月寫下的那個缺點。
+約束條件原本就是一棵二元樹（`left` 是約束、`right` 是詞本身），每個節點有自己的策略與記憶化的結果，`And` 先算右邊、右邊為假就短路。在這之前，我試過直接用校內既有系統那套 VB／C# 工具包（它把約束字串切成 token 串存進資料庫），7 月的簡報就寫了缺點：「後期維護不好做（Python、VB、C#、SQL）」。三個多月後，10 月底的 commit 寫「try not to use dll in my project」，放棄的理由就是那個缺點。留下的是 token 串的格式和 Python 這邊的約束樹節點。
 
-同年 11 月初要讓規則樹能用這些條件，兩條路：把約束樹轉成規則樹的 JSON，或把整棵約束樹當成規則樹的一片葉子。選了後者，docstring 直說約束樹的結構不好管理與轉換，「或至少我現在不想做」，所以直接當 container。做法是三個小東西：一個 Context 裝來源字串與約束樹的根，一個 Strategy 只實作 `run()`（先 `reset_results()` 再走約束樹），執行器多一個設定這個 Context 的方法。這是 Adapter 最便宜的形式：不改兩邊，加一個殼。
+同年 11 月初要讓規則樹能用這些條件，兩條路：把約束樹轉成規則樹的 JSON，或把整棵約束樹當成規則樹的一片葉子。選了後者，docstring 直說約束樹的結構不好管理與轉換，「或至少我現在不想做」，所以直接當 container。做法是三個小東西：一個 Context 裝來源字串與約束樹的根，一個 Strategy 只實作 `run()`（先 `reset_results()` 再走約束樹），執行器多一個設定這個 Context 的方法。兩邊的程式都沒改，只多一個殼，這就是 Adapter。
 
-### 四、模組 H：先分再合
+### 四、規則樹之後：模組 H 先分再合
 
 [![模組 H 合併視窗：選旗標欄與旗標值、兩邊的查找欄、合併模式，下方預覽結果，示意資料。](assets/posts/col-aca-4-rule-tree/shot-module-h-merge.webp)](assets/posts/col-aca-4-rule-tree/shot-module-h-merge.webp)
 
@@ -64,9 +64,9 @@ JSON 外層一定有 `"Rules"`，值是一個 list，第 0 項是邏輯運算子
 
 ## 驗證到哪裡
 
-[![2025-08-12 簡報的優化表：六種優化手段逐一列出基準時間、優化後時間、節省比例與是否採用，兩項標了取消。](assets/posts/col-aca-4-rule-tree/shot-2025-08-optimization-table.webp)](assets/posts/col-aca-4-rule-tree/shot-2025-08-optimization-table.webp)
+[![2025-08-12 簡報的優化表：基準與五種優化手段逐一列出時間、優化後時間、節省比例與是否採用，兩項標了取消。](assets/posts/col-aca-4-rule-tree/shot-2025-08-optimization-table.webp)](assets/posts/col-aca-4-rule-tree/shot-2025-08-optimization-table.webp)
 
-8 月 12 日那週的簡報量過一次：2,000 × 100 對、沒有平行運算，基準 45.16 秒，六種手段依序疊上去：
+8 月 12 日那週的簡報量過一次：2,000 × 100 對、沒有平行運算，基準 45.16 秒，五種手段依序疊上去：
 
 | 手段 | 時間（秒） | 相對前一步 | 採用 |
 |:--|--:|--:|:--|
@@ -77,14 +77,17 @@ JSON 外層一定有 `"Rules"`，值是一個 list，第 0 項是邏輯運算子
 | 改用 `pd.Series` 取值 | 49.75 | 變慢 | 取消 |
 | 字串處理器優化 | 1.95 | −94.29% | 採用 |
 
-- 小資料省 95%，約 22 倍；同一頁老實寫了「大資料表現 2.84 倍（原因待究）」。22 倍不是樹的功勞，是字串處理那一層；樹相關的兩項加起來不到 16%。
+- 從 45.16 秒到 1.95 秒，小資料上快了約 23 倍（簡報摘要寫「約 22 倍速」）。同一頁寫了「大資料表現 2.84 倍（原因待究）」，到這篇為止沒有答案。「相對前一步」照簡報抄，最後一列是對已取消的 34.08 秒算的。
+- 省下來的幾乎全在字串處理器那一列，簡報上只寫「strProcessor 優化」，改了什麼這篇沒有追出來。跟樹有關的只有「不再每一對都重建樹」一項，省 12.67%。
 - 短路量完當週就標取消，它會跳過不該跳的節點。現在 `dev` 上的執行器裡沒有它；是當場拿掉還是 10 月底重寫執行器時消失，歷史裡沒有 revert 可以證明【依歷史推斷】。沒有測試守著，所以它不見時沒有任何東西叫。
 - 量之前先列過候選（下圖）：向量化的效益寫「巨量」、可能性寫「字串應該是無法像量化，所以不行」；字串處理器的效益欄是一個問號。結果問號那一項給了 94%，寫「不行」的那一項是現在會做的事。
 
 [![2025-08-12 簡報的優化候選表：九種手段各標效益與可能性，向量化被標為不行、strProcessor 的效益是問號。](assets/posts/col-aca-4-rule-tree/shot-2025-08-optimization-candidates.webp)](assets/posts/col-aca-4-rule-tree/shot-2025-08-optimization-candidates.webp)
 
-- 同一份簡報另一頁：同事用 pandas 的雜湊合併做同一組 3,221 × 6,403 的比對，一秒內 6,596 筆；ACA 244.78 秒、6,594 筆（差的兩筆是 NaN 的處理方式）。我當時寫的解釋是「省力就費時」，O(N×M) 對 O(N+M)；對了一半，另一半是規則樹可以編譯成先雜湊、後逐對的兩段。
-- 沒驗的：現在這版引擎（11 月起的 `ProcessPoolExecutor` 與 5,000 列一批）沒量過；`iterrows` 物件化、每批 pickle 整棵樹的成本沒量；模組 H 的迴圈對 `merge` 沒量；樹的執行順序、短路、Context 注入沒有測試，整個專案沒有統一的 pytest 入口。
+- 同一份簡報另一頁：同事用 pandas 的雜湊合併做同一組 3,221 × 6,403 的比對，一秒內 6,596 筆；ACA 244.78 秒、6,594 筆（差的兩筆是 NaN 的處理方式）。雜湊合併只能做「兩欄完全相等」的條件，那次的題目剛好是這種，兩邊結果幾乎一樣就是證明；規則樹付 N×M 的代價，換的是相似度門檻和約束條件這類雜湊做不到的條件。我當時寫的解釋是「省力就費時」；該做的是先雜湊篩掉一大半、剩下的再逐對算，ACA 到最後都沒做（總表那篇的「還沒解的」有列）。
+- 後來量過的：同樣每批 5,000 對、同時在飛的批次不超過核心數兩倍的做法，在[231 億對那篇](post:col-er-6-231-billion)實測 120 萬對 16 個 worker 30.28 秒、4 億對 3 小時 23 分；231 億對那一次是估算，沒有跑完。
+- 準度只有一次間接的對照：把舊系統規則攤成樹給規則樹吃的那條路，一年後拿 2 萬條真資料比，容錯那一段多配的 2,069 組有 93% 配到名字不同的機構，那條線凍結；問題在攤平時丟了資訊，比對樹本身在別的線上一直在用（[權控表為什麼難自動化](post:col-er-7-why-authority-is-hard)）。
+- 沒驗的：`iterrows` 物件化、每批 pickle 整棵樹的成本沒量；模組 H 的迴圈對 `merge` 沒量；樹的執行順序、短路、Context 注入沒有測試，整個專案沒有統一的 pytest 入口。
 
 ## 代價與沒做的
 
@@ -94,7 +97,7 @@ JSON 外層一定有 `"Rules"`，值是一個 list，第 0 項是邏輯運算子
 - 結果繞一圈 CSV（預設相對路徑，旁邊留著我寫的 REFACTOR 註解）。
 - 我懷疑錯地方：在建樹攤平參數那一行寫了「效能好像不是太好」，那一行只跑一次；每一對都付的那些沒標。
 - 舊策略回 bool、新策略回 `StrategyResult`，靠 `sdk_compat.py` 的墊片兩種都收；JSON 的鍵名 `build_tree` 從來不看，畫面的 `_parse_config` 卻依賴它們，兩支程式對同一份設定兩種理解。
-- 現在會：留 JSON 與編輯器；規則編譯成矩陣（rapidfuzz 有整批算距離的函式），約束樹只對已通過的候選逐對算；節點不存狀態，視覺化另記 trace；短路回來。沒在 ACA 的資料上量過，倍數不敢寫【待實測】。2026 年 4 到 5 月十二個清理 commit 的標題都是「try clean up nasty EntireCompareTree」，分支叫 `strangler_pattern`。
+- 現在會：留 JSON 與編輯器；規則編譯成矩陣（rapidfuzz 有整批算距離的函式），約束樹只對已通過的候選逐對算；節點不存狀態，視覺化另記 trace；短路回來。沒在 ACA 的資料上量過，倍數不敢寫【待實測】。2026 年 4 到 5 月有十二個 commit 專門清理這棵樹，分支叫 `strangler_pattern`。
 
 ## 下一篇
 

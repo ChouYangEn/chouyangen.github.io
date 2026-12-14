@@ -1,12 +1,12 @@
-In [Vertical First, Then Horizontal](post:vertical-then-horizontal) and [Leaving Technical Debt on Purpose](post:tech-debt-deliberate) I said to refactor once the same thing has repeated two or three times and a stable pattern or some code smells have appeared. I left two questions open: how do you actually *see* a smell, and when does "technical debt" stop being a careful choice? You get used to the shape of your own code, wrong foundations breed wrong coupling, and duplication spread across different folders is easy to forget.
+After a while you get used to the shape of your own code: on a wrong foundation, wrong coupling keeps growing, and duplication spread across folders is easy to forget within a few months. I have written about two rules before. One is [Vertical First, Then Horizontal](post:vertical-then-horizontal): build one feature all the way through first, and only pull out something shared once the same thing has repeated two or three times and its shape is stable. The other is [Leaving Technical Debt on Purpose](post:tech-debt-deliberate): it is fine not to do something properly yet, as long as that was chosen, written down and has a time to repay. Both rules assume one thing: that you can see where the code is starting to smell.
 
-This piece opens a small series and does three things: it collects the bad smells and negative patterns I run into in practice; it explains what the signals tools give you can help with, and how they mislead; and it answers the second question: debt left on purpose should not be terrible code either. The next two pieces each go one direction further.
+This series deals with that assumption: how do you actually *see* a smell, and when does "leave it for now" stop being a careful trade-off and become plain bad code? If you cannot tell them apart, "it is technical debt, we will pay it back" explains almost anything, and both rules turn into an excuse to let things slide. The series has three pieces: this one covers common smells, how tool signals mislead, and how to tell deliberate debt from bad code; the other two look at team workflow habits, and at misused advanced syntax and design patterns.
 
-## Scope
+These are my notes, not a report on a project. The examples are generic rewrites that point at no particular project, company or colleague; many are modelled on things I have written, or nearly written, myself, but no real code appears here. I have only run the tools a few times on this site's own repository, never long-term on a team project, so I describe kinds of signal and the ways they misled me, recommend no particular tool, and do not include the file lists or numbers from those runs.
 
-The examples of smells and negative patterns are generic rewrites that point at no particular project, company or colleague; many are things I have written, or nearly written, myself. As for tools, I have only run them a few times on this site's own repository, never long-term on a team project, so I describe kinds of signal and the ways they misled me, and recommend no particular tool.
+## A few terms first
 
-Three terms, kept apart so they do not blur:
+Three terms used below, kept apart so they do not blur:
 
 - **Bad smell**: a symptom in the code. It is not necessarily wrong, but it often points at something deeper, such as a function so long nobody wants to read it. You have to read the code to know whether there is a real problem.
 - **Negative pattern**: a way of working that keeps recurring and usually gets more expensive, such as copy-pasting and then editing each copy separately. It is bigger than one smell, with causes and typical consequences.
@@ -29,12 +29,12 @@ These are the ones I see most, each with the signal that usually lights up first
 
 ## What four kinds of signal can tell me
 
-Tools can help you see smells. Here they are by kind of signal, each with the way it misled me when I ran it on my own repository:
+Tools can help you see smells. Here they are by kind of signal, each with one line on what it looks for and the way it misled me when I ran it on my own repository:
 
-- **Duplication detection** (jscpd and similar): finds identical or similar fragments, but cannot tell deliberate duplication from duplication that has started to drift. Repeated page headers that exist so every page opens on its own are often false alarms; the same calculation copied three times, one copy with a bug fix, is what to look at. It also has a threshold, so smaller duplicates slip through.
-- **Complexity and function length** (ESLint rules, lizard and similar): a high score does not mean hard to change. A long run of one-field-per-line checks scores high because every `&&` and `??` counts, yet reads like a checklist. A function with an ordinary score but state mutated all over the place is the one that is actually hard to follow.
-- **Version history** (`git log` is enough): files that change often, and files that change together. Adding a data field and changing its validation and test in the same commit is healthy coupling; two unrelated files that always change together deserve a look. Limits: history may be truncated, and deleted files still get counted.
-- **Dependency direction** (madge and similar): circular dependencies, and low-level modules depending on high-level ones. Finding nothing is a result too. Know its blind spots: entry points loaded from HTML look like orphans, and unusual import paths may not resolve.
+- **Duplication detection** (finds copy-pasted fragments; jscpd and similar): finds identical or similar fragments, but cannot tell deliberate duplication from duplication that has started to drift. Repeated page headers that exist so every page opens on its own are often false alarms; the same calculation copied three times, one copy with a bug fix, is what to look at. It also has a threshold, so smaller duplicates slip through.
+- **Complexity and function length** (counts the branches through a function and how long it is; ESLint rules, lizard and similar): a high score does not mean hard to change. A long run of one-field-per-line checks scores high because every `&&` and `??` counts, yet reads like a checklist. A function with an ordinary score but state mutated all over the place is the one that is actually hard to follow.
+- **Version history** (counted from the change log; `git log` is enough): files that change often, and files that change together. Adding a data field and changing its validation and test in the same commit is healthy coupling; two unrelated files that always change together deserve a look. Limits: history may be truncated, and deleted files still get counted.
+- **Dependency direction** (checks who imports whom and whether it loops; madge and similar): circular dependencies, and low-level modules depending on high-level ones. Finding nothing is a result too. Know its blind spots: entry points loaded from HTML look like orphans, and unusual import paths may not resolve.
 
 What they share: a signal only says where to look. Whether it is a smell, a false alarm or debt you can leave takes someone reading the code. The actual commands are at the end, under "Try it yourself".
 
@@ -48,15 +48,13 @@ Refactor by one ranking alone and you tend to start with the code that least nee
 
 ## All-in-one platforms
 
-There is another class of platform that rolls all this up into a single "technical debt" figure. Take SonarQube: according to its documentation, each rule carries an estimated fix time in minutes, the total is the technical debt, and a day counts as 8 hours when it is shown in days. That debt is then compared with an estimated development cost to give an A-to-E maintainability rating. I have not actually used one of these platforms to deal with a problem; the above is only the concept as their documentation describes it, and the rating thresholds may have changed between versions.
-
-I do think the mindset behind them, managing technical debt actively, is well worth spreading: once the debt is listed and has a number, it is harder to pretend it is not there. But I keep some scepticism about the number itself. Converting every issue into minutes and adding them up looks precise, but two functions with the same complexity of 60, one a checklist and one possibly truly tangled, cost very different amounts to fix.
+There is another class of platform (SonarQube, for example) that rolls all this up into one "technical debt" figure: according to its documentation, each rule carries an estimated fix time in minutes, the total is the debt, and that is converted into an A-to-E maintainability rating. I have not actually used one of these platforms to deal with a problem. I agree with the idea behind them, listing the debt and giving it a number, since once it is listed it is harder to pretend it is not there; but I keep some scepticism about the number itself: two functions both flagged as over the complexity threshold, one a checklist and one possibly truly tangled, cost very different amounts to fix.
 
 ## Debt left on purpose is still not terrible code
 
 This is the point I most want to make clear. "It is technical debt, we will pay it back" is handy because it explains almost anything. But the more I look, the more deliberate debt and plain bad code can look identical from outside; the difference is what the writer did at the time.
 
-The questions I use to tell them apart for now. The first three are the three conditions for "deliberate" from [the previous piece](post:tech-debt-deliberate): chosen, written down, with a time to repay. The last three are what I have added since:
+The questions I use to tell them apart for now. The first three match the three conditions for "deliberate" mentioned at the start: chosen, written down, with a time to repay. The last three I added while writing this piece:
 
 - **Were alternatives compared?** Good deliberate debt compared at least two approaches and picked the simpler. Bad code took the first idea.
 - **Can you give the reason?** One sentence on why this is enough for now. If you cannot, it probably was not thought through.
@@ -71,20 +69,20 @@ I do not want to draw the line too hard. Prototypes, one-off scripts and ideas t
 
 ## How tools fit "vertical first, then horizontal"
 
-My current understanding: a tool tells me **where to look**; a person decides **whether it is worth paying now**.
+My current understanding is that a tool only lists the places worth opening; whether to change one now is something I can only judge after reading it.
 
-The rule from those two pieces was to abstract once something has repeated two or three times and the pattern is stable. Tools fill in the first half: they help me notice duplication and smells, including the ones I have stopped seeing in my own code. The second half is questions no tool can answer:
+The rule in "vertical first, then horizontal" was to abstract once something has repeated two or three times and the pattern is stable. Tools fill in the first half: they help me notice duplication and smells, including the ones I have stopped seeing in my own code. The second half is questions no tool can answer:
 
 - **Will this code keep changing? Once it is pulled out, will callers be harder to follow?**
 - **Pay now, or pay next time I actually have to change it? If I leave it, where will the cost and interest show up?**
 
-So I treat a tool's output as a list of things to look at, not a list of things to do, and write down myself what the tools cannot catch. Debt I decide to leave after reading gets marked explicitly, with its trigger written down, and goes through the questions above once more. Done that way, most engineering trade-offs at least have a reason you can state, which is more useful than pushing the score under a threshold.
+So I use a tool's output to decide what to read first, not what to fix, and write down myself what the tools cannot catch. Debt I decide to leave after reading gets marked explicitly, with its trigger written down, and goes through the questions above once more. Done that way, most engineering trade-offs at least have a reason you can state, which is more useful than pushing the score under a threshold.
 
-If I keep one sentence from this piece, it is this: **debt "left for now" has to have been looked at, chosen and written down.** If something stays only because nobody wants to touch it, that is not deliberate debt; it just has not failed yet.
+Debt "left for now" has to have been looked at, chosen and written down. If something stays only because nobody wants to touch it, that is not deliberate debt; it just has not failed yet.
 
 ## Try it yourself
 
-These are the commands I ran on my own site's repository; swap the directory names (`core`, `layout` and so on) for your own. Install the tools outside the repository so that reports and config files stay out of it:
+These are the commands I ran on my own site's repository. `core`, `layout` and the rest are this site's code folders; swap in your own. Install the tools outside the repository so that reports and config files stay out of it:
 
 ```sh
 mkdir -p ~/scratch/tools && cd ~/scratch/tools
@@ -93,14 +91,14 @@ T=~/scratch/tools/node_modules/.bin
 cd your-repo
 ```
 
-Duplication:
+Duplication (prints the location and length of each group of duplicates):
 
 ```sh
 $T/jscpd -f javascript,css,markup -i "**/node_modules/**,posts/**,assets/**" \
   -r console,json -o ~/scratch/out/jscpd .
 ```
 
-Complexity and length (no config file; rules turned on from the command line):
+Complexity and length (no config file; rules turned on from the command line; lists the functions over the threshold with their scores):
 
 ```sh
 $T/eslint --no-config-lookup \
@@ -108,7 +106,7 @@ $T/eslint --no-config-lookup \
   core layout tools games playground tests
 ```
 
-Files that change most, and files that change together:
+Files that change most, and files that change together (the first lists the most-changed files, the second the pairs of files most often changed in the same commit):
 
 ```sh
 git log --no-merges --format= --name-only | grep -v '^$' | sort | uniq -c | sort -rn | head -20
@@ -120,7 +118,7 @@ git log --no-merges --format='--%h' --name-only | awk '
   | sort -rn | head -15
 ```
 
-Dependency cycles and orphans:
+Dependency cycles and orphans (lists imports that loop, and files nothing imports):
 
 ```sh
 $T/madge --circular --extensions js,mjs core layout tools games playground
@@ -133,5 +131,5 @@ After that comes the step that takes the most time and is worth the most: open t
 
 This one only sets the scope and the yardstick. The next two:
 
-- [Habits That Drag a Team Down](post:smell-2-team-habits): from the team-management side, a few things junior and mid-level engineers commonly do in their workflow that cost the team the most.
+- [Habits That Drag a Team Down](post:smell-2-team-habits): seven common workflow habits that cost a team the most.
 - [Misusing Advanced Syntax and Design Patterns](post:smell-3-pattern-misuse): more advanced syntax and architecture, and design patterns used for the wrong reasons.

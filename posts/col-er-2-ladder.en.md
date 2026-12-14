@@ -1,14 +1,14 @@
-After 10,158 LLM verdicts had accumulated, I went back and counted: only 443 said "the same institution", 4.4%. Among the candidates that string similarity found very alike and sent for verification, about 95 pairs in every 100 were judged not to be the same. What fuzzy matching gives is a suggestion.
+After 10,158 LLM verdicts had accumulated, I went back and counted: only 443 said "the same institution", 4.4%. Among the candidates that string similarity found very alike and sent for verification, about 95 pairs in every 100 were judged not to be the same. The ratio needs discounting: as the post explains later, the "keep only the top score per row" filter was not working then, so what went to the AI was not just each school name's closest candidate, and the denominator was inflated. What it supports is the weaker claim: a score above threshold does not mean the same institution, and what fuzzy matching gives is a suggestion.
 
 This post is about the core of the desktop tool: a 20-stage one-to-one elimination ladder, and a verification layer that wraps the LLM; what was mine to decide, how far it is verified, and what broke.
 
-Background first. Authority control maps inconsistently spelled institution names onto standard ones; here the names are schools on the QS, THE, ARWU and USNEWS ranking lists, spelled differently every year, to be mapped onto a standard institution list for library and institutional-research staff. The problem is one to one: each school name on a list corresponds to exactly one institution. I am the main author of the desktop tool, 14 of 1,078 commits marked AI-assisted; the ladder and the verification layer are mine, took shape in November 2025, and the end of the post reaches the platform version a year later. All institution names are made up.
+Background first. Authority control maps inconsistently spelled institution names onto standard ones; here the names are schools on four world university rankings (QS, THE, ARWU and USNEWS), spelled differently every year, to be mapped onto a standard institution list for library and institutional-research staff. The problem is one to one: each school name on a list corresponds to exactly one institution. The desktop tool's code is mine (14 of its 1,078 commits are marked AI-assisted); the ladder and the verification layer are mine, took shape in November 2025, and the end of the post reaches the platform version a year later. All institution names are made up.
 
 ## The problem
 
 I have a rule-tree matching engine: a piece of JSON states which two columns to compare, with which algorithm and threshold, combined into a tree with AND/OR, and the engine cuts all pairs of the two tables into batches of 5,000 for a process pool. Changing conditions needs no code change, but it answers only true or false, keeps no score and cannot rank, so it does not suit a one-to-one problem.
 
-A single threshold does not work either: set high it misses matches, set low it makes wrong ones, and the 4.4% at the top says how many wrong ones there would be.
+A single threshold does not work either: set high it misses matches, set low it makes wrong ones; even discounted, the 4.4% at the top says that most candidates above a threshold are not the same institution.
 
 ## What was mine to decide
 

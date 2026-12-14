@@ -1,7 +1,5 @@
 GoF 的 23 個 pattern 寫於 1994 年，談的是一個程式內部的物件怎麼組織。今天大部分程式真正痛的地方在**邊界**：跟資料庫之間、模組與模組之間、跟會失敗的外部服務之間。這一篇收的是在這些邊界上最常出現的 pattern，它們大多來自後來的書：Fowler 的 *Patterns of Enterprise Application Architecture*（2002）、Evans 的 *Domain-Driven Design*（2003）、Nygard 的 *Release It!*（2007）。
 
-DesignPatternPalace 的 Course 4 與 Course 6 大部分落在這一區：Null Object、Repository＋Unit of Work、韌性設計（Retry 與斷路器）、洋蔥式的 middleware。
-
 ## 決策流程
 
 [![GoF 之外的決策流程圖：從「痛點在應用程式的邊界」開始依序問七題。發事件的一方不該知道誰在聽選 Event Bus；業務邏輯裡散著查詢選 Repository；好幾個寫入要一起成功或一起失敗選 Unit of Work；規則要組合、重用選 Specification；到處檢查 None 選 Null Object；外部服務失敗會拖垮呼叫端選 Retry 加 Circuit Breaker；每個請求都要經過同一串橫切關注選 Middleware pipeline；都不是就回到第 2 到 4 篇。](assets/columns/dp-atlas/flow-beyond.zh.svg)](assets/columns/dp-atlas/flow-beyond.zh.svg)
@@ -28,14 +26,14 @@ def publish(topic, event):
         fn(event)
 ```
 
-  在一個行程裡，這十行通常就夠了。不需要先寫一個 `EventBus` 類別、一個 `Event` 基底類別、一個 `IHandler` 介面。
+  在一個行程裡，這十行通常就夠了。不需要先寫一個 `EventBus` 類別、一個 `Event` 基底類別、一個 `IHandler` 介面。這兩個方向我都走過：以前遇到「某件事發生要通知幾個地方」會直接寫一個 EventBus 類別，後來改成一個 dict 加一個函式，經過寫在[最好的實作不是最完美的](post:tradeoff-not-perfection)；ACA 的四個畫面區塊要互相通知時，我寫了自己的事件匯流排，一年後回頭列的注意事項在[四個區塊怎麼知道彼此變了](post:col-aca-2-fsm-bus)。
 - **什麼時候不要**：只有一個固定的接收者（直接呼叫）；或流程有嚴格順序、需要回傳值（那是函式呼叫，不是事件）。
 - **代價**：
   - **「誰在聽？」變難回答。** 控制流程從程式碼裡消失，只剩一個主題字串。主題用常數或列舉，事件用有型別的資料（`dataclass`），至少讓搜尋找得到。
   - **一個處理函式丟例外，後面的就不跑了。** 上面的十行沒處理這件事；正式使用要逐一 `try/except` 並記錄。
   - **同步的匯流排會讓發布者等。** 處理函式慢，發布者就慢。
   - **行程掛了事件就沒了。** 要跨行程、不能遺失，就是訊息佇列的領域（Kafka、RabbitMQ 這類），還要處理「資料庫寫入成功但事件沒發出去」這類一致性問題——那已經不是這個 pattern 能單獨解決的。
-- **跟 Observer 的差別**：Observer 的觀察者直接向**某個主題物件**註冊，知道自己在觀察誰；Event Bus 中間多了一個匯流排，雙方只共享一個主題名稱。第 6 篇有完整比較。
+- **跟 Observer 的差別**：Observer 的觀察者直接向**某個主題物件**註冊，知道自己在觀察誰；Event Bus 中間多了一個匯流排，雙方只共享一個主題名稱。[長得像的 pattern](post:col-dpa-6-lookalikes) 那篇有完整比較。
 
 ## Repository（儲存庫）與 Unit of Work（工作單元）
 
@@ -49,16 +47,16 @@ def publish(topic, event):
 - **什麼情境用**：業務邏輯要能在不開資料庫的情況下測試（換成圖上的 `FakeProductRepo`，背後只是一個 dict）；同一個領域物件的查詢散在十個地方，想集中、想用業務的名字命名（`orders.overdue()` 而不是一段 SQL）。
 - **治什麼味道**：SQL 或 ORM 查詢散在業務邏輯裡；測試一個計價規則也要準備資料庫。
 - **什麼時候不要**：應用程式本身就是對資料表的 CRUD，沒有值得保護的業務邏輯。另一個常見的反模式是「泛型 Repository」：在 ORM 外面再包一層只會把每個方法原封不動轉交的 `Repository[T]`，它沒有隱藏任何東西，只多了一層。
-- **跟 DAO 的差別**：DAO（Data Access Object）通常以**資料表**為單位、方法貼近 SQL；Repository 以**領域物件（聚合）**為單位、介面像一個集合。
+- **跟 DAO 的差別**：DAO（Data Access Object）通常以**資料表**為單位、方法貼近 SQL；Repository 以**領域物件**為單位（DDD 所說的 aggregate：一組要一起保持一致的物件，跟 UML 的「聚合」菱形是兩回事）、介面像一個集合。
 
 ### Unit of Work
 
 - **意圖**：追蹤一次業務操作裡所有的修改，最後**一次**提交；失敗就全部不算。
-- **什麼情境用**：下單要同時扣庫存、建訂單、記帳，必須一起成功或一起失敗（Palace 的 `電商訂單系統.py` 正是這個例子：庫存不足時 rollback）。
+- **什麼情境用**：下單要同時扣庫存、建訂單、記帳，必須一起成功或一起失敗（我的筆記 Palace 裡的電商訂單範例正是這樣：庫存不足時 rollback。Palace 是我學 pattern 時寫的 Python 練習，見[總流程那篇](post:col-dpa-1-map)）。
 - **治什麼味道**：每個 repository 各自 commit，中間一步失敗就留下一半的資料；或者交易的開始與結束散在好幾個函式裡，沒人說得清楚邊界在哪。
 - **什麼時候不要**：你用的 ORM 已經是 Unit of Work。SQLAlchemy 的 `Session` 會追蹤物件的變化並在 flush／commit 時一起寫出，文件就把它描述成 unit of work；EF Core 的 `DbContext`，官方文件直接寫它是 Unit of Work 和 Repository 的組合。小專案直接用 session 的交易就好。
-- **為什麼要用 `with`**：Palace 的 `Repository + UnitOfWork/notion.py` 最後留了一個問題：為什麼要特地用 `with` 做這個機制，用別的流程控制不行嗎？答案是：可以，`try/except/finally` 一樣做得到，`with` 的價值在於**讓你沒辦法忘記**。交易邊界有三條路徑——正常結束、丟例外、提早 `return`——每一條都要正確地 commit 或 rollback。手寫 `try/finally` 時，每個使用的地方都要寫對；寫成 context manager 後，這個保證只寫一次。那份筆記的範例之所以看起來多此一舉，是因為 `InMemoryDB` 沒有「還沒提交的修改」這個概念，`commit()` 只是加一行標記；`電商訂單系統.py` 裡有了 rollback，價值才顯現。
-- **兩種提交風格**：Palace 的版本是「沒有例外就自動 commit」（SQLAlchemy 的 `with Session.begin():` 也是這樣）。另一種是 Percival 與 Gregory 在 *Architecture Patterns with Python* 裡的做法：`__exit__` 一律 rollback，**必須明確呼叫 `uow.commit()`** 才會寫入——預設安全，忘了提交只會讓資料沒寫進去，而不會把你沒打算提交的東西寫進去。兩種都合理，團隊選一種、寫清楚。
+- **為什麼要用 `with`**：我寫這份筆記時，在最後留了一個自己答不出來的問題：為什麼要特地用 `with`，用別的流程控制不行嗎？現在的答案是：可以，`try/except/finally` 一樣做得到，`with` 的價值在於**讓你沒辦法忘記**。交易邊界有三條路徑——正常結束、丟例外、提早 `return`——每一條都要正確地 commit 或 rollback。手寫 `try/finally` 時，每個使用的地方都要寫對；寫成 context manager 後，這個保證只寫一次。我當時的範例看起來多此一舉，是因為 `InMemoryDB` 沒有「還沒提交的修改」這個概念，`commit()` 只是加一行標記；到了電商訂單那個範例有了 rollback，價值才顯現。
+- **兩種提交風格**：我筆記裡的版本是「沒有例外就自動 commit」（SQLAlchemy 的 `with Session.begin():` 也是這樣）。另一種是 Percival 與 Gregory 在 *Architecture Patterns with Python* 裡的做法：`__exit__` 一律 rollback，**必須明確呼叫 `uow.commit()`** 才會寫入——預設安全，忘了提交只會讓資料沒寫進去，而不會把你沒打算提交的東西寫進去。兩種都合理，團隊選一種、寫清楚。
 
 ## Specification（規格）
 
@@ -90,7 +88,7 @@ picks = [p for p in products if (in_stock & cheap)(p)]
 [![Null Object 類別圖：Client 對工廠回傳的任何 Animal 呼叫 speak；Dog 與 NullAnimal 都實作 Animal；沒有符合時工廠回傳 speak 什麼都不做的 NullAnimal，而不是 None，所以呼叫端不需要檢查 None。](assets/columns/dp-atlas/null-object.svg)](assets/columns/dp-atlas/null-object.svg)
 
 - **意圖**：用一個「什麼都不做」但介面完整的物件，取代 `None`，讓呼叫端不必到處檢查。
-- **來源**：Bobby Woolf 在 *Pattern Languages of Program Design 3*（1998）。Palace Course 4 的 `NullObjectPattern.py`：找不到動物時回傳 `NullAnimal`。
+- **來源**：Bobby Woolf 在 *Pattern Languages of Program Design 3*（1998）。Palace 第 4 課的 `NullObjectPattern.py`：找不到動物時回傳 `NullAnimal`。
 - **標準函式庫裡就有**：`contextlib.nullcontext()`（一個什麼都不做的 context manager，讓「有時候要上鎖、有時候不用」的程式碼只寫一種）；`logging.NullHandler`（函式庫預設掛上它，使用者沒設定 logging 時就安靜地丟掉訊息）。
 - **治什麼味道**：`if logger is not None: logger.info(...)` 這種判斷散在每一個呼叫點。
 - **什麼時候不要**：「沒有」本身是一個需要處理的錯誤——例如找不到使用者應該回 404，而不是假裝找到一個什麼都不做的使用者。Null Object 會把這種錯誤藏起來，讓它在很遠的地方才出現奇怪的結果。這時用 `Optional` 型別加一次明確的檢查，或直接丟例外。
@@ -110,15 +108,15 @@ picks = [p for p in products if (in_stock & cheap)(p)]
 - **Retry 的規則**：
   - **只重試冪等的操作。** 「扣款」重試三次可能扣三次。
   - **指數退避加抖動。** 所有客戶端用一樣的間隔重試，會在同一個瞬間一起打回去。
-  - **限制總次數與總時間，而且只在一層重試。** 三層服務各自重試三次，最下層會被打 3×3×3＝27 次。
-- **Palace 的實作**：Course 6 的 `resilient` 裝飾器（`notion_upgrade.py`）把三件事寫進一個裝飾器：斷路器的狀態放在閉包的 dict 裡、失敗計數、指數退避。它沒有明寫 HalfOpen，但仔細看會發現**其實有**：開路時間過了之後計數沒有歸零，所以下一次呼叫若失敗，計數立刻達到門檻、馬上再打開；成功則歸零——這正是 HalfOpen 的「放一次試探」。跟標準實作的差別是，它沒有限制 HalfOpen 時同時放行幾個呼叫，多執行緒下可能一次放進很多個試探。
+  - **限制總次數與總時間，而且只在一層重試。** 三層服務每層最多嘗試 3 次，最下層最多會被打 3×3×3＝27 次。
+- **我筆記裡的實作**：Palace 第 6 課的 `resilient` 裝飾器把三件事寫進一個裝飾器：斷路器的狀態放在閉包的 dict 裡、失敗計數、指數退避。它沒有明寫 HalfOpen，但仔細看會發現**其實有**：開路時間過了之後計數沒有歸零，所以下一次呼叫若失敗，計數立刻達到門檻、馬上再打開；成功則歸零——這正是 HalfOpen 的「放一次試探」。跟標準實作的差別是，它沒有限制 HalfOpen 時同時放行幾個呼叫，多執行緒下可能一次放進很多個試探。
 - **什麼時候不要**：內部、同一個行程裡的呼叫；失敗本來就應該直接回報給使用者的操作。至少要有**逾時**——沒有逾時的呼叫，重試和斷路器都救不了。
-- **組合的順序**：第 6 篇會談 Retry 跟 Circuit Breaker 誰包誰。
+- **組合的順序**：[長得像的 pattern](post:col-dpa-6-lookalikes) 那篇會談 Retry 跟 Circuit Breaker 誰包誰。
 
 ## Middleware pipeline（中介層管線）
 
 - **意圖**：每個請求都經過同一串處理層（記錄、驗證、壓縮、錯誤處理），每一層都可以在呼叫下一層之前和之後做事，也可以不呼叫下一層而直接回應。
-- **結構**：每一層都是「接收下一層、回傳一個包好的處理函式」——**這就是第 3 篇的 Decorator，套在函式上**，所以這裡不另畫類別圖。Palace Course 6 的 `結合 Saga 與責任鏈的 進階設計.py` 正是手寫的洋蔥：
+- **結構**：每一層都是「接收下一層、回傳一個包好的處理函式」——這就是[結構型](post:col-dpa-3-structural)那篇的 Decorator 套在函式上，所以這裡不另畫類別圖。Palace 第 6 課有一份把 Saga 和責任鏈結合起來的練習，正是手寫的洋蔥（`saga_core` 是最裡面真正做事的那一層；Saga 是什麼見[長得像的 pattern](post:col-dpa-6-lookalikes) 那篇的組合段）：
 
 ```python
 onion = logger_middleware(auth_middleware(saga_core))
@@ -128,7 +126,7 @@ onion = logger_middleware(auth_middleware(saga_core))
 - **在哪裡看得到**：ASGI／WSGI 的 middleware、Django 的 `MIDDLEWARE` 設定、Express、ASP.NET Core 的請求管線。
 - **治什麼味道**：每個請求處理函式開頭都複製同一段「檢查 token、記錄、量時間」。
 - **什麼時候不要**：只有一兩個端點需要那段邏輯（直接用函式裝飾器）。另外**順序就是語意**：驗證放在記錄之前，被拒絕的請求就不會被記錄。
-- **跟責任鏈的差別**：GoF 的責任鏈是「有人處理就停」；middleware 是「每一層都處理，再交給下一層」。第 6 篇把兩者和 Decorator 放在一起比。
+- **跟責任鏈的差別**：GoF 的責任鏈是「有人處理就停」；middleware 是「每一層都處理，再交給下一層」。[長得像的 pattern](post:col-dpa-6-lookalikes) 那篇把兩者和 Decorator 放在一起比。
 
 ## 這一篇的總表
 
@@ -142,6 +140,6 @@ onion = logger_middleware(auth_middleware(saga_core))
 | Retry＋Circuit Breaker | 暫時失敗再試、持續失敗就斷開 | 逾時＋有上限的重試 | Nygard, *Release It!* |
 | Middleware | 每一層包住下一層 | 函式裝飾器 | 各 Web 框架 |
 
-最後一篇處理最難的部分：長得很像的 pattern 怎麼一刀分開，以及什麼時候該把兩個 pattern 組合起來用。
+最後一篇處理查表查不出來的兩件事：長得很像的 pattern 怎麼分開，以及什麼時候該把兩個 pattern 組合起來用。
 
 **參考**：Martin Fowler, *Patterns of Enterprise Application Architecture*（2002）；Eric Evans, *Domain-Driven Design*（2003）；Eric Evans 與 Martin Fowler, *Specifications*；Harry Percival 與 Bob Gregory, *Architecture Patterns with Python*（O'Reilly, 2020）；Michael Nygard, *Release It!*（2007；第 2 版 2018）；Marc Brooker, "Exponential Backoff and Jitter"（AWS Architecture Blog, 2015）；SQLAlchemy 與 EF Core 官方文件。

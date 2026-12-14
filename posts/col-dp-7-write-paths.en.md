@@ -2,11 +2,11 @@ In the institution's legacy system, every feature that writes the database uses 
 
 This post is about the only two paths on the platform that write anything outside it, the database and the file server, and why one writes in exactly one place and the other never overwrites.
 
-Background for anyone who has not read the earlier posts: I am a research assistant in a lab at National Taiwan University. From July 2026 I turned a set of hand-relayed report scripts into an internal research data platform, single machine, no CI, with most of the code written by AI coding agents and the rules and acceptance mine. The six responsibilities listed in [the previous post](post:col-dp-5-job-platform) contain no "write": every feature is read-only, and its outputs sit in its own `result/` folder for download. But computed lookup tables have to reach the database, and reports have to be filed on the file server.
+Background for anyone who has not read the earlier posts: this is the internal platform I built as a research assistant in a lab at National Taiwan University; its users are colleagues, mostly not engineers, and it runs on one machine with no CI, much of the code written by AI coding agents and the rules and acceptance mine. The six responsibilities listed in [the previous post](post:col-dp-5-job-platform) contain no "write": every feature is read-only, and its outputs sit in its own `result/` folder for download. But computed lookup tables have to reach the database, and reports have to be filed on the file server.
 
 ## The problem
 
-The three database failures are above. The file server side is simpler and stricter: the database has backups, the backup area itself has never been backed up, so a bad write is a permanent loss.
+The three database failures are above, and one fact magnifies them: of the 184 tables in the database I inventoried, 183 have neither a primary key nor a unique key, so the database itself does nothing to stop duplicate rows. The file server side is simpler and stricter: the database has backups, the backup area itself has never been backed up, so a bad write is a permanent loss.
 
 The constraints are the series' usual ones: one machine, no DBA on duty, and a database account for the platform that someone else opened, with permissions not necessarily minimal.
 
@@ -21,7 +21,7 @@ The constraints are the series' usual ones: one machine, no DBA on duty, and a d
 
 I took the fourth. The floor was drawn first: the data access layer closes `DELETE`, `DROP`, `TRUNCATE` and `ALTER` for every role, root included, and still does after the SQL implementation is swapped; that is the platform's business, not a feature's, and it is written as a decision record.
 
-Not mine: the last line of defence is always the database account's own permissions and the file server's ACL, which belong to the administrators; the tool is second to last. Which tables get written and what counts as correct belong to the business side. Most of the code of both features was implemented by agents.
+A few things were outside my scope: the last line of defence is always the database account's own permissions and the file server's ACL, which belong to the administrators; the tool is second to last. Which tables get written and what counts as correct belong to the business side. Most of the code of both features was implemented by agents.
 
 ## What I did
 
@@ -29,29 +29,29 @@ Not mine: the last line of defence is always the database account's own permissi
 
 ### One: a single road into the database, eleven defences
 
-The feature is called "SQL data entry". Three modes: add only, update only, add or update; delete is never done. On 10 September of that year the add-only path came first, and within two weeks it grew the three modes, the review loop, the switches and confirmation, and the mother and derived versions. A row passes from file to database through, in order:
+The feature is called "SQL data entry". Three modes: add only, update only, add or update; delete is never done. On 10 September of that year the add-only path came first, and within two weeks it grew the three modes, the review loop, the switches and confirmation, and the mother and derived versions. A row passes from file to database through the eleven steps below, in order. I call them eleven defences, but the last step blocks nothing; it hands an account to the downstream:
 
 1. Role. Writing the database needs `db-editor` or above, enforced at the job-creation endpoint.
-2. The table must be in the catalogue query. The user can only pick a table the platform itself listed, never type one.
+2. The table must be in the catalogue query. The user can only choose among tables the platform itself listed, never type one.
 3. A target whitelist. The configuration lists which tables may be written.
 4. The header must equal the column names exactly. One character of case, whitespace or full-width difference stops the whole batch and says where.
-5. NULL is literal only; an empty string is an empty string. Dates are accepted year-first only.
+5. Only a cell that says NULL becomes NULL; a blank is an empty string. Dates are accepted year-first only.
 6. Parameterisation. Every value is bound with `?`, and values are deliberately not sanitised, because sanitising changes data.
 7. Every row lands in one of five piles: add, update, unchanged, skipped, unprocessed. Rows with bad data go to "unprocessed" for a person; rows the mode would not touch anyway go to a person or are skipped, by a switch.
 8. Confirm the list before writing. The batch is really sent once and rolled back at the end, the job stops at "③ human review" listing what would be added and who would change from what to what; it writes only after a person presses "confirm write", and only if the list's fingerprint matches the trial run.
 9. A primary key matching several rows is checked before, during and after the write, by the same function each time. On a table over 300,000 rows the whole-table pass is skipped automatically, with the reason stated, because the precheck runs synchronously in the web process.
-10. The transaction is managed by hand. The connection opens with `autocommit=True`, then explicit `BEGIN` / `COMMIT` / `ROLLBACK`; a round retries at most 20 times.
+10. The transaction is managed by hand. On a type-conversion failure the driver silently restarts the transaction while the program believes it is still inside the same one; so the connection opens with `autocommit=True`, then explicit `BEGIN` / `COMMIT` / `ROLLBACK`, and a round retries at most 20 times.
 11. The write ends by producing an import summary spreadsheet for the workflow gate to read: rows added, rows updated, rows handed to a person.
 
 [![The reference page of SQL data entry: three modes, five piles, three points in time](assets/posts/col-dp-7-write-paths/sqlwriter-reference.webp)](assets/posts/col-dp-7-write-paths/sqlwriter-reference.webp)
 
 *The ⓪ reference page of "SQL data entry". What the user sees is the list above: which cases stop the whole batch, which go to a person, which are written by mode.*
 
-Duplicates are checked at three points because, of the 184 tables in the database I inventoried, 183 have neither a primary key nor a unique key. If the database does not stop duplicates, only the program can.
+Duplicates are checked at three points because of those 183 tables: if the database does not stop duplicates, only the program can.
 
 "Unprocessed" rows fail neither the batch nor open a new job. The job stops at "awaiting review", a person fixes the file at ③ and puts it back, and the same `job_id` runs another round until the pile is empty or abandoned; state across rounds lives under `runs/<job_id>/`.
 
-The generic version can hit any table, offers all three modes and any key, and is limited to `db-editor`; none of its defences is missing, and the role limit only spares ordinary users from filling in a whole form before being refused. Someone who imports one fixed file every day uses a derived version: it inherits the mother, `fixed_params` pins target, mode, key and comparison scope, the screen keeps only "file to import", and the role drops to ordinary user. A validation script guards "the mother pins no parameter itself" and "a derived version's pinned fields cannot be edited on screen". There are four derived versions.
+In the generic version every table in the catalogue can be chosen, all three modes and any key are offered, and access is limited to `db-editor`; none of its defences is missing, and the role limit only spares ordinary users from filling in a whole form before being refused. Someone who imports one fixed file every day uses a derived version: it inherits the mother, `fixed_params` pins target, mode, key and comparison scope, the screen keeps only "file to import", and the role drops to ordinary user. A validation script guards "the mother pins no parameter itself" and "a derived version's pinned fields cannot be edited on screen". There are four derived versions.
 
 ### Two: the file server is add-only
 
@@ -73,12 +73,12 @@ Zips are always parsed safely: before parsing, the directory declaration at the 
 
 ### Three: the screen says where the button writes before it is pressed
 
-The last piece came in early December: a table recording, for every feature, "where does pressing the button change things" (production database, test table, backup area, shared files, AI quota) and when (on start, after artifacts are delivered, after "confirm write", at the closing step). The sidebar badge, the top of ① setup, the confirmation box at ③ and the workflow canvas node all draw from it. It only governs what the screen says; it blocks nobody and changes no default, and whether a feature may write is still decided by the feature.
+In early December I added a table recording, for every feature, where pressing the button changes things (production database, test table, backup area, shared files, AI quota) and when; the sidebar, the top of the form and the confirmation box all label from it. It only governs what the screen says and blocks nobody.
 
 ## How far it is verified
 
 - The database writer: 358 checks without a database, 140 real writes against a target table, 156 for the cross matrix plus switches (the feature's own document's figures).
-- Two defences came out of tests against a real database: NULL literal only, without which all 817 rows failed; and hand-managed transactions, because on a type-conversion failure the driver silently restarts the transaction while the program believes it is still inside the same one.
+- Two defences came out of tests against a real database: NULL literal only (without it, all 817 rows failed that time), and the hand-managed transactions of step 10 above.
 - 184 tables, 183 without a primary or unique key, counted on 23 September while inventorying that database.
 - The file-server writer: 193 checks in a temporary directory; a separate probe script asks the account "what can you actually do", 21 of 23 items as expected, the other two reported to the administrator.
 - Not verified: the redesigned NAS backup has only been checked in a temporary directory and a headless browser and not retested against the real file server; the version before the redesign ran once in late September. It is not wired into a workflow. Two of the four derived versions were written for authority-dictionary edits and, per the November record, have not written the production database. Hand-managed transactions were verified on one driver only. The average number of review-loop rounds was never counted.

@@ -1,8 +1,8 @@
-In April 2025 I stopped an LSTM classification experiment. Training loss converged towards 0, validation loss drifted upwards, and most test outputs landed in "unclassifiable" with confidence between 0.14 and 0.27. The commit five days later went another way: rules written in YAML, scored with the longest common subsequence (LCS).
+One institution has many spellings in a bibliographic database: case, abbreviations, word order and the names of affiliated units all differ, and one period holds hundreds of thousands of addresses. Annual reports have to count each paper towards the right institution, so every spelling has to be mapped to a standard code; this is called authority control. It used to be done by people, record by record; this series records how I had programs decide first, hand what they were unsure of to an AI or a person, and prove at each step that nothing had been broken.
 
-This post is about how the two earliest experiments in institution-name matching moved from a model to rules: what I decided, which holes were left, and what was not verified.
+The series has eleven posts. The first eight are about method, from these two experiments in April 2025 to a comparison with the textbooks a year later; the last three are a sequel from October to November 2026, when the methods landed on a research data platform. I was a research assistant at National Taiwan University; the tools of 2025 were mostly written by me, much of the later code was implemented with AI coding agents, and architecture, trade-offs and acceptance were mine. The whole series has no labelled set; the evidence it can offer is mainly reconciliation and cell-by-cell comparison of old and new programs, with rough estimates on small samples in only a few places.
 
-Background first. I was a research assistant at National Taiwan University, working on authority control for bibliographic data: mapping the inconsistently spelled institution names in external databases onto the university's standard vocabulary. These two projects were experiments that preceded the later desktop tool, from April to September, and I was the only developer; some drafts were first written with a chat AI and then rewritten by me. All institution names in the text are made-up examples; the real vocabulary and rules are the workplace's working assets.
+This post is the starting point: how the two earliest experiments moved from a model to rules, what I decided, which holes were left, and what was not verified. The two projects ran from April to September and were experiments that preceded the later desktop matching tool (the protagonist of the next few posts); I was the only developer, and some drafts were first written with a chat AI and then rewritten by me. All institution names in the text are made-up examples; the real vocabulary and rules are the workplace's working assets.
 
 ## The problem
 
@@ -22,11 +22,11 @@ Both jobs end with a person reviewing the result. So the machine cannot hand ove
 | One similarity measure and one threshold | Names vary a lot in length and one formula is not equally sensitive to long and short names; one score cannot say which part matched |
 | A configuration-driven pipeline of several strategies and rules | The rules and thresholds are mine to tune and look after |
 
-The LSTM run is on record. The authority terms of one institution were the training data, the model assigned each term to an "institution type", and the external spellings were the test set; 1,000, 5,000 and 15,000 epochs at two learning rates all looked the same: overfitting.
+I tried the first road first. The authority terms of one institution were the training data, an LSTM assigned each term to an "institution type", and the external spellings were the test set; 1,000, 5,000 and 15,000 epochs at two learning rates all looked the same: training loss converged towards 0, validation loss drifted upwards, and most test outputs landed in "unclassifiable" with confidence between 0.14 and 0.27.
 
 [![Two training curves, 5,000 and 15,000 epochs: training loss near 0, validation loss drifting upwards](assets/posts/col-er-1-rules/deck-lstm-loss.webp)](assets/posts/col-er-1-rules/deck-lstm-loss.webp)
 
-The deck lists eight conclusions, two of which changed the road after them: the question should move from "what type is this string" to "are these two strings the same thing"; and string similarity with readable scores should come first, models later. Having drawn the conclusions, I did not put more into this line.
+The deck lists eight conclusions, two of which changed the road after them: the question should move from "what type is this string" to "are these two strings the same thing"; and string similarity with readable scores should come first, models later. The commit five days later went another way: rules written in YAML, scored with the longest common subsequence (LCS).
 
 I took the third road. The business side set "a person reviews at the end" and which terms count as forced include or forced exclude; what I set was the shape of the pipeline, the scoring formulas and the thresholds.
 
@@ -38,15 +38,15 @@ I took the third road. The business side set "a person reviews at the end" and w
 
 The pipeline runs from a configuration file. Read the two vocabularies and split them three ways: in both, internal only, external only; screen once by paper count; anything hitting a forced-include or forced-exclude term is decided on the spot and labelled with the rule; for the rest, LCS, Jaccard and vector similarity find the best match and a score; only scores above the threshold are included, and the output is a coloured Excel file, the matched span coloured character by character and each record showing the comparison path it took.
 
-The three strategies share one interface, so swapping an algorithm or a threshold is a YAML change; the thresholds under version control are 0.75, 0.66 and 0.8. The vector-similarity strategy was switched off at the end of May; the record holds the date and no reason, and from then on the pipeline effectively ran LCS and Jaccard only.
+The three strategies share one interface, so swapping an algorithm or a threshold is a YAML change; scores run to 1, and the thresholds under version control are 0.75, 0.66 and 0.8. The vector-similarity strategy was switched off at the end of May with no reason recorded, and from then on the pipeline effectively ran LCS and Jaccard only.
 
-There are 11 scoring formulas, because names vary a lot in length and the formulas differ in sensitivity. The deck covered four of them; they differ only in what the same LCS length L is divided by:
+Names vary a lot in length, and scoring formulas differ in sensitivity. The deck compared four; they differ only in what the same LCS length L is divided by:
 
 [![Four scoring formulas: L over the longer string, F1, a precision-leaning Fβ, geometric mean, each differently sensitive to names of unequal length](assets/posts/col-er-1-rules/ink-four-scores.en.svg)](assets/posts/col-er-1-rules/ink-four-scores.en.svg)
 
 I plotted score comparisons to choose, and ended with geometric mean as the LCS default and a length-penalised Fβ as the Jaccard default. Each rule also states in which sense two strings count as the same: equality, containment, structural, fuzzy or semantic; structural means LCS respects order and Jaccard ignores it. A person reading a decision sees that first, then the score.
 
-Where the rule table came from: in the first year there was none, people decided everything, and the decisions were written down as forced include, forced exclude, synonym groups and three kinds of special case; from the second year the rule table plus similarity ran first and people looked only at what was left. "Human answers flow back into rules and go first next year" is the loop every later program repeated; only the form changed, from YAML to a verdict table.
+The forced-include and forced-exclude rules came from the previous year's manual decisions; this pipeline let the rules plus similarity run first, and people looked only at what was left. "Human answers flow back into rules and go first next year" is the loop every later program repeated; only the form changed, from YAML to a verdict table (answers already given by a person or an AI, used directly next round).
 
 ### Two: clustering, exact matches first, then fuzzy within buckets
 
@@ -67,7 +67,7 @@ These two projects had one kind of verification: a person reviewing the exported
 
 - The thresholds 0.75, 0.66, 0.8 and 97 points are values in the configuration and the code, not derived from labelled data.
 - Clustering has three run modes: single thread, multiple threads, multiple processes. Threads were not faster; the commit records one sentence and no timing, and my reading that the GIL was in the way is an inference. The multi-process version passes the threshold as 0.97 to RapidFuzz, which scores 0 to 100, so its results cannot be trusted; the union-find variant with a shared dictionary and locks was never verified for correctness either.
-- One research prototype was never wired in: a word-level LCS with an error budget, which adds a dimension to the dynamic programme recording how much fuzzy-match budget has been used and reports which rule matched each word. The script holds 22 self-check cases, they were not run when this record was compiled, and I do not know how many pass; the main pipeline has always used standard word-level LCS.
+- One research prototype was never wired in: a word-level LCS with an error budget, reporting which rule matched each word. Its 22 self-check cases were not run when this record was compiled; the main pipeline has always used standard word-level LCS.
 
 ## Costs and what is not done
 
@@ -75,8 +75,8 @@ These two projects had one kind of verification: a person reviewing the exported
 - A name whose first letter is misspelled never reaches the right bucket, and this design cannot help it.
 - Vector similarity was switched off with no reason recorded.
 - Parallelism stopped at the experiment; none of the three run modes has numbers.
-- Edit distance did not replace word-level LCS: it gives one total and cannot tell "two words each slightly off" from "one word very far off"; the prototype wanted separate limits, but its run time on large data was never measured.
+- Edit distance did not replace word-level LCS: it gives one total and cannot tell "two words each slightly off" from "one word very far off".
 
 ## Next
 
-These two experiments left three ideas I kept using: take the exact matches first and handle the fuzzy ones after; every decision carries a reason; the last gate is a person. The N² of clustering could not be finished on two years of patent data, and the [next post](post:col-er-4-patent-bucketing) shows how first-letter bucketing cuts it down to per-bucket k², and where the gap between 280× in theory and 28× measured came from.
+These two experiments left three ideas I kept using: take the exact matches first and handle the fuzzy ones after; every decision carries a reason; the last gate is a person. The N² of clustering could not be finished on two years of patent data, and the [next post](post:col-er-4-patent-bucketing) shows how first-letter bucketing cuts it down to per-bucket k².

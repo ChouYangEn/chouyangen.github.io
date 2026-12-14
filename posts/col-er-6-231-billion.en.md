@@ -35,7 +35,7 @@ Run the exact-match layer first; only misses enter fuzzy matching. In the implem
 
 ### Two: compute faster, multiprocessing, 5,000 pairs per batch, batched I/O
 
-Multiprocessing uses `ProcessPoolExecutor` with as many workers as cores. Under Windows spawn mode a child process re-imports the modules, so the function handed to the pool must be top-level and picklable, decorated functions need a separate wrapper, and the entry point has to be guarded, otherwise the child re-runs the whole program. Ideal 20×, not measured on its own.
+What this part does is hand the work to every core of the workstation at once, and in batches rather than one pair at a time. Multiprocessing uses `ProcessPoolExecutor` with as many workers as cores; under Windows spawn mode a child process re-imports the modules, so the function handed to the pool must be top-level and picklable. Ideal 20×, not measured on its own.
 
 Submitting pair by pair costs little in computation and a lot in the submission itself: serialising arguments, inter-process communication, scheduling. I changed it to batches of 5,000 pairs, capped the futures in flight at twice the core count, and pickled the whole rule tree into the child once per batch. Measured: 8,000 × 150 = 1.2 million pairs, 16 workers, 30.28 seconds.
 
@@ -59,11 +59,13 @@ After a full run an address may hit several rules and several codes. I did not p
 | Batched I/O, 1 million pairs | — | 3,695.09 s | 26.64 s (24 workers) | 138.71×, measured |
 | Batched I/O, 10 million pairs | — | 2,393.7 s | 227.1 s | measured |
 
-In the table, "est. 1 day" against "30.28 seconds" is nearly three thousand times, not 16: the single-thread estimate extrapolates the rate of the pair-by-pair, row-by-row version, so its gap to the parallel measurement includes the effect of batched I/O and is not a multiple of the core count. This is why, when I write performance figures now, the first question is always which version the baseline is.
+The single-thread column needs careful reading. It extrapolates the rate of the pair-by-pair, row-by-row version, so its gap to the parallel measurement includes the effect of batched I/O and is not a multiple of the core count. The three estimates do not convert into each other either: scaled by pair count, 1.2 million pairs at 1 day becomes more than nineteen thousand days at 23.1 billion, over seven times the 2,615; they are progress-bar readings from different times and different versions, and the decks did not record which was which. When I write performance figures now, the first question is always which version the baseline is; this table is where I learnt it.
 
-The 9-day arithmetic: 23.1 billion ÷ 1.2 million × 30.28 seconds is about 6.7 days, plus margin for I/O and uneven bucket sizes. It is an extrapolation like the 2,615 days, only from a different baseline. Whether it finished is not recorded in the decks; the workstation shut down unexpectedly the same week, and I have no evidence either way on whether the long run was interrupted.
+The 9-day arithmetic: 23.1 billion ÷ 1.2 million × 30.28 seconds is about 6.7 days, plus margin for I/O and uneven bucket sizes. It is an extrapolation like the 2,615 days, only from a different baseline. Whether it finished is not recorded in the decks.
 
-A year later the legacy system's authority-term language and finder were moved verbatim into a platform library: the syntax trees parsed from the rules are identical tree for tree to the original system, the primary verdict on 20,000 addresses the original had really run is 19,999 of 20,000, the one difference a full-width space; on the full set 815,065 of 815,111. The performance cut was replaced by a candidate-set reverse lookup plus an index on the rarest required token: the full run went from 48 minutes to 15 seconds, and the three routes, legacy, verbatim port and indexed, produce identical output down to the order. What actually dissolved the 23.1 billion pairs was skipping comparisons, not adding cores.
+A year later I ported the legacy system's authority-term language and finder verbatim into a platform library, as told in [the rule-core post of the series on taking over the legacy system](post:col-lm-4-rule-core): the syntax trees parsed from the rules are identical tree for tree to the original system, the primary verdict on 20,000 addresses the original had really run is 19,999 of 20,000, the one difference a full-width space; on the full set 815,065 of 815,111. The verbatim port without an index ran a full period of 815,111 addresses in about 48 minutes; with a candidate-set reverse lookup plus an index on the rarest required token it took 15 seconds, and the three routes produce identical output down to the order.
+
+The baseline needs to be set straight here. The 9 days of this post and the 48 minutes there are not the same job made faster. The 9 days estimate the desktop tool's rule tree: every pair walks a tree in Python, with fuzzy matching at the leaves. The legacy rule language has no fuzzy matching, its leaves are only segment equality and string containment, and ported verbatim to Python without an index it takes 48 minutes. So the route these five cuts produced was about two orders of magnitude slower than the legacy approach it was meant to replace; the baseline I used for every multiple was my own first version, never the legacy approach. The address counts also differ (264,463 against 815,111), and the decks do not record how the two relate.
 
 Not verified:
 
@@ -75,9 +77,8 @@ Not verified:
 ## Costs and what is not done
 
 - The whole rule tree is pickled once per batch; a rule table ten times longer would not work.
-- Spawn constrained the program's shape, everything handed to the pool must be top-level and importable; I tripped over it again later on the platform.
 - One-to-many pushes the judgement to people; how many 1-to-many rows there were, the decks did not record.
-- No Cython or C rewrite of the hot spot: the language table gives back 10× at most, the problem needed 300×, and the hot spot was not the single comparison.
+- No Cython or C rewrite of the hot spot: the language table gives back 10× at most, the problem needed 300×.
 - Four of the five cuts were about computing faster and only one about computing less; the order of magnitude was always in the latter.
 
 ## Next

@@ -1,4 +1,4 @@
-Anthropic's article on context engineering puts a name on something I had been doing by trial and error: deciding what an agent gets to see. The key points below are in my own words; under each one is how I apply it to the handoff notes and briefs I write for agents. The original is linked in the source card above and is worth reading in full.
+Anthropic's article on context engineering puts a name on something I had been doing by trial and error: deciding what an agent gets to see each time it works (the context is all the text the model can read on this call). The key points below are in my own words; under each one is how I apply it to the handoff notes and briefs I write for agents. The original is linked in the source card above and is worth reading in full.
 
 ## Key points (in my own words)
 
@@ -6,9 +6,11 @@ Anthropic's article on context engineering puts a name on something I had been d
 
 A model's context window is finite, and more tokens do not give proportionally better results. As the context grows, the model gets worse at finding and using what is in it. The article calls this "context rot". The job is to find the smallest set of high-signal tokens that gets the task done.
 
-**How I apply it:** a handoff note is not a log of everything that happened. It says what was decided, what is still open, and where to look. If a detail can be found in the repository, I point to it instead of pasting it.
+**How I apply it:** a handoff note is not a log of everything that happened. It says what was decided, what is still open, and where to look. If a detail can be found in the repository, I point to it instead of pasting it. The 8 briefs this website has kept all use the same sections: status, background, task and off-limits areas, setup, verification, what to hand back.
 
 [![Context is a budget: what goes first, what loads later, what stays outside](assets/posts/curated-context-engineering/ink-context-budget.en.svg)](assets/posts/curated-context-engineering/ink-context-budget.en.svg)
+
+On the left is how the context of one piece of work is laid out, rules first and room left before the limit; on the right are the handoff notes and sub-agents that live outside it.
 
 ### 2. System prompts need the right altitude
 
@@ -32,7 +34,7 @@ Instead of loading everything up front, an agent can keep lightweight references
 
 For work longer than one context window, the article describes compaction (summarising and restarting), structured notes the agent writes outside the context and reads back later, and sub-agents that work in clean contexts and return short summaries.
 
-**How I apply it:** this is exactly what a handoff file is. It is external memory, the same idea MemGPT ([arXiv 2310.08560](https://arxiv.org/abs/2310.08560)) borrowed from operating systems: a small working set in front, a larger store behind, and explicit moves between them. Each sub-agent gets a clean worktree and returns a short report, not its whole transcript.
+**How I apply it:** this is exactly what a handoff file is. It is external memory, the same idea MemGPT ([arXiv 2310.08560](https://arxiv.org/abs/2310.08560)) borrowed from operating systems. Each sub-agent gets a clean worktree and returns a short report, not its whole transcript.
 
 ## My take
 
@@ -40,6 +42,6 @@ I agree with almost all of it, and the part I find most useful is the framing: c
 
 Where I am less sure: just-in-time loading assumes the agent knows what it is missing. In my experience agents sometimes do not realise a convention exists and never go looking. So I keep a few non-negotiable rules up front (what not to touch, which checks must pass) and leave the rest to be loaded when needed.
 
-The article is a framework, not a recipe, and it does not give numbers for how much is too much. I treat its advice as a direction and judge the cut by the results.
+The article gives a direction and no numbers for how much is too much. I judge the cut by the results.
 
 Related: [One Worktree per Agent](post:one-worktree-per-agent), where the same idea shows up as self-contained briefs.

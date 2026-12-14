@@ -49,6 +49,7 @@ export const copy = {
   readOfN: { zh: '已讀 {n}／{total}', en: 'Read {n} / {total}' }, seriesCountN: { zh: '{n} 個系列 · 已刊出 {eps} 篇', en: '{n} series · {eps} episodes out' },
   closeSeries: { zh: '收起這個系列', en: 'Close this series' },
   noSeries: { zh: '第一個系列正在寫。', en: 'The first series is being written.' },
+  seriesNotFound: { zh: '這個連結指定的系列找不到，或還沒公開；下面是專欄的全部系列。', en: 'The series this link points to was not found or is not public yet; here is the whole column instead.' },
   epOf: { zh: '第 {n} 篇，共 {m} 篇', en: 'Ep. {n} of {m}' }, prevEp: { zh: '上一篇', en: 'Previous' }, nextEp: { zh: '下一篇', en: 'Next' },
   kindLabel: { zh: '類型', en: 'Kind' }, topicLabel: { zh: '主題', en: 'Topic' }, yearLabel: { zh: '年份', en: 'Year' }, allYears: { zh: '全部年份', en: 'All years' },
   noPosts: { zh: '這個條件下還沒有文章。', en: 'No posts match yet.' },

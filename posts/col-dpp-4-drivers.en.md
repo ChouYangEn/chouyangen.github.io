@@ -1,6 +1,6 @@
-After learning design patterns, many people go through a stage of believing that code with patterns in it is good code. In this episode I want to make the opposite point clearly: **when the architecture is simple, functions are enough. One function and one dictionary make an event bus.**
+After learning design patterns, many people go through a stage of believing that code with patterns in it is good code. In this episode I want to make the opposite point clearly: when the architecture is simple, functions are enough. One function and one dictionary make an event bus.
 
-This is not an argument against patterns. The [first episode](post:col-dpp-1-three-levels) said a pattern is an idea, not a class diagram. This episode is about what the lightest implementation of that idea looks like, what it lacks, and when the missing parts actually need adding.
+[The three-kinds-of-done episode](post:col-dpp-1-three-levels) rewrote a checkout function with one parameter and one table, without any pattern class. This episode is about what the lightest implementation of that idea looks like, what it lacks, and when the missing parts actually need adding.
 
 ## Three ways to decide "what runs next"
 
@@ -31,7 +31,7 @@ _handlers = defaultdict(list)
 
 def on(event, handler):
     _handlers[event].append(handler)
-    return lambda: _handlers[event].remove(handler)   # returns a function that unsubscribes
+    return lambda: _handlers[event].remove(handler)   # returns a function that unsubscribes (calling it twice raises ValueError)
 
 def emit(event, **payload):
     for handler in list(_handlers[event]):            # copy: a handler may unsubscribe
@@ -49,54 +49,16 @@ emit("order.paid", order_id=8, amount=20)    # stock 8
 
 Eight lines, not counting blanks. The emitter does not know who is listening, and one more reaction is one more call to `on`. What Observer and Event Bus are meant to give, it gives.
 
-This is not a privilege of Python. C++:
-
-```cpp
-using Handler = std::function<void(const std::string&)>;
-std::unordered_map<std::string, std::vector<Handler>> handlers;
-
-void on(const std::string& event, Handler h) { handlers[event].push_back(std::move(h)); }
-
-void emit(const std::string& event, const std::string& payload) {
-    auto it = handlers.find(event);
-    if (it == handlers.end()) return;
-    auto snapshot = it->second;                 // calling on() inside a handler cannot invalidate iterators
-    for (auto& h : snapshot) h(payload);
-}
-```
-
-C#:
-
-```csharp
-var handlers = new Dictionary<string, List<Action<string>>>();
-
-void On(string evt, Action<string> h)
-{
-    if (!handlers.TryGetValue(evt, out var list))
-        handlers[evt] = list = new List<Action<string>>();
-    list.Add(h);
-}
-
-void Emit(string evt, string payload)
-{
-    if (handlers.TryGetValue(evt, out var list))
-        foreach (var h in list.ToArray())
-            h(payload);
-}
-```
-
-All three are the same structure: a table from "name" to "a list of functions", plus two functions.
+This is not a privilege of Python. In C++ it is one `std::unordered_map<std::string, std::vector<std::function<void(const std::string&)>>>` plus two functions, `on` and `emit`; in C# it is one `Dictionary<string, List<Action<string>>>` plus two methods, again copying the list before iterating.
 
 ### What it lacks
 
-Listed honestly, because "enough" means "I know what is missing and do not need it now":
+"Enough" means "I know what is missing and do not need it now". The ones that bite most often:
 
 | Missing | Consequence | When it really hurts | How to add it |
 |:--|:--|:--|:--|
-| Checking of event names | `"order.payed"` is a typo with no error; simply nobody receives it | More than a dozen or so events, or across modules | Constants or an enum; one step further, one type per event |
-| Typed payloads | A handler's parameters do not match, discovered at run time | The event's fields evolve | Make events dataclasses / records / structs |
+| Checking of event names | `"order.payed"` is a typo with no error; simply nobody receives it | More events, or across modules | Constants or an enum; one step further, one type per event |
 | Error isolation | One handler raises, the rest never run, and the exception returns to the emitter | Handlers belong to different owners | Try each, log, continue; first decide whether that is what you want |
-| Ordering guarantees | Runs in subscription order, which depends on import order | One handler depends on another running first | Those two are not independent; merge them |
 | Lifetime | Subscribed things cannot die, or the bus holds something already dead | Subscribers shorter-lived than the bus | The whole [previous episode](post:col-dpp-3-lifetime) |
 | Re-entrancy | A handler calls `emit`, giving nesting or even an infinite loop | Events trigger one another | Queue them: enqueue, and emit after the current round |
 | Async and cross-process | Everything runs synchronously on one call stack | Handling is slow, or must cross machines | Only now is a message queue needed, and that is a different class of engineering |
@@ -106,23 +68,19 @@ The last row is the price of event-driven design itself, not a defect of this si
 
 ### My notes walked the same road
 
-The 11 files of lesson five in DesignPatternPalace are one Observer accumulating features, in the order of the numbers in the file names:
-
-1. `ObserverPattern1 - ManuallyCheckStatus.py`: the observer starts a thread and asks the subject every second "has it changed".
-2. `ObserverPattern2 - SmartUnregistry.py`, `ObserverPattern2 - RxPyStyle.py`: the subject notifies; in the latter the observers are no longer classes but a `List[Callable]`.
-3. `ObserverPattern3 - NotificationManager1` to `3.py`: the subscriptions move off the subject into a separate manager.
-4. `ObserverPattern4 - ObserverDecorator1` to `3.py`: declared with `@observable` and `@observer` decorators.
-5. `ObserverPattern5 - ObserverDecorator4_1`, `4_2.py`: a `.when(…).do(…).debounce(…)` DSL, debouncing internally with `threading.Timer`, 152 lines.
+The 11 files of lesson five in DesignPatternPalace are one Observer accumulating features, in five steps by the numbers in the file names: polling the subject every second for "has it changed" → the subject notifying (in the `RxPyStyle` version the observers are no longer classes) → the subscriptions moving into a separate manager → declaration with decorators → a small `.when(…).do(…).debounce(…)` language, debouncing internally with `threading.Timer`, 152 lines.
 
 `RxPyStyle` in step 2 is forty-odd lines and the same kind of thing as the function plus dictionary above: a list of callables, lacking only the table that routes by event name. The hundred extra lines of step 5 buy conditional filtering and debouncing.
 
-Treating that progression as learning is right: you have to walk it once to know what each layer buys. Treating it as a template gets it backwards. Step 5 is not "the better version" of step 2. It is the version for "when conditions and debouncing are needed". Without that need, step 2 is the correct answer, and every line of it is readable.
+Treating that progression as learning is right: you have to walk it once to know what each layer buys. Treating it as a template gets it backwards. Step 5 is the version for "when conditions and debouncing are needed", and it is no better than step 2. Without that need, step 2 is the correct answer, and every line of it is readable.
+
+At work I walked the production version of the same road. ACA's main window used state machines plus a home-made event bus to pass changes between sections; when I later went through it for an article, only 16 of its 31 event classes actually had someone emitting and someone listening, just over half. The conclusion I wrote in the retrospective: I would use these patterns again, but in the reverse order, starting with one function and one dictionary and upgrading when real pain pushes ([the ACA retrospective](post:col-aca-6-retro)).
 
 ## Function-driven: behaviour as a value
 
 ### Strategy shrinks to a function
 
-The Strategy in the notes (`pack/Course 1/BehavioralPatterns - StrategyPattern.py`) is three classes: `PayByCreditCard` and `PayByPayPal`, each with a `pay(amount)`, and a `PaymentContext` that holds a strategy and calls it. That is the textbook shape.
+The Strategy in lesson one of the notes is three classes: `PayByCreditCard` and `PayByPayPal`, each with a `pay(amount)`, and a `PaymentContext` that holds a strategy and calls it. That is the textbook shape.
 
 When each strategy has one method and no state of its own, "an object with exactly one method" is a function:
 
@@ -180,7 +138,7 @@ This is the smallest shape of Chain of Responsibility and of Pipes and Filters: 
 
 ### State shrinks to a table
 
-`pack/Course 6/State Pattern + FSM/fsm1.py` in the notes is the standard form of the State pattern: an abstract `State`, `IdleState` and `RunningState` each implementing `handle(context, action)`, and a `Context` holding the current state, 61 lines. The machine it describes: idle goes to running on `go`, running goes back to idle on `stop`, other actions are ignored.
+The first state machine in lesson six of the notes is the standard form of the State pattern: an abstract `State`, `IdleState` and `RunningState` each implementing `handle(context, action)`, and a `Context` holding the current state, 61 lines. The machine it describes: idle goes to running on `go`, running goes back to idle on `stop`, other actions are ignored.
 
 The same machine:
 
@@ -225,9 +183,9 @@ def step(state, action):
     return nxt
 ```
 
-**When to go back to State classes:** `fsm2.py` in the same folder is the answer. It is a state machine for a game character; each state has three hooks, `on_enter`, `on_update` and `on_exit`; `on_update` runs every frame and contains patrolling, chasing and so on, each with its own logic, reading and writing data on the character; 178 lines. Here each state is a large block of **behaviour**, not a name. Squeezed into a table, each cell would be three functions that then need shared state, and you would have reinvented classes with dictionaries.
+**When to go back to State classes:** The second state machine in the same lesson is the answer. It is a state machine for a game character; each state has three hooks, `on_enter`, `on_update` and `on_exit`; `on_update` runs every frame and contains patrolling, chasing and so on, each with its own logic, reading and writing data on the character; 178 lines. Here each state is a large block of **behaviour**, not a name. Squeezed into a table, each cell would be three functions that then need shared state, and you would have reinvented classes with dictionaries.
 
-The test: **if states differ mainly in "where to go next", use a table; if mainly in "what to do while in this state", use classes.**
+The test: if states differ mainly in "where to go next", use a table; if mainly in "what to do while in this state", use classes.
 
 ### A rule table
 
@@ -269,9 +227,7 @@ The above, gathered into one table:
 | Adjustable rules | Rule table | The table starts needing control flow | Write it back as code |
 | A series of processing steps | Function composition | Early exit, branching, per-step error handling | Chain of Responsibility / middleware |
 
-Read the table left to right. **The reason to upgrade is that the signal has appeared, not that "it might be needed later".** Upgrading from a function to a class is cheap: the call site usually changes by one line, because to the caller both are "something callable". The other way round, dismantling a class hierarchy nobody needed back into functions first requires persuading everyone who already depends on it.
-
-The cheap direction is from simple to complex. So start simple.
+Read the table left to right. The reason to upgrade is that the signal has appeared, not that "it might be needed later". Upgrading from a function to a class is cheap: as long as it is still "something callable" afterwards, the call site does not change; once several operations must be swapped together that no longer holds, and that is one of the signals to upgrade. The other way round, dismantling a class hierarchy nobody needed back into functions first requires persuading everyone who already depends on it.
 
 [![Start with the lightest; let a signal push the upgrade (not "we might need it")](assets/posts/col-dpp-4-drivers/ink-upgrade-ladder.en.svg)](assets/posts/col-dpp-4-drivers/ink-upgrade-ladder.en.svg)
 
@@ -281,34 +237,16 @@ The cheap direction is from simple to complex. So start simple.
 - **What varies is data, not behaviour.** Whether a discount is 0.9 or 0.85 needs no Strategy; it needs a number.
 - **The language has it built in.** See above.
 - **Afterwards the flow has gone from "readable" to "you have to run it to find out", and you got nothing in return.** The cost of indirection is paid by every reader, every time.
-- **The people on the team who will maintain it cannot read it.** This is not about pandering. An ingenious design nobody dares change has failed at level three (not breaking the team). The next episode goes into this.
-- **You are using it because you just learned it.** This one is the hardest to notice in yourself.
+- **The people on the team who will maintain it cannot read it.** An ingenious design nobody dares change has failed at level three (not breaking the team). The next episode goes into this.
 
 Conversely, these cases justify a full pattern from the start, without growing it from a function: an extension point exposed to outsiders (plugins, SDKs, where changing the interface is expensive), a shape the framework already prescribes (follow the framework), and a problem whose structure simply is that pattern (a compiler's syntax tree with Visitor, a UI component tree with Composite).
 
 ## Limits
 
-- Every snippet in this episode was actually run: Python 3.13, g++ 13 (C++17), .NET 8. All are minimal, single-threaded, synchronous versions.
+- The Python snippets in this episode were run on 3.13; all are minimal, single-threaded, synchronous versions. C++ and C# are described by their types in one sentence, with no code attached.
 - I measured the performance of none of these approaches, so there is no claim such as "dictionary dispatch is faster or slower than a virtual call". At the scale of the great majority of applications, that is not a reason to choose.
 - "Function-driven" is a word I use for organising the material, not an established term.
-- The line counts for the notes (61, 152, 178) are raw line counts of the files, including blank lines, comments and demo code.
-
-## What a senior engineer would ask
-
-**Isn't a function plus a dictionary just Observer? What exactly are you against?**
-It is Observer, and that is the point. What I am against is equating "use Observer" with "write two abstract classes, Subject and Observer, plus a manager". The first is a design decision; the second is one implementation of it, and usually not the lightest.
-
-**Won't strings as event names turn into a mess?**
-They will, past a certain size. The first step is to gather the names into constants or an enum, so a typo becomes a name-not-found error. The next is one type per event, with the type as the subscription key, which brings checking of the payload fields along. Neither step requires replacing the dictionary.
-
-**How do you test the function version?**
-More easily than the class version. A strategy is a function; call it. Where a strategy is used, pass in a fake function. A transition table can be enumerated. The only nuisance with the event bus is that it is module-level global state that must be cleared between tests, or else the dictionary gets wrapped in an object each test can create afresh. The latter is usually the first "upgrade" worth making, and the reason is testing.
-
-**State captured in a closure is invisible. Doesn't that make debugging harder?**
-It is a real cost. A `free_over(1000, flat)` prints as `<function <lambda> at 0x…>`, with no sign of what `limit` is. That is the "strategy needs to be inspected" upgrade signal above. Until then, giving factory functions good names and using fewer anonymous functions goes a long way.
-
-**Data-driven sounds good. Why not put everything in config?**
-Because config is not type-checked, usually has no tests, and the people editing it do not necessarily know the consequences. Moving behaviour into data hands the power to change it to more people while removing the safety net. It is only worth it where that power really should be handed over.
+- The line counts for the notes (61, 152, 178) are raw line counts of the files, including blank lines, comments and demo code. The 194-line file mentioned at the start of "Three kinds of done" as the longest in lesson five is a different file, not the 152 here.
 
 ## Next
 

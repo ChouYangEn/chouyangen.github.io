@@ -34,13 +34,49 @@ export const isPublicSeries = series => series.reviewed !== false && series.epis
 export const columnsFor = (columns, viewer) => viewer === 'developer' ? columns
   : columns.filter(isPublicSeries).map(s => ({ ...s, episodes: s.episodes.filter(isPublicPost) }));
 
-/** 專欄頁展開了哪些系列：網址的 ?open=a,b（照寫的順序、去重複；不認得的代號由呼叫的人自己濾掉）。 */
-export const readOpen = search => [...new Set((new URLSearchParams(search).get('open') ?? '').split(',').map(x => x.trim()).filter(Boolean))];
-/** 把展開的系列寫回查詢字串（保留其他參數，例如 lang、dev）；一個都沒展開就拿掉 open。回傳不含「?」的字串。 */
-export function withOpen(search, ids) {
+/**
+ * 專欄頁網址裡的兩份系列清單（都是逗號分隔的代號）：
+ * - ?open=a,b：「只看這幾個系列」的連結（專注模式）。給文章頁的系列列、專案頁、履歷等外部連結用，頁面自己不會寫它。
+ * - ?expand=a,b：一般目錄（全部系列）裡讀者點開了哪幾個；頁面點開、收起時寫回去，重整或分享還是同樣的目錄、同樣幾個打開。
+ */
+export const FOCUS_PARAM = 'open';
+export const EXPAND_PARAM = 'expand';
+
+/** 查詢字串裡某一份系列清單（照寫的順序、去重複、去空白；不認得的代號由呼叫的人自己濾掉）。 */
+export const readIds = (search, key) => [...new Set((new URLSearchParams(search).get(key) ?? '').split(',').map(x => x.trim()).filter(Boolean))];
+/** 專注模式要看的系列：網址的 ?open=a,b。 */
+export const readOpen = search => readIds(search, FOCUS_PARAM);
+/** 把一份系列清單寫回查詢字串（保留其他參數，例如 lang、theme）；清單是空的就拿掉那個參數。回傳不含「?」的字串。 */
+export function withIds(search, key, ids) {
   const q = new URLSearchParams(search);
-  if (ids.length) q.set('open', ids.join(',')); else q.delete('open');
+  if (ids.length) q.set(key, ids.join(',')); else q.delete(key);
   return q.toString().replace(/%2C/gi, ',');
+}
+export const withOpen = (search, ids) => withIds(search, FOCUS_PARAM, ids);
+/** 一般目錄的網址：拿掉 open，展開的系列寫進 expand（空的就拿掉）。 */
+export const withExpand = (search, ids) => withIds(withIds(search, FOCUS_PARAM, []), EXPAND_PARAM, ids);
+/** 「← 全部系列」的連結：同一頁、不帶 open 也不帶 expand，其他參數（lang、theme）照留。 */
+export function allSeriesHref(search, file = 'column.html') {
+  const q = withExpand(search, []);
+  return q ? `${file}?${q}` : file;
+}
+
+/**
+ * 專欄頁這一次載入是哪一種畫面（只在載入時決定一次，之後點開、收起都不會換）：
+ * - focus：網址的 ?open= 至少有一個代號是 ids（這位讀者看得到的系列）裡的 → 只畫那幾個系列，全部展開。
+ * - menu：其他情況 → 全部系列的目錄，展開的是 ?expand= 裡認得的。missing：?open= 有寫、但一個都對不到（找不到或還沒公開），畫面要講一聲。
+ * 兩種都認 #<id> 錨點：那個系列加進要看的清單、並捲過去（scrollTo）。
+ */
+export function columnView(search, hash, ids) {
+  const known = new Set(ids);
+  let anchor = '';
+  try { anchor = decodeURIComponent(String(hash ?? '').replace(/^#/, '')); } catch { /* 壞掉的錨點就當沒有 */ }
+  const scrollTo = known.has(anchor) ? anchor : null;
+  const withAnchor = list => scrollTo && !list.includes(scrollTo) ? [...list, scrollTo] : list;
+  const asked = readOpen(search);
+  const focus = asked.filter(id => known.has(id));
+  if (focus.length) return { mode: 'focus', open: withAnchor(focus), scrollTo, missing: false };
+  return { mode: 'menu', open: withAnchor(readIds(search, EXPAND_PARAM).filter(id => known.has(id))), scrollTo, missing: asked.length > 0 };
 }
 
 /** 一個系列讀了幾集：{ read, total }，只算已刊出（不是規劃中）的單集；visited 是讀過的文章代號（layout/chapters.js 的已讀紀錄）。 */
