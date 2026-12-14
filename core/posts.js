@@ -5,6 +5,17 @@ export const ADR_KEYS = ['context', 'options', 'decision', 'consequences', 'evid
 export const STATUSES = ['published', 'planned', 'draft'];
 export const LANGS = ['zh', 'en'];
 
+/**
+ * 審核（reviewed）的唯一判定處：文章與系列「有沒有審過」都從這裡算，要改預設只改 REVIEWED_DEFAULT。
+ * 注意兩者的預設故意不同（維持現行行為，有測試鎖住，見 tests/review.test.mjs）：
+ *   - 文章（data/posts.json）沒寫 reviewed＝未審（false）：AI 寫好、站長還沒看過的文章不能自動公開；studio 勾「已審」才寫 true。
+ *   - 系列（data/columns.json）沒寫 reviewed＝已審（true）：系列只是把文章串起來，能不能看主要由單集決定；寫 false 才把整個系列藏起來。
+ * 不是布林值（打錯字，例如 "yes"）一律當作沒寫，用預設值；check-site 會另外擋下這種值。
+ */
+export const REVIEWED_DEFAULT = Object.freeze({ post: false, series: true });
+/** raw 是 posts.json 的一篇或 columns.json 的一個系列（原始資料），what 是 'post' 或 'series'。 */
+export const isReviewed = (raw, what) => typeof raw?.reviewed === 'boolean' ? raw.reviewed : REVIEWED_DEFAULT[what];
+
 const isObject = v => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const strings = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x) : [];
 const filled = s => typeof s === 'string' && s.trim() !== '';
@@ -43,8 +54,8 @@ export function buildPosts(raw) {
       source: p.kind === 'note' && isObject(p.source) ? { ...p.source } : null,
       adr: p.kind === 'research' ? buildAdr(p.adr) : null,
       sample: p.sample === true,
-      // 審核：站長看過、在 studio 勾了「已審」（reviewed: true）才公開；沒寫或 false 都算未審，只有開發者看得到。
-      reviewed: p.reviewed === true,
+      // 審核：站長看過、在 studio 勾了「已審」（reviewed: true）才公開；沒寫或 false 都算未審，只有開發者看得到（預設值見 isReviewed）。
+      reviewed: isReviewed(p, 'post'),
     });
   });
   return posts.sort((a, b) => a.planned !== b.planned ? (a.planned ? 1 : -1)

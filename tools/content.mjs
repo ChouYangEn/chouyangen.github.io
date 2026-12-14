@@ -837,6 +837,7 @@ export function validateColumns(raw, posts) {
     bad(s.dek == null || both(s.dek), `${at}：副標（dek）要中英文都填，或是 null`);
     bad(s.intro == null || both(s.intro), `${at}：介紹（intro）要中英文都填，或是 null`);
     bad(SERIES_STATUSES.includes(s.status), `${at}：狀態要是 ongoing（連載中）或 done（完結）`);
+    // 預設值（不寫＝已審）只在 core/posts.js 的 REVIEWED_DEFAULT；這裡只擋不是布林值的
     bad(s.reviewed === undefined || typeof s.reviewed === 'boolean', `${at}：reviewed 只能是 true 或 false（false＝還沒審，一般訪客看不到整個系列；不寫就是已審）`);
     bad(s.place === undefined || s.place === 'column' || s.place === 'writing', `${at}：place 只能是 column（專欄：某個專案的詳細解說，預設）或 writing（寫作：教學、反思，在寫作頁以系列呈現）`);
     const unknown = Object.keys(s).filter(k => !['id', 'title', 'dek', 'intro', 'status', 'reviewed', 'place', 'episodes'].includes(k));

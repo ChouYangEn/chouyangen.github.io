@@ -8,7 +8,7 @@ import { readFileSync, existsSync, mkdirSync, readdirSync, statSync, renameSync,
 import { join, resolve, extname, dirname, sep } from 'node:path';
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { once } from 'node:events';
-import { episodeOrder } from '../core/posts.js';
+import { episodeOrder, isReviewed } from '../core/posts.js';
 import { FILES, SLUG, IMAGE_EXT, VIDEO_EXT, MAX_FILE, reserved, format, write, writeAtomic, validate, hostableBytes, newEntry, inside, brokenLinks } from './content.mjs';
 import { staticHandler, hostAllowed, TYPES } from './serve.mjs';
 import { refresh as refreshActivity } from './activity.mjs';
@@ -149,7 +149,7 @@ export async function startStudio({ root = '.', port = 8010, previewPort, maxVid
     return (Array.isArray(raw?.posts) ? raw.posts : []).filter(p => p && typeof p === 'object').map(p => ({
       id: p.id, hash: p.hash ?? null, kind: p.kind ?? null, status: p.status ?? null, date: p.date ?? null,
       title: p.title?.zh || p.title?.en || p.id, series: typeof p.series?.id === 'string' ? { id: p.series.id, order: orderOf(p) } : null,
-      sample: p.sample === true, reviewed: p.reviewed === true }));
+      sample: p.sample === true, reviewed: isReviewed(p, 'post') }));
   }
 
   /**
