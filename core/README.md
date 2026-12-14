@@ -5,7 +5,7 @@
 - `data/activity.json`：GitHub 上的公開活動（機器產生，見「最近在做什麼」）
 - `data/posts.json`＋`posts/<id>.<lang>.md`：文章的清單與正文；`data/log.json`：手寫的日誌（見「主題、文章、日誌」）
 - `core/site.js`：讀內容、雙語、經歷、Gallery、開啟作品、預覽短片、捲動位置（沒有樣式）
-- `core/gallery.js`、`core/journey.js`、`core/preview.js`、`core/activity.js`、`core/posts.js`、`core/columns.js`、`core/log.js`、`core/topics.js`、`core/markdown.js`、`core/games.js`、`core/travel.js`、`core/dev-mode.js`：上面用到的純邏輯（不碰畫面，`node --test` 測得到）
+- `core/gallery.js`、`core/journey.js`、`core/preview.js`、`core/activity.js`、`core/posts.js`、`core/columns.js`、`core/log.js`、`core/topics.js`、`core/markdown.js`（程式碼上色在 `core/highlight.js`：TypeScript/JavaScript、Java、C#、C/C++、Python、Rust，其他語言不上色）、`core/games.js`、`core/travel.js`、`core/dev-mode.js`：上面用到的純邏輯（不碰畫面，`node --test` 測得到）
 - 根目錄的 `*.html`＋`layout/`：網站唯一的版面（2026-12-07 定案），只有畫面，內容一律從 core 拿；八種主題見下面「版面與主題」
 
 ```js

@@ -790,6 +790,16 @@ a.post-card:hover .post-title { color: var(--acc-t); }
 .prose code { font-family: var(--mono); font-size: .88em; padding: .12em .4em; border-radius: 6px; background: var(--soft); }
 .prose pre { margin-left: 0; margin-right: 0; padding: 16px 18px; border-radius: var(--r-sm); background: var(--soft); overflow-x: auto; line-height: 1.6; }
 .prose pre code { padding: 0; background: none; font-size: 14px; overflow-wrap: normal; }
+/* 程式碼上色（core/highlight.js 切出的 .tok-<kind>）：晚上一套、白天一套，只求分得出種類；主題不另外換 */
+.md-code { --tk-kw: #d4a5ff; --tk-str: #a5d98c; --tk-com: #8b8e98; --tk-num: #ffab70; --tk-type: #ffd479; --tk-fn: #82b8ff; --tk-meta: #6fd6e8; }
+:root[data-theme="light"] .md-code { --tk-kw: #8a2fc4; --tk-str: #2d7a2a; --tk-com: #6f717a; --tk-num: #b3500f; --tk-type: #8a5a00; --tk-fn: #1f5fc8; --tk-meta: #0a7487; }
+.md-code .tok-kw { color: var(--tk-kw); font-weight: 600; }
+.md-code .tok-str { color: var(--tk-str); }
+.md-code .tok-com { color: var(--tk-com); font-style: italic; }
+.md-code .tok-num { color: var(--tk-num); }
+.md-code .tok-type { color: var(--tk-type); }
+.md-code .tok-fn { color: var(--tk-fn); }
+.md-code .tok-meta { color: var(--tk-meta); }
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
 .prose img { border-radius: var(--r-sm); height: auto; }
 /* column diagrams (assets/columns/<series>/*.svg) and post diagrams named ink-*.svg (assets/posts/<id>/ink-*.svg) are drawn dark-on-transparent; in the dark theme flip lightness and keep the hues */
