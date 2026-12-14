@@ -1,124 +1,71 @@
-A dozen researchers with no memory start work at the same time, and every one of them produces numbers. The problem is not how the numbers are computed; it is how they are recorded, so that nobody overwrites someone else's at merge time, and nobody three months later cites a number that has long been voided.
+A dozen researchers with no memory start work at the same time, and each produces numbers. The question is how to record them so that nobody overwrites someone else's at merge time, and nobody three months later cites a number that was already voided.
 
-This post is about the research ledger: a set of folders, fixed file names, and rules about who may write which file. It is what makes the [validation ladder](post:col-qv-1-ladder) workable: the ladder says "what fails is cut"; the ledger makes sure "cut" stays on record and is not redone by the next session.
+This post is about the research ledger: a set of folders, fixed file names, rules for who may write which file, and one git worktree per route.
 
-(As usual: no strategy content; the strategy names, instruments and parameters in the ledger do not appear here. The structure was drafted by an AI session, revised by me line by line, and finalised by me; the code was written by AI sessions and accepted by me.)
+Background for anyone new here. This is my own personal quant research platform; its subject is how to reject an idea, it claims no strategy is profitable, and the strategy names, instruments and parameters in the ledger never appear here. The researchers are Claude Code sessions, not people: a session has no memory and reads files from zero at every start; several run at once; like a person it is tempted by a good-looking number, but it cannot even remember how many times it has tried. The previous post's [validation ladder](post:col-qv-1-ladder) says "what fails is cut"; the ledger makes sure "it was cut" stays on record and is not redone by the next session. The structure was drafted by an AI session and revised line by line and settled by me; the code was written by AI sessions and accepted by me.
 
 ## The problem
 
-The researchers in this project are Claude Code sessions. Three of their properties decide what the ledger looks like:
+On 15 September 2026 the research was re-cut into 14 routes (later 18), and the same day two sessions nearly overwrote each other in the main project folder. The ledger has to solve three things at once: handover (how far the last run got, why a variant was cut), isolation (two sessions must not write the same file), and counting (the number of attempts cannot be denied).
 
-- **No memory.** Every start is a cold read of the files. Where the last session got to, and why it cut a variant, did not happen unless it is in a file.
-- **Many at once.** On 2026-09-15 the research was re-cut into 14 routes (18 later), with several running at the same time. On that same day two sessions in the main project folder nearly overwrote each other.
-- **Tempted by results.** Like people, a session that sees a nice number wants to try one more. But a person at least remembers how many times they tried.
+## What was mine to decide
 
-So the ledger has to solve three things at once: handover, isolation, counting.
+| Approach | Cost |
+|:--|:--|
+| One shared folder and a naming convention | Simplest; a convention is kept by people and not checkable by a program, and a collision is found after the fact |
+| An experiment-tracking database (MLflow and the like) | Easy to query; one more store to lock, back up and align with git, and merging a route means tracking separately which rows are its |
+| The folders are the ledger: fixed layers and file names, one worktree and branch per route, numbers written by the program, the full table regenerated | Everything in git and a merge is a branch merge; the structure must be designed first, there are many rules, and querying is weak |
 
-## The options compared
+I took the third, for one reason: git is the only memory these sessions share, and anything outside git does not exist for the next session.
 
-**1. One shared folder and a naming convention.** The simplest. But a convention is kept by people, and a session is not a person; a convention cannot be checked by a program, and two sessions writing the same file is only discovered afterwards.
+Mine: the four-layer structure, who writes which file, numbers written only by the program, handover only via committed state files, merges done by me. Carried over: the worktree isolation is the same as in another project of mine ([one worktree per agent](post:one-worktree-per-agent)); layers and fixed file names are the usual shape of data management in scientific projects. By AI: drafting the contract, the worktree-creation script, the code by which the core writes the ledger.
 
-**2. An experiment-tracking database** (the MLflow kind). Numbers in one place, easy to query. But it is one more thing to lock, back up and keep aligned with git; a record a session writes to the database has no natural correspondence to the code it commits. When a route is merged, which rows in the database belong to it has to be recorded separately.
+## What I did
 
-**3. The folders are the ledger: fixed layers, fixed file names, one route per git worktree and branch, numbers written by the program and never by hand, a full table regenerated from the numbers.** Everything is in git, and a merge is a branch merge; but the structure has to be designed up front, and there are many rules.
-
-The usual choice is 1 or 2. I chose 3 for one reason: **git is the only memory these sessions share.** Anything not in git does not exist for the next session.
-
-## The decision: four layers, fixed names, numbers written by the program
+### Four layers, fixed names, numbers written by the program
 
 [![The four layers of the research ledger: route, cell, strategy, variant, with each layer's fixed file names, how an id is composed, and who writes which file](assets/posts/col-qv-3-research-ledger/ink-ledger.en.svg)](assets/posts/col-qv-3-research-ledger/ink-ledger.en.svg)
 
-### Four layers
+Four layers. A route is one market type times one direction; its folder holds an outline, a state machine (what is next, what is blocking), an append-only log, the single outward-facing conclusion file, and change requests for the core. A cell is one market (a set of instruments) times one timeframe, not a single instrument, because a single instrument's result is too easily carried by one trade. A strategy is one mechanism hypothesis; its opening report has eight fixed chapters, and the first must state "where this is expected to fail". A variant is one fix or one scope change, each with its own spec file. Ids compose by layer, route-cell-strategy-variant, so an id read aloud tells you its layer and its parent.
 
-- **Route**: one market type times one direction. A route folder holds the outline (hypothesis seeds, budget), a state file (what is next, what it is blocked on), an append-only log, the single external conclusions file, and the change requests to the core.
-- **Cell**: one market (a set of instruments) times one timeframe. **Never a single instrument**: that was changed in the 09-15 round, because a single-instrument result is too easily carried by one trade.
-- **Strategy**: one mechanism hypothesis. The study report opened for it has eight fixed chapters, and the first must state "where this is expected to fail".
-- **Variant**: one repair (of a named defect) or one change of scope (a different instrument set, timeframe or venue). One spec file per variant.
+Who writes which file is deliberately asymmetric. The route session writes the outline, cell descriptions, research reports, log, conclusion, spec files and change requests, only inside its own route folder, never the core, never another route. The core program writes the variant ledger (registering variants, computing spec hashes, counting trials), a manifest in every result folder, the full table, the board and the sealed-exam record. The rule file is blunt: every number in a report must come from a result file; do not hand-write numbers.
 
-An id is composed by layer: route-cell-strategy-variant, and the full table's primary key adds a stage. Read an id aloud and you know which layer it is on and who its parent is.
+Numbers may not be written by hand because a session has no "slip of the hand", only "follow the document" and "the document does not say, so guess". If numbers could be hand-written it would copy what it saw, and at that moment the number detaches from the spec, core version and data fingerprint that produced it. Every row the program writes carries those three.
 
-### Who writes which file
+Two supporting pieces. Spec freeze: when a variant's spec file is saved, the core computes a hash into the variant ledger; a variant must be frozen before the sealed exam, and after that changing one character breaks the hash and the exam function refuses. Regenerated full table: one row is one variant's result at one gate; it is not a spreadsheet anyone maintains, but is regrown each time by the core's check command from the variant ledgers and result files, 294 rows across the 5 completed routes. To change it, change what produces it.
 
-This is the heart of the design, and it is deliberately asymmetric:
+### One worktree per route
 
-- **The route session writes**: outline, cell descriptions, study reports, logs, conclusions, spec files, change requests. Only inside its own route folder; never the core, never the contract, never another route.
-- **The core (the program) writes**: the variant ledger (registering variants, hashing specs, counting trials), each result folder's manifest, the full table, the board, the sealed-exam record. The rule file is blunt: every number in a report must come from a result file; **do not write numbers by hand**.
+Isolation rests on the file system as well as on rules: each route runs in its own git worktree on its own branch, named after the route. The research-specific parts:
 
-Why may a person not write numbers? Because a session has no notion of "a slip"; it has only "follow the document" and "the document does not say, so guess". If numbers could be written by hand, it would copy the number it saw, and at that moment the number would come loose from the spec, the core version and the data fingerprint that produced it. In a program-written ledger, every row carries all three.
+- A script creates the worktree: the virtual environment is a link back to the main project, the config is copied with a shared cache directory added (several routes use the same data, so the cache is computed once). Removal also goes through the script; deleting the folder directly takes the main project's virtual environment behind the link with it, which happened.
+- At most 4 open at a time, for machine load. Close one before opening the next.
+- Route sessions only commit, never merge. I merge, always `--no-ff`, after checking the diff touches only that route's folder; anything outside is sent back.
+- Only one session at a time may do core work in the main project folder.
 
-### Spec freezing
+Start and finish are checklists, not judgement. Seven start steps: is the core version present, is the branch right (if not, stop), was anything left half-done, does every cell, strategy and spec file the state file names still exist, merge trunk in, run the core's fast self-check (red means requests only, no research), did the core change numbers (if so, recompute the affected variants first). The last message at finish has a fixed structure: what was done, where the route stands, what awaits a decision, which prompt to paste next time; then commit, no merge. Whatever was said in conversation is invisible to the next session, so handover recognises only committed state files.
 
-The moment a variant's spec file is saved, the core computes a hash and records it in the variant ledger. To sit the sealed exam, the variant must first be frozen; change one character of the spec after that and the hash no longer matches, and the exam function refuses. This is the other half of "the token can only be minted inside the exam function" from [the ladder post](post:col-qv-1-ladder): the token is bound to the hash, not the file name.
+Pruning is also accounted for: no Cartesian product (every instrument × every timeframe × every parameter) is allowed, heuristic pruning is, but every cut goes into the state file's pruning list with a reason. The budget lives there too: roughly cells × strategies = 7 per route, 3 to 5 rounds per strategy, 10 to 20 leaves per route; when it is spent, the route closes.
 
-### The full table is regenerated, not maintained
+## How far it is verified
 
-One row of the full table is "one variant at one stage". It is not a spreadsheet someone maintains; the core's check command regrows it from the variant ledgers and result files every time. The 5 completed routes come to 294 rows. To ask "which variants stopped at gate 2", query this table; to change it, change what generates it.
+- Clean-worktree bit-for-bit rerun: when a route closes, its last commit is rerun in full in a new worktree with an empty cache and the result files are compared. The risk-and-position tooling line did this once in November: 191 files in the main comparison identical bit for bit; 13 other files differed only in one provenance key (which worktree computed it), with no difference in numbers. This step answers "are the numbers the conclusion cites really what this spec and this core version produce"; a cell cached under an old list, or a hand-edited number, would be caught.
+- Completeness gate: before close, the core checks that every variant either has a stage record or a reason in the pruning list; the conclusion may cite only numbers present in result files; only a state of "closed" is allowed to merge.
 
-## One route, one worktree
+Not verified:
 
-Isolation does not rest only on "the rules say no"; it also rests on the file system: every route runs in its own git worktree, on its own branch, named after the route code. This is the same practice as in another project of mine ([one worktree per agent](post:one-worktree-per-agent)), with a few research-specific additions:
+- The bit-for-bit rerun was done in full once, on one tooling line; the 5 strategy routes closed with the completeness check, not an empty-cache full rerun.
+- "At most 4 at a time" is a load heuristic; the difference between 4 and 6 was never measured.
+- Spec files are still written by sessions; if a session puts the wrong thing in one (a parameter hard-coded to a value seen in results), the ledger cannot stop it, and only the ladder's neighbourhood scan can show it indirectly.
 
-- A script creates the worktree: the virtual environment is a link back to the main project (no reinstall); the settings file is copied with a shared cache directory added (several routes use the same data, so the cache is computed once); all worktrees sit under one root. Removal also goes through a script: deleting the folder directly takes the main project's virtual environment behind the link with it, which has happened.
-- **At most 4 at a time.** Set on 7 October, for machine load, not theory. Close one, then start the next in the queue.
-- **A route session commits; it never merges.** I merge, always with `--no-ff`, after checking that the diff touches only that route's folder; anything beyond is sent back.
-- Only one session at a time may work on the core in the main project folder. This rule was added after the near-overwrite on 09-15.
+## Costs and what is not done
 
-### The checks at every start, and the handover at every close
-
-A session has no memory, so start and close are checklists, not judgment.
-
-At start, in order: does the core version exist; is the branch right (if not, stop and change nothing); is there a half-finished job from last time; does every cell, strategy and spec file named in the state file still exist; merge the trunk in; run the core's quick self-test (red means no research, only a change request); did the core change any numbers (if so, recompute the affected variants first). All seven green before any work.
-
-The last message at close has a fixed structure too: what was done (which gate each variant reached, which commits), where the route stands (how many cells, strategies, how much budget used), what is waiting for a decision, and which prompt to paste next time. Then commit, no merge.
-
-Handover recognises only committed state files. What was said in a conversation is invisible to the next session, so it does not count.
-
-### Pruning is recorded too
-
-The rules forbid a Cartesian product (every instrument × every timeframe × every parameter); heuristic pruning is allowed, but every cut goes into the state file's pruning list with a reason. The budget lives there as well: per route, roughly cells times strategies equals 7, 3 to 5 rounds per strategy, 10 to 20 leaf nodes for the whole route. When the budget is spent the route closes; it is not topped up.
-
-## How I knew it was right
-
-**A bit-for-bit rerun in a clean worktree.** When a route closes, its final commit is rerun in full in a fresh worktree with an empty cache, and the result files are compared. The risk-and-sizing tooling line did this on 27 November: 191 files in the main comparison, numbers bit-identical; 13 further files differed, and the only difference was one provenance key (recording which worktree computed it), with no difference in numbers.
-
-This step answers the question "are the numbers the conclusions file cites really what this spec and this core version produce today". A cell lurking in the cache from an old quarantine list, or a number someone edited by hand, is caught here.
-
-**The integrity gate.** Before closing, the core checks: every variant either has a stage record or a reason in the pruning list; the conclusions file cites only numbers present in result files; the state must be "closed" before a merge is allowed.
-
-## Consequences
-
-What it bought:
-
-- Merging a route is merging a branch; no separate work to find "where this route's numbers are".
-- Any number can be traced up: which variant, which spec (hash), which core version, which data (fingerprint).
-- "How many times did you try" cannot be denied; the ledger records it automatically.
-
-What it cost:
-
-- Structure before research. The whole of 09-15 went into re-cutting the routes and revising the contract; no numbers were run.
-- Many rules. In the rehearsal, six simulated scenarios each listed 16 to 20 places where "a reader gets stuck here", and that round fixed nothing but documents.
-- Fixed file names plus fixed chapters are dull to write. The dullness is deliberate: a reader with no memory needs to find the same kind of thing in the same place every time.
-
-## Not yet verified
-
-- The bit-for-bit rerun has been done in full exactly once, on one tooling line. The 5 strategy routes went through the core's integrity check at close, not a full empty-cache rerun.
-- "At most 4 at a time" is an empirical load figure; the difference between 4 and 6 was never measured.
-- The variant ledger is written by the core, but the spec files are still written by the session; if a session puts the wrong thing in a spec (say, hard-coding a parameter to a value it saw in a result), the ledger cannot stop it, and only the ladder's neighbourhood scan can show it indirectly.
-
-## What a senior engineer would ask
-
-**Isn't this just MLflow plus git?**
-There is overlap in function. The difference is "the only truth is in git": no second store to synchronise, and a merge is a merge. The price is weak querying; comparing across routes means regenerating the full table first.
-
-**Why not let the sessions merge?**
-Because the merge is the only action that touches other people's work. A diff that oversteps (another route, the core) is only visible before the merge.
-
-**A route session may not read the core's source. How does it debug?**
-It does not. It may read only the API document; on a core problem it files a change request with a minimal reproduction and does something else. That is the subject of [the next post](post:col-qv-4-change-requests).
-
-**Did you invent this structure?**
-Not the layers and fixed names; data management in scientific projects looks like this. "Only the program writes numbers", "handover recognises only committed state", and "the spec hash is bound to the sealed exam" were added for researchers with no memory, and I have not seen the whole set elsewhere.
+- Structure before research: the day the routes were re-cut went on the contract, with no numbers run.
+- Many rules: in the rehearsal, six simulated scenarios each listed 16 to 20 points where the reader gets stuck; that round fixed documents only.
+- Fixed file names plus fixed chapters are dull to write, but a reader with no memory needs the same thing in the same place every time.
+- Weak querying; a cross-route comparison needs the full table regenerated first.
+- Route sessions may not read the core's source, so they do not debug; a core problem means a request with a minimal reproduction, then other work.
 
 ## Next
 
-The ledger governs a route's own numbers. What happens when a route hits a problem in the core, where it may not fix anything and may only file a request, is [the next post](post:col-qv-4-change-requests).
+The ledger governs a route's own numbers. What a route does when it hits a problem in the core, forbidden to fix it and allowed only to file a request, is the [next post](post:col-qv-4-change-requests).

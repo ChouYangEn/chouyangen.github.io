@@ -828,8 +828,8 @@
       "status": "published",
       "title": { "zh": "收成一套系統：給別人用的工具鏈", "en": "Bringing it together: a toolchain for other people to use" },
       "summary": {
-        "zh": "五個專案排在一起像一條工具鏈，但只有一半是真的依賴。這篇分清楚哪些真的接在一起、別人現在能用什麼、這一年留下的八條做法，和還沒還的驗證欠帳。",
-        "en": "Side by side the five projects look like one toolchain, but only half of that is real dependency. What is really connected, what others can use today, eight practices the year left behind, and the verification debt still owed."
+        "zh": "五個專案排在一起像一條工具鏈，但只有一半是真的依賴。這篇分清楚哪些真的接在一起、別人現在能用什麼、這一年留下的七條做法，和還沒還的驗證欠帳。",
+        "en": "Side by side the five projects look like one toolchain, but only half of that is real dependency. What is really connected, what others can use today, seven practices the year left behind, and the verification debt still owed."
       },
       "date": "2026-12-07",
       "updated": "2026-12-14",
@@ -1639,8 +1639,8 @@
         "en": "A platform, a zero-dependency SDK, and four repos from two colleagues"
       },
       "summary": {
-        "zh": "對外只有一個零相依的 SDK（0.16.0，獨立 repo、vendored wheel）、同事的程式在自己的進程裡跑、換版要過閘門；precheck 四種話、⓪ 參考分頁、整理配方、隨附步驟；以及我實際上怎麼幫兩位同事把四個 repo 接上來。",
-        "en": "One zero-dependency SDK as the only outward surface (0.16.0, its own repo, a vendored wheel), colleagues' code running in its own process, a version gate on every update; the four precheck sentences, the ⓪ reference tab, tidying recipes, companion steps; and how I actually got two colleagues' four repos connected."
+        "zh": "對外只有一個零相依的 SDK，同事的程式在自己的進程裡跑，換版要過三關；以及我怎麼用示範 commit 與小 PR 把兩位同事的四個 repo 接上來，新舊報表數字一致。",
+        "en": "One zero-dependency SDK as the only outward surface, colleagues' code running in its own process, a three-check gate on every version change; and how I connected two colleagues' four repos with demonstration commits and small PRs, with old and new reports agreeing."
       },
       "date": "2026-11-25",
       "updated": "2026-12-14",
@@ -1719,8 +1719,8 @@
         "en": "One person, many agents: where the rules live, who may merge, how to know nothing broke"
       },
       "summary": {
-        "zh": "主分支 1,775 筆提交、約 97% 帶 AI 共同作者標記（2026-12-11）；架構、取捨與驗收由我負責。規矩寫在 repo 裡、65 份決策紀錄、234 條口頭決定、工作包與交接卡、平行 worktree 與只有我做的合併、99 支驗證腳本與「項數不能變少」的基準線、合併後煙霧測試抓到 60／64 回歸、最終篩檢修掉一個 SQL 注入。",
-        "en": "1,775 commits on main, about 97% with an AI co-author trailer (2026-12-11); the architecture, trade-offs and acceptance are mine. Rules kept in the repo, 65 decision records, 234 spoken decisions, work packages and handoff cards, parallel worktrees with merges done only by me, 99 validation scripts and a baseline whose check count may not drop, a post-merge smoke test that caught a 60-of-64 regression, and a final screening that removed a SQL injection."
+        "zh": "主分支約 97% 的提交帶 AI 共同作者標記；架構、取捨與驗收由我負責。規矩寫在 repo 裡、決策只增不改、工作包與交接卡、合併只有我做、驗證的項數不能變少。",
+        "en": "About 97% of commits on main carry an AI co-author trailer; the architecture, trade-offs and acceptance are mine. Rules kept in the repo, append-only decisions, work packages and handoff cards, merges done only by me, and a validation check count that may not drop."
       },
       "date": "2026-10-23",
       "updated": "2026-12-14",
@@ -1808,8 +1808,8 @@
         "en": "Rebuilding a lab server around a single entry: the design is done, the rebuild is not"
       },
       "summary": {
-        "zh": "單一入口、多層來源圍籬、後端只聽本機；應用層的兩道門（IP 圍籬、一個角色一把密碼）與對所有角色關閉的破壞性 SQL；機密只放設定檔；13 步重架收成 5 個會自己重查的階段；踩過的六件事（80 埠白名單無效、驗證順序、三處白名單、完成標記、七階段還原、定期檢查表）；20 章的交接書。也照實寫進度：設計與交接做完了，正式機上的重架與備份還原驗證還在進行。",
-        "en": "One entry, layered source filtering, backends on localhost only; the application layer's two doors (an IP fence, one password per role) and destructive SQL closed for every role; secrets only in config files; a 13-step rebuild folded into 5 stages that re-check themselves; six things learned the hard way (a useless allowlist on port 80, verification order, three allowlists, completion markers, a seven-stage restore, a periodic checklist); a 20-chapter handoff book. And, stated plainly, where it stands: the design and the handoff are done; verifying the rebuild and a backup-and-restore on the production machine is still in progress."
+        "zh": "單一入口、三道來源圍籬、後端只聽本機；應用層兩道門與對所有角色關閉的破壞性 SQL；13 步重架收成 5 個會自己重查的階段；20 章交接書。設計與交接做完了，正式機上的重架與備份還原驗證還在進行。",
+        "en": "One entry, three source fences, backends on localhost only; two doors in the application layer and destructive SQL closed for every role; a 13-step rebuild folded into 5 self-checking stages; a 20-chapter handoff book. Design and handoff are done; verifying the rebuild and a backup-and-restore on the production machine is still in progress."
       },
       "date": "2026-12-04",
       "updated": "2026-12-14",
@@ -1850,8 +1850,8 @@
           "en": "Take the second approach: three fences, the host firewall, the reverse proxy's source allowlist and an optional source check in the application; the network layer decides whether you can connect and the account layer decides who you are; secrets live only in config files kept out of version control, and documents list only variable names; services are supervised as system services. The 13-step rebuild is folded by an ops tool into 5 fixed stages that re-verify earlier stages live before each step, with idempotent actions, third-party installers pinned by SHA-256 and automatic rollback on failure. A migration follows an order in which the old machine is kept offline as the way back, with no upgrades along the way."
         },
         "consequences": {
-          "zh": "有的：20 章的交接書（13 條設計決策、51 題 FAQ、4 則事件紀錄）、一頁一步的導覽、獨立審查的 40 項發現逐項列處置。還在進行的：在正式機上驗證重架，以及把備份與從備份還原完整走一次；測試實例未部署；起點的事件沒有根因結論。另一個自用的服務控制平面採同一組原則，但它沒有部署在這台伺服器上。",
-          "en": "In place: a 20-chapter handoff book (13 design decisions, 51 FAQ entries, 4 incident records), a one-step-per-page guide, and 40 findings from an independent review each listed with a disposition. Still in progress: verifying the rebuild on the production machine, and running a backup and a restore from it end to end; the test instance is not deployed; the incident at the start has no root-cause conclusion. A separate personal service control plane follows the same principles, but it is not deployed on this server."
+          "zh": "有的：20 章的交接書（13 條設計決策、51 題 FAQ、4 則事件紀錄）、一頁一步的導覽、獨立審查的 40 項發現逐項列處置。還在進行的：在正式機上驗證重架，以及把備份與從備份還原完整走一次；測試實例未部署；起點的事件沒有根因結論。",
+          "en": "In place: a 20-chapter handoff book (13 design decisions, 51 FAQ entries, 4 incident records), a one-step-per-page guide, and 40 findings from an independent review each listed with a disposition. Still in progress: verifying the rebuild on the production machine, and running a backup and a restore from it end to end; the test instance is not deployed; the incident at the start has no root-cause conclusion."
         },
         "evidence": [
           {
@@ -2150,10 +2150,7 @@
       "topics": ["code"],
       "tags": ["entity resolution", "string matching", "Python", "union-find"],
       "langs": ["zh", "en"],
-      "refs": {
-        "projects": [],
-        "posts": ["col-er-2-ladder", "col-er-4-patent-bucketing", "col-er-8-what-i-later-learned"]
-      },
+      "refs": { "projects": [], "posts": ["col-er-4-patent-bucketing"] },
       "series": { "id": "entity-resolution", "order": 1 },
       "adr": {
         "context": {
@@ -2227,10 +2224,7 @@
       "topics": ["code", "ai"],
       "tags": ["entity resolution", "LLM", "cache", "Python"],
       "langs": ["zh", "en"],
-      "refs": {
-        "projects": ["string-toolkit"],
-        "posts": ["col-er-1-rules", "col-er-5-na-refilling", "col-er-6-231-billion", "col-er-3-library"]
-      },
+      "refs": { "projects": ["string-toolkit"], "posts": ["col-er-6-231-billion"] },
       "series": { "id": "entity-resolution", "order": 4 },
       "adr": {
         "context": {
@@ -2318,10 +2312,7 @@
       "topics": ["code"],
       "tags": ["entity resolution", "library design", "null handling", "compatibility", "Python"],
       "langs": ["zh", "en"],
-      "refs": {
-        "projects": ["string-toolkit"],
-        "posts": ["col-er-2-ladder", "col-er-7-why-authority-is-hard", "col-er-8-what-i-later-learned"]
-      },
+      "refs": { "projects": ["string-toolkit"], "posts": ["col-er-8-what-i-later-learned"] },
       "series": { "id": "entity-resolution", "order": 7 },
       "adr": {
         "context": {
@@ -2397,8 +2388,8 @@
         "en": "107 variants, 1 through all seven gates: a validation ladder with the conditions fixed in advance"
       },
       "summary": {
-        "zh": "一次掃很多策略，光靠運氣就會出現贏家。個人量化研究平台用七關階梯來否決想法：0 立案、1 基準、2 診斷、3 穩健、4 全史樣本外、5 封存考、6 裁決，每一關的門檻事先寫死；每一次挑選自動計入試驗次數；封存考一個血統只考一次、憑證只在考試函式裡鑄得出來、先標已用再跑；加上隨機進場對照。107 個變體登記，62 個停在基準關；走完七關的 1 個只列為紙上觀察。不寫策略規則，也不宣稱任何策略能獲利。",
-        "en": "Scan many strategies at once and luck alone produces winners. A personal quant research platform rejects ideas with a seven-gate ladder: 0 registration, 1 baseline, 2 diagnosis, 3 robustness, 4 full-history out-of-sample, 5 sealed exam, 6 verdict, each threshold fixed in advance; every selection counts as a trial automatically; the sealed exam is one per lineage, its token minted only inside the exam function and marked used before it runs; plus a random-entry control. 107 variants registered, 62 stopped at the baseline gate; the 1 that went through all seven is on paper watch only. No strategy rules are given, and no strategy is claimed to be profitable."
+        "zh": "一次掃很多策略，光靠運氣就有贏家。七關階梯否決想法：門檻事先寫死、沒過就剪、每次挑選計入試驗次數、封存考一血統一考且先標已用再跑。107 個變體登記、62 個停在基準關、走完七關 1 個，只列紙上觀察。不寫策略規則，不宣稱獲利。",
+        "en": "Scan many strategies and luck alone yields winners. A seven-gate ladder rejects ideas: thresholds fixed in advance, failures cut, every selection counted as a trial, one sealed exam per lineage marked used before it runs. 107 variants, 62 stopped at baseline, 1 passed all seven, paper watch only. No strategy rules, no profit claim."
       },
       "date": "2026-09-15",
       "updated": "2026-12-14",
@@ -2471,8 +2462,8 @@
         "en": "The only positive cell did not exist: autopsy of a false positive, and a new backtest core compared bit for bit"
       },
       "summary": {
-        "zh": "六個測試軸裡唯一為正的一格，拆損益後發現 3 筆交易高於全部 26,214 筆的總和，追到一條被接錯的報價序列；隔離後六軸全負。同一個假陽性 8 月 14 日從快取回來第二次，才有第三道防護。舊引擎有 15 條會改變數字的問題、85 個檔案依賴它，不就地修：新核心先用相容模式逐位元重現舊引擎的 2,148 格，再打開正確語意；之後 14 個版本 41 條變更，13 條會改數字。全量對照的紀錄只到 2.0.0。",
-        "en": "The only positive cell among six test axes: breaking down the profit showed 3 trades making more than the sum of all 26,214, traced to one mis-wired quote series; after quarantine all six axes were negative. The same false positive came back from the cache on 14 August, which is when the third guard was added. The old engine has 15 number-changing problems and 85 dependent files, and is not fixed in place: the new core first reproduces the old engine bit for bit on 2,148 cells in a compatibility mode, then turns on the correct semantics; 14 versions and 41 changes followed, 13 of them changing numbers. The full comparison is on record only up to 2.0.0."
+        "zh": "唯一為正的一格拆損益後，3 筆交易高於全部 26,214 筆的總和，追到一條接錯的報價；隔離後六軸全負，同一假陽性從快取回來第二次才加快取指紋。舊引擎 15 條問題、85 個檔案依賴，不就地修：新核心先逐位元重現 2,148 格，再打開正確語意。全量對照紀錄只到 2.0.0。",
+        "en": "In the only positive cell, 3 trades beat the sum of all 26,214; the cause was a mis-spliced quote. Quarantined, all six axes went negative; the cache fingerprint came only after the same false positive returned. The old engine had 15 problems and 85 dependants, so a new core first reproduced 2,148 cells bit for bit, then enabled correct semantics. Full parity is recorded up to 2.0.0."
       },
       "date": "2026-08-26",
       "updated": "2026-12-14",
@@ -3330,8 +3321,8 @@
         "en": "Rebuild the big, delta the small: a trading simulator's snapshot protocol and (ts, price) positioning"
       },
       "summary": {
-        "zh": "前端零相依、多分頁、會斷線、K 線走滑動視窗、一局多個 fork——逐欄位同步的狀態樹在這五個限制下一直出事。改成一條規則：開局、seek、切週期、切 fork、重連走 REST 完整快照整個重建，tick 與交易事件走 WS 增量且每則帶 fork；繪圖以 (ts, price) 存、畫的時候才換像素，後端不認識繪圖型別只驗外形；session 以（帳號, 分頁）分格，關分頁有 60 秒寬限、閒置 30 分鐘存檔釋放。列出哪一支測試守哪一條，以及沒量過的重建成本。",
-        "en": "A zero-dependency frontend, multiple tabs, dropped connections, bars in a sliding window and several forks per session: a field-by-field synchronised state tree kept breaking under these five constraints. The replacement is one rule: open, seek, timeframe switch, fork switch and reconnect rebuild from a full REST snapshot, while ticks and trade events arrive as WS deltas tagged with their fork; drawings are stored as (ts, price) and converted to pixels only at paint time, and the backend validates only their shape. Sessions are keyed by (account, tab), with a 60-second grace on tab close and a 30-minute idle save-and-release. Which test guards which rule, and the rebuild cost that was never measured."
+        "zh": "前端零相依、多分頁、會斷線、K 線走滑動視窗、一局多個 fork，逐欄位同步的狀態樹一直出事。改成一條規則：開局、seek、切週期、切 fork、重連走 REST 完整快照整個重建，tick 與交易事件走 WS 增量且帶 fork；繪圖以 (ts, price) 存；session 以（帳號, 分頁）分格。每條規則對一支測試；重建成本沒量。",
+        "en": "A zero-dependency frontend, multiple tabs, dropped connections, a sliding bar window and several forks kept breaking a field-by-field state tree. One rule instead: open, seek, timeframe and fork switches and reconnect rebuild from a full REST snapshot; ticks and trade events are WS deltas tagged with their fork; drawings are stored as (ts, price); sessions are keyed by (account, tab). One test per rule; rebuild cost unmeasured."
       },
       "date": "2026-09-12",
       "updated": "2026-12-14",
@@ -3354,8 +3345,8 @@
         "en": "A bar is only four numbers: tick-path iron rules, three timeframes and slippage that is always against you"
       },
       "summary": {
-        "zh": "同一根 K 裡停損與停利都碰得到時誰先觸發？歷史資料沒有答案，模擬器卻必須給一個可重現的答案。把一根 base K 展開成 tick 路徑的五條不變量（起點 open、終點 close、極值剛好碰到、全程不出區間），直接K收與快速收斂走寫死順序的真實極值、虛擬震盪才走合成隨機；2026-10-29 拿掉 35% 翻轉的修正與根因；source、base、timeframe 三個週期為什麼要拆開、為什麼練習 K 數不能用除的（90 根 vs 122 根）；滑價公式與方向、小數位不准猜；回合與暫停語意。每一條鐵律對到一支測試。",
-        "en": "When both the stop and the target are reachable inside one bar, which fires first? The data has no answer, yet the simulator must give a reproducible one. The five invariants of expanding a base bar into a tick path (starts at open, ends at close, touches both extremes exactly, never leaves the range); direct close and fast convergence walk the real extremes in a fixed order while only virtual wobble is synthetic and random; the 2026-10-29 fix that removed a 35% order flip, and its root cause; why source, base and timeframe must be separate and why practice-bar counts cannot be divided out (90 bars vs 122); the slippage formula and direction, and why decimals must not be guessed; rounds and the meaning of pause. Every rule is mapped to a test."
+        "zh": "同一根 K 裡停損與停利都碰得到時誰先觸發，歷史資料沒有答案，模擬器要給可重現的答案。一根 K 展開成 tick 路徑的五條不變量；直接K收與快速收斂走寫死順序的真實極值，只有虛擬震盪合成隨機；source、base、timeframe 三個週期拆開、練習 K 數不能用除的；滑價永遠不利。每條鐵律對一支測試。",
+        "en": "When both stop and target are reachable in one bar, history has no answer and the simulator must give a reproducible one. Five invariants for expanding a bar into a tick path; direct close and fast convergence walk the real extremes in a fixed order, only virtual wobble is synthetic; source, base and timeframe split, with practice-bar counts never computed by division; slippage always adverse. One test per rule."
       },
       "date": "2026-08-09",
       "updated": "2026-12-14",
@@ -3375,8 +3366,8 @@
         "en": "Registries as plain objects, tests as the compiler: three registries and the 4-step wizard"
       },
       "summary": {
-        "zh": "「這個設定只有一個面板改得到」不是功能沒做，是同一份清單手抄了兩份、漏了一邊。零相依前端把 66 支工具、19 個設定、30 個幾何判斷各收成一張可以被 node 載入的註冊表，工具列、精靈、文件從它推導；settings_test 在註冊表、index.html 與後端 DEFAULT_SETTINGS 三方之間做九項比對，tool_export_test 對匯出去向、docs_links_test 擋幻影文件。2026-10-29 的 4 步精靈（第 3 步照模式過濾、第 4 步只讀開局面板）與手機版一次一塊、圖永遠不卸載。沒做的：輸入框仍手放、83 個 inline 事件、幾何仍在前端。",
-        "en": "A setting reachable from only one panel is not a missing feature; it is the same list copied by hand twice with one entry missing. The zero-dependency frontend folds 66 tools, 19 settings and 30 geometry judgements into three registries that node can load, and derives the toolbar, the wizard and the docs from them; settings_test runs nine comparisons between the registry, index.html and the backend's DEFAULT_SETTINGS, tool_export_test checks export destinations, and docs_links_test blocks phantom docs. The 4-step wizard of 2026-10-29 (step 3 filtered by mode, step 4 reading only the opening panel) and the mobile layout that shows one block at a time and never unmounts the chart. Not done: inputs still hand-placed, 83 inline handlers, geometry still in the frontend."
+        "zh": "「這個設定只有一個面板改得到」是同一份清單手抄了兩份、漏了一邊。零相依前端把 66 支工具、19 個設定、30 個幾何判斷各收成一張 node 載得進的註冊表，工具列、精靈、文件從它推導；settings_test 在註冊表、index.html、後端之間做九項比對。4 步精靈與手機版一次一塊。輸入框仍手放、幾何仍在前端。",
+        "en": "\"This setting can only be changed in one panel\" came from one list hand-copied twice with one side missing. The zero-dependency frontend collects 66 tools, 19 settings and 30 geometry functions into registries node can load; toolbar, wizard and docs derive from them, and settings_test runs nine checks across registry, index.html and backend. A 4-step wizard and a one-block-at-a-time mobile view. Inputs still hand-placed; geometry still in the frontend."
       },
       "date": "2026-10-29",
       "updated": "2026-12-14",
@@ -3503,8 +3494,8 @@
         "en": "A close-of-bar signal cannot fill before the close: three execution modes, and why the default is the most conservative"
       },
       "summary": {
-        "zh": "系列前傳。2026-05 以前回測引擎讓收盤訊號在同一根的開盤成交，每個數字都含前視的租金。一個 commit 把成交時點綁到訊號時點：next_open 預設、same_close 只給盤後定價的策略、same_open 標成 WRONG 留作對照；負位移指令也標成未來外洩留著當尺。當時沒有自動化測試、沒有隨機進場對照、重繪型指標沒被擋——這些缺口後來才補。不寫策略內容。",
-        "en": "The prequel. Before May 2026 the backtest engine filled a close-of-bar signal at the same bar's open, so every number carried the rent of look-ahead. One commit tied the fill moment to the signal moment: next_open as the default, same_close only for after-hours at-close strategies, same_open labelled WRONG and kept for comparison; a negative shift instruction was likewise labelled a future leak and kept as a ruler. There was no automated test, no random-entry control, and repainting indicators were not blocked; those gaps were closed later. No strategy content."
+        "zh": "系列前傳。回測引擎曾讓收盤訊號在同一根的開盤成交，每個數字都含前視。一個 commit 把成交時點綁到訊號時點：next_open 預設、same_close 只給盤後定價、same_open 標 WRONG 留作對照。當時沒有自動化測試與隨機進場對照，缺口後來才補。不寫策略內容。",
+        "en": "The prequel. The backtest engine once filled close-of-bar signals at the same bar's open. One commit tied the fill to the signal: next_open default, same_close only for at-close orders, same_open labelled WRONG as a control. No automated tests or random-entry control then; filled in later. No strategy content."
       },
       "date": "2026-05-11",
       "updated": "2026-12-14",
@@ -3567,8 +3558,8 @@
         "en": "How researchers with no memory keep a ledger: route, cell, strategy, variant; numbers written only by the program; one route per worktree"
       },
       "summary": {
-        "zh": "十幾個沒有記憶的 AI session 同時研究，數字怎麼記才不會互相覆蓋、不會三個月後引用到作廢的數字。選的是「資料夾就是帳本」：固定四層與檔名；變體帳由核心寫、規格雜湊凍結、全紀錄表重生成（5 條路線 294 列）；一條路線一個 git worktree 一條分支、只 commit 不合併、開工與收工都是清單；收尾時乾淨 worktree 逐位元重跑（191 檔相同）。不寫策略內容。",
-        "en": "A dozen AI sessions with no memory research at once; how are numbers recorded so they do not overwrite each other, and nobody cites a voided number three months later? The choice was 'the folders are the ledger': four fixed layers and file names; the variant ledger written by the core, specs frozen by hash, the full table regenerated (294 rows over 5 routes); one git worktree and branch per route, commit but never merge, checklists at start and close; a bit-for-bit rerun in a clean worktree at close (191 files identical). No strategy content."
+        "zh": "十幾個沒有記憶的 AI session 同時研究，數字怎麼記才不會互相覆蓋、不會引用作廢的數字。資料夾就是帳本：路線、格、策略、變體四層與固定檔名；數字只准程式寫、規格雜湊凍結、全紀錄表重生成；一條路線一個 worktree、只 commit 不合併。乾淨 worktree 重跑 191 檔逐位元相同。不寫策略內容。",
+        "en": "A dozen memoryless AI sessions research at once; how to record numbers so they neither overwrite each other nor get cited after being voided. The folders are the ledger: route, cell, strategy, variant with fixed names; numbers written only by the program, specs frozen by hash, the full table regenerated; one worktree per route, commit but never merge. A clean-worktree rerun matched 191 files bit for bit. No strategy content."
       },
       "date": "2026-09-21",
       "updated": "2026-12-14",
@@ -3628,8 +3619,8 @@
         "en": "A route may not change the core, only file a request: three roles, a version number that says whether numbers changed, 27 requests into three major versions"
       },
       "summary": {
-        "zh": "多條路線共用一顆核心引擎；量東西的人不能順手改尺。角色隔離加單向流：路線只能追加需求單附最小重現檔、監督 session 用 git show 讀單不 checkout、core 在獨立分支修、獨立審查、雲端全量自檢、--no-ff 合併。版本號第一位＝會改既有數字，變更紀錄機器可讀、程式算出要重算的變體。11 月約 27 張需求單收成 2.0.0／3.0.0／3.1.0；重算 60 多個變體 0 個判決翻轉。不寫策略內容。",
-        "en": "Several routes share one core engine; the person measuring may not adjust the ruler. Role isolation plus a one-way flow: a route may only append a request with a minimal reproduction, the supervising session reads requests with git show without checkout, the core is fixed on its own branch, independently reviewed, fully self-tested in the cloud and merged with --no-ff. The first digit of the version means existing numbers change; changelog entries are machine-readable and a program computes the variants to recompute. In November about 27 requests became 2.0.0, 3.0.0 and 3.1.0; sixty-odd variants recomputed, 0 verdicts flipped. No strategy content."
+        "zh": "多條路線共用一顆核心，量東西的人不能順手改尺。三種角色、單向流：路線只能追加需求單附最小重現檔，監督 session 用 git show 讀單、--no-ff 合併，core 在獨立分支修、獨立審查、雲端全量自檢。版本號第一位＝會改既有數字。27 張單收成三個大版，重算 60 多個變體 0 個判決翻轉。",
+        "en": "Several routes share one core; whoever measures may not adjust the ruler. Three roles, one-way flow: routes only append requests with a minimal reproduction, a supervising session reads them with git show and merges --no-ff, the core is fixed on its own branch with independent review and a cloud full self-test. First version digit means existing numbers change. 27 requests became three major versions; sixty-odd variants recomputed, 0 verdicts flipped."
       },
       "date": "2026-10-07",
       "updated": "2026-12-14",
@@ -3692,8 +3683,8 @@
         "en": "Three labs shut down: old indicators, market hypotheses, the old boundary lab; three negative results, and the three appearances of one false positive"
       },
       "summary": {
-        "zh": "2026-07 到 09 開了三個實驗室、關了三個，全是負結果。老指標實驗室：最強的元濾網輸給大盤買進持有（反優勢），選股贏大盤是前視灌水。市場實驗室：完美預知大盤方向當上限，25 支只有 2 支贏過隨機進場，因果預測器 55.1%，共識閘 z −4.9 到 −6.2，加減碼只是 2 倍 beta。舊邊界實驗室：唯一為正的一格是壞報價，隔離後全負，同一個假陽性從快取回來第二次，harness 成本扣兩次。後來的每一道防線都在這裡先被咬過。數字只當方向。不寫策略內容。",
-        "en": "Three labs opened and closed between July and September 2026, all negative. The old-indicator lab: the strongest meta-filter lost to index buy-and-hold (anti-alpha), and the stock-selection win was look-ahead. The market lab: perfect foresight of market direction as the ceiling, 2 of 25 strategies beat random entry, a causal predictor at 55.1%, consensus gates at z −4.9 to −6.2, scaling schemes just 2× beta. The old boundary lab: the only positive cell was a bad quote, all negative after quarantine, the same false positive returned from the cache, and the harness charged costs twice. Every later line of defence was first bitten here. Numbers as direction only. No strategy content."
+        "zh": "7 到 9 月開了三個實驗室、關了三個，全是負結果：最強的濾網輸給買進持有、選股贏的是前視；酷的做法差異幾乎全是 beta；唯一的正結果是壞報價、harness 成本扣兩次。實驗室唯讀保留，後來的每一道防線都在這裡先被咬過。數字只當方向，不寫策略內容。",
+        "en": "Three labs opened and shut between July and September, all negative: the strongest filter lost to buy-and-hold and the selection win was look-ahead; the cool approaches were almost all beta; the only positive was a bad quote on a harness that charged costs twice. The labs are kept read-only; every later defence was bitten here first. Numbers are direction only; no strategy content."
       },
       "date": "2026-08-04",
       "updated": "2026-12-14",
@@ -3746,8 +3737,8 @@
         "en": "The life of a job: a modular monolith, a worker process pool, and an event stream that lives in files"
       },
       "summary": {
-        "zh": "平台最底下那一塊，2026-07 第一個 commit 就定下來、到 12 月沒換過：事件每行 JSON append 進檔、SSE tail 出三面板；一個 job 的狀態全在一個資料夾、零全域狀態；「runs 是這一次、ledger 是這一輪」；spawn 硬限制、合作式取消與出口對帳、子進程要問預算；以及為什麼不用 Celery。",
-        "en": "The bottom block of the platform, fixed in the first commit in 2026-07 and unchanged through December: events appended one JSON line at a time and tailed by SSE into three panels; all of a job's state in one folder, zero global state; \"runs is this run, the ledger is this round\"; the spawn limit, cooperative cancel with a reconciliation at the exit, child processes asking for a budget; and why not Celery."
+        "zh": "平台最底下那一塊，第一個 commit 就定下、到 12 月沒換：事件逐行 append 進檔、SSE 讀檔尾出三面板；job 狀態全在一個資料夾；runs 是這一次、ledger 是這一輪；spawn 與合作式取消兩個硬限制。",
+        "en": "The bottom block of the platform, fixed by the first commit and unchanged through December: events appended line by line to a file and tailed by SSE into three panels; a job's whole state in one folder; runs is this run, the ledger is this round; spawn and cooperative cancel as the two hard limits."
       },
       "date": "2026-07-31",
       "updated": "2026-12-14",
@@ -3811,8 +3802,8 @@
         "en": "Only two paths write anything: eleven defences, add-only, and \"can delete\" as a red light"
       },
       "summary": {
-        "zh": "所有功能只讀，只有兩支會寫到外面。寫資料庫的那支：三種模式、刪除永遠不做、表頭跟欄名一模一樣、參數化而不消毒、每一列分五堆、先確認清單指紋一樣才寫、重複在三個時間點查、交易自己管、審核迴圈在同一個 job、母體限 db-editor 而衍生版釘死參數。寫檔案伺服器的那支：open(\"xb\") 只新增、先預測再執行、白名單空等於一個都不准寫、zip 安全解析，以及「這個帳號刪得掉東西」是紅燈。",
-        "en": "Every feature is read-only; exactly two write outside. The database one: three modes, delete never, header equal to column names, parameterised rather than sanitised, every row in one of five piles, confirm the list and write only if the fingerprint matches, duplicates checked at three points in time, the transaction managed by hand, the review loop inside the same job, a mother limited to db-editor and derived versions with pinned parameters. The file-server one: open(\"xb\") add-only, predict before running, an empty whitelist meaning nothing may be written, safe zip parsing, and \"this account can delete\" as a red light."
+        "zh": "所有功能只讀，只有兩支會寫到外面。寫資料庫的一支：三種模式、刪除永遠不做、十一道防線、母體限 db-editor 而衍生版釘死參數。寫檔案伺服器的一支：只新增、先預測再執行、刪得掉是紅燈。",
+        "en": "Every feature is read-only; exactly two write outside. The database one: three modes, delete never, eleven defences, a mother limited to db-editor and derived versions with pinned parameters. The file-server one: add-only, predict before running, and \"can delete\" as a red light."
       },
       "date": "2026-09-24",
       "updated": "2026-12-14",
@@ -3879,8 +3870,8 @@
         "en": "Human review is a page of the platform: extract on the third case, six rulings, and a three-way merge for the Excel round trip"
       },
       "summary": {
-        "zh": "「③ 人工確認」曾經有五份各寫各的，每一份少一件，還洗掉過一次所有人的進度。三次法則：先留保留位不留介面，第三次才抽；抽的是「判與記」不是「停」；一個月後負責人裁了六題——停點是開關、收尾三條路、逐列判、帶入舊 job、權限、撤銷算人判。Excel 匯出三張表、匯入走同一個 decide()，三方比對預設保留網頁。",
-        "en": "There were five hand-written \"③ human review\" pages, each missing one thing, and one of them once wiped everyone's progress. The rule of three: reserve a placeholder, not an interface, and extract on the third case; extract \"deciding and recording\", not \"stopping\"; a month later the project lead ruled on six questions: the stop as a switch, three finish routes, row-by-row decisions, carry-in from old jobs, permissions, retraction counting as a human verdict. Excel exports three sheets, import goes through the same decide(), and the three-way merge keeps the web by default."
+        "zh": "「③ 人工確認」曾有五份各寫各的，每份少一件。第三次案例才抽、只抽判與記不抽停；負責人裁了六題；Excel 來回走同一個 decide()，三方比對預設保留網頁。",
+        "en": "There were five hand-written \"③ human review\" pages, each missing one thing. Extracted on the third case, taking deciding and recording but not stopping; six rulings by the project lead; an Excel round trip through the same decide(), with a three-way merge that keeps the web by default."
       },
       "date": "2026-11-04",
       "updated": "2026-12-14",
@@ -3943,8 +3934,8 @@
         "en": "Moving twenty-odd legacy programs without CI: two parity standards, differences with reasons, and a check count that may not drop"
       },
       "summary": {
-        "zh": "搬運的要求是「一個字不能動」，而沒有 CI、沒有測試框架、搬的人多是 agent。每支功能一份 parity.json；faithful 的期望是原系統真跑出來的、--freeze 永遠不覆蓋，regression 的期望是自己某天凍結的、要寫為什麼做不到 faithful；全部當字串逐格比沒有容差；known_diff 必填 where／got／why 且那幾列要真的不同；劇本 AI 與人工確認的替身；validate_all 基準線「項數不能變少、綠不能變紅」。前史是 2025-12-19 的 Excel 結構測試。",
-        "en": "The requirement for the move was \"not one character may change\", with no CI, no test framework, and mostly agents doing the moving. One parity.json per feature; a faithful expectation is the original system's real output and --freeze never overwrites it, a regression expectation is frozen from the feature's own output on some day and must say why faithful was impossible; everything compared as strings, cell by cell, no tolerance; known_diff requires where / got / why and those rows must really differ; stand-ins for the scripted AI and the human review; a validate_all baseline where the check count may not drop and green may not turn red. The prehistory is an Excel structure test from 2025-12-19."
+        "zh": "搬運的要求是「一個字不能動」，而沒有 CI、搬的人多是 agent。每支功能一份 parity.json，忠實與回歸兩種標準分開、逐格比沒有容差、已知差異必填理由、驗證的項數不能變少。",
+        "en": "The requirement for the move was \"not one character may change\", with no CI and mostly agents doing the moving. One parity.json per feature, faithful and regression standards kept apart, cell-by-cell comparison with no tolerance, known differences with mandatory reasons, and a check count that may not drop."
       },
       "date": "2026-10-22",
       "updated": "2026-12-14",
@@ -4009,7 +4000,7 @@
       "topics": ["code"],
       "tags": ["entity resolution", "blocking", "union-find", "Python"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["col-er-1-rules", "col-er-5-na-refilling", "col-er-7-why-authority-is-hard"] },
+      "refs": { "projects": [], "posts": ["col-er-7-why-authority-is-hard", "col-er-5-na-refilling"] },
       "series": { "id": "entity-resolution", "order": 2 },
       "adr": {
         "context": {
@@ -4077,7 +4068,7 @@
       "topics": ["code"],
       "tags": ["entity resolution", "author disambiguation", "Jaccard", "Python"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["col-er-4-patent-bucketing", "col-er-2-ladder", "col-er-6-231-billion"] },
+      "refs": { "projects": [], "posts": ["col-er-4-patent-bucketing", "col-er-2-ladder"] },
       "series": { "id": "entity-resolution", "order": 3 },
       "adr": {
         "context": {
@@ -4210,10 +4201,7 @@
       "topics": ["code"],
       "tags": ["entity resolution", "data model", "authority control", "knowledge graph"],
       "langs": ["zh", "en"],
-      "refs": {
-        "projects": [],
-        "posts": ["col-er-2-ladder", "col-er-6-231-billion", "col-er-3-library", "col-er-8-what-i-later-learned"]
-      },
+      "refs": { "projects": [], "posts": ["col-er-2-ladder", "col-er-3-library"] },
       "series": { "id": "entity-resolution", "order": 6 },
       "adr": {
         "context": {
@@ -4284,13 +4272,16 @@
       "refs": {
         "projects": [],
         "posts": [
-          "col-er-1-rules",
           "col-er-4-patent-bucketing",
-          "col-er-5-na-refilling",
           "col-er-2-ladder",
-          "col-er-6-231-billion",
+          "col-er-5-na-refilling",
           "col-er-7-why-authority-is-hard",
-          "col-er-3-library"
+          "col-er-1-rules",
+          "col-er-6-231-billion",
+          "col-er-3-library",
+          "col-er-9-aca-core",
+          "col-er-10-dictionary-gap",
+          "col-er-11-one-stop"
         ]
       },
       "series": { "id": "entity-resolution", "order": 8 }
