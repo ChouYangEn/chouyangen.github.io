@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">解耦的手法排成一條階梯：往下 A 知道得越少，流程也越難直接讀出來</title>
+<desc id="d">由上到下八階：直接呼叫（零解耦，同檔一起改一起測時最好）、介面／Protocol（不知道具體型別）、依賴注入（不知道怎麼建、去哪拿）、回呼／高階函式（不知道接下來做什麼）、事件（不知道誰在聽、有幾個）、訊息佇列（不知道對方在不在線上、在哪台機器）、資料表／設定檔（不知道規則內容）。左側箭頭：A 知道的越來越少；右側箭頭：實際會發生什麼越來越難從程式碼讀出來。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="15.5" text-anchor="middle" fill="#1f2328" font-weight="700">解耦的手法排成一條階梯：往下 A 知道得越少，流程也越難直接讀出來</text>
+<rect x="120" y="60" width="560" height="38" rx="4" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="132" y="84" font-size="12.5" text-anchor="start" fill="#1f2328" font-weight="700">直接呼叫</text>
+<text x="668" y="84" font-size="10" text-anchor="end" fill="#57606a">零解耦。同一個檔、一起改、一起測時，這就是最好的程度</text>
+<rect x="138" y="108" width="560" height="38" rx="4" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="150" y="132" font-size="12.5" text-anchor="start" fill="#1f2328" font-weight="700">介面／Protocol</text>
+<text x="686" y="132" font-size="10" text-anchor="end" fill="#57606a">拿掉：具體型別。付：多一個要維護的契約</text>
+<rect x="156" y="156" width="560" height="38" rx="4" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="168" y="180" font-size="12.5" text-anchor="start" fill="#1f2328" font-weight="700">依賴注入</text>
+<text x="704" y="180" font-size="10" text-anchor="end" fill="#57606a">拿掉：怎麼建、去哪拿。付：總要有個地方把東西接起來</text>
+<rect x="174" y="204" width="560" height="38" rx="4" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="186" y="228" font-size="12.5" text-anchor="start" fill="#1f2328" font-weight="700">回呼／高階函式</text>
+<text x="722" y="228" font-size="10" text-anchor="end" fill="#57606a">拿掉：接下來做什麼。付：流程不再從上到下讀得完</text>
+<rect x="192" y="252" width="560" height="38" rx="4" fill="rgba(154,103,0,.07)" stroke="#9a6700" stroke-width="1.3"/>
+<text x="204" y="276" font-size="12.5" text-anchor="start" fill="#9a6700" font-weight="700">事件（發布／訂閱）</text>
+<text x="740" y="276" font-size="10" text-anchor="end" fill="#57606a">拿掉：誰在聽、有幾個。付：發出去會發生什麼要靠搜尋</text>
+<rect x="210" y="300" width="560" height="38" rx="4" fill="rgba(154,103,0,.07)" stroke="#9a6700" stroke-width="1.3"/>
+<text x="222" y="324" font-size="12.5" text-anchor="start" fill="#9a6700" font-weight="700">訊息佇列</text>
+<text x="758" y="324" font-size="10" text-anchor="end" fill="#57606a">拿掉：對方在不在線上。付：順序、重送、重複都要處理</text>
+<rect x="228" y="348" width="560" height="38" rx="4" fill="rgba(185,28,28,.07)" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="240" y="372" font-size="12.5" text-anchor="start" fill="#b91c1c" font-weight="700">資料（設定檔、表）</text>
+<text x="776" y="372" font-size="10" text-anchor="end" fill="#57606a">拿掉：規則內容。付：錯誤從寫程式時移到執行時</text>
+<line x1="60" y1="70" x2="60" y2="390" stroke="#57606a" stroke-width="1.3" marker-end="url(#ak)"/>
+<text x="70" y="230" font-size="11" text-anchor="start" fill="#57606a">A 知道的越</text>
+<text x="70" y="245.4" font-size="11" text-anchor="start" fill="#57606a">來越少</text>
+<line x1="850" y1="70" x2="850" y2="390" stroke="#57606a" stroke-width="1.3" marker-end="url(#ak)"/>
+<text x="450" y="462" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="700">沒有哪一階是最好的。問題只有一個：拿掉的那份知識，會不會變。</text>
+<text x="860" y="412" font-size="10.5" text-anchor="end" fill="#57606a">「實際上會發生什麼」越來越難從程式碼直接讀出來</text>
+</svg>

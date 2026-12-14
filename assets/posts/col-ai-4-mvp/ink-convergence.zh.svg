@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">「檢查說要修、修完再檢查」幾輪才收斂（2026-11-09 量測，83 場）</title>
+<desc id="d">長條圖：0 輪 55 場、1 輪 20 場、2 輪 3 場、3 輪以上 5 場。前三格合計 78 場，占 94%，所以「最多 2 輪」這條規則蓋住 94%。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="15.5" text-anchor="middle" fill="#1f2328" font-weight="700">「檢查說要修、修完再檢查」幾輪才收斂（2026-11-09 量測，83 場）</text>
+<line x1="100" y1="280" x2="840" y2="280" stroke="#57606a" stroke-width="1"/>
+<rect x="120" y="90" width="120" height="190" rx="2" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="180" y="82" font-size="13" text-anchor="middle" fill="#2b5fd9" font-weight="700">55 場</text>
+<text x="180" y="300" font-size="12.5" text-anchor="middle" fill="#1f2328">0 輪</text>
+<rect x="300" y="210.909" width="120" height="69.0909" rx="2" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="360" y="202.909" font-size="13" text-anchor="middle" fill="#2b5fd9" font-weight="700">20 場</text>
+<text x="360" y="300" font-size="12.5" text-anchor="middle" fill="#1f2328">1 輪</text>
+<rect x="480" y="269.636" width="120" height="10.3636" rx="2" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="540" y="261.636" font-size="13" text-anchor="middle" fill="#2b5fd9" font-weight="700">3 場</text>
+<text x="540" y="300" font-size="12.5" text-anchor="middle" fill="#1f2328">2 輪</text>
+<rect x="660" y="262.727" width="120" height="17.2727" rx="2" fill="rgba(31,35,40,.05)" stroke="#57606a" stroke-width="1.3"/>
+<text x="720" y="254.727" font-size="13" text-anchor="middle" fill="#57606a" font-weight="700">5 場</text>
+<text x="720" y="300" font-size="12.5" text-anchor="middle" fill="#1f2328">≥3 輪</text>
+<path d="M120,310 L120,316 L600,316 L600,310" fill="none" stroke="#2b5fd9" stroke-width="1" stroke-linejoin="round"/>
+<text x="360" y="330.5" font-size="12.5" text-anchor="middle" fill="#2b5fd9">「最多 2 輪」蓋住 94%（78／83）</text>
+<text x="450" y="345" font-size="11" text-anchor="middle" fill="#57606a">來源：mvpPipelineStudy 2026-11-09 第一次量測；全部是我一個人、主要在一台 Windows 機器上用出來的</text>
+</svg>

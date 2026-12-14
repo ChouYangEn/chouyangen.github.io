@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 660" width="1180" height="660" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">July to September 2026: why three labs were each shut down, and the three appearances of one false positive</title>
+<desc id="d">old_inditegy (07-16 to 08-04): the strongest meta-filter lost to buy-and-hold on the index; an equal-weight basket that beat the index was exposed as survivorship bias plus selection look-ahead. market_lab (08-01 to 08-04): perfect foresight of market direction as an upper bound, only 2 of 25 strategies beat random entry under the same filter; a consensus gate lost to random entry with z between −4.9 and −6.2; grids and martingales won only through 2× leverage. The old boundary_lab (08-05 to 08-27): the only positive cell was three corrupt bars; caught 08-11 with two guards built; on 08-14 the same false positive returned from the cache and a third guard, the cache fingerprint, was added (commit 08-26); on 09-11 the whole lab was retired as legacy and on 09-15 re-cut into new routes and a new core</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker></defs>
+<line x1="40" y1="60" x2="1140" y2="60" stroke="#4b5563" stroke-width="2"/>
+<line x1="60" y1="54" x2="60" y2="66" stroke="#4b5563" stroke-width="1.5"/>
+<text x="60" y="44" font-size="11" fill="#4b5563" text-anchor="middle" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">07-16</text>
+<line x1="300" y1="54" x2="300" y2="66" stroke="#4b5563" stroke-width="1.5"/>
+<text x="300" y="44" font-size="11" fill="#4b5563" text-anchor="middle" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">08-01</text>
+<line x1="520" y1="54" x2="520" y2="66" stroke="#4b5563" stroke-width="1.5"/>
+<text x="520" y="44" font-size="11" fill="#4b5563" text-anchor="middle" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">08-15</text>
+<line x1="790" y1="54" x2="790" y2="66" stroke="#4b5563" stroke-width="1.5"/>
+<text x="790" y="44" font-size="11" fill="#4b5563" text-anchor="middle" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">09-01</text>
+<line x1="1010" y1="54" x2="1010" y2="66" stroke="#4b5563" stroke-width="1.5"/>
+<text x="1010" y="44" font-size="11" fill="#4b5563" text-anchor="middle" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">09-15</text>
+<rect x="60" y="100" width="420" height="104" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="72" y="120" font-size="12.5" fill="#1c2430" text-anchor="start" font-weight="700">old_inditegy  07-16 → 08-04</text>
+<text x="72" y="140" font-size="10.5" fill="#4b5563" text-anchor="start">question: why do old indicators sometimes win?</text>
+<text x="72" y="155" font-size="10.5" fill="#4b5563" text-anchor="start">07-21 the strongest meta-filter lost to buy-and-hold → closed</text>
+<text x="72" y="170" font-size="10.5" fill="#4b5563" text-anchor="start">08-04 'equal weight beats the index' = survivorship + selection look-ahead</text>
+<text x="72" y="185" font-size="10.5" fill="#4b5563" text-anchor="start">shared parts: random-entry baseline, block bootstrap, z</text>
+<rect x="300" y="220" width="420" height="104" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="312" y="240" font-size="12.5" fill="#1c2430" text-anchor="start" font-weight="700">market_lab  08-01 → 08-04</text>
+<text x="312" y="260" font-size="10.5" fill="#4b5563" text-anchor="start">four 'cool but untested' hypotheses</text>
+<text x="312" y="275" font-size="10.5" fill="#4b5563" text-anchor="start">02 perfect foresight as an upper bound: 2 of 25 hold up,</text>
+<text x="312" y="290" font-size="10.5" fill="#4b5563" text-anchor="start">   a causal predictor reaches only 55.1%</text>
+<text x="312" y="305" font-size="10.5" fill="#4b5563" text-anchor="start">01 consensus gate loses to random entry, z −4.9 to −6.2</text>
+<text x="312" y="320" font-size="10.5" fill="#4b5563" text-anchor="start">03 grid / martingale win only via 2× leverage; martingale blows up</text>
+<rect x="376" y="340" width="420" height="104" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="388" y="360" font-size="12.5" fill="#1c2430" text-anchor="start" font-weight="700">old boundary_lab (now legacy)  08-05 → 08-27</text>
+<text x="388" y="380" font-size="10.5" fill="#4b5563" text-anchor="start">revive 178 old strategies one by one; 31 known-answer checks first</text>
+<text x="388" y="395" font-size="10.5" fill="#4b5563" text-anchor="start">08-11 the only positive cell = three corrupt bars → two guards</text>
+<text x="388" y="410" font-size="10.5" fill="#4b5563" text-anchor="start">08-14 the same false positive returns from the cache → third guard: cache fingerprint</text>
+<text x="388" y="425" font-size="10.5" fill="#4b5563" text-anchor="start">08-26 commit; strategies 1, 2, 3 all ruled no edge; lessons L1–L17</text>
+<circle cx="790" cy="60" r="5" fill="#15803d"/>
+<line x1="790" y1="60" x2="790" y2="80" stroke="#15803d" stroke-width="1"/>
+<text x="790" y="92" font-size="10.5" fill="#15803d" text-anchor="end">09-11 retired as legacy_boundary_lab</text>
+<circle cx="1010" cy="60" r="5" fill="#15803d"/>
+<line x1="1010" y1="60" x2="1010" y2="98" stroke="#15803d" stroke-width="1"/>
+<text x="1010" y="110" font-size="10.5" fill="#15803d" text-anchor="end">09-15 re-cut: route→cell→strategy→variant; new core 0.1.0</text>
+<text x="24" y="466" font-size="13" fill="#b91c1c" text-anchor="start" font-weight="700">Three appearances of the same false positive (inside the old boundary_lab)</text>
+<line x1="620" y1="492" x2="1140" y2="492" stroke="#b91c1c" stroke-width="1.6"/>
+<circle cx="640" cy="492" r="5" fill="#b91c1c"/>
+<text x="640" y="512" font-size="10.5" fill="#b91c1c" text-anchor="middle" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">08-10</text>
+<circle cx="690" cy="492" r="5" fill="#b91c1c"/>
+<text x="690" y="480" font-size="10.5" fill="#b91c1c" text-anchor="middle" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">08-11</text>
+<circle cx="820" cy="492" r="5" fill="#b91c1c"/>
+<text x="820" y="512" font-size="10.5" fill="#b91c1c" text-anchor="middle" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">08-14</text>
+<circle cx="1100" cy="492" r="5" fill="#b91c1c"/>
+<text x="1100" y="480" font-size="10.5" fill="#b91c1c" text-anchor="middle" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">08-26</text>
+<text x="24" y="536" font-size="11" fill="#1c2430" text-anchor="start">08-10  cells computed into the cache (before quarantine)</text>
+<text x="24" y="553" font-size="11" fill="#1c2430" text-anchor="start">08-11  profit breakdown: 3 trades &gt; the sum of 26,214; quarantine; source scan + concentration</text>
+<text x="24" y="570" font-size="11" fill="#1c2430" text-anchor="start">08-14  strategy 2 reuses the cache → the false positive returns</text>
+<text x="24" y="587" font-size="11" fill="#1c2430" text-anchor="start">08-26  cache fingerprint lands: a change to the quarantine list expires old cells</text>
+<text x="24" y="626" font-size="10.5" fill="#4b5563" text-anchor="start">The old labs' harness charged costs twice and taxed day trades at 0.3%; their numbers must be recomputed before being quoted (contract/defects.md D1, D2). This figure shows direction and sequence, not precise values.</text>
+<text x="24" y="646" font-size="10.5" fill="#4b5563" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">old_inditegy/CONCLUSIONS.md · market_lab/*/FINDINGS.md · legacy_boundary_lab/PLAYBOOK.md L1, L10 · DATA_INTEGRITY.md · git log</text>
+</svg>

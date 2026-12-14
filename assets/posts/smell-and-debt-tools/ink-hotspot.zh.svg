@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">把訊號疊起來：複雜度 × 修改次數的交集，才先打開來讀</title>
+<desc id="d">左邊兩張排行：複雜度前二十名、git 修改次數前二十名。中間取交集，交集裡又複雜又常改的檔案是每次改都在付利息的熱點。右邊是人讀過之後的三種結論：壞味道、誤報、可以先留著的債（寫下觸發條件）。訊號只說該往哪裡看，付不付由人決定。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="17" text-anchor="middle" fill="#1f2328" font-weight="700">把訊號疊起來：複雜度 × 修改次數的交集，才先打開來讀</text>
+<circle cx="230" cy="200" r="110" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<circle cx="370" cy="200" r="110" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="130" y="68" font-size="13" text-anchor="middle" fill="#2b5fd9" font-weight="700">複雜度排行 前 20</text>
+<text x="130" y="84" font-size="11" text-anchor="middle" fill="#57606a">（ESLint complexity、lizard）</text>
+<text x="470" y="68" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="700">修改次數排行 前 20</text>
+<text x="470" y="84" font-size="11" text-anchor="middle" fill="#57606a">（git log 數出來）</text>
+<path d="M300,110 A110,110 0 0,1 300,290 A110,110 0 0,1 300,110 z" fill="rgba(185,28,28,.15)" stroke="#b91c1c" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="300" y="195" font-size="12" text-anchor="middle" fill="#b91c1c" font-weight="700">交集</text>
+<text x="300" y="212" font-size="10.5" text-anchor="middle" fill="#b91c1c">又複雜、又常改</text>
+<text x="30" y="335" font-size="11" text-anchor="start" fill="#57606a">只在這張：最複雜但半年沒人碰，債</text>
+<text x="30" y="350" font-size="11" text-anchor="start" fill="#57606a">目前不收利息</text>
+<text x="390" y="335" font-size="11" text-anchor="start" fill="#57606a">只在這張：常改但可能只是一張長清</text>
+<text x="390" y="350" font-size="11" text-anchor="start" fill="#57606a">單</text>
+<line x1="170" y1="290" x2="120" y2="325" stroke="#57606a" stroke-width="1"/>
+<line x1="430" y1="290" x2="470" y2="325" stroke="#57606a" stroke-width="1"/>
+<line x1="410" y1="200" x2="540" y2="200" stroke="#b91c1c" stroke-width="1.3" marker-end="url(#ar)"/>
+<text x="560" y="150" font-size="13" text-anchor="start" fill="#1f2328" font-weight="700">人打開來讀，三種結論</text>
+<text x="560" y="178" font-size="12" text-anchor="start" fill="#1f2328">· 壞味道：真的糾結，排進重構</text>
+<text x="560" y="201" font-size="12" text-anchor="start" fill="#1f2328">· 誤報：檢查清單式的長函式、刻意的重複</text>
+<text x="560" y="224" font-size="12" text-anchor="start" fill="#1f2328">· 先留著的債：寫下觸發條件（第三處要用時抽出來）</text>
+<text x="560" y="350" font-size="12.5" text-anchor="start" fill="#2b5fd9" font-weight="700">工具說「該往哪裡看」</text>
+<text x="560" y="372" font-size="12.5" text-anchor="start" fill="#1a7f37" font-weight="700">人決定「現在值不值得付」</text>
+</svg>

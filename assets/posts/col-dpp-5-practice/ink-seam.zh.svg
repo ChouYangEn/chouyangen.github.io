@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" width="900" height="320" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">接縫在哪：寫法一藏在函式裡，寫法二寫在簽章上</title>
+<desc id="d">左邊寫法一：is_expired(token) 內部呼叫全域單例 Clock().now()，測試要 patch 這個類別或加只給測試用的 setter，而且單例狀態跨測試存活。右邊寫法二：is_expired(token, now) 把「現在」當參數，測試直接傳一個時間，不需要任何工具；「現在幾點」由最外層呼叫者決定一次往下傳。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="15.5" text-anchor="middle" fill="#1f2328" font-weight="700">接縫在哪：寫法一藏在函式裡，寫法二寫在簽章上</text>
+<rect x="30" y="55" width="400" height="220" rx="6" fill="none" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="46" y="82" font-size="13" text-anchor="start" fill="#b91c1c" font-weight="700">寫法一：依賴藏在函式裡</text>
+<rect x="46" y="98" width="368" height="56" rx="6" fill="rgba(185,28,28,.07)" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="56" y="116.925" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">is_expired(token)</text>
+<text x="56" y="136.925" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">↳ Clock().now()  （全域單例）</text>
+<text x="46" y="180" font-size="11" text-anchor="start" fill="#1f2328">· 測試要 patch 類別、或加只給測試的 setter</text>
+<text x="46" y="200" font-size="11" text-anchor="start" fill="#1f2328">· 測試知道了實作內部</text>
+<text x="46" y="220" font-size="11" text-anchor="start" fill="#1f2328">· 單例狀態跨測試存活 → 結果取決於執行順序</text>
+<text x="46" y="240" font-size="11" text-anchor="start" fill="#1f2328">· 讀簽章看不出它會讀時鐘</text>
+<rect x="470" y="55" width="400" height="220" rx="6" fill="none" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="486" y="82" font-size="13" text-anchor="start" fill="#1a7f37" font-weight="700">寫法二：依賴寫在簽章上</text>
+<rect x="486" y="98" width="368" height="56" rx="6" fill="rgba(26,127,55,.08)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="496" y="116.925" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">is_expired(token, now)</text>
+<text x="496" y="136.925" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">test: is_expired(token, t0 + 5min)</text>
+<text x="486" y="180" font-size="11" text-anchor="start" fill="#1f2328">· 接縫就是參數，測試不需要任何工具</text>
+<text x="486" y="200" font-size="11" text-anchor="start" fill="#1f2328">· 同樣輸入同樣結果</text>
+<text x="486" y="220" font-size="11" text-anchor="start" fill="#1f2328">· 「現在幾點」由最外層決定一次、一路傳下去</text>
+<text x="486" y="240" font-size="11" text-anchor="start" fill="#1f2328">· 沒有用任何模式</text>
+<text x="450" y="305" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="700">是因為需要接縫才用模式，不是用了模式自然就好測。</text>
+</svg>

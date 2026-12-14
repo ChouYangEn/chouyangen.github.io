@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 656" width="920" height="656" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Golden parity: two standards, one runner, one baseline</title>
+<desc id="d">What the faithful and regression standards each prove, how the runner compares, how known_diff is written, and what the validate_all baseline guards</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker></defs>
+<rect x="20" y="20" width="880" height="54" rx="8" fill="#eef1f5" stroke="#8a94a3" stroke-width="1.4"/>
+<text x="34" y="42" font-size="12" text-anchor="start" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">samples/parity.json (lives in the feature’s own folder)</text>
+<text x="34" y="62" font-size="10.5" text-anchor="start" fill="#566173">one case = params (Input.file paths relative to samples/) + expect (which Output.key against which expected file, which columns, sorted by which)</text>
+<line x1="240" y1="74" x2="240" y2="100" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<line x1="680" y1="74" x2="680" y2="100" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="20" y="100" width="430" height="92" rx="8" fill="#e7f5ec" stroke="#15803d" stroke-width="1.4"/>
+<text x="32" y="123.0" font-size="11" text-anchor="start" fill="#1c2430" font-weight="700">standard = faithful</text>
+<text x="32" y="140.0" font-size="11" text-anchor="start" fill="#1c2430">expected file = the original system’s real output</text>
+<text x="32" y="157.0" font-size="11" text-anchor="start" fill="#1c2430">and confirmed not polluted by a known bug</text>
+<text x="32" y="174.0" font-size="11" text-anchor="start" fill="#1c2430">--freeze never overwrites it</text>
+<rect x="470" y="100" width="430" height="92" rx="8" fill="#fdf3e2" stroke="#b45309" stroke-width="1.4"/>
+<text x="482" y="123.0" font-size="11" text-anchor="start" fill="#1c2430" font-weight="700">standard = regression</text>
+<text x="482" y="140.0" font-size="11" text-anchor="start" fill="#1c2430">expected file = this feature’s own output frozen with --freeze one day</text>
+<text x="482" y="157.0" font-size="11" text-anchor="start" fill="#1c2430">proves &quot;unchanged since&quot;, not &quot;right to begin with&quot;</text>
+<text x="482" y="174.0" font-size="11" text-anchor="start" fill="#1c2430">source must say the freeze date and why faithful was not possible</text>
+<line x1="240" y1="192" x2="240" y2="222" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<line x1="680" y1="192" x2="680" y2="222" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="20" y="222" width="880" height="100" rx="8" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="32" y="240.5" font-size="11" text-anchor="start" fill="#1c2430" font-weight="700">validate_parity.py</text>
+<text x="32" y="257.5" font-size="11" text-anchor="start" fill="#1c2430">runs through run_local (the same path as the platform)</text>
+<text x="32" y="274.5" font-size="11" text-anchor="start" fill="#1c2430">finds artifacts with Output.match</text>
+<text x="32" y="291.5" font-size="11" text-anchor="start" fill="#1c2430">compares everything as strings, cell by cell; one cell off is red and named</text>
+<text x="32" y="308.5" font-size="11" text-anchor="start" fill="#1c2430">no tolerance: write sort for order-independence, leave a column out to ignore it</text>
+<line x1="460" y1="322" x2="460" y2="350" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="20" y="350" width="880" height="70" rx="8" fill="#ffffff" stroke="#b91c1c" stroke-width="1.4"/>
+<text x="32" y="370.0" font-size="10.5" text-anchor="start" fill="#1c2430" font-weight="700">known_diff: where / got / why, all required</text>
+<text x="32" y="387.0" font-size="10.5" text-anchor="start" fill="#1c2430">those rows must really differ on both sides; if they become equal, report &quot;deviation gone, update the case&quot;</text>
+<text x="32" y="404.0" font-size="10.5" text-anchor="start" fill="#1c2430">example: 20,000 addresses vs the original system, 19,999 identical, the 1 difference = full-width spaces around a dictionary term</text>
+<rect x="20" y="436" width="880" height="46" rx="8" fill="#ffffff" stroke="#8a94a3" stroke-width="1.4"/>
+<text x="32" y="452.5" font-size="10.5" text-anchor="start" fill="#1c2430">Scripted AI: features that call an LLM get a fake one via scripted_ai answering from a script</text>
+<text x="32" y="469.5" font-size="10.5" text-anchor="start" fill="#1c2430">Features that stop at ③: human_check: {decision: skip} decides every item the same way, then finishes</text>
+<line x1="460" y1="482" x2="460" y2="505" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="20" y="505" width="880" height="78" rx="8" fill="#eef1f5" stroke="#1c2430" stroke-width="1.4"/>
+<text x="32" y="523.0" font-size="11" text-anchor="start" fill="#1c2430" font-weight="700">validate_all.py --save / --baseline</text>
+<text x="32" y="539.0" font-size="11" text-anchor="start" fill="#1c2430">runs all 99 scripts one by one and prints a table</text>
+<text x="32" y="555.0" font-size="11" text-anchor="start" fill="#1c2430">against the last run: pass counts may not drop, green may not turn red</text>
+<text x="32" y="571.0" font-size="11" text-anchor="start" fill="#1c2430">a lower count means someone deleted checks</text>
+<text x="20" y="606" font-size="10.5" text-anchor="start" fill="#1c2430">Rules for merging and refactoring: all green before touching anything; after a refactor the expected files may not change </text>
+<text x="20" y="622" font-size="10.5" text-anchor="start" fill="#1c2430">unless the difference is explained in the deviation log; when two features become one, both old cases must run on the new one</text>
+<text x="20" y="644" font-size="10.5" text-anchor="start" fill="#566173" font-style="italic">Static count on 2026-12-11: 27 parity.json files, 32 cases (9 faithful, 23 regression); the first batch on 2026-10-22 had 9 cases (8 regression + 1 faithful)</text>
+</svg>

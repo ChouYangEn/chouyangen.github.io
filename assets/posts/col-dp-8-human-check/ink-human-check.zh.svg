@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">人工確認是平台的一頁</title>
+<desc id="d">功能只宣告待判清單與收尾；判法、進度檔、多人、三條收尾路、判定表都由平台的通用路由與分頁提供</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker></defs>
+<rect x="20" y="24" width="190" height="58" rx="8" fill="#eef1f5" stroke="#1c2430" stroke-width="1.4"/>
+<text x="115.0" y="49.5" font-size="10.5" text-anchor="middle" fill="#1c2430" font-weight="700">② 執行：一定跑到底</text>
+<text x="115.0" y="63.5" font-size="10.5" text-anchor="middle" fill="#1c2430">有候選但沒定案的那幾筆交給人</text>
+<rect x="240" y="24" width="200" height="58" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="340.0" y="49.5" font-size="10.5" text-anchor="middle" fill="#1c2430" font-weight="700">停點是表單上一格開關</text>
+<text x="340.0" y="63.5" font-size="10.5" text-anchor="middle" fill="#1c2430">預設勾「停下來」；人可以關掉</text>
+<rect x="470" y="24" width="220" height="58" rx="8" fill="#fdf3e2" stroke="#b45309" stroke-width="1.4"/>
+<text x="580.0" y="42.5" font-size="10.5" text-anchor="middle" fill="#1c2430" font-weight="700">AWAITING_REVIEW</text>
+<text x="580.0" y="56.5" font-size="10.5" text-anchor="middle" fill="#1c2430">worker 釋放、不佔資源</text>
+<text x="580.0" y="70.5" font-size="10.5" text-anchor="middle" fill="#1c2430">狀態存在檔案裡</text>
+<rect x="720" y="24" width="220" height="58" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="830.0" y="42.5" font-size="10.5" text-anchor="middle" fill="#1c2430" font-weight="700">items.json</text>
+<text x="830.0" y="56.5" font-size="10.5" text-anchor="middle" fill="#1c2430">待判清單的快照</text>
+<text x="830.0" y="70.5" font-size="10.5" text-anchor="middle" fill="#1c2430">第一次打開才建、之後固定</text>
+<line x1="210" y1="53" x2="240" y2="53" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<line x1="440" y1="53" x2="470" y2="53" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<line x1="690" y1="53" x2="720" y2="53" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<line x1="480" y1="82" x2="480" y2="112" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="20" y="112" width="920" height="226" rx="8" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="34" y="136" font-size="13" text-anchor="start" fill="#1d4ed8" font-weight="700">③ 人工確認（通用分頁 ＋ /api/human-check/{job}）</text>
+<text x="44" y="160" font-size="11" text-anchor="start" fill="#1c2430">•</text>
+<text x="58" y="160" font-size="10.5" text-anchor="start" fill="#1c2430">逐筆：採用某個候選／都不是／略過</text>
+<text x="44" y="178" font-size="11" text-anchor="start" fill="#1c2430">•</text>
+<text x="58" y="178" font-size="10.5" text-anchor="start" fill="#1c2430">整批：剩下沒判的全部略過或都不是（判過的不動）</text>
+<text x="44" y="196" font-size="11" text-anchor="start" fill="#1c2430">•</text>
+<text x="58" y="196" font-size="10.5" text-anchor="start" fill="#1c2430">逐列：一筆裡再分列，答案從列推出來</text>
+<text x="44" y="214" font-size="11" text-anchor="start" fill="#1d4ed8">•</text>
+<text x="58" y="214" font-size="10.5" text-anchor="start" fill="#1d4ed8">匯出 Excel 判完匯入：三方比對，衝突預設留網頁上的</text>
+<text x="44" y="232" font-size="11" text-anchor="start" fill="#1c2430">•</text>
+<text x="58" y="232" font-size="10.5" text-anchor="start" fill="#1c2430">判法詞由功能宣告：對回／新機構／丟棄…；理由必不必填</text>
+<rect x="610" y="150" width="316" height="104" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="622" y="172" font-size="11.5" text-anchor="start" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">review_progress.json</text>
+<text x="622" y="192" font-size="9.5" text-anchor="start" fill="#566173">每判一筆就存：暫存檔 → os.replace</text>
+<text x="622" y="208" font-size="9.5" text-anchor="start" fill="#566173">同一個 job 一把鎖；多人同時判不互蓋</text>
+<text x="622" y="226" font-size="9.5" text-anchor="start" fill="#b91c1c">讀不出來不能當成空的：先備份再報錯</text>
+<text x="34" y="272" font-size="10.5" text-anchor="start" fill="#566173">判＝登入即可；按「確認」＝送出者同角色或 root；同一條線有 job 在跑 → 409</text>
+<text x="34" y="296" font-size="10.5" text-anchor="start" fill="#1c2430">功能只寫：build_items()（必寫）、write_verdicts()、finish()／finishing()</text>
+<text x="34" y="316" font-size="10.5" text-anchor="start" fill="#1c2430">平台給：路由、分頁、進度檔、多人、分頁 500 筆、Excel 匯出匯入、權限、撤銷</text>
+<line x1="480" y1="338" x2="480" y2="366" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<text x="480" y="360" font-size="11" text-anchor="middle" fill="#1c2430" font-style="italic">按「確認」：功能宣告走哪一條收尾路</text>
+<rect x="20" y="370" width="300" height="66" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="170.0" y="391.0" font-size="10.5" text-anchor="middle" fill="#1c2430" font-weight="700">(1) 直接產出</text>
+<text x="170.0" y="406.0" font-size="10.5" text-anchor="middle" fill="#1c2430">網頁進程 finish()</text>
+<text x="170.0" y="421.0" font-size="10.5" text-anchor="middle" fill="#1c2430">平台補跑 ensures</text>
+<line x1="170" y1="436" x2="170" y2="462" stroke="#8a94a3" stroke-width="1.4" marker-end="url(#ag)"/>
+<rect x="330" y="370" width="300" height="66" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="480.0" y="391.0" font-size="10.5" text-anchor="middle" fill="#1c2430" font-weight="700">(2) 回 worker</text>
+<text x="480.0" y="406.0" font-size="10.5" text-anchor="middle" fill="#1c2430">store.claim 原子換狀態，同一個 job 再送</text>
+<text x="480.0" y="421.0" font-size="10.5" text-anchor="middle" fill="#1c2430">可「重跑一次再檢查」再回到 ③</text>
+<line x1="480" y1="436" x2="480" y2="462" stroke="#8a94a3" stroke-width="1.4" marker-end="url(#ag)"/>
+<rect x="640" y="370" width="300" height="66" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="790.0" y="391.0" font-size="10.5" text-anchor="middle" fill="#1c2430" font-weight="700">(3) 先檢查</text>
+<text x="790.0" y="406.0" font-size="10.5" text-anchor="middle" fill="#1c2430">guard_finalize() 回一句話</text>
+<text x="790.0" y="421.0" font-size="10.5" text-anchor="middle" fill="#1c2430">就擋下來（409）</text>
+<line x1="790" y1="436" x2="790" y2="462" stroke="#8a94a3" stroke-width="1.4" marker-end="url(#ag)"/>
+<rect x="20" y="462" width="920" height="50" rx="8" fill="#e7f5ec" stroke="#15803d" stroke-width="1.4"/>
+<text x="480.0" y="483.0" font-size="11" text-anchor="middle" fill="#1c2430" font-weight="700">④ 完成</text>
+<text x="480.0" y="498.0" font-size="11" text-anchor="middle" fill="#1c2430">收過就鎖；「結束收尾」把 AI 斷點併回帳本後永遠鎖住</text>
+<line x1="480" y1="512" x2="480" y2="540" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="20" y="540" width="920" height="72" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="480.0" y="562.5" font-size="10.5" text-anchor="middle" fill="#1c2430" font-weight="700">判定表（一條工作線一份）</text>
+<text x="480.0" y="578.5" font-size="10.5" text-anchor="middle" fill="#1c2430">reason：人工判定（誰，何時）：備註；source＝human</text>
+<text x="480.0" y="594.5" font-size="10.5" text-anchor="middle" fill="#1c2430">取用：人判 &gt; AI 判 &gt; 舊答案；撤銷算人判、留歷史</text>
+<polyline points="940,576 952,576 952,10 115,10 115,18" fill="none" stroke="#6d28d9" stroke-width="1.4" marker-end="url(#ap)" stroke-dasharray="4 3"/>
+<text x="480" y="650" font-size="11.5" text-anchor="middle" fill="#6d28d9" font-weight="700">下一輪 ①：歷史優先——人判過的直接配，AI 不再問</text>
+</svg>

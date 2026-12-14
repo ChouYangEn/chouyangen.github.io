@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Decoupling techniques as a ladder: lower rungs know less, and the flow gets harder to read</title>
+<desc id="d">Top to bottom: direct call (zero decoupling, best when two classes live in one file and change and test together), interface / Protocol (no concrete type), dependency injection (no knowledge of how to build or where to get it), callback / higher-order function (no knowledge of what happens next), events (no knowledge of who listens or how many), message queue (no knowledge of whether the other side is online or where), data tables / config (no knowledge of the rule content). Left arrow: A knows less and less; right arrow: what actually happens gets harder to read from the code.</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="15.5" text-anchor="middle" fill="#1f2328" font-weight="700">Decoupling techniques as a ladder: lower rungs know less, and the flow gets harder to read</text>
+<rect x="120" y="60" width="560" height="38" rx="4" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="132" y="84" font-size="12.5" text-anchor="start" fill="#1f2328" font-weight="700">Direct call</text>
+<text x="668" y="84" font-size="10" text-anchor="end" fill="#57606a">Zero decoupling. Same file, change and test together: this is the best level</text>
+<rect x="138" y="108" width="560" height="38" rx="4" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="150" y="132" font-size="12.5" text-anchor="start" fill="#1f2328" font-weight="700">Interface / Protocol</text>
+<text x="686" y="132" font-size="10" text-anchor="end" fill="#57606a">Removes: concrete type. Costs: one more contract to maintain</text>
+<rect x="156" y="156" width="560" height="38" rx="4" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="168" y="180" font-size="12.5" text-anchor="start" fill="#1f2328" font-weight="700">Dependency injection</text>
+<text x="704" y="180" font-size="10" text-anchor="end" fill="#57606a">Removes: how to build, where to get it. Costs: something must wire it up</text>
+<rect x="174" y="204" width="560" height="38" rx="4" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="186" y="228" font-size="12.5" text-anchor="start" fill="#1f2328" font-weight="700">Callback / higher-order function</text>
+<text x="722" y="228" font-size="10" text-anchor="end" fill="#57606a">Removes: what happens next. Costs: flow no longer reads top to bottom</text>
+<rect x="192" y="252" width="560" height="38" rx="4" fill="rgba(154,103,0,.07)" stroke="#9a6700" stroke-width="1.3"/>
+<text x="204" y="276" font-size="12.5" text-anchor="start" fill="#9a6700" font-weight="700">Events (publish / subscribe)</text>
+<text x="740" y="276" font-size="10" text-anchor="end" fill="#57606a">Removes: who listens, how many. Costs: what happens after emit needs a search</text>
+<rect x="210" y="300" width="560" height="38" rx="4" fill="rgba(154,103,0,.07)" stroke="#9a6700" stroke-width="1.3"/>
+<text x="222" y="324" font-size="12.5" text-anchor="start" fill="#9a6700" font-weight="700">Message queue</text>
+<text x="758" y="324" font-size="10" text-anchor="end" fill="#57606a">Removes: whether the other side is online. Costs: order, redelivery, duplicates</text>
+<rect x="228" y="348" width="560" height="38" rx="4" fill="rgba(185,28,28,.07)" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="240" y="372" font-size="12.5" text-anchor="start" fill="#b91c1c" font-weight="700">Data (config, tables)</text>
+<text x="776" y="372" font-size="10" text-anchor="end" fill="#57606a">Removes: rule content. Costs: errors move from compile time to run time</text>
+<line x1="60" y1="70" x2="60" y2="390" stroke="#57606a" stroke-width="1.3" marker-end="url(#ak)"/>
+<text x="70" y="215" font-size="11" text-anchor="start" fill="#57606a">A knows less</text>
+<text x="70" y="230.4" font-size="11" text-anchor="start" fill="#57606a">and less</text>
+<line x1="850" y1="70" x2="850" y2="390" stroke="#57606a" stroke-width="1.3" marker-end="url(#ak)"/>
+<text x="450" y="462" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="700">No rung is the best. There is one question: will the knowledge you removed actually change?</text>
+<text x="860" y="412" font-size="10.5" text-anchor="end" fill="#57606a">&quot;What actually happens&quot; gets harder to read straight from the code</text>
+</svg>

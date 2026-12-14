@@ -34,6 +34,8 @@ METR's work on long tasks ([original study](https://metr.org/blog/2025-03-19-mea
 
 Put together, that points one way. Agents can produce longer and longer pieces of work. Checking that work does not get faster on its own, and handing the checking to another model has a known bias. The gate is where effort is worth spending.
 
+My own projects supply one piece of evidence pointing the same way. Between 2026-09-04 and 10-07 the workflow subsystem of the research data platform grew by 97 commits, 7 flows and 12 kinds of checker (the commits I counted in the repo; the other two figures are the decision record's); in the same period, the first two segments of those flows were not run by anyone, not once. Agents made "building" stop being the bottleneck; "verifying" is. So on 10-08 I added a brake for myself: three questions before any mechanism, and no build if two have no answer, written up in [Three questions before adding a mechanism](post:mechanism-brake-three-questions).
+
 ## What I will do next
 
 - Keep "not all green, not merged" as a hard rule, including for small changes.

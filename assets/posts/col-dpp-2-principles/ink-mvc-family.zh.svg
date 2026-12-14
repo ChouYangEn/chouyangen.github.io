@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">MVC 一家：每個變體都在重新分配「畫面狀態放哪」與「誰把變化推到畫面」</title>
+<desc id="d">四個小圖。原始 MVC：Controller 處理輸入改 Model，View 直接觀察 Model（Observer）。MVP：Presenter 透過 View 介面命令 View 更新，View 不知道 Model。MVVM：View 以資料繫結跟著 ViewModel 變，不知道 Model。單向資料流：action 進 reducer 產生新 state，整個 View 重算。每個小圖下方寫好測的部分。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="15" text-anchor="middle" fill="#1f2328" font-weight="700">MVC 一家：每個變體都在重新分配「畫面狀態放哪」與「誰把變化推到畫面」</text>
+<text x="230" y="74" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="700">原始 MVC（Smalltalk）</text>
+<rect x="50" y="100" width="120" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="110" y="122.7" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="700">Model</text>
+<rect x="290" y="100" width="120" height="40" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="350" y="122.7" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="700">View</text>
+<rect x="170" y="195" width="120" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="230" y="217.7" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="700">Controller</text>
+<line x1="199.684" y1="191" x2="140.316" y2="144" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<text x="160" y="171.5" font-size="10" text-anchor="end" fill="#1f2328">改</text>
+<line x1="174" y1="120" x2="286" y2="120" stroke="#2b5fd9" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#ab)"/>
+<text x="230" y="112" font-size="10" text-anchor="middle" fill="#2b5fd9">觀察（Observer）</text>
+<line x1="260.316" y1="191" x2="319.684" y2="144" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<text x="230" y="265" font-size="11" text-anchor="middle" fill="#1a7f37" font-weight="700">好測：Model</text>
+<text x="670" y="74" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="700">MVP</text>
+<rect x="490" y="100" width="120" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="550" y="122.7" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="700">Model</text>
+<rect x="730" y="100" width="120" height="40" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="790" y="122.7" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="700">View</text>
+<rect x="610" y="195" width="120" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="670" y="217.7" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="700">Presenter</text>
+<line x1="639.684" y1="191" x2="580.316" y2="144" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<text x="600" y="171.5" font-size="10" text-anchor="end" fill="#1f2328">讀寫</text>
+<line x1="707.316" y1="191" x2="766.684" y2="144" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<text x="747" y="171.5" font-size="10" text-anchor="start" fill="#1f2328">命令 View 更新（經介面）</text>
+<line x1="752.684" y1="144" x2="693.316" y2="191" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<text x="713" y="171.5" font-size="10" text-anchor="end" fill="#1f2328">輸入</text>
+<text x="670" y="265" font-size="11" text-anchor="middle" fill="#1a7f37" font-weight="700">好測：Presenter（View 用假的）</text>
+<text x="230" y="294" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="700">MVVM</text>
+<rect x="50" y="320" width="120" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="110" y="342.7" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="700">Model</text>
+<rect x="290" y="320" width="120" height="40" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="350" y="342.7" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="700">View</text>
+<rect x="170" y="415" width="120" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="230" y="437.7" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="700">ViewModel</text>
+<line x1="199.684" y1="411" x2="140.316" y2="364" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<text x="160" y="391.5" font-size="10" text-anchor="end" fill="#1f2328">讀寫</text>
+<line x1="319.684" y1="364" x2="260.316" y2="411" stroke="#2b5fd9" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#ab)"/>
+<text x="300" y="391.5" font-size="10" text-anchor="start" fill="#2b5fd9">資料繫結（自己跟著變）</text>
+<text x="230" y="485" font-size="11" text-anchor="middle" fill="#1a7f37" font-weight="700">好測：ViewModel（不需要畫面）</text>
+<text x="670" y="294" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="700">單向資料流（Flux／Redux／MVU）</text>
+<rect x="490" y="320" width="120" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="550" y="342.7" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="700">State</text>
+<rect x="730" y="320" width="120" height="40" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="790" y="342.7" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="700">View</text>
+<rect x="610" y="415" width="120" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="670" y="437.7" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="700">reducer</text>
+<line x1="639.684" y1="411" x2="580.316" y2="364" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<text x="600" y="391.5" font-size="10" text-anchor="end" fill="#1f2328">產生新 state</text>
+<line x1="614" y1="340" x2="726" y2="340" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<text x="670" y="332" font-size="10" text-anchor="middle" fill="#1f2328">整個 View 重算</text>
+<line x1="759.684" y1="364" x2="700.316" y2="411" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<text x="740" y="391.5" font-size="10" text-anchor="start" fill="#1f2328">action</text>
+<text x="670" y="485" font-size="11" text-anchor="middle" fill="#1a7f37" font-weight="700">好測：純函式</text>
+<text x="450" y="505" font-size="11.5" text-anchor="middle" fill="#57606a">這些是模式的組合，不是另一種模式；最常見的問題是邏輯全流到最方便的那一層。</text>
+</svg>

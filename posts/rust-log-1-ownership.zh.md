@@ -38,6 +38,8 @@ let b = a;          // 所有權移到 b
 
 對我有用的類比來自自己的工作方式：每件工作同一時間只屬於一個負責人。任務可以交出去（移動）、可以讓別人看（借用）、或同一時間只讓一個人改（可變借用）。沒有人會去改別人正在改的東西。我替平行的 agent 定過一模一樣的規矩（見[一個 worktree 一個 agent](post:one-worktree-per-agent)），只是那邊靠慣例，這邊靠編譯器。
 
+[![所有權的三個動作：移動、借用、可變借用](assets/posts/rust-log-1-ownership/ink-ownership.zh.svg)](assets/posts/rust-log-1-ownership/ink-ownership.zh.svg)
+
 ## 接下來
 
 - 把 Rustlings 所有權那幾題做完，而且不先拿 `.clone()` 當解法。複製是合理的選擇，但我要它是選擇，不是逃避。

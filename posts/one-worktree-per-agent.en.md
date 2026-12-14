@@ -12,6 +12,8 @@ Coordination turned out to be the expensive option. What worked was **isolation*
 
 Once agents are isolated, most of the coordination problem disappears. What is left moves to two places: the brief before the work, and the merge after it.
 
+[![One worktree per agent: where isolation is, where merging is](assets/posts/one-worktree-per-agent/ink-worktrees.en.svg)](assets/posts/one-worktree-per-agent/ink-worktrees.en.svg)
+
 ## The brief has to stand on its own
 
 An agent in a fresh worktree knows nothing about the conversation that produced the task. Everything it needs has to be in the brief: what to read first, what not to touch, how to check its work, what "done" means.

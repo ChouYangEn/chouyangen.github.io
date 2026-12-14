@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">字串前綴不是邊界：每次工具呼叫前真的判斷一次</title>
+<desc id="d">左邊是舊做法：Bash 白名單做字串前綴比對，同一條指令加環境變數前綴、用變數代替執行檔、加重導向就是新字串，核准五次都沒用。右邊是判斷器 hook：先正規化（拆開串接、去掉環境變數前綴、還原變數、展開子指令），再分成拒絕、放行、問人；規則只有一份；判斷器自己出錯或起不來一律擋；跑的是開場時凍結的程式與權限快照；一串 &amp;&amp; 裡有一段要問就整串退回；永遠不給的：跳過權限的模式、動目標分支、push。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="17" text-anchor="middle" fill="#1f2328" font-weight="700">字串前綴不是邊界：每次工具呼叫前真的判斷一次</text>
+<rect x="20" y="60" width="300" height="230" rx="6" fill="rgba(185,28,28,.07)" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="32" y="84" font-size="13" text-anchor="start" fill="#b91c1c" font-weight="700">以前：Bash 白名單 ＝ 字串前綴比對</text>
+<text x="32" y="110" font-size="11.5" text-anchor="start" fill="#1f2328">同一條指令的五種寫法：</text>
+<text x="32" y="129" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">ENV=1 cmd …</text>
+<text x="32" y="148" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">$BIN …</text>
+<text x="32" y="167" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">cmd … &gt; out</text>
+<text x="32" y="186" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">cmd1 &amp;&amp; cmd …</text>
+<text x="32" y="205" font-size="11.5" text-anchor="start" fill="#b91c1c">→ 每一種都是新字串，核准了也比對不上</text>
+<text x="32" y="205" font-size="11.5" text-anchor="start" fill="#b91c1c">→ 每一種都是新字串，核准了也比對不上</text>
+<text x="32" y="270" font-size="11" text-anchor="start" fill="#57606a">官方文件自己說：這不是安全邊界</text>
+<line x1="320" y1="175" x2="360" y2="175" stroke="#1f2328" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="360" y="60" width="520" height="230" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="372" y="84" font-size="13" text-anchor="start" fill="#2b5fd9" font-weight="700">判斷器：掛在每次工具呼叫前的 hook</text>
+<text x="372" y="108" font-size="11.5" text-anchor="start" fill="#1f2328">① 正規化：拆串接、去環境變數前綴、還原變數、展開子指令</text>
+<text x="372" y="131" font-size="11.5" text-anchor="start" fill="#1f2328">② 分成三路</text>
+<rect x="400" y="151" width="120" height="32" rx="6" fill="none" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="460" y="169.7" font-size="12" text-anchor="middle" fill="#b91c1c" font-weight="700">拒絕</text>
+<rect x="550" y="151" width="120" height="32" rx="6" fill="none" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="610" y="169.7" font-size="12" text-anchor="middle" fill="#1a7f37" font-weight="700">放行</text>
+<rect x="700" y="151" width="120" height="32" rx="6" fill="none" stroke="#9a6700" stroke-width="1.3"/>
+<text x="760" y="169.7" font-size="12" text-anchor="middle" fill="#9a6700" font-weight="700">問人</text>
+<text x="372" y="207" font-size="11" text-anchor="start" fill="#1f2328">· 規則只有一份：給人看的權限表是算出來的</text>
+<text x="372" y="221" font-size="11" text-anchor="start" fill="#1f2328">· 壞了就擋：判斷器出錯、起不來、逾時 → 擋（官方預設是放行）</text>
+<text x="30" y="320" font-size="11.5" text-anchor="start" fill="#1f2328">· 跑開場時凍結的程式與權限快照</text>
+<text x="30" y="339" font-size="11.5" text-anchor="start" fill="#1f2328">· &amp;&amp; 串接裡有一段要問 → 整串退回</text>
+<text x="30" y="358" font-size="11.5" text-anchor="start" fill="#1f2328">· 碰核准的資料夾外面（.env、私鑰）→ 問一次</text>
+<text x="30" y="377" font-size="11.5" text-anchor="start" fill="#1f2328">· 永遠不給：跳過權限模式、動目標分支、push</text>
+<text x="450" y="470" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="700">第一次上場就抓到自己三個誤判：規則要拿真的 session 驗</text>
+</svg>

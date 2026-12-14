@@ -20,6 +20,8 @@
 
 兩條路在同一個閘道並存，由每把 key 決定是否必須加密。直連不必安裝任何東西，任何 OpenAI 相容的工具都能用；加密要在用戶端跑一個本機代理或用 SDK。
 
+[![三層：通道、閘道、加密中繼](assets/posts/local-llm-behind-a-tunnel/ink-three-layers.zh.svg)](assets/posts/local-llm-behind-a-tunnel/ink-three-layers.zh.svg)
+
 ## 代價
 
 - **加密保護的範圍有限。** 模型要看到明文才能推論，所以解密端那台機器看得到全部。閘道與解密端在同一台電腦時，加密擋的是通道與紀錄檔，不是這台電腦的主人。閘道仍然看得到中繼資料：哪一把 key、哪個模型、token 數、以 1 KiB 為單位的密文大小。
@@ -27,6 +29,8 @@
 - **信任的起點在帶外。** 用戶端要用解密端自己顯示的指紋釘選公鑰；直接相信閘道給的公鑰，就等於相信閘道。
 - **通道有它的規則。** 非串流的請求大約 100 秒沒有回應，Cloudflare 就回 524。加密路線因此改成「先收件、再輪詢」，代價是沒有真串流。快速通道的網址每次啟動都會換，要固定就得用自己的網域。
 - **多一層就多一層要維運的東西。** 加密模式有三種金鑰、一個用戶端外掛，交付順序錯了就連不上。[第一輪真機整合的紀錄](https://github.com/ChouYangEn/LocalLLMOutsiderProvider/blob/master-init/docs/FIELD_REPORT_2026-12.md)裡，有好幾件事都出在這裡。
+
+[![三層各換到什麼、付了什麼](assets/posts/local-llm-behind-a-tunnel/ink-buy-and-pay.zh.svg)](assets/posts/local-llm-behind-a-tunnel/ink-buy-and-pay.zh.svg)
 
 ## 資源有限時怎麼部署
 

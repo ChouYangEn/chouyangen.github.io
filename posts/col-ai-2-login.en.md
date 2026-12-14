@@ -49,6 +49,8 @@ Why tools are off by default is something I measured on my own machine (single c
 
 The failed call cost more than the successful one. That number comes back in episodes three and four.
 
+[![Not one line of OAuth: my code only drives an already-logged-in official CLI](assets/posts/col-ai-2-login/ink-subprocess-boundary.en.svg)](assets/posts/col-ai-2-login/ink-subprocess-boundary.en.svg)
+
 ## Isolated mode: one missing flag and it refuses to run
 
 0.4.0 (2026-11-18) added `isolated=True`, meant to be "a clean Claude Code": no user settings, no MCP servers, no slash commands, WebFetch disabled, a brand-new empty folder that is deleted afterwards, and an allowlist for environment variables.

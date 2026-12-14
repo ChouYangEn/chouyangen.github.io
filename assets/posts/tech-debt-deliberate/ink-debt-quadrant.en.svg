@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">The four quadrants of debt, and three conditions for &#x27;deliberate&#x27;</title>
+<desc id="d">Left: four quadrants, horizontal axis inadvertent/deliberate, vertical axis reckless/prudent. Deliberate and reckless is no time for design, write it and never come back; deliberate and prudent is ship now, we know the cost, deal with it later; inadvertent and reckless is not knowing a better way exists; inadvertent and prudent is doing it carefully and only afterwards learning how it should have been done, which is the vertical-first situation. Right: the three conditions for a debt to count as deliberate, chosen, written down, with a repayment trigger, and a three-line comment example.</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="18" text-anchor="middle" fill="#1f2328" font-weight="700">The four quadrants of debt, and three conditions for &#x27;deliberate&#x27;</text>
+<rect x="260" y="70" width="190" height="130" rx="0" fill="rgba(185,28,28,.07)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="270" y="94" font-size="13" text-anchor="start" fill="#1f2328" font-weight="700">deliberate · reckless</text>
+<text x="270" y="118" font-size="11.5" text-anchor="start" fill="#1f2328">&quot;no time for design, just</text>
+<text x="270" y="134" font-size="11.5" text-anchor="start" fill="#1f2328">write it&quot;</text>
+<text x="270" y="150" font-size="11.5" text-anchor="start" fill="#57606a">and no plan to come back</text>
+<rect x="260" y="200" width="190" height="130" rx="0" fill="rgba(26,127,55,.08)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="270" y="224" font-size="13" text-anchor="start" fill="#1f2328" font-weight="700">deliberate · prudent</text>
+<text x="270" y="248" font-size="11.5" text-anchor="start" fill="#1f2328">&quot;ship now, we know the cost&quot;</text>
+<text x="270" y="264" font-size="11.5" text-anchor="start" fill="#57606a">deal with it later</text>
+<rect x="70" y="70" width="190" height="130" rx="0" fill="rgba(185,28,28,.07)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="80" y="94" font-size="13" text-anchor="start" fill="#1f2328" font-weight="700">inadvertent · reckless</text>
+<text x="80" y="118" font-size="11.5" text-anchor="start" fill="#1f2328">didn&#x27;t know a better way</text>
+<text x="80" y="134" font-size="11.5" text-anchor="start" fill="#1f2328">existed</text>
+<text x="80" y="150" font-size="11.5" text-anchor="start" fill="#57606a">nor what was owed</text>
+<rect x="70" y="200" width="190" height="130" rx="0" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="80" y="224" font-size="13" text-anchor="start" fill="#1f2328" font-weight="700">inadvertent · prudent</text>
+<text x="80" y="248" font-size="11.5" text-anchor="start" fill="#1f2328">did it carefully; only</text>
+<text x="80" y="264" font-size="11.5" text-anchor="start" fill="#1f2328">afterwards</text>
+<text x="80" y="280" font-size="11.5" text-anchor="start" fill="#57606a">saw how it should be done ←</text>
+<text x="80" y="296" font-size="11.5" text-anchor="start" fill="#57606a">vertical-first</text>
+<text x="165" y="352" font-size="12" text-anchor="middle" fill="#57606a">inadvertent</text>
+<text x="355" y="352" font-size="12" text-anchor="middle" fill="#57606a">deliberate</text>
+<text x="58" y="135" font-size="12" text-anchor="end" fill="#57606a">reckless</text>
+<text x="58" y="265" font-size="12" text-anchor="end" fill="#57606a">prudent</text>
+<text x="500" y="85" font-size="14" text-anchor="start" fill="#2b5fd9" font-weight="700">&#x27;Deliberate&#x27; needs all three</text>
+<text x="500" y="112" font-size="12.5" text-anchor="start" fill="#1f2328">① chosen: seen, considered, left for now</text>
+<text x="500" y="134" font-size="12.5" text-anchor="start" fill="#1f2328">② written down: not only in my head</text>
+<text x="500" y="156" font-size="12.5" text-anchor="start" fill="#1f2328">③ a trigger: concrete enough for others to judge</text>
+<text x="500" y="192" font-size="12" text-anchor="start" fill="#57606a">Three lines: what is owed / why it stays / when to repay</text>
+<rect x="500" y="208" width="385" height="70" rx="4" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="510" y="230" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace"># TECH-DEBT: two exports duplicate date range, CSV, headers</text>
+<text x="510" y="249" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace"># Why it stays: only two samples</text>
+<text x="510" y="268" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace"># Pay back when: a third export appears → csv_export</text>
+<text x="500" y="308" font-size="12.5" text-anchor="start" fill="#b91c1c" font-weight="700">none of the three = not debt, just not done</text>
+</svg>

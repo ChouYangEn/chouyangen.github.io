@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Replacement progress at the report layer: one row per report, one column per stage (snapshot from the 2026-10-20 progress deck)</title>
+<desc id="d">Matrix of 15 reports by 6 stages: two ESI reports fully done; two highly-cited reports need no Python port and finished internal testing; three WOS reports wired through stage four with first real run in October; the rest not started. The old flow is frozen but runnable, so integration progress never delays delivery</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#047857"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker></defs>
+<text x="20" y="50" font-size="12" fill="#4b5563" text-anchor="start" font-weight="600">Report</text>
+<text x="282.5" y="50" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="600">① Understand flow</text>
+<text x="387.5" y="50" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="600">② Wire new flow</text>
+<text x="492.5" y="50" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="600">③ Port to Python</text>
+<text x="597.5" y="50" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="600">④ Plug module</text>
+<text x="702.5" y="50" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="600">⑤ Real run</text>
+<text x="807.5" y="50" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="600">⑥ Numbers OK</text>
+<text x="20" y="77" font-size="11.5" fill="#1c2430" text-anchor="start">ESI, six domestic universities</text>
+<rect x="234" y="63" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="282.5" y="77" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="339" y="63" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="387.5" y="77" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="444" y="63" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="492.5" y="77" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="549" y="63" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="597.5" y="77" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="654" y="63" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="702.5" y="77" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="759" y="63" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="807.5" y="77" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<text x="20" y="103" font-size="11.5" fill="#1c2430" text-anchor="start">ESI, Asia-Pacific universities</text>
+<rect x="234" y="89" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="282.5" y="103" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="339" y="89" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="387.5" y="103" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="444" y="89" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="492.5" y="103" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="549" y="89" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="597.5" y="103" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="654" y="89" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="702.5" y="103" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="759" y="89" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="807.5" y="103" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<text x="20" y="129" font-size="11.5" fill="#1c2430" text-anchor="start">ESI highly-cited analysis</text>
+<rect x="234" y="115" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="282.5" y="129" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="339" y="115" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="387.5" y="129" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="444" y="115" width="97" height="20" rx="4" fill="#eef2f7" stroke="#4b5563" stroke-width="1"/>
+<text x="492.5" y="129" font-size="11" fill="#4b5563" text-anchor="middle">—</text>
+<rect x="549" y="115" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="597.5" y="129" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="654" y="115" width="97" height="20" rx="4" fill="#fdf0d5" stroke="#b45309" stroke-width="1"/>
+<text x="702.5" y="129" font-size="11" fill="#b45309" text-anchor="middle">◐</text>
+<rect x="759" y="115" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="807.5" y="129" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<text x="20" y="155" font-size="11.5" fill="#1c2430" text-anchor="start">ESI highly-cited bibliography</text>
+<rect x="234" y="141" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="282.5" y="155" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="339" y="141" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="387.5" y="155" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="444" y="141" width="97" height="20" rx="4" fill="#eef2f7" stroke="#4b5563" stroke-width="1"/>
+<text x="492.5" y="155" font-size="11" fill="#4b5563" text-anchor="middle">—</text>
+<rect x="549" y="141" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="597.5" y="155" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="654" y="141" width="97" height="20" rx="4" fill="#fdf0d5" stroke="#b45309" stroke-width="1"/>
+<text x="702.5" y="155" font-size="11" fill="#b45309" text-anchor="middle">◐</text>
+<rect x="759" y="141" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="807.5" y="155" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<text x="20" y="181" font-size="11.5" fill="#1c2430" text-anchor="start">WOS by department</text>
+<rect x="234" y="167" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="282.5" y="181" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="339" y="167" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="387.5" y="181" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="444" y="167" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="492.5" y="181" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="549" y="167" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="597.5" y="181" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="654" y="167" width="97" height="20" rx="4" fill="#fdf0d5" stroke="#b45309" stroke-width="1"/>
+<text x="702.5" y="181" font-size="11" fill="#b45309" text-anchor="middle">◐</text>
+<rect x="759" y="167" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<text x="20" y="207" font-size="11.5" fill="#1c2430" text-anchor="start">WOS by college</text>
+<rect x="234" y="193" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="282.5" y="207" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="339" y="193" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="387.5" y="207" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="444" y="193" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="492.5" y="207" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="549" y="193" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="597.5" y="207" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="654" y="193" width="97" height="20" rx="4" fill="#fdf0d5" stroke="#b45309" stroke-width="1"/>
+<text x="702.5" y="207" font-size="11" fill="#b45309" text-anchor="middle">◐</text>
+<rect x="759" y="193" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<text x="20" y="233" font-size="11.5" fill="#1c2430" text-anchor="start">WOS, six domestic universities</text>
+<rect x="234" y="219" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="282.5" y="233" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="339" y="219" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="387.5" y="233" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="444" y="219" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="492.5" y="233" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="549" y="219" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="597.5" y="233" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="654" y="219" width="97" height="20" rx="4" fill="#fdf0d5" stroke="#b45309" stroke-width="1"/>
+<text x="702.5" y="233" font-size="11" fill="#b45309" text-anchor="middle">◐</text>
+<rect x="759" y="219" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<text x="20" y="259" font-size="11.5" fill="#1c2430" text-anchor="start">WOS, sixteen domestic universities</text>
+<rect x="234" y="245" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="339" y="245" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="444" y="245" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="549" y="245" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="654" y="245" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="759" y="245" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<text x="20" y="285" font-size="11.5" fill="#1c2430" text-anchor="start">WOS, Asia-Pacific universities</text>
+<rect x="234" y="271" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="339" y="271" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="444" y="271" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="549" y="271" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="654" y="271" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="759" y="271" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<text x="20" y="311" font-size="11.5" fill="#1c2430" text-anchor="start">Highly-cited researcher list</text>
+<rect x="234" y="297" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="339" y="297" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="444" y="297" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="549" y="297" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="654" y="297" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="759" y="297" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<text x="20" y="337" font-size="11.5" fill="#1c2430" text-anchor="start">Ranking report QS</text>
+<rect x="234" y="323" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="339" y="323" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="444" y="323" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="549" y="323" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="654" y="323" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="759" y="323" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<text x="20" y="363" font-size="11.5" fill="#1c2430" text-anchor="start">Ranking report THE</text>
+<rect x="234" y="349" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="339" y="349" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="444" y="349" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="549" y="349" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="654" y="349" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="759" y="349" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<text x="20" y="389" font-size="11.5" fill="#1c2430" text-anchor="start">Ranking report ARWU</text>
+<rect x="234" y="375" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="339" y="375" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="444" y="375" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="549" y="375" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="654" y="375" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="759" y="375" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<text x="20" y="415" font-size="11.5" fill="#1c2430" text-anchor="start">Ranking report USNEWS</text>
+<rect x="234" y="401" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="339" y="401" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="444" y="401" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="549" y="401" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="654" y="401" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="759" y="401" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<text x="20" y="441" font-size="11.5" fill="#1c2430" text-anchor="start">Ranking authority pipeline</text>
+<rect x="234" y="427" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="282.5" y="441" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="339" y="427" width="97" height="20" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="387.5" y="441" font-size="11" fill="#047857" text-anchor="middle">●</text>
+<rect x="444" y="427" width="97" height="20" rx="4" fill="#eef2f7" stroke="#4b5563" stroke-width="1"/>
+<text x="492.5" y="441" font-size="11" fill="#4b5563" text-anchor="middle">—</text>
+<rect x="549" y="427" width="97" height="20" rx="4" fill="#fdf0d5" stroke="#b45309" stroke-width="1"/>
+<text x="597.5" y="441" font-size="11" fill="#b45309" text-anchor="middle">◐</text>
+<rect x="654" y="427" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="759" y="427" width="97" height="20" rx="4" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="20" y="462" width="18" height="14" rx="3" fill="#d9f3e6" stroke="#047857" stroke-width="1"/>
+<text x="46" y="474" font-size="11" fill="#1c2430" text-anchor="start">done</text>
+<rect x="130" y="462" width="18" height="14" rx="3" fill="#fdf0d5" stroke="#b45309" stroke-width="1"/>
+<text x="156" y="474" font-size="11" fill="#1c2430" text-anchor="start">in progress</text>
+<rect x="240" y="462" width="18" height="14" rx="3" fill="#eef2f7" stroke="#4b5563" stroke-width="1"/>
+<text x="266" y="474" font-size="11" fill="#1c2430" text-anchor="start">not needed</text>
+<rect x="350" y="462" width="18" height="14" rx="3" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<text x="376" y="474" font-size="11" fill="#1c2430" text-anchor="start">not started</text>
+<text x="20" y="514" font-size="11" fill="#4b5563" text-anchor="start">The point is not how many cells are green but the title line of the original slide: the old flow is frozen and always runnable, so</text>
+<text x="20" y="529" font-size="11" fill="#4b5563" text-anchor="start">slow integration never delays a report. Each column had an owning colleague; names are removed here, stages kept.</text>
+</svg>

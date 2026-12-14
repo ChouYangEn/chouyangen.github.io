@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 660" width="1180" height="660" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">研究治理：路線不能改核心，只能開需求單——三種角色、一條單向的需求流</title>
+<desc id="d">路線 session 在自己的 worktree 與 bl/路線 分支上研究，撞到引擎問題只能在 CORE_REQUESTS.md 追加需求單並附最小重現檔；監督 session 用 git show 讀各分支的需求單、登記狀態、開決策單、決定版本歸屬、用 --no-ff 合併；core 維護 session 在 fix/core-x.y.z 分支修、每張需求單一個 commit、經獨立審查與雲端 selftest --full 後合併，CHANGELOG 每條機器可讀，core affected 讀它算出路線要重算什麼。路線直接改 core 是禁止的</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker></defs>
+<rect x="24" y="30" width="364" height="30" rx="6" fill="#1c2430" fill-opacity="0.05" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="36" y="50" font-size="12" fill="#1d4ed8" text-anchor="start" font-weight="700">路線 session（一條路線＝一個 worktree，分支 bl/&lt;路線&gt;）</text>
+<rect x="408" y="30" width="364" height="30" rx="6" fill="#1c2430" fill-opacity="0.05" stroke="#15803d" stroke-width="1.4"/>
+<text x="420" y="50" font-size="12" fill="#15803d" text-anchor="start" font-weight="700">監督 session（主幹；只盯梢、驗收、登記、合併）</text>
+<rect x="792" y="30" width="364" height="30" rx="6" fill="#1c2430" fill-opacity="0.05" stroke="#b91c1c" stroke-width="1.4"/>
+<text x="804" y="50" font-size="12" fill="#b91c1c" text-anchor="start" font-weight="700">core 維護 session（分支 fix/core-x.y.z）</text>
+<rect x="40" y="80" width="332" height="66" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="52" y="100" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">研究時撞到引擎缺陷／缺功能</text>
+<text x="52" y="118" font-size="10.5" fill="#4b5563" text-anchor="start">例：隔夜利息少算一夜、單一商品的診斷判準退化</text>
+<text x="52" y="133" font-size="10.5" fill="#4b5563" text-anchor="start">不准自己改 core、不准在路線裡繞過</text>
+<rect x="40" y="180" width="332" height="96" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="52" y="200" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">寫需求單，只追加</text>
+<text x="52" y="218" font-size="10.5" fill="#4b5563" text-anchor="start">paths/&lt;路線&gt;/CORE_REQUESTS.md</text>
+<text x="52" y="233" font-size="10.5" fill="#4b5563" text-anchor="start">必附：最小重現檔、預期 vs 實際、影響哪些變體</text>
+<text x="52" y="248" font-size="10.5" fill="#4b5563" text-anchor="start">被擋住的變體標 blocked_on=CR-xx，先做別的</text>
+<text x="52" y="263" font-size="10.5" fill="#4b5563" text-anchor="start">實況：路線需求單 27 張（B1 7、C1 6、C2 4、D1 5、D2 2、N2 3）</text>
+<rect x="40" y="440" width="332" height="100" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="52" y="460" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">新版落地後：core affected 列出受影響變體</text>
+<text x="52" y="478" font-size="10.5" fill="#4b5563" text-anchor="start">只重算被點名的；core_version 寫進帳本每一列</text>
+<text x="52" y="493" font-size="10.5" fill="#4b5563" text-anchor="start">新舊口徑不混著比（例：期望值分母改了）</text>
+<text x="52" y="508" font-size="10.5" fill="#4b5563" text-anchor="start">walk_forward 拒絕混用不同 core 版本</text>
+<text x="52" y="523" font-size="10.5" fill="#4b5563" text-anchor="start">2.0.0 重算 60 多個變體：0 個判決翻轉</text>
+<rect x="424" y="80" width="332" height="66" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="436" y="100" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">讀各路線分支上的需求單（不 checkout）</text>
+<text x="436" y="118" font-size="10.5" fill="#4b5563" text-anchor="start">git show bl/&lt;路線&gt;:…/CORE_REQUESTS.md</text>
+<text x="436" y="133" font-size="10.5" fill="#4b5563" text-anchor="start">登記進 core/CR_STATUS.md：accepted／deferred／rejected／done</text>
+<rect x="424" y="180" width="332" height="96" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="436" y="200" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">決策單：一個問題一張檔、選項表、標建議</text>
+<text x="436" y="218" font-size="10.5" fill="#4b5563" text-anchor="start">handoffs/YYYYMMDD-HHMMSS-&lt;slug&gt;.md</text>
+<text x="436" y="233" font-size="10.5" fill="#4b5563" text-anchor="start">擁有者回一個選項；沒回就照建議做並註明</text>
+<text x="436" y="248" font-size="10.5" fill="#4b5563" text-anchor="start">版本歸屬在這裡決定（會改數字 → 升第一位）</text>
+<text x="436" y="263" font-size="10.5" fill="#4b5563" text-anchor="start">實況：11-13 一次開 9 張決策單</text>
+<rect x="424" y="300" width="332" height="100" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="436" y="320" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">合併：一律 git merge --no-ff，不 rebase</text>
+<text x="436" y="338" font-size="10.5" fill="#4b5563" text-anchor="start">路線分支 diff 只能動 paths/&lt;路線&gt;/，越界就退回</text>
+<text x="436" y="353" font-size="10.5" fill="#4b5563" text-anchor="start">順序：工具線 → core 新版 → 各路線 → 路線同步主幹</text>
+<text x="436" y="368" font-size="10.5" fill="#4b5563" text-anchor="start">預演 git merge-tree：六條分支併進主幹 0 衝突</text>
+<text x="436" y="383" font-size="10.5" fill="#4b5563" text-anchor="start">盯梢看 state（closed／blocked／stopped），不只看 commit</text>
+<rect x="424" y="440" width="332" height="100" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="436" y="460" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">併發規則</text>
+<text x="436" y="478" font-size="10.5" fill="#4b5563" text-anchor="start">同一時間主專案資料夾只能有一個 session 做 core</text>
+<text x="436" y="493" font-size="10.5" fill="#4b5563" text-anchor="start">（09-15 兩個 session 差點互相覆蓋之後定的）</text>
+<text x="436" y="508" font-size="10.5" fill="#4b5563" text-anchor="start">路線 worktree 共用根目錄、預設 4 條並行（10-07）</text>
+<text x="436" y="523" font-size="10.5" fill="#4b5563" text-anchor="start">11 月起路線 worker 在雲端，每條路線同時只一個</text>
+<rect x="808" y="80" width="332" height="66" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="820" y="100" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">只在獨立分支修；每張需求單一個 commit</text>
+<text x="820" y="118" font-size="10.5" fill="#4b5563" text-anchor="start">資料變更同一個 commit 更新三份文件</text>
+<text x="820" y="133" font-size="10.5" fill="#4b5563" text-anchor="start">本機只跑 selftest --quick；--full 只在雲端</text>
+<rect x="808" y="180" width="332" height="96" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="820" y="200" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">獨立審查（唯讀）後才准合併</text>
+<text x="820" y="218" font-size="10.5" fill="#4b5563" text-anchor="start">2.0.0：一位審查員，抓到 6 項</text>
+<text x="820" y="233" font-size="10.5" fill="#4b5563" text-anchor="start">3.0.0：兩位審查員追蹤呼叫路徑＋複審</text>
+<text x="820" y="248" font-size="10.5" fill="#4b5563" text-anchor="start">3.1.0：三位審查者＋一位裁判，退件 F1–F14；</text>
+<text x="820" y="263" font-size="10.5" fill="#4b5563" text-anchor="start">第二輪發現 3 項其實沒測到；27 個突變逐一確認會變紅</text>
+<rect x="808" y="300" width="332" height="100" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="820" y="320" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">CHANGELOG 每條機器可讀</text>
+<text x="820" y="338" font-size="10.5" fill="#4b5563" text-anchor="start">- 需求單: CR-xx-nnn</text>
+<text x="820" y="353" font-size="10.5" fill="#4b5563" text-anchor="start">- 會改變數字: 是／否</text>
+<text x="820" y="368" font-size="10.5" fill="#4b5563" text-anchor="start">- 影響: routes=[…] venues=[…] timeframes=[…] 條件=…</text>
+<text x="820" y="383" font-size="10.5" fill="#4b5563" text-anchor="start">core affected 讀這三行算出每條路線要重算什麼</text>
+<rect x="808" y="440" width="332" height="100" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="820" y="460" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">合併前最後一道：雲端 selftest --full</text>
+<text x="820" y="478" font-size="10.5" fill="#4b5563" text-anchor="start">2,148 格有差異不得覆蓋，原樣回報</text>
+<text x="820" y="493" font-size="10.5" fill="#4b5563" text-anchor="start">regress_200 三個固定情境雜湊不變</text>
+<text x="820" y="508" font-size="10.5" fill="#4b5563" text-anchor="start">違反流程的事記錄在案、不改寫歷史</text>
+<text x="820" y="523" font-size="10.5" fill="#4b5563" text-anchor="start">（3.0.0 有兩個資料 commit 沒跟文件同 commit，自記）</text>
+<line x1="206" y1="146" x2="206" y2="180" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<line x1="372" y1="228" x2="424" y2="112" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<line x1="590" y1="146" x2="590" y2="180" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<line x1="756" y1="228" x2="808" y2="112" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<line x1="974" y1="146" x2="974" y2="180" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<line x1="974" y1="276" x2="974" y2="300" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<line x1="974" y1="400" x2="974" y2="440" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<line x1="808" y1="490" x2="756" y2="350" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<line x1="590" y1="400" x2="590" y2="440" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<line x1="424" y1="490" x2="372" y2="490" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<path d="M206,276 C206,400 400,420 808,520" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a-red)"/>
+<text x="120" y="400" font-size="12" fill="#b91c1c" text-anchor="start" font-weight="700">✕ 路線直接改 core：禁止</text>
+<text x="24" y="584" font-size="11" fill="#4b5563" text-anchor="start">「路線不能改核心」不是口號：路線 session 的規則檔列了不准讀 core 原始碼；API.md 是它唯一認識 core 的方式，需求單是唯一的回饋通道。</text>
+<text x="24" y="630" font-size="10.5" fill="#4b5563" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">boundary_lab/CONTRACT.md §6 · core/CR_STATUS.md · core/CHANGELOG.md · sessions/core_maintenance.md · sessions/route_common.md · handoffs/</text>
+</svg>

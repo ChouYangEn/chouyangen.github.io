@@ -62,6 +62,8 @@ Two smaller designs I think were worth it:
 - **Capabilities are three-valued, not boolean.** `tools` can be "yes", "no" or "unknown". Whether a local server supports tools depends on which model happens to be loaded, and the program cannot know that in advance.
 - **A config file may not contain a key.** Fields named like `api_key` or `token` are rejected outright; values that look like keys (`sk-…`, `ghp_…`, a PEM private key) are rejected too, and the error message names the field path without echoing the value. It is best-effort matching; a key in a custom format slips through.
 
+[![Failover keys on the kind of error, never on the status code](assets/posts/col-ai-1-sdk/ink-error-router.en.svg)](assets/posts/col-ai-1-sdk/ink-error-router.en.svg)
+
 ## Three generations of API in one repository
 
 The result is one package with three generations living side by side:
@@ -73,6 +75,8 @@ The result is one package with three generations living side by side:
 | Third | Config file → adapter / router, CLI | Adapters sharing the second generation's converters | The same, plus finish reason and warnings | 0.6 |
 
 Not one character of the old public functions changed. That is my promise to downstream code, and it has a price: the three generations are **not equal** in what they can do. Web search, compressing old turns into a summary with the same model, and batch calls with a cache exist only in the first generation; on the new path Gemini goes through the compatible endpoint, so anything only the native API offers is gone. The same project even has two different defaults for Anthropic's `max_tokens` (1024 in the second generation, 4096 in the third), a fossil of how it grew.
+
+[![Three generations of API stacked in one repo (0.1 → 0.6)](assets/posts/col-ai-1-sdk/ink-three-generations.en.svg)](assets/posts/col-ai-1-sdk/ink-three-generations.en.svg)
 
 ## The evidence, and where it stops
 

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 660" width="1180" height="660" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Research governance: a route may not change the core, only file a change request — three roles, one one-way flow</title>
+<desc id="d">A route session researches in its own worktree on branch bl/route; when it hits an engine problem it may only append a change request to CORE_REQUESTS.md with a minimal reproduction. The supervising session reads the requests on each branch with git show, records their status, opens decision sheets, decides the version bump and merges with --no-ff. The core maintenance session fixes on a fix/core-x.y.z branch, one commit per request, merges only after independent review and a cloud selftest --full; every changelog entry is machine-readable and core affected reads it to compute what each route must recompute. A route editing the core directly is forbidden</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker></defs>
+<rect x="24" y="30" width="364" height="30" rx="6" fill="#1c2430" fill-opacity="0.05" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="36" y="50" font-size="12" fill="#1d4ed8" text-anchor="start" font-weight="700">route session (one route = one worktree, branch bl/&lt;route&gt;)</text>
+<rect x="408" y="30" width="364" height="30" rx="6" fill="#1c2430" fill-opacity="0.05" stroke="#15803d" stroke-width="1.4"/>
+<text x="420" y="50" font-size="12" fill="#15803d" text-anchor="start" font-weight="700">supervising session (trunk; watches, accepts, records, merges)</text>
+<rect x="792" y="30" width="364" height="30" rx="6" fill="#1c2430" fill-opacity="0.05" stroke="#b91c1c" stroke-width="1.4"/>
+<text x="804" y="50" font-size="12" fill="#b91c1c" text-anchor="start" font-weight="700">core maintenance session (branch fix/core-x.y.z)</text>
+<rect x="40" y="80" width="332" height="66" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="52" y="100" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">hits an engine defect or a missing feature</text>
+<text x="52" y="118" font-size="10.5" fill="#4b5563" text-anchor="start">e.g. one overnight night undercounted, a single-instrument diagnostic degenerating</text>
+<text x="52" y="133" font-size="10.5" fill="#4b5563" text-anchor="start">may not edit the core, may not work around it inside the route</text>
+<rect x="40" y="180" width="332" height="96" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="52" y="200" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">writes a change request, append-only</text>
+<text x="52" y="218" font-size="10.5" fill="#4b5563" text-anchor="start">paths/&lt;route&gt;/CORE_REQUESTS.md</text>
+<text x="52" y="233" font-size="10.5" fill="#4b5563" text-anchor="start">required: minimal reproduction, expected vs actual, affected variants</text>
+<text x="52" y="248" font-size="10.5" fill="#4b5563" text-anchor="start">blocked variants are marked blocked_on=CR-xx; work on something else</text>
+<text x="52" y="263" font-size="10.5" fill="#4b5563" text-anchor="start">actual: 27 route requests (B1 7, C1 6, C2 4, D1 5, D2 2, N2 3)</text>
+<rect x="40" y="440" width="332" height="100" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="52" y="460" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">after a release: core affected lists the affected variants</text>
+<text x="52" y="478" font-size="10.5" fill="#4b5563" text-anchor="start">recompute only those named; core_version on every ledger row</text>
+<text x="52" y="493" font-size="10.5" fill="#4b5563" text-anchor="start">old and new definitions are never compared (e.g. expectancy denominator)</text>
+<text x="52" y="508" font-size="10.5" fill="#4b5563" text-anchor="start">walk_forward refuses to mix core versions</text>
+<text x="52" y="523" font-size="10.5" fill="#4b5563" text-anchor="start">2.0.0: 60-odd variants recomputed, 0 verdicts flipped</text>
+<rect x="424" y="80" width="332" height="66" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="436" y="100" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">reads the requests on each route branch (no checkout)</text>
+<text x="436" y="118" font-size="10.5" fill="#4b5563" text-anchor="start">git show bl/&lt;route&gt;:…/CORE_REQUESTS.md</text>
+<text x="436" y="133" font-size="10.5" fill="#4b5563" text-anchor="start">records them in core/CR_STATUS.md: accepted / deferred / rejected / done</text>
+<rect x="424" y="180" width="332" height="96" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="436" y="200" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">decision sheet: one question per file, options table, a recommendation</text>
+<text x="436" y="218" font-size="10.5" fill="#4b5563" text-anchor="start">handoffs/YYYYMMDD-HHMMSS-&lt;slug&gt;.md</text>
+<text x="436" y="233" font-size="10.5" fill="#4b5563" text-anchor="start">the owner picks an option; no reply → follow the recommendation and say so</text>
+<text x="436" y="248" font-size="10.5" fill="#4b5563" text-anchor="start">the version bump is decided here (numbers change → first digit)</text>
+<text x="436" y="263" font-size="10.5" fill="#4b5563" text-anchor="start">actual: 9 decision sheets opened on 11-13</text>
+<rect x="424" y="300" width="332" height="100" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="436" y="320" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">merge: always git merge --no-ff, never rebase</text>
+<text x="436" y="338" font-size="10.5" fill="#4b5563" text-anchor="start">a route branch's diff may touch only paths/&lt;route&gt;/, else rejected</text>
+<text x="436" y="353" font-size="10.5" fill="#4b5563" text-anchor="start">order: tooling lines → new core → routes → routes sync the trunk</text>
+<text x="436" y="368" font-size="10.5" fill="#4b5563" text-anchor="start">rehearsed with git merge-tree: six branches into trunk, 0 conflicts</text>
+<text x="436" y="383" font-size="10.5" fill="#4b5563" text-anchor="start">watch the state (closed / blocked / stopped), not just commits</text>
+<rect x="424" y="440" width="332" height="100" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="436" y="460" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">concurrency</text>
+<text x="436" y="478" font-size="10.5" fill="#4b5563" text-anchor="start">only one session at a time works on the core in the main folder</text>
+<text x="436" y="493" font-size="10.5" fill="#4b5563" text-anchor="start">(set after two sessions nearly overwrote each other on 09-15)</text>
+<text x="436" y="508" font-size="10.5" fill="#4b5563" text-anchor="start">route worktrees share one root, 4 lanes in parallel by default (10-07)</text>
+<text x="436" y="523" font-size="10.5" fill="#4b5563" text-anchor="start">from November route workers run in the cloud, one per route at a time</text>
+<rect x="808" y="80" width="332" height="66" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="820" y="100" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">fixes only on its own branch; one commit per request</text>
+<text x="820" y="118" font-size="10.5" fill="#4b5563" text-anchor="start">a data change updates three documents in the same commit</text>
+<text x="820" y="133" font-size="10.5" fill="#4b5563" text-anchor="start">locally only selftest --quick; --full runs in the cloud only</text>
+<rect x="808" y="180" width="332" height="96" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="820" y="200" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">independent read-only review before any merge</text>
+<text x="820" y="218" font-size="10.5" fill="#4b5563" text-anchor="start">2.0.0: one reviewer, 6 findings</text>
+<text x="820" y="233" font-size="10.5" fill="#4b5563" text-anchor="start">3.0.0: two reviewers tracing call paths, plus a re-review</text>
+<text x="820" y="248" font-size="10.5" fill="#4b5563" text-anchor="start">3.1.0: three reviewers + a judge, rejections F1–F14;</text>
+<text x="820" y="263" font-size="10.5" fill="#4b5563" text-anchor="start">round two found 3 untested; 27 mutations each confirmed to turn red</text>
+<rect x="808" y="300" width="332" height="100" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="820" y="320" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">every changelog entry is machine-readable</text>
+<text x="820" y="338" font-size="10.5" fill="#4b5563" text-anchor="start">- request: CR-xx-nnn</text>
+<text x="820" y="353" font-size="10.5" fill="#4b5563" text-anchor="start">- changes numbers: yes / no</text>
+<text x="820" y="368" font-size="10.5" fill="#4b5563" text-anchor="start">- affects: routes=[…] venues=[…] timeframes=[…] condition=…</text>
+<text x="820" y="383" font-size="10.5" fill="#4b5563" text-anchor="start">core affected reads these three lines per route</text>
+<rect x="808" y="440" width="332" height="100" rx="4" fill="none" stroke="#4b5563" stroke-width="1.4"/>
+<text x="820" y="460" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">the last gate before merging: cloud selftest --full</text>
+<text x="820" y="478" font-size="10.5" fill="#4b5563" text-anchor="start">a difference in the 2,148 cells may not be overwritten; report as is</text>
+<text x="820" y="493" font-size="10.5" fill="#4b5563" text-anchor="start">regress_200: three fixed-scenario hashes unchanged</text>
+<text x="820" y="508" font-size="10.5" fill="#4b5563" text-anchor="start">process violations are recorded, history is not rewritten</text>
+<text x="820" y="523" font-size="10.5" fill="#4b5563" text-anchor="start">(3.0.0: two data commits not in the same commit as the docs, self-noted)</text>
+<line x1="206" y1="146" x2="206" y2="180" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<line x1="372" y1="228" x2="424" y2="112" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<line x1="590" y1="146" x2="590" y2="180" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<line x1="756" y1="228" x2="808" y2="112" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<line x1="974" y1="146" x2="974" y2="180" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<line x1="974" y1="276" x2="974" y2="300" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<line x1="974" y1="400" x2="974" y2="440" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<line x1="808" y1="490" x2="756" y2="350" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<line x1="590" y1="400" x2="590" y2="440" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<line x1="424" y1="490" x2="372" y2="490" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<path d="M206,276 C206,400 400,420 808,520" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a-red)"/>
+<text x="120" y="400" font-size="12" fill="#b91c1c" text-anchor="start" font-weight="700">✕ a route editing the core directly: forbidden</text>
+<text x="24" y="584" font-size="11" fill="#4b5563" text-anchor="start">'A route may not change the core' is enforced, not aspirational: the route rule file forbids reading the core's source; API.md is the only way a route knows the core, and the change request is the only feedback channel.</text>
+<text x="24" y="630" font-size="10.5" fill="#4b5563" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">boundary_lab/CONTRACT.md §6 · core/CR_STATUS.md · core/CHANGELOG.md · sessions/core_maintenance.md · sessions/route_common.md · handoffs/</text>
+</svg>

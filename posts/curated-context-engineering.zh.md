@@ -8,6 +8,8 @@ Anthropic 談 context engineering 的文章，替我一直靠試錯在做的事�
 
 **我怎麼做：**交接文件不是把發生過的一切記下來，而是寫決定了什麼、還有什麼沒做完、該去哪裡看。repository 裡找得到的細節，我寫位置，不貼內容。
 
+[![context 是預算：什麼放前面、什麼晚點載、什麼放外面](assets/posts/curated-context-engineering/ink-context-budget.zh.svg)](assets/posts/curated-context-engineering/ink-context-budget.zh.svg)
+
 ### 2. 系統提示要寫在對的高度
 
 指示可能往兩邊失敗：寫得太細，變成脆弱的 if-else；寫得太空，假設模型知道它其實不知道的背景。有用的中間是清楚的原則加幾個具體例子。

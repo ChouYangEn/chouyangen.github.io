@@ -141,6 +141,8 @@ class ReportService {
 
 ## Wrap-up
 
+[![Abstraction before need: every step up needs a signal, not 'it might change'](assets/posts/smell-3-pattern-misuse/ink-abstraction-ladder.en.svg)](assets/posts/smell-3-pattern-misuse/ink-abstraction-ladder.en.svg)
+
 What these seven share is **abstraction ahead of need**: paying a cost for "it might change later", where the later often never comes. My own test is simple: how many genuinely different implementations does this layer have today, and which piece of knowledge is going to change? If I cannot answer, I write the direct version and wait for the second requirement to show its shape.
 
 This also ties back to deliberate debt from the opener: the direct version is a simplification that is readable and bounded; premature abstraction is complexity nobody asked for yet.

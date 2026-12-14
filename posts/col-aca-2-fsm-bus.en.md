@@ -16,6 +16,23 @@ Each section has its own life cycle: it starts as a "please load data" panel (A,
 
 v1 (`main_window.py`) did this with Notebook tabs and a singleton page manager, with a comment above the class: "This Code Will Have To Be Refactor Again !!". It already had one event, `OnMainWindow1_TreeviewUpdateWithNewDF(module_name, new_df, run_mode)`, which let module windows push a new table into the matching tab. v2 split that path into two decisions.
 
+
+## First, the five-layer diagram of 2025-06-24
+
+The [previous episode](post:col-aca-1-why) mentioned the 24 June deck with its five layers: base, extension, bridge, data, user interface. By late July, when the v2 main window got its FSM, each had become something concrete (right column: where it lives in the code now):
+
+| Layer on the deck | What it was meant to be | Where it landed |
+|:--|:--|:--|
+| Base ("the constitution") | change it and everything follows | event bases and the bus, exceptions, logger, extracted into `isd_py_framework_sdk` in 2025-09; the base of `WidgetBuilderFSM` |
+| Extension ("the laws") | where features grow | `hyper_framework/api/` (automation, [next episode](post:col-aca-3-command)), `llm_service/`, the matching and cleaning strategies in `lib/` |
+| Bridge | turns a request into a command | `ModuleButtonsProxy`: listens to tick events, decides buttons, injects callbacks when opening module windows |
+| Data | who owns the tables | `GlobalDFSingletonManager`, four keys (section below) |
+| User interface | display | `main_window/gui/`: main window v2, the four `ToggleSectionFrame`s, the module windows |
+
+The six steps (request → command → ask for data → send data → return result → display) map onto v2 as: the user ticks a column (request) → event to the Proxy (command) → the module window takes a df from `GlobalDFSingletonManager` (ask for data) → matching (data to the algorithm) → `export_callback` (result) → section three's FSM moves to `WITH_DF_LOADED` (display). Not one of the five layers or six steps turned out to be superfluous, and not one of them is a folder name in the code either; they were the basis for the cut, not the directory tree.
+
+[![ACA main window v2: a column of buttons C, D, F, G, H on the left; four collapsible sections on the right, sections one and two already showing tables with header checkboxes, sample data.](assets/posts/col-aca-2-fsm-bus/shot-main-window.webp)](assets/posts/col-aca-2-fsm-bus/shot-main-window.webp)
+
 ## Decision one: a state machine for the life cycle inside a section
 
 On 2025-07-24 I wrote three versions in `exps/FSM/` to compare: `FSMBase` with enum states and transitions hard-coded in nested dicts; `FSM2_1` with string states, a `(from, to) → action` transition table and `on_enter`/`on_exit`; `FSM2_2` the same but with actions that take arguments. The `WidgetBuilderFSM` wired into the main window the same day (`src/hyper_framework/FSM/tk_widget_builder_fsm_model_base.py`) took the transition table of versions two and three, dropped `on_enter`/`on_exit`, and added the one difference that matters: **the action returns a widget**, which the machine stores as `my_widget`.
@@ -49,9 +66,37 @@ Who publishes and who listens in ACA is a table I only assembled with `git grep`
 | `OnMainWindow1_TreeviewUpdateWithNewDF` | module windows C/D/F/H | the v1 main window (nobody in v2) |
 | `CommandAutomationStart`/`Completed`/`Finished`/`Error` | the automation framework | the main window's four log methods (next episode) |
 
+Counting every event class in `events/Events.py` and `events/UIEvents.py` (`grep "^class "`) gives 26 plus 5, 31 in all, in six groups; fewer than half are actually published and subscribed to:
+
+| Group | Events | Count | In use |
+|:--|:--|--:|:--|
+| Section content updated | `OnFSMUpdate` (base), `OnFSMUpdate1`–`4` | 5 | 4 |
+| Column ticked | `OnTableCheckboxSelected` (with data) | 1 | 1 |
+| Column ticked, one per section, no data | `OnATableCheckboxSelected`…`OnHTableCheckboxSelected` (no E) | 7 | 0 |
+| Table updates inside module windows | `OnModuleD/F/H_MainWindowTreeviewUpdate`, `…_ResultTreeviewUpdate` | 6 | 2 |
+| Module H's four modes | `OnModuleH_MergeTableBase` (base), `ModuleH_OnRefill`, `OnRefillDf1`, `OnRefillDf2`, `OnInnerMerge`, `OnGetYesResult` | 6 | 4 |
+| v1 main window | `OnMainWindow1_TreeviewUpdateWithNewDF` | 1 | v1 only |
+| Automation framework (`UIEvents.py`) | `CommandAutomationStart`/`Completed`/`Finished`/`Error`/`WaitForEventSuccess` | 5 | 5 |
+
+Of the 26 classes, 7 have never been published and 2 exist only to be inherited from. The number sits here because it says more precisely than any adjective what "the events folder came before the need" means.
+
 [![UML sequence diagram with seven lifelines: user, section A's FSM, event bus, section A's Section, ModuleButtonsProxy, the Module D window, section E. After a file is loaded the FSM moves to WITH_DF_LOADED and emits OnFSMUpdate1, the bus tells the Section to run reset_widget; ticking a column emits OnTableCheckboxSelected and the bus tells the Proxy to enable D and F; pressing D makes the Proxy construct the Module D Toplevel directly with an export_callback; when matching finishes Module D calls export_callback directly, which set_data's the result into section E. Dashed lines are events, solid lines are direct calls.](assets/columns/aca/event-flow.en.svg)](assets/columns/aca/event-flow.en.svg)
 
 One thing on that diagram deserves attention: **a module window sends its result back to a section not through an event but through an injected callback**. When `ModuleButtonsProxy.run_module()` opens a module window it passes section three's `set_data` as `export_callback`; the module calls it directly when done. The constructor of `ModuleWindowBase` reads `self._update_main_window_treeview_cb = on_send_df_back_callback or self._update_main_window_treeview`, and the fallback's body is `raise NotImplementedError("Please Connect The Correct Callback To Send Data !!")`. Wiring it wrong blows up immediately, by design.
+
+### The data layer: the life cycle of four keys
+
+`GlobalDFSingletonManager` (`hyper_framework/data_manager/`) is the one place in the program that owns tables: a singleton, one `dict[str, DataFrame]`, four keys pinned in the type as `Literal["SectionA", "SectionB", "SectionE", "SectionH"]`. How the four keys come and go:
+
+| key | Who puts it in | Who reads | Who changes it |
+|:--|:--|:--|:--|
+| `SectionA`, `SectionB` | the FSMs of sections A and B, in the `WITH_DF_LOADED` action: `init_data("Section"+run_mode, df)` | the windows of modules C, D, F, G, H | modules C and G **change it in place** (`get_data` returns the reference; the docstring says "C and G will directly update A or B, so no need to generate a new table for them") |
+| `SectionE` | section three's FSM, after D's or F's `export_callback` | module H | not changed; running D or F again replaces it whole |
+| `SectionH` | section four's FSM, after H's result | export (I) | not changed |
+
+The API has four methods: `get_data` returns the reference; `init_data` raises `WrongImplementationException` on an existing key; `reset_data` does `del`, then `gc.collect()`, then stores the new table and notifies the callbacks registered through `add_listener`; and the docstring of `add_listener` still reads "not sure whether to add it myself, or whether anyone who wants the df should just be given one". `git grep` says: `init_data` has three call sites (the three FSM factories), `reset_data` and `add_listener` have **zero** call sites in production code. So the item below, "reloading should go through `reset_data` but the factories call `init_data`", is not a slip; the listener mechanism was never wired up. The data layer was designed to tell someone when a table changes, and the telling never happened once; a table is replaced by the FSM rebuilding the widget.
+
+**The usual way** is to hang the df on an attribute of the main window and pass it around as a parameter. **My way** was a singleton data layer. What it buys is that module windows need not know the main window (a key is enough); what it costs is that `get_data` hands out references and C and G edit in place, so who changed A and when is invisible in the types. The `gc.collect()` line was added, 【inferred】, after being stuck once on a table of several hundred thousand rows; it lives in `reset_data`, which nobody calls.
 
 ## Why this combination and not another
 
@@ -78,7 +123,7 @@ My reason at the time is in the commit message ("Beautiful. Learnable"); in plai
 All of these have a location:
 
 - **Silent failure.** `WidgetBuilderFSM.transit()` only does `print(f"error: cannot go from {self._state} to {to_state}")` for an unregistered `(from, to)`; it never raises. When the screen does not update, this is the first suspect. The `FSM/agent.md` written in 2026 lists it as note number one.
-- **Four event classes that differ only by name.** `OnFSMUpdate1`–`4` are four empty classes whose only difference is the name, because the bus uses classes as topics. One event carrying a `section_index` would do. The same file also holds `OnATableCheckboxSelected` through `OnHTableCheckboxSelected`, eight classes that `git grep` shows nobody publishes or subscribes to.
+- **Four event classes that differ only by name.** `OnFSMUpdate1`–`4` are four empty classes whose only difference is the name, because the bus uses classes as topics. One event carrying a `section_index` would do. The same file also holds `OnATableCheckboxSelected` through `OnHTableCheckboxSelected`, seven classes (there is no E) that `git grep` shows nobody publishes or subscribes to.
 - **A delayed-event system nobody uses.** On 2025-07-16 I wrote `DelayEventBusManager` so that a listener appearing after the event could get a replay. No production code imports it; its `RegisterEvent` does `.append` on an uninitialised key of a plain dict, not a `defaultdict`, so the first call raises `KeyError`; and `Evoke` removes the callback from the list, so each event can be replayed once. A textbook YAGNI case, authored by me.
 - **Subscriptions must be undone in pairs.** `ToggleSectionFrame.destroy()` and `ModuleButtonsProxy.__del__` both call `UnregisterEvent`. Since bus 0.9 switched to weak references a forgotten unsubscribe no longer leaks, but a new trap appeared: a lambda subscription is collected at once and fails silently. 0.9.1 simply rejects lambdas in `RegisterEvent`.
 - **The same event class loaded twice.** Topics are classes; if `Events.py` is imported through two different paths, what `RegisterEvent` recorded and what `TriggerEvent` sends are two objects and the handler silently never fires. The `__module_debugger()` at the top of `Events.py`, which scans `sys.modules` for duplicate loads, was written for exactly this symptom.

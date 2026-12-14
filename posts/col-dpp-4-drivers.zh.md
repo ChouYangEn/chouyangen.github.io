@@ -20,6 +20,8 @@
 
 三種可以混用，實際的系統幾乎都是混用。分開講是因為它們各自取代掉一批模式類別。
 
+[![三種「接下來跑哪一段」：由誰決定，差別在這](assets/posts/col-dpp-4-drivers/ink-three-drivers.zh.svg)](assets/posts/col-dpp-4-drivers/ink-three-drivers.zh.svg)
+
 ## 事件驅動：函式加字典
 
 ```python
@@ -270,6 +272,8 @@ def validate(record, rules=RULES):
 這張表要從左往右讀。**升級的理由是訊號出現了，不是「之後可能會需要」。** 從函式升到類別的成本很低：呼叫的地方通常只改一行，因為對呼叫者來說它們都是「一個可以呼叫的東西」。反過來，把一套沒人需要的類別階層拆回函式，得先說服每個已經依賴它的人。
 
 便宜的方向是從簡單往複雜走。所以從簡單開始。
+
+[![從最輕的開始，被訊號推著升級（不是「之後可能會需要」）](assets/posts/col-dpp-4-drivers/ink-upgrade-ladder.zh.svg)](assets/posts/col-dpp-4-drivers/ink-upgrade-ladder.zh.svg)
 
 ## 什麼時候不要用模式
 

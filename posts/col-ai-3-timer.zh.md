@@ -45,6 +45,8 @@ resetter 讀的是 Claude Code 自己 `/usage` 指令在用的那支端點。它
 
 第一列是刻意的 fail-open。代價是端點壞掉或 token 過期時，每次觸發都會花一次探針的錢。
 
+[![resetter 要不要打探針：一張很小的表](assets/posts/col-ai-3-timer/ink-probe-decision.zh.svg)](assets/posts/col-ai-3-timer/ink-probe-decision.zh.svg)
+
 ## 為什麼不用 sleep 等
 
 「離重置不到 15 分鐘就等一下」聽起來一個 `sleep` 就解決了。問題是它跑在 Windows 的工作排程器底下，而我給任務設了 5 分鐘的執行上限。睡 15 分鐘會直接被系統砍掉。
@@ -56,6 +58,8 @@ resetter 讀的是 Claude Code 自己 `/usage` 指令在用的那支端點。它
 - 每個時間點在排程裡多掛一段「30 分鐘內每 10 分鐘重複」的小窗。平常補跑發現已經做過，不到一秒就結束，不會打任何 API。
 
 換來的是不會被砍；付出的是複雜度：倒回、重複觸發、先存檔三件事要一起對。
+
+[![為什麼不用 sleep 等：在排程器底下，等待用「下一次觸發」做](assets/posts/col-ai-3-timer/ink-trigger-not-sleep.zh.svg)](assets/posts/col-ai-3-timer/ink-trigger-not-sleep.zh.svg)
 
 ## resumer：到點就送，不自作聰明
 

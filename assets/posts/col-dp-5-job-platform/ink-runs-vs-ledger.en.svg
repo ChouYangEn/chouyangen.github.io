@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" width="900" height="440" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">runs is this time, ledger is this round</title>
+<desc id="d">What lives in a run folder versus a work-line folder, and why a resumed run is the next job on the same line</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker></defs>
+<rect x="40" y="30" width="240" height="120" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="52" y="52" font-size="12" text-anchor="start" fill="#1c2430" font-weight="700">job #1</text>
+<text x="52" y="70" font-size="11" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">runs/&lt;job_id&gt;/      this one execution</text>
+<text x="52" y="88" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">input/        uploaded files</text>
+<text x="52" y="102" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">result/       downloadable artifacts</text>
+<text x="52" y="116" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">events.jsonl  event stream</text>
+<text x="52" y="130" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">cancel.flag   cancel flag</text>
+<line x1="280" y1="90" x2="330" y2="90" stroke="#8a94a3" stroke-width="1.4" marker-end="url(#ag)" stroke-dasharray="4 3"/>
+<rect x="330" y="30" width="240" height="120" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="342" y="52" font-size="12" text-anchor="start" fill="#1c2430" font-weight="700">job #2 (resumed)</text>
+<text x="342" y="70" font-size="11" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">runs/&lt;job_id&gt;/      this one execution</text>
+<text x="342" y="88" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">input/        uploaded files</text>
+<text x="342" y="102" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">result/       downloadable artifacts</text>
+<text x="342" y="116" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">events.jsonl  event stream</text>
+<text x="342" y="130" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">cancel.flag   cancel flag</text>
+<line x1="570" y1="90" x2="620" y2="90" stroke="#8a94a3" stroke-width="1.4" marker-end="url(#ag)" stroke-dasharray="4 3"/>
+<rect x="620" y="30" width="240" height="120" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="632" y="52" font-size="12" text-anchor="start" fill="#1c2430" font-weight="700">job #3</text>
+<text x="632" y="70" font-size="11" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">runs/&lt;job_id&gt;/      this one execution</text>
+<text x="632" y="88" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">input/        uploaded files</text>
+<text x="632" y="102" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">result/       downloadable artifacts</text>
+<text x="632" y="116" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">events.jsonl  event stream</text>
+<text x="632" y="130" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">cancel.flag   cancel flag</text>
+<text x="182" y="172" font-size="10.5" text-anchor="start" fill="#1c2430" font-style="italic">Fixed once the job ends; a cleanup tool</text>
+<text x="182" y="188" font-size="10.5" text-anchor="start" fill="#1c2430" font-style="italic">collects it by date.</text>
+<rect x="40" y="200" width="820" height="130" rx="8" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="52" y="224" font-size="12" text-anchor="start" fill="#1d4ed8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">var/ledger/&lt;feature&gt;/&lt;line&gt;/      this round of work</text>
+<text x="52" y="246" font-size="11" text-anchor="start" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">inputs/      files put in place (no re-upload next time)</text>
+<text x="52" y="263" font-size="11" text-anchor="start" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">cache/       recomputable: AI verdicts, query caches</text>
+<text x="52" y="280" font-size="11" text-anchor="start" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">checkpoint/  checkpoints (deleting means recomputing)</text>
+<text x="52" y="297" font-size="11" text-anchor="start" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">runs.jsonl   which jobs ran on this line, how far each got</text>
+<text x="52" y="322" font-size="11" text-anchor="start" fill="#566173" font-style="italic">cache/ and checkpoint/ are kept apart on purpose: the first can be wiped safely.</text>
+<line x1="160" y1="150" x2="160" y2="200" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#ab)"/>
+<line x1="450" y1="150" x2="450" y2="200" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#ab)"/>
+<line x1="740" y1="150" x2="740" y2="200" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#ab)"/>
+<text x="450" y="360" font-size="11" text-anchor="middle" fill="#1d4ed8">One work line: its name is chosen on the form, the platform puts it in params[&quot;_line&quot;]; a feature never builds the path itself</text>
+<line x1="40" y1="380" x2="860" y2="380" stroke="#8a94a3" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="40" y="403" font-size="11" text-anchor="start" fill="#566173">Before this, each feature invented its own &quot;workspace name&quot; text box and dropped data in its own folder: invisible to </text>
+<text x="40" y="420" font-size="11" text-anchor="start" fill="#566173">the platform, absent from history, and the user had to retype the exact string.</text>
+</svg>

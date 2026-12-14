@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">一條多段產線只停一次：歷史優先 → 完全比對 → 模糊＋AI → 一頁人工，暫時代碼進出各段前後脫下與穿回</title>
+<desc id="d">上半：一次執行內的順序——歷史（人判 → 去年答案 → AI 判過的）→ 完全比對 → 模糊＋AI → 唯一的停點；停點那一頁列三種東西：四校段沒把握的、新機構必判的、答案疑慮組，每筆三選一採用／新機構／丟棄；下半：暫時代碼在交給三支舊功能之前清回空白、跑完配回，三支一行不改；人判丟棄寫成「否」進判定表與歷年判定表，AI 的不確定不寫進歷年</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#047857"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker></defs>
+<rect x="24.0" y="20" width="206.0" height="78" rx="8" fill="#eef2f7" stroke="#1c2430" stroke-width="1.2"/>
+<text x="127.0" y="42" font-size="12.5" fill="#1c2430" text-anchor="middle" font-weight="600">歷史優先</text>
+<text x="32.0" y="62" font-size="10.5" fill="#4b5563" text-anchor="start">人判過的</text>
+<text x="32.0" y="76" font-size="10.5" fill="#4b5563" text-anchor="start">→ 去年的答案</text>
+<text x="32.0" y="90" font-size="10.5" fill="#4b5563" text-anchor="start">→ AI 判過的</text>
+<line x1="230.0" y1="59" x2="239.0" y2="59" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="244.0" y="20" width="206.0" height="78" rx="8" fill="#dbe7ff" stroke="#1c2430" stroke-width="1.2"/>
+<text x="347.0" y="42" font-size="12.5" fill="#1c2430" text-anchor="middle" font-weight="600">完全比對</text>
+<text x="252.0" y="62" font-size="10.5" fill="#4b5563" text-anchor="start">清理後逐字相等</text>
+<text x="252.0" y="76" font-size="10.5" fill="#4b5563" text-anchor="start">不問 AI</text>
+<line x1="450.0" y1="59" x2="459.0" y2="59" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="464.0" y="20" width="206.0" height="78" rx="8" fill="#ebe3fb" stroke="#1c2430" stroke-width="1.2"/>
+<text x="567.0" y="42" font-size="12.5" fill="#1c2430" text-anchor="middle" font-weight="600">模糊＋AI</text>
+<text x="472.0" y="62" font-size="10.5" fill="#4b5563" text-anchor="start">階梯比中的</text>
+<text x="472.0" y="76" font-size="10.5" fill="#4b5563" text-anchor="start">當場交 AI 查證</text>
+<line x1="670.0" y1="59" x2="679.0" y2="59" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="684.0" y="20" width="206.0" height="78" rx="8" fill="#fdf0d5" stroke="#1c2430" stroke-width="1.2"/>
+<text x="787.0" y="42" font-size="12.5" fill="#1c2430" text-anchor="middle" font-weight="600">唯一的停點</text>
+<text x="692.0" y="62" font-size="10.5" fill="#4b5563" text-anchor="start">跑完全部才停</text>
+<text x="692.0" y="76" font-size="10.5" fill="#4b5563" text-anchor="start">沒有「要不要停」的選項</text>
+<rect x="20" y="120" width="880" height="150" rx="10" fill="none" stroke="#b45309" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="32" y="140" font-size="12" fill="#b45309" text-anchor="start" font-weight="600">那一頁列三種東西，每筆三選一</text>
+<rect x="32" y="158" width="300" height="26" rx="5" fill="#eef2f7" stroke="#1c2430" stroke-width="1.2"/>
+<text x="44" y="175" font-size="11.5" fill="#1c2430" text-anchor="start" font-weight="600">(a) 四校段沒把握的</text>
+<text x="344" y="175" font-size="11" fill="#4b5563" text-anchor="start">候選併列</text>
+<rect x="32" y="190" width="300" height="26" rx="5" fill="#eef2f7" stroke="#1c2430" stroke-width="1.2"/>
+<text x="44" y="207" font-size="11.5" fill="#1c2430" text-anchor="start" font-weight="600">(b) 新機構必判的</text>
+<text x="344" y="207" font-size="11" fill="#4b5563" text-anchor="start">程式不敢決定的</text>
+<rect x="32" y="222" width="300" height="26" rx="5" fill="#eef2f7" stroke="#1c2430" stroke-width="1.2"/>
+<text x="44" y="239" font-size="11.5" fill="#1c2430" text-anchor="start" font-weight="600">(c) 答案疑慮組</text>
+<text x="344" y="239" font-size="11" fill="#4b5563" text-anchor="start">去年有答案、今年對不起來</text>
+<rect x="560" y="158" width="320" height="26" rx="5" fill="#d9f3e6" stroke="#1c2430" stroke-width="1.2"/>
+<text x="720" y="175" font-size="11.5" fill="#1c2430" text-anchor="middle">✅ 採用候選代碼</text>
+<rect x="560" y="190" width="320" height="26" rx="5" fill="#dbe7ff" stroke="#1c2430" stroke-width="1.2"/>
+<text x="720" y="207" font-size="11.5" fill="#1c2430" text-anchor="middle">🆕 新機構（配暫時代碼）</text>
+<rect x="560" y="222" width="320" height="26" rx="5" fill="#fde2e2" stroke="#1c2430" stroke-width="1.2"/>
+<text x="720" y="239" font-size="11.5" fill="#1c2430" text-anchor="middle">🗑 丟棄（理由必填）</text>
+<text x="20" y="300" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">暫時代碼：NEW_ 國別符號 _ 7 位流水號（固定 14 碼）</text>
+<rect x="20" y="312" width="260" height="44" rx="8" fill="#dbe7ff" stroke="#1c2430" stroke-width="1.2"/>
+<text x="30" y="330" font-size="11" fill="#1c2430" text-anchor="start">交給三支舊功能之前清回空白</text>
+<line x1="280" y1="334" x2="318" y2="334" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="320" y="312" width="260" height="44" rx="8" fill="#eef2f7" stroke="#1c2430" stroke-width="1.2"/>
+<text x="330" y="330" font-size="11" fill="#1c2430" text-anchor="start">三支功能一行不改</text>
+<line x1="580" y1="334" x2="618" y2="334" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="620" y="312" width="260" height="44" rx="8" fill="#dbe7ff" stroke="#1c2430" stroke-width="1.2"/>
+<text x="630" y="330" font-size="11" fill="#1c2430" text-anchor="start">跑完照原本的列配回</text>
+<rect x="20" y="380" width="880" height="110" rx="10" fill="none" stroke="#1c2430" stroke-width="1.2"/>
+<text x="32" y="402" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">判定表（工作線）＋歷年判定表（只新增）</text>
+<text x="32" y="428" font-size="11.5" fill="#b91c1c" text-anchor="start">丟棄 → 寫一筆「否」：再出現不自動當新機構</text>
+<text x="32" y="452" font-size="11.5" fill="#4b5563" text-anchor="start">AI 的「不確定」不寫進歷年：每年重看、換模型不拿舊答案</text>
+<text x="20" y="520" font-size="11" fill="#4b5563" text-anchor="start">以前：九個人工步驟來回、每一段各停各的；現在：三段十一步、同一份交接表一路加欄、每一段只停一次。</text>
+</svg>

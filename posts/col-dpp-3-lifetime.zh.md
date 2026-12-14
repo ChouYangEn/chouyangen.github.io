@@ -27,6 +27,8 @@ GoF 那本書 1994 年出版，範例用的是 C++ 與 Smalltalk：一個要手�
 
 一句話總結差別：**C++ 的風險是參照活得比物件久，GC 語言的風險是物件活得比你以為的久。** 前者當掉，後者慢慢吃記憶體，而且多做了不該做的事。
 
+[![C++ 的風險是參照活得比物件久；GC 語言的風險是物件活得比你以為的久](assets/posts/col-dpp-3-lifetime/ink-release-models.zh.svg)](assets/posts/col-dpp-3-lifetime/ink-release-models.zh.svg)
+
 ## Observer：最容易出事的一個
 
 Observer 的結構是「被觀察者手上有一串觀察者」。那一串是什麼樣的參照，決定了它怎麼壞。
@@ -429,6 +431,8 @@ class ConnectionPool:
 3. 這個語言裡，「忘了處理」的後果是當掉、洩漏，還是安靜地做錯？
 
 答案會直接改變寫法，如同上面每一節。這也是為什麼把某個語言的模式實作逐行翻譯到另一個語言，常常得到一個形狀正確、行為有洞的東西。
+
+[![畫模式之前，類別圖上每一條線補問三件事](assets/posts/col-dpp-3-lifetime/ink-own-or-know.zh.svg)](assets/posts/col-dpp-3-lifetime/ink-own-or-know.zh.svg)
 
 ## 驗證過什麼、沒驗證什麼
 

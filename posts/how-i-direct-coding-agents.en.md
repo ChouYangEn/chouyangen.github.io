@@ -54,13 +54,15 @@ An agent starts every session from zero, so the real interface between it and me
 - **Specs and hard rules**: each with "how to verify" attached.
 - **Self-contained work orders**: fixed sections (my original words, the problem in one sentence, context, options, acceptance, what not to do), written as if for someone who has never seen the project.
 
+When several lanes are open at once there is a fourth kind: **a mailbox across worktrees**. Anything meant for another lane does not go into the repo; it goes as a handoff note into `_inbox/<receiving lane>/` one level above all the worktrees, in fixed sections (from whom to whom, what this is, what the other lane should do, where the artefacts are, what not to do, how to accept), with the artefacts copied in rather than asking the other lane to read my worktree; once handled, the whole folder moves to `_done/`. The rule that matters most: **a note is a notification, not a decision.** Decisions are written separately into the decision log, because the mailbox has no version history.
+
 Written up in [One person, many agents](post:col-dp-4-ai-lanes); why to write this way is in [Curated note: context engineering](post:curated-context-engineering). Writing an agent loop by hand once also showed me what frameworks decide on my behalf: [What writing my own agent loop taught me](post:own-agent-loop).
 
 ### 6. Gates, and a ledger that gets recounted
 
 More agents add output, not confidence. So every piece of work has checks to pass: a baseline before starting, an acceptance checklist, and no merge unless everything passes. Data is the same: the [data-contract gate](post:col-dp-2-contract-gate) does the same job with files in place of code.
 
-Written up in [Gates Matter More Than Agent Count](post:gates-over-agent-count).
+Written up in [Gates Matter More Than Agent Count](post:gates-over-agent-count). Two things were added later: migrated code is held to golden parity, "same input, same output", in [the parity post of the data-platform series](post:col-dp-9-parity); and before adding a mechanism I answer three questions and do not build if two have no answer, in [Three questions before adding a mechanism](post:mechanism-brake-three-questions), because when capacity is in surplus a brake is a gate too. What is still missing once everything is green is in [Acceptance is not a green run](post:acceptance-is-not-green).
 
 The last item is newer: I keep a cross-machine ledger of my projects. It is produced by an inventory prompt that can be rerun, on each machine, for each project. Every number is labelled either "counted this time" or "the document's own statement", with how it was counted; each project also has a "do not say it this way" list. Some of the sourced numbers in these posts come from that ledger. It does not have a post of its own yet.
 

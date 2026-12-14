@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 600" width="980" height="600" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">三個註冊表各是什麼的單一真相，由誰生成、由哪支測試鎖住</title>
+<desc id="d">三個欄位：ToolRegistry（tools.js）生成工具列、tooltip、版本面板、手機版工具格與 DRAWING_TOOLS.md，由 tool_export_test 對照後端的匯出對映；SettingRegistry（settings.js）推導 SETTING_IDS 與 POP_IDS、精靈第 3 步的過濾、第 4 步總覽表與 SETTINGS.md，由 settings_test 對 index.html 的 DOM 與後端 DEFAULT_SETTINGS 三方比對、wizard_test 檢查 data-skey；Geom（geometry.js）是所有「這條線該畫在哪」的判斷，純函式，由 geometry_test 守、@tier 註記生成 TIER_MANIFEST.md。底下一列：run_all.py 會比對生成的文件有沒有過期，docs_links_test 擋文件裡不存在的路徑。</desc>
+<style>.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}.ln{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}.box{fill:none;stroke:currentColor;stroke-width:1.4;rx:6}.dash{stroke-dasharray:6 4}.sm{font-size:12px;opacity:.75}</style>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<rect x="20" y="20" width="300" height="500" rx="6" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="170.0" y="48" font-size="17" text-anchor="middle" fill="#1d4ed8" font-weight="700" class="m">ToolRegistry</text>
+<text x="170.0" y="66" font-size="11.5" text-anchor="middle" fill="currentColor" class="m" opacity="0.7">frontend/js/tools.js</text>
+<text x="170.0" y="92" font-size="12.5" text-anchor="middle" fill="currentColor" font-weight="700">所有繪圖／標註／下單工具的單一真相</text>
+<text x="170.0" y="112" font-size="11.5" text-anchor="middle" fill="currentColor" class="m" opacity="0.8">id · 圖示 · 中文名 · tooltip · 群組</text>
+<text x="170.0" y="128" font-size="11.5" text-anchor="middle" fill="currentColor" class="m" opacity="0.8">手勢 · 吸附分類 · 定版 · 匯出去向</text>
+<text x="36" y="178" font-size="12.5" text-anchor="start" fill="#1d4ed8" font-weight="700">生成</text>
+<path d="M36 184 L304 184" stroke="#1d4ed8" stroke-width="1" opacity=".5"/>
+<path d="M40 200 L54 200" fill="none" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="60" y="204" font-size="12" text-anchor="start" fill="currentColor">工具列（桌面）</text>
+<path d="M40 222 L54 222" fill="none" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="60" y="226" font-size="12" text-anchor="start" fill="currentColor">手機版工具格</text>
+<path d="M40 244 L54 244" fill="none" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="60" y="248" font-size="12" text-anchor="start" fill="currentColor">tooltip · 版本面板</text>
+<path d="M40 266 L54 266" fill="none" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="60" y="270" font-size="12" text-anchor="start" fill="currentColor" class="m">docs/DRAWING_TOOLS.md</text>
+<text x="36" y="322" font-size="12.5" text-anchor="start" fill="#1d4ed8" font-weight="700">守門</text>
+<path d="M36 328 L304 328" stroke="#1d4ed8" stroke-width="1" opacity=".5"/>
+<text x="40" y="348" font-size="11.5" text-anchor="start" fill="currentColor" class="m">tool_export_test.py：EXPORT_KIND ↔</text>
+<text x="40" y="365" font-size="11.5" text-anchor="start" fill="currentColor" class="m">後端 _KIND；一組 > 14 支就紅</text>
+<rect x="340" y="20" width="300" height="500" rx="6" fill="none" stroke="#0f766e" stroke-width="1.4"/>
+<text x="490.0" y="48" font-size="17" text-anchor="middle" fill="#0f766e" font-weight="700" class="m">SettingRegistry</text>
+<text x="490.0" y="66" font-size="11.5" text-anchor="middle" fill="currentColor" class="m" opacity="0.7">frontend/js/settings.js</text>
+<text x="490.0" y="92" font-size="12.5" text-anchor="middle" fill="currentColor" font-weight="700">所有設定的單一真相</text>
+<text x="490.0" y="112" font-size="11.5" text-anchor="middle" fill="currentColor" class="m" opacity="0.8">key · 中文名 · hint · 範圍 · where</text>
+<text x="490.0" y="128" font-size="11.5" text-anchor="middle" fill="currentColor" class="m" opacity="0.8">live · modes · ids</text>
+<text x="356" y="178" font-size="12.5" text-anchor="start" fill="#0f766e" font-weight="700">生成</text>
+<path d="M356 184 L624 184" stroke="#0f766e" stroke-width="1" opacity=".5"/>
+<path d="M360 200 L374 200" fill="none" stroke="#0f766e" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="380" y="204" font-size="12" text-anchor="start" fill="currentColor" class="m">SETTING_IDS／POP_IDS（推導、不手抄）</text>
+<path d="M360 222 L374 222" fill="none" stroke="#0f766e" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="380" y="226" font-size="12" text-anchor="start" fill="currentColor">精靈第 3 步：照 modes 過濾</text>
+<path d="M360 244 L374 244" fill="none" stroke="#0f766e" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="380" y="248" font-size="12" text-anchor="start" fill="currentColor">第 4 步總覽表</text>
+<path d="M360 266 L374 266" fill="none" stroke="#0f766e" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="380" y="270" font-size="12" text-anchor="start" fill="currentColor" class="m">docs/SETTINGS.md</text>
+<text x="356" y="322" font-size="12.5" text-anchor="start" fill="#0f766e" font-weight="700">守門</text>
+<path d="M356 328 L624 328" stroke="#0f766e" stroke-width="1" opacity=".5"/>
+<text x="360" y="348" font-size="11.5" text-anchor="start" fill="currentColor" class="m">settings_test.py：註冊表 ↔</text>
+<text x="360" y="365" font-size="11.5" text-anchor="start" fill="currentColor" class="m">index.html DOM ↔</text>
+<text x="360" y="382" font-size="11.5" text-anchor="start" fill="currentColor" class="m">engine.DEFAULT_SETTINGS</text>
+<text x="360" y="407" font-size="11.5" text-anchor="start" fill="currentColor" class="m">wizard_test.py：第 3 步每列</text>
+<text x="360" y="424" font-size="11.5" text-anchor="start" fill="currentColor" class="m">data-skey 對得上</text>
+<rect x="660" y="20" width="300" height="500" rx="6" fill="none" stroke="#b45309" stroke-width="1.4"/>
+<text x="810.0" y="48" font-size="17" text-anchor="middle" fill="#b45309" font-weight="700" class="m">Geom</text>
+<text x="810.0" y="66" font-size="11.5" text-anchor="middle" fill="currentColor" class="m" opacity="0.7">frontend/js/geometry.js</text>
+<text x="810.0" y="92" font-size="12.5" text-anchor="middle" fill="currentColor" font-weight="700">所有「這條線該畫在哪」的判斷（核心資產）</text>
+<text x="810.0" y="112" font-size="11.5" text-anchor="middle" fill="currentColor" class="m" opacity="0.8">純函式：吃 anchors＋bars，吐座標與數字</text>
+<text x="810.0" y="128" font-size="11.5" text-anchor="middle" fill="currentColor" class="m" opacity="0.8">；不碰 canvas／DOM</text>
+<text x="676" y="178" font-size="12.5" text-anchor="start" fill="#b45309" font-weight="700">生成</text>
+<path d="M676 184 L944 184" stroke="#b45309" stroke-width="1" opacity=".5"/>
+<path d="M680 200 L694 200" fill="none" stroke="#b45309" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="700" y="204" font-size="12" text-anchor="start" fill="currentColor">chart.js 照它的結果畫</text>
+<path d="M680 222 L694 222" fill="none" stroke="#b45309" stroke-width="1.2" marker-end="url(#ah)"/>
+<text x="700" y="226" font-size="12" text-anchor="start" fill="currentColor" class="m">docs/TIER_MANIFEST.md（@tier 生成</text>
+<text x="700" y="242" font-size="12" text-anchor="start" fill="currentColor" class="m">）</text>
+<text x="676" y="322" font-size="12.5" text-anchor="start" fill="#b45309" font-weight="700">守門</text>
+<path d="M676 328 L944 328" stroke="#b45309" stroke-width="1" opacity=".5"/>
+<text x="680" y="348" font-size="11.5" text-anchor="start" fill="currentColor" class="m">geometry_test.js：規則是口述定義的，改</text>
+<text x="680" y="365" font-size="11.5" text-anchor="start" fill="currentColor" class="m">壞不會報錯只會安靜標錯</text>
+<text x="680" y="390" font-size="11.5" text-anchor="start" fill="currentColor">⚠ 目前仍在前端＝沒有保護（換管線凍結中）</text>
+<rect x="20" y="540" width="940" height="48" rx="6" fill="rgba(29,78,216,.06)" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="490" y="568" font-size="12" text-anchor="middle" fill="currentColor">tests/run_all.py 會比對三份生成文件有沒有過期；docs_links_test.py 擋文件裡指到不存在檔案的路徑（「幻影文件」）。</text>
+</svg>

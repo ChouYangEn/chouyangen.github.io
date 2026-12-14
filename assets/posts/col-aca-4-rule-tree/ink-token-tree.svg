@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560" role="img" aria-labelledby="t d">
+<title id="t">權控詞約束條件：從 VB 工具包吐出的 token 串，到 Python 這邊重建的二元樹（2025-07-08 簡報重繪，機構名用占位詞）</title>
+<desc id="d">上半部是一條約束條件「ALPHA UNIV SAME NOT ($BETA$ OR $GAMMA$)」被切成九個 token：TokenPattern、TokenDOP、TokenSOP、TokenLPT、TokenPattern、TokenDOP、TokenPattern、TokenRPT、TokenEnd。下半部是依 token 建出的二元樹：根是 and，左葉是 alpha univ，右子樹是 not，not 底下是 or，or 的兩葉是 $beta$ 與 $gamma$。右側註記 2025-07 到 10 月之間這條路的三個時間點。</desc>
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+</defs>
+<g font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, Arial, sans-serif" fill="#222">
+<text x="20" y="30" font-size="17" font-weight="bold">權控詞的約束條件：token 串 → 二元樹（校內既有系統的舊格式，2025-07-08 簡報重繪；機構名換成占位詞）</text>
+<text x="20" y="62" font-size="14" font-family="Consolas, Menlo, monospace">約束條件原文：  ALPHA UNIV  SAME  NOT ( $BETA$ OR $GAMMA$ )</text>
+<text x="20" y="84" font-size="12" fill="#555">SAME ＝ and；$…$ 是地名樣式的 token；VB 工具包的 tokenizer 吐出下面這串（MyToken.Type ｜ MyToken.Value），Python 從資料庫讀回來建樹</text>
+</g>
+<g font-family="Consolas, Menlo, monospace" font-size="12" fill="#222" stroke="#333" stroke-width="1.2">
+<rect x="20" y="100" width="150" height="46" rx="4" fill="#eef5ff"/>
+<rect x="180" y="100" width="90" height="46" rx="4" fill="#fff3e0"/>
+<rect x="280" y="100" width="90" height="46" rx="4" fill="#fff3e0"/>
+<rect x="380" y="100" width="90" height="46" rx="4" fill="#f3f0ff"/>
+<rect x="480" y="100" width="120" height="46" rx="4" fill="#eef5ff"/>
+<rect x="610" y="100" width="90" height="46" rx="4" fill="#fff3e0"/>
+<rect x="710" y="100" width="130" height="46" rx="4" fill="#eef5ff"/>
+<rect x="850" y="100" width="90" height="46" rx="4" fill="#f3f0ff"/>
+<rect x="950" y="100" width="90" height="46" rx="4" fill="#f1f1f1"/>
+</g>
+<g font-family="Consolas, Menlo, monospace" font-size="11" fill="#222" text-anchor="middle">
+<text x="95" y="118">TokenPattern</text><text x="95" y="136">alpha univ</text>
+<text x="225" y="118">TokenDOP</text><text x="225" y="136">and</text>
+<text x="325" y="118">TokenSOP</text><text x="325" y="136">not</text>
+<text x="425" y="118">TokenLPT</text><text x="425" y="136">(</text>
+<text x="540" y="118">TokenPattern</text><text x="540" y="136">$beta$</text>
+<text x="655" y="118">TokenDOP</text><text x="655" y="136">or</text>
+<text x="775" y="118">TokenPattern</text><text x="775" y="136">$gamma$</text>
+<text x="895" y="118">TokenRPT</text><text x="895" y="136">)</text>
+<text x="995" y="118">TokenEnd</text>
+</g>
+<g font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, Arial, sans-serif" font-size="11" fill="#555">
+<text x="20" y="168">DOP ＝ 雙運算元運算子（and／or）　SOP ＝ 單運算元運算子（not）　LPT／RPT ＝ 左右括號　Pattern ＝ 要比的字串</text>
+</g>
+<line x1="330" y1="180" x2="330" y2="205" stroke="#333" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="345" y="200" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, Arial, sans-serif" font-size="12" fill="#222">依優先序建樹（not 比 and 緊、括號先算）</text>
+<g stroke="#333" stroke-width="1.5" fill="none">
+<line x1="330" y1="248" x2="200" y2="318"/>
+<line x1="330" y1="248" x2="460" y2="318"/>
+<line x1="460" y1="348" x2="460" y2="408"/>
+<line x1="460" y1="438" x2="360" y2="498"/>
+<line x1="460" y1="438" x2="560" y2="498"/>
+</g>
+<g stroke="#333" stroke-width="1.5">
+<circle cx="330" cy="233" r="22" fill="#fff3e0"/>
+<rect x="120" y="318" width="160" height="34" rx="4" fill="#eef5ff"/>
+<circle cx="460" cy="333" r="22" fill="#fff3e0"/>
+<circle cx="460" cy="423" r="22" fill="#fff3e0"/>
+<rect x="290" y="498" width="140" height="34" rx="4" fill="#eef5ff"/>
+<rect x="490" y="498" width="140" height="34" rx="4" fill="#eef5ff"/>
+</g>
+<g font-family="Consolas, Menlo, monospace" font-size="13" fill="#222" text-anchor="middle">
+<text x="330" y="238">and</text>
+<text x="200" y="340">alpha univ</text>
+<text x="460" y="338">not</text>
+<text x="460" y="428">or</text>
+<text x="360" y="520">$beta$</text>
+<text x="560" y="520">$gamma$</text>
+</g>
+<g font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, Arial, sans-serif" font-size="12" fill="#222">
+<rect x="700" y="215" width="380" height="300" rx="6" fill="none" stroke="#333" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="716" y="240" font-weight="bold">這條路後來怎麼了</text>
+<text x="716" y="268">2025-07-08　簡報結論：「相對簡單、第一階段成功、</text>
+<text x="716" y="286">　　　　　　預計採用；缺點是後期要同時維護</text>
+<text x="716" y="304">　　　　　　Python／VB／C#／SQL」</text>
+<text x="716" y="334">2025-07-15　commit：Python 成功載入 VB 的 DLL</text>
+<text x="716" y="352">2025-08-08　commit：從 DLL 建出 C# 物件、管表格資料</text>
+<text x="716" y="370">2025-08-15　分支 VB_DLL_Python_Test 併進 dev</text>
+<text x="716" y="400">2025-10-31　commit：「try not to use dll in my project」</text>
+<text x="716" y="418">　　　　　　只走 Python 自己的 PRISTreeNode（08-07 已有雛形），</text>
+<text x="716" y="436">　　　　　　11-03 以 PRISLeafNode 掛進規則樹</text>
+<text x="716" y="470" fill="#555">也就是：token 串的格式留下來了（資料庫裡就是這樣存的），</text>
+<text x="716" y="488" fill="#555">吐 token 的 VB 工具沒留下來，樹改在 Python 這邊建。</text>
+</g>
+</svg>

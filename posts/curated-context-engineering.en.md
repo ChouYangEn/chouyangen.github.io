@@ -8,6 +8,8 @@ A model's context window is finite, and more tokens do not give proportionally b
 
 **How I apply it:** a handoff note is not a log of everything that happened. It says what was decided, what is still open, and where to look. If a detail can be found in the repository, I point to it instead of pasting it.
 
+[![Context is a budget: what goes first, what loads later, what stays outside](assets/posts/curated-context-engineering/ink-context-budget.en.svg)](assets/posts/curated-context-engineering/ink-context-budget.en.svg)
+
 ### 2. System prompts need the right altitude
 
 Instructions can fail in two directions: so specific that they become brittle if-else logic, or so vague that they assume shared context the model does not have. The useful middle gives clear principles plus a few concrete examples.

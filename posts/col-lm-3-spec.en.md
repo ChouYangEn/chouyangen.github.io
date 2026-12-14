@@ -36,6 +36,10 @@ What does not fit is not forced in. Graph-theoretic analyses such as main-path a
 
 Breaking things down showed one more thing: 5 groups of operations can be shared by all three modules; and whatever both the patent module and the aggregate paper module have, the paper-detail module has too. So the common baseline should be the paper-detail module, not patents.
 
+![Commonality matrix of nine responsibilities × three data sources (patents, WoS, ESI)](assets/posts/col-lm-3-spec/matrix.webp)
+
+*The commonality matrix from the deck of 2026-07-28: rows are the nine responsibilities — counting, listing, share, ranking, average, citation relations, weighted counting, change over time, field score — columns are the three data sources, marking what is shared and what is unique. The ESI column was to stay as it was, not rewritten. The deck calls them "nine responsibilities" and the specification document "9 operations"; I treat them as the same thing, and the list is the deck's.*
+
 The output is two tables and a three-layer report: the big table maps every option to "fetch shape × computation module × the source of truth for its configuration"; the small table says which operations are shared three ways among the modules, which two ways, which are unique, and what has to be injected when the mode changes. The report has three layers because its readers differ: managers read the overview, engineers read the big table column by column.
 
 ## Consequences

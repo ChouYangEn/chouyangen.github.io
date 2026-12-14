@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 660" width="1180" height="660" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">2026 年 7 到 9 月：三個實驗室各自收掉的原因，與同一個假陽性的三次出現</title>
+<desc id="d">old_inditegy（07-16 到 08-04）：最強的元濾網輸給大盤買進持有，等權籃子贏大盤被拆穿是存活者偏差加選股前視。market_lab（08-01 到 08-04）：完美預知大盤方向當上限，25 支策略只有 2 支贏過套同一濾網的隨機進場；共識閘輸隨機進場 z 在 −4.9 到 −6.2；網格與馬丁格爾只靠 2 倍槓桿贏。舊 boundary_lab（08-05 到 08-27）：唯一為正的一格是三根壞 K 棒；08-11 抓到、建兩道防護；08-14 同一個假陽性從快取回來、加第三道快取指紋（commit 08-26）；09-11 整個退役成 legacy，09-15 重切成新路線與新核心</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker></defs>
+<line x1="40" y1="60" x2="1140" y2="60" stroke="#4b5563" stroke-width="2"/>
+<line x1="60" y1="54" x2="60" y2="66" stroke="#4b5563" stroke-width="1.5"/>
+<text x="60" y="44" font-size="11" fill="#4b5563" text-anchor="middle" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">07-16</text>
+<line x1="300" y1="54" x2="300" y2="66" stroke="#4b5563" stroke-width="1.5"/>
+<text x="300" y="44" font-size="11" fill="#4b5563" text-anchor="middle" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">08-01</text>
+<line x1="520" y1="54" x2="520" y2="66" stroke="#4b5563" stroke-width="1.5"/>
+<text x="520" y="44" font-size="11" fill="#4b5563" text-anchor="middle" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">08-15</text>
+<line x1="790" y1="54" x2="790" y2="66" stroke="#4b5563" stroke-width="1.5"/>
+<text x="790" y="44" font-size="11" fill="#4b5563" text-anchor="middle" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">09-01</text>
+<line x1="1010" y1="54" x2="1010" y2="66" stroke="#4b5563" stroke-width="1.5"/>
+<text x="1010" y="44" font-size="11" fill="#4b5563" text-anchor="middle" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">09-15</text>
+<rect x="60" y="100" width="420" height="104" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="72" y="120" font-size="12.5" fill="#1c2430" text-anchor="start" font-weight="700">old_inditegy  07-16 → 08-04</text>
+<text x="72" y="140" font-size="10.5" fill="#4b5563" text-anchor="start">問：老指標為什麼有時贏？</text>
+<text x="72" y="155" font-size="10.5" fill="#4b5563" text-anchor="start">07-21 最強的元濾網輸給買進持有 → 關閉</text>
+<text x="72" y="170" font-size="10.5" fill="#4b5563" text-anchor="start">08-04 等權籃子「贏大盤」＝存活者偏差＋選股前視</text>
+<text x="72" y="185" font-size="10.5" fill="#4b5563" text-anchor="start">共用零件：隨機進場基準、block bootstrap、z</text>
+<rect x="300" y="220" width="420" height="104" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="312" y="240" font-size="12.5" fill="#1c2430" text-anchor="start" font-weight="700">market_lab  08-01 → 08-04</text>
+<text x="312" y="260" font-size="10.5" fill="#4b5563" text-anchor="start">四條「酷但沒驗過」的假說</text>
+<text x="312" y="275" font-size="10.5" fill="#4b5563" text-anchor="start">02 完美預知方向當上限：25 支只有 2 支站得住、</text>
+<text x="312" y="290" font-size="10.5" fill="#4b5563" text-anchor="start">   因果預測器只有 55.1%</text>
+<text x="312" y="305" font-size="10.5" fill="#4b5563" text-anchor="start">01 共識閘輸隨機進場 z −4.9～−6.2</text>
+<text x="312" y="320" font-size="10.5" fill="#4b5563" text-anchor="start">03 網格／馬丁格爾只靠 2 倍槓桿贏，馬丁格爾爆倉</text>
+<rect x="376" y="340" width="420" height="104" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="388" y="360" font-size="12.5" fill="#1c2430" text-anchor="start" font-weight="700">舊 boundary_lab（現 legacy）  08-05 → 08-27</text>
+<text x="388" y="380" font-size="10.5" fill="#4b5563" text-anchor="start">178 支舊策略逐支復活計畫；量測儀器先驗 31 題</text>
+<text x="388" y="395" font-size="10.5" fill="#4b5563" text-anchor="start">08-11 唯一為正的一格＝三根壞 K 棒 → 兩道防護</text>
+<text x="388" y="410" font-size="10.5" fill="#4b5563" text-anchor="start">08-14 同一個假陽性從快取回來 → 第三道：快取指紋</text>
+<text x="388" y="425" font-size="10.5" fill="#4b5563" text-anchor="start">08-26 commit；策略 1、2、3 全判無優勢；教訓 L1–L17</text>
+<circle cx="790" cy="60" r="5" fill="#15803d"/>
+<line x1="790" y1="60" x2="790" y2="80" stroke="#15803d" stroke-width="1"/>
+<text x="790" y="92" font-size="10.5" fill="#15803d" text-anchor="end">09-11 退役成 legacy_boundary_lab</text>
+<circle cx="1010" cy="60" r="5" fill="#15803d"/>
+<line x1="1010" y1="60" x2="1010" y2="98" stroke="#15803d" stroke-width="1"/>
+<text x="1010" y="110" font-size="10.5" fill="#15803d" text-anchor="end">09-15 重切：路線→格→策略→變體；新核心 0.1.0</text>
+<text x="24" y="466" font-size="13" fill="#b91c1c" text-anchor="start" font-weight="700">同一個假陽性的三次出現（舊 boundary_lab 內部）</text>
+<line x1="620" y1="492" x2="1140" y2="492" stroke="#b91c1c" stroke-width="1.6"/>
+<circle cx="640" cy="492" r="5" fill="#b91c1c"/>
+<text x="640" y="512" font-size="10.5" fill="#b91c1c" text-anchor="middle" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">08-10</text>
+<circle cx="690" cy="492" r="5" fill="#b91c1c"/>
+<text x="690" y="480" font-size="10.5" fill="#b91c1c" text-anchor="middle" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">08-11</text>
+<circle cx="820" cy="492" r="5" fill="#b91c1c"/>
+<text x="820" y="512" font-size="10.5" fill="#b91c1c" text-anchor="middle" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">08-14</text>
+<circle cx="1100" cy="492" r="5" fill="#b91c1c"/>
+<text x="1100" y="480" font-size="10.5" fill="#b91c1c" text-anchor="middle" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">08-26</text>
+<text x="24" y="536" font-size="11" fill="#1c2430" text-anchor="start">08-10  快取裡的格算好（隔離前）</text>
+<text x="24" y="553" font-size="11" fill="#1c2430" text-anchor="start">08-11  拆損益：3 筆 &gt; 26,214 筆總和；隔離；來源掃描＋集中度</text>
+<text x="24" y="570" font-size="11" fill="#1c2430" text-anchor="start">08-14  第 2 支策略直接重用快取 → 假陽性回來第二次</text>
+<text x="24" y="587" font-size="11" fill="#1c2430" text-anchor="start">08-26  快取指紋進 repo：隔離清單一改，舊格自動作廢</text>
+<text x="24" y="626" font-size="10.5" fill="#4b5563" text-anchor="start">老實驗室的 harness 成本扣兩次、當沖收 0.3% 稅——它們的數字引用前要重算（contract/defects.md D1、D2）。這裡只寫方向與過程，不寫數字的精確值。</text>
+<text x="24" y="646" font-size="10.5" fill="#4b5563" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">old_inditegy/CONCLUSIONS.md · market_lab/*/FINDINGS.md · legacy_boundary_lab/PLAYBOOK.md L1, L10 · DATA_INTEGRITY.md · git log</text>
+</svg>

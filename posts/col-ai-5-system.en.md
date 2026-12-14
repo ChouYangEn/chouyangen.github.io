@@ -20,6 +20,8 @@ The series is written in "the order the ideas appeared", but the five projects o
 
 That the two events of 10-15 fall on the same day is a fact in the git logs. I left no record saying "because of that incident I started a new project", so I will not write it that way. What can be said is that the things the timer gained after the incident (permissions not left to defaults, success not read from exit codes, evidence kept before acting) and the things mvp wrote as hard rules from day one are the same set.
 
+[![The five projects overlap in time (2026)](assets/posts/col-ai-5-system/ink-year-timeline.en.svg)](assets/posts/col-ai-5-system/ink-year-timeline.en.svg)
+
 ## What is really connected
 
 At the level of code, the real dependencies are only these:
@@ -45,6 +47,8 @@ Its relation to the earlier projects is that it **inherited the problems, not th
 - The timer fights for one conversation by killing a process; mvp gives every run its own worktree and does not fight.
 
 So the precise meaning of "one toolchain" is: the lower half (SDK, sign-in, timer) has real dependencies; the upper half (mvp) is a second implementation of the same lessons that deliberately shares no code.
+
+[![What is really connected (solid = code dependency) and what only inherited the problem (dashed)](assets/posts/col-ai-5-system/ink-dependency-map.en.svg)](assets/posts/col-ai-5-system/ink-dependency-map.en.svg)
 
 ## What other people can use today
 

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 640" width="1180" height="640" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">The core engine's version line and three reference bases: proving the engine swap did not swap the numbers</title>
+<desc id="d">14 versions from 0.1.0 (09-15) to 3.1.0 (12-01), 41 changelog entries, 13 marked as changing numbers. The first digit means existing numbers change; each entry states the affected routes, venues and timeframes, and core affected reads it to list the variants to recompute. Three reference bases: a 2,148-cell bit-for-bit fingerprint of the old engine, three independent simulators written from the spec alone, and as-of plus shuffled-order audits with six canaries</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker></defs>
+<text x="24" y="30" font-size="11.5" fill="#4b5563" text-anchor="start">Version rule: third digit = bug fix, numbers unchanged; second = new feature; first = existing numbers change (every entry carries 'changes numbers: yes/no' plus routes / venues / timeframes)</text>
+<line x1="40" y1="100" x2="1140" y2="100" stroke="#4b5563" stroke-width="2"/>
+<circle cx="100" cy="100" r="5" fill="#1c2430"/>
+<line x1="100" y1="100" x2="100" y2="98" stroke="#4b5563" stroke-width="1"/>
+<rect x="22" y="46" width="160" height="52" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="30" y="64" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">0.1.0</text>
+<text x="30" y="79" font-size="10" fill="#4b5563" text-anchor="start">09-15 skeleton; 2,148</text>
+<text x="30" y="91" font-size="10" fill="#4b5563" text-anchor="start">cells bit-identical</text>
+<circle cx="260" cy="100" r="5" fill="#1c2430"/>
+<line x1="260" y1="100" x2="260" y2="112" stroke="#4b5563" stroke-width="1"/>
+<rect x="182" y="112" width="160" height="52" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="190" y="130" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">0.2–0.13</text>
+<text x="190" y="145" font-size="10" fill="#4b5563" text-anchor="start">09-16..22 fills, cost</text>
+<text x="190" y="157" font-size="10" fill="#4b5563" text-anchor="start">packs, ledger, measures</text>
+<circle cx="420" cy="100" r="7" fill="#b91c1c"/>
+<line x1="420" y1="100" x2="420" y2="98" stroke="#4b5563" stroke-width="1"/>
+<rect x="342" y="46" width="160" height="52" rx="6" fill="#1c2430" fill-opacity="0.05" stroke="#b91c1c" stroke-width="1.4"/>
+<text x="350" y="64" font-size="13" fill="#b91c1c" text-anchor="start" font-weight="700">1.0.0</text>
+<text x="350" y="79" font-size="10" fill="#4b5563" text-anchor="start">09-22 infra done; full</text>
+<text x="350" y="91" font-size="10" fill="#4b5563" text-anchor="start">67 checks, ~90 min</text>
+<circle cx="580" cy="100" r="5" fill="#1c2430"/>
+<line x1="580" y1="100" x2="580" y2="112" stroke="#4b5563" stroke-width="1"/>
+<rect x="502" y="112" width="160" height="52" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="510" y="130" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">1.0.1</text>
+<text x="510" y="145" font-size="10" fill="#4b5563" text-anchor="start">11-13 crash fixes</text>
+<circle cx="740" cy="100" r="7" fill="#b91c1c"/>
+<line x1="740" y1="100" x2="740" y2="98" stroke="#4b5563" stroke-width="1"/>
+<rect x="662" y="46" width="160" height="52" rx="6" fill="#1c2430" fill-opacity="0.05" stroke="#b91c1c" stroke-width="1.4"/>
+<text x="670" y="64" font-size="13" fill="#b91c1c" text-anchor="start" font-weight="700">2.0.0</text>
+<text x="670" y="79" font-size="10" fill="#4b5563" text-anchor="start">11-14 13 entries; 8</text>
+<text x="670" y="91" font-size="10" fill="#4b5563" text-anchor="start">change numbers</text>
+<circle cx="900" cy="100" r="7" fill="#b91c1c"/>
+<line x1="900" y1="100" x2="900" y2="112" stroke="#4b5563" stroke-width="1"/>
+<rect x="822" y="112" width="160" height="52" rx="6" fill="#1c2430" fill-opacity="0.05" stroke="#b91c1c" stroke-width="1.4"/>
+<text x="830" y="130" font-size="13" fill="#b91c1c" text-anchor="start" font-weight="700">3.0.0</text>
+<text x="830" y="145" font-size="10" fill="#4b5563" text-anchor="start">11-28 8 entries; 4</text>
+<text x="830" y="157" font-size="10" fill="#4b5563" text-anchor="start">change numbers</text>
+<circle cx="1060" cy="100" r="5" fill="#1c2430"/>
+<line x1="1060" y1="100" x2="1060" y2="98" stroke="#4b5563" stroke-width="1"/>
+<rect x="982" y="46" width="160" height="52" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="990" y="64" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">3.1.0</text>
+<text x="990" y="79" font-size="10" fill="#4b5563" text-anchor="start">12-01 new venues,</text>
+<text x="990" y="91" font-size="10" fill="#4b5563" text-anchor="start">sizing; 3 review rounds</text>
+<text x="24" y="184" font-size="11.5" fill="#4b5563" text-anchor="start">14 versions, 41 entries, 13 marked 'changes numbers: yes'. Red = the first digit moved; 1.0.0 moved it because the API was frozen, not because numbers changed.</text>
+<rect x="24" y="206" width="364" height="200" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="36" y="228" font-size="12.5" fill="#1c2430" text-anchor="start" font-weight="700">Reference ①: the old engine's fingerprint</text>
+<text x="36" y="250.0" font-size="11" fill="#1c2430" text-anchor="start">6 datasets × 179 legacy specs × 2 execution modes</text>
+<text x="36" y="267.5" font-size="11" fill="#1c2430" text-anchor="start">= 2,148 cells; compatibility mode bit-identical, 0 divergences</text>
+<text x="36" y="285.0" font-size="11" fill="#1c2430" text-anchor="start">2,026 with trades, 38 with none, 84 raising exceptions</text>
+<text x="36" y="302.5" font-size="11" fill="#1c2430" text-anchor="start">(the exception text is part of the reference too)</text>
+<text x="36" y="320.0" font-size="11" fill="#1c2430" text-anchor="start">per cell: every trade at full precision, stat reprs,</text>
+<text x="36" y="337.5" font-size="11" fill="#1c2430" text-anchor="start">data fingerprint, old-engine source-tree hash; cutoff pinned</text>
+<text x="36" y="355.0" font-size="11" fill="#1c2430" text-anchor="start">capture_legacy.py --check, about 15 minutes</text>
+<rect x="408" y="206" width="364" height="200" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="420" y="228" font-size="12.5" fill="#1c2430" text-anchor="start" font-weight="700">Reference ②: three independent simulators</text>
+<text x="420" y="250.0" font-size="11" fill="#1c2430" text-anchor="start">one reference program per accounting shape,</text>
+<text x="420" y="267.5" font-size="11" fill="#1c2430" text-anchor="start">written from the text spec, never from engine source:</text>
+<text x="420" y="285.0" font-size="11" fill="#1c2430" text-anchor="start">· selection (multi-instrument, equal-weight rebalance)</text>
+<text x="420" y="302.5" font-size="11" fill="#1c2430" text-anchor="start">· pyramiding + futures costs + roll</text>
+<text x="420" y="320.0" font-size="11" fill="#1c2430" text-anchor="start">· holding + funding rate</text>
+<text x="420" y="337.5" font-size="11" fill="#1c2430" text-anchor="start">fills, interest and equity agree with the engine to 1e-9</text>
+<text x="420" y="355.0" font-size="11" fill="#1c2430" text-anchor="start">16 old-vs-new semantic differences, one self-test each (V01–V16)</text>
+<rect x="792" y="206" width="364" height="200" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="804" y="228" font-size="12.5" fill="#1c2430" text-anchor="start" font-weight="700">Reference ③: audits and canaries</text>
+<text x="804" y="250.0" font-size="11" fill="#1c2430" text-anchor="start">as-of audit: every indicator may read only up to the cursor</text>
+<text x="804" y="267.5" font-size="11" fill="#1c2430" text-anchor="start">prefix / scramble: cut or shuffle the future, recompute, same answer</text>
+<text x="804" y="285.0" font-size="11" fill="#1c2430" text-anchor="start">6 canaries (planted look-ahead, double-charged cost) all caught</text>
+<text x="804" y="302.5" font-size="11" fill="#1c2430" text-anchor="start">self-tests: 0.1.0 quick 22 → 1.0.0 full 67</text>
+<text x="804" y="320.0" font-size="11" fill="#1c2430" text-anchor="start">→ 3.0.0 quick 105 → 3.1.0 116 registered statically</text>
+<text x="804" y="337.5" font-size="11" fill="#1c2430" text-anchor="start">3.1.0: three reviewers + a judge, 14 rejections,</text>
+<text x="804" y="355.0" font-size="11" fill="#1c2430" text-anchor="start">27 mutations each confirmed to turn a test red</text>
+<rect x="24" y="430" width="1132" height="120" rx="6" fill="#1c2430" fill-opacity="0.05" stroke="#1c2430" stroke-width="1.4"/>
+<text x="36" y="452" font-size="12.5" fill="#1c2430" text-anchor="start" font-weight="700">How a number-changing version lands (the actual 2.0.0 path)</text>
+<text x="36" y="476" font-size="11" fill="#1c2430" text-anchor="start">routes finish round one → change requests accumulate → decision sheets (one file per question, options table, a recommendation) → fix on its own branch → read-only independent review (6 findings) → selftest --full in the cloud</text>
+<text x="36" y="498" font-size="11" fill="#1c2430" text-anchor="start">→ the 2,148 cells still bit-identical (compatibility mode touches none of the changed paths) → --no-ff merge → core affected per route → 60-odd variants recomputed: not one verdict flipped.</text>
+<text x="36" y="530" font-size="11" fill="#4b5563" text-anchor="start">Added later, regress_200: hashes of three fixed synthetic scenarios generated on the 2.0.0 tree; every later version must reproduce them.</text>
+<text x="24" y="580" font-size="10.5" fill="#4b5563" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">boundary_lab/core/CHANGELOG.md · core/API.md §1 · core/tests/golden/MANIFEST.json · core/audit/canaries.py · reports/20261117_synthesis_report.md</text>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">What each layer buys and what it costs</title>
+<desc id="d">Three columns: the tunnel buys no open ports and pays with TLS terminating at Cloudflare, a 524 after about 100 seconds without a response on non-streaming requests, and a quick-tunnel address that changes on every start; the gateway buys fair sharing of one GPU and pays with per-key limits and queues to operate; the encrypted relay buys that nobody in the middle reads content and pays with no forward secrecy, out-of-band trust, no true streaming, and three kinds of keys plus a client plugin to hand over.</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="19" text-anchor="middle" fill="#1f2328" font-weight="700">What each layer buys and what it costs</text>
+<rect x="20" y="60" width="270" height="40" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="155" y="83.375" font-size="15" text-anchor="middle" fill="#2b5fd9" font-weight="700">Tunnel</text>
+<text x="30" y="128" font-size="12" text-anchor="start" fill="#1a7f37" font-weight="700">Buys</text>
+<text x="30" y="148" font-size="12.5" text-anchor="start" fill="#1f2328">No open port; reachable without a fixed</text>
+<text x="30" y="166.125" font-size="12.5" text-anchor="start" fill="#1f2328">IP</text>
+<text x="30" y="222" font-size="12" text-anchor="start" fill="#b91c1c" font-weight="700">Costs</text>
+<text x="30" y="242" font-size="12" text-anchor="start" fill="#1f2328">· TLS terminates at Cloudflare</text>
+<text x="30" y="263" font-size="12" text-anchor="start" fill="#1f2328">· 524 after ~100 s without a response</text>
+<text x="30" y="284" font-size="12" text-anchor="start" fill="#1f2328">· Quick-tunnel address changes every</text>
+<text x="30" y="301" font-size="12" text-anchor="start" fill="#1f2328">start</text>
+<rect x="315" y="60" width="270" height="40" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="450" y="83.375" font-size="15" text-anchor="middle" fill="#2b5fd9" font-weight="700">Gateway</text>
+<text x="325" y="128" font-size="12" text-anchor="start" fill="#1a7f37" font-weight="700">Buys</text>
+<text x="325" y="148" font-size="12.5" text-anchor="start" fill="#1f2328">One GPU shared fairly: per-key quota</text>
+<text x="325" y="166.125" font-size="12.5" text-anchor="start" fill="#1f2328">and queue tier</text>
+<text x="325" y="222" font-size="12" text-anchor="start" fill="#b91c1c" font-weight="700">Costs</text>
+<text x="325" y="242" font-size="12" text-anchor="start" fill="#1f2328">· Quotas sized to agent traffic (~100k</text>
+<text x="325" y="259" font-size="12" text-anchor="start" fill="#1f2328">input, 1–2k output)</text>
+<text x="325" y="280" font-size="12" text-anchor="start" fill="#1f2328">· 1 grant in 6 reserved for the longest</text>
+<text x="325" y="297" font-size="12" text-anchor="start" fill="#1f2328">waiter</text>
+<text x="325" y="318" font-size="12" text-anchor="start" fill="#1f2328">· One more layer of state to operate</text>
+<rect x="610" y="60" width="270" height="40" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="745" y="83.375" font-size="15" text-anchor="middle" fill="#2b5fd9" font-weight="700">Encrypted relay</text>
+<text x="620" y="128" font-size="12" text-anchor="start" fill="#1a7f37" font-weight="700">Buys</text>
+<text x="620" y="148" font-size="12.5" text-anchor="start" fill="#1f2328">Nobody in the middle reads content:</text>
+<text x="620" y="166.125" font-size="12.5" text-anchor="start" fill="#1f2328">gateway holds no private key</text>
+<text x="620" y="222" font-size="12" text-anchor="start" fill="#b91c1c" font-weight="700">Costs</text>
+<text x="620" y="242" font-size="12" text-anchor="start" fill="#1f2328">· No forward secrecy for requests</text>
+<text x="620" y="263" font-size="12" text-anchor="start" fill="#1f2328">· Trust starts out of band (pinned</text>
+<text x="620" y="280" font-size="12" text-anchor="start" fill="#1f2328">fingerprint)</text>
+<text x="620" y="301" font-size="12" text-anchor="start" fill="#1f2328">· Accept then poll; no true streaming</text>
+<text x="620" y="322" font-size="12" text-anchor="start" fill="#1f2328">· Three kinds of keys, one client plugin</text>
+</svg>

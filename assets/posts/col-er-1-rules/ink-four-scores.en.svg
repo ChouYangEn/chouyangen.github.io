@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" width="720" height="330" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Four scoring formulas: the same LCS length L divided by different things</title>
+<desc id="d">Score1 uses the longer string as the base, F1 is the harmonic mean of precision and recall, Fβ leans to precision, Score6 is the geometric mean; they differ in sensitivity when name lengths differ a lot.</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f42c1"/></marker><marker id="au" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<text x="360" y="28" font-size="12.5" text-anchor="middle" fill="#57606a">L = length of the longest common subsequence, |A|, |B| = the two name lengths, P = L/|A|, R = L/|B|</text>
+<rect x="40" y="50" width="155" height="200" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<text x="117" y="78" font-size="16" text-anchor="middle" fill="#1f2328" font-weight="700">Score₁</text>
+<rect x="50" y="92" width="135" height="40" rx="4" fill="none" stroke="#57606a" stroke-width="1"/>
+<text x="117" y="117" font-size="12.5" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">L / max(|A|, |B|)</text>
+<text x="117" y="154" font-size="11.5" text-anchor="middle" fill="#2b5fd9" font-weight="700">the longer string as base</text>
+<text x="117" y="178" font-size="10.5" text-anchor="middle" fill="#57606a">simple, symmetric;</text>
+<text x="117" y="193" font-size="10.5" text-anchor="middle" fill="#57606a">drops fast when a</text>
+<text x="117" y="208" font-size="10.5" text-anchor="middle" fill="#57606a">short name meets a</text>
+<text x="117" y="223" font-size="10.5" text-anchor="middle" fill="#57606a">long one</text>
+<rect x="205" y="50" width="155" height="200" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<text x="282" y="78" font-size="16" text-anchor="middle" fill="#1f2328" font-weight="700">F1</text>
+<rect x="215" y="92" width="135" height="40" rx="4" fill="none" stroke="#57606a" stroke-width="1"/>
+<text x="282" y="117" font-size="12.5" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">2L / (|A| + |B|)</text>
+<text x="282" y="154" font-size="11.5" text-anchor="middle" fill="#2b5fd9" font-weight="700">harmonic mean of P and R</text>
+<text x="282" y="178" font-size="10.5" text-anchor="middle" fill="#57606a">equals 2PR/(P+R); both</text>
+<text x="282" y="193" font-size="10.5" text-anchor="middle" fill="#57606a">sides must match</text>
+<rect x="370" y="50" width="155" height="200" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<text x="447" y="78" font-size="16" text-anchor="middle" fill="#1f2328" font-weight="700">Fβ</text>
+<rect x="380" y="92" width="135" height="40" rx="4" fill="none" stroke="#57606a" stroke-width="1"/>
+<text x="447" y="117" font-size="12.5" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">(1+β²)PR / (β²P+R)</text>
+<text x="447" y="154" font-size="11.5" text-anchor="middle" fill="#2b5fd9" font-weight="700">β = 0.5: leans to precision</text>
+<text x="447" y="178" font-size="10.5" text-anchor="middle" fill="#57606a">cares more that A&#x27;s</text>
+<text x="447" y="193" font-size="10.5" text-anchor="middle" fill="#57606a">characters are kept</text>
+<rect x="535" y="50" width="155" height="200" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<text x="612" y="78" font-size="16" text-anchor="middle" fill="#1f2328" font-weight="700">Score₆</text>
+<rect x="545" y="92" width="135" height="40" rx="4" fill="none" stroke="#57606a" stroke-width="1"/>
+<text x="612" y="117" font-size="12.5" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">L / √(|A| · |B|)</text>
+<text x="612" y="154" font-size="11.5" text-anchor="middle" fill="#2b5fd9" font-weight="700">geometric mean, cosine-like</text>
+<text x="612" y="178" font-size="10.5" text-anchor="middle" fill="#57606a">smoothest when lengths</text>
+<text x="612" y="193" font-size="10.5" text-anchor="middle" fill="#57606a">differ; later the LCS</text>
+<text x="612" y="208" font-size="10.5" text-anchor="middle" fill="#57606a">default</text>
+<text x="40" y="280" font-size="11.5" text-anchor="start" fill="#1f2328">11 formulas were written in all (5 for LCS, 6 for Jaccard); these four are the ones in the deck of 2025-04-15.</text>
+<text x="40" y="298" font-size="11.5" text-anchor="start" fill="#1f2328">I plotted score comparisons to choose: geometric mean (Score₆) became the LCS default, a length-penalised Fβ the Jaccard default.</text>
+<text x="40" y="316" font-size="11.5" text-anchor="start" fill="#57606a">The formula only decides &#x27;how alike&#x27;; &#x27;how alike before inclusion&#x27; is a threshold, kept in YAML (0.75 / 0.66 / 0.8).</text>
+</svg>

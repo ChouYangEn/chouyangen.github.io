@@ -2,7 +2,7 @@ As a research assistant at National Taiwan University I inherited a set of scrip
 
 According to the platform's own table of flows, the share of steps the platform executes automatically is between 7% and 50% per flow (the document's own figures; I did not recompute each flow). In other words, more than half of this production line is people.
 
-This series is about how I turned those scripts, and the legacy desktop system before them, into a research data platform. The first episode covers the workflow engine. (Much of the code was implemented with AI coding agents; the positioning, the trade-offs, every hard rule and the acceptance were my decisions. How that split works is [episode four](post:col-dp-4-ai-lanes).)
+This series is about how I turned those scripts, and the legacy desktop system before them, into a research data platform. The first episode covers the workflow engine. The workflow was not the platform's first piece: the first version on 2026-07-03 had one dashboard, four status cards and a single feature with four tabs, sitting on a job process pool and an event file; the workflow was stacked on top two months later, and that lower layer has its own episode, [The life of a job](post:col-dp-5-job-platform). (Much of the code was implemented with AI coding agents; the positioning, the trade-offs, every hard rule and the acceptance were my decisions. How that split works is [episode four](post:col-dp-4-ai-lanes).)
 
 ## The problem
 
@@ -19,6 +19,10 @@ So scheduling was not the whole requirement. I wanted the steps that are not aut
 **An existing workflow framework (Airflow, Prefect, n8n).** They schedule, retry and come with a graph. I did not adopt one, for two reasons: a line of a dozen steps on one machine is not worth operating a whole extra service for; and, more importantly, "wait for a person to put a file here" is not an exception in my case but the main case, and I needed it to be the same kind of thing as a program step. That is a judgement about my situation, not a claim that these frameworks are poor.
 
 **A message queue with workers (Redis, Celery, RQ and the like).** This is the standard answer for background jobs. But the platform runs on one Windows machine with a low write volume. One more always-on service to install, watch and back up would buy throughput I have no use for.
+
+**An event-driven version I drew myself first.** The planning deck of 2026-08-18 has a UML diagram: every processing step is a "processor unit" interface that consumes one kind of event and emits another, input and output wrapped in a generic envelope, units chained in memory into an ETL; underneath, five boxes by role: crawl, clean, compute, output, deliver. It never shipped. What was settled two weeks later was file hand-off: crossing processes, replay, and a person swapping a file are three things that in-memory event objects cannot give at all, and they were the real requirement. All that survived of the diagram is the five boxes, now the small role labels next to each node on the flow chart, and one comment line in the code.
+
+[![The event-driven ETL abstraction I drew and then dropped: processor-unit interface, events, generic envelope, set against the three file hand-off rules that replaced it](assets/posts/col-dp-1-workflow/ink-etl-abstraction.en.svg)](assets/posts/col-dp-1-workflow/ink-etl-abstraction.en.svg)
 
 **Set one rule and derive the rest from it.** This is what I chose.
 
@@ -56,6 +60,14 @@ A flow is a pure declaration: nodes, ports, and which port connects to which. At
 
 Drawing manual steps as nodes has a benefit I did not expect: **the automation ratio can be computed straight from the flow declaration.** That is where the 7% to 50% above comes from. It does not look good, but it is true.
 
+[![Five kinds of node and the lock on each input port: the registry counts 18 flows, 411 nodes, 393 locks, 1,214 clauses; by kind, external 120, feature 111, manual 86, confirm 76, setup 18](assets/posts/col-dp-1-workflow/ink-nodes-gates.en.svg)](assets/posts/col-dp-1-workflow/ink-nodes-gates.en.svg)
+
+Another way to count is the registry itself (static count on 2026-12-14): 18 flows, 411 nodes, of which 111 are feature nodes, 27%; external 120, manual 86, confirm 76, setup 18. That 27% is not the same calculation as the document's 7% to 50%: the former puts confirm and setup nodes into the denominator, the latter is each flow's own ratio. Both are given, and I am not picking the prettier one.
+
+![The workflow canvas with the inspector on the right: a node is selected and the panel lists its input ports, the lock verdicts and the available actions](assets/posts/col-dp-1-workflow/canvas-inspector.webp)
+
+*The canvas of a production flow (interface in Chinese; node names replaced with generic ones). The panel on the right is everything about one node: what the locks on its input ports decided, where the outputs are, which actions can be taken.*
+
 ## The engine is an idempotent function
 
 There is no separate scheduler service. The engine is a function, `tick()`, that can be called repeatedly and does the same few things each time: make sure the setup node exists, collect results and artifacts of finished jobs, pick up manually uploaded files, evaluate the locks, and only then start the feature nodes that can run now. "This step can run" or "blocked" is never stored; it is computed each time from `run.json` and the files on disk.
@@ -90,7 +102,7 @@ The costs have to be written down as well. All of these are in the repository's 
 
 ## Numbers
 
-- 18 registered workflows: 12 report flows plus 6 side-by-side copies that call colleagues' code instead (counted row by row from the registry).
+- 18 registered workflows: 12 report flows plus 6 side-by-side copies that call colleagues' code instead (counted row by row from the registry). The same registry yields 411 nodes, 393 locks and 1,214 clauses (static count on 2026-12-14; there are fewer locks than nodes because setup nodes have no input port).
 - 97 registered features (a static count).
 - The four main files of the job kernel add up to 544 lines and define 6 states and 9 event types (`wc -l` and reading the files).
 - The engine's validation script has 1,125 assertions. That is the document's own record; this inventory did not rerun it.

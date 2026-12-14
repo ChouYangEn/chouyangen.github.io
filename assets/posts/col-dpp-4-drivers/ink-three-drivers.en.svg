@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Three ways to decide what runs next: the difference is who decides</title>
+<desc id="d">Three side-by-side panels. Event-driven: emit raises an event, handlers registered in a dictionary each react, the emitter does not know who listens; a new behaviour is one more subscription. Data-driven: a table decides the next step and the program just follows it; a new behaviour is one more row. Function-driven: the caller passes what to do as a value; a new behaviour is a different function. Below each: where a reader looks for the answer.</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="16" text-anchor="middle" fill="#1f2328" font-weight="700">Three ways to decide what runs next: the difference is who decides</text>
+<rect x="30" y="55" width="260" height="300" rx="6" fill="none" stroke="#57606a" stroke-width="1.3" stroke-opacity="0.5"/>
+<text x="160" y="80" font-size="13.5" text-anchor="middle" fill="#2b5fd9" font-weight="700">Event-driven</text>
+<rect x="70" y="100" width="180" height="34" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="160" y="119.475" font-size="11" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">emit(&quot;order.paid&quot;)</text>
+<path d="M160,134 L160,146 L70,146 L70,250" fill="none" stroke="#57606a" stroke-width="1" stroke-linejoin="round"/>
+<rect x="90" y="160" width="180" height="28" rx="4" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="180" y="176.362" font-size="10.5" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">handler A</text>
+<line x1="70" y1="174" x2="88" y2="174" stroke="#57606a" stroke-width="1" marker-end="url(#ak)"/>
+<rect x="90" y="198" width="180" height="28" rx="4" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="180" y="214.362" font-size="10.5" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">handler B</text>
+<line x1="70" y1="212" x2="88" y2="212" stroke="#57606a" stroke-width="1" marker-end="url(#ak)"/>
+<rect x="90" y="236" width="180" height="28" rx="4" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="180" y="252.362" font-size="10.5" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">handler C</text>
+<line x1="70" y1="250" x2="88" y2="250" stroke="#57606a" stroke-width="1" marker-end="url(#ak)"/>
+<text x="160" y="290" font-size="10.5" text-anchor="middle" fill="#57606a">emitter does not know who listens</text>
+<text x="160" y="312" font-size="10.5" text-anchor="middle" fill="#1a7f37">new behaviour: one more subscription</text>
+<text x="160" y="334" font-size="10.5" text-anchor="middle" fill="#1f2328">look: who subscribed to this event</text>
+<rect x="320" y="55" width="260" height="300" rx="6" fill="none" stroke="#57606a" stroke-width="1.3" stroke-opacity="0.5"/>
+<text x="450" y="80" font-size="13.5" text-anchor="middle" fill="#2b5fd9" font-weight="700">Data-driven</text>
+<rect x="360" y="100" width="180" height="34" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="450" y="119.475" font-size="11" text-anchor="middle" fill="#1f2328">table / config</text>
+<line x1="450" y1="134" x2="450" y2="160" stroke="#57606a" stroke-width="1" marker-end="url(#ak)"/>
+<rect x="380" y="160" width="180" height="28" rx="4" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="470" y="176.362" font-size="10.5" text-anchor="middle" fill="#1f2328">(state, event) → next</text>
+<rect x="380" y="198" width="180" height="28" rx="4" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="470" y="214.362" font-size="10.5" text-anchor="middle" fill="#1f2328">(condition) → action</text>
+<rect x="380" y="236" width="180" height="28" rx="4" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="470" y="252.362" font-size="10.5" text-anchor="middle" fill="#1f2328">… add a row</text>
+<text x="450" y="290" font-size="10.5" text-anchor="middle" fill="#57606a">the program just follows the table</text>
+<text x="450" y="312" font-size="10.5" text-anchor="middle" fill="#1a7f37">new behaviour: add a row</text>
+<text x="450" y="334" font-size="10.5" text-anchor="middle" fill="#1f2328">look: at the table</text>
+<rect x="610" y="55" width="260" height="300" rx="6" fill="none" stroke="#57606a" stroke-width="1.3" stroke-opacity="0.5"/>
+<text x="740" y="80" font-size="13.5" text-anchor="middle" fill="#2b5fd9" font-weight="700">Function-driven</text>
+<rect x="650" y="100" width="180" height="34" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="740" y="119.475" font-size="11" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">run(data, fn)</text>
+<path d="M650,250 L650,146 L710,146 L710,136" fill="none" stroke="#57606a" stroke-width="1" stroke-linejoin="round" marker-end="url(#ak)"/>
+<rect x="670" y="160" width="180" height="28" rx="4" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="760" y="176.362" font-size="10.5" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">fn = discount A</text>
+<line x1="670" y1="174" x2="650" y2="174" stroke="#57606a" stroke-width="1"/>
+<rect x="670" y="198" width="180" height="28" rx="4" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="760" y="214.362" font-size="10.5" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">fn = discount B</text>
+<line x1="670" y1="212" x2="650" y2="212" stroke="#57606a" stroke-width="1"/>
+<rect x="670" y="236" width="180" height="28" rx="4" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="760" y="252.362" font-size="10.5" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">fn = compose(f, g)</text>
+<line x1="670" y1="250" x2="650" y2="250" stroke="#57606a" stroke-width="1"/>
+<text x="740" y="290" font-size="10.5" text-anchor="middle" fill="#57606a">the caller passes behaviour as a value</text>
+<text x="740" y="312" font-size="10.5" text-anchor="middle" fill="#1a7f37">new behaviour: pass a different function</text>
+<text x="740" y="334" font-size="10.5" text-anchor="middle" fill="#1f2328">look: at the call site</text>
+<text x="450" y="390" font-size="11.5" text-anchor="middle" fill="#57606a">Real systems mix all three; they are separated here because each replaces a batch of pattern classes (Observer, State, Strategy, Command…).</text>
+</svg>

@@ -24,6 +24,8 @@ return give_up(messages)
 
 ## 框架替你做的四個決定
 
+[![agent 迴圈很短，藏在裡面的是四個決定](assets/posts/own-agent-loop/ink-loop-decisions.zh.svg)](assets/posts/own-agent-loop/ink-loop-decisions.zh.svg)
+
 ### 什麼時候停
 
 「模型說做完了」只是迴圈結束的一種方式。還有步數上限、成本或時間預算、連續幾步沒有進展、不該重試的錯誤。每一種都需要自己的出口，而且每個出口都要說明**為什麼**停，因為「20 步後放棄」和「完成」在讀結果的人眼裡絕對不能長得一樣。

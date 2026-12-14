@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Not one line of OAuth: my code only drives an already-logged-in official CLI</title>
+<desc id="d">Three boxes left to right: my package&#x27;s ask() spawns a subprocess and does only two things — choose flags and shape the environment (the default subscription mode strips the API key and any variable that would route elsewhere, keeping only the subscription path), then parse the output and guess errors from text; in the middle is the official CLI (claude -p, codex exec --json, copilot -p) which keeps and refreshes the credentials; on the right the vendor. A dashed frame marks what my code never touches: the credential file is only checked with exists(), never opened or parsed.</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="17.5" text-anchor="middle" fill="#1f2328" font-weight="700">Not one line of OAuth: my code only drives an already-logged-in official CLI</text>
+<rect x="20" y="80" width="240" height="130" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="140" y="111.4" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="700">My package: ask()</text>
+<text x="140" y="129.4" font-size="12" text-anchor="middle" fill="#1f2328">spawn a subprocess</text>
+<text x="140" y="147.4" font-size="12" text-anchor="middle" fill="#1f2328">choose flags, shape the environment</text>
+<text x="140" y="165.4" font-size="12" text-anchor="middle" fill="#1f2328">parse output;</text>
+<text x="140" y="183.4" font-size="12" text-anchor="middle" fill="#1f2328">guess errors from text (regex)</text>
+<text x="20" y="232" font-size="11" text-anchor="start" fill="#2b5fd9">auth=&quot;subscription&quot;: strip</text>
+<text x="20" y="247" font-size="11" text-anchor="start" fill="#2b5fd9">ANTHROPIC_API_KEY and Bedrock / Vertex /</text>
+<text x="20" y="262" font-size="11" text-anchor="start" fill="#2b5fd9">custom base-URL variables</text>
+<rect x="340" y="90" width="240" height="120" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="460" y="125.4" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="700">Official CLI (logged in)</text>
+<text x="460" y="143.4" font-size="12" text-anchor="middle" fill="#1f2328">claude -p (stdin)</text>
+<text x="460" y="161.4" font-size="12" text-anchor="middle" fill="#1f2328">codex exec --json (stdin)</text>
+<text x="460" y="179.4" font-size="12" text-anchor="middle" fill="#1f2328">copilot -p … -s (command line)</text>
+<rect x="660" y="110" width="220" height="80" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="770" y="137.4" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="700">Vendor</text>
+<text x="770" y="153.4" font-size="12" text-anchor="middle" fill="#1f2328">billing follows the subprocess</text>
+<text x="770" y="169.4" font-size="12" text-anchor="middle" fill="#1f2328">environment</text>
+<line x1="260" y1="130" x2="340" y2="130" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<line x1="340" y1="170" x2="260" y2="170" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<text x="300" y="121" font-size="9.5" text-anchor="middle" fill="#57606a">argv / env / stdin</text>
+<text x="300" y="186" font-size="9.5" text-anchor="middle" fill="#57606a">stdout / exit</text>
+<line x1="580" y1="150" x2="660" y2="150" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)" marker-start="url(#aks)"/>
+<rect x="330" y="240" width="560" height="80" rx="6" fill="none" stroke="#b91c1c" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="345" y="265" font-size="12" text-anchor="start" fill="#b91c1c" font-weight="700">Credential file: kept and refreshed by the official program</text>
+<text x="345" y="285" font-size="11.5" text-anchor="start" fill="#b91c1c">I only call .exists(); never open or parse it</text>
+<text x="345" y="305" font-size="11.5" text-anchor="start" fill="#b91c1c">no PKCE, no device code, no token refresh</text>
+<line x1="460" y1="210" x2="460" y2="240" stroke="#b91c1c" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="20" y="300" font-size="11.5" text-anchor="start" fill="#57606a">only output and exit code come back</text>
+<text x="450" y="370" font-size="12" text-anchor="middle" fill="#57606a">Claude wrapper ran on my machine; Codex and Copilot written from docs, verified_with_real_cli: False</text>
+</svg>

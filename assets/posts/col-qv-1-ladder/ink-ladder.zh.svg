@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 560" width="1180" height="560" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">七階驗證階梯：一個變體要走的路，與 107 個變體實際停在哪</title>
+<desc id="d">階段 0 立案到階段 6 裁決，每一階是一道閘門，沒過就停在那一階、記進帳本。2026-11 五條市場路線 107 個變體：62 個第一個失敗點在階段 1 基準，11 個在階段 2，13 個在階段 3，1 個在階段 4；到達階段 6 的 18 個裡 17 個判 L0；封存考只用過 1 次；從 0 走到 6 全過的 1 個，裁決 L1</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker></defs>
+<rect x="24" y="40" width="136" height="96" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="34" y="62" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">0 立案</text>
+<text x="34" y="82" font-size="11" fill="#4b5563" text-anchor="start">先寫假說、負對照、</text>
+<text x="34" y="97" font-size="11" fill="#4b5563" text-anchor="start">預算；還沒跑數字</text>
+<text x="34" y="126" font-size="12" fill="#1c2430" text-anchor="start" font-weight="700">停在此 0</text>
+<line x1="160" y1="88" x2="174" y2="88" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="174" y="40" width="136" height="96" rx="6" fill="none" stroke="#b45309" stroke-width="1.4"/>
+<text x="184" y="62" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">1 基準</text>
+<text x="184" y="82" font-size="11" fill="#4b5563" text-anchor="start">扣真實成本後要贏</text>
+<text x="184" y="97" font-size="11" fill="#4b5563" text-anchor="start">基準（買進持有／現金）</text>
+<text x="184" y="126" font-size="12" fill="#1c2430" text-anchor="start" font-weight="700">停在此 62</text>
+<line x1="310" y1="88" x2="324" y2="88" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="324" y="40" width="136" height="96" rx="6" fill="none" stroke="#b45309" stroke-width="1.4"/>
+<text x="334" y="62" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">2 診斷</text>
+<text x="334" y="82" font-size="11" fill="#4b5563" text-anchor="start">拿掉最大商品、最好的</text>
+<text x="334" y="97" font-size="11" fill="#4b5563" text-anchor="start">1% 交易日仍為正</text>
+<text x="334" y="126" font-size="12" fill="#1c2430" text-anchor="start" font-weight="700">停在此 11</text>
+<line x1="460" y1="88" x2="474" y2="88" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="474" y="40" width="136" height="96" rx="6" fill="none" stroke="#b45309" stroke-width="1.4"/>
+<text x="484" y="62" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">3 穩健</text>
+<text x="484" y="82" font-size="11" fill="#4b5563" text-anchor="start">成本 ×1.5、參數高原、</text>
+<text x="484" y="97" font-size="11" fill="#4b5563" text-anchor="start">劑量單調、負對照、切半</text>
+<text x="484" y="126" font-size="12" fill="#1c2430" text-anchor="start" font-weight="700">停在此 13</text>
+<line x1="610" y1="88" x2="624" y2="88" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="624" y="40" width="136" height="96" rx="6" fill="none" stroke="#b45309" stroke-width="1.4"/>
+<text x="634" y="62" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">4 全史樣本外</text>
+<text x="634" y="82" font-size="11" fill="#4b5563" text-anchor="start">walk-forward、≥70% 年份</text>
+<text x="634" y="97" font-size="11" fill="#4b5563" text-anchor="start">為正、DSR、PBO</text>
+<text x="634" y="126" font-size="12" fill="#1c2430" text-anchor="start" font-weight="700">停在此 1</text>
+<line x1="760" y1="88" x2="774" y2="88" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="774" y="40" width="136" height="96" rx="6" fill="#1c2430" fill-opacity="0.05" stroke="#b91c1c" stroke-width="1.4"/>
+<text x="784" y="62" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">5 封存考</text>
+<text x="784" y="82" font-size="11" fill="#4b5563" text-anchor="start">一個血統只考一次；</text>
+<text x="784" y="97" font-size="11" fill="#4b5563" text-anchor="start">先標已用再跑</text>
+<text x="784" y="126" font-size="12" fill="#b91c1c" text-anchor="start" font-weight="700">用掉 1</text>
+<line x1="910" y1="88" x2="924" y2="88" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="924" y="40" width="136" height="96" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="934" y="62" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">6 裁決</text>
+<text x="934" y="82" font-size="11" fill="#4b5563" text-anchor="start">L0 無優勢／L1 勉強／</text>
+<text x="934" y="97" font-size="11" fill="#4b5563" text-anchor="start">L2 紙上／L3 小倉</text>
+<text x="934" y="126" font-size="12" fill="#1c2430" text-anchor="start" font-weight="700">到達 18（L0 17、L1 1）</text>
+<rect x="1074" y="40" width="100" height="96" rx="6" fill="none" stroke="#15803d" stroke-width="1.4"/>
+<text x="1084" y="62" font-size="12" fill="#15803d" text-anchor="start">之後</text>
+<text x="1084" y="80" font-size="12" fill="#15803d" text-anchor="start">紙上實盤</text>
+<line x1="1060" y1="88" x2="1074" y2="88" stroke="#15803d" stroke-width="1.4" marker-end="url(#a-green)"/>
+<path d="M384,136 C384,190 984,190 984,137" fill="none" stroke="#4b5563" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#a-mute)"/>
+<text x="590" y="186" font-size="11" fill="#4b5563" text-anchor="middle">早停的變體可以直接進 6 裁決成 L0，不必走完 4、5；只有要主張 L1 以上的才需要 4 與 5</text>
+<text x="24" y="236" font-size="15" fill="#1c2430" text-anchor="start" font-weight="700">107 個變體走到哪一階（最高到達階段）</text>
+<rect x="24" y="252" width="880" height="18" fill="#1c2430" fill-opacity="0.18"/>
+<text x="914" y="266" font-size="12" fill="#1c2430" text-anchor="start">107 立案（階段 0）</text>
+<rect x="24" y="278" width="831" height="18" fill="#1c2430" fill-opacity="0.3"/>
+<text x="865" y="292" font-size="12" fill="#1c2430" text-anchor="start">101 跑了階段 1</text>
+<rect x="24" y="304" width="387" height="18" fill="#1c2430" fill-opacity="0.42"/>
+<text x="421" y="318" font-size="12" fill="#1c2430" text-anchor="start">47 過了階段 1，進階段 2</text>
+<rect x="24" y="330" width="206" height="18" fill="#1c2430" fill-opacity="0.54"/>
+<text x="240" y="344" font-size="12" fill="#1c2430" text-anchor="start">25 進階段 3</text>
+<rect x="24" y="356" width="16" height="18" fill="#1c2430" fill-opacity="0.6599999999999999"/>
+<text x="50" y="370" font-size="12" fill="#1c2430" text-anchor="start">2 進階段 4（其中 1 個通過）</text>
+<rect x="24" y="382" width="8" height="18" fill="#b91c1c" fill-opacity="0.85"/>
+<text x="42" y="396" font-size="12" fill="#1c2430" text-anchor="start">1 用掉封存考、走完 0→6（裁決 L1：勉強活著，不是可下注）</text>
+<text x="24" y="430" font-size="11.5" fill="#4b5563" text-anchor="start">順序的理由：便宜的先算（基準一條線就淘汰六成），貴的後算（walk-forward 要整段歷史重算多次），不可逆的最後（封存考用掉就沒了）。</text>
+<text x="24" y="450" font-size="11.5" fill="#4b5563" text-anchor="start">每一次被拿來挑選的執行都計入試驗次數，Deflated Sharpe 用的就是這個數——多跑一個變體不是免費的。</text>
+<text x="24" y="540" font-size="10.5" fill="#4b5563" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">boundary_lab/CONTRACT.md §3 · variants.jsonl ×107</text>
+</svg>

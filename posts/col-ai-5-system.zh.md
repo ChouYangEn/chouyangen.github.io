@@ -20,6 +20,8 @@
 
 10-15 那兩件事在同一天，是 git log 裡的事實。我沒有留下「因為那次事故所以開了新專案」的紀錄，所以不這樣寫。能說的是：計時器在事故後補上的東西（權限不靠預設、成敗不看結束碼、動手前留證據），和 mvp 從第一天就寫成硬規矩的東西，是同一批。
 
+[![五個專案在時間上是疊在一起的（2026）](assets/posts/col-ai-5-system/ink-year-timeline.zh.svg)](assets/posts/col-ai-5-system/ink-year-timeline.zh.svg)
+
 ## 哪些真的接在一起
 
 程式碼層面真的有依賴的，只有這幾條：
@@ -45,6 +47,8 @@
 - 計時器用殺行程搶同一個對話；mvp 改成每一場自己一格 worktree，不搶。
 
 所以說「一條工具鏈」，精確的意思是：下半部（SDK、登入、計時器）有真的依賴；上半部（mvp）是同一批教訓的第二次實作，刻意不共用程式。
+
+[![哪些真的接在一起（實線＝程式依賴），哪些只是承接了問題（虛線）](assets/posts/col-ai-5-system/ink-dependency-map.zh.svg)](assets/posts/col-ai-5-system/ink-dependency-map.zh.svg)
 
 ## 別人現在能用什麼
 

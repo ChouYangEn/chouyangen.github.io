@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" width="1100" height="560" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Three layers: backend state machine → REST snapshot / WS deltas → frontend Canvas repaint</title>
+<desc id="d">On the left, the backend Session, keyed by (account, browser tab), holding several Forks; the single source of truth for the playhead is cursor_ts, and bars live in a sliding window. Two channels in the middle: large state changes (open, seek, timeframe switch, fork switch, reconnect) go through a full REST snapshot that the frontend rebuilds from with applySnapshot; small changes (tick, nm_close, trade and drawing events) go through WebSocket deltas, each tagged with its fork, and the frontend keeps only the active fork. On the right, the frontend State and the Canvas; drawings are positioned by (ts, price) and converted to pixels only when painted.</desc>
+<style>.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}.ln{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}.box{fill:none;stroke:currentColor;stroke-width:1.4;rx:6}.dash{stroke-dasharray:6 4}.sm{font-size:12px;opacity:.75}</style>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<rect x="20" y="40" width="330" height="300" rx="6" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<text x="35" y="30" font-size="15" text-anchor="start" fill="currentColor" font-weight="700">Backend (FastAPI + WebSocket)</text>
+<rect x="38" y="60" width="294" height="36" rx="6" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="185" y="84" font-size="13" text-anchor="middle" fill="currentColor" class="m">Session, key = (account, tab)</text>
+<rect x="38" y="110" width="294" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<text x="50" y="131" font-size="13" text-anchor="start" fill="currentColor" font-weight="700">Fork × N:</text>
+<text x="50" y="150" font-size="12.5" text-anchor="start" fill="currentColor">cursor_ts is the single truth of the playhead</text>
+<rect x="38" y="172" width="294" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="50" y="193" font-size="13" text-anchor="start" fill="currentColor" class="m">Sliding window win_lo:win_hi</text>
+<text x="50" y="212" font-size="12" text-anchor="start" fill="currentColor" opacity="0.8">re-locate by ts whenever it moves</text>
+<text x="185" y="258" font-size="12.5" text-anchor="middle" fill="currentColor" class="m" opacity="0.8">wobble · trading · journal · datastore</text>
+<text x="185" y="300" font-size="11.5" text-anchor="middle" fill="currentColor" class="m" opacity="0.65">session.changed() → userdata/sessions/*.json</text>
+<text x="185" y="318" font-size="11.5" text-anchor="middle" fill="currentColor" class="m" opacity="0.65">fsutil.atomic_write_text</text>
+<path d="M350 120 L750 120" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#ah)"/>
+<text x="550.0" y="102" font-size="13.5" text-anchor="middle" fill="#1d4ed8" font-weight="700">Large state change</text>
+<text x="550.0" y="140" font-size="12" text-anchor="middle" fill="currentColor" opacity="0.85">open · seek · timeframe · fork switch · reconnect</text>
+<text x="550.0" y="158" font-size="11" text-anchor="middle" fill="currentColor" class="m" opacity="0.8">REST: GET /api/session/snapshot (full, ≤ 800 bars;</text>
+<text x="550.0" y="173" font-size="11" text-anchor="middle" fill="currentColor" class="m" opacity="0.8">older ones paged)</text>
+<path d="M350 250 L750 250" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#ah)" stroke-dasharray="6 4"/>
+<text x="550.0" y="232" font-size="13.5" text-anchor="middle" fill="#0f766e" font-weight="700">Small change</text>
+<text x="550.0" y="270" font-size="11.5" text-anchor="middle" fill="currentColor" class="m" opacity="0.85">tick · nm_close · trade_* · order_* · drawing_*</text>
+<text x="550.0" y="288" font-size="11.5" text-anchor="middle" fill="currentColor" opacity="0.8">WS deltas: every message carries fork</text>
+<rect x="750" y="40" width="330" height="300" rx="6" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<text x="765" y="30" font-size="15" text-anchor="start" fill="currentColor" font-weight="700">Frontend (vanilla JS, zero dependencies)</text>
+<rect x="768" y="60" width="294" height="76" rx="6" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="915" y="80" font-size="13" text-anchor="middle" fill="currentColor" font-weight="700" class="m">applySnapshot():</text>
+<text x="915" y="99" font-size="12.5" text-anchor="middle" fill="currentColor" font-weight="700">discard State, rebuild everything</text>
+<text x="915" y="118" font-size="11" text-anchor="middle" fill="currentColor" opacity="0.8">Only the user’s view survives (pan, zoom, price scale)</text>
+<rect x="768" y="150" width="294" height="40" rx="6" fill="none" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="915" y="175" font-size="12" text-anchor="middle" fill="currentColor" class="m">Deltas: msg.fork ≠ activeFork → dropped</text>
+<path d="M915 190 L915 222" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="768" y="224" width="294" height="92" rx="6" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<text x="915" y="250" font-size="13.5" text-anchor="middle" fill="currentColor" font-weight="700">Chart (Canvas) repaint</text>
+<text x="915" y="272" font-size="11.5" text-anchor="middle" fill="currentColor" opacity="0.85">Drawings store (ts, price); pixels only at paint time</text>
+<text x="915" y="296" font-size="11.5" text-anchor="middle" fill="currentColor" class="m" opacity="0.7">iForTs(ts) → x · yForP(price) → y</text>
+<rect x="20" y="368" width="1060" height="70" rx="6" fill="rgba(29,78,216,.06)" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="550.0" y="396" font-size="14" text-anchor="middle" fill="currentColor" font-weight="700">Rule: never sync fragments by hand. Big changes are rebuilt, only small ones are deltas.</text>
+<text x="550.0" y="420" font-size="12.5" text-anchor="middle" fill="currentColor" opacity="0.85">Reconnect: hello → queue WS → rebuild from snapshot → drop ticks not newer than its last bar</text>
+<text x="20" y="475" font-size="11" text-anchor="start" fill="currentColor" opacity="0.6">Drawn from the repo’s CLAUDE.md “architecture map”, frontend/AGENTS.md key designs 1–3 and backend/AGENTS.md invariants 1, 8, 17, 18; 800 bars = engine.SNAPSHOT_BARS.</text>
+</svg>

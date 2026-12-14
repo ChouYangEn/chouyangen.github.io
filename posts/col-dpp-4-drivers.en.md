@@ -20,6 +20,8 @@ The terms first, because these three are not equally standardised:
 
 The three can be mixed, and real systems nearly always mix them. They are treated separately because each replaces its own batch of pattern classes.
 
+[![Three ways to decide what runs next: the difference is who decides](assets/posts/col-dpp-4-drivers/ink-three-drivers.en.svg)](assets/posts/col-dpp-4-drivers/ink-three-drivers.en.svg)
+
 ## Event-driven: a function plus a dictionary
 
 ```python
@@ -270,6 +272,8 @@ The above, gathered into one table:
 Read the table left to right. **The reason to upgrade is that the signal has appeared, not that "it might be needed later".** Upgrading from a function to a class is cheap: the call site usually changes by one line, because to the caller both are "something callable". The other way round, dismantling a class hierarchy nobody needed back into functions first requires persuading everyone who already depends on it.
 
 The cheap direction is from simple to complex. So start simple.
+
+[![Start with the lightest; let a signal push the upgrade (not "we might need it")](assets/posts/col-dpp-4-drivers/ink-upgrade-ladder.en.svg)](assets/posts/col-dpp-4-drivers/ink-upgrade-ladder.en.svg)
 
 ## When not to use a pattern
 

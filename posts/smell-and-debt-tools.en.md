@@ -44,6 +44,8 @@ Any one signal on its own throws up plenty of false alarms. Stacked, they are mo
 
 Refactor by one ranking alone and you tend to start with the code that least needs it: the most complex function may not have been touched in six months, so its debt is not charging interest, while the most frequently changed file may score high and still read like a plain checklist.
 
+[![Stacking signals: only the intersection of complexity × churn gets opened first](assets/posts/smell-and-debt-tools/ink-hotspot.en.svg)](assets/posts/smell-and-debt-tools/ink-hotspot.en.svg)
+
 ## Debt left on purpose is still not terrible code
 
 This is the point I most want to make clear. "It is technical debt, we will pay it back" is handy because it explains almost anything. But the more I look, the more deliberate debt and plain bad code can look identical from outside; the difference is what the writer did at the time.

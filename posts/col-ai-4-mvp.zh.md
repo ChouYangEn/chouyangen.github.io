@@ -27,6 +27,8 @@
 
 留下三樣：範本、git 的幾個動作、一個放紀錄的資料夾。
 
+[![拿掉的機制，各換成一個最笨的替代品](assets/posts/col-ai-4-mvp/ink-removed-vs-kept.zh.svg)](assets/posts/col-ai-4-mvp/ink-removed-vs-kept.zh.svg)
+
 ## 紀律：想加機制，先寫下哪裡痛
 
 實驗要有對照才有意義，所以規矩寫得很硬：不准加 DAG、排程器、預算、registry、核可狀態機。想加之前，先在 `docs/findings.md` 寫一條：「我撞到什麼，少了哪個機制才會痛。」
@@ -66,6 +68,8 @@
 
 還有一條更難堪的：我後來發現「唯讀」的範本其實可以用重導向寫檔，而我對人說的是「唯讀」。筆記上寫的是：**話說得比機制強。**
 
+[![字串前綴不是邊界：每次工具呼叫前真的判斷一次](assets/posts/col-ai-4-mvp/ink-permission-judge.zh.svg)](assets/posts/col-ai-4-mvp/ink-permission-judge.zh.svg)
+
 ## 一個概念只准有一個答案
 
 10-21 晚上我想讓它整夜自己跑。跑不完。隔天把 21 場、84 個結果重播一遍，發現同一個「結果」，被三四個地方各算各的：被擋算不算失敗、撞額度算不算等我、中途死掉算不算做完。畫面上有按鈕，按下去卻不能動。
@@ -103,6 +107,8 @@
 第一版量測說「37% 要人」，拆開之後大部分是人在收尾，不是人在做決定。這個差別是第二版才量出來的。第一版也量不出「停在哪一層」，因為當時停下來的代號只留最後一刻。
 
 樣本的邊界要講清楚：全是我一個人在用，主要在一台 Windows 機器上，七個專案裡有三個只有一兩場。
+
+[![「檢查說要修、修完再檢查」幾輪才收斂（2026-11-09 量測，83 場）](assets/posts/col-ai-4-mvp/ink-convergence.zh.svg)](assets/posts/col-ai-4-mvp/ink-convergence.zh.svg)
 
 ## 重新定位：接線板
 

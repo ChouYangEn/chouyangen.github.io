@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Three moves of ownership: move, borrow, mutable borrow</title>
+<desc id="d">Three panels. Move: after let b = a the arrow from a is crossed out and the string belongs to b alone, so who frees it has exactly one answer. Borrow: a stays the owner while several &amp;a point at it read-only. Mutable borrow: at any moment exactly one &amp;mut a exists and other readers and writers wait. Bottom line: many readers or one writer, never both.</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="19" text-anchor="middle" fill="#1f2328" font-weight="700">Three moves of ownership: move, borrow, mutable borrow</text>
+<text x="155" y="70" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">move  let b = a;</text>
+<rect x="105" y="180" width="100" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="155" y="202.7" font-size="12" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">String &quot;log&quot;</text>
+<text x="50" y="125" font-size="15" text-anchor="middle" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">a</text>
+<line x1="50" y1="135" x2="130" y2="180" stroke="#57606a" stroke-width="1.2"/>
+<line x1="75" y1="150" x2="105" y2="165" stroke="#b91c1c" stroke-width="2"/>
+<line x1="75" y1="165" x2="105" y2="150" stroke="#b91c1c" stroke-width="2"/>
+<text x="260" y="125" font-size="15" text-anchor="middle" fill="#1f2328" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">b</text>
+<line x1="260" y1="135" x2="180" y2="180" stroke="#1f2328" stroke-width="1.6" marker-end="url(#ak)"/>
+<text x="155" y="250" font-size="12" text-anchor="middle" fill="#57606a">one owner, one answer to who frees it</text>
+<text x="450" y="70" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">borrow  &amp;a</text>
+<rect x="400" y="180" width="100" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="450" y="202.7" font-size="12" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">String &quot;log&quot;</text>
+<text x="450" y="110" font-size="15" text-anchor="middle" fill="#1f2328" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">a</text>
+<line x1="450" y1="120" x2="450" y2="180" stroke="#1f2328" stroke-width="1.6" marker-end="url(#ak)"/>
+<text x="345" y="140" font-size="13" text-anchor="middle" fill="#2b5fd9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">&amp;a</text>
+<line x1="345" y1="150" x2="420" y2="180" stroke="#2b5fd9" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ab)"/>
+<text x="395" y="140" font-size="13" text-anchor="middle" fill="#2b5fd9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">&amp;a</text>
+<line x1="395" y1="150" x2="420" y2="180" stroke="#2b5fd9" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ab)"/>
+<text x="555" y="140" font-size="13" text-anchor="middle" fill="#2b5fd9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">&amp;a</text>
+<line x1="555" y1="150" x2="480" y2="180" stroke="#2b5fd9" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ab)"/>
+<text x="450" y="250" font-size="12" text-anchor="middle" fill="#57606a">many readers at once, none may write</text>
+<text x="745" y="70" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">mutable borrow  &amp;mut a</text>
+<rect x="695" y="180" width="100" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="745" y="202.7" font-size="12" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">String &quot;log&quot;</text>
+<text x="745" y="110" font-size="15" text-anchor="middle" fill="#1f2328" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">a</text>
+<line x1="745" y1="120" x2="745" y2="180" stroke="#1f2328" stroke-width="1.6" marker-end="url(#ak)"/>
+<text x="650" y="140" font-size="13" text-anchor="middle" fill="#1a7f37" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">&amp;mut a</text>
+<line x1="650" y1="150" x2="710" y2="180" stroke="#1a7f37" stroke-width="1.6" marker-end="url(#ag)"/>
+<text x="845" y="140" font-size="13" text-anchor="middle" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">&amp;a ⏳</text>
+<line x1="845" y1="150" x2="790" y2="180" stroke="#57606a" stroke-width="1" stroke-dasharray="2 3"/>
+<text x="745" y="250" font-size="12" text-anchor="middle" fill="#57606a">exactly one writer at a time</text>
+<text x="450" y="300" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="700">Rule: many readers, or one writer, never both.</text>
+<text x="450" y="322" font-size="12" text-anchor="middle" fill="#57606a">Same rule I set for parallel agents: one owner per task at a time; hand over (move), let others look (borrow), one editor (mutable borrow).</text>
+</svg>

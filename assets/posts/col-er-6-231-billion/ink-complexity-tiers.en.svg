@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 780" width="720" height="780" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">23.1 billion comparisons: five cuts, from an estimated 2,615 days to an estimated 9</title>
+<desc id="d">Five interventions top to bottom: exact match before fuzzy, process pool, 5,000 pairs per batch, batched I/O, one-to-many output; each is tagged as estimated or measured.</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f42c1"/></marker><marker id="au" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<text x="360" y="28" font-size="16" text-anchor="middle" fill="#1f2328" font-weight="700">N = 264,463 address lines × M = 87,397 rules ≈ 23.1 billion pairs</text>
+<text x="360" y="48" font-size="11" text-anchor="middle" fill="#57606a">(the same 20-core workstation; deck of 2025-11-04)</text>
+<rect x="40" y="70" width="640" height="100" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<text x="56" y="94" font-size="14" text-anchor="start" fill="#1f2328" font-weight="700">① Tier by complexity</text>
+<text x="56" y="116" font-size="11.5" text-anchor="start" fill="#1f2328">Exact match first (hashing, O(1) per pair),</text>
+<text x="56" y="133" font-size="11.5" text-anchor="start" fill="#1f2328">only the rest enters fuzzy matching (O(N·M) per pair)</text>
+<rect x="560" y="85" width="40.4" height="18" rx="4" fill="none" stroke="#b45309" stroke-width="1"/>
+<text x="567" y="96" font-size="11" text-anchor="start" fill="#b45309" font-weight="700">est.</text>
+<text x="56" y="158" font-size="11" text-anchor="start" fill="#57606a">the fuzzy tier is where the whole cost lives</text>
+<line x1="360" y1="170" x2="360" y2="182" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="40" y="182" width="640" height="100" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<text x="56" y="206" font-size="14" text-anchor="start" fill="#1f2328" font-weight="700">② Process pool</text>
+<text x="56" y="228" font-size="11.5" text-anchor="start" fill="#1f2328">ProcessPoolExecutor, workers = CPU count</text>
+<text x="56" y="245" font-size="11.5" text-anchor="start" fill="#1f2328">(Windows spawn: functions must be top-level and picklable)</text>
+<rect x="560" y="197" width="108.05" height="18" rx="4" fill="none" stroke="#b45309" stroke-width="1"/>
+<text x="567" y="208" font-size="11" text-anchor="start" fill="#b45309" font-weight="700">est. ≈20×</text>
+<text x="56" y="270" font-size="11" text-anchor="start" fill="#57606a">ideal for 20 cores; not measured alone</text>
+<line x1="360" y1="282" x2="360" y2="294" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="40" y="294" width="640" height="100" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<text x="56" y="318" font-size="14" text-anchor="start" fill="#1f2328" font-weight="700">③ 5,000 pairs per batch</text>
+<text x="56" y="340" font-size="11.5" text-anchor="start" fill="#1f2328">Submit per batch instead of per pair,</text>
+<text x="56" y="357" font-size="11.5" text-anchor="start" fill="#1f2328">cutting task-submission and IPC overhead</text>
+<rect x="560" y="309" width="66.8" height="18" rx="4" fill="none" stroke="#1a7f37" stroke-width="1"/>
+<text x="567" y="320" font-size="11" text-anchor="start" fill="#1a7f37" font-weight="700">measured</text>
+<text x="56" y="382" font-size="11" text-anchor="start" fill="#57606a">1.2 M pairs: 30.28 s (16 workers)</text>
+<line x1="360" y1="394" x2="360" y2="406" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="40" y="406" width="640" height="100" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<text x="56" y="430" font-size="14" text-anchor="start" fill="#1f2328" font-weight="700">④ Batched I/O</text>
+<text x="56" y="452" font-size="11.5" text-anchor="start" fill="#1f2328">Results written per batch instead of per row</text>
+<rect x="560" y="421" width="119.6" height="18" rx="4" fill="none" stroke="#1a7f37" stroke-width="1"/>
+<text x="567" y="432" font-size="11" text-anchor="start" fill="#1a7f37" font-weight="700">measured 138.71×</text>
+<text x="56" y="494" font-size="11" text-anchor="start" fill="#57606a">1 M pairs: 3,695.09 s → 26.64 s (24 workers)</text>
+<line x1="360" y1="506" x2="360" y2="518" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="40" y="518" width="640" height="100" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<text x="56" y="542" font-size="14" text-anchor="start" fill="#1f2328" font-weight="700">⑤ One-to-many output</text>
+<text x="56" y="564" font-size="11.5" text-anchor="start" fill="#1f2328">An address hitting several rules is not expanded into rows;</text>
+<text x="56" y="581" font-size="11.5" text-anchor="start" fill="#1f2328">a sort key lets downstream decide</text>
+<rect x="560" y="533" width="53.599999999999994" height="18" rx="4" fill="none" stroke="#2b5fd9" stroke-width="1"/>
+<text x="567" y="544" font-size="11" text-anchor="start" fill="#2b5fd9" font-weight="700">design</text>
+<text x="56" y="606" font-size="11" text-anchor="start" fill="#57606a">output size no longer grows with hits</text>
+<text x="40" y="646" font-size="13" text-anchor="start" fill="#1f2328" font-weight="700">Time estimate (extrapolated on the same machine; nobody actually ran all 23.1 billion pairs)</text>
+<rect x="40" y="660" width="640" height="24" rx="6" fill="none" stroke="#57606a" stroke-width="1"/>
+<rect x="40" y="660" width="640" height="24" rx="6" fill="rgba(185,28,28,.08)" stroke="none" stroke-width="0"/>
+<rect x="40" y="660" width="3" height="24" rx="1" fill="#1a7f37" stroke="none" stroke-width="0"/>
+<text x="50" y="677" font-size="11" text-anchor="start" fill="#1a7f37" font-weight="700">est. 9 days</text>
+<text x="676" y="677" font-size="11" text-anchor="end" fill="#b91c1c">est. 2,615 days (pre-optimisation extrapolation)</text>
+<text x="40" y="706" font-size="10.5" text-anchor="start" fill="#57606a">Arithmetic: 23.1 B ÷ 1.2 M × 30.28 s ≈ 583 k s ≈ 6.7 days (16 workers); the deck&#x27;s 9 days adds I/O and imbalance headroom.</text>
+<text x="40" y="722" font-size="10.5" text-anchor="start" fill="#57606a">2,615 days extrapolates the pre-optimisation per-pair speed; the &#x27;&gt;100 days → 3 days&#x27; line left no measurement and is omitted.</text>
+<text x="40" y="752" font-size="10.5" text-anchor="start" fill="#57606a">23.1 billion is only an upper bound: after tiering far fewer pairs reach fuzzy matching, so 9 days is pessimistic too.</text>
+</svg>

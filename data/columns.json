@@ -8,11 +8,20 @@
         "en": "Turning a set of report scripts relayed by hand into a workflow platform that can resume and be verified: the workflow engine, the data-contract gate, an SDK for colleagues, and how one person with many AI agents built it."
       },
       "intro": {
-        "zh": "四篇各講一層：問題、比較過的選項、決定與理由、代價，以及還沒驗證的。這是我在臺灣大學擔任研究助理時做的內部平台，所以文中不寫同事姓名、內部主機與資料表；例子都改寫成通用的版本。數字都帶出處，分成「靜態數出來的」與「專案自己的紀錄」；平台仍在第一階段，單機、沒有 CI，這些限制每一篇都照實列出。程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責。",
-        "en": "Four episodes, one layer each: the problem, the options compared, the decision and its reasons, the cost, and what is still unverified. This is an internal platform I built as a research assistant at National Taiwan University, so the text names no colleagues, internal hosts or tables, and the examples are rewritten as generic ones. Every number comes with its source, either \"counted statically\" or \"the project's own record\"; the platform is still at its first stage, on one machine and without CI, and each episode lists those limits plainly. Much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine."
+        "zh": "八篇各講一層：問題、比較過的選項、決定與理由、代價，以及還沒驗證的。前四篇是工作流、閘門、SDK 與一個人加 AI 施工線；後四篇往下挖：一個 job 的一生、兩條寫入路徑、人工確認、沒有 CI 的搬運驗證。2026-12 整理成文，每篇的日期是該決定成形的月份。這是我在臺灣大學擔任研究助理時做的內部平台，所以文中不寫同事姓名、內部主機與資料表；例子都改寫成通用的版本。數字都帶出處，分成「靜態數出來的」與「專案自己的紀錄」；平台仍在第一階段，單機、沒有 CI，這些限制每一篇都照實列出。程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責。",
+        "en": "Eight episodes, one layer each: the problem, the options compared, the decision and its reasons, the cost, and what is still unverified. The first four cover the workflow, the gate, the SDK and one person with AI lanes; the next four dig down: the life of a job, the two write paths, human review, and verifying a migration without CI. Written up in 2026-12; each episode is dated to the month its decision took shape. This is an internal platform I built as a research assistant at National Taiwan University, so the text names no colleagues, internal hosts or tables, and the examples are rewritten as generic ones. Every number comes with its source, either \"counted statically\" or \"the project's own record\"; the platform is still at its first stage, on one machine and without CI, and each episode lists those limits plainly. Much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine."
       },
       "status": "ongoing",
-      "episodes": ["col-dp-1-workflow", "col-dp-2-contract-gate", "col-dp-3-plugin-sdk", "col-dp-4-ai-lanes"]
+      "episodes": [
+        "col-dp-1-workflow",
+        "col-dp-2-contract-gate",
+        "col-dp-3-plugin-sdk",
+        "col-dp-4-ai-lanes",
+        "col-dp-5-job-platform",
+        "col-dp-7-write-paths",
+        "col-dp-8-human-check",
+        "col-dp-9-parity"
+      ]
     },
     {
       "id": "ai-engineering-method",
@@ -23,8 +32,8 @@
         "en": "Everyone uses AI; what differs is how: isolation, gates, writing the loop by hand once, and handoff notes an agent can actually use."
       },
       "intro": {
-        "zh": "第一篇是總覽，把我實際在做的六件事收成一頁；後面五篇各把其中一件講深：一個 agent 一個 worktree、用這個網站自己的 git 歷史看主 session 加一群 agent 的分支圖、閘門比 agent 數量重要、自己寫 agent 迴圈學到的事，以及一篇讀 context engineering 的精選筆記。它們是心得與做法，不是研究報告；證據只有我自己的專案，寫的都是做過的事。程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責。",
-        "en": "The first episode is the overview, six things I actually do on one page; the next five each take one of them further: one worktree per agent, what a supervising session plus many agents looks like in this site's own git history, why gates matter more than agent count, what writing my own agent loop taught me, and a curated note on context engineering. They are practice and reflection rather than research reports; the only evidence is my own projects, and everything written is something I have done. Much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine."
+        "zh": "第一篇是總覽，把我實際在做的六件事收成一頁；後面各篇各把其中一件講深：一個 agent 一個 worktree、用這個網站自己的 git 歷史看主 session 加一群 agent 的分支圖、閘門比 agent 數量重要、自己寫 agent 迴圈學到的事，以及一篇讀 context engineering 的精選筆記。2026-12 整理成文時再補兩篇：一個人帶很多 agent 時產能過剩怎麼煞車（加機制前的三題），以及 97% 由 agent 提交之後驗收要驗什麼（驗收不是跑綠）。它們是心得與做法，不是研究報告；證據只有我自己的專案，寫的都是做過的事。程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責。",
+        "en": "The first episode is the overview, six things I actually do on one page; the following episodes each take one of them further: one worktree per agent, what a supervising session plus many agents looks like in this site's own git history, why gates matter more than agent count, what writing my own agent loop taught me, and a curated note on context engineering. Two were added when the series was written up in 2026-12: how to brake when one person with many agents has a surplus of capacity (three questions before adding a mechanism), and what acceptance has to check once 97% of commits come from agents (acceptance is not a green run). They are practice and reflection rather than research reports; the only evidence is my own projects, and everything written is something I have done. Much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine."
       },
       "status": "ongoing",
       "episodes": [
@@ -33,7 +42,9 @@
         "parallel-agents-git-history",
         "gates-over-agent-count",
         "own-agent-loop",
-        "curated-context-engineering"
+        "curated-context-engineering",
+        "mechanism-brake-three-questions",
+        "acceptance-is-not-green"
       ]
     },
     {
@@ -104,29 +115,47 @@
       "place": "writing",
       "title": { "zh": "接手一套不敢動的舊系統", "en": "Taking over a legacy system nobody dares touch" },
       "dek": {
-        "zh": "約 16.5 萬行、42 個分析、幾乎沒有測試的舊版計量系統：先編號與救援，再做出標準答案與逐格比對，最後把近三百個選項收成一份規格。",
-        "en": "A legacy bibliometrics system of about 165,000 lines and 42 analyses with almost no tests: IDs and a rescue first, then reference answers and a cell-by-cell comparison, and finally nearly three hundred options folded into one specification."
+        "zh": "約 16.5 萬行、42 個分析、幾乎沒有測試的舊版計量系統：先編號與救援，再做出標準答案與逐格比對，把近三百個選項收成一份規格；然後是一級權控：八萬條規則逐字搬、整期逐格對過，以及替換的先後順序本身。",
+        "en": "A legacy bibliometrics system of about 165,000 lines and 42 analyses with almost no tests: IDs and a rescue first, then reference answers and a cell-by-cell comparison, nearly three hundred options folded into one specification; then first-level authority control: eighty thousand rules ported verbatim and compared cell by cell over a full period, and the order of replacement itself."
       },
       "intro": {
-        "zh": "三篇照做的順序寫，回答三個問題：先動哪裡、搬對了沒、要搬的到底有幾樣。先講邊界：遷移本身沒有完成，沒有任何舊流程下線；做完並交接出去的是盤點、救援、標準答案工具、比對框架與規格。數字都帶出處，分清楚哪些是數出來的、哪些是專案自己的紀錄。文中不寫內部代號、主機、資料庫與同事姓名。程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責；舊的分析邏輯是前人寫的，我沒有修改。",
-        "en": "Three episodes in the order the work was done, answering three questions: where to move first, whether a port is correct, and how many things there really are to port. The boundary first: the migration itself is not finished and no legacy workflow has been retired; what was finished and handed over is the inventory, the rescue, the reference-answer tool, the comparison harness and the specification. Numbers come with their source, separating what was counted from what is the project's own record. Internal codenames, hosts, databases and colleagues' names are left out. Much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine; the old analysis logic was written by my predecessors and I did not modify it."
+        "zh": "五篇照做的順序寫。前三篇是 2026 年 7 到 8 月的分析模組：先動哪裡、搬對了沒、要搬的到底有幾樣；後兩篇是同年 10 到 11 月的一級權控：一塊 VB／C# 的規則引擎怎麼逐字搬、證明一樣、加速，以及替換時的先後順序本身怎麼成為方法。先講邊界：分析模組的遷移沒有完成、沒有任何舊流程下線；一級權控的新版已經與舊系統整期逐格對過，但舊版只是下架、沒有刪除。數字都帶出處，分清楚哪些是數出來的、哪些是專案自己的紀錄、哪些是簡報自述。文中不寫內部代號、主機、資料庫與同事姓名。程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責；舊的分析邏輯是前人寫的，我沒有修改。這五篇是 2026 年 12 月整理成文的，每篇的 date 是該步驟發生的月份。",
+        "en": "Five episodes in the order the work was done. The first three are the analysis modules of July and August 2026: where to move first, whether a port is correct, how many things there really are to port; the last two are first-level authority control in October and November of the same year: how a VB/C# rule engine was ported verbatim, proven identical and sped up, and how the order of replacement itself became the method. The boundary first: the migration of the analysis modules is not finished and no legacy workflow has been retired; the new first-level authority control has been compared cell by cell with the old system over a full period, but the old version was only unlisted, not deleted. Numbers come with their source, separating what was counted, what is the project's own record and what is a deck's own statement. Internal codenames, hosts, databases and colleagues' names are left out. Much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine; the old analysis logic was written by my predecessors and I did not modify it. These five episodes were written up in December 2026; each one's date is the month in which that step happened."
       },
       "status": "ongoing",
-      "episodes": ["col-lm-1-inventory", "col-lm-2-oracle", "col-lm-3-spec"]
+      "episodes": [
+        "col-lm-1-inventory",
+        "col-lm-2-oracle",
+        "col-lm-3-spec",
+        "col-lm-4-rule-core",
+        "col-lm-6-strangler-order"
+      ]
     },
     {
       "id": "entity-resolution",
       "title": { "zh": "兩個機構名是不是同一個", "en": "Are these two institution names the same?" },
       "dek": {
-        "zh": "從一個中止的模型實驗，到 20 段的一對一階梯與 LLM 查證層，再到一顆兩個系統共用的字串比對函式庫。",
-        "en": "From a model experiment that was stopped, to a 20-stage one-to-one ladder with an LLM verification layer, to a string-matching library shared by two systems."
+        "zh": "從一個中止的模型實驗出發，獨立推出一套實體解析的方法學：規則計分、分桶與並查集、候選—綁定—驗證、由嚴到鬆的階梯與判定快取、231 億對的分層、一張表拆兩張、抽成函式庫，最後對照教科書。",
+        "en": "Starting from a model experiment that was stopped, an entity-resolution methodology derived independently: rule scoring, buckets and union-find, candidate–bind–verify, a strict-to-loose ladder with a verdict cache, tiers for 23.1 billion pairs, one table split into two, extraction into a library, and finally a comparison with the textbooks."
       },
       "intro": {
-        "zh": "三篇照時間寫同一個問題的三個尺度：一筆判定要帶理由；一整批配對要分成確定的、要查證的、要給人的；一顆共用函式庫要讓所有流程對同一件事給同一個答案。文中沒有任何準確率數字，因為沒有標註集；有的是對帳、對照與紀錄，數字都帶出處。機構名一律是編的例子，真實的機構清單、正規化規則表與同事姓名不放。前兩篇的工具多半是我自己寫的（部分草稿由聊天式 AI 起草）；2026 年 6 月之後的盤點、套件升版與函式庫後期，程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責。",
-        "en": "Three episodes in order of time, on one question at three scales: a single decision has to carry its reason; a whole batch of matches has to be divided into the certain, the to-be-verified and the for-a-person; a shared library has to make every pipeline give the same answer to the same thing. There is not one accuracy figure in the text, because there is no labelled set; what there is is reconciliation, parity and records, and numbers come with their source. Institution names are always made-up examples; real institution lists, the normalisation rule table and colleagues' names are left out. The tools in the first two episodes were mostly written by me (some drafts began with a chat AI); from June 2026 on, in the inventory, the package upgrades and the library's late period, much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine."
+        "zh": "八篇照方法成形的順序讀，不照發表順序：規則與分數（2025-04）→ 分桶與並查集（2025-05）→ 候選、綁定、驗證（2025-10）→ 階梯與判定快取（2025-11）→ 231 億對（2025-11）→ 一張表三件事（2026-01）→ 抽成函式庫（2026-04）→ 對照教科書（2026-05）。每一篇都是同一個問題的一個尺度：一筆判定要帶理由；一整批配對要分成確定的、要查證的、要給人的；人與程式的分工要寫得清楚。文中沒有任何準確率數字，因為沒有標註集；有的是對帳、對照與紀錄，數字都帶出處與日期，估算會標「估」。機構名、作者名一律是編的例子，真實的清單、規則表與同事姓名不放。2025 年的工具多半是我自己寫的；2026 年 6 月之後的盤點、升版與函式庫後期，程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責。這八篇是 2026 年 12 月整理成文的，每篇的 date 是該做法成形的月份。第九到十一篇是 2026 年 10 到 11 月的續篇：五條流程收成一條產線、餵字典、只停一次的外殼，程式大量由 AI coding agent 協作實作。",
+        "en": "Eight episodes, read in the order the methods took shape rather than the order of publication: rules and scores (2025-04) → buckets and union-find (2025-05) → candidates, bind, verify (2025-10) → the ladder and the verdict cache (2025-11) → 23.1 billion pairs (2025-11) → one table, three jobs (2026-01) → extraction into a library (2026-04) → against the textbooks (2026-05). Each is one scale of the same question: a single decision has to carry its reason; a whole batch of matches has to be divided into the certain, the to-be-verified and the for-a-person; the division of labour between people and programs has to be written down. There is not one accuracy figure in the text, because there is no labelled set; what there is is reconciliation, parity and records, numbers come with their source and date, and estimates are marked as such. Institution and author names are always made-up examples; real lists, rule tables and colleagues' names are left out. The tools of 2025 were mostly written by me; from June 2026 on, in the inventory, the upgrades and the library's late period, much of the code was implemented with AI coding agents, with architecture, trade-offs and acceptance mine. These eight posts were written up in December 2026; each post's date is the month its method took shape. Episodes nine to eleven are the sequel of October and November 2026: five flows folded into one pipeline, feeding the dictionary, a shell that stops once; much of the code was implemented with AI coding agents."
       },
       "status": "ongoing",
-      "episodes": ["col-er-1-rules", "col-er-2-ladder", "col-er-3-library"]
+      "episodes": [
+        "col-er-1-rules",
+        "col-er-4-patent-bucketing",
+        "col-er-5-na-refilling",
+        "col-er-2-ladder",
+        "col-er-6-231-billion",
+        "col-er-7-why-authority-is-hard",
+        "col-er-3-library",
+        "col-er-8-what-i-later-learned",
+        "col-er-9-aca-core",
+        "col-er-10-dictionary-gap",
+        "col-er-11-one-stop"
+      ]
     },
     {
       "id": "servers-and-services",
@@ -136,8 +165,8 @@
         "en": "How to put services on the network so they stay safe and can be handed over: a single entry with layered fences, and opening my own model to the outside through a tunnel."
       },
       "intro": {
-        "zh": "兩個情境、同一組原則：後端只聽本機、對外只留一個入口、防線不只一層。第一篇是實驗室伺服器的重新規劃與交接，第二篇是把自己 GPU 上的模型經由通道開給外面用；第三篇架設筆記還在規劃。實驗室那台機器正在使用，為了不替它畫地圖，文中不寫位址、埠號、主機名與版本，也不寫哪一項防護還沒收尾，只寫重架與備份還原的驗證還在進行。程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責。",
-        "en": "Two settings, one set of principles: backends listen on localhost only, there is a single way in from outside, and there is more than one line of defence. The first episode is the re-planning and handoff of a lab server; the second opens the model on my own GPU to outside users through a tunnel; a third, set-up notes, is planned. The lab server is in use, so as not to draw a map of it the text gives no addresses, ports, hostnames or versions and does not say which protection is still unfinished, only that verifying the rebuild and a backup-and-restore is still in progress. Much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine."
+        "zh": "兩個情境、同一組原則：後端只聽本機、對外只留一個入口、防線不只一層。第一篇是實驗室伺服器的重新規劃與交接，第二篇是把自己 GPU 上的模型經由通道開給外面用，第三篇是給下一個人的操作手冊怎麼寫：六階段、一支腳本五個模式、每階段先驗再走。實驗室那台機器正在使用，為了不替它畫地圖，文中不寫位址、主機名、帳號與版本，也不寫哪一項防護還沒收尾，只寫重架與備份還原的驗證還在進行。程式大量由 AI coding agent 協作實作，架構、取捨與驗收由我負責。",
+        "en": "Two settings, one set of principles: backends listen on localhost only, there is a single way in from outside, and there is more than one line of defence. The first episode is the re-planning and handoff of a lab server; the second opens the model on my own GPU to outside users through a tunnel; the third is how to write the operating manual for the next person: six stages, one script with five modes, verify before moving on. The lab server is in use, so as not to draw a map of it the text gives no addresses, hostnames, accounts or versions and does not say which protection is still unfinished, only that verifying the rebuild and a backup-and-restore is still in progress. Much of the code was implemented with AI coding agents; the architecture, trade-offs and acceptance are mine."
       },
       "status": "ongoing",
       "episodes": ["lab-server-rebuild", "local-llm-behind-a-tunnel", "server-setup-notes"]
@@ -146,15 +175,22 @@
       "id": "quant-validation",
       "title": { "zh": "把運氣和 alpha 分開", "en": "Separating luck from alpha" },
       "dek": {
-        "zh": "個人量化研究平台的驗證流程：成敗條件先寫死的七關階梯、一次假陽性的追查，以及和舊引擎逐位元對照的新回測核心。107 個變體登記，走完七關的只有 1 個，而且只列為紙上觀察。",
-        "en": "The validation process of a personal quant research platform: a seven-gate ladder with pass and fail conditions fixed in advance, the tracing of one false positive, and a new backtest core compared bit for bit with the old engine. 107 variants registered; only 1 went through all seven gates, and it is on paper watch only."
+        "zh": "個人量化研究平台的驗證流程（六篇）：成交模式的前傳、成敗條件先寫死的七關階梯、一次假陽性的追查，以及和舊引擎逐位元對照的新回測核心。107 個變體登記，走完七關的只有 1 個，而且只列為紙上觀察。",
+        "en": "The validation process of a personal quant research platform, in six episodes: a prequel on execution modes, a seven-gate ladder with pass and fail conditions fixed in advance, the tracing of one false positive, and a new backtest core compared bit for bit with the old engine. 107 variants registered; only 1 went through all seven gates, and it is on paper watch only."
       },
       "intro": {
-        "zh": "兩篇寫的都是「怎麼否決一個想法」，不是任何一支策略。先講邊界：我不宣稱任何策略能獲利；這裡不寫策略規則、參數、標的與報酬率，沒有可以拿去交易的東西，也不是投資建議。到目前為止的產出，是可以重跑、可以追溯的負結果。數字都帶出處，分清楚哪些是從帳上數出來的、哪些是專案紀錄的轉述。程式大量由 AI coding agent 協作實作，核心做法也多半是 AI 提案；假說、成本假設、取捨與驗收由我負責。",
-        "en": "Both episodes are about how to reject an idea, not about any strategy. The boundary first: I do not claim that any strategy is profitable; no strategy rules, parameters, instruments or returns are written here, nothing can be traded from it, and it is not investment advice. The output so far is negative results that can be re-run and traced. Numbers come with their source, separating what was counted from the ledgers from what is relayed from project records. Much of the code is implemented with AI coding agents, and most of the core approach was proposed by AI as well; the hypotheses, cost assumptions, trade-offs and acceptance are mine."
+        "zh": "六篇寫的都是「怎麼否決一個想法」，不是任何一支策略。先講邊界：我不宣稱任何策略能獲利；這裡不寫策略規則、參數、標的與報酬率，沒有可以拿去交易的東西，也不是投資建議。到目前為止的產出，是可以重跑、可以追溯的負結果。數字都帶出處，分清楚哪些是從帳上數出來的、哪些是專案紀錄的轉述。這些文章是 2026-12 整理成文的，每篇的日期是它講的那個階段的月份：5 月的成交模式、7 到 9 月的三個實驗室、8 月的假陽性、9 月的契約與帳本、10 到 11 月的需求單治理。程式大量由 AI coding agent 協作實作，核心做法也多半是 AI 提案；假說、成本假設、取捨與驗收由我負責。",
+        "en": "All six episodes are about how to reject an idea, not about any strategy. The boundary first: I do not claim that any strategy is profitable; no strategy rules, parameters, instruments or returns are written here, nothing can be traded from it, and it is not investment advice. The output so far is negative results that can be re-run and traced. Numbers come with their source, separating what was counted from the ledgers from what is relayed from project records. The posts were written up in December 2026, and each is dated to the month of the stage it describes: execution modes in May, the three labs from July to September, the false positive in August, the contract and ledger in September, change-request governance in October and November. Much of the code is implemented with AI coding agents, and most of the core approach was proposed by AI as well; the hypotheses, cost assumptions, trade-offs and acceptance are mine."
       },
       "status": "ongoing",
-      "episodes": ["col-qv-1-ladder", "col-qv-2-autopsy"]
+      "episodes": [
+        "col-qv-0-exec-modes",
+        "col-qv-1-ladder",
+        "col-qv-2-autopsy",
+        "col-qv-3-research-ledger",
+        "col-qv-4-change-requests",
+        "col-qv-8-old-lab-negatives"
+      ]
     },
     {
       "id": "infinity-treeview",
@@ -178,8 +214,8 @@
         "en": "A desktop tool for authority matching: an FSM plus an event bus wiring the screen, Command letting a script drive it, Composite plus Strategy running the rule tree, a virtual-scrolling table widget. Why those choices then, and what looks over-designed now."
       },
       "intro": {
-        "zh": "六篇。開場寫 ACA 是什麼與四條設計線；中間四篇各講一條線：FSM 加事件匯流排、Command 自動化、規則樹、表格元件；最後一篇是總表。每一篇寫當時的選擇、考慮過的替代方案、「為什麼是這幾個模式的組合」、現在回頭看的代價，以及一位資深工程師會問的問題。程式庫是私有的，文中只給檔名、類別名與 commit 日期當證據；推測的標【推測】，沒量過的標【待實測】。2025 年的程式沒有 AI 協作署名，2026 年的分析與重寫由 AI coding agent 依我的要求執行，範圍與驗收由我決定。",
-        "en": "Six episodes. The opening says what ACA is and names four design lines; the middle four take one line each: FSM plus event bus, Command automation, the rule tree, the table widget; the last is a summary table. Each writes the choice at the time, the alternatives considered, \"why this combination of patterns\", the cost in hindsight, and the questions a senior engineer would ask. The repository is private, so the evidence given is file names, class names and commit dates; guesses are marked 【inferred】 and unmeasured claims 【to be measured】. The 2025 code carries no AI co-author line; the 2026 analysis and rewrite were done by an AI coding agent at my request, with scope and acceptance decided by me."
+        "zh": "六篇。開場寫 ACA 是什麼、2025 年 4～6 月的前史與四條設計線；中間四篇各講一條線：FSM 加事件匯流排、Command 自動化、規則樹、表格元件；最後一篇是總表，加上估時對實際、十七個重整階段、哪些交給 coding agent、單檔到套件到 SDK 的三段。每一篇寫當時的選擇、考慮過的替代方案、「為什麼是這幾個模式的組合」、一般做法對我的做法、現在回頭看的代價，以及一位資深工程師會問的問題。程式庫是私有的，文中只給檔名、類別名與 commit 日期當證據；推測的標【推測】，沒量過的標【待實測】。2025 年的程式沒有 AI 協作署名，2026 年的分析與重寫由 AI coding agent 依我的要求執行，範圍與驗收由我決定。2026-12 整理成文，每篇 date 是該設計成形的月份。",
+        "en": "Six episodes. The opening says what ACA is, the prehistory of April to June 2025, and names four design lines; the middle four take one line each: FSM plus event bus, Command automation, the rule tree, the table widget; the last is a summary table, plus estimates against actuals, the seventeen reworking stages, what was handed to a coding agent, and the three steps from single file to package to SDK. Each writes the choice at the time, the alternatives considered, \"why this combination of patterns\", the usual way against my way, the cost in hindsight, and the questions a senior engineer would ask. The repository is private, so the evidence given is file names, class names and commit dates; guesses are marked 【inferred】 and unmeasured claims 【to be measured】. The 2025 code carries no AI co-author line; the 2026 analysis and rewrite were done by an AI coding agent at my request, with scope and acceptance decided by me. Written up in December 2026; each episode's date is the month its design took shape."
       },
       "status": "done",
       "episodes": [
@@ -220,6 +256,23 @@
       },
       "status": "ongoing",
       "episodes": ["smell-and-debt-tools", "smell-2-team-habits", "smell-3-pattern-misuse"]
+    },
+    {
+      "id": "trading-simulator",
+      "title": {
+        "zh": "交易模擬器：前端是畫筆，後端是下筆的人",
+        "en": "A trading simulator: the frontend is the brush, the backend is the hand that draws"
+      },
+      "dek": {
+        "zh": "一個本機跑的交易練習模擬器：FastAPI＋WebSocket 後端、原生 JavaScript 加 Canvas 的零相依前端。三篇講工具怎麼做——狀態只住在後端、一根 K 棒怎麼展開成可重現的 tick 路徑、三張註冊表怎麼用測試當編譯器；不談策略，也不產生訊號。",
+        "en": "A locally run trading-practice simulator: a FastAPI + WebSocket backend and a zero-dependency frontend in vanilla JavaScript and Canvas. Three posts on how the tool is built: state lives only in the backend, a bar is expanded into a reproducible tick path, and three registries use tests as their compiler. No strategies, no signals."
+      },
+      "intro": {
+        "zh": "這是我為自己做的練習工具：拿歷史 K 線一根一根播放，練下單、停損、畫線。它跟量化研究是兩回事——那邊問「策略怎麼驗」，這邊只問「工具怎麼做對」。三篇各講一層：快照協定與 (ts, price) 定位、tick 路徑的鐵律與三個週期、三個註冊表與 4 步精靈；每一篇都寫問題、限制、推導、設計、驗證與代價，並指出哪一支測試守著哪一條規則。程式大部分由 Claude Code 的多個 session 寫，不變量、測試清單與驗收是我定的；repo 只有一個 orphan commit，所以日期依設計文件內的記載。幾何判斷裡標為核心資產的部分不寫內容，截圖只用示範資料。",
+        "en": "This is a practice tool I built for myself: replay historical bars one at a time and practise placing orders, setting stops and drawing structure. It is a different problem from quant research; that side asks how a strategy is validated, this side only asks how a tool is built correctly. The three posts each take one layer: the snapshot protocol and (ts, price) positioning, the tick-path iron rules and the three timeframes, the three registries and the 4-step wizard. Each follows problem, constraints, reasoning, design, verification and cost, and names the test that guards each rule. Most of the code was written by several Claude Code sessions; the invariants, the test list and acceptance were mine. The repo has a single orphan commit, so dates follow the design documents. The geometry judgements marked as the core asset are not described, and screenshots use sample data only."
+      },
+      "status": "ongoing",
+      "episodes": ["col-sim-1-snapshot-protocol", "col-sim-2-tick-path-rules", "col-sim-3-registries-and-wizard"]
     }
   ]
 }

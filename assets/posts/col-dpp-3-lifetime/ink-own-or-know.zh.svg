@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" width="900" height="300" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">畫模式之前，類別圖上每一條線補問三件事</title>
+<desc id="d">左邊兩條 UML 線：實心菱形的線是擁有（組合，A 負責 B 的壽命），一般關聯線只是認識。右邊三個問題：這條線是擁有還是只是認識；兩端誰先消失、消失時另一端怎麼知道；在這個語言裡忘了處理的後果是當掉、洩漏，還是安靜地做錯。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="16" text-anchor="middle" fill="#1f2328" font-weight="700">畫模式之前，類別圖上每一條線補問三件事</text>
+<rect x="40" y="72" width="60" height="36" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="70" y="92.925" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="700">A</text>
+<rect x="260" y="72" width="60" height="36" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="290" y="92.925" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="700">B</text>
+<line x1="100" y1="90" x2="260" y2="90" stroke="#1f2328" stroke-width="1.3"/>
+<polygon points="100,90 112,83 124,90 112,97" fill="#1f2328"/>
+<text x="40" y="128" font-size="11" text-anchor="start" fill="#57606a">擁有（組合）：A 負責 B 什麼時候死</text>
+<rect x="40" y="152" width="60" height="36" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="70" y="172.925" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="700">A</text>
+<rect x="260" y="152" width="60" height="36" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="290" y="172.925" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="700">B</text>
+<line x1="100" y1="170" x2="260" y2="170" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<text x="40" y="208" font-size="11" text-anchor="start" fill="#57606a">認識（關聯）：A 用 B，不管它的壽命</text>
+<text x="380" y="80" font-size="12.5" text-anchor="start" fill="#1f2328">① 這條線是擁有，還是只是認識？（多數模式教學沒有畫）</text>
+<text x="380" y="108" font-size="12.5" text-anchor="start" fill="#1f2328">② 兩端誰先消失？消失的時候另一端怎麼知道？</text>
+<text x="380" y="136" font-size="12.5" text-anchor="start" fill="#1f2328">③ 在這個語言裡「忘了處理」的後果是：當掉（C++）、洩漏（C#／Python），還是安</text>
+<text x="380" y="154" font-size="12.5" text-anchor="start" fill="#1f2328">靜地做錯？</text>
+<text x="450" y="285" font-size="11.5" text-anchor="middle" fill="#57606a">逐行翻譯別的語言的模式實作，常得到形狀正確、行為有洞的東西。</text>
+</svg>

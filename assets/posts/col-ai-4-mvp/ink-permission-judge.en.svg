@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">A string prefix is not a boundary: judge every tool call before it runs</title>
+<desc id="d">Left, the old way: the Bash whitelist matches string prefixes, so the same command with an env-var prefix, a variable in place of the binary, or a redirect is a new string and five approvals changed nothing. Right, the judge hook: normalise first (split chains, strip env prefixes, resolve variables, expand subcommands), then route to deny, allow or ask; one source of rules; if the judge errors or fails to start it denies; it runs the code and permission snapshot frozen at session start; a chain with one segment needing a human is rejected whole; never granted: permission-skipping modes, touching the target branch, push.</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="17" text-anchor="middle" fill="#1f2328" font-weight="700">A string prefix is not a boundary: judge every tool call before it runs</text>
+<rect x="20" y="60" width="300" height="230" rx="6" fill="rgba(185,28,28,.07)" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="32" y="84" font-size="13" text-anchor="start" fill="#b91c1c" font-weight="700">Before: Bash whitelist = string-prefix match</text>
+<text x="32" y="110" font-size="11.5" text-anchor="start" fill="#1f2328">five spellings of one command:</text>
+<text x="32" y="129" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">ENV=1 cmd …</text>
+<text x="32" y="148" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">$BIN …</text>
+<text x="32" y="167" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">cmd … &gt; out</text>
+<text x="32" y="186" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">cmd1 &amp;&amp; cmd …</text>
+<text x="32" y="205" font-size="11.5" text-anchor="start" fill="#b91c1c">→ each is a new string; approval never matches</text>
+<text x="32" y="205" font-size="11.5" text-anchor="start" fill="#b91c1c">→ each is a new string; approval never matches</text>
+<text x="32" y="270" font-size="11" text-anchor="start" fill="#57606a">the official docs say it is not a security boundary</text>
+<line x1="320" y1="175" x2="360" y2="175" stroke="#1f2328" stroke-width="1.6" marker-end="url(#ak)"/>
+<rect x="360" y="60" width="520" height="230" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="372" y="84" font-size="13" text-anchor="start" fill="#2b5fd9" font-weight="700">The judge: a hook before every tool call</text>
+<text x="372" y="108" font-size="11.5" text-anchor="start" fill="#1f2328">① normalise: split chains, strip env prefixes, resolve variables, expand subcommands</text>
+<text x="372" y="131" font-size="11.5" text-anchor="start" fill="#1f2328">② route three ways</text>
+<rect x="400" y="151" width="120" height="32" rx="6" fill="none" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="460" y="169.7" font-size="12" text-anchor="middle" fill="#b91c1c" font-weight="700">deny</text>
+<rect x="550" y="151" width="120" height="32" rx="6" fill="none" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="610" y="169.7" font-size="12" text-anchor="middle" fill="#1a7f37" font-weight="700">allow</text>
+<rect x="700" y="151" width="120" height="32" rx="6" fill="none" stroke="#9a6700" stroke-width="1.3"/>
+<text x="760" y="169.7" font-size="12" text-anchor="middle" fill="#9a6700" font-weight="700">ask</text>
+<text x="372" y="207" font-size="11" text-anchor="start" fill="#1f2328">· one source of rules: the human-readable table is computed</text>
+<text x="372" y="221" font-size="11" text-anchor="start" fill="#1f2328">· fail closed: judge errors, fails to start or times out → deny (official default is allow)</text>
+<text x="30" y="320" font-size="11.5" text-anchor="start" fill="#1f2328">· runs code and permissions frozen at session start</text>
+<text x="30" y="339" font-size="11.5" text-anchor="start" fill="#1f2328">· one segment of a &amp;&amp; chain needs a human → reject the whole chain</text>
+<text x="30" y="358" font-size="11.5" text-anchor="start" fill="#1f2328">· touching outside the approved folder (.env, private keys) → ask once</text>
+<text x="30" y="377" font-size="11.5" text-anchor="start" fill="#1f2328">· never granted: permission-skipping mode, the target branch, push</text>
+<text x="450" y="470" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="700">Its first real session caught three of its own misjudgements: rules must be checked against real sessions</text>
+</svg>

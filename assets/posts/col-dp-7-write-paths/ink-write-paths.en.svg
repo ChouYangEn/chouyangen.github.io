@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 660" width="920" height="660" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Only two paths on the platform write anything</title>
+<desc id="d">The eleven lines of defence of the SQL writer and the append-only path of the NAS backup, plus the ban they share</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker></defs>
+<text x="20" y="26" font-size="14" text-anchor="start" fill="#1c2430" font-weight="700">① SQL writer (external database)</text>
+<text x="500" y="26" font-size="14" text-anchor="start" fill="#1c2430" font-weight="700">② NAS backup (external file system)</text>
+<rect x="20" y="40" width="440" height="30" rx="5" fill="#ffffff" stroke="#8a94a3" stroke-width="1.2"/>
+<text x="30" y="59" font-size="11" text-anchor="start" fill="#566173" font-weight="700">1.</text>
+<text x="50" y="59" font-size="10.5" text-anchor="start" fill="#1c2430">Role: refuse unless the stamp set at submit says &quot;may write&quot;</text>
+<line x1="240" y1="70" x2="240" y2="78" stroke="#8a94a3" stroke-width="1" marker-end="url(#ag)"/>
+<rect x="20" y="78" width="440" height="30" rx="5" fill="#ffffff" stroke="#8a94a3" stroke-width="1.2"/>
+<text x="30" y="97" font-size="11" text-anchor="start" fill="#566173" font-weight="700">2.</text>
+<text x="50" y="97" font-size="10.5" text-anchor="start" fill="#1c2430">Mode (insert / update / upsert) + which round this is</text>
+<line x1="240" y1="108" x2="240" y2="116" stroke="#8a94a3" stroke-width="1" marker-end="url(#ag)"/>
+<rect x="20" y="116" width="440" height="30" rx="5" fill="#ffffff" stroke="#8a94a3" stroke-width="1.2"/>
+<text x="30" y="135" font-size="11" text-anchor="start" fill="#566173" font-weight="700">3.</text>
+<text x="50" y="135" font-size="10.5" text-anchor="start" fill="#1c2430">Table name resolved against the catalogue, then the target whitelist</text>
+<line x1="240" y1="146" x2="240" y2="154" stroke="#8a94a3" stroke-width="1" marker-end="url(#ag)"/>
+<rect x="20" y="154" width="440" height="30" rx="5" fill="#ffffff" stroke="#8a94a3" stroke-width="1.2"/>
+<text x="30" y="173" font-size="11" text-anchor="start" fill="#566173" font-weight="700">4.</text>
+<text x="50" y="173" font-size="10.5" text-anchor="start" fill="#1c2430">Column and key names taken from the catalogue (identifiers are never concatenated)</text>
+<line x1="240" y1="184" x2="240" y2="192" stroke="#8a94a3" stroke-width="1" marker-end="url(#ag)"/>
+<rect x="20" y="192" width="440" height="30" rx="5" fill="#ffffff" stroke="#8a94a3" stroke-width="1.2"/>
+<text x="30" y="211" font-size="11" text-anchor="start" fill="#566173" font-weight="700">5.</text>
+<text x="50" y="211" font-size="10.5" text-anchor="start" fill="#1c2430">Read the file: headers must equal column names exactly</text>
+<line x1="240" y1="222" x2="240" y2="230" stroke="#8a94a3" stroke-width="1" marker-end="url(#ag)"/>
+<rect x="20" y="230" width="440" height="30" rx="5" fill="#ffffff" stroke="#8a94a3" stroke-width="1.2"/>
+<text x="30" y="249" font-size="11" text-anchor="start" fill="#566173" font-weight="700">6.</text>
+<text x="50" y="249" font-size="10.5" text-anchor="start" fill="#1c2430">Only a cell that is exactly NULL becomes null; all else verbatim</text>
+<line x1="240" y1="260" x2="240" y2="268" stroke="#8a94a3" stroke-width="1" marker-end="url(#ag)"/>
+<rect x="20" y="268" width="440" height="30" rx="5" fill="#ffffff" stroke="#8a94a3" stroke-width="1.2"/>
+<text x="30" y="287" font-size="11" text-anchor="start" fill="#566173" font-weight="700">7.</text>
+<text x="50" y="287" font-size="10.5" text-anchor="start" fill="#1c2430">Connect with autocommit=True; BEGIN / COMMIT / ROLLBACK by hand</text>
+<line x1="240" y1="298" x2="240" y2="306" stroke="#8a94a3" stroke-width="1" marker-end="url(#ag)"/>
+<rect x="20" y="306" width="440" height="30" rx="5" fill="#ffffff" stroke="#8a94a3" stroke-width="1.2"/>
+<text x="30" y="325" font-size="11" text-anchor="start" fill="#566173" font-weight="700">8.</text>
+<text x="50" y="325" font-size="10.5" text-anchor="start" fill="#1c2430">Each row lands in one of five piles: insert / update / unchanged / skipped / pending</text>
+<line x1="240" y1="336" x2="240" y2="344" stroke="#8a94a3" stroke-width="1" marker-end="url(#ag)"/>
+<rect x="20" y="344" width="440" height="30" rx="5" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="30" y="363" font-size="11" text-anchor="start" fill="#566173" font-weight="700">9.</text>
+<text x="50" y="363" font-size="10.5" text-anchor="start" fill="#1d4ed8">&quot;Confirm before writing&quot;: really send, then roll back; list who would change</text>
+<line x1="240" y1="374" x2="240" y2="382" stroke="#8a94a3" stroke-width="1" marker-end="url(#ag)"/>
+<text x="50" y="380" font-size="10" text-anchor="start" fill="#b91c1c" font-style="italic">← up to here, not one bit of the database has changed</text>
+<rect x="20" y="394" width="440" height="30" rx="5" fill="#fbeaea" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="30" y="413" font-size="11" text-anchor="start" fill="#566173" font-weight="700">10.</text>
+<text x="50" y="413" font-size="10.5" text-anchor="start" fill="#b91c1c">On &quot;confirm&quot; recompute the fingerprint; write only if it matches</text>
+<line x1="240" y1="424" x2="240" y2="432" stroke="#8a94a3" stroke-width="1" marker-end="url(#ag)"/>
+<rect x="20" y="432" width="440" height="30" rx="5" fill="#ffffff" stroke="#8a94a3" stroke-width="1.2"/>
+<text x="30" y="451" font-size="11" text-anchor="start" fill="#566173" font-weight="700">11.</text>
+<text x="50" y="451" font-size="10.5" text-anchor="start" fill="#1c2430">Count rows per key before, during and after; the books must balance</text>
+<text x="30" y="484" font-size="10.5" text-anchor="start" fill="#566173">• Values are not sanitised; injection is stopped by parameters (? binding)</text>
+<text x="30" y="499" font-size="10.5" text-anchor="start" fill="#566173">• UPDATE rowcount off → the whole round rolls back</text>
+<text x="30" y="514" font-size="10.5" text-anchor="start" fill="#566173">• Pending rows stop at ③; the same job runs the next round</text>
+<rect x="500" y="40" width="400" height="42" rx="5" fill="#ffffff" stroke="#8a94a3" stroke-width="1.2"/>
+<text x="510" y="65" font-size="11" text-anchor="start" fill="#566173" font-weight="700">1.</text>
+<text x="530" y="57" font-size="10.5" text-anchor="start" fill="#1c2430">The target may only narrow within the .env</text>
+<text x="530" y="73" font-size="10.5" text-anchor="start" fill="#1c2430">whitelist; an empty whitelist means nowhere</text>
+<line x1="700" y1="82" x2="700" y2="90" stroke="#8a94a3" stroke-width="1" marker-end="url(#ag)"/>
+<rect x="500" y="90" width="400" height="42" rx="5" fill="#ffffff" stroke="#8a94a3" stroke-width="1.2"/>
+<text x="510" y="115" font-size="11" text-anchor="start" fill="#566173" font-weight="700">2.</text>
+<text x="530" y="107" font-size="10.5" text-anchor="start" fill="#1c2430">Predict first: one line per file — can add /</text>
+<text x="530" y="123" font-size="10.5" text-anchor="start" fill="#1c2430">already there / conflict / cannot</text>
+<line x1="700" y1="132" x2="700" y2="140" stroke="#8a94a3" stroke-width="1" marker-end="url(#ag)"/>
+<rect x="500" y="140" width="400" height="42" rx="5" fill="#ffffff" stroke="#8a94a3" stroke-width="1.2"/>
+<text x="510" y="165" font-size="11" text-anchor="start" fill="#566173" font-weight="700">3.</text>
+<text x="530" y="157" font-size="10.5" text-anchor="start" fill="#1c2430">A zip is assumed hostile: counts, bombs, zip slip,</text>
+<text x="530" y="173" font-size="10.5" text-anchor="start" fill="#1c2430">symlinks, corruption</text>
+<line x1="700" y1="182" x2="700" y2="190" stroke="#8a94a3" stroke-width="1" marker-end="url(#ag)"/>
+<rect x="500" y="190" width="400" height="42" rx="5" fill="#ffffff" stroke="#8a94a3" stroke-width="1.2"/>
+<text x="510" y="215" font-size="11" text-anchor="start" fill="#566173" font-weight="700">4.</text>
+<text x="530" y="207" font-size="10.5" text-anchor="start" fill="#1c2430">The user unticks what not to do; change a setting</text>
+<text x="530" y="223" font-size="10.5" text-anchor="start" fill="#1c2430">and the start button locks again</text>
+<line x1="700" y1="232" x2="700" y2="240" stroke="#8a94a3" stroke-width="1" marker-end="url(#ag)"/>
+<rect x="500" y="240" width="400" height="42" rx="5" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="510" y="265" font-size="11" text-anchor="start" fill="#566173" font-weight="700">5.</text>
+<text x="530" y="257" font-size="10.5" text-anchor="start" fill="#1d4ed8">At start, recompute the fingerprint; if the target</text>
+<text x="530" y="273" font-size="10.5" text-anchor="start" fill="#1d4ed8">moved, go back to prediction</text>
+<line x1="700" y1="282" x2="700" y2="290" stroke="#8a94a3" stroke-width="1" marker-end="url(#ag)"/>
+<rect x="500" y="290" width="400" height="42" rx="5" fill="#fbeaea" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="510" y="315" font-size="11" text-anchor="start" fill="#566173" font-weight="700">6.</text>
+<text x="530" y="307" font-size="10.5" text-anchor="start" fill="#b91c1c">open(target, &quot;xb&quot;): exists → FileExistsError, not a</text>
+<text x="530" y="323" font-size="10.5" text-anchor="start" fill="#b91c1c">byte written</text>
+<line x1="700" y1="332" x2="700" y2="340" stroke="#8a94a3" stroke-width="1" marker-end="url(#ag)"/>
+<rect x="500" y="340" width="400" height="42" rx="5" fill="#ffffff" stroke="#8a94a3" stroke-width="1.2"/>
+<text x="510" y="365" font-size="11" text-anchor="start" fill="#566173" font-weight="700">7.</text>
+<text x="530" y="357" font-size="10.5" text-anchor="start" fill="#1c2430">Afterwards hash with SHA-256; a mismatch is the</text>
+<text x="530" y="373" font-size="10.5" text-anchor="start" fill="#1c2430">most dangerous outcome, left for a person</text>
+<line x1="700" y1="382" x2="700" y2="390" stroke="#8a94a3" stroke-width="1" marker-end="url(#ag)"/>
+<rect x="500" y="390" width="400" height="42" rx="5" fill="#ffffff" stroke="#8a94a3" stroke-width="1.2"/>
+<text x="510" y="415" font-size="11" text-anchor="start" fill="#566173" font-weight="700">8.</text>
+<text x="530" y="407" font-size="10.5" text-anchor="start" fill="#1c2430">Hand over a backup list: one line per file, backed</text>
+<text x="530" y="423" font-size="10.5" text-anchor="start" fill="#1c2430">up or not</text>
+<text x="510" y="454" font-size="10.5" text-anchor="start" fill="#566173">• Before running, probe &quot;can I delete?&quot; — deletable is a red light</text>
+<text x="510" y="469" font-size="10.5" text-anchor="start" fill="#566173">• The real defence is the file system ACL, not the program</text>
+<line x1="20" y1="580" x2="900" y2="580" stroke="#8a94a3" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="20" y="605" font-size="11.5" text-anchor="start" fill="#b91c1c" font-weight="700">The ban both paths share: never delete, never overwrite. DELETE / DROP / TRUNCATE / ALTER are closed to every role, root included.</text>
+<text x="20" y="630" font-size="11" text-anchor="start" fill="#566173">Any other feature that touches the outside declares write_effects: database (production red / test green), NAS, shared ledger, AI — undeclared means none.</text>
+</svg>

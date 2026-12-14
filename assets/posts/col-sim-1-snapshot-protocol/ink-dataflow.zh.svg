@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" width="1100" height="560" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">三層資料流：後端狀態機 → REST 快照／WS 增量 → 前端 Canvas 重繪</title>
+<desc id="d">左邊是後端的 Session，以（帳號, 分頁）分格，裡面有多個 Fork，播放頭的單一真相是 cursor_ts，K 線走滑動視窗。中間兩條通道：大狀態變化（開局、seek、切週期、切 Fork、重連）走 REST 完整快照，前端用 applySnapshot 整個重建；小變化（tick、nm_close、交易與繪圖事件）走 WebSocket 增量，每則帶 fork，前端只吃 active fork 的。右邊是前端 State 與 Canvas，繪圖以 (ts, price) 定位後才換算成像素。</desc>
+<style>.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}.ln{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}.box{fill:none;stroke:currentColor;stroke-width:1.4;rx:6}.dash{stroke-dasharray:6 4}.sm{font-size:12px;opacity:.75}</style>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<rect x="20" y="40" width="330" height="300" rx="6" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<text x="35" y="30" font-size="15" text-anchor="start" fill="currentColor" font-weight="700">後端（FastAPI＋WebSocket）</text>
+<rect x="38" y="60" width="294" height="36" rx="6" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="185" y="84" font-size="13" text-anchor="middle" fill="currentColor" class="m">Session，key＝(帳號, 分頁)</text>
+<rect x="38" y="110" width="294" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<text x="50" y="131" font-size="13" text-anchor="start" fill="currentColor" font-weight="700">Fork × N：</text>
+<text x="50" y="150" font-size="12.5" text-anchor="start" fill="currentColor">cursor_ts 是播放頭的單一真相</text>
+<rect x="38" y="172" width="294" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="50" y="193" font-size="13" text-anchor="start" fill="currentColor" class="m">滑動視窗 win_lo:win_hi</text>
+<text x="50" y="212" font-size="12" text-anchor="start" fill="currentColor" opacity="0.8">視窗一動就依 ts 重新定位</text>
+<text x="185" y="258" font-size="12.5" text-anchor="middle" fill="currentColor" class="m" opacity="0.8">wobble · trading · journal · datastore</text>
+<text x="185" y="300" font-size="11.5" text-anchor="middle" fill="currentColor" class="m" opacity="0.65">session.changed() → userdata/sessions/*.json</text>
+<text x="185" y="318" font-size="11.5" text-anchor="middle" fill="currentColor" class="m" opacity="0.65">fsutil.atomic_write_text</text>
+<path d="M350 120 L750 120" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#ah)"/>
+<text x="550.0" y="102" font-size="13.5" text-anchor="middle" fill="#1d4ed8" font-weight="700">大狀態變化</text>
+<text x="550.0" y="140" font-size="12" text-anchor="middle" fill="currentColor" opacity="0.85">開局 · seek · 切週期 · 切 Fork · 重連</text>
+<text x="550.0" y="158" font-size="11" text-anchor="middle" fill="currentColor" class="m" opacity="0.8">REST：GET /api/session/snapshot （完整快照 ≤ 800 根；</text>
+<text x="550.0" y="173" font-size="11" text-anchor="middle" fill="currentColor" class="m" opacity="0.8">更早的分頁補）</text>
+<path d="M350 250 L750 250" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#ah)" stroke-dasharray="6 4"/>
+<text x="550.0" y="232" font-size="13.5" text-anchor="middle" fill="#0f766e" font-weight="700">小變化</text>
+<text x="550.0" y="270" font-size="11.5" text-anchor="middle" fill="currentColor" class="m" opacity="0.85">tick · nm_close · trade_* · order_* · drawing_*</text>
+<text x="550.0" y="288" font-size="11.5" text-anchor="middle" fill="currentColor" opacity="0.8">WS 增量：每一則都帶 fork</text>
+<rect x="750" y="40" width="330" height="300" rx="6" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<text x="765" y="30" font-size="15" text-anchor="start" fill="currentColor" font-weight="700">前端（原生 JS，零依賴）</text>
+<rect x="768" y="60" width="294" height="76" rx="6" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="915" y="80" font-size="13" text-anchor="middle" fill="currentColor" font-weight="700" class="m">applySnapshot()：</text>
+<text x="915" y="99" font-size="12.5" text-anchor="middle" fill="currentColor" font-weight="700">丟掉舊 State 整個重建</text>
+<text x="915" y="118" font-size="11" text-anchor="middle" fill="currentColor" opacity="0.8">只保留使用者的視野（平移、縮放、價格比例）</text>
+<rect x="768" y="150" width="294" height="40" rx="6" fill="none" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="915" y="175" font-size="12" text-anchor="middle" fill="currentColor" class="m">增量：msg.fork ≠ activeFork → 直接丟</text>
+<path d="M915 190 L915 222" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="768" y="224" width="294" height="92" rx="6" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<text x="915" y="250" font-size="13.5" text-anchor="middle" fill="currentColor" font-weight="700">Chart（Canvas）重繪</text>
+<text x="915" y="272" font-size="11.5" text-anchor="middle" fill="currentColor" opacity="0.85">繪圖存 (ts, price)，畫的時候才換成像素</text>
+<text x="915" y="296" font-size="11.5" text-anchor="middle" fill="currentColor" class="m" opacity="0.7">iForTs(ts) → x · yForP(price) → y</text>
+<rect x="20" y="368" width="1060" height="70" rx="6" fill="rgba(29,78,216,.06)" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="550.0" y="396" font-size="14" text-anchor="middle" fill="currentColor" font-weight="700">規則：不要手動同步零碎狀態。大的丟掉重建，小的才增量。</text>
+<text x="550.0" y="420" font-size="12.5" text-anchor="middle" fill="currentColor" opacity="0.85">重連：hello → 先排隊 WS → 拿快照重建 → 丟掉不晚於快照最後一根的 tick</text>
+<text x="20" y="475" font-size="11" text-anchor="start" fill="currentColor" opacity="0.6">依 CLAUDE.md「架構大圖」、frontend/AGENTS.md 關鍵設計 1–3、backend/AGENTS.md 不變量 1、8、17、18 繪製；快照 800 根＝engine.SNAPSHOT_BARS。</text>
+</svg>

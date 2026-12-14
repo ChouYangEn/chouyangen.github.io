@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 620" width="920" height="620" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">五種節點、鎖掛在輸入埠、條款從哪裡來</title>
+<desc id="d">登記表上 18 條工作流的節點種類與數量、鎖與條款的來源、三個強制等級</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker></defs>
+<text x="20" y="26" font-size="11" text-anchor="start" fill="#566173" font-weight="700">節點種類</text>
+<text x="220" y="26" font-size="11" text-anchor="end" fill="#566173" font-weight="700">數量</text>
+<text x="240" y="26" font-size="11" text-anchor="start" fill="#566173" font-weight="700">誰做、怎麼算完成</text>
+<line x1="20" y1="34" x2="540" y2="34" stroke="#1c2430" stroke-width="1" stroke-dasharray="0"/>
+<text x="20" y="54" font-size="11.5" text-anchor="start" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">setup 參數設定</text>
+<text x="220" y="54" font-size="11.5" text-anchor="end" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">18</text>
+<text x="240" y="54" font-size="10.5" text-anchor="start" fill="#566173">＝① 設定本身，平台自動接上</text>
+<text x="20" y="76" font-size="11.5" text-anchor="start" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">external 外部程式</text>
+<text x="220" y="76" font-size="11.5" text-anchor="end" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">120</text>
+<text x="240" y="76" font-size="10.5" text-anchor="start" fill="#566173">平台外跑，交回檔案</text>
+<text x="20" y="98" font-size="11.5" text-anchor="start" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">manual 人工</text>
+<text x="220" y="98" font-size="11.5" text-anchor="end" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">86</text>
+<text x="240" y="98" font-size="10.5" text-anchor="start" fill="#566173">人把檔案放進來或按「完成」</text>
+<text x="20" y="120" font-size="11.5" text-anchor="start" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">feature 功能</text>
+<text x="220" y="120" font-size="11.5" text-anchor="end" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">111</text>
+<text x="240" y="120" font-size="10.5" text-anchor="start" fill="#566173">一個 job</text>
+<text x="20" y="142" font-size="11.5" text-anchor="start" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">flag 確認</text>
+<text x="220" y="142" font-size="11.5" text-anchor="end" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">76</text>
+<text x="240" y="142" font-size="10.5" text-anchor="start" fill="#566173">人打勾、簽名</text>
+<line x1="20" y1="154" x2="540" y2="154" stroke="#8a94a3" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="220" y="172" font-size="11.5" text-anchor="end" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">411</text>
+<rect x="570" y="14" width="330" height="128" rx="8" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="582" y="54.5" font-size="10.5" text-anchor="start" fill="#1c2430" font-weight="700">鎖掛在輸入埠</text>
+<text x="582" y="71.5" font-size="10.5" text-anchor="start" fill="#1c2430">一把鎖＝一份介面契約，可有多條款</text>
+<text x="582" y="88.5" font-size="10.5" text-anchor="start" fill="#1c2430">沒宣告條款的那把永遠通過（≠沒有鎖）</text>
+<text x="582" y="105.5" font-size="10.5" text-anchor="start" fill="#1c2430">參數線上也能掛（期望值取自 ① 設定）</text>
+<rect x="40" y="200" width="150" height="44" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="115.0" y="225.0" font-size="11" text-anchor="middle" fill="#1c2430" font-weight="700">external</text>
+<line x1="190" y1="222" x2="250" y2="222" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="250" y="206" width="32" height="32" rx="4" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.6"/><path d="M260.0,221 v-4 a6,6 0 0 1 12,0 v4" fill="none" stroke="#1d4ed8" stroke-width="2"/><rect x="258.0" y="221" width="16" height="11" rx="2" fill="#1d4ed8"/>
+<rect x="282" y="200" width="150" height="44" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="357.0" y="225.0" font-size="11" text-anchor="middle" fill="#1c2430" font-weight="700">feature</text>
+<line x1="432" y1="222" x2="492" y2="222" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="492" y="206" width="32" height="32" rx="4" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.6"/><path d="M502.0,221 v-4 a6,6 0 0 1 12,0 v4" fill="none" stroke="#1d4ed8" stroke-width="2"/><rect x="500.0" y="221" width="16" height="11" rx="2" fill="#1d4ed8"/>
+<rect x="524" y="200" width="150" height="44" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="599.0" y="225.0" font-size="11" text-anchor="middle" fill="#1c2430" font-weight="700">flag</text>
+<text x="20" y="280" font-size="13" text-anchor="start" fill="#1c2430" font-weight="700">一把鎖裡的條款從哪裡來（15 種檢查器）</text>
+<rect x="20" y="300" width="880" height="50" rx="6" fill="#ffffff" stroke="#8a94a3" stroke-width="1.1"/>
+<text x="32" y="319" font-size="11" text-anchor="start" fill="#1c2430" font-weight="700">A 工作流宣告的靜態檢查　11 種</text>
+<text x="32" y="337" font-size="10" text-anchor="start" fill="#566173">檔在不在、工作表與表頭、筆數、編碼、版面特徵、筆數守恆、鍵值守恆、逐列填值、參數檔欄位、一整夾的清單、一欄對一份清單</text>
+<rect x="20" y="358" width="880" height="50" rx="6" fill="#ffffff" stroke="#8a94a3" stroke-width="1.1"/>
+<text x="32" y="377" font-size="11" text-anchor="start" fill="#1c2430" font-weight="700">B 動態　1 種</text>
+<text x="32" y="395" font-size="10" text-anchor="start" fill="#566173">問某支功能自己的 precheck()；可以指定問「下游」那一支，把下游的限制擋在上游</text>
+<rect x="20" y="416" width="880" height="50" rx="6" fill="#ffffff" stroke="#8a94a3" stroke-width="1.1"/>
+<text x="32" y="435" font-size="11" text-anchor="start" fill="#1c2430" font-weight="700">C 功能自己的契約　2 種</text>
+<text x="32" y="453" font-size="10" text-anchor="start" fill="#566173">註冊時把上游的 ensures ＋ 下游的 requires 自動接到同一把鎖；作者改了「怎麼算才對」，工作流一個字不用改</text>
+<rect x="20" y="474" width="880" height="50" rx="6" fill="#ffffff" stroke="#8a94a3" stroke-width="1.1"/>
+<text x="32" y="493" font-size="11" text-anchor="start" fill="#1c2430" font-weight="700">D 永久鎖　1 種</text>
+<text x="32" y="511" font-size="10" text-anchor="start" fill="#566173">永遠不過、不能人工放行；給「接上了但還不准跑」的節點，要開放就改宣告走 commit</text>
+<rect x="20" y="538" width="280" height="36" rx="6" fill="none" stroke="#b91c1c" stroke-width="1.4"/>
+<text x="32" y="561" font-size="12" text-anchor="start" fill="#b91c1c" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">block</text>
+<text x="90" y="561" font-size="10.5" text-anchor="start" fill="#b91c1c">沒過就擋；要寫得出理由</text>
+<rect x="320" y="538" width="280" height="36" rx="6" fill="none" stroke="#b45309" stroke-width="1.4"/>
+<text x="332" y="561" font-size="12" text-anchor="start" fill="#b45309" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">warn</text>
+<text x="390" y="561" font-size="10.5" text-anchor="start" fill="#b45309">只標黃講出來，流程繼續</text>
+<rect x="620" y="538" width="280" height="36" rx="6" fill="none" stroke="#566173" stroke-width="1.4"/>
+<text x="632" y="561" font-size="12" text-anchor="start" fill="#566173" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">info</text>
+<text x="690" y="561" font-size="10.5" text-anchor="start" fill="#566173">只把數字擺出來</text>
+<text x="20" y="604" font-size="10.5" text-anchor="start" fill="#1c2430" font-style="italic">登記表合計（2026-12-14 靜態數）：18 條工作流、411 個節點、393 把鎖、1,214 條條款。節點名稱為示意，不是任何一條真實工作流。</text>
+</svg>

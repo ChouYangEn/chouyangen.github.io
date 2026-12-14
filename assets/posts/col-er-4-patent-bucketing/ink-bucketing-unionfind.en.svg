@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 806" width="720" height="806" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">First-letter bucketing, in-bucket comparison, union-find merge: cutting N² down to per-bucket k²</title>
+<desc id="d">Patent-assignee names are placed into buckets by the first character of each token, compared pairwise only within a bucket, and merged across buckets by a size-capped union-find; 280× in theory, 28× measured.</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f42c1"/></marker><marker id="au" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<text x="360" y="30" font-size="18" text-anchor="middle" fill="#1f2328" font-weight="700">Bucket by first letter → compare within bucket → union-find with a cap</text>
+<text x="40" y="66" font-size="14" text-anchor="start" fill="#1f2328" font-weight="700">① Input: names spelled inconsistently (made-up examples)</text>
+<rect x="40" y="80" width="300" height="24" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<text x="190.0" y="94.9" font-size="12" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">Alpha Technologies, Inc.</text>
+<rect x="370" y="80" width="300" height="24" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<text x="520.0" y="94.9" font-size="12" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">ALPHA TECHNOLOGIES INC.</text>
+<rect x="40" y="110" width="300" height="24" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<text x="190.0" y="124.9" font-size="12" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">Alpha Technology Inc</text>
+<rect x="370" y="110" width="300" height="24" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<text x="520.0" y="124.9" font-size="12" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">Beta Motor Works AG</text>
+<rect x="40" y="140" width="300" height="24" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<text x="190.0" y="154.9" font-size="12" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">Beta Motorworks</text>
+<rect x="370" y="140" width="300" height="24" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<text x="520.0" y="154.9" font-size="12" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">Gamma Holding B.V.</text>
+<line x1="360" y1="170" x2="360" y2="196" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<text x="40" y="214" font-size="13.5" text-anchor="start" fill="#1f2328" font-weight="700">② Key = first character of each token (K=47: a–z, 0–9, 11 symbols; at most the first 4+2 tokens per name)</text>
+<rect x="40" y="228" width="78" height="70" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.4"/>
+<text x="79" y="246" font-size="14" text-anchor="middle" fill="#2b5fd9" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">A</text>
+<text x="79" y="266" font-size="11" text-anchor="middle" fill="#1f2328">Alpha ×3</text>
+<rect x="124" y="228" width="78" height="70" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.4"/>
+<text x="163" y="246" font-size="14" text-anchor="middle" fill="#2b5fd9" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">T</text>
+<text x="163" y="266" font-size="11" text-anchor="middle" fill="#1f2328">Alpha ×3</text>
+<rect x="208" y="228" width="78" height="70" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.4"/>
+<text x="247" y="246" font-size="14" text-anchor="middle" fill="#2b5fd9" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">I</text>
+<text x="247" y="266" font-size="11" text-anchor="middle" fill="#1f2328">Alpha ×3</text>
+<rect x="292" y="228" width="78" height="70" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.4"/>
+<text x="331" y="246" font-size="14" text-anchor="middle" fill="#2b5fd9" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">B</text>
+<text x="331" y="266" font-size="11" text-anchor="middle" fill="#1f2328">Beta ×2</text>
+<text x="331" y="281" font-size="11" text-anchor="middle" fill="#1f2328">Gamma</text>
+<rect x="376" y="228" width="78" height="70" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.4"/>
+<text x="415" y="246" font-size="14" text-anchor="middle" fill="#2b5fd9" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">M</text>
+<text x="415" y="266" font-size="11" text-anchor="middle" fill="#1f2328">Beta ×2</text>
+<rect x="460" y="228" width="78" height="70" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.4"/>
+<text x="499" y="246" font-size="14" text-anchor="middle" fill="#2b5fd9" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">W</text>
+<text x="499" y="266" font-size="11" text-anchor="middle" fill="#1f2328">Beta ×1</text>
+<rect x="544" y="228" width="78" height="70" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.4"/>
+<text x="583" y="246" font-size="14" text-anchor="middle" fill="#2b5fd9" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">G</text>
+<text x="583" y="266" font-size="11" text-anchor="middle" fill="#1f2328">Gamma</text>
+<rect x="628" y="228" width="78" height="70" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.4"/>
+<text x="667" y="246" font-size="14" text-anchor="middle" fill="#2b5fd9" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">H</text>
+<text x="667" y="266" font-size="11" text-anchor="middle" fill="#1f2328">Gamma</text>
+<text x="40" y="318" font-size="11.5" text-anchor="start" fill="#57606a">The same name lands in several buckets; a name whose first letter is misspelled is missed (known defect).</text>
+<line x1="360" y1="328" x2="360" y2="352" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<text x="40" y="370" font-size="14" text-anchor="start" fill="#1f2328" font-weight="700">③ Pairwise comparison only inside a bucket</text>
+<text x="40" y="392" font-size="13" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">Comparisons  Σ C(k_b, 2)  ≪  C(N, 2)</text>
+<rect x="400" y="358" width="280" height="26" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<text x="540.0" y="373.925" font-size="11.5" text-anchor="middle" fill="#1f2328">N = 68,829 new names vs 177,902 existing terms</text>
+<rect x="400" y="390" width="135" height="26" rx="6" fill="rgba(26,127,55,.10)" stroke="#1a7f37" stroke-width="1.4"/>
+<text x="467.5" y="405.9" font-size="12" text-anchor="middle" fill="#1a7f37">280× in theory</text>
+<rect x="545" y="390" width="135" height="26" rx="6" fill="rgba(180,83,9,.10)" stroke="#b45309" stroke-width="1.4"/>
+<text x="612.5" y="405.9" font-size="12" text-anchor="middle" fill="#b45309">28× measured</text>
+<text x="40" y="432" font-size="11" text-anchor="start" fill="#57606a">10× gap: core partitioning (THREAD=4, CORE=10) was never done well; two years of patents finished within a day, so I stopped chasing it.</text>
+<line x1="360" y1="444" x2="360" y2="470" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<text x="40" y="488" font-size="14" text-anchor="start" fill="#1f2328" font-weight="700">④ Union-find merges results across buckets (union checks cluster size; above the cap it refuses)</text>
+<line x1="120" y1="540" x2="200" y2="520" stroke="#1a7f37" stroke-width="2"/>
+<line x1="120" y1="540" x2="200" y2="570" stroke="#1a7f37" stroke-width="2"/>
+<line x1="200" y1="520" x2="200" y2="570" stroke="#1a7f37" stroke-width="2"/>
+<line x1="330" y1="535" x2="410" y2="535" stroke="#1a7f37" stroke-width="2"/>
+<line x1="200" y1="570" x2="330" y2="535" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="4 4"/>
+<text x="265" y="566" font-size="10.5" text-anchor="middle" fill="#b91c1c">over the cap: no merge</text>
+<circle cx="120" cy="540" r="9" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<circle cx="200" cy="520" r="9" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<circle cx="200" cy="570" r="9" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<circle cx="330" cy="535" r="9" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<circle cx="410" cy="535" r="9" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<circle cx="520" cy="540" r="9" fill="rgba(180,83,9,.10)" stroke="#1f2328" stroke-width="1.4"/>
+<text x="120" y="598" font-size="11" text-anchor="middle" fill="#57606a">cluster Alpha (3)</text>
+<text x="370" y="598" font-size="11" text-anchor="middle" fill="#57606a">cluster Beta (2)</text>
+<text x="520" y="598" font-size="11" text-anchor="middle" fill="#57606a">Gamma, singleton</text>
+<text x="40" y="620" font-size="10.5" text-anchor="start" fill="#57606a">Without a cap, a low threshold chains the whole table into one cluster (the classic transitive-closure problem);</text>
+<text x="40" y="634" font-size="10.5" text-anchor="start" fill="#57606a">the cap came with the 2025-11 rewrite; the May version relied on strict thresholds.</text>
+<line x1="360" y1="648" x2="360" y2="672" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<text x="40" y="700" font-size="14" text-anchor="start" fill="#1f2328" font-weight="700">⑤ Two output columns: D1 minimal clusters (only certain merges), D2 a suggestion for people</text>
+<text x="60" y="722" font-size="11" text-anchor="start" fill="#57606a">name</text>
+<text x="220" y="722" font-size="11" text-anchor="start" fill="#57606a">D1</text>
+<text x="380" y="722" font-size="11" text-anchor="start" fill="#57606a">D2 (human)</text>
+<text x="60" y="740" font-size="12" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">APLE</text>
+<text x="220" y="740" font-size="12" text-anchor="start" fill="#1a7f37" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">APLE</text>
+<text x="380" y="740" font-size="12" text-anchor="start" fill="#b45309" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">APLE</text>
+<text x="60" y="756" font-size="12" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">APLES</text>
+<text x="220" y="756" font-size="12" text-anchor="start" fill="#1a7f37" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">APLE</text>
+<text x="380" y="756" font-size="12" text-anchor="start" fill="#b45309" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">APLE</text>
+<text x="60" y="772" font-size="12" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">APPLE</text>
+<text x="220" y="772" font-size="12" text-anchor="start" fill="#1a7f37" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">APPLE</text>
+<text x="380" y="772" font-size="12" text-anchor="start" fill="#b45309" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">APLE</text>
+<text x="60" y="788" font-size="12" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">APPLES</text>
+<text x="220" y="788" font-size="12" text-anchor="start" fill="#1a7f37" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">APPLE</text>
+<text x="380" y="788" font-size="12" text-anchor="start" fill="#b45309" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">APLE</text>
+<text x="500" y="740" font-size="10.5" text-anchor="start" fill="#57606a">D1 is what the program</text>
+<text x="500" y="755" font-size="10.5" text-anchor="start" fill="#57606a">will vouch for; D2 is only a</text>
+<text x="500" y="770" font-size="10.5" text-anchor="start" fill="#57606a">suggestion — a person decides.</text>
+</svg>

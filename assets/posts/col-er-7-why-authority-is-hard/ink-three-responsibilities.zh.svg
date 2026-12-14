@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 700" width="720" height="700" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">一張權控表同時管三件事：名稱→代碼、代碼→層級、層級→關係；拆開之後哪些能自動化、哪些永遠要人</title>
+<desc id="d">上半：一列權控詞同時決定它屬於哪個代碼、那個代碼在哪一層、那一層跟誰是什麼關係，而「哪些下級要收」是沒寫下來的隱性規則；下半：拆成名稱變形表（可走歷史答案、規則、相似度、AI、人工）與關係表（只填事實，永遠要人）；旁邊是把字典攤成二元限制樹的有損中間表為什麼被凍結。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f42c1"/></marker><marker id="au" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<text x="360" y="28" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="700">上：現況——一列同時回答三個問題（名稱是編的）</text>
+<text x="40" y="52" font-size="11" text-anchor="start" fill="#57606a" font-weight="700">權控詞（字串）</text>
+<text x="250" y="52" font-size="11" text-anchor="start" fill="#57606a" font-weight="700">代碼</text>
+<text x="310" y="52" font-size="11" text-anchor="start" fill="#57606a" font-weight="700">層級</text>
+<text x="420" y="52" font-size="11" text-anchor="start" fill="#57606a" font-weight="700">關係／隱性規則</text>
+<text x="40" y="74" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">NATL X UNIV</text>
+<text x="250" y="74" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">X</text>
+<text x="310" y="74" font-size="11.5" text-anchor="start" fill="#2b5fd9">校</text>
+<text x="420" y="74" font-size="11.5" text-anchor="start" fill="#b45309">—</text>
+<text x="40" y="96" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">NATL X UNIV HOSP</text>
+<text x="250" y="96" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">X</text>
+<text x="310" y="96" font-size="11.5" text-anchor="start" fill="#2b5fd9">附設醫院</text>
+<text x="420" y="96" font-size="11.5" text-anchor="start" fill="#b45309">收進校（下級）</text>
+<text x="40" y="118" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">NATL X UNIV HOSP S BRANCH</text>
+<text x="250" y="118" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">X</text>
+<text x="310" y="118" font-size="11.5" text-anchor="start" fill="#2b5fd9">分院</text>
+<text x="420" y="118" font-size="11.5" text-anchor="start" fill="#b45309">也收進校</text>
+<text x="40" y="140" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">INST OF Y, NATL X UNIV</text>
+<text x="250" y="140" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">X</text>
+<text x="310" y="140" font-size="11.5" text-anchor="start" fill="#2b5fd9">系所</text>
+<text x="420" y="140" font-size="11.5" text-anchor="start" fill="#b45309">收；但隔壁校的系所不收</text>
+<rect x="32" y="38" width="656" height="130" rx="6" fill="none" stroke="#1f2328" stroke-width="1.2"/>
+<text x="40" y="190" font-size="12.5" text-anchor="start" fill="#1f2328" font-weight="700">① 名稱 → 代碼</text>
+<text x="260" y="190" font-size="12.5" text-anchor="start" fill="#2b5fd9" font-weight="700">② 代碼 → 層級</text>
+<text x="480" y="190" font-size="12.5" text-anchor="start" fill="#b45309" font-weight="700">③ 層級 → 關係</text>
+<text x="40" y="212" font-size="10.5" text-anchor="start" fill="#57606a">每年要有人記得「哪些下級要收、哪些不收」；關係一變，整張表要動很多列；演算法看到的只是字串，AI 也沒有統一的問法。</text>
+<line x1="360" y1="228" x2="360" y2="256" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<text x="360" y="276" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="700">下：拆成兩張表，責任分清楚</text>
+<rect x="40" y="290" width="310" height="250" rx="6" fill="rgba(26,127,55,.10)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="195" y="314" font-size="13.5" text-anchor="middle" fill="#1a7f37" font-weight="700">名稱變形表</text>
+<text x="56" y="336" font-size="11" text-anchor="start" fill="#1f2328">每列只回答：這個字串屬於哪個代碼</text>
+<text x="56" y="356" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">代碼帶層級：X ／ X-H ／ X-H-S</text>
+<text x="56" y="384" font-size="11.5" text-anchor="start" fill="#1f2328" font-weight="700">能自動化（照順序）：</text>
+<text x="66" y="404" font-size="11" text-anchor="start" fill="#1f2328">1. 以前的答案（人判 → AI 判 → 舊答案）</text>
+<text x="66" y="421" font-size="11" text-anchor="start" fill="#1f2328">2. 規則（權控詞語言）</text>
+<text x="66" y="438" font-size="11" text-anchor="start" fill="#1f2328">3. 相似度階梯</text>
+<text x="66" y="455" font-size="11" text-anchor="start" fill="#1f2328">4. AI 在候選裡選</text>
+<text x="66" y="472" font-size="11" text-anchor="start" fill="#1f2328">5. 人工，只看剩下的</text>
+<text x="56" y="510" font-size="10.5" text-anchor="start" fill="#57606a">人判「否」的，之後哪一段配出來都拿掉。</text>
+<rect x="370" y="290" width="310" height="250" rx="6" fill="rgba(180,83,9,.10)" stroke="#b45309" stroke-width="1.3"/>
+<text x="525" y="314" font-size="13.5" text-anchor="middle" fill="#b45309" font-weight="700">關係表</text>
+<text x="386" y="336" font-size="11" text-anchor="start" fill="#1f2328">節點 → 節點、關係原因、起訖年</text>
+<text x="386" y="356" font-size="11" text-anchor="start" fill="#1f2328">上級／下級／聯盟／併校／拆校／更名</text>
+<text x="386" y="384" font-size="11.5" text-anchor="start" fill="#1f2328" font-weight="700">永遠要人：</text>
+<text x="396" y="404" font-size="11" text-anchor="start" fill="#1f2328">• 合併、拆校、改名是事實，不是字串能算出來的</text>
+<text x="396" y="421" font-size="11" text-anchor="start" fill="#1f2328">• 一條關係一年只需要填一次</text>
+<text x="396" y="438" font-size="11" text-anchor="start" fill="#1f2328">• 程式只讀它、不猜它</text>
+<text x="396" y="455" font-size="11" text-anchor="start" fill="#1f2328">• 2,000 多間機構的上下層要全人工建——</text>
+<text x="396" y="472" font-size="11" text-anchor="start" fill="#1f2328">• 所以先做臺大一間、再做 17 校試</text>
+<text x="386" y="510" font-size="10.5" text-anchor="start" fill="#57606a">拆開的好處：關係變了只改這張表。</text>
+<rect x="40" y="556" width="640" height="124" rx="6" fill="rgba(185,28,28,.08)" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="56" y="578" font-size="12.5" text-anchor="start" fill="#b91c1c" font-weight="700">反例：把字典攤成二元限制樹的那一版（2025-10 起做，2026-11 凍結）</text>
+<text x="56" y="600" font-size="11" text-anchor="start" fill="#1f2328">為了讓樹引擎吃得下，規則語言裡的字界符號與萬用字元被剝掉，變成一張「有損的中間表」。</text>
+<text x="56" y="618" font-size="11" text-anchor="start" fill="#1f2328">2 萬條真資料上：容錯那一段多配了 2,069 組，93% 是名字不同的機構（全量 94%）；被剝掉的規則又漏了 291 組。</text>
+<text x="56" y="636" font-size="11" text-anchor="start" fill="#1f2328">結論不是「樹不好」，而是把三件事壓成一張表之後，表示法本身就丟了資訊。主線改走規則核心，樹版凍結、留著解凍條件。</text>
+<text x="56" y="662" font-size="10.5" text-anchor="start" fill="#57606a">三件事也不是我一個人的發現：同事在同一期看出「資料耦合」是演算法與 AI 都表現不好的共同原因。</text>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Start with the lightest; let a signal push the upgrade (not &quot;we might need it&quot;)</title>
+<desc id="d">Seven rows; each has the lightest approach on the left, the upgrade signal in the middle, and what to upgrade to on the right: function as parameter → (several operations change together; identity, config, lifetime needed) → Strategy class; dictionary lookup → (several related behaviours per kind) → polymorphism; function plus dictionary → (one row of the missing-features table starts to hurt) → add only that row, message queue only across processes; transition table → (each state has a large body of its own behaviour) → State class; closure → (undo, persistent queue, retry) → Command class; rule table → (the table starts needing control flow) → back into code; function composition → (early exit, branching, per-step error handling) → Chain of Responsibility / middleware. Bottom: moving right is cheap, moving back left is expensive.</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="15.5" text-anchor="middle" fill="#1f2328" font-weight="700">Start with the lightest; let a signal push the upgrade (not &quot;we might need it&quot;)</text>
+<text x="30" y="62" font-size="11.5" text-anchor="start" fill="#57606a" font-weight="700">Problem</text>
+<text x="190" y="62" font-size="11.5" text-anchor="start" fill="#57606a" font-weight="700">Lightest</text>
+<text x="380" y="62" font-size="11.5" text-anchor="start" fill="#57606a" font-weight="700">Upgrade signal</text>
+<text x="690" y="62" font-size="11.5" text-anchor="start" fill="#57606a" font-weight="700">Upgrade to</text>
+<text x="30" y="100" font-size="11" text-anchor="start" fill="#57606a">replaceable behaviour</text>
+<rect x="190" y="80" width="170" height="32" rx="4" fill="rgba(26,127,55,.08)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="275" y="98.475" font-size="11" text-anchor="middle" fill="#1f2328">function as parameter</text>
+<line x1="360" y1="96" x2="690" y2="96" stroke="#57606a" stroke-width="1" marker-end="url(#ak)"/>
+<text x="525" y="79" font-size="9.5" text-anchor="middle" fill="#9a6700">several operations change together; needs identity, config,</text>
+<text x="525" y="91" font-size="9.5" text-anchor="middle" fill="#9a6700">lifetime</text>
+<rect x="690" y="80" width="190" height="32" rx="4" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="785" y="99.975" font-size="10.5" text-anchor="middle" fill="#1f2328">Strategy class</text>
+<text x="30" y="148" font-size="11" text-anchor="start" fill="#57606a">dispatch by kind</text>
+<rect x="190" y="128" width="170" height="32" rx="4" fill="rgba(26,127,55,.08)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="275" y="146.475" font-size="11" text-anchor="middle" fill="#1f2328">dictionary lookup</text>
+<line x1="360" y1="144" x2="690" y2="144" stroke="#57606a" stroke-width="1" marker-end="url(#ak)"/>
+<text x="525" y="139" font-size="9.5" text-anchor="middle" fill="#9a6700">several related behaviours per kind</text>
+<rect x="690" y="128" width="190" height="32" rx="4" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="785" y="147.975" font-size="10.5" text-anchor="middle" fill="#1f2328">polymorphism</text>
+<text x="30" y="196" font-size="11" text-anchor="start" fill="#57606a">notify unknown parties</text>
+<rect x="190" y="176" width="170" height="32" rx="4" fill="rgba(26,127,55,.08)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="275" y="194.475" font-size="11" text-anchor="middle" fill="#1f2328">function + dictionary</text>
+<line x1="360" y1="192" x2="690" y2="192" stroke="#57606a" stroke-width="1" marker-end="url(#ak)"/>
+<text x="525" y="187" font-size="9.5" text-anchor="middle" fill="#9a6700">one row of the &quot;what it lacks&quot; table starts to hurt</text>
+<rect x="690" y="170" width="190" height="44" rx="4" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="785" y="189.975" font-size="10.5" text-anchor="middle" fill="#1f2328">add only that row; queue only</text>
+<text x="785" y="201.975" font-size="10.5" text-anchor="middle" fill="#1f2328">across processes</text>
+<text x="30" y="244" font-size="11" text-anchor="start" fill="#57606a">state transitions</text>
+<rect x="190" y="224" width="170" height="32" rx="4" fill="rgba(26,127,55,.08)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="275" y="242.475" font-size="11" text-anchor="middle" fill="#1f2328">transition table</text>
+<line x1="360" y1="240" x2="690" y2="240" stroke="#57606a" stroke-width="1" marker-end="url(#ak)"/>
+<text x="525" y="235" font-size="9.5" text-anchor="middle" fill="#9a6700">each state has a large body of its own behaviour</text>
+<rect x="690" y="224" width="190" height="32" rx="4" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="785" y="243.975" font-size="10.5" text-anchor="middle" fill="#1f2328">State class</text>
+<text x="30" y="292" font-size="11" text-anchor="start" fill="#57606a">deferred actions</text>
+<rect x="190" y="272" width="170" height="32" rx="4" fill="rgba(26,127,55,.08)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="275" y="290.475" font-size="11" text-anchor="middle" fill="#1f2328">closure</text>
+<line x1="360" y1="288" x2="690" y2="288" stroke="#57606a" stroke-width="1" marker-end="url(#ak)"/>
+<text x="525" y="283" font-size="9.5" text-anchor="middle" fill="#9a6700">needs undo, persistent queue, retry</text>
+<rect x="690" y="272" width="190" height="32" rx="4" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="785" y="291.975" font-size="10.5" text-anchor="middle" fill="#1f2328">Command class</text>
+<text x="30" y="340" font-size="11" text-anchor="start" fill="#57606a">adjustable rules</text>
+<rect x="190" y="320" width="170" height="32" rx="4" fill="rgba(26,127,55,.08)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="275" y="338.475" font-size="11" text-anchor="middle" fill="#1f2328">rule table</text>
+<line x1="360" y1="336" x2="690" y2="336" stroke="#57606a" stroke-width="1" marker-end="url(#ak)"/>
+<text x="525" y="331" font-size="9.5" text-anchor="middle" fill="#9a6700">the table starts needing control flow</text>
+<rect x="690" y="320" width="190" height="32" rx="4" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="785" y="339.975" font-size="10.5" text-anchor="middle" fill="#1f2328">back into code</text>
+<text x="30" y="388" font-size="11" text-anchor="start" fill="#57606a">a chain of steps</text>
+<rect x="190" y="368" width="170" height="32" rx="4" fill="rgba(26,127,55,.08)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="275" y="386.475" font-size="11" text-anchor="middle" fill="#1f2328">function composition</text>
+<line x1="360" y1="384" x2="690" y2="384" stroke="#57606a" stroke-width="1" marker-end="url(#ak)"/>
+<text x="525" y="379" font-size="9.5" text-anchor="middle" fill="#9a6700">early exit, branching, per-step error handling</text>
+<rect x="690" y="362" width="190" height="44" rx="4" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="785" y="381.975" font-size="10.5" text-anchor="middle" fill="#1f2328">Chain of Responsibility /</text>
+<text x="785" y="393.975" font-size="10.5" text-anchor="middle" fill="#1f2328">middleware</text>
+<line x1="190" y1="440" x2="690" y2="440" stroke="#1a7f37" stroke-width="1.3" marker-end="url(#ag)"/>
+<text x="440" y="432" font-size="11" text-anchor="middle" fill="#1a7f37">Rightward is cheap: usually one line at the call site</text>
+<line x1="690" y1="462" x2="190" y2="462" stroke="#b91c1c" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+<text x="440" y="476" font-size="11" text-anchor="middle" fill="#b91c1c">Leftward is expensive: convince everyone who already depends on it</text>
+</svg>

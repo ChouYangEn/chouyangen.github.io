@@ -68,6 +68,8 @@ dispatch("order_paid", order_id=42)
 
 我以前把 pattern 當成答案。現在我把它當成一個有名字的取捨：它用一些複雜度，換某一種彈性。先問那個彈性值不值得，再決定要不要付。
 
+[![呼叫端只認得 dispatch：底下今天是字典，明天可以是 event bus](assets/posts/tradeoff-not-perfection/ink-dispatch-seam.zh.svg)](assets/posts/tradeoff-not-perfection/ink-dispatch-seam.zh.svg)
+
 ## 取捨的四個面
 
 我現在做設計決定時，會同時看四件事：

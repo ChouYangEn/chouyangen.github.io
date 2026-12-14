@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 700" width="920" height="700" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">通用比對產線：五個階段可開可關、核心注入，跑完交三個互斥的桶</title>
+<desc id="d">左表與右表進入 ① 以前的答案 → ② 規則 → ③ 相似度階梯 → ④ 問 AI → ⑤ 人工；每一階段只收上一階段還沒配到的左表列；否決與斷點兩條橫帶在產線一處套用；輸出配到／建議／沒配到三桶以左表的列互斥，另給 left_rest，列號對位檢查對不上就直接失敗；下方是五個 facade 各開哪些階段</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#047857"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker></defs>
+<rect x="20" y="20" width="420" height="28" rx="6" fill="#fdf0d5" stroke="#1c2430" stroke-width="1.2"/>
+<text x="230" y="39" font-size="12" fill="#1c2430" text-anchor="middle">左表 Entities（要找對應的那一邊）</text>
+<rect x="480" y="20" width="420" height="28" rx="6" fill="#eef2f7" stroke="#1c2430" stroke-width="1.2"/>
+<text x="690" y="39" font-size="12" fill="#1c2430" text-anchor="middle">右表 Entities（標準答案那一邊）</text>
+<line x1="230" y1="48" x2="100" y2="86" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<line x1="690" y1="48" x2="820" y2="86" stroke="#4b5563" stroke-width="1.4" marker-end="url(#a-mute)"/>
+<rect x="24.0" y="88" width="168.0" height="96" rx="8" fill="#eef2f7" stroke="#1c2430" stroke-width="1.2"/>
+<text x="108.0" y="108" font-size="12.5" fill="#1c2430" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">① prior</text>
+<text x="108.0" y="126" font-size="12" fill="#1c2430" text-anchor="middle">以前的答案</text>
+<text x="32.0" y="148" font-size="10" fill="#4b5563" text-anchor="start">人判 → AI 判 → 舊答案</text>
+<text x="32.0" y="162" font-size="10" fill="#4b5563" text-anchor="start">先逐字、再清理後相同</text>
+<line x1="192.0" y1="136" x2="200.0" y2="136" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="200.0" y="88" width="168.0" height="96" rx="8" fill="#dbe7ff" stroke="#1c2430" stroke-width="1.2"/>
+<text x="284.0" y="108" font-size="12.5" fill="#1c2430" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">② rule</text>
+<text x="284.0" y="126" font-size="12" fill="#1c2430" text-anchor="middle">規則</text>
+<text x="208.0" y="148" font-size="10" fill="#4b5563" text-anchor="start">規則樹／地址整條相等／</text>
+<text x="208.0" y="162" font-size="10" fill="#4b5563" text-anchor="start">作者綁定／權控詞規則</text>
+<line x1="368.0" y1="136" x2="376.0" y2="136" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="376.0" y="88" width="168.0" height="96" rx="8" fill="#dbe7ff" stroke="#1c2430" stroke-width="1.2"/>
+<text x="460.0" y="108" font-size="12.5" fill="#1c2430" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">③ ladder</text>
+<text x="460.0" y="126" font-size="12" fill="#1c2430" text-anchor="middle">相似度階梯</text>
+<text x="384.0" y="148" font-size="10" fill="#4b5563" text-anchor="start">由嚴到鬆、雙向互斥</text>
+<text x="384.0" y="162" font-size="10" fill="#4b5563" text-anchor="start">每段比中的當場交 AI 查證</text>
+<line x1="544.0" y1="136" x2="552.0" y2="136" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="552.0" y="88" width="168.0" height="96" rx="8" fill="#ebe3fb" stroke="#1c2430" stroke-width="1.2"/>
+<text x="636.0" y="108" font-size="12.5" fill="#1c2430" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">④ ai</text>
+<text x="636.0" y="126" font-size="12" fill="#1c2430" text-anchor="middle">問 AI</text>
+<text x="560.0" y="148" font-size="10" fill="#4b5563" text-anchor="start">是非／選擇題、多模型共識</text>
+<text x="560.0" y="162" font-size="10" fill="#4b5563" text-anchor="start">有上限；沒答到不採用</text>
+<line x1="720.0" y1="136" x2="728.0" y2="136" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="728.0" y="88" width="168.0" height="96" rx="8" fill="#d9f3e6" stroke="#1c2430" stroke-width="1.2"/>
+<text x="812.0" y="108" font-size="12.5" fill="#1c2430" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">⑤ human</text>
+<text x="812.0" y="126" font-size="12" fill="#1c2430" text-anchor="middle">人工</text>
+<text x="736.0" y="148" font-size="10" fill="#4b5563" text-anchor="start">共用審核頁</text>
+<text x="736.0" y="162" font-size="10" fill="#4b5563" text-anchor="start">判完寫判定表，下一輪 ① 直接配</text>
+<text x="20" y="206" font-size="11" fill="#4b5563" text-anchor="start">Stage(kind, enabled, core)：關著就跳過、沒注入核心也跳過</text>
+<text x="20" y="224" font-size="11" fill="#4b5563" text-anchor="start">每一階段只收「上一階段還沒配到」的左表列；④⑤ 處理的是建議桶</text>
+<rect x="20" y="240" width="880" height="30" rx="8" fill="#fde2e2" stroke="#1c2430" stroke-width="1.2"/>
+<text x="32" y="259" font-size="11" fill="#1c2430" text-anchor="start">否決 HumanVeto：判定表說「否」的那一組，哪個階段配出來都拿掉——產線一處套用，核心不用知道</text>
+<rect x="20" y="278" width="880" height="30" rx="8" fill="#eef2f7" stroke="#1c2430" stroke-width="1.2"/>
+<text x="32" y="297" font-size="11" fill="#1c2430" text-anchor="start">斷點 DirCheckpoint：一個階段的輸入指紋沒變就不重跑；會讀判定表的階段照跑；路徑由平台給</text>
+<line x1="460" y1="308" x2="460" y2="332" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="20" y="334" width="200" height="34" rx="6" fill="#d9f3e6" stroke="#1c2430" stroke-width="1.2"/>
+<text x="120" y="356" font-size="12.5" fill="#1c2430" text-anchor="middle" font-weight="600">配到 matched</text>
+<rect x="232" y="334" width="200" height="34" rx="6" fill="#fdf0d5" stroke="#1c2430" stroke-width="1.2"/>
+<text x="332" y="356" font-size="12.5" fill="#1c2430" text-anchor="middle" font-weight="600">建議 suggested</text>
+<rect x="444" y="334" width="200" height="34" rx="6" fill="#fde2e2" stroke="#1c2430" stroke-width="1.2"/>
+<text x="544" y="356" font-size="12.5" fill="#1c2430" text-anchor="middle" font-weight="600">沒配到 unmatched</text>
+<rect x="656" y="334" width="244" height="34" rx="6" fill="none" stroke="#4b5563" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="778" y="356" font-size="11.5" fill="#4b5563" text-anchor="middle">left_rest ＝ 建議＋沒配到</text>
+<text x="20" y="390" font-size="11" fill="#4b5563" text-anchor="start">三桶以左表的列互斥：配到＋建議＋沒配到＝左表列數</text>
+<text x="20" y="408" font-size="11" fill="#b91c1c" text-anchor="start">列號對位檢查：核心交回「當時比的兩個名字」，列號指不回去 → MisalignedError，直接失敗</text>
+<text x="20" y="440" font-size="12" fill="#4b5563" text-anchor="start" font-weight="600">facade</text>
+<text x="160" y="440" font-size="12" fill="#4b5563" text-anchor="start" font-weight="600">取代的原流程</text>
+<text x="515" y="440" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="600">①</text>
+<text x="575" y="440" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="600">②</text>
+<text x="635" y="440" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="600">③</text>
+<text x="695" y="440" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="600">④</text>
+<text x="755" y="440" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="600">⑤</text>
+<line x1="20" y1="446" x2="900" y2="446" stroke="#4b5563" stroke-width="1"/>
+<text x="20" y="466" font-size="11.5" fill="#1c2430" text-anchor="start" font-weight="600">F1 規則樹</text>
+<text x="160" y="466" font-size="11.5" fill="#1c2430" text-anchor="start">彈性比對引擎</text>
+<text x="515" y="466" font-size="13" fill="#047857" text-anchor="middle">●</text>
+<text x="575" y="466" font-size="13" fill="#047857" text-anchor="middle">●</text>
+<text x="635" y="466" font-size="13" fill="#b45309" text-anchor="middle"></text>
+<text x="695" y="466" font-size="13" fill="#b45309" text-anchor="middle"></text>
+<text x="755" y="466" font-size="13" fill="#047857" text-anchor="middle">●</text>
+<line x1="20" y1="474" x2="900" y2="474" stroke="#cbd5e1" stroke-width="1"/>
+<text x="20" y="492" font-size="11.5" fill="#1c2430" text-anchor="start" font-weight="600">F2 階梯</text>
+<text x="160" y="492" font-size="11.5" fill="#1c2430" text-anchor="start">一對一映射／校名權控</text>
+<text x="515" y="492" font-size="13" fill="#047857" text-anchor="middle">●</text>
+<text x="575" y="492" font-size="13" fill="#b45309" text-anchor="middle"></text>
+<text x="635" y="492" font-size="13" fill="#047857" text-anchor="middle">●</text>
+<text x="695" y="492" font-size="13" fill="#047857" text-anchor="middle">●</text>
+<text x="755" y="492" font-size="13" fill="#047857" text-anchor="middle">●</text>
+<line x1="20" y1="500" x2="900" y2="500" stroke="#cbd5e1" stroke-width="1"/>
+<text x="20" y="518" font-size="11.5" fill="#1c2430" text-anchor="start" font-weight="600">F3 地址</text>
+<text x="160" y="518" font-size="11.5" fill="#1c2430" text-anchor="start">二級回填的地址階梯</text>
+<text x="515" y="518" font-size="13" fill="#047857" text-anchor="middle">●</text>
+<text x="575" y="518" font-size="13" fill="#047857" text-anchor="middle">●</text>
+<text x="635" y="518" font-size="13" fill="#047857" text-anchor="middle">●</text>
+<text x="695" y="518" font-size="13" fill="#047857" text-anchor="middle">●</text>
+<text x="755" y="518" font-size="13" fill="#047857" text-anchor="middle">●</text>
+<line x1="20" y1="526" x2="900" y2="526" stroke="#cbd5e1" stroke-width="1"/>
+<text x="20" y="544" font-size="11.5" fill="#1c2430" text-anchor="start" font-weight="600">F4 作者</text>
+<text x="160" y="544" font-size="11.5" fill="#1c2430" text-anchor="start">論文作者綁定四策略</text>
+<text x="515" y="544" font-size="13" fill="#b45309" text-anchor="middle"></text>
+<text x="575" y="544" font-size="13" fill="#047857" text-anchor="middle">●</text>
+<text x="635" y="544" font-size="13" fill="#b45309" text-anchor="middle"></text>
+<text x="695" y="544" font-size="13" fill="#b45309" text-anchor="middle"></text>
+<text x="755" y="544" font-size="13" fill="#047857" text-anchor="middle">●</text>
+<line x1="20" y1="552" x2="900" y2="552" stroke="#cbd5e1" stroke-width="1"/>
+<text x="20" y="570" font-size="11.5" fill="#1c2430" text-anchor="start" font-weight="600">F5 規則＋限定詞</text>
+<text x="160" y="570" font-size="11.5" fill="#1c2430" text-anchor="start">規則核心主判</text>
+<text x="515" y="570" font-size="13" fill="#047857" text-anchor="middle">●</text>
+<text x="575" y="570" font-size="13" fill="#047857" text-anchor="middle">●</text>
+<text x="635" y="570" font-size="13" fill="#b45309" text-anchor="middle">◐</text>
+<text x="695" y="570" font-size="13" fill="#047857" text-anchor="middle">●</text>
+<text x="755" y="570" font-size="13" fill="#047857" text-anchor="middle">●</text>
+<line x1="20" y1="578" x2="900" y2="578" stroke="#cbd5e1" stroke-width="1"/>
+<text x="20" y="610" font-size="11" fill="#4b5563" text-anchor="start">● 開啟　◐ 預設關、可開（F5 的 ③ 是容錯，只進建議）　空白＝沒有這一階段。每一個 facade 都跟它取代的原流程逐格相同（驗證 323 </text>
+<text x="20" y="625" font-size="11" fill="#4b5563" text-anchor="start">項）。</text>
+</svg>

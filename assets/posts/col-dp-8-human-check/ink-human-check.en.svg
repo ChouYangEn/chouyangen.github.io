@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Human review is a page of the platform</title>
+<desc id="d">A feature only declares the pending list and the finish; the ways of deciding, the progress file, concurrent reviewers, the three finish paths and the verdict table come from the generic route and tab</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker></defs>
+<rect x="20" y="24" width="190" height="58" rx="8" fill="#eef1f5" stroke="#1c2430" stroke-width="1.4"/>
+<text x="115.0" y="49.5" font-size="10.5" text-anchor="middle" fill="#1c2430" font-weight="700">② Run: always to the end</text>
+<text x="115.0" y="63.5" font-size="10.5" text-anchor="middle" fill="#1c2430">undecided candidates go to a person</text>
+<rect x="240" y="24" width="200" height="58" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="340.0" y="49.5" font-size="10.5" text-anchor="middle" fill="#1c2430" font-weight="700">The stop is a tick box on the form</text>
+<text x="340.0" y="63.5" font-size="10.5" text-anchor="middle" fill="#1c2430">default on; a person may turn it off</text>
+<rect x="470" y="24" width="220" height="58" rx="8" fill="#fdf3e2" stroke="#b45309" stroke-width="1.4"/>
+<text x="580.0" y="42.5" font-size="10.5" text-anchor="middle" fill="#1c2430" font-weight="700">AWAITING_REVIEW</text>
+<text x="580.0" y="56.5" font-size="10.5" text-anchor="middle" fill="#1c2430">the worker is released</text>
+<text x="580.0" y="70.5" font-size="10.5" text-anchor="middle" fill="#1c2430">state lives in files</text>
+<rect x="720" y="24" width="220" height="58" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="830.0" y="42.5" font-size="10.5" text-anchor="middle" fill="#1c2430" font-weight="700">items.json</text>
+<text x="830.0" y="56.5" font-size="10.5" text-anchor="middle" fill="#1c2430">snapshot of the pending list</text>
+<text x="830.0" y="70.5" font-size="10.5" text-anchor="middle" fill="#1c2430">built on first open, then fixed</text>
+<line x1="210" y1="53" x2="240" y2="53" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<line x1="440" y1="53" x2="470" y2="53" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<line x1="690" y1="53" x2="720" y2="53" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<line x1="480" y1="82" x2="480" y2="112" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="20" y="112" width="920" height="226" rx="8" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="34" y="136" font-size="13" text-anchor="start" fill="#1d4ed8" font-weight="700">③ Human review (generic tab + /api/human-check/{job})</text>
+<text x="44" y="160" font-size="11" text-anchor="start" fill="#1c2430">•</text>
+<text x="58" y="160" font-size="10.5" text-anchor="start" fill="#1c2430">Per item: adopt a candidate / none of them / skip</text>
+<text x="44" y="178" font-size="11" text-anchor="start" fill="#1c2430">•</text>
+<text x="58" y="178" font-size="10.5" text-anchor="start" fill="#1c2430">In bulk: all undecided items become skip or none</text>
+<text x="44" y="196" font-size="11" text-anchor="start" fill="#1c2430">•</text>
+<text x="58" y="196" font-size="10.5" text-anchor="start" fill="#1c2430">Per row: an item split into rows, the answer derived from the rows</text>
+<text x="44" y="214" font-size="11" text-anchor="start" fill="#1d4ed8">•</text>
+<text x="58" y="214" font-size="10.5" text-anchor="start" fill="#1d4ed8">Excel round trip: export, decide, import; three-way compare</text>
+<text x="44" y="232" font-size="11" text-anchor="start" fill="#1c2430">•</text>
+<text x="58" y="232" font-size="10.5" text-anchor="start" fill="#1c2430">Decision words declared by the feature: link / new / drop…</text>
+<rect x="610" y="150" width="316" height="104" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="622" y="172" font-size="11.5" text-anchor="start" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">review_progress.json</text>
+<text x="622" y="192" font-size="9.5" text-anchor="start" fill="#566173">saved after every decision: temp → os.replace</text>
+<text x="622" y="208" font-size="9.5" text-anchor="start" fill="#566173">one lock per job; reviewers never overwrite each other</text>
+<text x="622" y="226" font-size="9.5" text-anchor="start" fill="#b91c1c">unreadable is never &quot;empty&quot;: back up, then fail</text>
+<text x="34" y="272" font-size="10.5" text-anchor="start" fill="#566173">Deciding = any login; &quot;confirm&quot; = same role as the submitter, or root; another job on the same line → 409</text>
+<text x="34" y="296" font-size="10.5" text-anchor="start" fill="#1c2430">The feature writes: build_items() (required), write_verdicts(), finish() / finishing()</text>
+<text x="34" y="316" font-size="10.5" text-anchor="start" fill="#1c2430">The platform provides: route, tab, progress file, concurrency, paging at 500, Excel export/import, permissions, retraction</text>
+<line x1="480" y1="338" x2="480" y2="366" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<text x="480" y="360" font-size="11" text-anchor="middle" fill="#1c2430" font-style="italic">On &quot;confirm&quot;: the feature declares which finish path it takes</text>
+<rect x="20" y="370" width="300" height="66" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="170.0" y="391.0" font-size="10.5" text-anchor="middle" fill="#1c2430" font-weight="700">(1) Produce directly</text>
+<text x="170.0" y="406.0" font-size="10.5" text-anchor="middle" fill="#1c2430">finish() in the web process</text>
+<text x="170.0" y="421.0" font-size="10.5" text-anchor="middle" fill="#1c2430">the platform then runs ensures</text>
+<line x1="170" y1="436" x2="170" y2="462" stroke="#8a94a3" stroke-width="1.4" marker-end="url(#ag)"/>
+<rect x="330" y="370" width="300" height="66" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="480.0" y="391.0" font-size="10.5" text-anchor="middle" fill="#1c2430" font-weight="700">(2) Back to the worker</text>
+<text x="480.0" y="406.0" font-size="10.5" text-anchor="middle" fill="#1c2430">store.claim flips the state; same job resubmitted</text>
+<text x="480.0" y="421.0" font-size="10.5" text-anchor="middle" fill="#1c2430">&quot;rerun once and check&quot; returns to ③</text>
+<line x1="480" y1="436" x2="480" y2="462" stroke="#8a94a3" stroke-width="1.4" marker-end="url(#ag)"/>
+<rect x="640" y="370" width="300" height="66" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="790.0" y="391.0" font-size="10.5" text-anchor="middle" fill="#1c2430" font-weight="700">(3) Check first</text>
+<text x="790.0" y="406.0" font-size="10.5" text-anchor="middle" fill="#1c2430">guard_finalize() returns a sentence</text>
+<text x="790.0" y="421.0" font-size="10.5" text-anchor="middle" fill="#1c2430">→ blocked with 409</text>
+<line x1="790" y1="436" x2="790" y2="462" stroke="#8a94a3" stroke-width="1.4" marker-end="url(#ag)"/>
+<rect x="20" y="462" width="920" height="50" rx="8" fill="#e7f5ec" stroke="#15803d" stroke-width="1.4"/>
+<text x="480.0" y="483.0" font-size="11" text-anchor="middle" fill="#1c2430" font-weight="700">④ Done</text>
+<text x="480.0" y="498.0" font-size="11" text-anchor="middle" fill="#1c2430">locked once finished; &quot;close out&quot; merges AI checkpoints into the ledger, then locks for good</text>
+<line x1="480" y1="512" x2="480" y2="540" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="20" y="540" width="920" height="72" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="480.0" y="562.5" font-size="10.5" text-anchor="middle" fill="#1c2430" font-weight="700">Verdict table (one per work line)</text>
+<text x="480.0" y="578.5" font-size="10.5" text-anchor="middle" fill="#1c2430">reason: &quot;human verdict (who, when): note&quot;; source = human</text>
+<text x="480.0" y="594.5" font-size="10.5" text-anchor="middle" fill="#1c2430">precedence: human &gt; AI &gt; legacy; a retraction counts as human and keeps history</text>
+<polyline points="940,576 952,576 952,10 115,10 115,18" fill="none" stroke="#6d28d9" stroke-width="1.4" marker-end="url(#ap)" stroke-dasharray="4 3"/>
+<text x="480" y="650" font-size="11.5" text-anchor="middle" fill="#6d28d9" font-weight="700">Next round ①: history first — human verdicts are applied directly, the AI is not asked again</text>
+</svg>

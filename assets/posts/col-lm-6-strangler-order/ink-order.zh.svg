@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">換掉舊系統的順序：逐字搬 → 抽核心 → 新版並列 → 舊版退出側欄 → 凍結要寫解凍條件</title>
+<desc id="d">五步時間軸，2026-10-22 到 11-09：逐字搬進平台（語法樹逐棵相同）、抽出規則核心（舊搬來的那支只剩轉接）、新版並列（容錯只進建議）、舊版不列側欄但仍註冊且對照照跑、樹版凍結並寫三條解凍條件；每一步下面是當時的驗收證據</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#047857"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker></defs>
+<line x1="40" y1="60" x2="860" y2="60" stroke="#1c2430" stroke-width="2"/>
+<circle cx="122.0" cy="60" r="6" fill="#1c2430" stroke="none"/>
+<text x="122.0" y="44" font-size="12" fill="#4b5563" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">2026-10-22</text>
+<rect x="46.0" y="80" width="152.0" height="150" rx="8" fill="#eef2f7" stroke="#1c2430" stroke-width="1.2"/>
+<text x="122.0" y="102" font-size="13" fill="#1c2430" text-anchor="middle" font-weight="600">逐字搬進平台</text>
+<text x="54.0" y="124" font-size="11" fill="#1c2430" text-anchor="start">舊系統的規則語言、查找器</text>
+<text x="54.0" y="139" font-size="11" fill="#1c2430" text-anchor="start">一字不改搬成兩支功能</text>
+<text x="54.0" y="154" font-size="11" fill="#1c2430" text-anchor="start">（規則版、樹版）</text>
+<rect x="46.0" y="240" width="152.0" height="70" rx="6" fill="none" stroke="#4b5563" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="54.0" y="258" font-size="10.5" fill="#4b5563" text-anchor="start" font-weight="600">驗收證據</text>
+<text x="54.0" y="276" font-size="10.5" fill="#1c2430" text-anchor="start">語法樹 86,923／86,924 相同</text>
+<text x="54.0" y="290" font-size="10.5" fill="#1c2430" text-anchor="start">對照 19,999／20,000</text>
+<line x1="199.0" y1="155" x2="209.0" y2="155" stroke="#4b5563" stroke-width="1.4" marker-end="url(#a-mute)"/>
+<circle cx="286.0" cy="60" r="6" fill="#1c2430" stroke="none"/>
+<text x="286.0" y="44" font-size="12" fill="#4b5563" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">2026-10-28</text>
+<rect x="210.0" y="80" width="152.0" height="150" rx="8" fill="#dbe7ff" stroke="#1c2430" stroke-width="1.2"/>
+<text x="286.0" y="102" font-size="13" fill="#1c2430" text-anchor="middle" font-weight="600">抽出核心</text>
+<text x="218.0" y="124" font-size="11" fill="#1c2430" text-anchor="start">規則引擎從功能裡抽成</text>
+<text x="218.0" y="139" font-size="11" fill="#1c2430" text-anchor="start">獨立函式庫（零平台依賴）</text>
+<text x="218.0" y="154" font-size="11" fill="#1c2430" text-anchor="start">原功能只剩轉接</text>
+<rect x="210.0" y="240" width="152.0" height="70" rx="6" fill="none" stroke="#4b5563" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="218.0" y="258" font-size="10.5" fill="#4b5563" text-anchor="start" font-weight="600">驗收證據</text>
+<text x="218.0" y="276" font-size="10.5" fill="#1c2430" text-anchor="start">同一個物件（is 守著）</text>
+<text x="218.0" y="290" font-size="10.5" fill="#1c2430" text-anchor="start">全量 815,065／815,111</text>
+<line x1="363.0" y1="155" x2="373.0" y2="155" stroke="#4b5563" stroke-width="1.4" marker-end="url(#a-mute)"/>
+<circle cx="450.0" cy="60" r="6" fill="#1c2430" stroke="none"/>
+<text x="450.0" y="44" font-size="12" fill="#4b5563" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">2026-11-02</text>
+<rect x="374.0" y="80" width="152.0" height="150" rx="8" fill="#ebe3fb" stroke="#1c2430" stroke-width="1.2"/>
+<text x="450.0" y="102" font-size="13" fill="#1c2430" text-anchor="middle" font-weight="600">樹版凍結</text>
+<text x="382.0" y="124" font-size="11" fill="#1c2430" text-anchor="start">容錯 93% 配到不同名機構</text>
+<text x="382.0" y="139" font-size="11" fill="#1c2430" text-anchor="start">不當主線；stage=frozen</text>
+<text x="382.0" y="154" font-size="11" fill="#1c2430" text-anchor="start">自動收進凍結區、印原位</text>
+<rect x="374.0" y="240" width="152.0" height="70" rx="6" fill="none" stroke="#4b5563" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="382.0" y="258" font-size="10.5" fill="#4b5563" text-anchor="start" font-weight="600">驗收證據</text>
+<text x="382.0" y="276" font-size="10.5" fill="#1c2430" text-anchor="start">解凍條件三條寫在 docs</text>
+<text x="382.0" y="290" font-size="10.5" fill="#1c2430" text-anchor="start">三色分群先抽去共用</text>
+<line x1="527.0" y1="155" x2="537.0" y2="155" stroke="#4b5563" stroke-width="1.4" marker-end="url(#a-mute)"/>
+<circle cx="614.0" cy="60" r="6" fill="#1c2430" stroke="none"/>
+<text x="614.0" y="44" font-size="12" fill="#4b5563" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">2026-11-03</text>
+<rect x="538.0" y="80" width="152.0" height="150" rx="8" fill="#d9f3e6" stroke="#1c2430" stroke-width="1.2"/>
+<text x="614.0" y="102" font-size="13" fill="#1c2430" text-anchor="middle" font-weight="600">新版並列</text>
+<text x="546.0" y="124" font-size="11" fill="#1c2430" text-anchor="start">新三支接通用產線</text>
+<text x="546.0" y="139" font-size="11" fill="#1c2430" text-anchor="start">容錯只放寬機構詞、只進建議</text>
+<text x="546.0" y="154" font-size="11" fill="#1c2430" text-anchor="start">舊版仍列、兩邊互指對方</text>
+<rect x="538.0" y="240" width="152.0" height="70" rx="6" fill="none" stroke="#4b5563" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="546.0" y="258" font-size="10.5" fill="#4b5563" text-anchor="start" font-weight="600">驗收證據</text>
+<text x="546.0" y="276" font-size="10.5" fill="#1c2430" text-anchor="start">主判＝同一個查找器</text>
+<text x="546.0" y="290" font-size="10.5" fill="#1c2430" text-anchor="start">新 0 條差；對照照跑</text>
+<line x1="691.0" y1="155" x2="701.0" y2="155" stroke="#4b5563" stroke-width="1.4" marker-end="url(#a-mute)"/>
+<circle cx="778.0" cy="60" r="6" fill="#1c2430" stroke="none"/>
+<text x="778.0" y="44" font-size="12" fill="#4b5563" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">2026-11-09</text>
+<rect x="702.0" y="80" width="152.0" height="150" rx="8" fill="#fdf0d5" stroke="#1c2430" stroke-width="1.2"/>
+<text x="778.0" y="102" font-size="13" fill="#1c2430" text-anchor="middle" font-weight="600">舊版退出側欄</text>
+<text x="710.0" y="124" font-size="11" fill="#1c2430" text-anchor="start">listed=False：側欄不列</text>
+<text x="710.0" y="139" font-size="11" fill="#1c2430" text-anchor="start">功能仍註冊、對照照跑</text>
+<text x="710.0" y="154" font-size="11" fill="#1c2430" text-anchor="start">Ctrl+K 搜得到</text>
+<rect x="702.0" y="240" width="152.0" height="70" rx="6" fill="none" stroke="#4b5563" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="710.0" y="258" font-size="10.5" fill="#4b5563" text-anchor="start" font-weight="600">驗收證據</text>
+<text x="710.0" y="276" font-size="10.5" fill="#1c2430" text-anchor="start">驗證 128 項照跑</text>
+<text x="710.0" y="290" font-size="10.5" fill="#1c2430" text-anchor="start">真正刪除另開 commit</text>
+<text x="40" y="350" font-size="11" fill="#4b5563" text-anchor="start">每一步的「換」都附一份當時能拿出來的證據；沒有證據的那一步就不往前走。舊版從來沒有被刪：先退出視線、再凍結、刪除是之後另一個決定。</text>
+</svg>

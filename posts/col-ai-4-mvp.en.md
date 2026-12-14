@@ -27,6 +27,8 @@ So I removed it, replacing each piece with the dumbest possible substitute:
 
 Three things stayed: templates, a handful of git actions, and a folder of records.
 
+[![Each removed mechanism, replaced by the dumbest thing that works](assets/posts/col-ai-4-mvp/ink-removed-vs-kept.en.svg)](assets/posts/col-ai-4-mvp/ink-removed-vs-kept.en.svg)
+
 ## The discipline: before adding machinery, write down where it hurts
 
 An experiment needs a control to mean anything, so the rule is strict: no DAG, no scheduler, no budget, no registry, no approval state machine. Before adding one, write an entry in `docs/findings.md`: "what I ran into, and which missing mechanism made it hurt."
@@ -66,6 +68,8 @@ As for the 23 dollars: the same day the spend looked unreasonably high to me, so
 
 And one more that is harder to admit: I later found that a "read-only" template could in fact write files through a redirect, while what I told people was "read-only". The notebook's wording: **the words were stronger than the mechanism.**
 
+[![A string prefix is not a boundary: judge every tool call before it runs](assets/posts/col-ai-4-mvp/ink-permission-judge.en.svg)](assets/posts/col-ai-4-mvp/ink-permission-judge.en.svg)
+
 ## One concept, one answer
 
 On the evening of 10-21 I wanted it to run by itself all night. It could not finish. The next day I replayed 21 runs and 84 results and found that the same "result" was being computed separately in three or four places: does blocked count as failed, does hitting the quota count as waiting for me, does dying midway count as done. There were buttons on the screen that did nothing when pressed.
@@ -103,6 +107,8 @@ The first measurement was taken on 2026-11-09 (107 runs, 83 of them with run-to-
 The first version of the measurement said "37% need a person"; taken apart, most of that was a person wrapping up, not a person deciding. That difference was only measured in the second version. The first version also could not measure "which layer did it stop in", because at the time only the last stop code was kept.
 
 The limits of the sample must be stated: it is all me, mostly on one Windows machine, and three of the seven projects have only one or two runs.
+
+[![Rounds of 'check says fix, fix, check again' before convergence (measured 2026-11-09, 83 sessions)](assets/posts/col-ai-4-mvp/ink-convergence.en.svg)](assets/posts/col-ai-4-mvp/ink-convergence.en.svg)
 
 ## Repositioning: a patch board
 

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 344" width="720" height="344" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">同一間學校的四種寫法：字串看起來像從屬，其實切不開</title>
+<desc id="d">左邊照字串前綴畫成樹，右邊畫成圖：同一個「產學合作基金會」從三條路都到得了，演算法分不出哪個是校區、哪個是法人；決定保留原始結果，等要建從屬關係時交給人。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f42c1"/></marker><marker id="au" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<text x="360" y="28" font-size="16" text-anchor="middle" fill="#1f2328" font-weight="700">字串前綴像一棵樹，關係卻是一張圖（名稱是編的）</text>
+<text x="40" y="62" font-size="12.5" text-anchor="start" fill="#1f2328" font-weight="700">照字串切：</text>
+<text x="40" y="84" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">A University</text>
+<text x="70" y="110" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">A University, City S</text>
+<text x="52" y="110" font-size="11" text-anchor="start" fill="#b45309" font-weight="700">③</text>
+<text x="100" y="136" font-size="11.5" text-anchor="start" fill="#2b5fd9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">Industry-Academy Cooperation Foundation</text>
+<text x="82" y="136" font-size="11" text-anchor="start" fill="#b45309" font-weight="700">①</text>
+<text x="130" y="160" font-size="11.5" text-anchor="start" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">∅</text>
+<text x="70" y="188" font-size="10.5" text-anchor="start" fill="#2b5fd9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">City C Council for Industry-Academic Cooperation Foundation</text>
+<text x="52" y="188" font-size="11" text-anchor="start" fill="#b45309" font-weight="700">②</text>
+<text x="100" y="212" font-size="11.5" text-anchor="start" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">∅</text>
+<text x="70" y="240" font-size="11.5" text-anchor="start" fill="#2b5fd9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">Industry-Academy Cooperation Foundation</text>
+<text x="52" y="240" font-size="11" text-anchor="start" fill="#b45309" font-weight="700">④</text>
+<text x="100" y="264" font-size="11.5" text-anchor="start" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">∅</text>
+<line x1="48" y1="90" x2="48" y2="236" stroke="#57606a" stroke-width="1"/>
+<line x1="78" y1="116" x2="78" y2="258" stroke="#57606a" stroke-width="1"/>
+<line x1="48" y1="106" x2="60" y2="106" stroke="#57606a" stroke-width="1"/>
+<line x1="48" y1="184" x2="60" y2="184" stroke="#57606a" stroke-width="1"/>
+<line x1="48" y1="236" x2="60" y2="236" stroke="#57606a" stroke-width="1"/>
+<line x1="78" y1="132" x2="90" y2="132" stroke="#57606a" stroke-width="1"/>
+<line x1="78" y1="208" x2="90" y2="208" stroke="#57606a" stroke-width="1"/>
+<line x1="78" y1="258" x2="90" y2="258" stroke="#57606a" stroke-width="1"/>
+<line x1="108" y1="156" x2="120" y2="156" stroke="#57606a" stroke-width="1"/>
+<text x="470" y="62" font-size="12.5" text-anchor="start" fill="#1f2328" font-weight="700">實際上：</text>
+<rect x="470" y="76" width="200" height="26" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<text x="570.0" y="91.9" font-size="12" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">A University</text>
+<rect x="450" y="136" width="110" height="34" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.4"/>
+<text x="505.0" y="147.975" font-size="10.5" text-anchor="middle" fill="#1f2328">City C Council</text>
+<text x="505.0" y="162.975" font-size="10.5" text-anchor="middle" fill="#1f2328">②</text>
+<rect x="590" y="136" width="100" height="34" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.4"/>
+<text x="640.0" y="147.975" font-size="10.5" text-anchor="middle" fill="#1f2328">City S campus</text>
+<text x="640.0" y="162.975" font-size="10.5" text-anchor="middle" fill="#1f2328">③</text>
+<rect x="460" y="218" width="230" height="34" rx="6" fill="rgba(180,83,9,.10)" stroke="#b45309" stroke-width="1.4"/>
+<text x="575.0" y="230.45" font-size="11" text-anchor="middle" fill="#1f2328">產學合作基金會</text>
+<text x="575.0" y="245.45" font-size="11" text-anchor="middle" fill="#1f2328">① ② ④</text>
+<line x1="540" y1="102" x2="515" y2="136" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<line x1="600" y1="102" x2="635" y2="136" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<line x1="570" y1="102" x2="570" y2="218" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<line x1="510" y1="170" x2="540" y2="218" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<line x1="635" y1="170" x2="610" y2="218" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<text x="575" y="272" font-size="10.5" text-anchor="middle" fill="#57606a">同一個節點三條路都到得了</text>
+<text x="40" y="300" font-size="11.5" text-anchor="start" fill="#1f2328">決定：不強制合併從屬關係；分群只保留原始結果，等要建關係表時再交給人（2025-05-20）。</text>
+</svg>

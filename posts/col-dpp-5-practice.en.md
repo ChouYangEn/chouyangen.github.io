@@ -86,6 +86,8 @@ Testing notes per pattern:
 | Factory | Hardly needs testing by itself | If a factory needs many tests, the construction logic is too complicated, and that is the problem |
 | Singleton | — | Must be reset between tests; cannot run in parallel |
 
+[![Where the seam is: version one hides it inside the function, version two puts it in the signature](assets/posts/col-dpp-5-practice/ink-seam.en.svg)](assets/posts/col-dpp-5-practice/ink-seam.en.svg)
+
 ## Problems that only appear at run time
 
 The cost of indirection was one sentence in episode one. Here it is broken down into what you actually meet:
@@ -150,6 +152,8 @@ Episode one said the same feature can be done in three ways: it works, it works 
 So the answer to "do I need to understand design patterns" is yes, and well enough to decide **not** to use one. Those who only know how to use them over-engineer; those who do not know them step on every kind of coupling afresh. A sufficient understanding is this: on seeing a structure, being able to say which piece of knowledge it removed, which level of indirection it added, who is responsible for its lifetime in this language, and whether this team can afford it now.
 
 For looking up "which pattern to consult in a given situation", or telling two look-alike patterns apart, the parallel "atlas" series is arranged for that purpose.
+
+[![After five parts: where design patterns sit in the three levels](assets/posts/col-dpp-5-practice/ink-pattern-three-levels.en.svg)](assets/posts/col-dpp-5-practice/ink-pattern-three-levels.en.svg)
 
 ## Limits
 

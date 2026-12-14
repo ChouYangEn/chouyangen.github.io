@@ -111,6 +111,8 @@ The last episode said coupling is "A knows something about B". Decoupling techni
 
 Going down the table, A knows less and less, and "what will actually happen" becomes harder and harder to read straight off the code. No row is the best. For two classes in the same file, changed together and tested together, a direct call is the best degree of decoupling: none.
 
+[![Decoupling techniques as a ladder: lower rungs know less, and the flow gets harder to read](assets/posts/col-dpp-2-principles/ink-decoupling-ladder.en.svg)](assets/posts/col-dpp-2-principles/ink-decoupling-ladder.en.svg)
+
 ## MVC and its relatives
 
 MVC was proposed by Trygve Reenskaug in 1979 at Xerox PARC, for Smalltalk. The knowledge it separates is this: **domain data should not know how it is displayed.** Every later variant reassigns "where view state lives" and "who pushes model changes onto the screen".
@@ -129,6 +131,8 @@ Several points that are often confused:
 - MVP (proposed at Taligent in the 1990s; Martin Fowler later sorted it into Passive View and Supervising Controller) and MVVM (proposed by John Gossman in 2005 for WPF) differ in the update mechanism: in MVP the Presenter **commands** the View to change, in MVVM the View **binds** to the ViewModel and follows it. On a platform with a binding mechanism MVVM is the economical one; forcing it onto a platform without one produces a home-made binding system that is hard to debug.
 - These architectures are **compositions** of patterns, not another kind of pattern. In the original MVC the View observing the Model is Observer, the relationship of View and Controller is Strategy, and nested Views are Composite. That analysis is the GoF book's own.
 - The commonest practical problem is not picking the wrong one. It is that all the logic flows into whichever layer is most convenient, yielding a huge Controller or a huge ViewModel. The architecture provides three drawers and does not say how much each may hold.
+
+[![The MVC family: each variant redistributes where view state lives and who pushes changes to the view](assets/posts/col-dpp-2-principles/ink-mvc-family.en.svg)](assets/posts/col-dpp-2-principles/ink-mvc-family.en.svg)
 
 ## MVCC is something else
 

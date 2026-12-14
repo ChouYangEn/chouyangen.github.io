@@ -141,6 +141,8 @@ class ReportService {
 
 ## 小結
 
+[![抽象先於需求：每往上一階都要有訊號，不是「以後可能會變」](assets/posts/smell-3-pattern-misuse/ink-abstraction-ladder.zh.svg)](assets/posts/smell-3-pattern-misuse/ink-abstraction-ladder.zh.svg)
+
 這七項的共通點，是**抽象先於需求**：為了「以後可能會變」先付了成本，而那個以後常常沒有來。我自己判斷的方式很簡單：這一層抽象，現在有幾個真的不同的實作、哪一份知識會變？答不出來，就先寫直接的版本，等第二個需求出現，形狀自己會浮出來。
 
 這也跟系列開頭講的刻意技術債連得起來：直接的版本，是一筆可以讀得懂、有界線的簡化；過早的抽象，是還沒有人要用的複雜度。

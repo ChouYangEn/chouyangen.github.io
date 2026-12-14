@@ -74,6 +74,8 @@ The conservation checks implement only three invariants that need no business kn
 
 The discipline I set for checkers is: only check what downstream code **actually reads**, and be able to point at the line. The gate does not know how many rows this period should have. It only knows "the rows handed out to have a column filled in must be the rows that come back". When that is wrong, it is really wrong.
 
+There is a counter-principle holding this up: **an invented rule will block the whole line the day the data changes legitimately.** An export gains a column, a university changes its name, this period happens to have one field fewer: none of these is an error, but a clause written because "I felt it should be so" will stop them. One wrong block and nobody trusts the gate again. So every blocking clause has to answer, when it is written, "which downstream line breaks because of this"; if there is no answer, it is downgraded to `warn` or deleted.
+
 ## Features carry their own contracts
 
 Clauses written by hand on a flow govern hand-offs on "this line". The other half is what a feature's author knows best: what my input must look like, and what I guarantee about my output. The SDK lets the author write that as ordinary functions (a simplified sketch below):
@@ -98,6 +100,14 @@ The same function is used in four places with an identical verdict:
 
 The fourth is the point: someone writing a feature does not have to understand workflows; their contract shows up on the edge by itself. For a node started by a workflow, the contract on the worker side switches to check-only, because the lock has already judged it once.
 
+## Expected values taken from ① setup
+
+One class of clause has no constant expected value: "which tables this delivery needs" or "which universities this run covers" is what the user chose in ① setup, and it can differ on every run. The usual way is to hard-code a list in the clause and then forget to change the clause when the settings change next period.
+
+The approach tried on 2026-10-01 lets a clause say "this expected value comes from this field of ① setup" (`configref.cfg()`), and the value is substituted at the moment the lock runs. So the lock checks "is what was handed over the one ① setup asked for", not "is it the same as what I wrote last time"; change ① setup and the lock changes with it and re-checks. It substitutes values only and computes nothing; anything that needs computing (such as "has this period been imported into the database") goes to the dynamic pre-check, so that this mechanism does not grow into another expression language.
+
+An honest postscript: the next day, once feature contracts were connected (point four of the previous section), most of the clauses on that report line that had been bound to ① setup were replaced by the features' own contracts, because a clause already reads that node's parameters, and that node's parameters are ① setup, so there is no need for the detour. The mechanism is now used in exactly one place, kept because only the flow knows that "these two nodes' parameters are really the same set". Tried, mostly superseded by a better approach, the remaining use justified: all three are written at the top of its document.
+
 ## After a lock fails
 
 The node does not start, the status line says "lock failed", and the inspector lists each clause with the location, the actual value, the expected value and a hint. There are three ways out:
@@ -107,6 +117,8 @@ The node does not start, the status line says "lock failed", and the inspector l
 - **Waive.** A reason is required, the person is recorded, and it is written into that run's log.
 
 Only a permanent lock cannot be waived. Opening it means changing the flow declaration, through version control.
+
+The permanent lock has its own origin. On 2026-11-03 three newly written authority-control features were to be connected to the production report flows, and they produce import files meant for the database; the project lead's decision was "first put an explicit lock on every one of them in the workflow, meaning cannot run, and review their safety one by one later". So one more checker exists, `always_lock`: it never passes, and the waiver function refuses it outright. On the screen it is a third thing, distinct from "forgot to install a lock" and "a clause failed": connected, visible, but not yet allowed to run. Opening it means editing the declaration to remove that clause, in a commit, which stays in the version history.
 
 ![The gate blocks a bad file: a required column is missing and there are too few rows; the node shows "lock failed"](assets/posts/col-dp-2-contract-gate/gate-blocked.webp)
 
@@ -130,7 +142,7 @@ Costs and boundaries, as the repository's own known limits state them:
 
 ## Numbers
 
-- 15 checkers: 11 static, 1 dynamic, 2 feature contract, 1 permanent lock (counted from the registration lines).
+- 15 checkers: 11 static, 1 dynamic, 2 feature contract, 1 permanent lock (counted from the registration lines). Binding expected values to ① setup was tried on 2026-10-01; the permanent lock is a decision of 2026-11-03.
 - 26 contract clause functions written in production features and shared by tests and the platform, across 6 files; 5 more in the SDK's examples and scaffold (searched with `^@clause`, then classified file by file).
 - How many real errors the gate has stopped, and how many times it blocked wrongly: I have no statistic I can cite, so I am not writing one.
 

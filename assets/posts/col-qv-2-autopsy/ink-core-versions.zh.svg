@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 640" width="1180" height="640" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">核心引擎的版本線與三種對照基準：怎麼證明換引擎沒把數字換掉</title>
+<desc id="d">0.1.0（09-15）到 3.1.0（12-01）共 14 個版本、41 條變更紀錄，其中 13 條標「會改變數字」。第一位版號代表會改變既有數字；每條都寫影響哪些路線、場所、週期，core affected 讀它算出要重算的變體。三種對照基準：舊引擎 2,148 格逐位元指紋、三個只看規格寫的獨立模擬器、as-of 與亂序稽核加六個金絲雀</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker></defs>
+<text x="24" y="30" font-size="11.5" fill="#4b5563" text-anchor="start">版本規則：第三位＝只修 bug、數字不變；第二位＝新增功能；第一位＝會改變既有數字（每條變更紀錄都標「會改變數字：是／否」＋ routes／venues／timeframes）</text>
+<line x1="40" y1="100" x2="1140" y2="100" stroke="#4b5563" stroke-width="2"/>
+<circle cx="100" cy="100" r="5" fill="#1c2430"/>
+<line x1="100" y1="100" x2="100" y2="98" stroke="#4b5563" stroke-width="1"/>
+<rect x="22" y="46" width="160" height="52" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="30" y="64" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">0.1.0</text>
+<text x="30" y="79" font-size="10" fill="#4b5563" text-anchor="start">09-15 骨架；舊引擎 2,148 </text>
+<text x="30" y="91" font-size="10" fill="#4b5563" text-anchor="start">格逐位元一致</text>
+<circle cx="260" cy="100" r="5" fill="#1c2430"/>
+<line x1="260" y1="100" x2="260" y2="112" stroke="#4b5563" stroke-width="1"/>
+<rect x="182" y="112" width="160" height="52" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="190" y="130" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">0.2–0.13</text>
+<text x="190" y="145" font-size="10" fill="#4b5563" text-anchor="start">09-16～22 成交、成本包、</text>
+<text x="190" y="157" font-size="10" fill="#4b5563" text-anchor="start">帳本、量測</text>
+<circle cx="420" cy="100" r="7" fill="#b91c1c"/>
+<line x1="420" y1="100" x2="420" y2="98" stroke="#4b5563" stroke-width="1"/>
+<rect x="342" y="46" width="160" height="52" rx="6" fill="#1c2430" fill-opacity="0.05" stroke="#b91c1c" stroke-width="1.4"/>
+<text x="350" y="64" font-size="13" fill="#b91c1c" text-anchor="start" font-weight="700">1.0.0</text>
+<text x="350" y="79" font-size="10" fill="#4b5563" text-anchor="start">09-22 基建完成；full </text>
+<text x="350" y="91" font-size="10" fill="#4b5563" text-anchor="start">67 項約 90 分</text>
+<circle cx="580" cy="100" r="5" fill="#1c2430"/>
+<line x1="580" y1="100" x2="580" y2="112" stroke="#4b5563" stroke-width="1"/>
+<rect x="502" y="112" width="160" height="52" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="510" y="130" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">1.0.1</text>
+<text x="510" y="145" font-size="10" fill="#4b5563" text-anchor="start">11-13 崩潰型修正</text>
+<circle cx="740" cy="100" r="7" fill="#b91c1c"/>
+<line x1="740" y1="100" x2="740" y2="98" stroke="#4b5563" stroke-width="1"/>
+<rect x="662" y="46" width="160" height="52" rx="6" fill="#1c2430" fill-opacity="0.05" stroke="#b91c1c" stroke-width="1.4"/>
+<text x="670" y="64" font-size="13" fill="#b91c1c" text-anchor="start" font-weight="700">2.0.0</text>
+<text x="670" y="79" font-size="10" fill="#4b5563" text-anchor="start">11-14 13 條；8 條會改數字</text>
+<circle cx="900" cy="100" r="7" fill="#b91c1c"/>
+<line x1="900" y1="100" x2="900" y2="112" stroke="#4b5563" stroke-width="1"/>
+<rect x="822" y="112" width="160" height="52" rx="6" fill="#1c2430" fill-opacity="0.05" stroke="#b91c1c" stroke-width="1.4"/>
+<text x="830" y="130" font-size="13" fill="#b91c1c" text-anchor="start" font-weight="700">3.0.0</text>
+<text x="830" y="145" font-size="10" fill="#4b5563" text-anchor="start">11-28 8 條；4 條會改數字</text>
+<circle cx="1060" cy="100" r="5" fill="#1c2430"/>
+<line x1="1060" y1="100" x2="1060" y2="98" stroke="#4b5563" stroke-width="1"/>
+<rect x="982" y="46" width="160" height="52" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="990" y="64" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">3.1.0</text>
+<text x="990" y="79" font-size="10" fill="#4b5563" text-anchor="start">12-01 新場所、倉位引擎；</text>
+<text x="990" y="91" font-size="10" fill="#4b5563" text-anchor="start">三輪審查</text>
+<text x="24" y="184" font-size="11.5" fill="#4b5563" text-anchor="start">14 個版本、41 條，13 條「會改變數字：是」。紅色＝第一位有動的版本；1.0.0 升第一位是 API 定版，不是數字改變。</text>
+<rect x="24" y="206" width="364" height="200" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="36" y="228" font-size="12.5" fill="#1c2430" text-anchor="start" font-weight="700">對照基準 ①：舊引擎的指紋</text>
+<text x="36" y="250.0" font-size="11" fill="#1c2430" text-anchor="start">6 個資料集 × 179 支舊規格 × 2 種成交模式</text>
+<text x="36" y="267.5" font-size="11" fill="#1c2430" text-anchor="start">＝2,148 格，相容模式逐位元一致、0 分歧</text>
+<text x="36" y="285.0" font-size="11" fill="#1c2430" text-anchor="start">2,026 格有交易、38 格零交易、84 格丟例外</text>
+<text x="36" y="302.5" font-size="11" fill="#1c2430" text-anchor="start">（例外字串也是基準：壞也要壞得一樣）</text>
+<text x="36" y="320.0" font-size="11" fill="#1c2430" text-anchor="start">每格記全精度每筆交易、統計 repr、資料指紋、</text>
+<text x="36" y="337.5" font-size="11" fill="#1c2430" text-anchor="start">舊引擎原始碼樹 hash；截止日釘死不漂</text>
+<text x="36" y="355.0" font-size="11" fill="#1c2430" text-anchor="start">capture_legacy.py --check 約 15 分鐘</text>
+<rect x="408" y="206" width="364" height="200" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="420" y="228" font-size="12.5" fill="#1c2430" text-anchor="start" font-weight="700">對照基準 ②：三個獨立寫的模擬器</text>
+<text x="420" y="250.0" font-size="11" fill="#1c2430" text-anchor="start">三種帳務形狀各一支對照程式，</text>
+<text x="420" y="267.5" font-size="11" fill="#1c2430" text-anchor="start">只看文字規格、不看引擎原始碼：</text>
+<text x="420" y="285.0" font-size="11" fill="#1c2430" text-anchor="start">・選股型（多商品、等權再平衡）</text>
+<text x="420" y="302.5" font-size="11" fill="#1c2430" text-anchor="start">・加碼＋期貨成本＋換月</text>
+<text x="420" y="320.0" font-size="11" fill="#1c2430" text-anchor="start">・持有＋資金費率</text>
+<text x="420" y="337.5" font-size="11" fill="#1c2430" text-anchor="start">成交、計息、權益與引擎一致到 1e-9</text>
+<text x="420" y="355.0" font-size="11" fill="#1c2430" text-anchor="start">新舊 16 個語意差異各有一項自我測試（V01–V16）</text>
+<rect x="792" y="206" width="364" height="200" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="804" y="228" font-size="12.5" fill="#1c2430" text-anchor="start" font-weight="700">對照基準 ③：稽核與金絲雀</text>
+<text x="804" y="250.0" font-size="11" fill="#1c2430" text-anchor="start">as-of 稽核：每個指標只能讀到游標以前</text>
+<text x="804" y="267.5" font-size="11" fill="#1c2430" text-anchor="start">prefix／scramble：截掉或打亂未來重算，答案不變</text>
+<text x="804" y="285.0" font-size="11" fill="#1c2430" text-anchor="start">6 個金絲雀（故意植入的前視、成本扣兩次）全被抓到</text>
+<text x="804" y="302.5" font-size="11" fill="#1c2430" text-anchor="start">自我測試：0.1.0 quick 22 → 1.0.0 full 67</text>
+<text x="804" y="320.0" font-size="11" fill="#1c2430" text-anchor="start">→ 3.0.0 quick 105 → 3.1.0 靜態登記 116</text>
+<text x="804" y="337.5" font-size="11" fill="#1c2430" text-anchor="start">3.1.0：三位審查者＋一位裁判、退件 14 條、</text>
+<text x="804" y="355.0" font-size="11" fill="#1c2430" text-anchor="start">27 個突變逐一確認會變紅</text>
+<rect x="24" y="430" width="1132" height="120" rx="6" fill="#1c2430" fill-opacity="0.05" stroke="#1c2430" stroke-width="1.4"/>
+<text x="36" y="452" font-size="12.5" fill="#1c2430" text-anchor="start" font-weight="700">數字會變的版本怎麼落地（2.0.0 實際走過的流程）</text>
+<text x="36" y="476" font-size="11" fill="#1c2430" text-anchor="start">路線第一輪跑完 → 需求單累積 → 決策單（一問題一檔、選項表、標建議）→ 獨立分支修 → 獨立審查員唯讀複核（抓到 6 項）→ 雲端跑 selftest --full</text>
+<text x="36" y="498" font-size="11" fill="#1c2430" text-anchor="start">→ 2,148 格仍逐位元相同（相容模式不經過任何改到的路徑）→ --no-ff 合併 → 各路線 core affected → 重算 60 多個變體：沒有任何一個判決翻轉。</text>
+<text x="36" y="530" font-size="11" fill="#4b5563" text-anchor="start">後面加 regress_200：三個固定合成情境的雜湊在 2.0.0 樹上產生，之後每版都要相同。</text>
+<text x="24" y="580" font-size="10.5" fill="#4b5563" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">boundary_lab/core/CHANGELOG.md · core/API.md §1 · core/tests/golden/MANIFEST.json · core/audit/canaries.py · reports/20261117_synthesis_report.md</text>
+</svg>

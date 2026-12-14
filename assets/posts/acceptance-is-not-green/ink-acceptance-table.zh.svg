@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 640" width="760" height="640" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">上線前的一張表：22 支搬上平台的功能，各驗到哪（2026-11-17）</title>
+<desc id="d">四欄看板：驗證完成 3 支（真資料對過、沒有待修問題）、要先修 5 支（對過，但找到要修的問題）、可用沒驗完 10 支（小資料正確，缺真資料或整期）、還沒驗 4 支（只有程式自動檢查）。底下示範每一類都寫三欄：已經驗證、還沒驗證（誠實寫）、優先序。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker></defs>
+<text x="380" y="30" font-size="16.5" text-anchor="middle" fill="#1f2328" font-weight="700">上線前的一張表：22 支搬上平台的功能，各驗到哪（2026-11-17）</text>
+<text x="380" y="52" font-size="11.5" text-anchor="middle" fill="#57606a">「已經驗證」＝用真資料跑過、跟舊系統或人工答案對過。人名略去，功能名照平台側欄。</text>
+<rect x="18" y="72" width="174" height="318" rx="4" fill="rgba(26,127,55,.10)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="32" y="112" font-size="30" text-anchor="start" fill="#1a7f37" font-weight="700">3</text>
+<text x="74" y="112" font-size="14" text-anchor="start" fill="#1a7f37" font-weight="700">驗證完成</text>
+<text x="30" y="134" font-size="10.5" text-anchor="start" fill="#57606a">真資料對過、沒有待修問題</text>
+<line x1="28" y1="144" x2="182" y2="144" stroke="#1a7f37" stroke-width="0.8"/>
+<text x="30" y="164.0" font-size="12" text-anchor="start" fill="#1f2328">一對一映射</text>
+<text x="30" y="182.5" font-size="12" text-anchor="start" fill="#1f2328">　去年答案 250 筆全同</text>
+<text x="30" y="201.0" font-size="12" text-anchor="start" fill="#1f2328">權控詞收納判斷</text>
+<text x="30" y="219.5" font-size="12" text-anchor="start" fill="#1f2328">　跟原工具逐格相同</text>
+<text x="30" y="238.0" font-size="12" text-anchor="start" fill="#1f2328">表格清理</text>
+<rect x="202" y="72" width="174" height="318" rx="4" fill="rgba(180,35,24,.08)" stroke="#b42318" stroke-width="1.3"/>
+<text x="216" y="112" font-size="30" text-anchor="start" fill="#b42318" font-weight="700">5</text>
+<text x="258" y="112" font-size="14" text-anchor="start" fill="#b42318" font-weight="700">要先修</text>
+<text x="214" y="134" font-size="10.5" text-anchor="start" fill="#57606a">對過，但找到要修的問題</text>
+<line x1="212" y1="144" x2="366" y2="144" stroke="#b42318" stroke-width="0.8"/>
+<text x="214" y="164.0" font-size="12" text-anchor="start" fill="#1f2328">一級權控　國家欄填錯</text>
+<text x="214" y="182.5" font-size="12" text-anchor="start" fill="#1f2328">國家權控　國碼 NA 讀成空值</text>
+<text x="214" y="201.0" font-size="12" text-anchor="start" fill="#1f2328">二級權控　國家欄填錯</text>
+<text x="214" y="219.5" font-size="12" text-anchor="start" fill="#1f2328">二級（讀資料庫版）</text>
+<text x="214" y="238.0" font-size="12" text-anchor="start" fill="#1f2328">　大小寫少比 33 組</text>
+<text x="214" y="256.5" font-size="12" text-anchor="start" fill="#1f2328">通用比對　真字典整批失敗</text>
+<rect x="386" y="72" width="174" height="318" rx="4" fill="rgba(154,103,0,.10)" stroke="#9a6700" stroke-width="1.3"/>
+<text x="400" y="112" font-size="30" text-anchor="start" fill="#9a6700" font-weight="700">10</text>
+<text x="456" y="112" font-size="14" text-anchor="start" fill="#9a6700" font-weight="700">可用，沒驗完</text>
+<text x="398" y="134" font-size="10.5" text-anchor="start" fill="#57606a">小資料正確，缺真資料或整期</text>
+<line x1="396" y1="144" x2="550" y2="144" stroke="#9a6700" stroke-width="0.8"/>
+<text x="398" y="164.0" font-size="12" text-anchor="start" fill="#1f2328">彈性比對、配對合併</text>
+<text x="398" y="182.5" font-size="12" text-anchor="start" fill="#1f2328">論文年份比對</text>
+<text x="398" y="201.0" font-size="12" text-anchor="start" fill="#1f2328">字典健檢、新機構權控詞</text>
+<text x="398" y="219.5" font-size="12" text-anchor="start" fill="#1f2328">高被引作者比對</text>
+<text x="398" y="238.0" font-size="12" text-anchor="start" fill="#1f2328">作者院系級回填</text>
+<text x="398" y="256.5" font-size="12" text-anchor="start" fill="#1f2328">論文 NA 回填</text>
+<text x="398" y="275.0" font-size="12" text-anchor="start" fill="#1f2328">機構拆分、機構關係表</text>
+<rect x="570" y="72" width="174" height="318" rx="4" fill="rgba(31,35,40,.06)" stroke="#57606a" stroke-width="1.3"/>
+<text x="584" y="112" font-size="30" text-anchor="start" fill="#57606a" font-weight="700">4</text>
+<text x="626" y="112" font-size="14" text-anchor="start" fill="#57606a" font-weight="700">還沒驗</text>
+<text x="582" y="134" font-size="10.5" text-anchor="start" fill="#57606a">只有程式自動檢查</text>
+<line x1="580" y1="144" x2="734" y2="144" stroke="#57606a" stroke-width="0.8"/>
+<text x="582" y="164.0" font-size="12" text-anchor="start" fill="#1f2328">表格問答</text>
+<text x="582" y="182.5" font-size="12" text-anchor="start" fill="#1f2328">校院系對照表</text>
+<text x="582" y="201.0" font-size="12" text-anchor="start" fill="#1f2328">舊版兩支</text>
+<text x="582" y="219.5" font-size="12" text-anchor="start" fill="#1f2328">　已被新版取代、停用</text>
+<text x="18" y="410" font-size="13" text-anchor="start" fill="#1f2328" font-weight="700">每一類都寫三欄，不寫一個勾：</text>
+<rect x="18" y="424" width="724" height="26" rx="2" fill="rgba(31,35,40,.07)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="26" y="442" font-size="12" text-anchor="start" fill="#1f2328" font-weight="700">功能類別</text>
+<text x="198" y="442" font-size="12" text-anchor="start" fill="#1f2328" font-weight="700">已經驗證</text>
+<text x="428" y="442" font-size="12" text-anchor="start" fill="#1f2328" font-weight="700">還沒驗證（誠實寫）</text>
+<text x="658" y="442" font-size="12" text-anchor="start" fill="#1f2328" font-weight="700">優先序</text>
+<rect x="18" y="450" width="724" height="82" rx="2" fill="none" stroke="#1f2328" stroke-width="1.3"/>
+<line x1="190" y1="424" x2="190" y2="532" stroke="#1f2328" stroke-width="0.8"/>
+<line x1="420" y1="424" x2="420" y2="532" stroke="#1f2328" stroke-width="0.8"/>
+<line x1="650" y1="424" x2="650" y2="532" stroke="#1f2328" stroke-width="0.8"/>
+<text x="26" y="472" font-size="12" text-anchor="start" fill="#1f2328">地址對機構</text>
+<text x="26" y="490" font-size="12" text-anchor="start" fill="#1f2328">（一級／國家／二級）</text>
+<text x="198" y="472" font-size="11.5" text-anchor="start" fill="#1f2328">一級整期跟舊系統只差 46 條</text>
+<text x="198" y="490" font-size="11.5" text-anchor="start" fill="#1f2328">（815,065／815,111）；</text>
+<text x="198" y="508" font-size="11.5" text-anchor="start" fill="#1f2328">國家、二級小樣本幾乎相同</text>
+<text x="428" y="472" font-size="11.5" text-anchor="start" fill="#1f2328">國家、二級沒整期比過；</text>
+<text x="428" y="490" font-size="11.5" text-anchor="start" fill="#1f2328">壓力測試 0 次；</text>
+<text x="428" y="508" font-size="11.5" text-anchor="start" fill="#1f2328">3 個已知問題待修</text>
+<text x="658" y="472" font-size="11.5" text-anchor="start" fill="#1f2328">最先做</text>
+<text x="18" y="562" font-size="12.5" text-anchor="start" fill="#b42318" font-weight="700">重點：「要先修」那 5 支，在程式自己的檢查裡全部是綠的。</text>
+<text x="18" y="590" font-size="10.5" text-anchor="start" fill="#57606a">來源：2026-11-17 進度報告的兩頁總表與五頁分類表（簡報自述），重畫時去掉人名；數字口徑見正文。</text>
+</svg>

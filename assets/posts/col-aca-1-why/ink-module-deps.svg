@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="960" viewBox="0 0 1240 960"><title>ACA src/ 套件依賴圖（由 import 敘述計算）</title><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker><marker id="arrred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker><marker id="tri" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#fff" stroke="#444"/></marker></defs><text x="20" y="30" font-size="15" text-anchor="start" font-weight="bold" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">ACA src/ 套件依賴圖 — 由 src/**/*.py 的 import 敘述計算（2026-10-13 origin/dev；箭頭上的數字＝import 行數）</text>
+<text x="20" y="50" font-size="11.5" text-anchor="start" font-weight="normal" fill="#555" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">三層：GUI（main_window）→ 框架（hyper_framework）→ 演算法庫（lib）。紅色虛線＝反向依賴。第三方套件改列在下方矩陣，避免交錯。</text>
+<rect x="20" y="70" width="1200" height="150" rx="10" fill="#eef5ff" stroke="#9db9e0" stroke-width="1.2"/>
+<text x="30" y="88" font-size="12" text-anchor="start" font-weight="bold" fill="#2a4d7f" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">main_window（GUI 層，81 檔 / 9,645 行）</text>
+<rect x="20" y="250" width="1200" height="200" rx="10" fill="#f3f0ff" stroke="#b3a6e0" stroke-width="1.2"/>
+<text x="30" y="268" font-size="12" text-anchor="start" font-weight="bold" fill="#4a3a8f" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">hyper_framework（框架層，68 檔 / 6,328 行）</text>
+<rect x="20" y="480" width="1200" height="200" rx="10" fill="#effaf0" stroke="#9fd0a6" stroke-width="1.2"/>
+<text x="30" y="498" font-size="12" text-anchor="start" font-weight="bold" fill="#2f6b3a" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">lib（演算法庫，74 檔 / 6,703 行）＋ extra_tools（7 檔 / 1,366 行）</text>
+<rect x="300" y="105" width="360" height="95" rx="6" fill="#fff" stroke="#444" stroke-width="1.2"/>
+<text x="480.0" y="133.66666666666666" font-size="11" text-anchor="middle" font-weight="bold" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">main_window.gui</text>
+<text x="480.0" y="148.66666666666666" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">主視窗 v1/v2、Module C/D/F/H Toplevel</text>
+<text x="480.0" y="163.66666666666666" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">區塊元件、treeview 相容層、功能持有者</text>
+<text x="480.0" y="178.66666666666666" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">（isd_py_framework_sdk 事件匯流排、infinity_treeview）</text>
+<rect x="740" y="120" width="200" height="65" rx="6" fill="#fff" stroke="#444" stroke-width="1.2"/>
+<text x="840.0" y="141.16666666666666" font-size="11" text-anchor="middle" font-weight="bold" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">main_window.config</text>
+<text x="840.0" y="156.16666666666666" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">下拉可用方法表</text>
+<text x="840.0" y="171.16666666666666" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">usable_methods_in_moduleDF_combo</text>
+<rect x="980" y="120" width="200" height="65" rx="6" fill="#fff" stroke="#444" stroke-width="1.2"/>
+<text x="1080.0" y="148.66666666666666" font-size="11" text-anchor="middle" font-weight="bold" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">main_window.core</text>
+<text x="1080.0" y="163.66666666666666" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">臨時物件、Excel 記錄器</text>
+<rect x="60" y="300" width="230" height="110" rx="6" fill="#fff" stroke="#444" stroke-width="1.2"/>
+<text x="175.0" y="328.6666666666667" font-size="11" text-anchor="middle" font-weight="bold" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">hyper_framework.api</text>
+<text x="175.0" y="343.6666666666667" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">Command 自動化框架</text>
+<text x="175.0" y="358.6666666666667" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">22 個 Command 類別、CommandFactory</text>
+<text x="175.0" y="373.6666666666667" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">AutomationRunner、WidgetManager</text>
+<text x="175.0" y="388.6666666666667" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">（pywin32 關彈窗）</text>
+<rect x="330" y="300" width="190" height="70" rx="6" fill="#fff" stroke="#444" stroke-width="1.2"/>
+<text x="425.0" y="323.6666666666667" font-size="11" text-anchor="middle" font-weight="bold" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">hyper_framework.events</text>
+<text x="425.0" y="338.6666666666667" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">26 個事件類別</text>
+<text x="425.0" y="353.6666666666667" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">OnFSMUpdate*、Module* 事件</text>
+<rect x="560" y="300" width="200" height="70" rx="6" fill="#fff" stroke="#444" stroke-width="1.2"/>
+<text x="660.0" y="323.6666666666667" font-size="11" text-anchor="middle" font-weight="bold" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">hyper_framework.FSM</text>
+<text x="660.0" y="338.6666666666667" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">WidgetBuilderFSM</text>
+<text x="660.0" y="353.6666666666667" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">NULL→INIT_SCENE→WITH_DF_LOADED</text>
+<rect x="800" y="300" width="160" height="70" rx="6" fill="#fff" stroke="#444" stroke-width="1.2"/>
+<text x="880.0" y="331.1666666666667" font-size="11" text-anchor="middle" font-weight="bold" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">data_manager</text>
+<text x="880.0" y="346.1666666666667" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">GlobalDFSingletonManager</text>
+<rect x="1000" y="300" width="180" height="70" rx="6" fill="#fff" stroke="#444" stroke-width="1.2"/>
+<text x="1090.0" y="331.1666666666667" font-size="11" text-anchor="middle" font-weight="bold" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">app_env_settings</text>
+<text x="1090.0" y="346.1666666666667" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">SingletonEnvManager</text>
+<rect x="330" y="390" width="190" height="50" rx="6" fill="#fff" stroke="#444" stroke-width="1.2"/>
+<text x="425.0" y="411.1666666666667" font-size="11" text-anchor="middle" font-weight="bold" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">llm_service</text>
+<text x="425.0" y="426.1666666666667" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">ChatGPT/Gemini Facade、QAProcessor</text>
+<rect x="560" y="390" width="200" height="50" rx="6" fill="#fff" stroke="#444" stroke-width="1.2"/>
+<text x="660.0" y="411.1666666666667" font-size="11" text-anchor="middle" font-weight="bold" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">unitest_structure</text>
+<text x="660.0" y="426.1666666666667" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">Excel 期望表核對</text>
+<rect x="800" y="390" width="380" height="50" rx="6" fill="#f7f7f7" stroke="#444" stroke-width="1.2"/>
+<text x="990.0" y="411.1666666666667" font-size="11" text-anchor="middle" font-weight="bold" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">gui_layout_scaling / path_manager / resources_management</text>
+<text x="990.0" y="426.1666666666667" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">（縮放 mixin、路徑、未使用的 GenericFactory/ObjectPool）</text>
+<rect x="60" y="530" width="260" height="85" rx="6" fill="#fff" stroke="#444" stroke-width="1.2"/>
+<text x="190.0" y="553.6666666666666" font-size="11" text-anchor="middle" font-weight="bold" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">lib.multi_condition_clean</text>
+<text x="190.0" y="568.6666666666666" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">EntireCompareTree（規則樹＋執行器）</text>
+<text x="190.0" y="583.6666666666666" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">PRISTree（二元限制樹）</text>
+<text x="190.0" y="598.6666666666666" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">ComparisonEngine（多進程）</text>
+<rect x="350" y="530" width="230" height="85" rx="6" fill="#fff" stroke="#444" stroke-width="1.2"/>
+<text x="465.0" y="553.6666666666666" font-size="11" text-anchor="middle" font-weight="bold" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">lib.processors_strategies</text>
+<text x="465.0" y="568.6666666666666" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">36 個 StrFunc_* 清理策略</text>
+<text x="465.0" y="583.6666666666666" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">比對函式、StrProcessorChain</text>
+<text x="465.0" y="598.6666666666666" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">ACTableType 旗標、MatchMode</text>
+<rect x="610" y="530" width="130" height="85" rx="6" fill="#fff" stroke="#444" stroke-width="1.2"/>
+<text x="675.0" y="568.6666666666666" font-size="11" text-anchor="middle" font-weight="bold" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">window_design_helper</text>
+<text x="675.0" y="583.6666666666666" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">Tk 版面小工具</text>
+<rect x="770" y="530" width="160" height="85" rx="6" fill="#fff" stroke="#444" stroke-width="1.2"/>
+<text x="850.0" y="561.1666666666666" font-size="11" text-anchor="middle" font-weight="bold" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">lib.sql_query_helper</text>
+<text x="850.0" y="576.1666666666666" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">DatabaseClient 工廠</text>
+<text x="850.0" y="591.1666666666666" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">TreeBilder（DB→樹）</text>
+<rect x="950" y="530" width="130" height="85" rx="6" fill="#fff" stroke="#444" stroke-width="1.2"/>
+<text x="1015.0" y="561.1666666666666" font-size="11" text-anchor="middle" font-weight="bold" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">sql_helper__tmp</text>
+<text x="1015.0" y="576.1666666666666" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">SQLAlchemy 批次</text>
+<text x="1015.0" y="591.1666666666666" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">上傳／更新／下載</text>
+<rect x="1100" y="530" width="110" height="85" rx="6" fill="#fff" stroke="#444" stroke-width="1.2"/>
+<text x="1155.0" y="553.6666666666666" font-size="11" text-anchor="middle" font-weight="bold" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">extra_tools.</text>
+<text x="1155.0" y="568.6666666666666" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">Org1Compare</text>
+<text x="1155.0" y="583.6666666666666" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">地址一級權控</text>
+<text x="1155.0" y="598.6666666666666" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">（工具型腳本）</text>
+<line x1="660" y1="138.25" x2="740" y2="152.5" stroke="#444" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="707.0" y="141.375" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#444" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">10</text>
+<line x1="660" y1="171.5" x2="980" y2="152.5" stroke="#444" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="923.0" y="152.3" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#444" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">2</text>
+<line x1="328.8" y1="200" x2="175.0" y2="300" stroke="#444" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="258.9" y="246.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#444" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">2</text>
+<line x1="408.0" y1="200" x2="387.0" y2="300" stroke="#444" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="404.5" y="246.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#444" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">11</text>
+<line x1="559.2" y1="200" x2="620.0" y2="300" stroke="#444" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="596.6" y="246.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#444" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">2</text>
+<line x1="642.0" y1="200" x2="1054.0" y2="300" stroke="#444" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="855.0" y="246.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#444" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">2</text>
+<line x1="700.0" y1="300" x2="588.0" y2="200" stroke="#c0392b" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arrred)"/>
+<text x="700" y="240" font-size="10" text-anchor="middle" font-weight="normal" fill="#c0392b" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">FSM→gui 2（框架回頭 import GUI 元件）</text>
+<line x1="290" y1="333.0" x2="330" y2="321.0" stroke="#444" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="317.0" y="323.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#444" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">6</text>
+<line x1="330" y1="352.5" x2="290" y2="382.5" stroke="#c0392b" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arrred)"/>
+<text x="300" y="372" font-size="10" text-anchor="start" font-weight="normal" fill="#c0392b" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">events→api 1</text>
+<line x1="760" y1="335.0" x2="800" y2="335.0" stroke="#444" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="787.0" y="331.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#444" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">1</text>
+<line x1="560" y1="335.0" x2="520" y2="335.0" stroke="#444" stroke-width="1.3" marker-end="url(#arr)"/>
+<line x1="501.0" y1="370" x2="1018.0" y2="300" stroke="#444" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M300,152.5 Q-24.0,341.25 112.0,530" stroke="#444" stroke-width="1.3" fill="none" marker-end="url(#arr)"/>
+<text x="98.0" y="337.25" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#444" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">1</text>
+<path d="M480.0,200 Q452.5,365.0 465.0,530" stroke="#444" stroke-width="1.3" fill="none" marker-end="url(#arr)"/>
+<text x="469.5" y="361.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#444" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">3</text>
+<path d="M523.2,200 Q639.1,365.0 675.0,530" stroke="#444" stroke-width="1.3" fill="none" marker-end="url(#arr)"/>
+<text x="626.1" y="361.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#444" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">5</text>
+<line x1="320" y1="572.5" x2="350" y2="572.5" stroke="#444" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="342.0" y="568.5" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#444" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">1</text>
+<path d="M818.0,615 Q517.0,685.0 216.0,615" stroke="#444" stroke-width="1.3" fill="none" marker-end="url(#arr)"/>
+<text x="524.0" y="646.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#444" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">4</text>
+<path d="M1133.0,615 Q707.0,725.0 281.0,615" stroke="#444" stroke-width="1.3" fill="none" marker-end="url(#arr)"/>
+<text x="714.0" y="666.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#444" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">5</text>
+<line x1="1100" y1="564.0" x2="1080" y2="564.0" stroke="#444" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="1097.0" y="560.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#444" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">3</text>
+<path d="M1177.0,615 Q1037.5,655.0 898.0,615" stroke="#444" stroke-width="1.3" fill="none" marker-end="url(#arr)"/>
+<text x="1044.5" y="631.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#444" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">1</text>
+<text x="20" y="705" font-size="12.5" text-anchor="start" font-weight="bold" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">第三方套件 import 行數矩陣（同一份掃描；空白＝0）</text>
+<text x="280" y="756" font-size="8.5" text-anchor="start" transform="rotate(-32 280,756)" fill="#333" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">isd_py_framework_sdk</text>
+<text x="342" y="756" font-size="8.5" text-anchor="start" transform="rotate(-32 342,756)" fill="#333" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">isd_str_sdk</text>
+<text x="404" y="756" font-size="8.5" text-anchor="start" transform="rotate(-32 404,756)" fill="#333" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">infinity_treeview</text>
+<text x="466" y="756" font-size="8.5" text-anchor="start" transform="rotate(-32 466,756)" fill="#333" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">tkinterdnd2</text>
+<text x="528" y="756" font-size="8.5" text-anchor="start" transform="rotate(-32 528,756)" fill="#333" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">win32*</text>
+<text x="590" y="756" font-size="8.5" text-anchor="start" transform="rotate(-32 590,756)" fill="#333" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">pandas</text>
+<text x="652" y="756" font-size="8.5" text-anchor="start" transform="rotate(-32 652,756)" fill="#333" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">rapidfuzz</text>
+<text x="714" y="756" font-size="8.5" text-anchor="start" transform="rotate(-32 714,756)" fill="#333" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">pyodbc</text>
+<text x="776" y="756" font-size="8.5" text-anchor="start" transform="rotate(-32 776,756)" fill="#333" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">sqlalchemy</text>
+<text x="838" y="756" font-size="8.5" text-anchor="start" transform="rotate(-32 838,756)" fill="#333" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">ntu_easy_llm</text>
+<text x="900" y="756" font-size="8.5" text-anchor="start" transform="rotate(-32 900,756)" fill="#333" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">openai/google</text>
+<text x="962" y="756" font-size="8.5" text-anchor="start" transform="rotate(-32 962,756)" fill="#333" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">sentence_transformers/sklearn/gensim</text>
+<text x="1024" y="756" font-size="8.5" text-anchor="start" transform="rotate(-32 1024,756)" fill="#333" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">psutil/pympler/matplotlib</text>
+<text x="1086" y="756" font-size="8.5" text-anchor="start" transform="rotate(-32 1086,756)" fill="#333" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">openpyxl</text>
+<text x="1148" y="756" font-size="8.5" text-anchor="start" transform="rotate(-32 1148,756)" fill="#333" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">dotenv/cryptography</text>
+<rect x="20" y="760" width="1180" height="17" rx="0" fill="#f1f1f1" stroke="#ddd" stroke-width="1.2"/>
+<text x="24" y="772" font-size="9.5" text-anchor="start" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">main_window.gui</text>
+<rect x="270" y="760" width="62" height="17" rx="0" fill="#4a86e8" stroke="#ddd" stroke-width="1.2"/>
+<text x="301.0" y="772" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">12</text>
+<rect x="332" y="760" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="363.0" y="772" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">3</text>
+<rect x="394" y="760" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="425.0" y="772" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">1</text>
+<rect x="456" y="760" width="62" height="17" rx="0" fill="#8fbcff" stroke="#ddd" stroke-width="1.2"/>
+<text x="487.0" y="772" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">6</text>
+<rect x="580" y="760" width="62" height="17" rx="0" fill="#4a86e8" stroke="#ddd" stroke-width="1.2"/>
+<text x="611.0" y="772" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">23</text>
+<rect x="1014" y="760" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="1045.0" y="772" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">1</text>
+<rect x="20" y="777" width="1180" height="17" rx="0" fill="#fff" stroke="#ddd" stroke-width="1.2"/>
+<text x="24" y="789" font-size="9.5" text-anchor="start" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">hyper_framework.api</text>
+<rect x="270" y="777" width="62" height="17" rx="0" fill="#4a86e8" stroke="#ddd" stroke-width="1.2"/>
+<text x="301.0" y="789" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">15</text>
+<rect x="456" y="777" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="487.0" y="789" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">1</text>
+<rect x="518" y="777" width="62" height="17" rx="0" fill="#8fbcff" stroke="#ddd" stroke-width="1.2"/>
+<text x="549.0" y="789" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">7</text>
+<rect x="20" y="794" width="1180" height="17" rx="0" fill="#f1f1f1" stroke="#ddd" stroke-width="1.2"/>
+<text x="24" y="806" font-size="9.5" text-anchor="start" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">hyper_framework.FSM/events/data_manager</text>
+<rect x="270" y="794" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="301.0" y="806" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">4</text>
+<rect x="580" y="794" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="611.0" y="806" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">3</text>
+<rect x="20" y="811" width="1180" height="17" rx="0" fill="#fff" stroke="#ddd" stroke-width="1.2"/>
+<text x="24" y="823" font-size="9.5" text-anchor="start" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">hyper_framework.llm_service</text>
+<rect x="270" y="811" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="301.0" y="823" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">1</text>
+<rect x="580" y="811" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="611.0" y="823" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">1</text>
+<rect x="828" y="811" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="859.0" y="823" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">1</text>
+<rect x="890" y="811" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="921.0" y="823" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">4</text>
+<rect x="1138" y="811" width="62" height="17" rx="0" fill="#8fbcff" stroke="#ddd" stroke-width="1.2"/>
+<text x="1169.0" y="823" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">8</text>
+<rect x="20" y="828" width="1180" height="17" rx="0" fill="#f1f1f1" stroke="#ddd" stroke-width="1.2"/>
+<text x="24" y="840" font-size="9.5" text-anchor="start" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">hyper_framework.unitest_structure</text>
+<rect x="580" y="828" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="611.0" y="840" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">1</text>
+<rect x="1076" y="828" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="1107.0" y="840" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">3</text>
+<rect x="20" y="845" width="1180" height="17" rx="0" fill="#fff" stroke="#ddd" stroke-width="1.2"/>
+<text x="24" y="857" font-size="9.5" text-anchor="start" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">lib.multi_condition_clean</text>
+<rect x="270" y="845" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="301.0" y="857" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">3</text>
+<rect x="332" y="845" width="62" height="17" rx="0" fill="#4a86e8" stroke="#ddd" stroke-width="1.2"/>
+<text x="363.0" y="857" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">18</text>
+<rect x="580" y="845" width="62" height="17" rx="0" fill="#8fbcff" stroke="#ddd" stroke-width="1.2"/>
+<text x="611.0" y="857" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">10</text>
+<rect x="642" y="845" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="673.0" y="857" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">2</text>
+<rect x="20" y="862" width="1180" height="17" rx="0" fill="#f1f1f1" stroke="#ddd" stroke-width="1.2"/>
+<text x="24" y="874" font-size="9.5" text-anchor="start" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">lib.processors_strategies</text>
+<rect x="270" y="862" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="301.0" y="874" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">3</text>
+<rect x="332" y="862" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="363.0" y="874" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">2</text>
+<rect x="580" y="862" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="611.0" y="874" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">4</text>
+<rect x="642" y="862" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="673.0" y="874" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">1</text>
+<rect x="952" y="862" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="983.0" y="874" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">3</text>
+<rect x="20" y="879" width="1180" height="17" rx="0" fill="#fff" stroke="#ddd" stroke-width="1.2"/>
+<text x="24" y="891" font-size="9.5" text-anchor="start" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">lib.sql_query_helper / sql_helper__tmp</text>
+<rect x="270" y="879" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="301.0" y="891" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">1</text>
+<rect x="580" y="879" width="62" height="17" rx="0" fill="#8fbcff" stroke="#ddd" stroke-width="1.2"/>
+<text x="611.0" y="891" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">5</text>
+<rect x="704" y="879" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="735.0" y="891" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">2</text>
+<rect x="766" y="879" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="797.0" y="891" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">4</text>
+<rect x="1138" y="879" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="1169.0" y="891" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">2</text>
+<rect x="20" y="896" width="1180" height="17" rx="0" fill="#f1f1f1" stroke="#ddd" stroke-width="1.2"/>
+<text x="24" y="908" font-size="9.5" text-anchor="start" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">lib.memory_monitor</text>
+<rect x="580" y="896" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="611.0" y="908" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">1</text>
+<rect x="1014" y="896" width="62" height="17" rx="0" fill="#8fbcff" stroke="#ddd" stroke-width="1.2"/>
+<text x="1045.0" y="908" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">7</text>
+<rect x="20" y="913" width="1180" height="17" rx="0" fill="#fff" stroke="#ddd" stroke-width="1.2"/>
+<text x="24" y="925" font-size="9.5" text-anchor="start" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">extra_tools.Org1Compare</text>
+<rect x="270" y="913" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="301.0" y="925" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">3</text>
+<rect x="332" y="913" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="363.0" y="925" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">1</text>
+<rect x="580" y="913" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="611.0" y="925" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">3</text>
+<rect x="704" y="913" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="735.0" y="925" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">2</text>
+<rect x="766" y="913" width="62" height="17" rx="0" fill="#cfe3ff" stroke="#ddd" stroke-width="1.2"/>
+<text x="797.0" y="925" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#222" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">2</text>
+<text x="20" y="950" font-size="10" text-anchor="start" font-weight="normal" fill="#777" font-family="Noto Sans CJK TC, Noto Sans TC, PingFang TC, Microsoft JhengHei, WenQuanYi Zen Hei, Arial, sans-serif">資料來源：以正規表示式掃描 src/ 的 `from src.… import` 與第三方 import（_deps.json／_third.json）。套件內部（同一子套件）的 import 不計；矩陣為每個套件對該第三方的 import 行數。</text></svg>

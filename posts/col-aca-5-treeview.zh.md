@@ -71,6 +71,21 @@ ACA 這邊的改動很小：三個 import 改指向一層相容 shim（`src/main
 
 還沒解的：`proj_specific_*` 還留在相容層，沒有搬到呼叫端；對外類別名要不要從舊名改成 `InfinityTable` 沒定；舊的 `exps/unlimited_treeview/` 檔案還在，等新版穩定再刪。
 
+## 2026-06 之後，ACA 這邊還剩什麼
+
+元件抽成 wheel 之後，值得把「留在 ACA 這邊的東西」逐項點一次，因為它們就是這次抽取的邊界：
+
+| 留下的 | 在哪裡 | 為什麼留 |
+|:--|:--|:--|
+| 相容層，133 行 | `src/main_window/gui/components/infinity_treeview_compat.py`（06-24 `afeaec8` 從 `exps/` 搬進 `src/`） | 兩個類別 `VirtualSimpleTreeView(InfinityTable)`、`VirtualSimpleTreeViewWithHeaderCheckbox(InfinityTable)`，保留舊名、舊的參數順序（`callback` 是第一個位置參數）、`.df`／`set_data`／`get_header_checkbox_state` 那一組舊方法名。docstring 自己寫明：「這一層刻意放在應用程式的原始碼樹裡，因為它是唯一的專案專屬黏合」 |
+| 每個欄位一個 callback | 同上，`set_header_checkbox_callback(header_name, cb)` 加一個 `_per_header_callbacks` 字典 | wheel 的 `HeaderCheckboxPlugin` 只有一個 `on_change`；ACA 的 FSM 要照欄名分流，分流邏輯留在這邊 |
+| `proj_specific_module_cg__update_data` | 同上，內部改呼叫 wheel 的純函式 `merge_edit_paired_columns(self.df, concat_df, prefix)` | 呼叫端（模組 C／G 的視窗）還在用這個名字；docstring 寫的下一步是「把這個呼叫搬進主視窗、呼叫端直接用 `InfinityTable`，然後刪掉這層」 |
+| 四個 import 點 | `main_window_v2.py`、`main_window_v2_temp_objects.py`、FSM 的 `tk_widget_builder_fsm_model_base.py`、相容層自己 | 全部指向相容層，沒有一個直接 import `infinity_treeview`。FSM 那一個就是[第 1 篇](post:col-aca-1-why)依賴圖上的紅色反向邊 |
+| 一行 requirements | `infinity-treeview @ https://…/release_0.2.0/…whl` | 用 GitHub release 的 wheel 網址釘版本，不進 PyPI |
+| 舊實驗 | `exps/unlimited_treeview/`（README、`core/`、`imgs/`、`infinity_custom_treeview.py`） | 等新版穩定再刪；到 2026-10 的最後一次合併還在 |
+
+一句話：wheel 裡是通用的表格，ACA 裡是 133 行的翻譯。這個邊界對不對，可以用一個問題檢查——「把 wheel 拿去另一個專案，需要帶走相容層的哪一行？」答案是零行，所以邊界畫對了；但反過來問「ACA 什麼時候可以刪掉相容層？」答案是要先改四個呼叫端與 FSM，而那條 FSM 反向邊從 2025-07 留到現在。
+
 ## 資深工程師會問
 
 **`ttk.Treeview` 本來就能顯示幾萬列，你確定需要自己畫？**

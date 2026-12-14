@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" width="900" height="260" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">After five parts: where design patterns sit in the three levels</title>
+<desc id="d">Three levels left to right: works — patterns are superfluous, sometimes an obstacle; works safely and reliably — the contribution is seams and ownership, but they do not handle failure for you; works without breaking the team — they gather changing knowledge in one place and give the team a shared vocabulary, and only at this level can they do harm (gathered in the wrong place, vocabulary only one person knows). Bottom line: understand them well enough to decide not to use them.</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="16" text-anchor="middle" fill="#1f2328" font-weight="700">After five parts: where design patterns sit in the three levels</text>
+<rect x="30" y="60" width="270" height="150" rx="6" fill="rgba(31,35,40,.05)" stroke="#57606a" stroke-width="1.3"/>
+<text x="165" y="90" font-size="13" text-anchor="middle" fill="#57606a" font-weight="700">1. Works</text>
+<text x="44" y="118" font-size="11.5" text-anchor="start" fill="#1f2328">superfluous, sometimes an obstacle</text>
+<line x1="300" y1="135" x2="315" y2="135" stroke="#57606a" stroke-width="1.3" marker-end="url(#ak)"/>
+<rect x="315" y="60" width="270" height="150" rx="6" fill="rgba(154,103,0,.07)" stroke="#9a6700" stroke-width="1.3"/>
+<text x="450" y="90" font-size="13" text-anchor="middle" fill="#9a6700" font-weight="700">2. Works safely and reliably</text>
+<text x="329" y="118" font-size="11.5" text-anchor="start" fill="#1f2328">seams (swap things to test) + ownership</text>
+<text x="329" y="134" font-size="11.5" text-anchor="start" fill="#1f2328">(who releases); does not handle failure for</text>
+<text x="329" y="150" font-size="11.5" text-anchor="start" fill="#1f2328">you</text>
+<line x1="585" y1="135" x2="600" y2="135" stroke="#57606a" stroke-width="1.3" marker-end="url(#ak)"/>
+<rect x="600" y="60" width="270" height="150" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="735" y="90" font-size="13" text-anchor="middle" fill="#2b5fd9" font-weight="700">3. Works without breaking the team</text>
+<text x="614" y="118" font-size="11.5" text-anchor="start" fill="#1f2328">changing knowledge in one place + shared</text>
+<text x="614" y="134" font-size="11.5" text-anchor="start" fill="#1f2328">vocabulary; the only level where they can</text>
+<text x="614" y="150" font-size="11.5" text-anchor="start" fill="#1f2328">do harm: wrong place, vocabulary one</text>
+<text x="614" y="166" font-size="11.5" text-anchor="start" fill="#1f2328">person knows</text>
+<text x="450" y="243" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="700">Know design patterns, and know them well enough to decide not to use them.</text>
+</svg>

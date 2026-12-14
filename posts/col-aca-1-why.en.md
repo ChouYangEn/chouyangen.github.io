@@ -33,6 +33,30 @@ ACA was the first project where I did this on purpose. The git history shows it 
 
 The events folder existing on day one says something honest: many of these patterns were not forced out by a requirement. I knew them and wanted to try them. What this series does is separate "wanted to try" from "actually needed".
 
+
+## Before the first commit: April to June 2025
+
+The git history starts on 17 June, but the decisions were not made that day. Going back through the weekly progress decks gives the prehistory:
+
+| Week | What was going on |
+|:--|:--|
+| 2025-05-06, 05-13 | Tool evaluation. Three off-the-shelf data-pipeline tools were tried: Spoon (Pentaho Data Integration), Kedro and KNIME, with a KNIME demo. The verdict was "Spoon not recommended", and the other two were not adopted either: all three make the user assemble the pipeline inside the tool, while what was needed here was matching rules that could be swapped as data, in a program that ships to colleagues who do not write code. So a framework layer would be written in-house; it was called Hyper Framework at the time. |
+| 2025-05-27 | The first design sketch: every job cut into five stages, input → pre-processing → core computation → post-processing → output, with only two types allowed between stages (a table, or a list of strings) and the computing units swapped through the Strategy pattern. The pain point was stated bluntly: each script went its own way, so first collect them into a library, then grow a GUI. |
+| 2025-06-03 | First division of labour into modules A to J (the v6 document): every module reads and writes Excel, SQL and DataFrames, can run stage by stage, and has checkpoints. |
+| 2025-06-24 | The five-layer diagram: a base layer (the deck calls it "the constitution": change it and everything follows), an extension layer ("the laws", where features grow), a bridge layer, a data layer, and the user interface; and the six steps of one request: request → command → ask the data layer → send data → return result → display. The progress estimate that week was "under 10%". |
+
+[![First GUI screenshot from the 24 June 2025 deck: an empty main window, a column of buttons on the left and four sections on the right with nothing loaded yet.](assets/posts/col-aca-1-why/shot-2025-06-first-gui.webp)](assets/posts/col-aca-1-why/shot-2025-06-first-gui.webp)
+
+A few decisions made then that never changed:
+
+- Python 3.11.12. The deck gives three reasons: pandas 2.2 support, PyInstaller 5.x supporting nothing newer than 3.11 (a single executable was a hard requirement), and known GIL behaviour.
+- The module split. The nine modules A to I (J is the base layer) kept their names from the 3 June document to the last commit; what changed was inside them.
+- Framework before features. The commit table above shows the result (the events folder exists on day one); here is its source: the 27 May sketch already says "LIB first, then GUI".
+
+The progress board of 2025-07-08 records per-module completion: A 22.62%, B 10.4%, C 66.77%, D 24.15% (with the note "parallel computation has problems"), H 10.25%. Pre-cleaning (C) taking shape first is no accident: it is the stage that depends least on the others, and it is the subject of the "thirty-six cleaning strategies" section below.
+
+[![Module progress board of 8 July 2025: A 22.62%, B 10.4%, C 66.77%, D 24.15%, H 10.25%.](assets/posts/col-aca-1-why/shot-2025-07-progress-board.webp)](assets/posts/col-aca-1-why/shot-2025-07-progress-board.webp)
+
 ## How big it is
 
 Numbers from the `dev` branch (2025-06-17 to the last merge on 2026-10-13):
@@ -48,6 +72,18 @@ Numbers from the `dev` branch (2025-06-17 to the last merge on 2026-10-13):
 
 The framework layer is a quarter of the code. That ratio is itself one of the topics of the next episodes.
 
+
+The figure below is the package dependency graph computed by scanning `from src.… import` statements under `src/` with a regular expression (`origin/dev` at 2026-10-13; imports inside the same sub-package are not counted; the number on an arrow is the count of import lines):
+
+[![Package dependency graph of ACA src: three layers top to bottom, main_window, hyper_framework, lib; black arrows are forward dependencies, red dashed lines are the two reverse edges, FSM importing GUI components and events importing api; below, a matrix of import-line counts per package against third-party packages.](assets/posts/col-aca-1-why/ink-module-deps.svg)](assets/posts/col-aca-1-why/ink-module-deps.svg)
+
+The direction of the three layers is broadly right: the GUI depends on the framework, the framework on the algorithm library, and not one line in `lib/` imports back into `main_window/`. But two red dashed lines point the wrong way, and both sit in the framework layer:
+
+- `hyper_framework/FSM/tk_widget_builder_fsm_model_base.py` imports `main_window.gui.components.infinity_treeview_compat` and `main_window.gui.core.main_window_v2_temp_objects`: in its "loaded" state the state machine has to build the table widget, and it simply reaches into the GUI layer for it.
+- `hyper_framework/events/UIEvents.py` imports `hyper_framework.api.APICaller.ICommand`: the automation events carry a Command object as a parameter, so the event layer now knows about the api layer.
+
+These two are technical debt, not design. The right shape is an FSM that takes a "how to build the table" factory as a parameter, and events that carry only a Command identifier. It was not done that way because each side had exactly one caller and the extra indirection looked redundant. The price was paid in 2026 when the table widget was extracted into its own package: the `infinity_treeview_compat` shim had to stay where it was so the FSM would not have to change.
+
 ## Four layers and four lines
 
 [![Architecture diagram of ACA in four layers: at the top the v2 main window, with ModuleButtonsProxy holding the button-unlock rules on the left and four ToggleSectionFrames each driven by a WidgetBuilderFSM on the right; in the middle one SingletonEventManager event bus; in the third layer the Toplevel windows of modules C/G, D/F and H and the automation framework with its JSON script, AutomationRunner, Command objects and WidgetManager; at the bottom the algorithm library with the EntireCompareTree rule-tree engine, the PRISTree constraint tree, the isd_str_sdk strategy table and the DataFrames held by GlobalDFSingletonManager. Dashed lines are events, solid lines are direct calls or injected callbacks.](assets/columns/aca/architecture.en.svg)](assets/columns/aca/architecture.en.svg)
@@ -60,6 +96,27 @@ Top to bottom: the main window, the event bus, the module windows plus the autom
 4. **[The table widget](post:col-aca-5-treeview)**: tens of thousands of rows that have to scroll smoothly in Tkinter; the first version stacked three mixins, a year later it was torn down and rewritten as a facade plus plugins.
 
 The last episode is the [summary table](post:col-aca-6-retro): for each line, what was chosen, why, what it costs in hindsight, and what I would do now.
+
+The series was written up in December 2026; each episode is dated back to the month its design took shape, so it can be read against the git history.
+
+## Thirty-six cleaning strategies, and their type guards
+
+Beyond the four lines there is one more block that is not a "line" but is used every day: the string strategies of pre-cleaning (module C). It belongs in this episode because it shows one habit of the project best: every small operation is made into a swappable object.
+
+[![Module C pre-cleaning window: a categorised list of cleaning strategies on the left, the chosen chain and its parameters on the right, and a before-and-after preview below, with sample data.](assets/posts/col-aca-1-why/shot-module-c-precleaning.webp)](assets/posts/col-aca-1-why/shot-module-c-precleaning.webp)
+
+`src/lib/processors_strategies/cleaning_module/str_processors.py` holds 36 `class StrFunc_*`, shown on screen in eight groups: no-op, simple string transforms, word reordering, keep-only filters, special-symbol removal, special replacements, word correction, and replacement through the authority table. The user picks a few in module C and orders them; `StrProcessorChain` applies them in sequence to the chosen column and writes the result into a new column whose name carries an `[EDIT]` prefix, leaving the original untouched.
+
+**The usual way** is a dict mapping names to functions, or simply a pandas `.str` chain. **My way** was one class per strategy, inheriting from `StrProcessorBase` (no parameter), `StrProcessorWithParamBase` (one parameter) or `StrProcessorWithListStrParam` / `StrProcessorWithListTupleStrParam` (list parameters), with two decorators in `base/processor_base.py` pinning the types:
+
+- `enforce_types(input_type, output_type)`: if the incoming `self.input_str` is not the declared type, or the return value is not, `raise TypeError` on the spot.
+- `enforce_types_with_pars_check(input_type, output_type, param_type)`: additionally checks the first parameter.
+
+Why: the strategies are arranged arbitrarily by the user on screen. The order of a `.str` chain is decided by whoever writes the code, and a mistake is found by that person; a chain assembled by a user fails with "the previous one returned a list, the next one assumed a str" only when execution reaches that row, and the message is pandas'. The type guards move the failure to the first row and name the strategy. The cost is one extra layer of class boilerplate per strategy; I have not measured the total over 36 of them, 【estimate】 two to three hundred lines.
+
+The same package has a group of strategies that select data through bit flags: `UnionLetterExcelACTableContext` is a singleton holding eight kinds of replacement tables, the eight values of `ACTableType(IntFlag)` (STOPWORD, SYMBOL, ENCODING, FOREIGN, COMPANY, SCHOOL, ORG, HOSPITAL) can be combined with `|`, and `get_data(mask)` returns the combined table; `StrFunc_ExcelACTable_UnionLetter_*` has one strategy per flag, plus `_ALLOrg` for `SCHOOL | ORG | HOSPITAL | COMPANY`. IntFlag fits well here: eight tables in any combination, and eight boolean parameters would be too long.
+
+But the same package also holds a counter-example that shows where type guards do not reach. `RuntimeMatchingController` in `utils.py` is an `Enum` (AllMatch, MatchBreak, ExactMatchBreak, FuzzyMatchBreak, ExactMetBreak, FuzzyMetBreak); `MatchSession.mode` is typed with it, and next to it sits the line `### FIXME: string compare will be slower than boolean flag ###`. Then eight places compare `….mode == "MatchBreak"`: an Enum member against a string, always False, so the "stop at first match" mode has never once taken effect, and nothing reports it. The FIXME worried that comparing strings would be slow; the real problem is that the comparison never matches at all. I only found it re-reading the code in 2026; it is in no commit message. The guards protect what goes in and out of a strategy; they do not protect state passed between strategies.
 
 ## How this series is written
 

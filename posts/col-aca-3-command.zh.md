@@ -21,6 +21,12 @@
 
 ## 一週長出來的框架
 
+先給一張全貌，再拆開講：
+
+[![Command 自動化框架總覽：左起腳本 JSON、CommandFactory 查 _COMMANDS_MAP、AutomationRunner 用 app.after 輪詢、WidgetManager 按名字找部件；下方列出全部 Command 類別與 Windows 相依，底部是五個 CommandAutomation 事件。](assets/posts/col-aca-3-command/ink-command-automation.svg)](assets/posts/col-aca-3-command/ink-command-automation.svg)
+
+那一週的規模，簡報上有數字（2025-08-19 的進度簡報，當時這一塊叫「Module J2：Auto-API」）：第一階段實驗 47 版、2,446 行、23 個檔案互動，標「成功」；第二階段 870 行、17 個檔案，「進行中」；第三階段「架構正式融入 ACA」還沒開始。同一頁把那一週的三項加總成 1,532 ＋ 2,446 ＋ 870 ＝ 4,848 行，旁邊寫著「破紀錄」。`git log -- src/hyper_framework/api` 在 `dev` 上一共 48 個 commit，其中 39 個落在 2025-08-20 到 08-26。數字放在這裡不是炫耀，是下面「STOP」那一段的對照組：一週 4,848 行，接進產品之後只再被四個 commit 碰過。
+
 [![自動化框架的 UML 類別圖：ICommand 介面有 execute 與靜態的 from_config；ITkWidgetCommand 持有一個 widget，底下是 FillText、InsertText、ClickButton、CheckboxSetting、OptionSelect、Scroll；非同步指令 WaitSecond、Login、GenerateFile、FindToplevel、ClickButtonAndHandlePopup 直接實作 ICommand，在 execute 裡啟動 multiprocessing.Process 再交給 runner.wait_for_async_result；輪詢指令 WaitForWidgetEnabled 與 WaitForEventTriggered 用 app.after 輪詢並直接設定 runner._is_waiting；CommandFactory 查 _COMMANDS_MAP 後呼叫 from_config；AutomationRunner 持有指令產生器與緊急佇列，發 CommandAutomation 系列事件，非同步結果交給 IAsyncResultHandler；WidgetManager 用靜態 dict 與 WeakValueDictionary 登記 widget。](assets/columns/aca/command-classes.svg)](assets/columns/aca/command-classes.svg)
 
 元件與它們的檔案：
@@ -45,11 +51,27 @@
 | 非同步，開子行程 | `wait_seconds`、`login`、`generate_file`、`find_toplevel`、`click_button_and_handle_popup` | `multiprocessing.Process` 加一個 `Manager().dict()` 當結果容器，交給 `runner.wait_for_async_result()` |
 | 輪詢，不開行程 | `wait_for_widget_enabled`、`wait_for_event_triggered` | 自己用 `app.after(100, …)` 每 100 毫秒檢查，逾時發 `CommandAutomationError` |
 
+上表的「十六種」是登記在 `_COMMANDS_MAP` 裡、腳本叫得到的。`APICaller.py` 裡實際的 Command 類別有 20 個，加上 `CommandBase.py` 的兩個基底是 22 個；把全部攤開，沒登記的那幾個比登記的更能說明這一週的狀態：
+
+| 狀態 | 類別 | 個數 |
+|:--|:--|--:|
+| 基底 | `ICommand`、`ITkWidgetCommand` | 2 |
+| 登記、同步 | `FillText`、`InsertText`、`FillSecretText`、`ClickButton`、`CheckboxSetting`、`OptionSelect`、`Scroll`、`SystemLog`（key 是 `log_message`）、`ForceCloseToplevel`（key 是 `close_window`） | 9 |
+| 登記、非同步（開行程） | `WaitSecond`、`Login`、`GenerateFile`、`FindToplevel`、`ClickButtonAndHandlePopup` | 5 |
+| 登記、輪詢 | `WaitForWidgetEnabled`、`WaitForEventTriggered` | 2 |
+| 寫了、沒登記 | `LogMessageCommand`（與 `SystemLog` 重複）、`InteractWithToplevelCommand` | 2 |
+| 標了 deprecated | `HandlePopupCommand`（docstring：「從 YAGNI 角度，他應該被刪除」） | 1 |
+| 空殼 | `TreeViewManipulatorCommand`（docstring：「暫時先不開發，但留下抽象介面」） | 1 |
+
+22 個裡 16 個能用、4 個不該在、2 個是介面。非同步那五個的 `target=` 全是 `@staticmethod`（`_perform_wait_static`、`_perform_login_static`、`_generate_file_static`、`_find_window_static`、`_handle_popup_static`）——這不是風格，是 Windows 的 `multiprocessing` 用 spawn 起子行程，target 必須是模組層級可以 pickle 的東西，bound method 帶著 Tk 物件過不去。再加上 `FindToplevel` 與 `ClickButtonAndHandlePopup` 靠 `win32gui.FindWindow`／`PostMessage(WM_CLOSE)` 關 `messagebox`，整個 `api/` 在 import 那一行就綁死 Windows；打包成執行檔時還得補 `multiprocessing.freeze_support()`，不然子行程會重新跑一次主程式。
+
 執行器的主迴圈是整個框架的心臟：
 
 [![AutomationRunner 主迴圈的流程圖：start_automation 進入 _run_next_command；先看 _task_queue 有沒有外部插入的任務，有就 pop 第一個交給 CommandFactory 建 command，沒有就從產生器取下一個，產生器耗盡時發 Finished 結束；拿到 command 後發 Start 並呼叫 execute；若 _is_waiting 不是 True 就發 Completed 並用 app.after 10 或 500 毫秒排下一次；若在等待，每 100 毫秒檢查子行程是否還活著，結束後查 _ASYNC_COMMAND_HANDLERS_MAP 呼叫 handler.handle，回 True 發 Completed 繼續，回 False 或任何例外發 Error 並停止。](assets/columns/aca/runner-loop.zh.svg)](assets/columns/aca/runner-loop.zh.svg)
 
 兩個模式：`RUN` 兩條指令間隔 10 毫秒，`DISPLAY` 間隔 500 毫秒讓人看得到畫面在動。整條流程不開第二條 Tkinter 執行緒，所有對 widget 的操作都在主迴圈裡，用 `after` 排程。這一點是對的，Tkinter 不允許跨執行緒碰 widget。
+
+**一般做法**是開一條背景執行緒跑腳本，碰 widget 的時候再 `after_idle` 丟回主執行緒。**我的做法**是整條流程都用 `app.after` 排程、不開第二條執行緒；等待（子行程還活著沒、widget 亮了沒、事件來了沒）全部是每 100 毫秒再排一次自己。兩種做法在 Tkinter 下都能跑，差別在出錯的方式：背景執行緒忘了丟回主執行緒，症狀是偶發的 `RuntimeError: main thread is not in main loop` 或無聲的畫面不更新，而且只在某些時序出現；`after` 鏈的錯是確定性的，一個 callback 丟例外就停在那一步、事件發 `CommandAutomationError`。代價是每一種「等」都要寫成一個會重新排程自己的小狀態機，而且執行器的程式會比一條 `for` 迴圈難讀——`_run_next_command` 一個方法裡有三個 `after` 出口（10 毫秒、500 毫秒、100 毫秒）。`AutomationRunner.py` 頂端同時 `import threading` 與 `import multiprocessing`，`_check_async_result` 用 `isinstance` 兩種都收，是為了留一條以後改成執行緒的路；那條路沒有走過。
 
 ## 幾個我現在還認為對的決定
 

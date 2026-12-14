@@ -68,6 +68,8 @@ What it leaves out should be stated just as plainly: no subscribing or unsubscri
 
 I used to treat a pattern as an answer. Now I treat it as a trade-off with a name: it spends some complexity to buy one kind of flexibility. I ask whether that flexibility is worth it before deciding to pay.
 
+[![Callers only know dispatch: a dict today, an event bus tomorrow if needed](assets/posts/tradeoff-not-perfection/ink-dispatch-seam.en.svg)](assets/posts/tradeoff-not-perfection/ink-dispatch-seam.en.svg)
+
 ## The four sides of a trade-off
 
 When I make a design decision now, I look at four things together:

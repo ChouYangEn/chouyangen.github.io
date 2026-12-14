@@ -62,6 +62,8 @@ Router 對外長得跟單一來源一模一樣，上層不需要知道底下有�
 - **能力是三態，不是布林**。`tools` 可以是「支援」「不支援」「不知道」。本機伺服器支不支援工具，取決於當下載入的是哪個模型，程式事先不可能知道。
 - **設定檔不准出現金鑰本身**。欄位名叫 `api_key`、`token` 這類的直接拒收；值長得像金鑰（`sk-…`、`ghp_…`、PEM 私鑰）也拒收，錯誤訊息只寫欄位路徑、不回顯值。這是盡力而為的比對，自訂格式的金鑰擋不到。
 
+[![備援只看錯誤的種類，不看狀態碼](assets/posts/col-ai-1-sdk/ink-error-router.zh.svg)](assets/posts/col-ai-1-sdk/ink-error-router.zh.svg)
+
 ## 三代 API 疊在同一個 repo 裡
 
 結果是同一個套件裡有三代東西並存：
@@ -73,6 +75,8 @@ Router 對外長得跟單一來源一模一樣，上層不需要知道底下有�
 | 第三代 | 設定檔 → adapter／router、CLI | adapter，共用第二代的轉換 | 同上，加上結束原因與警告 | 0.6 |
 
 舊的公開函式一個字都沒改，這是我對下游的承諾，也是代價：三代的能力**不對等**。網路搜尋、用同一個模型把舊對話壓成摘要、批次呼叫加快取，都只在第一代有；新路徑的 Gemini 走相容端點，原生才有的功能就沒了。同一個專案裡，Anthropic 的 `max_tokens` 預設值甚至有兩個（第二代 1024、第三代 4096），是演化留下的痕跡。
+
+[![三代 API 疊在同一個 repo 裡（0.1 → 0.6）](assets/posts/col-ai-1-sdk/ink-three-generations.zh.svg)](assets/posts/col-ai-1-sdk/ink-three-generations.zh.svg)
 
 ## 證據，和它的邊界
 

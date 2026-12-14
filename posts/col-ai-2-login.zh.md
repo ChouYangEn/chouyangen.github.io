@@ -49,6 +49,8 @@
 
 失敗的那一次比成功的還貴。這個數字後來在第三、第四篇會一再回來。
 
+[![沒有一行 OAuth：我的程式只驅動已登入的官方 CLI](assets/posts/col-ai-2-login/ink-subprocess-boundary.zh.svg)](assets/posts/col-ai-2-login/ink-subprocess-boundary.zh.svg)
+
 ## 隔離模式：缺一個旗標就拒絕跑
 
 0.4.0（2026-11-18）加了 `isolated=True`，目的是「一個乾淨的 Claude Code」：不讀使用者設定、不載 MCP、不載 slash 指令、關掉 WebFetch、在全新的空資料夾裡跑、跑完刪掉、環境變數改成白名單。

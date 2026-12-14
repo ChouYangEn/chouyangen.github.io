@@ -20,6 +20,8 @@ The conditions are ordinary: one home computer, one GPU, no fixed IP, and no wis
 
 Both routes live on the same gateway, and each key says whether encryption is required. The direct route needs nothing installed and works with any OpenAI-compatible tool; the encrypted route needs a local proxy or the SDK on the client.
 
+[![Three layers: tunnel, gateway, encrypted relay](assets/posts/local-llm-behind-a-tunnel/ink-three-layers.en.svg)](assets/posts/local-llm-behind-a-tunnel/ink-three-layers.en.svg)
+
 ## What it costs
 
 - **Encryption protects a bounded area.** A model must see plaintext to run, so the decryptor machine sees everything. When the gateway and the decryptor share one computer, encryption shields against the tunnel and the logs, not against that computer's owner. The gateway still sees metadata: which key, which model, token counts, and ciphertext size in 1 KiB blocks.
@@ -27,6 +29,8 @@ Both routes live on the same gateway, and each key says whether encryption is re
 - **Trust starts out of band.** The client pins the public key by the fingerprint the decryptor itself displays. Accepting the key the gateway offers means trusting the gateway.
 - **The tunnel has rules of its own.** Cloudflare answers 524 when a non-streaming request gets no response for about 100 seconds. The encrypted route therefore accepts the request first and lets the client poll, at the price of no true streaming. A quick tunnel's address changes on every start; a stable one needs a domain of your own.
 - **Every layer is one more thing to operate.** Encrypted mode brings three kinds of keys and a client plugin, and handing them over in the wrong order means no connection. In the [report on the first real-machine round](https://github.com/ChouYangEn/LocalLLMOutsiderProvider/blob/master-init/docs/FIELD_REPORT_2026-12.md), several of the incidents sit here.
+
+[![What each layer buys and what it costs](assets/posts/local-llm-behind-a-tunnel/ink-buy-and-pay.en.svg)](assets/posts/local-llm-behind-a-tunnel/ink-buy-and-pay.en.svg)
 
 ## Deploying when resources are limited
 

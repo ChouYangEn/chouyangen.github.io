@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 484" width="720" height="484" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">關係表長什麼樣：一個節點記上級、下級、聯盟，每條關係帶原因與年份</title>
+<desc id="d">左：節點物件的欄位——上級清單、下級清單、聯盟清單、名稱與代碼；右：幾種關係的範例列——分院、併校、拆校、聯盟、更名，機構名是編的。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f42c1"/></marker><marker id="au" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<text x="40" y="28" font-size="14" text-anchor="start" fill="#1f2328" font-weight="700">節點（Node）</text>
+<rect x="45" y="100" width="140" height="40" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<text x="115.0" y="114.975" font-size="10.5" text-anchor="middle" fill="#1f2328">self</text>
+<text x="115.0" y="129.975" font-size="10.5" text-anchor="middle" fill="#1f2328">名稱／代碼／中文名</text>
+<rect x="40" y="46" width="80" height="30" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.4"/>
+<text x="80.0" y="63.95" font-size="11" text-anchor="middle" fill="#2b5fd9">上級 s</text>
+<rect x="130" y="46" width="80" height="30" rx="6" fill="rgba(111,66,193,.08)" stroke="#6f42c1" stroke-width="1.4"/>
+<text x="170.0" y="63.95" font-size="11" text-anchor="middle" fill="#6f42c1">聯盟 s</text>
+<rect x="80" y="170" width="80" height="30" rx="6" fill="rgba(26,127,55,.10)" stroke="#1a7f37" stroke-width="1.4"/>
+<text x="120.0" y="187.95" font-size="11" text-anchor="middle" fill="#1a7f37">下級 s</text>
+<line x1="100" y1="100" x2="80" y2="76" stroke="#2b5fd9" stroke-width="1.4" marker-end="url(#ab)"/>
+<line x1="140" y1="100" x2="160" y2="76" stroke="#6f42c1" stroke-width="1.4" marker-end="url(#ap)"/>
+<line x1="115" y1="140" x2="118" y2="170" stroke="#1a7f37" stroke-width="1.4" marker-end="url(#ag)"/>
+<text x="40" y="228" font-size="10.5" text-anchor="start" fill="#57606a">每個清單都是 Node 的清單，</text>
+<text x="40" y="242" font-size="10.5" text-anchor="start" fill="#57606a">所以上下層可以一路走到底。</text>
+<text x="40" y="268" font-size="10" text-anchor="start" fill="#57606a" font-style="italic">2025-12-23 簡報的類別圖</text>
+<text x="250" y="28" font-size="14" text-anchor="start" fill="#1f2328" font-weight="700">範例列（機構名是編的）</text>
+<text x="250" y="52" font-size="10.5" text-anchor="start" fill="#57606a" font-weight="700">節點</text>
+<text x="340" y="52" font-size="10.5" text-anchor="start" fill="#57606a" font-weight="700">對方</text>
+<text x="430" y="52" font-size="10.5" text-anchor="start" fill="#57606a" font-weight="700">方向</text>
+<text x="500" y="52" font-size="10.5" text-anchor="start" fill="#57606a" font-weight="700">起</text>
+<text x="550" y="52" font-size="10.5" text-anchor="start" fill="#57606a" font-weight="700">訖</text>
+<text x="600" y="52" font-size="10.5" text-anchor="start" fill="#57606a" font-weight="700">原因</text>
+<text x="250" y="74" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-A</text>
+<text x="340" y="74" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">H-A</text>
+<text x="430" y="74" font-size="11" text-anchor="start" fill="#1f2328">↓</text>
+<text x="500" y="74" font-size="11" text-anchor="start" fill="#1f2328">2004</text>
+<text x="550" y="74" font-size="11" text-anchor="start" fill="#1f2328"></text>
+<text x="600" y="74" font-size="11" text-anchor="start" fill="#1f2328">附設醫院</text>
+<text x="250" y="96" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">H-A</text>
+<text x="340" y="96" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">H-A-S</text>
+<text x="430" y="96" font-size="11" text-anchor="start" fill="#1f2328">↓</text>
+<text x="500" y="96" font-size="11" text-anchor="start" fill="#1f2328">2004</text>
+<text x="550" y="96" font-size="11" text-anchor="start" fill="#1f2328"></text>
+<text x="600" y="96" font-size="11" text-anchor="start" fill="#1f2328">分院</text>
+<text x="250" y="118" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-B</text>
+<text x="340" y="118" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-BC</text>
+<text x="430" y="118" font-size="11" text-anchor="start" fill="#1f2328">→</text>
+<text x="500" y="118" font-size="11" text-anchor="start" fill="#1f2328">2022</text>
+<text x="550" y="118" font-size="11" text-anchor="start" fill="#1f2328"></text>
+<text x="600" y="118" font-size="11" text-anchor="start" fill="#1f2328">併校後新校名</text>
+<text x="250" y="140" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-C</text>
+<text x="340" y="140" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-BC</text>
+<text x="430" y="140" font-size="11" text-anchor="start" fill="#1f2328">→</text>
+<text x="500" y="140" font-size="11" text-anchor="start" fill="#1f2328">2022</text>
+<text x="550" y="140" font-size="11" text-anchor="start" fill="#1f2328"></text>
+<text x="600" y="140" font-size="11" text-anchor="start" fill="#1f2328">併校後新校名</text>
+<text x="250" y="162" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-D</text>
+<text x="340" y="162" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-D-I</text>
+<text x="430" y="162" font-size="11" text-anchor="start" fill="#1f2328">→</text>
+<text x="500" y="162" font-size="11" text-anchor="start" fill="#1f2328">1970</text>
+<text x="550" y="162" font-size="11" text-anchor="start" fill="#1f2328"></text>
+<text x="600" y="162" font-size="11" text-anchor="start" fill="#1f2328">拆校後新校</text>
+<text x="250" y="184" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-D</text>
+<text x="340" y="184" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-D-II</text>
+<text x="430" y="184" font-size="11" text-anchor="start" fill="#1f2328">→</text>
+<text x="500" y="184" font-size="11" text-anchor="start" fill="#1f2328">1970</text>
+<text x="550" y="184" font-size="11" text-anchor="start" fill="#1f2328"></text>
+<text x="600" y="184" font-size="11" text-anchor="start" fill="#1f2328">拆校後新校</text>
+<text x="250" y="206" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-E</text>
+<text x="340" y="206" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">V-1 (virtual)</text>
+<text x="430" y="206" font-size="11" text-anchor="start" fill="#1f2328">↔</text>
+<text x="500" y="206" font-size="11" text-anchor="start" fill="#1f2328">2016</text>
+<text x="550" y="206" font-size="11" text-anchor="start" fill="#1f2328">2024</text>
+<text x="600" y="206" font-size="11" text-anchor="start" fill="#1f2328">聯盟（虛擬節點）</text>
+<text x="250" y="228" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-F</text>
+<text x="340" y="228" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">V-1 (virtual)</text>
+<text x="430" y="228" font-size="11" text-anchor="start" fill="#1f2328">↔</text>
+<text x="500" y="228" font-size="11" text-anchor="start" fill="#1f2328">2016</text>
+<text x="550" y="228" font-size="11" text-anchor="start" fill="#1f2328">2024</text>
+<text x="600" y="228" font-size="11" text-anchor="start" fill="#1f2328">聯盟（虛擬節點）</text>
+<text x="250" y="250" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">H-G (old)</text>
+<text x="340" y="250" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">H-G (new)</text>
+<text x="430" y="250" font-size="11" text-anchor="start" fill="#1f2328">→</text>
+<text x="500" y="250" font-size="11" text-anchor="start" fill="#1f2328">2004</text>
+<text x="550" y="250" font-size="11" text-anchor="start" fill="#1f2328"></text>
+<text x="600" y="250" font-size="11" text-anchor="start" fill="#1f2328">更名</text>
+<text x="250" y="296" font-size="10.5" text-anchor="start" fill="#57606a">反向那一列（H-A 的上級是 U-A）也要有，查詢才不用繞；聯盟用一個虛擬節點，成員對它、它對成員。</text>
+<text x="40" y="340" font-size="11.5" text-anchor="start" fill="#1f2328">人填的是事實；程式只讀它。名稱變形表則只回答「這個字串屬於哪個代碼」，兩張表各管各的。</text>
+<text x="40" y="380" font-size="10.5" text-anchor="start" fill="#57606a">2026-01 提的是方案與三個最小實驗（一校人工分類 → 小規模演算法／AI 實驗 → 17 校對照）；關係表到 2026-11 做成平台上一支功能，</text>
+<text x="40" y="394" font-size="10.5" text-anchor="start" fill="#57606a">能匯入、驗循環與年份、畫唯讀的圖，沒有寫回資料庫的路。全機構上下層的資料庫改造還沒做。</text>
+<text x="40" y="452" font-size="10.5" text-anchor="start" fill="#b91c1c">沒解決的：併校、拆校的「年」要以哪個事件為準，各排名系統認定不同；虛擬節點誰來發代碼。</text>
+</svg>

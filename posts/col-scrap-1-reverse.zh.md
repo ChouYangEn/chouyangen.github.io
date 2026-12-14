@@ -12,6 +12,8 @@
 
 但問題來了：「邊界以內可以放心亂來」，常常被理解成「怎麼寫都行」。
 
+[![反向收斂：從兩側的坑往裡逼，逼出「合理的寫法」在哪](assets/posts/col-scrap-1-reverse/ink-boundary.zh.svg)](assets/posts/col-scrap-1-reverse/ink-boundary.zh.svg)
+
 ## 那為什麼要寫爛 code
 
 因為邊界只從正面講，永遠講不清楚。

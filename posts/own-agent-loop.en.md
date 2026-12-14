@@ -24,6 +24,8 @@ Every line in that sketch hides a policy. When is the work finished? What happen
 
 ## Four decisions a framework makes for you
 
+[![The loop is short; four decisions hide inside it](assets/posts/own-agent-loop/ink-loop-decisions.en.svg)](assets/posts/own-agent-loop/ink-loop-decisions.en.svg)
+
 ### When to stop
 
 "The model said it was done" is only one way a loop ends. There is also a step limit, a cost or time budget, a run of steps that make no progress, and an error that should not be retried. Each needs its own exit, and each exit needs to say *why* it stopped, because "gave up after 20 steps" and "finished" should never look the same to whoever reads the result.

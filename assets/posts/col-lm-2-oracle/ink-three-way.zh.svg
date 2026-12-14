@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">先把舊系統做成 CLI 當 oracle，再寫 Python CLI，第三步三方對照</title>
+<desc id="d">三個節點：舊系統 GUI（人按出來的真產出）、從同一份舊程式碼建出的 C# CLI（可大量自動跑）、新的 Python CLI；三條邊各是一次對照：GUI 對 C# CLI 證明 CLI 沒走偏、C# CLI 對 Python CLI 是大規模自動化比對、GUI 對 Python CLI 是最後的人工抽查</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#047857"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker></defs>
+<rect x="80" y="40" width="170" height="60" rx="10" fill="#eef2f7" stroke="#1c2430" stroke-width="1.2"/>
+<text x="165" y="66" font-size="13" fill="#1c2430" text-anchor="middle" font-weight="600">舊系統 GUI</text>
+<text x="90" y="86" font-size="10" fill="#4b5563" text-anchor="start">人按出來的真產出</text>
+<rect x="520" y="40" width="170" height="60" rx="10" fill="#dbe7ff" stroke="#1c2430" stroke-width="1.2"/>
+<text x="605" y="66" font-size="13" fill="#1c2430" text-anchor="middle" font-weight="600">C# CLI</text>
+<text x="530" y="86" font-size="10" fill="#4b5563" text-anchor="start">同一份舊程式碼建出來、跳過主程式</text>
+<rect x="300" y="210" width="170" height="60" rx="10" fill="#d9f3e6" stroke="#1c2430" stroke-width="1.2"/>
+<text x="385" y="236" font-size="13" fill="#1c2430" text-anchor="middle" font-weight="600">Python CLI</text>
+<text x="310" y="256" font-size="10" fill="#4b5563" text-anchor="start">新寫的</text>
+<line x1="250" y1="70" x2="518" y2="70" stroke="#4b5563" stroke-width="1.4" marker-end="url(#a-mute)"/>
+<line x1="518" y1="70" x2="250" y2="70" stroke="#4b5563" stroke-width="1.4" marker-end="url(#a-mute)"/>
+<text x="384" y="60" font-size="11.5" fill="#1c2430" text-anchor="middle" font-weight="600">① CLI 沒走偏嗎</text>
+<text x="384" y="90" font-size="10.5" fill="#4b5563" text-anchor="middle">同一組條件、同一份輸出</text>
+<line x1="560" y1="100" x2="430" y2="210" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#a-blue)"/>
+<line x1="430" y1="210" x2="560" y2="100" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#a-blue)"/>
+<text x="560" y="165" font-size="11.5" fill="#1d4ed8" text-anchor="middle" font-weight="600">② 大規模自動化對照</text>
+<text x="560" y="182" font-size="10.5" fill="#4b5563" text-anchor="middle">各種條件批次跑、逐格比</text>
+<line x1="150" y1="100" x2="320" y2="210" stroke="#4b5563" stroke-width="1.4" marker-end="url(#a-mute)" stroke-dasharray="4 3"/>
+<line x1="320" y1="210" x2="150" y2="100" stroke="#4b5563" stroke-width="1.4" marker-end="url(#a-mute)" stroke-dasharray="4 3"/>
+<text x="170" y="165" font-size="11.5" fill="#1c2430" text-anchor="middle" font-weight="600">③ 最後人工抽查</text>
+<text x="170" y="182" font-size="10.5" fill="#4b5563" text-anchor="middle">少量、看得懂的案例</text>
+<text x="20" y="310" font-size="11" fill="#4b5563" text-anchor="start">順序不能反：沒有 ① 之前，② 比出來的差異分不清是「新程式錯」還是「CLI 跟 GUI 本來就不一樣」。</text>
+</svg>

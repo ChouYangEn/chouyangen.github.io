@@ -111,6 +111,8 @@ def report(rows: list[dict], fmt: str) -> str:
 
 往下走，A 知道的越來越少，但「實際上會發生什麼」也越來越難從程式碼直接讀出來。這張表沒有哪一列是最好的。兩個類別在同一個檔裡、一起改、一起測，直接呼叫就是最好的解耦程度：零。
 
+[![解耦的手法排成一條階梯：往下 A 知道得越少，流程也越難直接讀出來](assets/posts/col-dpp-2-principles/ink-decoupling-ladder.zh.svg)](assets/posts/col-dpp-2-principles/ink-decoupling-ladder.zh.svg)
+
 ## MVC 與它的親戚
 
 MVC 是 Trygve Reenskaug 1979 年在 Xerox PARC 為 Smalltalk 提出的。它要拆開的知識是：**領域資料不該知道自己被怎麼顯示。** 之後的每一個變體，都是在重新分配「畫面狀態放哪裡」與「誰負責把模型的變化推到畫面上」。
@@ -129,6 +131,8 @@ MVC 是 Trygve Reenskaug 1979 年在 Xerox PARC 為 Smalltalk 提出的。它要
 - MVP（1990 年代 Taligent 提出，Martin Fowler 後來整理成 Passive View 與 Supervising Controller 兩種）與 MVVM（John Gossman 2005 年為 WPF 提出）的差別在更新機制：MVP 是 Presenter **命令** View 去改，MVVM 是 View **繫結**到 ViewModel 自己跟著變。有繫結機制的平台用 MVVM 比較省，沒有的硬做會寫出一個難除錯的自製繫結系統。
 - 這些架構是模式的**組合**，不是另一種模式。原始 MVC 裡，View 觀察 Model 是 Observer，View 與 Controller 的關係是 Strategy，巢狀的 View 是 Composite，這是 GoF 書裡自己的分析。
 - 最常見的實務問題不是選錯哪一個，而是邏輯全部流到最方便放的那一層，變成巨大的 Controller 或巨大的 ViewModel。架構只給了三個抽屜，沒說每個抽屜能放多少。
+
+[![MVC 一家：每個變體都在重新分配「畫面狀態放哪」與「誰把變化推到畫面」](assets/posts/col-dpp-2-principles/ink-mvc-family.zh.svg)](assets/posts/col-dpp-2-principles/ink-mvc-family.zh.svg)
 
 ## MVCC 是另一回事
 

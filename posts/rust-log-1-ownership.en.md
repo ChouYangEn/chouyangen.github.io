@@ -38,6 +38,8 @@ let b = a;          // ownership moves to b
 
 The analogy that worked for me is one from my own workflow: each piece of work belongs to exactly one owner at a time. A task is handed over (moved), or someone is allowed to look at it (borrowed), or one person at a time is allowed to change it (mutable borrow). Nobody edits a thing someone else is in the middle of editing. I had arrived at the same rules for parallel agents (see [One Worktree per Agent](post:one-worktree-per-agent)), just enforced by convention instead of by a compiler.
 
+[![Three moves of ownership: move, borrow, mutable borrow](assets/posts/rust-log-1-ownership/ink-ownership.en.svg)](assets/posts/rust-log-1-ownership/ink-ownership.en.svg)
+
 ## What I will do next
 
 - Finish the ownership exercises in Rustlings without reaching for `.clone()` as the first fix. Cloning is a valid choice, but I want it to be a choice.

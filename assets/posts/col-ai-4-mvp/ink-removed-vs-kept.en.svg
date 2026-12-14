@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Each removed mechanism, replaced by the dumbest thing that works</title>
+<desc id="d">Left column, six removed mechanisms: project registry, command registry, DAG with approval and frozen specs, scheduler with concurrency and budget, capability precheck, heartbeat and stuck detection; right column, the replacements: scan one folder level and any git repo is a project, a whitelist inside the template, no dependencies since one session is one task, a person clicks with the full command printed next to the button, the whitelist hard-coded in the template, process alive plus transcript still growing. Footer: the three things kept, template, a few git actions, a log folder; and what was still not added back after four weeks: DAG, registry, approval state machine.</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="18" text-anchor="middle" fill="#1f2328" font-weight="700">Each removed mechanism, replaced by the dumbest thing that works</text>
+<text x="140" y="70" font-size="13" text-anchor="middle" fill="#b91c1c" font-weight="700">Removed</text>
+<text x="610" y="70" font-size="13" text-anchor="middle" fill="#1a7f37" font-weight="700">Replaced by</text>
+<rect x="20" y="85" width="240" height="36" rx="6" fill="rgba(185,28,28,.07)" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="140" y="105.7" font-size="12" text-anchor="middle" fill="#1f2328">project registry</text>
+<line x1="260" y1="103" x2="320" y2="103" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<rect x="320" y="85" width="560" height="36" rx="6" fill="rgba(26,127,55,.08)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="600" y="105.7" font-size="12" text-anchor="middle" fill="#1f2328">scan one folder level; any git repo is a project</text>
+<rect x="20" y="131" width="240" height="36" rx="6" fill="rgba(185,28,28,.07)" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="140" y="151.7" font-size="12" text-anchor="middle" fill="#1f2328">command registry</text>
+<line x1="260" y1="149" x2="320" y2="149" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<rect x="320" y="131" width="560" height="36" rx="6" fill="rgba(26,127,55,.08)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="600" y="151.7" font-size="12" text-anchor="middle" fill="#1f2328">a whitelist inside the template</text>
+<rect x="20" y="177" width="240" height="36" rx="6" fill="rgba(185,28,28,.07)" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="140" y="197.7" font-size="12" text-anchor="middle" fill="#1f2328">DAG, approval, frozen spec</text>
+<line x1="260" y1="195" x2="320" y2="195" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<rect x="320" y="177" width="560" height="36" rx="6" fill="rgba(26,127,55,.08)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="600" y="197.7" font-size="12" text-anchor="middle" fill="#1f2328">no dependencies: one session is one task</text>
+<rect x="20" y="223" width="240" height="36" rx="6" fill="rgba(185,28,28,.07)" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="140" y="243.7" font-size="12" text-anchor="middle" fill="#1f2328">scheduler, concurrency, budget</text>
+<line x1="260" y1="241" x2="320" y2="241" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<rect x="320" y="223" width="560" height="36" rx="6" fill="rgba(26,127,55,.08)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="600" y="243.7" font-size="12" text-anchor="middle" fill="#1f2328">a person clicks; the full command is printed beside the button</text>
+<rect x="20" y="269" width="240" height="36" rx="6" fill="rgba(185,28,28,.07)" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="140" y="289.7" font-size="12" text-anchor="middle" fill="#1f2328">capability precheck</text>
+<line x1="260" y1="287" x2="320" y2="287" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<rect x="320" y="269" width="560" height="36" rx="6" fill="rgba(26,127,55,.08)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="600" y="289.7" font-size="12" text-anchor="middle" fill="#1f2328">whitelist hard-coded in the template</text>
+<rect x="20" y="315" width="240" height="36" rx="6" fill="rgba(185,28,28,.07)" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="140" y="335.7" font-size="12" text-anchor="middle" fill="#1f2328">heartbeat, stuck detection</text>
+<line x1="260" y1="333" x2="320" y2="333" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<rect x="320" y="315" width="560" height="36" rx="6" fill="rgba(26,127,55,.08)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="600" y="335.7" font-size="12" text-anchor="middle" fill="#1f2328">process alive + transcript still growing</text>
+<text x="20" y="385" font-size="12.5" text-anchor="start" fill="#1f2328" font-weight="700">Kept three things: templates, a few git actions, one log folder</text>
+<text x="20" y="410" font-size="12" text-anchor="start" fill="#57606a">Still not added back after four weeks and 68 notes: DAG, registry, approval state machine</text>
+<text x="20" y="435" font-size="12" text-anchor="start" fill="#2b5fd9">What grew instead: a permission hook that really judges, one answer per state, git clean-up done by code, a capacity gate</text>
+</svg>

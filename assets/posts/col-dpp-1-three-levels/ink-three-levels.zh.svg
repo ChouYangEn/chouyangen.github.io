@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">同一份程式要同時回答的三個問題</title>
+<desc id="d">三層由下往上疊：做到（給對的輸入出對的結果，靠會寫程式）、安全可靠地做到（輸入不對、服務掛掉、資源沒釋放時會怎樣，靠邊界、錯誤處理、可測）、團隊不會壞掉地做到（下一個人來改會不會改壞別處，靠結構：誰知道誰、誰可以不知道誰）。右側標示設計模式幾乎全部住在第三層，偶爾幫到第二層；在第一層它是多餘的。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="18" text-anchor="middle" fill="#1f2328" font-weight="700">同一份程式要同時回答的三個問題</text>
+<rect x="40" y="270" width="560" height="90" rx="6" fill="rgba(31,35,40,.05)" stroke="#57606a" stroke-width="1.3"/>
+<text x="56" y="296" font-size="14" text-anchor="start" fill="#57606a" font-weight="700">1. 做到</text>
+<text x="56" y="318" font-size="11.5" text-anchor="start" fill="#1f2328">給對的輸入，會不會出對的結果</text>
+<text x="56" y="336.1" font-size="11" text-anchor="start" fill="#57606a">靠：會寫程式（語法與演算法）</text>
+<rect x="40" y="165" width="560" height="90" rx="6" fill="rgba(154,103,0,.07)" stroke="#9a6700" stroke-width="1.3"/>
+<text x="56" y="191" font-size="14" text-anchor="start" fill="#9a6700" font-weight="700">2. 安全可靠地做到</text>
+<text x="56" y="213" font-size="11.5" text-anchor="start" fill="#1f2328">輸入不對、外部服務掛掉、資源沒釋放時會怎樣</text>
+<text x="56" y="231.1" font-size="11" text-anchor="start" fill="#57606a">靠：邊界、錯誤處理、可以測（對失敗的想像力）</text>
+<rect x="40" y="60" width="560" height="90" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="56" y="86" font-size="14" text-anchor="start" fill="#2b5fd9" font-weight="700">3. 團隊不會壞掉地做到</text>
+<text x="56" y="108" font-size="11.5" text-anchor="start" fill="#1f2328">下一個人來改，會不會把別的地方改壞</text>
+<text x="56" y="126.1" font-size="11" text-anchor="start" fill="#57606a">靠：結構——誰知道誰、誰可以不知道誰（對變動的想像力）</text>
+<line x1="620" y1="105" x2="650" y2="105" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="656" y="109" font-size="12" text-anchor="start" fill="#2b5fd9" font-weight="700">設計模式幾乎全住在這一層</text>
+<line x1="620" y1="210" x2="650" y2="210" stroke="#9a6700" stroke-width="1.3"/>
+<text x="656" y="214" font-size="12" text-anchor="start" fill="#9a6700">偶爾幫到這一層（接縫、所有權）</text>
+<line x1="620" y1="315" x2="650" y2="315" stroke="#57606a" stroke-width="1.3"/>
+<text x="656" y="319" font-size="12" text-anchor="start" fill="#57606a">在這一層它是多餘的</text>
+<text x="450" y="385" font-size="12" text-anchor="middle" fill="#57606a">三層不是依序做的三個階段，是同一份程式要同時回答的三個問題。</text>
+</svg>

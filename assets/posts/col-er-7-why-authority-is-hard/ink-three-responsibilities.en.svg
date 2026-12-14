@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 700" width="720" height="700" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">One authority table does three jobs: name→code, code→level, level→relation; after splitting, what can be automated and what always needs people</title>
+<desc id="d">Top: one authority row decides at once which code a spelling belongs to, which level that code sits on, and how that level relates to others, while &#x27;which sub-units to include&#x27; is an unwritten implicit rule; bottom: split into a name-variant table (history, rules, similarity, AI, people) and a relation table (facts only, always people); at the side, why the lossy intermediate table that flattened the dictionary into a binary constraint tree was frozen.</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f42c1"/></marker><marker id="au" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<text x="360" y="28" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="700">Top: today — one row answers three questions (names made up)</text>
+<text x="40" y="52" font-size="11" text-anchor="start" fill="#57606a" font-weight="700">term (string)</text>
+<text x="250" y="52" font-size="11" text-anchor="start" fill="#57606a" font-weight="700">code</text>
+<text x="310" y="52" font-size="11" text-anchor="start" fill="#57606a" font-weight="700">level</text>
+<text x="420" y="52" font-size="11" text-anchor="start" fill="#57606a" font-weight="700">relation / implicit rule</text>
+<text x="40" y="74" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">NATL X UNIV</text>
+<text x="250" y="74" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">X</text>
+<text x="310" y="74" font-size="11.5" text-anchor="start" fill="#2b5fd9">school</text>
+<text x="420" y="74" font-size="11.5" text-anchor="start" fill="#b45309">—</text>
+<text x="40" y="96" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">NATL X UNIV HOSP</text>
+<text x="250" y="96" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">X</text>
+<text x="310" y="96" font-size="11.5" text-anchor="start" fill="#2b5fd9">affiliated hospital</text>
+<text x="420" y="96" font-size="11.5" text-anchor="start" fill="#b45309">folded into school (sub-unit)</text>
+<text x="40" y="118" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">NATL X UNIV HOSP S BRANCH</text>
+<text x="250" y="118" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">X</text>
+<text x="310" y="118" font-size="11.5" text-anchor="start" fill="#2b5fd9">branch hospital</text>
+<text x="420" y="118" font-size="11.5" text-anchor="start" fill="#b45309">also folded in</text>
+<text x="40" y="140" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">INST OF Y, NATL X UNIV</text>
+<text x="250" y="140" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">X</text>
+<text x="310" y="140" font-size="11.5" text-anchor="start" fill="#2b5fd9">department</text>
+<text x="420" y="140" font-size="11.5" text-anchor="start" fill="#b45309">included; a neighbour&#x27;s departments are not</text>
+<rect x="32" y="38" width="656" height="130" rx="6" fill="none" stroke="#1f2328" stroke-width="1.2"/>
+<text x="40" y="190" font-size="12.5" text-anchor="start" fill="#1f2328" font-weight="700">① name → code</text>
+<text x="260" y="190" font-size="12.5" text-anchor="start" fill="#2b5fd9" font-weight="700">② code → level</text>
+<text x="480" y="190" font-size="12.5" text-anchor="start" fill="#b45309" font-weight="700">③ level → relation</text>
+<text x="40" y="212" font-size="10.5" text-anchor="start" fill="#57606a">Each year someone must remember which sub-units are included; when a relation changes, many rows move; algorithms see only strings, and there is no single way to ask an AI.</text>
+<line x1="360" y1="228" x2="360" y2="256" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<text x="360" y="276" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="700">Bottom: split into two tables with clear responsibilities</text>
+<rect x="40" y="290" width="310" height="250" rx="6" fill="rgba(26,127,55,.10)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="195" y="314" font-size="13.5" text-anchor="middle" fill="#1a7f37" font-weight="700">Name-variant table</text>
+<text x="56" y="336" font-size="11" text-anchor="start" fill="#1f2328">Each row answers only: which code does this string belong to</text>
+<text x="56" y="356" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">codes carry level: X / X-H / X-H-S</text>
+<text x="56" y="384" font-size="11.5" text-anchor="start" fill="#1f2328" font-weight="700">Automatable (in this order):</text>
+<text x="66" y="404" font-size="11" text-anchor="start" fill="#1f2328">1. prior answers (human → AI → legacy)</text>
+<text x="66" y="421" font-size="11" text-anchor="start" fill="#1f2328">2. rules (the term language)</text>
+<text x="66" y="438" font-size="11" text-anchor="start" fill="#1f2328">3. the similarity ladder</text>
+<text x="66" y="455" font-size="11" text-anchor="start" fill="#1f2328">4. AI choosing among candidates</text>
+<text x="66" y="472" font-size="11" text-anchor="start" fill="#1f2328">5. people, only for the remainder</text>
+<text x="56" y="510" font-size="10.5" text-anchor="start" fill="#57606a">A human &#x27;no&#x27; overrides any later stage&#x27;s match.</text>
+<rect x="370" y="290" width="310" height="250" rx="6" fill="rgba(180,83,9,.10)" stroke="#b45309" stroke-width="1.3"/>
+<text x="525" y="314" font-size="13.5" text-anchor="middle" fill="#b45309" font-weight="700">Relation table</text>
+<text x="386" y="336" font-size="11" text-anchor="start" fill="#1f2328">node → node, reason, start / end year</text>
+<text x="386" y="356" font-size="11" text-anchor="start" fill="#1f2328">parent / child / alliance / merger / split / rename</text>
+<text x="386" y="384" font-size="11.5" text-anchor="start" fill="#1f2328" font-weight="700">Always people:</text>
+<text x="396" y="404" font-size="10.5" text-anchor="start" fill="#1f2328">• mergers, splits and renames are facts, not computable from strings</text>
+<text x="396" y="421" font-size="10.5" text-anchor="start" fill="#1f2328">• one relation is entered once per year</text>
+<text x="396" y="438" font-size="10.5" text-anchor="start" fill="#1f2328">• programs read it and never guess it</text>
+<text x="396" y="455" font-size="10.5" text-anchor="start" fill="#1f2328">• 2,000+ institutions&#x27; hierarchy built by hand —</text>
+<text x="396" y="472" font-size="10.5" text-anchor="start" fill="#1f2328">• so first one school, then a 17-school trial</text>
+<text x="386" y="510" font-size="10.5" text-anchor="start" fill="#57606a">The gain: when a relation changes, only this table moves.</text>
+<rect x="40" y="556" width="640" height="124" rx="6" fill="rgba(185,28,28,.08)" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="56" y="578" font-size="12.5" text-anchor="start" fill="#b91c1c" font-weight="700">Counter-example: the version that flattened the dictionary into a binary constraint tree (built from 2025-10, frozen 2026-11)</text>
+<text x="56" y="600" font-size="11" text-anchor="start" fill="#1f2328">To fit the tree engine, the rule language&#x27;s word-boundary and wildcard symbols were stripped, leaving a lossy intermediate table.</text>
+<text x="56" y="618" font-size="11" text-anchor="start" fill="#1f2328">On 20,000 real rows: the tolerance stage over-matched 2,069 groups, 93% differently named institutions (94% on the full set); the stripped rules missed 291.</text>
+<text x="56" y="636" font-size="11" text-anchor="start" fill="#1f2328">The lesson is not &#x27;trees are bad&#x27; but that compressing three jobs into one table loses information in the representation itself. The main line moved to a rule core; the tree version is frozen with stated unfreeze conditions.</text>
+<text x="56" y="662" font-size="10.5" text-anchor="start" fill="#57606a">Nor was this a solo discovery: colleagues in the same period saw &#x27;data coupling&#x27; as the shared cause of poor algorithm and AI results.</text>
+</svg>

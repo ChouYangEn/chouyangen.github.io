@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 640" width="720" height="640" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">階梯的一段裡面發生的七件事：算分、留最高、查快取、問 AI、共識、雙邊移除、寫續跑點</title>
+<desc id="d">每一段對剩下的 A×B 用一個策略與門檻算分，每個 A 列留最高分，先查以排序後名稱對為鍵的判定快取，沒答過的 20 對一批問 AI，兩模型一致才採信，配到的從兩邊移除，最後寫下剩餘索引讓中斷可以續跑；下一段門檻更低、兩邊更小。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f42c1"/></marker><marker id="au" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<text x="360" y="28" font-size="16" text-anchor="middle" fill="#1f2328" font-weight="700">第 k 段（策略 s_k、門檻 t_k）</text>
+<rect x="40" y="52" width="640" height="60" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="56" y="76" font-size="13" text-anchor="start" fill="#1f2328" font-weight="700">① 對剩餘的 A × B 算分</text>
+<text x="56" y="96" font-size="11" text-anchor="start" fill="#1f2328">每段 O(|A|·|B|)；|A|、|B| 每段都在縮</text>
+<line x1="360" y1="112" x2="360" y2="124" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="40" y="124" width="640" height="60" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="56" y="148" font-size="13" text-anchor="start" fill="#1f2328" font-weight="700">② 分數 ≥ t_k 留下；每個 A 列只留最高分</text>
+<text x="56" y="168" font-size="11" text-anchor="start" fill="#1f2328">這一刀把 AI 題數從 N×M 壓到 ≤ |A|</text>
+<line x1="360" y1="184" x2="360" y2="196" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="40" y="196" width="640" height="60" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="56" y="220" font-size="13" text-anchor="start" fill="#2b5fd9" font-weight="700">③ 查判定快取</text>
+<text x="56" y="240" font-size="11" text-anchor="start" fill="#1f2328">鍵 = sorted(a, b)，誰先誰後都只問一次；是／否／不確定三張表</text>
+<line x1="360" y1="256" x2="360" y2="268" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="40" y="268" width="640" height="60" rx="6" fill="rgba(180,83,9,.10)" stroke="#b45309" stroke-width="1.3"/>
+<text x="56" y="292" font-size="13" text-anchor="start" fill="#b45309" font-weight="700">④ 沒答過的 20 對一批問 AI</text>
+<text x="56" y="312" font-size="11" text-anchor="start" fill="#1f2328">子進程跑，主程式不被擋住；原始回答另存 jsonl</text>
+<line x1="360" y1="328" x2="360" y2="340" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="40" y="340" width="640" height="60" rx="6" fill="rgba(180,83,9,.10)" stroke="#b45309" stroke-width="1.3"/>
+<text x="56" y="364" font-size="13" text-anchor="start" fill="#b45309" font-weight="700">⑤ 共識：兩個模型一致才採信</text>
+<text x="56" y="384" font-size="11" text-anchor="start" fill="#1f2328">不一致 → 不確定 → 交給人；答案寫回快取</text>
+<line x1="360" y1="400" x2="360" y2="412" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="40" y="412" width="640" height="60" rx="6" fill="rgba(26,127,55,.10)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="56" y="436" font-size="13" text-anchor="start" fill="#1a7f37" font-weight="700">⑥ 配到的從 A、B 同時移除</text>
+<text x="56" y="456" font-size="11" text-anchor="start" fill="#1f2328">一對一保證：一所學校只配一次</text>
+<line x1="360" y1="472" x2="360" y2="484" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="40" y="484" width="640" height="60" rx="6" fill="rgba(111,66,193,.08)" stroke="#6f42c1" stroke-width="1.3"/>
+<text x="56" y="508" font-size="13" text-anchor="start" fill="#6f42c1" font-weight="700">⑦ 寫 _payload.json（剩餘索引、段號）</text>
+<text x="56" y="528" font-size="11" text-anchor="start" fill="#1f2328">中斷可從這一段續跑；也是每段「配到幾筆、問了幾題」的紀錄點</text>
+<path d="M 680 540 C 710 540 710 80 680 80" fill="none" stroke="#57606a" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#au)"/>
+<text x="676" y="560" font-size="10" text-anchor="end" fill="#57606a">↑ 下一段：t 更低、兩邊更小</text>
+<text x="40" y="590" font-size="11.5" text-anchor="start" fill="#1f2328">20 段的門檻從 0.975 一路到 0.8；因為每段都把配到的拿掉，成本集中在前幾段。</text>
+<text x="40" y="610" font-size="11.5" text-anchor="start" fill="#57606a">快取連「否」一起存：一輪 19,118 次呼叫，重跑幾乎不再花錢（2025-12 量測）。</text>
+</svg>

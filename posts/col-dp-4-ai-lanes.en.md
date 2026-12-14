@@ -1,6 +1,6 @@
-The platform in the first three episodes has 1,634 commits on its main branch over five months (2026-07-02 to 12-02), of which 1,592 carry an AI co-author trailer, about 97%. That was counted with `git log` on the full repository on 12-02; the copy I had at hand while writing this cannot see the full history, so I could not count it again and am labelling it honestly as "the project's own inventory record".
+The platform in the first three episodes has 1,775 commits on its main branch as of 2026-12-11 (`git rev-list --count`), of which 1,721 carry an AI co-author trailer (read from the last lines of each commit message; a commit with the trailer twice counts once), about 97.0%. Counted on 12-02 it was 1,634 commits and 1,592 with the trailer; the share has stayed around 97% throughout.
 
-The number is easy to misread. It does not mean "AI did 97% of the work"; it only means an agent pressed commit 97% of the time. This episode is about the other half: how one person has to arrange things before daring to let that many commits be typed by someone else.
+The number is easy to misread. It does not mean "AI did 97% of the work"; it only means an agent pressed commit 97% of the time. My own wording is one sentence: **about 97% of commits carry an AI co-author trailer; the architecture, the trade-offs and the acceptance are mine.** This episode is about the other half: how one person has to arrange things before daring to let that many commits be typed by someone else.
 
 Scope first. The only Claude Code configuration in this repo is `CLAUDE.md` and one rule file under `.claude/rules/`. **There are no hooks, no skills and no subagent configuration.** Wrapping an agent platform as a Skill and generating a PreToolUse hook for each run is something I did in a different project, described in [Is less machinery enough?](post:col-ai-4-mvp). Here the tools are documents, git and validation scripts.
 
@@ -31,11 +31,11 @@ The document-ownership rule is one sentence, and the one I use most: **"If that 
 
 ## How decisions are kept
 
-**There are 59 decision records (ADRs)** (counted from the folder). By their status lines: 30 in effect, 18 partly landed or draft, 8 partly superseded or proposed, 2 direction, 1 superseded. So they cannot be called "59 rules in force"; 30 are in effect.
+**There are 65 decision records (ADRs)** (counted from the folder on the main branch, 2026-12-11; the numbering has gaps and renumberings, so files are what is counted, and one more sits on an unmerged branch). By their status lines: 33 in effect, 18 partly landed or draft, 8 partly superseded or proposed, 2 direction, 1 superseded, 1 trial. So they cannot be called "65 rules in force"; 33 are in effect.
 
 Two rules: content is only added, never rewritten, and a change means opening a new record; one that is not approved yet says in its status line "draft, takes effect only after the project lead has read it". An agent may draft; it cannot make a record take effect.
 
-**Spoken decisions are kept too.** My answers to agents' questions, in my original words, are numbered one by one in a decision log with a status and are not rewritten; ones that conflict with each other are listed separately for me to rule on. Questions not answered yet are collected in another file. So when the next session's agent asks the same question the answer can be found, and what it finds is the sentence I said, not some session's paraphrase.
+**Spoken decisions are kept too.** My answers to agents' questions, in my original words, are numbered one by one in a decision log with a status and are not rewritten; ones that conflict with each other are listed separately for me to rule on. Questions not answered yet are collected in another file. By December the log holds 234 numbered decisions (counted by number). So when the next session's agent asks the same question the answer can be found, and what it finds is the sentence I said, not some session's paraphrase.
 
 ## How work is handed out
 
@@ -73,12 +73,22 @@ Which model a package gets, and how much reasoning effort, also comes from a tab
 
 There is no CI and no test framework. What there is:
 
-- **95 validation scripts** (including the entry point, counted with `git ls-files`). One command runs them all.
+- **99 validation scripts** (including the entry point, counted with `find`, 2026-12-11). One command runs them all.
 - **A baseline.** The one archived on 2026-11-09 is 67 scripts, 5,279 checks passed, 1 failed (the project's inventory record). The rule is "the number of checks does not drop, and green does not turn red".
 - **Golden samples: 27 packages, 32 cases** (counted by parsing the comparison config), 23 regression and 9 faithful reproduction. Output before and after a refactor is compared by machine, cell by cell.
 - **Two lists.** Acceptance that a machine can run is in `VerifyList.json` (3 items, all passing at the last run); what needs a real key, a real model or a real browser is in `HumanTestList.md` (2 items pending, 0 tested).
 
-The record of the latest full validation (2026-12-01) is 75 green and 6 red out of 81 scripts, 5,990 checks passed; the record notes that those 6 were already red before an upgrade. I will not say "validation is all green".
+The latest full validation ran on 2026-12-11 in a Linux sandbox: 75 green and 23 red out of 98 scripts, 6,478 checks passed. The 23 red fall into three groups, all environmental: no database driver, colleagues' repos not cloned, a real database required; plus 3 timing checks of the background-process module and 15 environmental reds in the workflow validation. These are green on the production machine, but I do not have that machine's record for this run, so the sandbox numbers are what I write. I will not say "validation is all green".
+
+Two more things date from December. **A post-merge smoke test**: after every merge, run the pre-run checks of every feature once; one run caught a regression in 60 of 64 features, caused by a change to a shared parameter shape. **A final screening**: each of the 8 features that had been moved up was reviewed once and had one problem fixed, one of them an injection that spliced the table and database names straight into a SQL string (2026-12-08, on a branch not yet merged into main). All 8 were written by agents, and all 8 had passed their own validation scripts.
+
+[![The project scale table of 2026-10-22: commits, decision records, validation scripts, features](assets/posts/col-dp-4-ai-lanes/scale-table-2026-10-22.webp)](assets/posts/col-dp-4-ai-lanes/scale-table-2026-10-22.webp)
+
+*The scale table used to report to the project lead at the midpoint (2026-10-22; in Chinese): 682 commits (597 plus 85 merges), 41 decision records, 46 validation scripts. The deck's own figures, counted differently from the December numbers above (there was no baseline mechanism yet).*
+
+[![Bar chart of commits per week as of 2026-10-22](assets/posts/col-dp-4-ai-lanes/weekly-commits-2026-10-22.webp)](assets/posts/col-dp-4-ai-lanes/weekly-commits-2026-10-22.webp)
+
+*Commits per week from the same deck. From late July to mid October every week has tens to over a hundred; the weeks with four lanes in parallel are the highest.*
 
 Why gates matter more than the number of agents is something I wrote about [elsewhere](post:gates-over-agent-count). This project is that article's worked example, including the parts it has not achieved.
 
@@ -102,7 +112,7 @@ The evidence that review is not a formality is that it really sent things back. 
 - **The person is the bottleneck.** Only I merge, tag and review hard gates. That is deliberate, and it really is slow.
 - **No CI.** Validation depends on someone remembering to run it. That is a known gap.
 - **Documents drift.** In the workflow documentation the text says "ten lines", its summary table has 11 rows, and the registry actually has 18. One ADR still says "proposed" while the code already uses it. When citing, the code wins.
-- **6 validation scripts are red**, and they did not turn red just now.
+- **23 validation scripts are red in the sandbox**, all for environmental reasons; I did not keep the production machine's figure for that run.
 - `CLAUDE.md` is about 117 KB, paid once per session.
 
 ## Not verified yet
@@ -129,3 +139,5 @@ The whole validation runs before a merge and is compared with the baseline. That
 ## Where the series stands
 
 The four episodes add up to a platform still in its first stage: one machine, one node at a time, no CI. What I can defend is that every limit is written in the repo rather than left for someone else to discover. The overall thinking on directing agents is collected in [How I direct coding agents](post:how-i-direct-coding-agents).
+
+When I went back over the project in 2026-12 I added four more episodes, digging into the layers these four left out: [The life of a job](post:col-dp-5-job-platform), [The two write paths](post:col-dp-7-write-paths), [Human review is a page of the platform](post:col-dp-8-human-check) and [Moving old programs without CI](post:col-dp-9-parity).

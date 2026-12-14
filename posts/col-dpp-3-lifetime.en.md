@@ -27,6 +27,8 @@ How each language thinks about pointers:
 
 The difference in one sentence: **in C++ the risk is a reference outliving its object; in GC languages the risk is an object outliving what you think.** The first crashes. The second slowly eats memory and does work it should not be doing.
 
+[![C++ risk: the reference outlives the object. GC risk: the object outlives what you assumed](assets/posts/col-dpp-3-lifetime/ink-release-models.en.svg)](assets/posts/col-dpp-3-lifetime/ink-release-models.en.svg)
+
 ## Observer: the one most likely to go wrong
 
 Observer's structure is "the subject holds a list of observers". What kind of reference that list holds decides how it breaks.
@@ -429,6 +431,8 @@ For every line in the class diagram, ask three more things:
 3. In this language, is the consequence of "forgetting to handle it" a crash, a leak, or quietly doing the wrong thing?
 
 The answers change the code directly, as in every section above. That is also why translating a pattern implementation line by line from one language into another so often yields something with the right shape and a hole in its behaviour.
+
+[![Before drawing a pattern, ask three things about every line in the class diagram](assets/posts/col-dpp-3-lifetime/ink-own-or-know.en.svg)](assets/posts/col-dpp-3-lifetime/ink-own-or-know.en.svg)
 
 ## What was verified and what was not
 

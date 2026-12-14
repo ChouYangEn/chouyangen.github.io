@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">沒有一行 OAuth：我的程式只驅動已登入的官方 CLI</title>
+<desc id="d">三個框由左到右：我的套件 ask()，用 subprocess 開子行程，只做兩件事——決定旗標與整理環境變數（預設 subscription 會拿掉 API 金鑰與導向別家的變數，只留訂閱用的那一個）、解析輸出並從字裡猜錯誤；中間是官方 CLI（claude -p、codex exec --json、copilot -p），憑證由它保管與刷新；右邊是供應商。虛線框出我的程式碰不到的範圍：憑證檔只做 exists() 判斷，不打開、不解析。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="17.5" text-anchor="middle" fill="#1f2328" font-weight="700">沒有一行 OAuth：我的程式只驅動已登入的官方 CLI</text>
+<rect x="20" y="80" width="240" height="130" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="140" y="120.4" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="700">我的套件：ask()</text>
+<text x="140" y="138.4" font-size="12" text-anchor="middle" fill="#1f2328">subprocess 開子行程</text>
+<text x="140" y="156.4" font-size="12" text-anchor="middle" fill="#1f2328">決定旗標、整理環境變數</text>
+<text x="140" y="174.4" font-size="12" text-anchor="middle" fill="#1f2328">解析輸出；錯誤從字裡猜（regex）</text>
+<text x="20" y="232" font-size="11" text-anchor="start" fill="#2b5fd9">auth=&quot;subscription&quot;：拿掉</text>
+<text x="20" y="247" font-size="11" text-anchor="start" fill="#2b5fd9">ANTHROPIC_API_KEY、Bedrock／Vertex／自訂</text>
+<text x="20" y="262" font-size="11" text-anchor="start" fill="#2b5fd9">base URL 的變數</text>
+<rect x="340" y="90" width="240" height="120" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="460" y="125.4" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="700">官方 CLI（已登入）</text>
+<text x="460" y="143.4" font-size="12" text-anchor="middle" fill="#1f2328">claude -p（stdin）</text>
+<text x="460" y="161.4" font-size="12" text-anchor="middle" fill="#1f2328">codex exec --json（stdin）</text>
+<text x="460" y="179.4" font-size="12" text-anchor="middle" fill="#1f2328">copilot -p … -s（命令列）</text>
+<rect x="660" y="110" width="220" height="80" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="770" y="145.4" font-size="12" text-anchor="middle" fill="#1f2328" font-weight="700">供應商</text>
+<text x="770" y="161.4" font-size="12" text-anchor="middle" fill="#1f2328">計費看的是子行程的環境變數</text>
+<line x1="260" y1="130" x2="340" y2="130" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<line x1="340" y1="170" x2="260" y2="170" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<text x="300" y="121" font-size="9.5" text-anchor="middle" fill="#57606a">argv / env / stdin</text>
+<text x="300" y="186" font-size="9.5" text-anchor="middle" fill="#57606a">stdout / exit</text>
+<line x1="580" y1="150" x2="660" y2="150" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)" marker-start="url(#aks)"/>
+<rect x="330" y="240" width="560" height="80" rx="6" fill="none" stroke="#b91c1c" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="345" y="265" font-size="12" text-anchor="start" fill="#b91c1c" font-weight="700">憑證檔：由官方程式保管、刷新</text>
+<text x="345" y="285" font-size="11.5" text-anchor="start" fill="#b91c1c">我只做 .exists()，不打開、不解析</text>
+<text x="345" y="305" font-size="11.5" text-anchor="start" fill="#b91c1c">沒有 PKCE、沒有 device code、沒有刷新 token</text>
+<line x1="460" y1="210" x2="460" y2="240" stroke="#b91c1c" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="20" y="300" font-size="11.5" text-anchor="start" fill="#57606a">回來的只有輸出與結束碼</text>
+<text x="450" y="370" font-size="12" text-anchor="middle" fill="#57606a">Claude 那支在我的機器跑過；Codex、Copilot 照文件寫，verified_with_real_cli: False</text>
+</svg>

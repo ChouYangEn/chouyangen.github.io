@@ -40,6 +40,9 @@ Infinity Treeview 走的是第四條。這條路在舊元件裡就有：程式�
 
 整個表格的狀態只有一個 `start_index`。開表時建好 `visible_rows × 欄數` 個 `Label`，之後捲輪往下一格，就是 `start_index + 1`，然後 `refresh()` 把 `df.iloc[start_index + i]` 的值寫進第 i 列的那幾個 `Label`。元件數量跟資料有幾列完全無關。
 
+
+這個「元件數量固定」的想法，第一次寫下來是在 2025-07-08 的進度簡報，比第一個 commit 早三天。那一頁拿內建的 `ttk.Treeview` 當對照：內建的「100% copy，浪費記憶體」，新做的「只 copy 10～100 筆，原始資料多大都一樣」；另外列了四項內建沒有的：header 可以拖欄寬、`df` 與 list of list 兩種資料直接餵、以及三個 hook：`pre_init`、`post_init`、`override_destroy`。07-11 的 commit 訊息「Try Build Virtual Render Treeview, Use 10 Object To Display 20 Items」是第一個實驗：十個 `Label` 物件顯示二十筆資料，捲動時換內容不換物件。這三個 hook 的名字現在已經不在了，但它們是下面 `before_*`／`after_*` 管線的前身：當時只有「建之前、建之後、銷毀時」三個固定點，現在是每個動作都有一對。
+
 捲軸也是自己接的。Tk 的捲軸只懂「目前看到全體的幾分之幾」，所以拖到 0.37 的位置就換算成 `int(0.37 × N)` 當新的 `start_index`，反過來每次捲完再用 `start_index / N` 把捲軸的滑塊放回對的位置。
 
 名字裡的 Infinity 其實有兩層意思。第一層是列數沒有上限。第二層是**環狀捲動**：打開 `infinity_scroll`，捲到最後一列再往下會回到第 0 列；再打開 `head_tail_connect`，視窗跨過尾端時，畫面上半是最後幾列、下半接著第 0 列。這時同一筆資料可能在畫面上出現兩次，所以左邊可以打開一條索引欄（`show_index=True`），一眼看出哪兩列其實是同一筆。

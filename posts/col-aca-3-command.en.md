@@ -21,6 +21,12 @@ Why this was wanted is written nowhere in the repository. The most likely motive
 
 ## A framework grown in one week
 
+The whole picture first, then the parts:
+
+[![Overview of the Command automation framework: from the left, the JSON script, CommandFactory looking up _COMMANDS_MAP, AutomationRunner polling with app.after, WidgetManager finding widgets by name; below, every Command class and the Windows dependencies; at the bottom the five CommandAutomation events.](assets/posts/col-aca-3-command/ink-command-automation.svg)](assets/posts/col-aca-3-command/ink-command-automation.svg)
+
+The scale of that week has numbers in the progress deck of 2025-08-19 (the block was called "Module J2: Auto-API" then): phase one, 47 versions, 2,446 lines, 23 files touched, marked "success"; phase two, 870 lines, 17 files, "in progress"; phase three, "integrate the structure into ACA proper", not started. The same page sums the week's three items as 1,532 + 2,446 + 870 = 4,848 lines, with "a record" written next to it. `git log -- src/hyper_framework/api` on `dev` shows 48 commits in total, 39 of them between 2025-08-20 and 08-26. The numbers are here not as a boast but as the control group for the "STOP" section below: 4,848 lines in one week, and after integration into the product only four more commits ever touched it.
+
 [![UML class diagram of the automation framework: the ICommand interface has execute and a static from_config; ITkWidgetCommand holds one widget, with FillText, InsertText, ClickButton, CheckboxSetting, OptionSelect and Scroll below it; the asynchronous commands WaitSecond, Login, GenerateFile, FindToplevel and ClickButtonAndHandlePopup implement ICommand directly, start a multiprocessing.Process in execute and hand it to runner.wait_for_async_result; the polling commands WaitForWidgetEnabled and WaitForEventTriggered poll with app.after and set runner._is_waiting themselves; CommandFactory looks up _COMMANDS_MAP and calls from_config; AutomationRunner holds the command generator and an urgent queue, emits the CommandAutomation events and hands async results to an IAsyncResultHandler; WidgetManager registers widgets in a static dict and a WeakValueDictionary.](assets/columns/aca/command-classes.svg)](assets/columns/aca/command-classes.svg)
 
 The parts and their files:
@@ -45,11 +51,27 @@ The sixteen commands fall into three groups:
 | asynchronous, spawn a process | `wait_seconds`, `login`, `generate_file`, `find_toplevel`, `click_button_and_handle_popup` | a `multiprocessing.Process` plus a `Manager().dict()` as result container, handed to `runner.wait_for_async_result()` |
 | polling, no process | `wait_for_widget_enabled`, `wait_for_event_triggered` | check every 100 ms with their own `app.after(100, …)`, emit `CommandAutomationError` on timeout |
 
+The "sixteen" in the table above are the ones registered in `_COMMANDS_MAP`, the ones a script can name. `APICaller.py` actually holds 20 Command classes, 22 with the two bases in `CommandBase.py`; laid out in full, the unregistered ones say more about the state of that week than the registered ones:
+
+| Status | Classes | Count |
+|:--|:--|--:|
+| base | `ICommand`, `ITkWidgetCommand` | 2 |
+| registered, synchronous | `FillText`, `InsertText`, `FillSecretText`, `ClickButton`, `CheckboxSetting`, `OptionSelect`, `Scroll`, `SystemLog` (key `log_message`), `ForceCloseToplevel` (key `close_window`) | 9 |
+| registered, asynchronous (spawns a process) | `WaitSecond`, `Login`, `GenerateFile`, `FindToplevel`, `ClickButtonAndHandlePopup` | 5 |
+| registered, polling | `WaitForWidgetEnabled`, `WaitForEventTriggered` | 2 |
+| written, not registered | `LogMessageCommand` (duplicate of `SystemLog`), `InteractWithToplevelCommand` | 2 |
+| marked deprecated | `HandlePopupCommand` (docstring: "from a YAGNI point of view it should be deleted") | 1 |
+| empty shell | `TreeViewManipulatorCommand` (docstring: "not developed for now, but the abstract interface is kept") | 1 |
+
+Of the 22, 16 are usable, 4 should not be there, 2 are interfaces. The `target=` of the five async commands is a `@staticmethod` in every case (`_perform_wait_static`, `_perform_login_static`, `_generate_file_static`, `_find_window_static`, `_handle_popup_static`). That is not style: on Windows `multiprocessing` starts children by spawn, so the target has to be something module-level and picklable, and a bound method dragging a Tk object along will not go through. Add `FindToplevel` and `ClickButtonAndHandlePopup` closing a `messagebox` through `win32gui.FindWindow` / `PostMessage(WM_CLOSE)`, and the whole of `api/` is tied to Windows at the import line; packaged as an executable it also needs `multiprocessing.freeze_support()`, or each child re-runs the main program.
+
 The runner's main loop is the heart of the framework:
 
 [![Flowchart of the AutomationRunner main loop: start_automation enters _run_next_command; first check whether _task_queue holds an externally added task, if so pop the first and let CommandFactory build the command, otherwise take the next from the generator, and when the generator is exhausted emit Finished and stop; with a command in hand emit Start and call execute; if _is_waiting is not True emit Completed and schedule the next run with app.after 10 or 500 ms; if waiting, check every 100 ms whether the subprocess is alive, then look up _ASYNC_COMMAND_HANDLERS_MAP and call handler.handle, where True emits Completed and continues while False or any exception emits Error and stops.](assets/columns/aca/runner-loop.en.svg)](assets/columns/aca/runner-loop.en.svg)
 
 Two modes: `RUN` leaves 10 ms between commands, `DISPLAY` leaves 500 ms so a person can watch the screen move. The whole flow opens no second Tkinter thread; every widget operation happens on the main loop, scheduled with `after`. That part is right: Tkinter does not allow widgets to be touched from another thread.
+
+**The usual way** is a background thread that runs the script and hops back to the main thread with `after_idle` whenever it touches a widget. **My way** was to schedule the whole flow with `app.after` and open no second thread; every wait (is the child process still alive, has the widget been enabled, has the event arrived) re-schedules itself every 100 ms. Both run under Tkinter; they differ in how they fail. A background thread that forgets to hop back produces an occasional `RuntimeError: main thread is not in main loop`, or a screen that silently does not update, and only under certain timings; a failure in an `after` chain is deterministic, one callback raises and the run stops at that step with a `CommandAutomationError`. The cost is that every kind of "wait" has to be written as a small self-rescheduling state machine, and the runner reads worse than a `for` loop: `_run_next_command` has three `after` exits in one method (10 ms, 500 ms, 100 ms). `AutomationRunner.py` imports both `threading` and `multiprocessing` at the top, and `_check_async_result` accepts either through `isinstance`, to leave a road open for switching to threads later; that road was never taken.
 
 ## Decisions I still think were right
 

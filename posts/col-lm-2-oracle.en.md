@@ -20,6 +20,20 @@ The thing I needed is called a test oracle: a "correct answer" that can be produ
 | Use the existing Web API as the reference | Already there, callable from code | Patents only; calls the metric functions directly and skips the orchestration; advanced filters return empty values; and it may not have kept up with later changes |
 | Add a headless command-line tool that goes through the same run entry point as the screens | Same code path as the screens for the computation; zero changes to old analyses | Building the target and the filters is a rewrite that mirrors the screen logic, so it can drift when the screens change |
 
+## Where the decision came from
+
+In the second week of the inventory I found that an old Web API / command-line interface still existed, with Swagger; what colleagues called "the API" was this. It was the first time I saw that the old system's computation could be invoked without going through the screens. The development plan changed to three tasks as a result: task one, pull the screens' computation out to the command line, on the same engine (the C# command line); task two, the Python version (the Python command line); task three, verify that "the screens, the C# command line and the Python command line produce the same", with large-scale automated tests. Command-line development went on a new branch, because the old program's working directory held 358 uncommitted files (Git graph screenshot, the deck's own statement) and could not be touched directly.
+
+![The Git graph of the old program's repository: 358 uncommitted files in the working directory, command-line tool development on a new branch](assets/posts/col-lm-2-oracle/git-graph.webp)
+
+*The Git graph from the deck of 2026-07-14.*
+
+The design of the three-way verification: the screen export is the anchor, the C# command line is the reference answer that can be re-run automatically, the Python command line is the thing under test; the three are compared pairwise, and any disagreement must be attributable to one side.
+
+[![Three-way verification: screen export, C# command line, Python command line, compared pairwise](assets/posts/col-lm-2-oracle/ink-three-way.en.svg)](assets/posts/col-lm-2-oracle/ink-three-way.en.svg)
+
+The rest of this episode is task one and half of task two; the first pair of task three (screens against the C# command line), as "Not yet verified" says, is a design with no record. The idea of "first make the old system a tool a program can call, then use it as the reference answer" was done once more later on the new platform, as the cell-by-cell comparison every ported feature has to pass ([episode nine of another series](post:col-dp-9-parity)); whether the two are one continuous line the decks do not say, and I treat it as the second implementation of the same idea.
+
 ## The decision and why
 
 I took the third, and demoted the Web API to a second opinion.

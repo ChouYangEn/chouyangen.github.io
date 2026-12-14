@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">The loop is short; four decisions hide inside it</title>
+<desc id="d">A ring: call the model, parse the reply, is it the final answer, run the tool, feed the result back as an observation. Four annotations on the ring: when to stop (not only a step limit, and every exit must say why), what shape a reply must have (schema is the first gate not the only one), what to do with errors (which go back to the model, which are handled in code), and how long the model should think (it can differ per step).</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="19" text-anchor="middle" fill="#1f2328" font-weight="700">The loop is short; four decisions hide inside it</text>
+<rect x="380" y="75" width="140" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="450" y="97.7" font-size="12" text-anchor="middle" fill="#1f2328">call model</text>
+<rect x="570" y="155" width="140" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="640" y="177.7" font-size="12" text-anchor="middle" fill="#1f2328">parse reply</text>
+<polygon points="640,290 715,320 640,350 565,320" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3" stroke-linejoin="round"/>
+<text x="640" y="324.2" font-size="12" text-anchor="middle" fill="#1f2328">final answer?</text>
+<rect x="380" y="380" width="140" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="450" y="402.7" font-size="12" text-anchor="middle" fill="#1f2328">run tool</text>
+<rect x="190" y="230" width="140" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="260" y="252.7" font-size="12" text-anchor="middle" fill="#1f2328">feed result back</text>
+<line x1="520" y1="95" x2="600" y2="160" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<line x1="640" y1="195" x2="640" y2="290" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<line x1="600" y1="340" x2="520" y2="400" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<line x1="380" y1="400" x2="300" y2="270" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<line x1="300" y1="230" x2="380" y2="110" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<line x1="715" y1="320" x2="790" y2="320" stroke="#1a7f37" stroke-width="1.3" marker-end="url(#ag)"/>
+<text x="755" y="312" font-size="11" text-anchor="middle" fill="#1a7f37">return</text>
+<text x="590" y="372" font-size="10" text-anchor="middle" fill="#b91c1c">may fail</text>
+<text x="70" y="70" font-size="13" text-anchor="start" fill="#2b5fd9" font-weight="700">① When to stop</text>
+<text x="70" y="88" font-size="11" text-anchor="start" fill="#57606a">not only a step limit: budget, no</text>
+<text x="70" y="103" font-size="11" text-anchor="start" fill="#57606a">progress, non-retryable errors</text>
+<text x="70" y="118" font-size="11" text-anchor="start" fill="#57606a">every exit must say why it stopped</text>
+<text x="660" y="70" font-size="13" text-anchor="start" fill="#2b5fd9" font-weight="700">③ What shape a reply must have</text>
+<text x="660" y="88" font-size="11" text-anchor="start" fill="#57606a">schema validation removes a class of</text>
+<text x="660" y="103" font-size="11" text-anchor="start" fill="#57606a">parse failures</text>
+<text x="660" y="118" font-size="11" text-anchor="start" fill="#57606a">whether the content is right is</text>
+<text x="660" y="133" font-size="11" text-anchor="start" fill="#57606a">another gate</text>
+<text x="660" y="400" font-size="13" text-anchor="start" fill="#2b5fd9" font-weight="700">② What to do with errors</text>
+<text x="660" y="418" font-size="11" text-anchor="start" fill="#57606a">which go back to the model as</text>
+<text x="660" y="433" font-size="11" text-anchor="start" fill="#57606a">observations, how many retries</text>
+<text x="660" y="448" font-size="11" text-anchor="start" fill="#57606a">which are handled in code</text>
+<text x="70" y="400" font-size="13" text-anchor="start" fill="#2b5fd9" font-weight="700">④ How long to think</text>
+<text x="70" y="418" font-size="11" text-anchor="start" fill="#57606a">more for planning and the final check</text>
+<text x="70" y="433" font-size="11" text-anchor="start" fill="#57606a">less for picking the next tool</text>
+<line x1="250" y1="125" x2="380" y2="100" stroke="#2b5fd9" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1="760" y1="150" x2="712" y2="170" stroke="#2b5fd9" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1="655" y1="445" x2="525" y2="410" stroke="#2b5fd9" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1="230" y1="395" x2="330" y2="300" stroke="#2b5fd9" stroke-width="1" stroke-dasharray="3 3"/>
+</svg>

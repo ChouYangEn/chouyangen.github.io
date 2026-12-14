@@ -44,6 +44,32 @@ I took the third, in this order: assign IDs, map dependencies, rescue the only c
 
 The most glaring cell in the dependency map: that most-depended-on shared library is referenced by 13 of the 17 package configuration files scanned, yet pinned to 5 different versions; another importer is referenced under a fake 99.x version number. So the first step of the migration, as I wrote it, is "unify the versions first".
 
+## How the inventory was done: three steps, and another case
+
+The six steps above are what was done this time. The method of the inventory itself can be reduced to three steps, and two months earlier I had used it once on another system.
+
+**Step one: one code per project.** The projects in 8 folders were numbered P01 to P13, with one register recording category (analysis body, data preparation, shared library), framework, .NET version, approximate line count, one-sentence responsibility, and whether still in use. From then on every deck and document could point at a P code instead of describing.
+
+**Step two: the dependency map draws only "who imports whom", never data flow.** Layered: analysis bodies on top, services in the middle, shared libraries at the bottom. Data flow is drawn separately; mixed into one diagram, it would answer two questions at once and neither clearly.
+
+![Layered dependency map: analysis bodies on top, services in the middle, shared libraries at the bottom, import relations only](assets/posts/col-lm-1-inventory/dep-graph.webp)
+
+*The dependency map from the deck of 2026-07-07. The most-depended-on shared library at bottom right was originally named after a person; here it carries a role name.*
+
+**Step three: one sequence diagram per major use case, six in all.** The order of calls between the person, the screens, the Web API and the database, one diagram per scenario. The dependency map gives the static structure; the sequence diagrams give who calls whom at run time; only together do they show which path is the main flow, and which analyses nobody actually reaches.
+
+![A UML sequence diagram of one use case: the order of calls between user, screens, Web API and database](assets/posts/col-lm-1-inventory/sequence.webp)
+
+*One of the six sequence diagrams. Table names are masked.*
+
+The inventory had one unexpected find: an old Web API / command-line interface still existed, with Swagger. It rewrote the development plan on the spot: instead of rewriting from the screens all the way down, three tasks — first turn the old system into a command-line tool, then write the Python version, then verify three ways. That is where the next episode starts.
+
+![The development plan of three tasks by four domains: C# command line, Python command line, three-way verification](assets/posts/col-lm-1-inventory/three-tasks.webp)
+
+*The development plan from the deck of 2026-07-21.*
+
+**Another case: 51 items, five levels.** In April and May of the same year I had done the same to a desktop matching tool I maintained myself, in a slightly different shape: 51 packages inventoried row by row, each with its parent folder, a one-sentence description, degree of need (five levels: essential, high, medium, low, not needed), estimated days with a risk multiplier, and current status; two dependency maps sorting things into five colours (architecture, tools, modules, projects, requirements); then extraction on the repository step by step under stage numbers, 17 stages, the last one "archive old projects". That time the code being inventoried was my own, so there was no rescue step and no document-checking step. The skeleton the two share is: IDs first, dependencies first, then the order. The step the second inventory added over the first — the documents were produced by AI, so every item is checked — exists because the second time the code was not mine.
+
 ## Consequences
 
 Gains:
@@ -62,7 +88,7 @@ Costs:
 
 - **"A fresh checkout would not build" is an inference, not a test.** The basis is that the compile lists point at files absent from version control; I never made a separate clone and actually built it.
 - The dependency map and the database matrix come from static parsing and a full scan. Dependencies decided only at run time are invisible to this method.
-- The line count excludes the sibling system; with it the total is about 190,000 lines.
+- The line count excludes the sibling system; with it the total is about 190,000 lines. Separately, the deck of 2026-07-07 says about 172,000 lines; that was the estimate of the first week of the inventory, while the 165,000 in the text was counted afterwards with a read-only script, so the two numbers are on different bases.
 - From 2026-08-06 the patent and paper modules were handed to the colleague taking over. Whether the work continued in this order afterwards cannot be seen from the repositories I hold.
 
 ## What a senior engineer would ask

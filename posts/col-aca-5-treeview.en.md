@@ -71,6 +71,21 @@ The change on ACA's side was small: three imports now point at a compatibility s
 
 Still open: `proj_specific_*` is still in the compat layer, not moved to the call site; whether the outward class name changes from the old one to `InfinityTable` is undecided; the old `exps/unlimited_treeview/` files are still there, to be deleted once the new version is proven.
 
+## What is left on ACA's side after 2026-06
+
+Once the widget became a wheel, it is worth listing item by item what stayed in ACA, because those items are the boundary of the extraction:
+
+| What stayed | Where | Why |
+|:--|:--|:--|
+| the compat layer, 133 lines | `src/main_window/gui/components/infinity_treeview_compat.py` (moved from `exps/` into `src/` on 06-24, `afeaec8`) | two classes, `VirtualSimpleTreeView(InfinityTable)` and `VirtualSimpleTreeViewWithHeaderCheckbox(InfinityTable)`, keeping the old names, the old argument order (`callback` is the first positional argument) and the old method names `.df` / `set_data` / `get_header_checkbox_state`. Its docstring says so itself: "this lives in the application source tree on purpose: it holds the only project-specific glue" |
+| one callback per column | same file, `set_header_checkbox_callback(header_name, cb)` plus a `_per_header_callbacks` dict | the wheel's `HeaderCheckboxPlugin` has a single `on_change`; ACA's FSM dispatches by column name, and that dispatch stays here |
+| `proj_specific_module_cg__update_data` | same file, now calling the wheel's pure function `merge_edit_paired_columns(self.df, concat_df, prefix)` | the callers (the module C/G windows) still use this name; the docstring names the next step: "move the `proj_specific_*` call into the orchestrator, use the wheel's `InfinityTable` API directly at the call sites, drop these shims" |
+| four import sites | `main_window_v2.py`, `main_window_v2_temp_objects.py`, the FSM's `tk_widget_builder_fsm_model_base.py`, and the compat layer itself | all point at the compat layer; none imports `infinity_treeview` directly. The FSM one is the red reverse edge on the dependency graph in [episode 1](post:col-aca-1-why) |
+| one line of requirements | `infinity-treeview @ https://…/release_0.2.0/…whl` | pinned to a GitHub release wheel URL, not on PyPI |
+| the old experiment | `exps/unlimited_treeview/` (README, `core/`, `imgs/`, `infinity_custom_treeview.py`) | to be deleted once the new version is proven; still there at the last merge in 2026-10 |
+
+In one sentence: the wheel holds the generic table, ACA holds 133 lines of translation. Whether that boundary is right can be checked with one question: "take the wheel to another project; which line of the compat layer has to come along?" The answer is none, so the boundary is in the right place. Asked the other way, "when can ACA delete the compat layer?", the answer is after changing four call sites and the FSM, and that FSM reverse edge has been there since 2025-07.
+
 ## Questions a senior engineer would ask
 
 **`ttk.Treeview` displays tens of thousands of rows already. Are you sure you needed your own?**

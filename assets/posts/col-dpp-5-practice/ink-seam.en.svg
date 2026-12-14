@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" width="900" height="320" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Where the seam is: version one hides it inside the function, version two puts it in the signature</title>
+<desc id="d">Left, version one: is_expired(token) calls the global singleton Clock().now() inside; tests must patch the class or add a test-only setter, and singleton state survives across tests. Right, version two: is_expired(token, now) takes the current time as a parameter; a test passes a time directly with no tooling; the outermost caller decides the time once and passes it down.</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="15.5" text-anchor="middle" fill="#1f2328" font-weight="700">Where the seam is: version one hides it inside the function, version two puts it in the signature</text>
+<rect x="30" y="55" width="400" height="220" rx="6" fill="none" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="46" y="82" font-size="13" text-anchor="start" fill="#b91c1c" font-weight="700">Version one: dependency hidden in the function</text>
+<rect x="46" y="98" width="368" height="56" rx="6" fill="rgba(185,28,28,.07)" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="56" y="116.925" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">is_expired(token)</text>
+<text x="56" y="136.925" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">↳ Clock().now()  (global singleton)</text>
+<text x="46" y="180" font-size="11" text-anchor="start" fill="#1f2328">· test must patch the class or add a test-only setter</text>
+<text x="46" y="200" font-size="11" text-anchor="start" fill="#1f2328">· the test now knows the implementation</text>
+<text x="46" y="220" font-size="11" text-anchor="start" fill="#1f2328">· singleton state survives across tests → order-dependent</text>
+<text x="46" y="240" font-size="11" text-anchor="start" fill="#1f2328">· the signature does not say it reads a clock</text>
+<rect x="470" y="55" width="400" height="220" rx="6" fill="none" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="486" y="82" font-size="13" text-anchor="start" fill="#1a7f37" font-weight="700">Version two: dependency in the signature</text>
+<rect x="486" y="98" width="368" height="56" rx="6" fill="rgba(26,127,55,.08)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="496" y="116.925" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">is_expired(token, now)</text>
+<text x="496" y="136.925" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">test: is_expired(token, t0 + 5min)</text>
+<text x="486" y="180" font-size="11" text-anchor="start" fill="#1f2328">· the seam is the parameter; no tooling needed</text>
+<text x="486" y="200" font-size="11" text-anchor="start" fill="#1f2328">· same input, same result</text>
+<text x="486" y="220" font-size="11" text-anchor="start" fill="#1f2328">· the outermost caller decides &quot;now&quot; once and passes it down</text>
+<text x="486" y="240" font-size="11" text-anchor="start" fill="#1f2328">· no pattern used</text>
+<text x="450" y="305" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="700">Use a pattern because you need a seam; using a pattern does not make code testable by itself.</text>
+</svg>

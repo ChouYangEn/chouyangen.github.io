@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" width="720" height="440" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">兩個被下游退回來的案例：變音字母折回、縮寫完全比對；修完各 8／8 與 14／14 通過</title>
+<desc id="d">左：UnionLetter 把 ü、ñ、ł、é 這類字母折回基本字母，外文校名與一般機構名各一組案例；右：AbbrevExactMatch 只在括號裡的縮寫與全名之間判相等，逗號、句點縮寫不算。名稱是編的。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f42c1"/></marker><marker id="au" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<text x="40" y="30" font-size="14" text-anchor="start" fill="#1f2328" font-weight="700">UnionLetter：變音折回（8／8）</text>
+<text x="40" y="52" font-size="10" text-anchor="start" fill="#57606a">入</text>
+<text x="62" y="52" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">Universität Nordbrücke</text>
+<text x="40" y="68" font-size="10" text-anchor="start" fill="#57606a">出</text>
+<text x="62" y="68" font-size="11.5" text-anchor="start" fill="#1a7f37" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">Universitat Nordbrucke</text>
+<text x="40" y="92" font-size="10" text-anchor="start" fill="#57606a">入</text>
+<text x="62" y="92" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">Università di Collina</text>
+<text x="40" y="108" font-size="10" text-anchor="start" fill="#57606a">出</text>
+<text x="62" y="108" font-size="11.5" text-anchor="start" fill="#1a7f37" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">Universita di Collina</text>
+<text x="40" y="132" font-size="10" text-anchor="start" fill="#57606a">入</text>
+<text x="62" y="132" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">Uniwersytet Północny</text>
+<text x="40" y="148" font-size="10" text-anchor="start" fill="#57606a">出</text>
+<text x="62" y="148" font-size="11.5" text-anchor="start" fill="#1a7f37" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">Uniwersytet Polnocny</text>
+<text x="40" y="172" font-size="10" text-anchor="start" fill="#57606a">入</text>
+<text x="62" y="172" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">Instituto Tecnológico del Río</text>
+<text x="40" y="188" font-size="10" text-anchor="start" fill="#57606a">出</text>
+<text x="62" y="188" font-size="11.5" text-anchor="start" fill="#1a7f37" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">Instituto Tecnologico del Rio</text>
+<text x="40" y="212" font-size="10" text-anchor="start" fill="#57606a">入</text>
+<text x="62" y="212" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">société médicale</text>
+<text x="40" y="228" font-size="10" text-anchor="start" fill="#57606a">出</text>
+<text x="62" y="228" font-size="11.5" text-anchor="start" fill="#1a7f37" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">society medical</text>
+<text x="40" y="258" font-size="10.5" text-anchor="start" fill="#57606a">最後一組不只折字母，還把同義的外文詞</text>
+<text x="40" y="272" font-size="10.5" text-anchor="start" fill="#57606a">對到英文（société → society）：那是另一張表。</text>
+<line x1="360" y1="24" x2="360" y2="420" stroke="#57606a" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="380" y="30" font-size="14" text-anchor="start" fill="#1f2328" font-weight="700">AbbrevExactMatch：括號縮寫才算（14／14）</text>
+<text x="380" y="56" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">&#x27;Alpha University (AU)&#x27;</text>
+<text x="380" y="70" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">  vs  &#x27;Alpha University&#x27;</text>
+<text x="690" y="63" font-size="11.5" text-anchor="end" fill="#1a7f37" font-weight="700">相等</text>
+<text x="380" y="96" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">&#x27;Alpha University&#x27;</text>
+<text x="380" y="110" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">  vs  &#x27;AU&#x27;</text>
+<text x="690" y="103" font-size="11.5" text-anchor="end" fill="#b91c1c" font-weight="700">不等</text>
+<text x="380" y="136" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">&#x27;AU&#x27;</text>
+<text x="380" y="150" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">  vs  &#x27;Alpha University (AU)&#x27;</text>
+<text x="690" y="143" font-size="11.5" text-anchor="end" fill="#1a7f37" font-weight="700">相等</text>
+<text x="380" y="176" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">&#x27;AU&#x27;</text>
+<text x="380" y="190" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">  vs  &#x27;Alpha University, AU&#x27;</text>
+<text x="690" y="183" font-size="11.5" text-anchor="end" fill="#b91c1c" font-weight="700">不等</text>
+<text x="380" y="216" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">&#x27;AU&#x27;</text>
+<text x="380" y="230" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">  vs  &#x27;Alpha University AU&#x27;</text>
+<text x="690" y="223" font-size="11.5" text-anchor="end" fill="#b91c1c" font-weight="700">不等</text>
+<text x="380" y="256" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">&#x27;The University of X&#x27;</text>
+<text x="380" y="270" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">  vs  &#x27;University X&#x27;</text>
+<text x="690" y="263" font-size="11.5" text-anchor="end" fill="#b91c1c" font-weight="700">不等</text>
+<text x="380" y="296" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">&#x27;Alpha University&#x27;</text>
+<text x="380" y="310" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">  vs  &#x27;A.U.&#x27;</text>
+<text x="690" y="303" font-size="11.5" text-anchor="end" fill="#b91c1c" font-weight="700">不等</text>
+<text x="380" y="342" font-size="10.5" text-anchor="start" fill="#57606a">規則只認「全名 (縮寫)」這個形狀；</text>
+<text x="380" y="356" font-size="10.5" text-anchor="start" fill="#57606a">其餘一律交給後面的模糊段，不在這裡猜。</text>
+<text x="360" y="428" font-size="10.5" text-anchor="middle" fill="#1f2328">兩個案例都先在舊版確認會失敗，再修、再與下游的補丁逐組對照，才發修訂版。</text>
+</svg>

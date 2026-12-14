@@ -45,6 +45,8 @@ With usage in hand, whether to fire the probe is a very small table:
 
 The first row is deliberately fail-open. The price is that when the endpoint is broken or the credential has expired, every trigger pays for one probe.
 
+[![Whether the resetter fires a probe: a very small table](assets/posts/col-ai-3-timer/ink-probe-decision.en.svg)](assets/posts/col-ai-3-timer/ink-probe-decision.en.svg)
+
 ## Why not just sleep
 
 "Wait a little when the reset is under 15 minutes away" sounds like one `sleep`. The catch is that it runs under the Windows Task Scheduler, where I gave the task a 5-minute execution limit. Sleeping 15 minutes gets it killed by the system.
@@ -56,6 +58,8 @@ So under the scheduler, waiting is done with "the next trigger", not with sleep:
 - Each time point gets a small extra window in the schedule: "repeat every 10 minutes for 30 minutes". A normal catch-up run that finds the work already done ends in under a second and calls no API.
 
 What this buys is not being killed. What it costs is complexity: rollback, repeated triggers and save-first all have to agree.
+
+[![Why not sleep: under a scheduler, waiting is done with the next trigger](assets/posts/col-ai-3-timer/ink-trigger-not-sleep.en.svg)](assets/posts/col-ai-3-timer/ink-trigger-not-sleep.en.svg)
 
 ## The resumer: send on time, and do not try to be clever
 

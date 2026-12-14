@@ -18,6 +18,8 @@ These are not three phases done in order. They are three questions the same code
 
 That is also why someone who has only worked at the first level finds patterns superfluous: at "it works", they are.
 
+[![Three questions the same code has to answer at once](assets/posts/col-dpp-1-three-levels/ink-three-levels.en.svg)](assets/posts/col-dpp-1-three-levels/ink-three-levels.en.svg)
+
 ## A function that works
 
 ```python
@@ -99,6 +101,8 @@ Read the table above backwards and you have most of the pattern catalogue:
 Every pattern is a trade: **one piece of knowledge removed, one level of indirection added.** Indirection is not free. With one more level, a reader has to jump once more to learn which code actually runs; the call stack is one frame deeper when debugging; "find all the code that will execute" turns from a search into an inference.
 
 So a pattern is not "the better way to write it". It is "a price worth paying when this piece of knowledge really will change". That conditional is the spine of the whole series.
+
+[![Every pattern is a trade: remove one piece of knowledge, pay one layer of indirection](assets/posts/col-dpp-1-three-levels/ink-knowledge-trade.en.svg)](assets/posts/col-dpp-1-three-levels/ink-knowledge-trade.en.svg)
 
 ## One revision: no pattern class used
 

@@ -82,6 +82,8 @@ def load_price(item_id):
 
 ## Wrap-up
 
+[![What the seven habits share: information not flowing](assets/posts/smell-2-team-habits/ink-info-flow.en.svg)](assets/posts/smell-2-team-habits/ink-info-flow.en.svg)
+
 What these seven share is not technique but **information not flowing**: requirements not flowing in, being stuck not flowing out, decisions not being kept. My own impression is that most bad habits in a team come from the system: asking costs something, saying "stuck" gets you looked down on, nobody reads the notes. Lower those costs and a lot of it improves by itself.
 
 The next piece moves to the technical side: [Misusing Advanced Syntax and Design Patterns](post:smell-3-pattern-misuse).

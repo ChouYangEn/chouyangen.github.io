@@ -82,6 +82,8 @@ def load_price(item_id):
 
 ## 小結
 
+[![七個習慣的共通點：資訊沒有流動](assets/posts/smell-2-team-habits/ink-info-flow.zh.svg)](assets/posts/smell-2-team-habits/ink-info-flow.zh.svg)
+
 回頭看這七項，共通的不是技術，是**資訊沒有流動**：需求沒有流進來、卡關沒有流出去、決定沒有留下來。我自己的感覺是，團隊裡的壞習慣，多半是系統造成的：問問題要付出代價、說卡住會被看輕、寫紀錄沒有人看。把這些成本降下來，很多事會自己改善。
 
 下一篇換到技術這一側：[進階語法與設計模式的誤用](post:smell-3-pattern-misuse)，看看比較進階的寫法，是怎麼用得過頭的。

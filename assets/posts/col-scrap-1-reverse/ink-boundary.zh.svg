@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">反向收斂：從兩側的坑往裡逼，逼出「合理的寫法」在哪</title>
+<desc id="d">一條橫向的帶子。左側標「太緊」：為了還沒出現的需求先抽象、為一個 if 寫三層 Strategy、架構收到邊界以內；右側標「太鬆」：上帝函式、複製後分岔、隱藏的全域狀態、什麼都知道的耦合、吞掉的錯誤。中間一段是合理的寫法，架構管到邊界為止，邊界以內可以放心寫。兩側的箭頭往中間逼，標「坑標得夠多，線自然浮出來」。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="17" text-anchor="middle" fill="#1f2328" font-weight="700">反向收斂：從兩側的坑往裡逼，逼出「合理的寫法」在哪</text>
+<rect x="20" y="120" width="250" height="170" rx="0" fill="rgba(185,28,28,.07)" stroke="#b91c1c" stroke-width="1.3"/>
+<rect x="630" y="120" width="250" height="170" rx="0" fill="rgba(185,28,28,.07)" stroke="#b91c1c" stroke-width="1.3"/>
+<rect x="270" y="120" width="360" height="170" rx="0" fill="rgba(26,127,55,.08)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="145" y="100" font-size="13" text-anchor="middle" fill="#b91c1c" font-weight="700">太緊（追求完美的那一側）</text>
+<text x="755" y="100" font-size="13" text-anchor="middle" fill="#b91c1c" font-weight="700">太鬆（「之後再說」的那一側）</text>
+<text x="30" y="150" font-size="11.5" text-anchor="start" fill="#1f2328">· 為還沒出現的需求先抽象</text>
+<text x="30" y="170" font-size="11.5" text-anchor="start" fill="#1f2328">· 為一個 if 寫三層 Strategy</text>
+<text x="30" y="190" font-size="11.5" text-anchor="start" fill="#1f2328">· 架構管進邊界以內</text>
+<text x="640" y="150" font-size="11.5" text-anchor="start" fill="#1f2328">① 上帝函式</text>
+<text x="640" y="172" font-size="11.5" text-anchor="start" fill="#1f2328">② 複製後各自長大</text>
+<text x="640" y="194" font-size="11.5" text-anchor="start" fill="#1f2328">③ 看不見的全域狀態</text>
+<text x="640" y="216" font-size="11.5" text-anchor="start" fill="#1f2328">④ 什麼都知道的耦合</text>
+<text x="640" y="238" font-size="11.5" text-anchor="start" fill="#1f2328">⑤ 吞掉的錯誤</text>
+<text x="450" y="170" font-size="15" text-anchor="middle" fill="#1a7f37" font-weight="700">合理的寫法</text>
+<text x="450" y="200" font-size="12" text-anchor="middle" fill="#1f2328">架構管到邊界為止；邊界以內可以放心寫</text>
+<text x="450" y="255" font-size="12" text-anchor="middle" fill="#57606a">但不等於怎麼寫都行</text>
+<line x1="80" y1="320" x2="265" y2="320" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#ar)"/>
+<line x1="820" y1="320" x2="635" y2="320" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="450" y="325" font-size="12" text-anchor="middle" fill="#57606a">坑標得夠多，線自然浮出來</text>
+<text x="450" y="365" font-size="12" text-anchor="middle" fill="#57606a">刻意的債：是選的、有寫下來、有還的時機；三件都沒有就是屎山，只是還沒塌</text>
+</svg>

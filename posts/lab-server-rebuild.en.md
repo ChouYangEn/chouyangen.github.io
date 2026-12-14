@@ -39,6 +39,14 @@ A request passes, from outside in:
 
 **The network layer and the account layer are separate.** The firewall and the proxy decide "can you connect"; each service's own login decides "who you are and what you may do". Git always uses personal access tokens. When the platform pulls code from the Git service it uses a dedicated, restricted, read-only service account, never anyone's personal account.
 
+## The two doors in the application layer
+
+Fence 3 deserves a few more sentences, because it is my own code: I can change it and explain it. The platform has two doors of its own. The first is an IP fence at the very outside; even the login page and static files have to pass it. Its order is fixed: blocklist, then localhost, then allowlist; an empty allowlist means no restriction, so the platform starts with zero configuration; a badly written list fails immediately and is not saved. The second is login: a signed cookie (HMAC, cannot be tampered with), **one password per role**, so whichever password you type is the identity you get, and the quota for concurrent jobs counts "active jobs of that role", not people. The administrator can issue a temporary pass to an ordinary role: only its hash is stored, the plaintext appears once, it vanishes on expiry and can be revoked early. Underneath is one rule that is not a door: **the data-access layer has DELETE, DROP, TRUNCATE and ALTER closed for every role, the administrator included**, and that stays true after the SQL implementation is swapped.
+
+![The permissions and identity table on the platform's help page: two doors, and what each of the four roles may do](assets/posts/lab-server-rebuild/help-two-doors.webp)
+
+*The permissions and identity table on the platform's help page (a real screen). It is generated straight from the role table in the code, not copied by hand, so it cannot drift from the code.*
+
 ## Secrets
 
 The rules are few, and each exists so that "the documents can safely be shown to people":
@@ -87,6 +95,17 @@ A few rules of the tool:
 
 Every time the firewall, the proxy or the allowlist is touched, everything is tested again from three positions: the host itself, on campus, and a mobile network off campus.
 
+## Six things learned the hard way
+
+By 2026-12-04 the manual route of the rebuild had also been written up as three operating manuals (the step-by-step version is in [How to write the manual for the next person](post:server-setup-notes)). Six things in them were learned from mistakes or near-mistakes, and each has a reason that can be stated plainly:
+
+1. **A source allowlist on port 80 does nothing.** On port 80 the proxy does one thing: redirect HTTP to HTTPS. But nginx's `return` executes in the rewrite phase, and the allow/deny of the access phase never gets its turn. The evidence is in the access log: hitting 80 from the host itself gets a 301, hitting 443 gets the 403. So 80 can only be guarded by the firewall, and the second fence really lives on 443.
+2. **Verification has an order.** With both fences up, all an outside client sees is a timeout, which does not say who blocked it. So after the proxy is installed, the firewall is turned off briefly to verify the proxy alone (outside should get a 403), then turned back on to verify both together (outside should time out). Before the proxy exists nothing listens on 80 or 443, so even the firewall cannot be tested; the manual's answer is a temporary listener on 443, stopped after the test. This item came from a misjudgement: in August I had concluded that "the campus network makes the host firewall ineffective"; re-enabling the firewall and retesting overturned it. Drop one of the three test positions and you reach that kind of conclusion.
+3. **The allowlist lives in three places and they change together.** The firewall, the proxy configuration, and the platform's config file (or the copy edited on the web page). Change one and miss two, and the symptom is a different error page; the manual has a table of "what you see means which fence".
+4. **A backup must carry a completion marker.** The marker file is written only when everything succeeded, and a backup without it must not be used; next to it goes a manifest of software versions, the package list, firewall rules and service settings, which the restore follows for versions.
+5. **Restore is seven fail-stop stages.** Preflight, prerequisite software, files back in place, Python environment, firewall, service registration, overall check; any failing stage stops, and after the fix the same command runs again; a check-only mode that changes nothing exists separately.
+6. **Maintenance needs a periodic checklist.** Weekly: status and the latest backup; monthly: a check-only restore of the copy moved off-site; quarterly: rotate tokens and passwords; every six months: a restore rehearsal on the standby machine. One sentence from the manual: a backup that has never been rehearsed is only "should be restorable".
+
 ## The handoff book
 
 Harder than the architecture is making it something the next person can take over. I split it into three pieces, each doing one job:
@@ -111,6 +130,7 @@ This section matters as much as the ones before it.
 - The handoff book still has items to do and to decide, each numbered and labelled with a status; because this machine is in use, their content is not listed here.
 - The test instance is only a prepared configuration, not deployed yet.
 - The incident at the starting point has no root-cause conclusion.
+- 26 pages of the three operating manuals are labelled "untested", and the rehearsal record is blank; that is the itemised list for the first bullet above.
 
 ## The same principles in another setting
 
@@ -137,6 +157,7 @@ The former trusts network location; the latter does not, and verifies identity i
 - The guide has 38 pages and 7 routes (guide).
 - The access-control verification script passed all 80 checks, run on the host itself (handoff book).
 - The ops tool is about 13 thousand lines; 626 assertion calls, which is a static count that I did not execute; all 26 non-merge commits carry an AI co-author trailer; the git history spans only two days (project inventory record).
+- Three operating manuals, 56 + 15 + 12 pages, 26 of them labelled "untested"; a 673-line ops script with five modes (2026-12-04, counted in the text export).
 - On the control-plane side: about 31 thousand lines, 1,091 test functions (a count, not a pass count), 50 decision records, a policy table of 24 categories and 77 rules, a 15-second reconcile cycle, a 60-second identity assertion (project inventory record, static re-check).
 
 ## What a senior engineer would ask
@@ -149,6 +170,9 @@ Yes. Every backend has to know its prefix, and browser login flows can fail unde
 
 **Why not trust the progress file?**
 My reasoning: between two runs the machine's state may have been changed by hand. Re-verifying earlier stages before each step costs some speed and buys a tool that will not carry on from a wrong premise.
+
+**Why not block port 80 on the proxy?**
+Because it cannot be done there: the redirect runs before the source check. Rather than leave a rule that looks useful, it is better to state that 80 is guarded by the firewall alone. A rule that looks useful and does nothing is the hardest thing for the next person to debug.
 
 **The rebuild is still being verified on the production machine. Does any of this count?**
 The design and the documents count; "the rebuild is finished" does not. That is why every route in the handoff book carries a status (being verified, not verified, not tested) rather than being written up as done.

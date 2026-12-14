@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">備援只看錯誤的種類，不看狀態碼</title>
+<desc id="d">流程：一次呼叫失敗，先跑供應商專屬規則，回不出答案再走通用規則，分類成十六種 ErrorKind 之一。接著依種類分路：額度用完、金鑰失效換下一個來源；429 先重試最多兩次、照 Retry-After 等或等 1、2、4 秒，仍失敗才換來源；伺服器 500、請求寫錯、逾時原樣丟出不換；trust（加密或釘選核對失敗）永遠不換，有測試守著。router 預設是關的。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="18" text-anchor="middle" fill="#1f2328" font-weight="700">備援只看錯誤的種類，不看狀態碼</text>
+<rect x="20" y="60" width="260" height="44" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="150" y="84.7" font-size="12" text-anchor="middle" fill="#1f2328">一次呼叫失敗（HTTP 狀態碼＋錯誤內文）</text>
+<rect x="20" y="135" width="140" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="90" y="157.362" font-size="10.5" text-anchor="middle" fill="#1f2328">供應商專屬規則</text>
+<rect x="175" y="135" width="105" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="227.5" y="157.362" font-size="10.5" text-anchor="middle" fill="#1f2328">通用規則</text>
+<line x1="150" y1="82" x2="150" y2="135" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<line x1="160" y1="155" x2="175" y2="155" stroke="#57606a" stroke-width="1.3" marker-end="url(#ak)"/>
+<rect x="20" y="205" width="260" height="70" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="150" y="228.975" font-size="10.5" text-anchor="middle" fill="#1f2328" font-weight="700">ErrorKind（16 種）</text>
+<text x="150" y="242.975" font-size="10.5" text-anchor="middle" fill="#1f2328">額度用完、金鑰失效、被限流、過載、上下文太長</text>
+<text x="150" y="256.975" font-size="10.5" text-anchor="middle" fill="#1f2328">、模型不存在、工具不支援、trust…</text>
+<line x1="150" y1="175" x2="150" y2="205" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<path d="M280,240 C330,240 330,115 360,115" fill="none" stroke="#1a7f37" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#ag)"/>
+<rect x="360" y="95" width="240" height="40" rx="6" fill="none" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="480" y="117.475" font-size="11" text-anchor="middle" fill="#1a7f37" font-weight="700">額度用完／金鑰失效</text>
+<rect x="610" y="95" width="275" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="747.5" y="118.45" font-size="11" text-anchor="middle" fill="#1f2328">換下一個來源</text>
+<path d="M280,240 C330,240 330,195 360,195" fill="none" stroke="#9a6700" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#ak)"/>
+<rect x="360" y="175" width="240" height="40" rx="6" fill="none" stroke="#9a6700" stroke-width="1.3"/>
+<text x="480" y="197.475" font-size="11" text-anchor="middle" fill="#9a6700" font-weight="700">429 被限流</text>
+<rect x="610" y="168" width="275" height="54" rx="6" fill="rgba(31,35,40,.05)" stroke="#9a6700" stroke-width="1.3"/>
+<text x="747.5" y="191.45" font-size="11" text-anchor="middle" fill="#1f2328">先重試 ≤2 次（Retry-After，沒給就 1、2、4 秒</text>
+<text x="747.5" y="205.45" font-size="11" text-anchor="middle" fill="#1f2328">；要等 &gt;30 秒就不等）→ 仍失敗才換</text>
+<path d="M280,240 C330,240 330,275 360,275" fill="none" stroke="#57606a" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#ak)"/>
+<rect x="360" y="255" width="240" height="40" rx="6" fill="none" stroke="#57606a" stroke-width="1.3"/>
+<text x="480" y="277.475" font-size="11" text-anchor="middle" fill="#57606a" font-weight="700">500／請求寫錯／逾時</text>
+<rect x="610" y="255" width="275" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#57606a" stroke-width="1.3"/>
+<text x="747.5" y="278.45" font-size="11" text-anchor="middle" fill="#1f2328">不換，原樣丟出</text>
+<path d="M280,240 C330,240 330,355 360,355" fill="none" stroke="#b91c1c" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#ar)"/>
+<rect x="360" y="335" width="240" height="40" rx="6" fill="none" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="480" y="357.475" font-size="11" text-anchor="middle" fill="#b91c1c" font-weight="700">trust：加密或釘選核對失敗</text>
+<rect x="610" y="335" width="275" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="747.5" y="358.45" font-size="11" text-anchor="middle" fill="#1f2328">永遠不准換來源（測試守著）</text>
+<text x="20" y="320" font-size="11.5" text-anchor="start" fill="#57606a">router 預設關閉：不開就只用第一個來源，錯誤原樣丟出</text>
+<text x="20" y="336" font-size="11.5" text-anchor="start" fill="#57606a">對外長得跟單一來源一模一樣</text>
+<text x="450" y="425" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="700">同樣是 429：「慢一點」要重試，「這個月用完了」要換家。狀態碼分不出來，種類分得出來。</text>
+</svg>

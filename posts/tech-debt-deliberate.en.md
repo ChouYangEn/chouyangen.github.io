@@ -43,6 +43,8 @@ Three lines: what is owed, why it was left, and when to pay it back. They tell t
 
 So my current answer to "on purpose versus not getting round to it" is this: deliberate debt has all three of those things, and the other kind has none.
 
+[![The four quadrants of debt, and three conditions for 'deliberate'](assets/posts/tech-debt-deliberate/ink-debt-quadrant.en.svg)](assets/posts/tech-debt-deliberate/ink-debt-quadrant.en.svg)
+
 ## When it goes bad
 
 In the house metaphor from the previous piece, pillars of uneven height standing on the ground are fine. The problem is stacking more floors on top of them.

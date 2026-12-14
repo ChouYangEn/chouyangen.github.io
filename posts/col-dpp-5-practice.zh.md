@@ -86,6 +86,8 @@ Singleton 的真正問題在這裡，不在[第三篇](post:col-dpp-3-lifetime)�
 | Factory | 幾乎不用單獨測 | 如果工廠需要很多測試，代表建構邏輯太複雜，那才是問題 |
 | Singleton | — | 測試之間要重設；不能平行跑 |
 
+[![接縫在哪：寫法一藏在函式裡，寫法二寫在簽章上](assets/posts/col-dpp-5-practice/ink-seam.zh.svg)](assets/posts/col-dpp-5-practice/ink-seam.zh.svg)
+
 ## 執行期才出現的問題
 
 間接的成本，在第一篇是一句話。這裡把它拆成實際會遇到的事：
@@ -150,6 +152,8 @@ Singleton 的真正問題在這裡，不在[第三篇](post:col-dpp-3-lifetime)�
 所以「要不要懂設計模式」的答案是要，而且要懂到能決定**不用**的程度。只會用的人會過度設計；不懂的人會把每一種耦合都重新踩一遍。夠用的理解是：看到一個結構，說得出它拿掉了哪一份知識、換來哪一層間接、在這個語言裡誰負責它的壽命，以及現在這個團隊付不付得起。
 
 要查「遇到某個情境該看哪一個模式」、或分不清兩個長得很像的模式，平行的「圖鑑」系列是為那個用途整理的。
+
+[![五篇之後，設計模式在三個層次裡的位置](assets/posts/col-dpp-5-practice/ink-pattern-three-levels.zh.svg)](assets/posts/col-dpp-5-practice/ink-pattern-three-levels.zh.svg)
 
 ## 界線
 

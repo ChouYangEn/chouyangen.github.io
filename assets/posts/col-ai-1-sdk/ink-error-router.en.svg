@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Failover keys on the kind of error, never on the status code</title>
+<desc id="d">Flow: a call fails; vendor-specific rules run first, generic rules only when they return nothing, producing one of sixteen ErrorKinds. Then routing by kind: quota exhausted or invalid key switches to the next source; a 429 is retried at most twice, waiting per Retry-After or 1, 2, 4 seconds, and only a persistent failure switches; server 500, malformed request and timeout are re-raised without switching; trust (encryption or pinning check failed) never fails over, guarded by a test. The router is off by default.</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="18" text-anchor="middle" fill="#1f2328" font-weight="700">Failover keys on the kind of error, never on the status code</text>
+<rect x="20" y="60" width="260" height="44" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="150" y="84.7" font-size="12" text-anchor="middle" fill="#1f2328">One call fails (HTTP status + error body)</text>
+<rect x="20" y="135" width="140" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="90" y="157.362" font-size="10.5" text-anchor="middle" fill="#1f2328">vendor-specific rules</text>
+<rect x="175" y="135" width="105" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="227.5" y="157.362" font-size="10.5" text-anchor="middle" fill="#1f2328">generic rules</text>
+<line x1="150" y1="82" x2="150" y2="135" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<line x1="160" y1="155" x2="175" y2="155" stroke="#57606a" stroke-width="1.3" marker-end="url(#ak)"/>
+<rect x="20" y="205" width="260" height="70" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="150" y="221.975" font-size="10.5" text-anchor="middle" fill="#1f2328" font-weight="700">ErrorKind (16 kinds)</text>
+<text x="150" y="235.975" font-size="10.5" text-anchor="middle" fill="#1f2328">quota exhausted, invalid key, rate limited,</text>
+<text x="150" y="249.975" font-size="10.5" text-anchor="middle" fill="#1f2328">overloaded, context too long, model not found,</text>
+<text x="150" y="263.975" font-size="10.5" text-anchor="middle" fill="#1f2328">tools unsupported, trust…</text>
+<line x1="150" y1="175" x2="150" y2="205" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<path d="M280,240 C330,240 330,115 360,115" fill="none" stroke="#1a7f37" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#ag)"/>
+<rect x="360" y="95" width="240" height="40" rx="6" fill="none" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="480" y="117.475" font-size="11" text-anchor="middle" fill="#1a7f37" font-weight="700">quota exhausted / invalid key</text>
+<rect x="610" y="95" width="275" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="747.5" y="118.45" font-size="11" text-anchor="middle" fill="#1f2328">switch to the next source</text>
+<path d="M280,240 C330,240 330,195 360,195" fill="none" stroke="#9a6700" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#ak)"/>
+<rect x="360" y="175" width="240" height="40" rx="6" fill="none" stroke="#9a6700" stroke-width="1.3"/>
+<text x="480" y="197.475" font-size="11" text-anchor="middle" fill="#9a6700" font-weight="700">429 rate limited</text>
+<rect x="610" y="161" width="275" height="68" rx="6" fill="rgba(31,35,40,.05)" stroke="#9a6700" stroke-width="1.3"/>
+<text x="747.5" y="184.45" font-size="11" text-anchor="middle" fill="#1f2328">retry ≤2 times (Retry-After, else 1, 2, 4 s;</text>
+<text x="747.5" y="198.45" font-size="11" text-anchor="middle" fill="#1f2328">give up if asked to wait &gt;30 s) → switch only if</text>
+<text x="747.5" y="212.45" font-size="11" text-anchor="middle" fill="#1f2328">still failing</text>
+<path d="M280,240 C330,240 330,275 360,275" fill="none" stroke="#57606a" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#ak)"/>
+<rect x="360" y="255" width="240" height="40" rx="6" fill="none" stroke="#57606a" stroke-width="1.3"/>
+<text x="480" y="277.475" font-size="11" text-anchor="middle" fill="#57606a" font-weight="700">500 / malformed request / timeout</text>
+<rect x="610" y="255" width="275" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#57606a" stroke-width="1.3"/>
+<text x="747.5" y="278.45" font-size="11" text-anchor="middle" fill="#1f2328">no switch; re-raise as is</text>
+<path d="M280,240 C330,240 330,355 360,355" fill="none" stroke="#b91c1c" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#ar)"/>
+<rect x="360" y="335" width="240" height="40" rx="6" fill="none" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="480" y="357.475" font-size="11" text-anchor="middle" fill="#b91c1c" font-weight="700">trust: encryption or pinning check failed</text>
+<rect x="610" y="335" width="275" height="40" rx="6" fill="rgba(31,35,40,.05)" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="747.5" y="358.45" font-size="11" text-anchor="middle" fill="#1f2328">never fails over (a test guards it)</text>
+<text x="20" y="320" font-size="11.5" text-anchor="start" fill="#57606a">Router off by default: first source only, errors</text>
+<text x="20" y="336" font-size="11.5" text-anchor="start" fill="#57606a">re-raised</text>
+<text x="20" y="352" font-size="11.5" text-anchor="start" fill="#57606a">Looks exactly like a single source from above</text>
+<text x="450" y="425" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="700">Two 429s: &#x27;slow down&#x27; means retry; &#x27;quota gone this month&#x27; means switch vendor. The status code cannot tell them apart; the kind can.</text>
+</svg>

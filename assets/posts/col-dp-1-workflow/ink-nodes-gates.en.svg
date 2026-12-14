@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 620" width="920" height="620" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Five node kinds, locks on input ports, where clauses come from</title>
+<desc id="d">Node kinds and counts across the 18 registered workflows, the sources of locks and clauses, and the three enforcement levels</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker></defs>
+<text x="20" y="26" font-size="11" text-anchor="start" fill="#566173" font-weight="700">Node kind</text>
+<text x="220" y="26" font-size="11" text-anchor="end" fill="#566173" font-weight="700">Count</text>
+<text x="240" y="26" font-size="11" text-anchor="start" fill="#566173" font-weight="700">Who does it, what counts as done</text>
+<line x1="20" y1="34" x2="540" y2="34" stroke="#1c2430" stroke-width="1" stroke-dasharray="0"/>
+<text x="20" y="54" font-size="11.5" text-anchor="start" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">setup</text>
+<text x="220" y="54" font-size="11.5" text-anchor="end" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">18</text>
+<text x="240" y="54" font-size="10.5" text-anchor="start" fill="#566173">the setup form itself, attached by the platform</text>
+<text x="20" y="76" font-size="11.5" text-anchor="start" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">external</text>
+<text x="220" y="76" font-size="11.5" text-anchor="end" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">120</text>
+<text x="240" y="76" font-size="10.5" text-anchor="start" fill="#566173">run outside the platform; hands a file back</text>
+<text x="20" y="98" font-size="11.5" text-anchor="start" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">manual</text>
+<text x="220" y="98" font-size="11.5" text-anchor="end" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">86</text>
+<text x="240" y="98" font-size="10.5" text-anchor="start" fill="#566173">a person uploads a file or presses &quot;done&quot;</text>
+<text x="20" y="120" font-size="11.5" text-anchor="start" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">feature</text>
+<text x="220" y="120" font-size="11.5" text-anchor="end" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">111</text>
+<text x="240" y="120" font-size="10.5" text-anchor="start" fill="#566173">one job</text>
+<text x="20" y="142" font-size="11.5" text-anchor="start" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">flag</text>
+<text x="220" y="142" font-size="11.5" text-anchor="end" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">76</text>
+<text x="240" y="142" font-size="10.5" text-anchor="start" fill="#566173">a tick and a signature</text>
+<line x1="20" y1="154" x2="540" y2="154" stroke="#8a94a3" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="220" y="172" font-size="11.5" text-anchor="end" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">411</text>
+<rect x="570" y="14" width="330" height="128" rx="8" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="582" y="54.5" font-size="10.5" text-anchor="start" fill="#1c2430" font-weight="700">The lock sits on the input port</text>
+<text x="582" y="71.5" font-size="10.5" text-anchor="start" fill="#1c2430">one lock = one interface contract, with any number of clauses</text>
+<text x="582" y="88.5" font-size="10.5" text-anchor="start" fill="#1c2430">a lock with no clauses always passes (≠ no lock)</text>
+<text x="582" y="105.5" font-size="10.5" text-anchor="start" fill="#1c2430">parameter edges can carry one too (values from the setup form)</text>
+<rect x="40" y="200" width="150" height="44" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="115.0" y="225.0" font-size="11" text-anchor="middle" fill="#1c2430" font-weight="700">external</text>
+<line x1="190" y1="222" x2="250" y2="222" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="250" y="206" width="32" height="32" rx="4" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.6"/><path d="M260.0,221 v-4 a6,6 0 0 1 12,0 v4" fill="none" stroke="#1d4ed8" stroke-width="2"/><rect x="258.0" y="221" width="16" height="11" rx="2" fill="#1d4ed8"/>
+<rect x="282" y="200" width="150" height="44" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="357.0" y="225.0" font-size="11" text-anchor="middle" fill="#1c2430" font-weight="700">feature</text>
+<line x1="432" y1="222" x2="492" y2="222" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="492" y="206" width="32" height="32" rx="4" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.6"/><path d="M502.0,221 v-4 a6,6 0 0 1 12,0 v4" fill="none" stroke="#1d4ed8" stroke-width="2"/><rect x="500.0" y="221" width="16" height="11" rx="2" fill="#1d4ed8"/>
+<rect x="524" y="200" width="150" height="44" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="599.0" y="225.0" font-size="11" text-anchor="middle" fill="#1c2430" font-weight="700">flag</text>
+<text x="20" y="280" font-size="13" text-anchor="start" fill="#1c2430" font-weight="700">Where the clauses in a lock come from (15 checkers)</text>
+<rect x="20" y="300" width="880" height="50" rx="6" fill="#ffffff" stroke="#8a94a3" stroke-width="1.1"/>
+<text x="32" y="319" font-size="11" text-anchor="start" fill="#1c2430" font-weight="700">A  Static checks declared on the flow  (11)</text>
+<text x="32" y="335" font-size="10" text-anchor="start" fill="#566173">file exists, sheets and headers, row count, encoding, layout markers, row conservation, key conservation, filled columns,</text>
+<text x="32" y="347" font-size="10" text-anchor="start" fill="#566173">parameter-file fields, archive manifest, one column against a list</text>
+<rect x="20" y="358" width="880" height="50" rx="6" fill="#ffffff" stroke="#8a94a3" stroke-width="1.1"/>
+<text x="32" y="377" font-size="11" text-anchor="start" fill="#1c2430" font-weight="700">B  Dynamic  (1)</text>
+<text x="32" y="395" font-size="10" text-anchor="start" fill="#566173">asks a feature’s own precheck(); it can ask the downstream feature, so a downstream limit blocks upstream</text>
+<rect x="20" y="416" width="880" height="50" rx="6" fill="#ffffff" stroke="#8a94a3" stroke-width="1.1"/>
+<text x="32" y="435" font-size="11" text-anchor="start" fill="#1c2430" font-weight="700">C  The feature’s own contract  (2)</text>
+<text x="32" y="451" font-size="10" text-anchor="start" fill="#566173">at registration the upstream ensures and the downstream requires are attached to the same lock; the author changes &quot;what is</text>
+<text x="32" y="463" font-size="10" text-anchor="start" fill="#566173">correct&quot; and the flow does not change</text>
+<rect x="20" y="474" width="880" height="50" rx="6" fill="#ffffff" stroke="#8a94a3" stroke-width="1.1"/>
+<text x="32" y="493" font-size="11" text-anchor="start" fill="#1c2430" font-weight="700">D  Permanent lock  (1)</text>
+<text x="32" y="509" font-size="10" text-anchor="start" fill="#566173">never passes, cannot be waived; for nodes that are connected but not yet allowed to run; opening it means changing the</text>
+<text x="32" y="521" font-size="10" text-anchor="start" fill="#566173">declaration in a commit</text>
+<rect x="20" y="538" width="280" height="36" rx="6" fill="none" stroke="#b91c1c" stroke-width="1.4"/>
+<text x="32" y="561" font-size="12" text-anchor="start" fill="#b91c1c" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">block</text>
+<text x="90" y="561" font-size="10.5" text-anchor="start" fill="#b91c1c">a failure stops the node; a reason is required</text>
+<rect x="320" y="538" width="280" height="36" rx="6" fill="none" stroke="#b45309" stroke-width="1.4"/>
+<text x="332" y="561" font-size="12" text-anchor="start" fill="#b45309" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">warn</text>
+<text x="390" y="561" font-size="10.5" text-anchor="start" fill="#b45309">flagged yellow, the flow continues</text>
+<rect x="620" y="538" width="280" height="36" rx="6" fill="none" stroke="#566173" stroke-width="1.4"/>
+<text x="632" y="561" font-size="12" text-anchor="start" fill="#566173" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">info</text>
+<text x="690" y="561" font-size="10.5" text-anchor="start" fill="#566173">shows the numbers only</text>
+<text x="20" y="604" font-size="10.5" text-anchor="start" fill="#1c2430" font-style="italic">Registry totals (static count, 2026-12-14): 18 workflows, 411 nodes, 393 locks, 1,214 clauses. Node names are illustrative, not any real flow.</text>
+</svg>

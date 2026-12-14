@@ -17,7 +17,7 @@ The programs to connect have a few properties:
 
 **In-process plugin: the platform reads the declaration file in their repo and imports it directly.** This is the mode the platform had first. It is simple, but their dependencies must be installed into the platform's environment and their code runs inside the platform's process.
 
-**Subprocess plugin: their code runs in its own virtual environment, and only JSON and standard output cross the process boundary.** One more protocol and one more process, in exchange for two environments that do not affect each other. For colleagues' repos this is what I chose.
+**Subprocess plugin: their code runs in its own virtual environment, and only JSON and standard output cross the process boundary.** One more protocol and one more process, in exchange for two environments that do not affect each other. For colleagues' repos this is what I chose (a decision of 2026-11-23; two days later it could be managed from the web as well: the platform administrator pastes a repo URL, and it is checked before being downloaded, updated, reinstalled, disabled or removed, without logging into the host to type commands).
 
 The platform's registry of external projects currently has 6 entries: 4 in subprocess mode with a declared form, 1 in-process library, 1 disabled; the owner field has 2 distinct people (all counted from the registry file).
 
@@ -27,7 +27,7 @@ The platform has one outward surface, an SDK. Its dependency list is empty and "
 
 The SDK holds three kinds of things:
 
-- **Constructors for declaring a form, 13 of them**: file, text, multi-line text, number, choice, checkbox, date, prompt, table, sheet, column, pick, section. The colleague declares inputs; the platform draws the form.
+- **Constructors for declaring a form, 13 of them**: file, text, multi-line text, number, choice, checkbox, date, prompt, table, sheet, column, pick, section. The colleague declares inputs; the platform draws the form. Three more things grow out of the declaration: `precheck()` lets a feature say, before the button is pressed, "this is what will happen if you run it like this", in only four kinds of sentence, `block`, `warn`, `info` and `disable` ("your data has no such column, so this option is unavailable", greying the field out instead of failing afterwards); declaring a `Reference` adds a "⓪ reference" tab holding file specifications, a flow chart (a self-contained inline SVG, look but don't click) and what each step does; and the upload field can carry a tidying recipe (`Input.file(adapter=True)`) which, when a file has the wrong shape, picks the sheet, sets the header row and maps the column names, called by the platform and the local runner alike before the run starts, so that **no tolerant file-reading code is written inside the feature**.
 - **Contracts**: `@clause`, `requires` and `ensures` from the [previous episode](post:col-dp-2-contract-gate).
 - **Local tools for colleagues**, all reached through the SDK's command line:
 
@@ -41,9 +41,25 @@ The SDK holds three kinds of things:
 
 The local console, the local web page and the platform share one lifecycle function. Of the whole design this is the point I care about most: **what a colleague sees on their own machine is what will happen on the platform.**
 
+![A form grown from a declaration: cards, a grid, conditional display, and the sheets and columns listed automatically next to the file field](assets/posts/col-dp-3-plugin-sdk/form-from-declaration.webp)
+
+*The ① setup tab of one feature (interface in Chinese). There is not one line of front-end code behind this form; all of it grows from the SDK declaration, and once a file is chosen the sheet and column drop-downs fill themselves.*
+
+![The ⓪ reference tab: file specifications, what each step does, the flow chart](assets/posts/col-dp-3-plugin-sdk/reference-page.webp)
+
+*The "⓪ reference" tab of the same feature (interface in Chinese). Declaring a `Reference` produces this page; the author writes no separate manual, and there are never two copies drifting apart.*
+
 Releases have discipline too. After building the wheel, the build script opens it and checks file by file that it contains only the SDK; then it installs it into a clean virtual environment and runs the self-check. A colleague's declaration file states a version range, not a fixed version. The changelog has a section called "known, won't fix". Before 0.14.0 was released it went through two independent reviews plus one verdict: 7 high-severity findings all fixed, 21 medium all handled, and of 23 low, 9 changed and 14 deliberately left (as recorded in the review verdict document in the repo).
 
-The SDK is now at 0.15.0: 28 top-level files plus one sub-package, 16,115 lines in total (`ls` and `wc -l`).
+The SDK is now at 0.16.0 (2026-12-09). Counted from the wheel: 76 files, 48 of them `.py`, of which 28 are top-level modules, plus the `sql/` sub-package and the documents shipped inside the wheel. In December it moved into **its own repository** (decision of 2026-12-08): over the previous 90 days, 68 of the SDK's 89 commits also touched the platform, so the two are tightly bound, but colleagues install the SDK, not the platform, and its version number has to be able to move on its own. The installation method changed the next day (2026-12-09): **the platform and colleagues alike download the wheel, put it in their own repo's `vendor/` and install it by relative path**, no more pip install from a link. The cause was concrete: anonymous pip on the production host fetching a release from a private repo got a 404. On the platform side a 22-check validation now guards "what is used is the installed copy": the version is high enough, the source is not the repo tree, the platform's `ctx` satisfies the SDK's interface, and all 149 names the platform imports exist in the installed SDK. What 0.16.0 itself added is for "blocked without knowing why": at registration the platform first checks that `precheck()` accepts the arguments it will receive, the sentence for "the check program itself failed to run" is one copy shared by platform and local runner, and a card's display condition is pushed down to every field inside it.
+
+## An author's helper scripts are companion steps, not separate features
+
+What a colleague hands over is often not one program but a main program plus a few small ones that go "do this first" or "then do that": in October, merge the first-half-year files from previous years first; before producing the report, insert a few consolidation codes into this period's database. The usual answers are to wrap each as its own feature, or to draw a few more nodes on the workflow. I considered both and rejected both: the first makes the user click several times, the second adds several boxes for a person to confirm to every flow.
+
+The decision of 2026-10-07 was the **companion step** (`Companion`): declared on the main feature and run in order inside the same job; each step is followed by a check, and if a `block` check fails the main program does not run (blocked in the workflow too); the ⓪ reference tab and the workflow node show whose step it is; the form has a "run only this step" button; a step that writes to the database must pass the write-permission check. For the colleague, their small script is still their small script, with one line of declaration added.
+
+One more sentence was settled in the same period, and it comes back in [the write-paths episode](post:col-dp-7-write-paths): **generic tools are for developers; derived versions with pinned parameters are for production.** The mother can choose anything and needs a high role; the derived version has one field left and is open to ordinary users. The SDK's `fixed_params` exists for this.
 
 ## Decision two: colleagues' code runs in its own process
 
@@ -116,6 +132,7 @@ Costs:
 - 18 onboarding PRs (counted from the PR list file).
 - 49 demonstration commits; the three repos' own tests had 85, 68 and 45 items, and the no-database smoke test 54; at the time the platform's full validation was 74 scripts all green (one more was already red and unrelated), and 7 workflows could be built. These come from the handoff note written then.
 - Old and new reports matching: 4 and 6 (same source).
+- The SDK 0.16.0 wheel: 76 files, 48 `.py`, 28 top-level modules (counted by unpacking the wheel, 2026-12-14); the installed-SDK validation has 22 checks and guards 149 names.
 
 ## Not verified yet
 

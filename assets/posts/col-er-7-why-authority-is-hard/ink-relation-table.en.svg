@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 484" width="720" height="484" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">What the relation table looks like: a node records parents, children and affiliates, each relation with a reason and years</title>
+<desc id="d">Left: the node object&#x27;s fields — parents, children, affiliates, name and code; right: sample rows for several relation kinds — branch, merger, split, alliance, rename; institution names are made up.</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f42c1"/></marker><marker id="au" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<text x="40" y="28" font-size="14" text-anchor="start" fill="#1f2328" font-weight="700">Node</text>
+<rect x="45" y="100" width="140" height="40" rx="6" fill="rgba(31,35,40,.06)" stroke="#1f2328" stroke-width="1.4"/>
+<text x="115.0" y="114.975" font-size="10.5" text-anchor="middle" fill="#1f2328">self</text>
+<text x="115.0" y="129.975" font-size="10.5" text-anchor="middle" fill="#1f2328">name, code, CJK name</text>
+<rect x="40" y="46" width="80" height="30" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.4"/>
+<text x="80.0" y="63.95" font-size="11" text-anchor="middle" fill="#2b5fd9">parents</text>
+<rect x="130" y="46" width="80" height="30" rx="6" fill="rgba(111,66,193,.08)" stroke="#6f42c1" stroke-width="1.4"/>
+<text x="170.0" y="63.95" font-size="11" text-anchor="middle" fill="#6f42c1">affiliates</text>
+<rect x="80" y="170" width="80" height="30" rx="6" fill="rgba(26,127,55,.10)" stroke="#1a7f37" stroke-width="1.4"/>
+<text x="120.0" y="187.95" font-size="11" text-anchor="middle" fill="#1a7f37">children</text>
+<line x1="100" y1="100" x2="80" y2="76" stroke="#2b5fd9" stroke-width="1.4" marker-end="url(#ab)"/>
+<line x1="140" y1="100" x2="160" y2="76" stroke="#6f42c1" stroke-width="1.4" marker-end="url(#ap)"/>
+<line x1="115" y1="140" x2="118" y2="170" stroke="#1a7f37" stroke-width="1.4" marker-end="url(#ag)"/>
+<text x="40" y="228" font-size="10.5" text-anchor="start" fill="#57606a">Each list is a list of Nodes,</text>
+<text x="40" y="242" font-size="10.5" text-anchor="start" fill="#57606a">so the hierarchy can be walked to the end.</text>
+<text x="40" y="268" font-size="10" text-anchor="start" fill="#57606a" font-style="italic">class diagram from the deck of 2025-12-23</text>
+<text x="250" y="28" font-size="14" text-anchor="start" fill="#1f2328" font-weight="700">Sample rows (names made up)</text>
+<text x="250" y="52" font-size="10.5" text-anchor="start" fill="#57606a" font-weight="700">node</text>
+<text x="340" y="52" font-size="10.5" text-anchor="start" fill="#57606a" font-weight="700">other</text>
+<text x="430" y="52" font-size="10.5" text-anchor="start" fill="#57606a" font-weight="700">direction</text>
+<text x="500" y="52" font-size="10.5" text-anchor="start" fill="#57606a" font-weight="700">from</text>
+<text x="550" y="52" font-size="10.5" text-anchor="start" fill="#57606a" font-weight="700">to</text>
+<text x="600" y="52" font-size="10.5" text-anchor="start" fill="#57606a" font-weight="700">reason</text>
+<text x="250" y="74" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-A</text>
+<text x="340" y="74" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">H-A</text>
+<text x="430" y="74" font-size="11" text-anchor="start" fill="#1f2328">↓</text>
+<text x="500" y="74" font-size="11" text-anchor="start" fill="#1f2328">2004</text>
+<text x="550" y="74" font-size="11" text-anchor="start" fill="#1f2328"></text>
+<text x="600" y="74" font-size="11" text-anchor="start" fill="#1f2328">affiliated hospital</text>
+<text x="250" y="96" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">H-A</text>
+<text x="340" y="96" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">H-A-S</text>
+<text x="430" y="96" font-size="11" text-anchor="start" fill="#1f2328">↓</text>
+<text x="500" y="96" font-size="11" text-anchor="start" fill="#1f2328">2004</text>
+<text x="550" y="96" font-size="11" text-anchor="start" fill="#1f2328"></text>
+<text x="600" y="96" font-size="11" text-anchor="start" fill="#1f2328">branch</text>
+<text x="250" y="118" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-B</text>
+<text x="340" y="118" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-BC</text>
+<text x="430" y="118" font-size="11" text-anchor="start" fill="#1f2328">→</text>
+<text x="500" y="118" font-size="11" text-anchor="start" fill="#1f2328">2022</text>
+<text x="550" y="118" font-size="11" text-anchor="start" fill="#1f2328"></text>
+<text x="600" y="118" font-size="11" text-anchor="start" fill="#1f2328">new name after merger</text>
+<text x="250" y="140" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-C</text>
+<text x="340" y="140" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-BC</text>
+<text x="430" y="140" font-size="11" text-anchor="start" fill="#1f2328">→</text>
+<text x="500" y="140" font-size="11" text-anchor="start" fill="#1f2328">2022</text>
+<text x="550" y="140" font-size="11" text-anchor="start" fill="#1f2328"></text>
+<text x="600" y="140" font-size="11" text-anchor="start" fill="#1f2328">new name after merger</text>
+<text x="250" y="162" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-D</text>
+<text x="340" y="162" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-D-I</text>
+<text x="430" y="162" font-size="11" text-anchor="start" fill="#1f2328">→</text>
+<text x="500" y="162" font-size="11" text-anchor="start" fill="#1f2328">1970</text>
+<text x="550" y="162" font-size="11" text-anchor="start" fill="#1f2328"></text>
+<text x="600" y="162" font-size="11" text-anchor="start" fill="#1f2328">new school after split</text>
+<text x="250" y="184" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-D</text>
+<text x="340" y="184" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-D-II</text>
+<text x="430" y="184" font-size="11" text-anchor="start" fill="#1f2328">→</text>
+<text x="500" y="184" font-size="11" text-anchor="start" fill="#1f2328">1970</text>
+<text x="550" y="184" font-size="11" text-anchor="start" fill="#1f2328"></text>
+<text x="600" y="184" font-size="11" text-anchor="start" fill="#1f2328">new school after split</text>
+<text x="250" y="206" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-E</text>
+<text x="340" y="206" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">V-1 (virtual)</text>
+<text x="430" y="206" font-size="11" text-anchor="start" fill="#1f2328">↔</text>
+<text x="500" y="206" font-size="11" text-anchor="start" fill="#1f2328">2016</text>
+<text x="550" y="206" font-size="11" text-anchor="start" fill="#1f2328">2024</text>
+<text x="600" y="206" font-size="11" text-anchor="start" fill="#1f2328">alliance (virtual node)</text>
+<text x="250" y="228" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">U-F</text>
+<text x="340" y="228" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">V-1 (virtual)</text>
+<text x="430" y="228" font-size="11" text-anchor="start" fill="#1f2328">↔</text>
+<text x="500" y="228" font-size="11" text-anchor="start" fill="#1f2328">2016</text>
+<text x="550" y="228" font-size="11" text-anchor="start" fill="#1f2328">2024</text>
+<text x="600" y="228" font-size="11" text-anchor="start" fill="#1f2328">alliance (virtual node)</text>
+<text x="250" y="250" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">H-G (old)</text>
+<text x="340" y="250" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK TC', monospace">H-G (new)</text>
+<text x="430" y="250" font-size="11" text-anchor="start" fill="#1f2328">→</text>
+<text x="500" y="250" font-size="11" text-anchor="start" fill="#1f2328">2004</text>
+<text x="550" y="250" font-size="11" text-anchor="start" fill="#1f2328"></text>
+<text x="600" y="250" font-size="11" text-anchor="start" fill="#1f2328">rename</text>
+<text x="250" y="296" font-size="10.5" text-anchor="start" fill="#57606a">The reverse row (H-A&#x27;s parent is U-A) exists too, so lookups need no detour;</text>
+<text x="250" y="310" font-size="10.5" text-anchor="start" fill="#57606a">an alliance uses a virtual node that members point to and that points back.</text>
+<text x="40" y="340" font-size="11.5" text-anchor="start" fill="#1f2328">People enter facts; programs only read them. The name-variant table answers only</text>
+<text x="40" y="357" font-size="11.5" text-anchor="start" fill="#1f2328">&#x27;which code does this string belong to&#x27;; each table minds its own job.</text>
+<text x="40" y="380" font-size="10.5" text-anchor="start" fill="#57606a">What was proposed in 2026-01 was a plan and three minimal experiments (one school by hand →</text>
+<text x="40" y="394" font-size="10.5" text-anchor="start" fill="#57606a">small algorithm/AI trials → a 17-school comparison); by 2026-11 the relation table became a platform</text>
+<text x="40" y="408" font-size="10.5" text-anchor="start" fill="#57606a">feature with import, cycle and year validation and a read-only graph, and no write-back path.</text>
+<text x="40" y="422" font-size="10.5" text-anchor="start" fill="#57606a">The database overhaul for all institutions&#x27; hierarchy is not done.</text>
+<text x="40" y="452" font-size="10.5" text-anchor="start" fill="#b91c1c">Unsolved: which event&#x27;s year counts for a merger or split, since ranking systems disagree;</text>
+<text x="40" y="466" font-size="10.5" text-anchor="start" fill="#b91c1c">and who issues codes for virtual nodes.</text>
+</svg>

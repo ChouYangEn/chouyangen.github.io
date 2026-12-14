@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">呼叫端只認得 dispatch：底下今天是字典，明天可以是 event bus</title>
+<desc id="d">上方三個呼叫端都只呼叫 dispatch(事件, 資料)。中間一條接縫。下方左邊是今天的實作：一個 HANDLERS 字典加一個 dispatch 函式，誰會被通知一眼看完；右邊是需要時才換上的 EventBus 類別，多了執行中訂閱／取消、事件型別、順序與錯誤隔離。換實作不動呼叫端。右側列出字典版少了什麼。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="17" text-anchor="middle" fill="#1f2328" font-weight="700">呼叫端只認得 dispatch：底下今天是字典，明天可以是 event bus</text>
+<rect x="90" y="60" width="150" height="36" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="165" y="80.7" font-size="12" text-anchor="middle" fill="#1f2328">結帳流程</text>
+<line x1="165" y1="96" x2="345" y2="135" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<rect x="270" y="60" width="150" height="36" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="345" y="80.7" font-size="12" text-anchor="middle" fill="#1f2328">後台操作</text>
+<line x1="345" y1="96" x2="345" y2="135" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<rect x="450" y="60" width="150" height="36" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="525" y="80.7" font-size="12" text-anchor="middle" fill="#1f2328">批次腳本</text>
+<line x1="525" y1="96" x2="345" y2="135" stroke="#1f2328" stroke-width="1.3" marker-end="url(#ak)"/>
+<rect x="200" y="135" width="290" height="34" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="345" y="154.7" font-size="12" text-anchor="middle" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">dispatch(&quot;order_paid&quot;, order_id=42)</text>
+<line x1="20" y1="200" x2="880" y2="200" stroke="#2b5fd9" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="450" y="192" font-size="12" text-anchor="middle" fill="#2b5fd9">接縫：呼叫端只認這個名字</text>
+<rect x="20" y="225" width="410" height="150" rx="6" fill="rgba(26,127,55,.08)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="30" y="248" font-size="13" text-anchor="start" fill="#1a7f37" font-weight="700">今天：一個 dictionary、一個 function</text>
+<text x="30" y="275" font-size="10.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">HANDLERS = {&quot;order_paid&quot;: [send_receipt, update_stock], …}</text>
+<text x="30" y="295" font-size="10.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">def dispatch(event, **data): …</text>
+<text x="30" y="325" font-size="12" text-anchor="start" fill="#1f2328">誰會被通知，打開檔案一眼看完</text>
+<text x="30" y="348" font-size="11" text-anchor="start" fill="#57606a">字典版刻意少掉的（先問：現在需要嗎？）</text>
+<rect x="470" y="225" width="410" height="150" rx="6" fill="none" stroke="#57606a" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="480" y="248" font-size="13" text-anchor="start" fill="#57606a" font-weight="700">需要時再換：EventBus 類別</text>
+<text x="480" y="275" font-size="11" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">subscribe / unsubscribe / publish</text>
+<text x="480" y="295" font-size="12" text-anchor="start" fill="#1f2328">事件有型別、有順序、錯誤隔離</text>
+<text x="480" y="325" font-size="12" text-anchor="start" fill="#57606a">多出來的每一行都是團隊要讀、要維護的</text>
+<line x1="345" y1="169" x2="225" y2="225" stroke="#1a7f37" stroke-width="1.3" marker-end="url(#ag)"/>
+<line x1="345" y1="169" x2="675" y2="225" stroke="#57606a" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ak)"/>
+<text x="20" y="400" font-size="11.5" text-anchor="start" fill="#b91c1c">− 執行中訂閱或取消  − 事件型別  − 順序或錯誤隔離的保證</text>
+<text x="880" y="400" font-size="11.5" text-anchor="end" fill="#1a7f37" font-weight="700">換實作：一個下午；呼叫端一行不改</text>
+</svg>

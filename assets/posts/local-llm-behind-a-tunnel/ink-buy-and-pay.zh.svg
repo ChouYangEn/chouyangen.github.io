@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">三層各換到什麼、付了什麼</title>
+<desc id="d">三欄：通道換到不開 port，付的是 TLS 在 Cloudflare 終結、非串流請求約 100 秒沒回應就 524、快速通道的網址每次啟動都換；閘道換到一張 GPU 分得下去，付的是每把 key 的上限與排隊要維運；加密中繼換到中間的人看不到內容，付的是沒有前向保密、信任要帶外釘選、沒有真串流、三種金鑰一個外掛要交付。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="19" text-anchor="middle" fill="#1f2328" font-weight="700">三層各換到什麼、付了什麼</text>
+<rect x="20" y="60" width="270" height="40" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="155" y="83.375" font-size="15" text-anchor="middle" fill="#2b5fd9" font-weight="700">通道</text>
+<text x="30" y="128" font-size="12" text-anchor="start" fill="#1a7f37" font-weight="700">換到</text>
+<text x="30" y="148" font-size="12.5" text-anchor="start" fill="#1f2328">不開 port，沒有固定 IP 也連得進來</text>
+<text x="30" y="222" font-size="12" text-anchor="start" fill="#b91c1c" font-weight="700">付了</text>
+<text x="30" y="242" font-size="12" text-anchor="start" fill="#1f2328">· TLS 在 Cloudflare 終結</text>
+<text x="30" y="263" font-size="12" text-anchor="start" fill="#1f2328">· 非串流約 100 秒沒回應就 524</text>
+<text x="30" y="284" font-size="12" text-anchor="start" fill="#1f2328">· 快速通道的網址每次啟動都換</text>
+<rect x="315" y="60" width="270" height="40" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="450" y="83.375" font-size="15" text-anchor="middle" fill="#2b5fd9" font-weight="700">閘道</text>
+<text x="325" y="128" font-size="12" text-anchor="start" fill="#1a7f37" font-weight="700">換到</text>
+<text x="325" y="148" font-size="12.5" text-anchor="start" fill="#1f2328">一張 GPU 分得下去：每把 key 的用量上限與</text>
+<text x="325" y="166.125" font-size="12.5" text-anchor="start" fill="#1f2328">排隊順位</text>
+<text x="325" y="222" font-size="12" text-anchor="start" fill="#b91c1c" font-weight="700">付了</text>
+<text x="325" y="242" font-size="12" text-anchor="start" fill="#1f2328">· 上限照 agent 的用法定（約 10 萬 input、一</text>
+<text x="325" y="259" font-size="12" text-anchor="start" fill="#1f2328">兩千 output）</text>
+<text x="325" y="280" font-size="12" text-anchor="start" fill="#1f2328">· 每 6 次放行留 1 次給等最久的</text>
+<text x="325" y="301" font-size="12" text-anchor="start" fill="#1f2328">· 多一層要維運的狀態</text>
+<rect x="610" y="60" width="270" height="40" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="745" y="83.375" font-size="15" text-anchor="middle" fill="#2b5fd9" font-weight="700">加密中繼</text>
+<text x="620" y="128" font-size="12" text-anchor="start" fill="#1a7f37" font-weight="700">換到</text>
+<text x="620" y="148" font-size="12.5" text-anchor="start" fill="#1f2328">中間的人看不到內容：閘道手上沒有私鑰</text>
+<text x="620" y="222" font-size="12" text-anchor="start" fill="#b91c1c" font-weight="700">付了</text>
+<text x="620" y="242" font-size="12" text-anchor="start" fill="#1f2328">· 請求沒有前向保密</text>
+<text x="620" y="263" font-size="12" text-anchor="start" fill="#1f2328">· 信任的起點在帶外（釘指紋）</text>
+<text x="620" y="284" font-size="12" text-anchor="start" fill="#1f2328">· 先收件再輪詢，沒有真串流</text>
+<text x="620" y="305" font-size="12" text-anchor="start" fill="#1f2328">· 三種金鑰、一個用戶端外掛</text>
+</svg>

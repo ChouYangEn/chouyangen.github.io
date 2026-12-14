@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 640" width="1180" height="640" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">研究帳本的四層：路線 → 格 → 策略 → 變體，每一層都是資料夾加固定檔名</title>
+<desc id="d">路線是一個市場類型乘一個方向；格是一個市場（一組商品）乘一個週期；策略是一個機制假說；變體是一次修法或一次換範圍。路線 session 只能寫自己的路線資料夾，變體帳 variants.jsonl 由 core 寫、人不手改，全紀錄表 ledger.csv 由 core 重生成。完整編號 C1-001-S02-V03，全紀錄表主鍵再加階段 -L3</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker></defs>
+<rect x="24" y="36" width="270" height="196" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="36" y="58" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">① 路線 route</text>
+<text x="36" y="76" font-size="11" fill="#4b5563" text-anchor="start">一個市場類型 × 一個方向</text>
+<text x="36" y="91" font-size="11" fill="#4b5563" text-anchor="start">例：固定槓桿・做多</text>
+<text x="36" y="112" font-size="10.5" fill="#1d4ed8" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">PATH.md  大綱、種子、預算</text>
+<text x="36" y="127" font-size="10.5" fill="#1d4ed8" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">route.json  狀態機 next／blocked_on</text>
+<text x="36" y="142" font-size="10.5" fill="#1d4ed8" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">LOG.md  只追加</text>
+<text x="36" y="157" font-size="10.5" fill="#1d4ed8" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">CONCLUSIONS.md  對外唯一介面</text>
+<text x="36" y="172" font-size="10.5" fill="#1d4ed8" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">CORE_REQUESTS.md  給 core 的需求單</text>
+<text x="36" y="222" font-size="11.5" fill="#1c2430" text-anchor="start" font-weight="600">實況 18 個資料夾、7 條跑完</text>
+<line x1="294" y1="134" x2="318" y2="134" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="318" y="36" width="230" height="196" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="330" y="58" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">② 格 cell</text>
+<text x="330" y="76" font-size="11" fill="#4b5563" text-anchor="start">一個市場（一組商品）× 一個週期</text>
+<text x="330" y="91" font-size="11" fill="#4b5563" text-anchor="start">不是單一商品</text>
+<text x="330" y="112" font-size="10.5" fill="#1d4ed8" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">001_&lt;市場&gt;_&lt;週期&gt;/</text>
+<text x="330" y="127" font-size="10.5" fill="#1d4ed8" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">CELL.md  商品集、成本檔、基準</text>
+<text x="330" y="222" font-size="11.5" fill="#1c2430" text-anchor="start" font-weight="600">實況 16 格</text>
+<line x1="548" y1="134" x2="572" y2="134" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="572" y="36" width="290" height="196" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="584" y="58" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">③ 策略 S</text>
+<text x="584" y="76" font-size="11" fill="#4b5563" text-anchor="start">一個機制假說；開案就要寫</text>
+<text x="584" y="91" font-size="11" fill="#4b5563" text-anchor="start">「預期在哪裡失敗」</text>
+<text x="584" y="112" font-size="10.5" fill="#1d4ed8" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">S01_&lt;名字&gt;/</text>
+<text x="584" y="127" font-size="10.5" fill="#1d4ed8" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">STUDY.md  八章研究報告</text>
+<text x="584" y="142" font-size="10.5" fill="#1d4ed8" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">LOG.md／status.json</text>
+<text x="584" y="157" font-size="10.5" fill="#1d4ed8" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">spec/v01.py …  一個變體一支規格</text>
+<text x="584" y="172" font-size="10.5" fill="#1d4ed8" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">results/V01/ …  數字、圖、manifest</text>
+<text x="584" y="187" font-size="10.5" fill="#1d4ed8" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">variants.jsonl  變體帳（core 寫）</text>
+<text x="584" y="222" font-size="11.5" fill="#1c2430" text-anchor="start" font-weight="600">實況 32 支（31 支有變體）</text>
+<line x1="862" y1="134" x2="886" y2="134" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="886" y="36" width="270" height="196" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="898" y="58" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">④ 變體 V</text>
+<text x="898" y="76" font-size="11" fill="#4b5563" text-anchor="start">kind＝fix（修一個缺陷）</text>
+<text x="898" y="91" font-size="11" fill="#4b5563" text-anchor="start">或 scope（換範圍）</text>
+<text x="898" y="112" font-size="10.5" fill="#1d4ed8" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">{id, parent, why, kind,</text>
+<text x="898" y="127" font-size="10.5" fill="#1d4ed8" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace"> spec_hash, track[], frozen,</text>
+<text x="898" y="142" font-size="10.5" fill="#1d4ed8" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace"> lockbox, level, trials,</text>
+<text x="898" y="157" font-size="10.5" fill="#1d4ed8" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace"> core_version, data_fingerprint}</text>
+<text x="898" y="222" font-size="11.5" fill="#1c2430" text-anchor="start" font-weight="600">實況 107 個（fix 91／scope 16）</text>
+<text x="24" y="272" font-size="15" fill="#1c2430" text-anchor="start" font-weight="700">編號怎麼組</text>
+<rect x="24" y="288" width="62" height="32" rx="4" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="55" y="310" font-size="14" fill="#1d4ed8" text-anchor="middle" font-weight="600" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">C1</text>
+<text x="55" y="338" font-size="10.5" fill="#4b5563" text-anchor="middle">路線</text>
+<text x="93" y="310" font-size="14" fill="#1c2430" text-anchor="start">-</text>
+<rect x="104" y="288" width="62" height="32" rx="4" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="135" y="310" font-size="14" fill="#1d4ed8" text-anchor="middle" font-weight="600" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">001</text>
+<text x="135" y="338" font-size="10.5" fill="#4b5563" text-anchor="middle">第幾格</text>
+<text x="173" y="310" font-size="14" fill="#1c2430" text-anchor="start">-</text>
+<rect x="184" y="288" width="62" height="32" rx="4" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="215" y="310" font-size="14" fill="#1d4ed8" text-anchor="middle" font-weight="600" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">S02</text>
+<text x="215" y="338" font-size="10.5" fill="#4b5563" text-anchor="middle">第幾支策略</text>
+<text x="253" y="310" font-size="14" fill="#1c2430" text-anchor="start">-</text>
+<rect x="264" y="288" width="62" height="32" rx="4" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="295" y="310" font-size="14" fill="#1d4ed8" text-anchor="middle" font-weight="600" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">V03</text>
+<text x="295" y="338" font-size="10.5" fill="#4b5563" text-anchor="middle">第幾個變體</text>
+<text x="333" y="310" font-size="14" fill="#1c2430" text-anchor="start">-</text>
+<rect x="344" y="288" width="62" height="32" rx="4" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="375" y="310" font-size="14" fill="#1d4ed8" text-anchor="middle" font-weight="600" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">L3</text>
+<text x="375" y="338" font-size="10.5" fill="#4b5563" text-anchor="middle">第幾階（只在全紀錄表）</text>
+<text x="440" y="310" font-size="12" fill="#1c2430" text-anchor="start">→ 全紀錄表 ledger.csv 一列＝一個變體在一階的結果（五條路線合計 294 列）</text>
+<text x="24" y="390" font-size="15" fill="#1c2430" text-anchor="start" font-weight="700">誰寫哪個檔</text>
+<rect x="24" y="406" width="364" height="190" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="36" y="428" font-size="12.5" fill="#1c2430" text-anchor="start" font-weight="700">路線 session（研究者）寫</text>
+<text x="36" y="450" font-size="11.5" fill="#1c2430" text-anchor="start">PATH、CELL、STUDY、LOG、CONCLUSIONS</text>
+<text x="36" y="469" font-size="11.5" fill="#1c2430" text-anchor="start">spec/vNN.py（規格）、CORE_REQUESTS（只追加）</text>
+<text x="36" y="488" font-size="11.5" fill="#1c2430" text-anchor="start"></text>
+<text x="36" y="507" font-size="11.5" fill="#1c2430" text-anchor="start">只能寫自己的 paths/&lt;路線&gt;/</text>
+<text x="36" y="526" font-size="11.5" fill="#1c2430" text-anchor="start">不能改 core、CONTRACT、別的路線</text>
+<text x="36" y="545" font-size="11.5" fill="#1c2430" text-anchor="start">commit 到 bl/&lt;路線&gt;，不合併主幹</text>
+<rect x="408" y="406" width="364" height="190" rx="6" fill="#1c2430" fill-opacity="0.05" stroke="#1c2430" stroke-width="1.4"/>
+<text x="420" y="428" font-size="12.5" fill="#1c2430" text-anchor="start" font-weight="700">core（程式）寫</text>
+<text x="420" y="450" font-size="11.5" fill="#1c2430" text-anchor="start">variants.jsonl（登記、算 spec_hash、trials）</text>
+<text x="420" y="469" font-size="11.5" fill="#1c2430" text-anchor="start">results/VNN/manifest（結果檔指紋）</text>
+<text x="420" y="488" font-size="11.5" fill="#1c2430" text-anchor="start">ledger.csv、看板（check 時重生成）</text>
+<text x="420" y="507" font-size="11.5" fill="#1c2430" text-anchor="start">lockbox 紀錄（先標 used 再跑）</text>
+<text x="420" y="526" font-size="11.5" fill="#1c2430" text-anchor="start"></text>
+<text x="420" y="545" font-size="11.5" fill="#1c2430" text-anchor="start">規格改了 spec_hash 就變 → 凍結後不能再動</text>
+<rect x="792" y="406" width="364" height="190" rx="6" fill="none" stroke="#1c2430" stroke-width="1.4"/>
+<text x="804" y="428" font-size="12.5" fill="#1c2430" text-anchor="start" font-weight="700">收尾時的完整性閘門</text>
+<text x="804" y="450" font-size="11.5" fill="#1c2430" text-anchor="start">每個變體都有階段紀錄或剪枝理由</text>
+<text x="804" y="469" font-size="11.5" fill="#1c2430" text-anchor="start">CONCLUSIONS 只引用 results 裡有的數字</text>
+<text x="804" y="488" font-size="11.5" fill="#1c2430" text-anchor="start">乾淨 worktree 全量重跑、數字逐位元相同</text>
+<text x="804" y="507" font-size="11.5" fill="#1c2430" text-anchor="start">status=closed 才能 --no-ff 合併進主幹</text>
+<text x="804" y="526" font-size="11.5" fill="#1c2430" text-anchor="start"></text>
+<text x="804" y="545" font-size="11.5" fill="#1c2430" text-anchor="start">合併前查 diff 只動 paths/&lt;路線&gt;/，越界退回</text>
+<text x="24" y="626" font-size="10.5" fill="#4b5563" text-anchor="start" font-family="ui-monospace, Consolas, 'SF Mono', Menlo, monospace">boundary_lab/CONTRACT.md §5–§6 · sessions/route_common.md · paths/</text>
+</svg>

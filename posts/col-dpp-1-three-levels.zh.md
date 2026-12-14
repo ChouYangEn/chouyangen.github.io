@@ -18,6 +18,8 @@
 
 這也是為什麼只做過第一層的人會覺得模式是多餘的：在「做到」這一層，它確實是多餘的。
 
+[![同一份程式要同時回答的三個問題](assets/posts/col-dpp-1-three-levels/ink-three-levels.zh.svg)](assets/posts/col-dpp-1-three-levels/ink-three-levels.zh.svg)
+
 ## 一個做到了的函式
 
 ```python
@@ -99,6 +101,8 @@ def checkout(order):
 每一個模式都是一筆交易：**拿掉一份知識，換來一層間接**。間接不是免費的。多一層，讀程式的人就要多跳一次才知道實際跑的是哪一段；除錯時呼叫堆疊多一格；「找出所有會被執行的程式」從搜尋變成推理。
 
 所以模式不是「比較好的寫法」。它是「當這份知識真的會變的時候，值得付的代價」。這個條件句是整個系列的主軸。
+
+[![每一個模式都是一筆交易：拿掉一份知識，換來一層間接](assets/posts/col-dpp-1-three-levels/ink-knowledge-trade.zh.svg)](assets/posts/col-dpp-1-three-levels/ink-knowledge-trade.zh.svg)
 
 ## 改一次：沒有用到任何模式類別
 

@@ -12,6 +12,8 @@
 
 隔離之後，大部分協調問題自己消失了。剩下的移到兩個地方：開工前的派工說明，和完工後的合併。
 
+[![一個 agent 一個 worktree：隔離在哪、合併在哪](assets/posts/one-worktree-per-agent/ink-worktrees.zh.svg)](assets/posts/one-worktree-per-agent/ink-worktrees.zh.svg)
+
 ## 派工說明要自給自足
 
 在新 worktree 裡的 agent，完全不知道這個任務是從哪段對話來的。它需要的一切都得寫在派工說明裡：先讀什麼、什麼不能碰、怎麼檢查、怎樣算做完。

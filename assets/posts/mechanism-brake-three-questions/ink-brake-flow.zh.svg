@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1010" width="720" height="1010" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">加機制前的三題：答得出幾題，決定做不做</title>
+<desc id="d">流程圖：想加一個平台機制時，先寫下三題的答案，每題要名詞不收形容詞：真資料壞過嗎、四個人裡誰會碰到、不做哪一份報表出不來。三題都答得出來就做，答案直接變成決策紀錄的理由；兩題答得出來做最小版、標實驗並給兩週到期日，到期沒有第二個使用者就拆；一題以下不做，寫一行進待裁決清單。另有兩條：繞過還沒發生的事實的機制是症狀不是洞，一律不做；機制類提交一週超過三分之一，下一週不加機制。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker></defs>
+<text x="360" y="34" font-size="18" text-anchor="middle" fill="#1f2328" font-weight="700">加機制前的三題：答得出幾題，決定做不做</text>
+<rect x="230" y="62" width="260" height="42" rx="21.0" fill="rgba(31,35,40,.07)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="360" y="89" font-size="14" text-anchor="middle" fill="#1f2328">想加一個平台機制</text>
+<polyline points="360,104 360,130" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ak)"/>
+<rect x="130" y="130" width="460" height="42" rx="4" fill="rgba(31,35,40,.04)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="360" y="157" font-size="13.5" text-anchor="middle" fill="#1f2328">先寫下三題的答案：每題要名詞，不收形容詞</text>
+<line x1="360" y1="172" x2="360" y2="192" stroke="#1f2328" stroke-width="1.2"/>
+<line x1="130" y1="192" x2="590" y2="192" stroke="#1f2328" stroke-width="1.2"/>
+<polyline points="130,192 130,214" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ak)"/>
+<rect x="18" y="214" width="224" height="118" rx="4" fill="rgba(43,95,217,.07)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="130" y="240" font-size="13.5" text-anchor="middle" fill="#1f2328" font-weight="700">① 真資料壞過嗎？</text>
+<text x="130" y="264" font-size="11.5" text-anchor="middle" fill="#1f2328">要答：哪一次、哪一個檔、誰交的</text>
+<text x="130" y="282" font-size="11.5" text-anchor="middle" fill="#1f2328">不算：「未來可能會」</text>
+<line x1="130" y1="332" x2="130" y2="352" stroke="#1f2328" stroke-width="1.2"/>
+<polyline points="360,192 360,214" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ak)"/>
+<rect x="248" y="214" width="224" height="118" rx="4" fill="rgba(43,95,217,.07)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="360" y="240" font-size="13.5" text-anchor="middle" fill="#1f2328" font-weight="700">② 四個人裡誰會碰到？</text>
+<text x="360" y="264" font-size="11.5" text-anchor="middle" fill="#1f2328">要答：名字，和他在哪一格碰到</text>
+<text x="360" y="282" font-size="11.5" text-anchor="middle" fill="#1f2328">不算：「使用者」「接手的人」</text>
+<line x1="360" y1="332" x2="360" y2="352" stroke="#1f2328" stroke-width="1.2"/>
+<polyline points="590,192 590,214" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ak)"/>
+<rect x="478" y="214" width="224" height="118" rx="4" fill="rgba(43,95,217,.07)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="590" y="240" font-size="13.5" text-anchor="middle" fill="#1f2328" font-weight="700">③ 不做，哪一份報表出不來？</text>
+<text x="590" y="264" font-size="11.5" text-anchor="middle" fill="#1f2328">要答：哪一份、卡在哪一步</text>
+<text x="590" y="282" font-size="11.5" text-anchor="middle" fill="#1f2328">不算：「會比較乾淨」「以後好擴充」</text>
+<line x1="590" y1="332" x2="590" y2="352" stroke="#1f2328" stroke-width="1.2"/>
+<line x1="130" y1="352" x2="590" y2="352" stroke="#1f2328" stroke-width="1.2"/>
+<polyline points="360,352 360,378" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ak)"/>
+<polygon points="360,378.0 470.0,420 360,462.0 250.0,420" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="360" y="425" font-size="14" text-anchor="middle" fill="#1f2328" font-weight="700">答得出幾題？</text>
+<line x1="250" y1="420" x2="130" y2="420" stroke="#1f2328" stroke-width="1.2"/>
+<polyline points="130,420 130,520" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ak)"/>
+<text x="118" y="470" font-size="12" text-anchor="end" fill="#2b5fd9">三題</text>
+<polyline points="360,462 360,520" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ak)"/>
+<text x="372" y="490" font-size="12" text-anchor="start" fill="#2b5fd9">兩題</text>
+<line x1="470" y1="420" x2="590" y2="420" stroke="#1f2328" stroke-width="1.2"/>
+<polyline points="590,420 590,520" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ak)"/>
+<text x="602" y="470" font-size="12" text-anchor="start" fill="#2b5fd9">一題以下</text>
+<rect x="18" y="520" width="224" height="112" rx="4" fill="rgba(26,127,55,.10)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="130" y="546" font-size="14" text-anchor="middle" fill="#1a7f37" font-weight="700">做</text>
+<text x="130" y="570" font-size="11.5" text-anchor="middle" fill="#1f2328">三題的答案直接變成</text>
+<text x="130" y="588" font-size="11.5" text-anchor="middle" fill="#1f2328">那份決策紀錄的「為什麼要做」</text>
+<rect x="248" y="520" width="224" height="112" rx="4" fill="rgba(154,103,0,.10)" stroke="#9a6700" stroke-width="1.3"/>
+<text x="360" y="546" font-size="14" text-anchor="middle" fill="#9a6700" font-weight="700">做最小版</text>
+<text x="360" y="570" font-size="11.5" text-anchor="middle" fill="#1f2328">標成實驗，到期日預設兩週；</text>
+<text x="360" y="588" font-size="11.5" text-anchor="middle" fill="#1f2328">到期沒有第二個使用者就拆</text>
+<rect x="478" y="520" width="224" height="112" rx="4" fill="rgba(180,35,24,.08)" stroke="#b42318" stroke-width="1.3"/>
+<text x="590" y="546" font-size="14" text-anchor="middle" fill="#b42318" font-weight="700">不做</text>
+<text x="590" y="570" font-size="11.5" text-anchor="middle" fill="#1f2328">寫一行進待裁決清單：</text>
+<text x="590" y="588" font-size="11.5" text-anchor="middle" fill="#1f2328">當時想做什麼、為什麼沒做、</text>
+<text x="590" y="606" font-size="11.5" text-anchor="middle" fill="#1f2328">什麼事發生了再回來</text>
+<rect x="18" y="672" width="420" height="110" rx="4" fill="rgba(154,103,0,.08)" stroke="#9a6700" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="32" y="696" font-size="13.5" text-anchor="start" fill="#1f2328" font-weight="700">症狀，不是洞</text>
+<text x="32" y="718" font-size="11.5" text-anchor="start" fill="#1f2328">機制如果是在繞過一個還沒發生的事實</text>
+<text x="32" y="736" font-size="11.5" text-anchor="start" fill="#1f2328">（沒人跑過 A → 加一個「跳過 A」的開關），</text>
+<text x="32" y="754" font-size="11.5" text-anchor="start" fill="#1f2328">一律不做，不管三題答成怎樣；</text>
+<text x="32" y="772" font-size="11.5" text-anchor="start" fill="#1f2328">填洞的做法是讓那件事發生一次。</text>
+<rect x="458" y="672" width="244" height="110" rx="4" fill="rgba(154,103,0,.08)" stroke="#9a6700" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="472" y="696" font-size="13.5" text-anchor="start" fill="#1f2328" font-weight="700">比例</text>
+<text x="472" y="718" font-size="11.5" text-anchor="start" fill="#1f2328">機制類的提交在一週裡超過三分之一，</text>
+<text x="472" y="736" font-size="11.5" text-anchor="start" fill="#1f2328">下一週不加機制，只接功能與修壞掉的。</text>
+<rect x="18" y="812" width="684" height="72" rx="4" fill="none" stroke="#1f2328" stroke-width="1.3" stroke-dasharray="3 3"/>
+<text x="32" y="836" font-size="13.5" text-anchor="start" fill="#1f2328" font-weight="700">怎麼執行</text>
+<text x="32" y="858" font-size="11.5" text-anchor="start" fill="#1f2328">不靠自覺：開 session 先跑一支會照三題追問到底的 skill；</text>
+<text x="32" y="876" font-size="11.5" text-anchor="start" fill="#1f2328">之後每一份決策紀錄的「為什麼要做」都要對得上三題。</text>
+<text x="18" y="930" font-size="11" text-anchor="start" fill="#57606a">來源：平台的決策紀錄 ADR-0062（決策日 2026-10-08；原稿在分支躺了兩個月，2026-12-09 才編號進主線）</text>
+</svg>

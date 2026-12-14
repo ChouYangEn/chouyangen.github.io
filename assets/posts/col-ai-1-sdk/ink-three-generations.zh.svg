@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">三代 API 疊在同一個 repo 裡（0.1 → 0.6）</title>
+<desc id="d">三層由下往上：第一代 ask_chatgpt 等函式，透過三家官方 SDK，回傳字串，版本 0.1 到 0.4；第二代 agent.chat 自己打 HTTP，OpenAI、Gemini、本機伺服器共用 /chat/completions，Anthropic 走原生 Messages API，回傳文字、工具呼叫、用量，版本 0.5；第三代設定檔到 adapter 與 router，共用第二代的轉換，加上結束原因與警告，版本 0.6。右側標：舊的公開函式一字不改，三代能力不對等。</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="18" text-anchor="middle" fill="#1f2328" font-weight="700">三代 API 疊在同一個 repo 裡（0.1 → 0.6）</text>
+<rect x="20" y="300" width="520" height="90" rx="6" fill="rgba(31,35,40,.05)" stroke="#1f2328" stroke-width="1.3"/>
+<text x="32" y="324" font-size="13.5" text-anchor="start" fill="#1f2328" font-weight="700">第一代 0.1–0.4</text>
+<text x="32" y="348" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">ask_chatgpt / ask_gemini / ask_claude、ask_many、LLMSession</text>
+<text x="32" y="370" font-size="12" text-anchor="start" fill="#1f2328">包三家官方 SDK → 回傳字串</text>
+<rect x="20" y="190" width="520" height="90" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="32" y="214" font-size="13.5" text-anchor="start" fill="#2b5fd9" font-weight="700">第二代 0.5（2026-11-09）</text>
+<text x="32" y="238" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">agent.chat：自己打 HTTP（標準函式庫 urllib）</text>
+<text x="32" y="260" font-size="12" text-anchor="start" fill="#1f2328">文字、工具呼叫、token 用量</text>
+<rect x="20" y="80" width="520" height="90" rx="6" fill="rgba(43,95,217,.08)" stroke="#2b5fd9" stroke-width="1.3"/>
+<text x="32" y="104" font-size="13.5" text-anchor="start" fill="#2b5fd9" font-weight="700">第三代 0.6（2026-11-23）</text>
+<text x="32" y="128" font-size="11.5" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">設定檔 → adapter／router、CLI</text>
+<text x="32" y="150" font-size="12" text-anchor="start" fill="#1f2328">同上，加結束原因與警告；共用第二代的轉換</text>
+<line x1="430" y1="190" x2="430" y2="170" stroke="#2b5fd9" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#ab)"/>
+<text x="580" y="70" font-size="12" text-anchor="start" fill="#57606a" font-weight="700">來源</text>
+<text x="580" y="90" font-size="11.5" text-anchor="start" fill="#1f2328">· 本機 LM Studio／Ollama</text>
+<text x="580" y="106" font-size="11.5" text-anchor="start" fill="#1f2328">· API 金鑰</text>
+<text x="580" y="122" font-size="11.5" text-anchor="start" fill="#1f2328">· 公司閘道、自架閘道</text>
+<text x="580" y="138" font-size="11.5" text-anchor="start" fill="#1f2328">· 已登入的官方 CLI（只給本人）</text>
+<line x1="540" y1="125" x2="575" y2="100" stroke="#57606a" stroke-width="1"/>
+<text x="580" y="205" font-size="11.5" text-anchor="start" fill="#1f2328">· OpenAI、Gemini、本機伺服器：/chat/completions</text>
+<text x="580" y="221" font-size="11.5" text-anchor="start" fill="#1f2328">· Anthropic：原生 /v1/messages</text>
+<line x1="540" y1="235" x2="575" y2="220" stroke="#57606a" stroke-width="1"/>
+<text x="580" y="322" font-size="11.5" text-anchor="start" fill="#1f2328">· OpenAI SDK、Gemini SDK、Anthropic SDK</text>
+<text x="580" y="338" font-size="11.5" text-anchor="start" fill="#57606a">只在第一代：網路搜尋、摘要、批次快取</text>
+<line x1="540" y1="345" x2="575" y2="330" stroke="#57606a" stroke-width="1"/>
+<text x="20" y="418" font-size="12.5" text-anchor="start" fill="#1a7f37" font-weight="700">舊的公開函式一字不改（對下游的承諾）</text>
+<text x="20" y="440" font-size="12" text-anchor="start" fill="#b91c1c">代價：三代能力不對等——網路搜尋、摘要、批次快取只在第一代；Anthropic 的 max_tokens 預設值有兩個（1024／4096）</text>
+</svg>

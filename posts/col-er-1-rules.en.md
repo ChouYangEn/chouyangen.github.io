@@ -2,7 +2,7 @@ On 16 April 2025 I stopped an LSTM classification experiment. What remains of it
 
 The commit five days later (21 April) goes in another direction: rules written in YAML, scored with the longest common subsequence (LCS).
 
-This is the first episode of the series. It covers the two earliest experimental projects on institution-name matching, from April to September 2025, when I was a research assistant at National Taiwan University. The question sounds small: **are these two institution names the same?** The next two episodes are what grew out of that question over a year and a half: [a one-to-one ladder with LLM verification](post:col-er-2-ladder), and [the shared library extracted from it](post:col-er-3-library).
+This is the first episode of the series. It covers the two earliest experimental projects on institution-name matching, from April to September 2025, when I was a research assistant at National Taiwan University. The question sounds small: **are these two institution names the same?** The episodes that follow are what grew out of that question over a year and a half: [first-letter bucketing with union-find](post:col-er-4-patent-bucketing), [a one-to-one ladder with LLM verification](post:col-er-2-ladder), [the shared library extracted from it](post:col-er-3-library), through to [a look back at the literature a year later](post:col-er-8-what-i-later-learned).
 
 (All institution names in the text are examples I made up, such as "Example Univ. Dept. of X". The real institution lists and normalisation rules are the workplace's working assets and are not shown here. I was the only developer of these two projects, and the commits carry no AI co-author trailer; but notes in the repository say some drafts were first written with a chat AI and then rewritten by me, so I do not claim everything was hand-written.)
 
@@ -18,7 +18,24 @@ What the two have in common: a person reviews the result at the end. So the mach
 
 ## The options compared
 
-**Train a classification model (LSTM).** I tried, and stopped on 16 April. To be honest here: the repository does not record why it was stopped, and no performance number was kept. I will not supply a reason after the fact, and I do not say it worked or did not work.
+**Train a classification model (LSTM).** I tried, and stopped on 16 April. The repository itself records no reason, but the progress deck of 8 April keeps the record and conclusions of one re-run, so this can be told properly.
+
+The set-up: take the authority terms of one institution at National Taiwan University as training data, have an LSTM assign each term to an "institution type" label (university, hospital, research centre…), then test on the external database's spellings of the same institution. It ran for 1,000, 5,000 and 15,000 epochs, at learning rates 0.001 and 0.001/2. Training loss converged towards 0 while validation loss drifted upwards with occasional spikes, the textbook picture of overfitting; most test outputs landed in "unclassifiable" with confidence between 0.14 and 0.27.
+
+[![Two training curves, 5,000 and 15,000 epochs: training loss near 0, validation loss drifting upwards](assets/posts/col-er-1-rules/deck-lstm-loss.webp)](assets/posts/col-er-1-rules/deck-lstm-loss.webp)
+
+The deck lists eight conclusions, which I restate faithfully:
+
+1. Assigning "authority term" to "institution type" was the wrong problem from the start: the need was to assign to "a specific institution", not to a type.
+2. Too few samples, and unbalanced classes; the model could not learn anything that generalises.
+3. The architecture "string → label" does not suit a bare LSTM and needs changing.
+4. Word embeddings are needed; character sequences alone are not enough.
+5. The loss should move to one friendlier to imbalance (focal loss); unverified.
+6. Accuracy has to be read through precision, recall, AUC and Top-K, not one number; unverified.
+7. Multi-label grouping is possible but performed poorly.
+8. The data needs cleaning and there needs to be more of it, or none of the above matters.
+
+Two of the eight changed the road after them. Point 1 turned the problem from "classification" into "matching": the question is no longer "what type is this string" but "are this string and that string the same thing". Points 4 and 6 sent me to string similarity and explainable scores first, models later. Having drawn the conclusions, I did not put more into this line. Not because it failed, but because once the problem was set correctly it was no longer the first thing to do.
 
 **One similarity measure and one threshold.** The simplest. The trouble is that institution names vary a lot in length, and the same formula is not equally sensitive to long and short names; and a single score cannot explain "which part matched".
 
@@ -40,11 +57,21 @@ The pipeline runs from a configuration file:
 4. For the rest, three strategies find the best match and a score: LCS, Jaccard (token-set similarity) and vector similarity.
 5. Decide by threshold and export a coloured Excel file: the matched span is coloured character by character, and each record shows the comparison path it took.
 
-The three strategies share one abstract interface, so swapping an algorithm or a threshold is a YAML change. In one configuration under version control, the thresholds for the three strategies are 0.75, 0.66 and 0.8.
+The three strategies share one abstract interface, so swapping an algorithm or a threshold is a YAML change. In one configuration under version control, the thresholds for the three strategies are 0.75, 0.66 and 0.8. The vector-similarity strategy was switched off from 27 May 2025; the record holds the date and no reason, and from then on the pipeline effectively ran LCS and Jaccard only.
 
-There are 11 scoring formulas (5 for LCS, 6 for Jaccard): divide by the longer string, F1, a precision-leaning Fβ, geometric mean, position penalty and so on. The reason for so many is the problem above: names vary a lot in length and the formulas differ in sensitivity. I plotted score comparisons to choose, and ended with geometric mean as the LCS default and a length-penalised Fβ as the Jaccard default.
+**Scoring formulas.** There are 11 (5 for LCS, 6 for Jaccard): divide by the longer string, F1, a precision-leaning Fβ, geometric mean, position penalty and so on. The reason for so many is the problem above: names vary a lot in length and the formulas differ in sensitivity. The deck of 15 April covered four of them; they differ only in what the same LCS length L is divided by:
+
+[![Four scoring formulas: L over the longer string, F1, a precision-leaning Fβ, geometric mean, each differently sensitive to names of unequal length](assets/posts/col-er-1-rules/ink-four-scores.en.svg)](assets/posts/col-er-1-rules/ink-four-scores.en.svg)
+
+I plotted score comparisons to choose, and ended with geometric mean as the LCS default and a length-penalised Fβ as the Jaccard default.
+
+**Five matching modes.** This is a different thing from the scoring formulas: it is a taxonomy of "in which senses two strings may count as the same": strict exact (equality), broad exact (containment), structural (LCS respects order, Jaccard ignores it; the term was the deck's own coinage), fuzzy (Levenshtein, Jaro-Winkler) and semantic (vectors). Each rule in the rule table states which mode it uses, so a person reading a decision first sees "in which sense did it match" and only then the score. My judgement after the fact is that this five-cell table is the skeleton of the 25-key strategy registry in the [shared library](post:col-er-3-library); that is an inference, not what I thought at the time.
+
+**Where the rule table came from.** In the first year there was no rule table, so the program could not possibly be automatic from day one. The plan was: in year one people decide everything and the decisions are written into the rule table (forced include, forced exclude, synonym groups such as `(WOMENS/WOMEN/WOMANS)`, and three kinds of special case: abbreviations, the same string in different groups, moved positions); from year two the rule table plus similarity runs first and people look only at what is left. "Human answers flow back into rules and go first next year" is the loop every later program repeated; only the form changed, from YAML to a verdict table.
 
 ### Clustering: exact first, then fuzzy within buckets
+
+The timing needs stating first. Patent-assignee clustering had a first version in May 2025: two years of new names, 68,829 of them, to be merged into 177,902 existing terms, with no RapidFuzz; it used my own first-letter bucketing with union-find and my own thread and core partitioning, and its derivation and numbers are in [episode four](post:col-er-4-patent-bucketing). What follows describes the later version rewritten into the repository (around September 2025): the same structure, with fuzzy matching replaced by RapidFuzz.
 
 [![Two-stage clustering of patent-assignee names: exact after normalisation, then fuzzy matching within first-letter buckets, merged with union-find](assets/posts/col-er-1-rules/clustering.en.svg)](assets/posts/col-er-1-rules/clustering.en.svg)
 
@@ -87,8 +114,8 @@ Yes, as written above: those with a misspelled first letter.
 Matching is pure CPU work, and my judgement is the GIL. But there is no timing on record, so this is an inference, not a measurement.
 
 **Why was the LSTM stopped?**
-The record does not say. All I can be sure of is the date, and what I did after it.
+The repository does not say; the deck does. Of the eight conclusions above, point 1 (the problem was set wrong) is enough: once "assign to a type" became "are these two strings the same", the first thing to do became string similarity, and models moved down the list. Having drawn the conclusions I did not invest further: not a failure, an ordering.
 
 ## Next
 
-These two experiments left three ideas that I kept using: take the exact matches first and handle the fuzzy ones after; every decision carries a reason; the last gate is a person. They also left one kind of problem unsolved: neither inclusion nor clustering is a problem where "each name may match only one". What came next was exactly that kind, with one new actor: an LLM. That is [the next episode](post:col-er-2-ladder).
+These two experiments left three ideas that I kept using: take the exact matches first and handle the fuzzy ones after; every decision carries a reason; the last gate is a person. They also left two problems. One is volume: the N² of clustering could not be finished on two years of patent data, and [episode four](post:col-er-4-patent-bucketing) shows how first-letter bucketing cuts it down to per-bucket k², and where the gap between 280× in theory and 28× measured came from. The other is the kind of problem: neither inclusion nor clustering is one where "each name may match only one"; what came next was exactly that kind, with one new actor, an LLM, in [the ladder episode](post:col-er-2-ladder).

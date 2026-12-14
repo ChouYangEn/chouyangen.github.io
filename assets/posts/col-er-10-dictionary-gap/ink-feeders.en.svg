@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 490" width="900" height="490" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Two tools that feed the dictionary: a health check finds what to fix, a term generator fills what is missing; both only produce files, writes go through insert-only writers</title>
+<desc id="d">Top: dictionary health check — nine checks → each suggestion carries an action (rewrite / move / retire / add / reference only) → human confirmation or an uploaded judged table → verdict table → retire file + add file; bottom: new-institution term generator — new-institution list + one period of addresses (read only) + current dictionary → status per institution → fetch candidates, segment, produce term with country constraint → doubts + optional AI yes-no → verify hits with the same rule core → add file; both feed two insert-only writers that show a confirmation list before writing</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#047857"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker></defs>
+<text x="20" y="30" font-size="12.5" fill="#1c2430" text-anchor="start" font-weight="600">A  Dictionary health check (nine checks, 246 s for one period)</text>
+<rect x="24.0" y="40" width="206.0" height="76" rx="8" fill="#dbe7ff" stroke="#1c2430" stroke-width="1.2"/>
+<text x="32.0" y="60" font-size="10.5" fill="#1c2430" text-anchor="start">nine checks</text>
+<text x="32.0" y="74" font-size="10.5" fill="#1c2430" text-anchor="start">broken / never hit / wrong code /</text>
+<text x="32.0" y="88" font-size="10.5" fill="#1c2430" text-anchor="start">two codes one institution / constraint /</text>
+<text x="32.0" y="102" font-size="10.5" fill="#1c2430" text-anchor="start">time window / drift / unmatched report</text>
+<line x1="230.0" y1="78" x2="239.0" y2="78" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="244.0" y="40" width="206.0" height="76" rx="8" fill="#dbe7ff" stroke="#1c2430" stroke-width="1.2"/>
+<text x="252.0" y="60" font-size="10.5" fill="#1c2430" text-anchor="start">each suggestion carries one action</text>
+<text x="252.0" y="74" font-size="10.5" fill="#1c2430" text-anchor="start">rewrite · move · retire ·</text>
+<text x="252.0" y="88" font-size="10.5" fill="#1c2430" text-anchor="start">add · reference only</text>
+<line x1="450.0" y1="78" x2="459.0" y2="78" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="464.0" y="40" width="206.0" height="76" rx="8" fill="#dbe7ff" stroke="#1c2430" stroke-width="1.2"/>
+<text x="472.0" y="60" font-size="10.5" fill="#1c2430" text-anchor="start">human confirmation</text>
+<text x="472.0" y="74" font-size="10.5" fill="#1c2430" text-anchor="start">(or upload a judged table)</text>
+<text x="472.0" y="88" font-size="10.5" fill="#1c2430" text-anchor="start">→ verdict table</text>
+<line x1="670.0" y1="78" x2="679.0" y2="78" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="684.0" y="40" width="206.0" height="76" rx="8" fill="#dbe7ff" stroke="#1c2430" stroke-width="1.2"/>
+<text x="692.0" y="60" font-size="10.5" fill="#1c2430" text-anchor="start">apply files</text>
+<text x="692.0" y="74" font-size="10.5" fill="#1c2430" text-anchor="start">retire file (Id + end time)</text>
+<text x="692.0" y="88" font-size="10.5" fill="#1c2430" text-anchor="start">add file (13 columns)</text>
+<text x="20" y="150" font-size="12.5" fill="#1c2430" text-anchor="start" font-weight="600">B  New-institution term generator (feeds the dictionary, never replaces it)</text>
+<rect x="24.0" y="160" width="206.0" height="76" rx="8" fill="#d9f3e6" stroke="#1c2430" stroke-width="1.2"/>
+<text x="32.0" y="180" font-size="10.5" fill="#1c2430" text-anchor="start">inputs</text>
+<text x="32.0" y="194" font-size="10.5" fill="#1c2430" text-anchor="start">new-institution list + one period</text>
+<text x="32.0" y="208" font-size="10.5" fill="#1c2430" text-anchor="start">of addresses (read only) + dictionary</text>
+<line x1="230.0" y1="198" x2="239.0" y2="198" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="244.0" y="160" width="206.0" height="76" rx="8" fill="#d9f3e6" stroke="#1c2430" stroke-width="1.2"/>
+<text x="252.0" y="180" font-size="10.5" fill="#1c2430" text-anchor="start">classify each institution first</text>
+<text x="252.0" y="194" font-size="10.5" fill="#1c2430" text-anchor="start">truly new / terms under a legacy code →</text>
+<text x="252.0" y="208" font-size="10.5" fill="#1c2430" text-anchor="start">move / suspected rename / already standard</text>
+<line x1="450.0" y1="198" x2="459.0" y2="198" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="464.0" y="160" width="206.0" height="76" rx="8" fill="#d9f3e6" stroke="#1c2430" stroke-width="1.2"/>
+<text x="472.0" y="180" font-size="10.5" fill="#1c2430" text-anchor="start">produce terms within its own candidates</text>
+<text x="472.0" y="194" font-size="10.5" fill="#1c2430" text-anchor="start">LIKE fetch by distinctive word → segment</text>
+<text x="472.0" y="208" font-size="10.5" fill="#1c2430" text-anchor="start">→ term + SAME ($country$)</text>
+<line x1="670.0" y1="198" x2="679.0" y2="198" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="684.0" y="160" width="206.0" height="76" rx="8" fill="#d9f3e6" stroke="#1c2430" stroke-width="1.2"/>
+<text x="692.0" y="180" font-size="10.5" fill="#1c2430" text-anchor="start">doubts + AI yes-no (optional)</text>
+<text x="692.0" y="194" font-size="10.5" fill="#1c2430" text-anchor="start">→ verify hits with the same</text>
+<text x="692.0" y="208" font-size="10.5" fill="#1c2430" text-anchor="start">rule core → add file</text>
+<line x1="790" y1="116" x2="790" y2="158" stroke="#4b5563" stroke-width="1.4" marker-end="url(#a-mute)"/>
+<line x1="790" y1="236" x2="790" y2="276" stroke="#4b5563" stroke-width="1.4" marker-end="url(#a-mute)"/>
+<rect x="20" y="278" width="880" height="60" rx="8" fill="#fdf0d5" stroke="#1c2430" stroke-width="1.2"/>
+<text x="32" y="300" font-size="11" fill="#1c2430" text-anchor="start">Two insert-only writers: an edit = retire the old row + add a new row, never modify in place; the list of what will be added</text>
+<text x="32" y="315" font-size="11" fill="#1c2430" text-anchor="start">and whose end time changes is shown first, nothing is written until confirmed</text>
+<line x1="460" y1="338" x2="460" y2="366" stroke="#1c2430" stroke-width="1.4" marker-end="url(#a-ink)"/>
+<rect x="160" y="368" width="600" height="34" rx="8" fill="#eef2f7" stroke="#1c2430" stroke-width="1.2"/>
+<text x="460" y="390" font-size="11.5" fill="#1c2430" text-anchor="middle">the dictionary (still editable in the legacy UI; a snapshot&#x27;s ids always mean the words of that day)</text>
+<text x="20" y="440" font-size="11" fill="#4b5563" text-anchor="start">Trial: 20 institutions, 85 terms, recall 98.0% on those institutions&#x27; addresses (11,738 / 11,978); 11 of the 20 already had terms</text>
+<text x="20" y="455" font-size="11" fill="#4b5563" text-anchor="start">under legacy codes (to move, not to add). The nine check counts match the analysis-version report item by item.</text>
+</svg>

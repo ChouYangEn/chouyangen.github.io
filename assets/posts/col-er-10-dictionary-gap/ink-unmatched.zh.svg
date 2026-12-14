@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" width="880" height="420" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">一期 815,111 條地址：77% 配到，沒配到的 185,842 條裡 72% 是字典根本沒有那個機構</title>
+<desc id="d">堆疊長條：配到 629,269 條、沒配到 185,842 條；沒配到再分四類：字典沒有 134,066、泛用詞 24,166、疑似缺詞 21,362、限定詞擋住 6,248；判準照權控字典清理的沒命中分類，用跑當時的字典（2026-11-03 真資料）</desc>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="a-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#047857"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker></defs>
+<text x="20" y="28" font-size="12" fill="#4b5563" text-anchor="start" font-weight="600">一期不重複地址 815,111 條（2026-11-03 真資料、跑當時的字典）</text>
+<rect x="20" y="40" width="648.4834090080983" height="36" rx="4" fill="#d9f3e6" stroke="#047857" stroke-width="1.2"/>
+<text x="344.24170450404915" y="63" font-size="12.5" fill="#1c2430" text-anchor="middle" font-weight="600">配到 629,269（77.2%）</text>
+<rect x="668.4834090080983" y="40" width="191.5165909919017" height="36" rx="4" fill="#fde2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="764.2417045040492" y="63" font-size="11.5" fill="#1c2430" text-anchor="middle" font-weight="600">沒配到 185,842（22.8%）</text>
+<path d="M668.4834090080983,84 L668.4834090080983,96 L860,96 L860,84" fill="none" stroke="#b91c1c" stroke-width="1"/>
+<line x1="764.2417045040492" y1="96" x2="764.2417045040492" y2="116" stroke="#b91c1c" stroke-width="1.4" marker-end="url(#a-red)"/>
+<text x="20" y="139" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">字典沒有這個機構</text>
+<rect x="240" y="127" width="420.0" height="18" rx="3" fill="#fde2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="666.0" y="140" font-size="11.5" fill="#1c2430" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">134,066（72%）</text>
+<text x="240" y="162" font-size="10.5" fill="#4b5563" text-anchor="start">找不到任何 10 字以上的字典詞——換比法救不回來</text>
+<text x="20" y="195" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">詞太泛用</text>
+<rect x="240" y="183" width="75.70689063595543" height="18" rx="3" fill="#fde2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="321.70689063595546" y="196" font-size="11.5" fill="#1c2430" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">24,166（13%）</text>
+<text x="240" y="218" font-size="10.5" fill="#4b5563" text-anchor="start">地址裡有字典詞，但它沒有辨識力（如「兒童醫院」）</text>
+<text x="20" y="251" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">疑似缺一種寫法</text>
+<rect x="240" y="239" width="66.92256052988826" height="18" rx="3" fill="#fde2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="312.92256052988824" y="252" font-size="11.5" fill="#1c2430" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">21,362（11%）</text>
+<text x="240" y="274" font-size="10.5" fill="#4b5563" text-anchor="start">地址那一段比字典詞長——字典可能少了這個寫法</text>
+<text x="20" y="307" font-size="12" fill="#1c2430" text-anchor="start" font-weight="600">限定詞擋住</text>
+<rect x="240" y="295" width="19.573642832634672" height="18" rx="3" fill="#fde2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="265.5736428326347" y="308" font-size="11.5" fill="#1c2430" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">6,248（3%）</text>
+<text x="240" y="330" font-size="10.5" fill="#4b5563" text-anchor="start">那一段就是字典詞，但限定詞沒涵蓋這條地址</text>
+<text x="20" y="372" font-size="11" fill="#4b5563" text-anchor="start">四類裡只有「限定詞擋住」是比對規則的事；其餘三類都在字典。這就是為什麼這篇講的不是演算法，而是餵字典的工具。</text>
+</svg>
