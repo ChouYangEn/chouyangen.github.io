@@ -31,3 +31,21 @@ ef502d1 col-dp-1-workflow｜c73e351 how-i-direct-coding-agents｜f61c075 col-lm-
 5. GitHub 帳號 ChouYangEn 無法在容器內驗證（換稿單已列待決）。
 
 截圖與腳本在 scratchpad `linkcheck-shots/`、`linkcheck-tools/`（可能被清）。
+
+## 第三輪（2026-12-14，換稿單 rev .7）：連結改指向第一波 10 篇
+第一波（審完才公開）：ef502d1 col-dp-1-workflow、c2fb57d、703592d（研究資料平台）｜deb21d0 col-aca-1-why、59e037c（aca）｜e2434d1 col-itv-1-design｜d605ae2 col-er-1-rules｜f61c075 col-lm-1-inventory｜c73e351 how-i-direct-coding-agents｜31e6d32 col-qv-1-ladder。暫緩：a35d983 lab-server-rebuild（正文需先決定改稿）。
+
+| 位置 | 舊 | 新 |
+|---|---|---|
+| 專案成就 Infinity Treeview | column.html#infinity-treeview | post.html?id=e2434d1 |
+| 專案成就 ① 舊 .NET 現代化 | column.html#legacy-modernization | post.html?id=f61c075 |
+| 專案成就 ③ 任務編排 | post.html?id=how-i-direct-coding-agents | post.html?id=c73e351 |
+| 專案成就 ⑥ 量化 | column.html#quant-validation | post.html?id=31e6d32 |
+| 專案成就 ④ 控制平面 | post.html?id=lab-server-rebuild | 預設拿掉連結（待作者決定 a/b/c） |
+| 專案成就 研究資料平台、自傳（104／1111） | column.html#research-data-platform | column.html?open=research-data-platform |
+| 自傳、專長卡 3 | column.html#ai-engineering-method | column.html?open=ai-engineering-method |
+| 專長卡 1／2 | #aca／#entity-resolution | ?open=aca／?open=entity-resolution |
+| 台大延伸閱讀 | 4 條 | 2 條（?open=research-data-platform、?open=aca） |
+| 附件 量化驗證專欄 | column.html#quant-validation | column.html?open=quant-validation |
+
+新增待作者決定：④ 連結處理、③ 的數字與 c73e351 不符、研究資料平台說明（「完成接入…才切換」）與 703592d（工作流未切換、18 筆 PR 未合）不一致、台大延伸閱讀縮成 2 條。
