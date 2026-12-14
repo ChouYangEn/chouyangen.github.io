@@ -1,16 +1,18 @@
 # 寫一篇專欄／文章（作者流程）
 
-完整規格在 `core/README.md` 的「文章」「研究專欄」「專欄」三節；這一頁只放照著做的步驟。範例：系列 `ai-harness`（`col-ai-1-sdk` … `col-ai-5-system`）、單篇研究 `local-llm-behind-a-tunnel`。
+完整規格在 `core/README.md` 的「文章」「研究專欄」「專欄」三節；這一頁只放照著做的步驟。範例：系列 `ai-harness`（`col-ai-1-sdk` … `col-ai-5-system`）、單篇文章 `tradeoff-not-perfection`（不屬於系列）。`local-llm-behind-a-tunnel` 現在是系列 `servers-and-services` 的第 2 集，不是單篇。
 
 ## 三個概念
 
 | 名稱 | 是什麼 | 資料 |
 | --- | --- | --- |
 | 文章 | 寫作頁上的一篇；`kind` 是 `article`（原創）、`tutorial`（教學）、`note`（精選筆記，要 `source`）、`research`（研究，可寫 `adr`） | `data/posts.json` ＋ `posts/<id>.<zh\|en>.md` |
-| 研究 | `kind: "research"`：寫到決策紀錄的深度；寫作頁置頂、有 `adr` 就在正文前畫 ADR 卡 | 同上，加 `adr` |
-| 專欄系列 | 一組照順序讀的文章（通常是研究，也可以是任何 `kind`；專欄頁一個主題一個區塊）；專欄頁 `column.html` 列出、文章頁多一條「第 N 篇」系列列 | `data/columns.json` ＋ 每一集文章的 `series` |
+| 研究 | `kind: "research"`：寫到決策紀錄的深度；只在專欄頁的系列裡出現（不在寫作頁）、有 `adr` 就在正文前畫 ADR 卡 | 同上，加 `adr` |
+| 專欄系列 | 一組照順序讀的文章（通常是研究，也可以是任何 `kind`）；專欄頁 `column.html` 先列全部系列的卡片、點一張才展開單集，文章頁多一條「第 N 篇」系列列。專欄＝某個專案的詳細解說；教學、反思類的系列寫 `place: "writing"`，單集改在寫作頁以系列呈現、不在專欄頁 | `data/columns.json` ＋ 每一集文章的 `series` |
 
 `series` 只用在專欄；主題頁的「學習路線」是另一件事，寫在 `data/site.json` 的 `topics[].path`。
+
+研究（`kind: "research"`）要排進系列才會出現在網站上：寫作頁不列研究、也不列專欄系列的單集（`core/posts.js` 的 `isWritingPost`），所以一篇沒有 `series` 的研究哪一頁都不會顯示。
 
 ## 加一集到現有系列
 
@@ -23,6 +25,7 @@
 
    ```jsonc
    { "id": "<id>", "kind": "research", "status": "published",
+     "reviewed": true,                 // 審過才公開給一般訪客；沒寫＝未審、只有開發者模式看得到（見下面「審核」）
      "title":   { "zh": "…", "en": "…" },
      "summary": { "zh": "一句", "en": "One line" },
      "date": "YYYY-MM-DD", "updated": null,
@@ -48,6 +51,8 @@
   "dek":   { "zh": "…", "en": "…" },       // 副標，可 null
   "intro": { "zh": "…", "en": "…" },       // 一段介紹，可 null
   "status": "ongoing",                     // ongoing | done
+  "place": "column",                       // 選填：column（預設）放專欄頁；writing＝教學、反思類，單集在寫作頁以系列呈現
+  "reviewed": true,                        // 選填：系列只有寫 false 才是「還沒審」（整個系列訪客看不到）；不寫就是已審——跟文章相反
   "episodes": ["<id1>", "<id2>"] }
 ```
 
@@ -57,10 +62,17 @@
 
 照「加一集」的 1–2 步，不寫 `series`、不動 `columns.json`。`kind` 照內容選；`note` 另外要 `source` 與「我的看法」段落（規則見 `core/README.md`「精選筆記」）。
 
+## 審核：一般訪客什麼時候看得到
+
+- **文章預設是未審**：`core/posts.js` 的 `isPublicPost` 只放行 `reviewed === true` 而且不是 `sample` 的文章。新增的文章沒寫 `reviewed`，一般訪客就看不到（寫作頁、專欄頁、主題頁、首頁的數字都不算它），只有開發者模式看得到（任何頁網址加 `?dev=1`，離開加 `?dev=0`；未審的文章卡上標「未審」）。研究、專欄單集也一樣。
+- **怎麼公開**：兩種做法擇一。(1) 在 `data/posts.json` 那一筆加 `"reviewed": true`（慣例放在 `status` 後面）；(2) 開 studio（`studio.cmd` 或 `node tools/studio.mjs`）的「文章審核」分頁，先按「在網站上看」用開發者模式讀過，再勾「已審」——它只改這一個欄位、馬上寫回 `data/posts.json`，不用按存檔；取消勾選就把欄位拿掉。改完一樣要 `git commit`、`git push`。
+- **系列相反**：`data/columns.json` 的系列沒寫 `reviewed` 就是已審；只有寫 `reviewed: false` 才會把整個系列藏起來。另外，系列裡一集公開的都沒有，訪客也看不到那個系列。
+- **跟 `ReviewList.md` 的關係**：`ReviewList.md` 是給人看的紀錄（每篇的 hash、審過的日期），**網站不讀它**；程式只看 `posts.json` 的 `reviewed`。新增文章時在 `ReviewList.md` 補一行（未勾），審完同一天把 `ReviewList.md` 打勾、`posts.json` 寫 `reviewed: true`，兩邊一起改。`node tools/check-site.mjs` 不檢查文章的 `reviewed`（型別寫錯只會被當成未審，不會報錯），也不比對 `ReviewList.md`。
+
 ## 檢查與發布
 
 ```sh
-node tools/check-site.mjs            # 要印 ok:；會擋：缺欄位、正文檔不在或有檔頭、series 與 episodes 對不上、order 錯、ADR 不完整
+node tools/check-site.mjs            # 要印 ok:；會擋：缺欄位、正文檔不在或有檔頭、series 與 episodes 對不上、order 錯、ADR 不完整、系列的 place／reviewed 值不對；不檢查文章的 reviewed
 node --test "tests/*.test.mjs"       # 全過；studio.test 偶爾不穩，只有它壞就重跑一次
 node tools/serve.mjs 0               # 本機預覽：看 writing.html、column.html、post.html?id=<id>（中英都切），看完關掉
 ```

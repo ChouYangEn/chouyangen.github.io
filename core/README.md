@@ -5,7 +5,7 @@
 - `data/activity.json`：GitHub 上的公開活動（機器產生，見「最近在做什麼」）
 - `data/posts.json`＋`posts/<id>.<lang>.md`：文章的清單與正文；`data/log.json`：手寫的日誌（見「主題、文章、日誌」）
 - `core/site.js`：讀內容、雙語、經歷、Gallery、開啟作品、預覽短片、捲動位置（沒有樣式）
-- `core/gallery.js`、`core/journey.js`、`core/preview.js`、`core/activity.js`、`core/posts.js`、`core/log.js`、`core/topics.js`、`core/markdown.js`：上面用到的純邏輯（不碰畫面，`node --test` 測得到）
+- `core/gallery.js`、`core/journey.js`、`core/preview.js`、`core/activity.js`、`core/posts.js`、`core/columns.js`、`core/log.js`、`core/topics.js`、`core/markdown.js`、`core/games.js`、`core/travel.js`、`core/dev-mode.js`：上面用到的純邏輯（不碰畫面，`node --test` 測得到）
 - 根目錄的 `*.html`＋`layout/`：網站唯一的版面（2026-12-07 定案），只有畫面，內容一律從 core 拿；八種主題見下面「版面與主題」
 
 ```js
@@ -37,9 +37,9 @@ el('a', linkAttrs(site, project.repo), site.t('source'));   // 也可以給網�
 - 生命週期：換頁、開新分頁都保持；關掉所有分頁再開網站就回 visitor。做法是心跳：開發者模式下每頁每 3 秒（和 pagehide、切回前景時）寫 `dev-mode-seen`，載入時最後心跳超過 30 分鐘就關旗標（`heartbeat(now)`／`expireIfStale(now)`）。
 - 切換時 window 發 `viewer-change`（detail 是新身分），別的分頁也會跟著發；`onViewerChange(fn)` 訂閱，回傳取消函式。
 - 只給開發者看的區塊一律這樣寫，切換時自動重畫、不用重載：`viewerRender(v => { node.hidden = v !== 'developer'; })`。
-- 文章在 `loadSite` 時就依身分濾好（`core/posts.js` 的 `postsFor(posts, viewer)`：visitor 只有 `isPublicPost` 的，也就是不是 sample、`reviewed` 不是 false；developer 全部），`site.posts`、`site.postsBy()`、專欄、主題與每一個文章數字都從這裡來。`site.viewer` 是載入時的身分，`site.isPublicPost(post)` 判斷一篇 visitor 看不看得到。
+- 文章在 `loadSite` 時就依身分濾好（`core/posts.js` 的 `postsFor(posts, viewer)`：visitor 只有 `isPublicPost` 的，也就是不是 sample、**而且 `reviewed` 是 `true`**——沒寫或 `false` 都算未審、只有 developer 看得到（跟系列相反：系列沒寫就算已審，見「專欄」）；developer 全部），`site.posts`、`site.postsBy()`、專欄、主題與每一個文章數字都從這裡來。`site.viewer` 是載入時的身分，`site.isPublicPost(post)` 判斷一篇 visitor 看不看得到。
 - 身分一變（這一頁、別的分頁、上一頁從快取回來時已經換了）每一頁都整頁重新載入，所以畫面只要照 `site.viewer` 畫一次。`?dev=` 在任何人訂閱前就處理完、網址也清掉，重載後身分和 `site.viewer` 相同，不會一直重載。
-- 開發者看得到差別：visitor 看不到的文章在卡片上有「僅開發者可見」徽章（`layout/chapters.js` 的 `devBadge`），文章數字旁有「開發者：全部 N／公開 M」（`devCounts`，visitor 是 null、不畫）。
+- 開發者看得到差別：visitor 看不到的文章在卡片上有「未審／Not reviewed」徽章（`layout/chapters.js` 的 `devBadge`，文字是 `copy.devOnly`；範例文章用自己的「範例」徽章），文章數字旁有「開發者：全部 N／公開 M」（`devCounts`，visitor 是 null、不畫）。
 
 ## 版面與主題（2026-12-07 定案）
 
@@ -395,6 +395,8 @@ site.topic('ai')
   { "id": "mcp-basics",                 // 小寫英文、數字和 -；也是正文檔名 posts/mcp-basics.zh.md
     "kind": "tutorial",                 // article（原創）| tutorial（教學）| note（精選筆記）| research（研究專欄，見下面）
     "status": "published",              // published | planned（只顯示標題，淡色、不能點）。草稿不要放進這個檔：它是公開的，check-site 會擋
+    "reviewed": true,                   // 站長審過才公開：沒寫或 false＝未審，一般訪客看不到、只有開發者模式看得到（core/posts.js isPublicPost）。
+                                        //   studio「文章審核」分頁勾「已審」會寫進這一行（放在 status 後面）、取消就拿掉；給人的紀錄在 ReviewList.md。check-site 不檢查這個欄位
     "title": { "zh": "…", "en": null }, // 中文一定要有，英文可以是 null
     "summary": { "zh": "…", "en": null },        // 一句，可以是 null
     "date": "2026-12-06",               // 已發表的一定要有；planned 可以是 null
@@ -439,11 +441,11 @@ await site.postBody(post, { postUrl: id => `post.html?id=${id}` })
 
 #### 研究專欄（`kind: "research"`）
 
-針對一個主題的深入理解，寫到決策紀錄（ADR）的程度。它是文章的一種類型：網站的寫作頁不再另開「研究專欄」區（專欄有自己的分頁 `column.html`），研究跟其他文章一樣排在各主題底下，按「研究」那顆篩選鈕（`writing.html?kind=research`）就只剩研究。要照順序連載的研究，排進專欄系列（`column.html`，見「專欄」），資料不用搬。作者流程：`docs/column-authoring.md`。
+針對一個主題的深入理解，寫到決策紀錄（ADR）的程度。它是文章的一種類型，但**不在寫作頁**（2026-12-11 起，`layout/writing.js`）：研究要排進專欄系列（`column.html`，見「專欄」）才會出現在網站上。`core/posts.js` 的 `isWritingPost` 把 `kind: "research"` 而且沒有 `series` 的文章排除在寫作頁外，所以一篇不屬於任何系列的研究目前哪一頁都不列（`site.posts` 與文章數字裡還是有它；現在的資料沒有這種文章）。寫作頁的類型鈕只有原創／教學／精選筆記，沒有「研究」。作者流程：`docs/column-authoring.md`。
 
 #### 寫作頁的排列（2026-12-08 改版）
 
-一篇文章在這一頁只出現一次。從上到下：開頭一張卡（頁名、一句話）→ 一排「類型」鈕（全部／研究／原創／教學／精選筆記，各帶篇數，狀態在網址 `?kind=`）→ **一個主題一區**（公開主題，篇數多的在前；主題頁連過來的 `?topic=` 排第一；主題下一行是 `topics[].line`）→ 規劃中的標題（淡、不能點）。
+寫作頁只列「文章」：不屬於專欄系列的文章（`core/posts.js` 的 `isWritingPost`，2026-12-11／12 起）——專欄系列的單集與研究文在 `column.html`，不在這裡重複；`place: "writing"` 的系列（教學、反思）單集算文章，在這裡出現。一篇文章在這一頁只出現一次。從上到下：開頭一張卡（頁名、一句話）→ 一排「類型」鈕（全部／原創／教學／精選筆記，各帶篇數，狀態在網址 `?kind=`；沒有「研究」）→ 一排「排序」鈕（主題／時間／系列，`?sort=`）→ 預設**一個主題一區**（公開主題，篇數多的在前；主題頁連過來的 `?topic=` 排第一；主題下一行是 `topics[].line`）→ 規劃中的標題（淡、不能點）。
 每篇是一張簡單的卡（`layout/chapters.js` 的 `postCard`）：類型的小圖示（研究＝燒瓶、原創＝筆、教學＝書、精選筆記＝書籤）和名稱、標題、一句簡介、所屬系列與集數（`core/columns.js` 的 `episodeOf`）、日期；一排三張。
 有多個主題的文章只放在第一個公開主題底下；沒有公開主題的放「其他」。以前的年份選單與主題篩選已拿掉（主題分區取代了它）。
 
@@ -691,7 +693,7 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
 
 ## 專欄（`column.html`＋`data/columns.json`）
 
-導覽「專欄」（`site.json` 的 `pages` 裡 `id: "column"`、`needs: "column"`，名稱照 `label` 改）放**系列**：一組照時間讀的深入文章。單集就是 `data/posts.json` 的一般文章（通常是 `kind: "research"`，可以有 `adr`；`article`、`note` 也可以，例如 `ai-engineering-method`），不另開內容系統。專欄頁上面是「全部系列」的卡片（照 `columns.json` 的順序，每張有篇數、狀態、「已讀 X／Y」）；預設不展開任何系列，點一張卡才在下面展開那個系列的單集，可以同時開好幾個，再點一次收起。展開的系列記在網址 `column.html?open=a,b`（重整、分享都一樣）；`#<id>` 錨點也會打開那個系列。讀過的單集標「✓ 已讀」，跟寫作頁卡片用同一份紀錄（`layout/chapters.js` 的 `readVisited`，文章頁 `markVisited` 記）。
+導覽「專欄」（`site.json` 的 `pages` 裡 `id: "column"`、`needs: "column"`，名稱照 `label` 改）放**系列**：一組照時間讀的深入文章。單集就是 `data/posts.json` 的一般文章（通常是 `kind: "research"`，可以有 `adr`；`article`、`note` 也可以），不另開內容系統。**專欄＝某個專案的詳細解說**（2026-12-12 起）：教學、反思類的系列寫 `place: "writing"`，單集改在寫作頁以系列呈現、算成「文章」，專欄頁不列（`core/columns.js` 的 `isColumnSeries`、`core/posts.js` 的 `isColumnPost`／`isWritingPost`）。專欄頁上面是「全部系列」的卡片（照 `columns.json` 的順序，每張有篇數、狀態、「已讀 X／Y」）；預設不展開任何系列，點一張卡才在下面展開那個系列的單集，可以同時開好幾個，再點一次收起。展開的系列記在網址 `column.html?open=a,b`（重整、分享都一樣）；`#<id>` 錨點也會打開那個系列。讀過的單集標「✓ 已讀」，跟寫作頁卡片用同一份紀錄（`layout/chapters.js` 的 `readVisited`，文章頁 `markVisited` 記）。
 
 ```jsonc
 { "series": [
@@ -700,7 +702,8 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
     "dek":   { "zh": "…", "en": "…" },           // 副標，可以是 null
     "intro": { "zh": "…", "en": "…" },           // 一段介紹，可以是 null
     "status": "ongoing",                         // ongoing（連載中）| done（完結）
-    "reviewed": false,                           // 選填：false＝還沒審，一般訪客看不到整個系列（developer 看得到、標「僅開發者可見」）；不寫就是已審
+    "place": "column",                           // 選填：column（預設）＝專欄頁；writing＝教學、反思類，單集放寫作頁以系列呈現、算成文章（core/columns.js isColumnSeries）
+    "reviewed": false,                           // 選填：false＝還沒審，一般訪客看不到整個系列（developer 看得到、標「未審」）；不寫就是已審——注意跟文章相反，文章要寫 reviewed: true 才公開
     "episodes": ["col-ai-1-sdk", "col-ai-2-login"] }   // 文章代號，照順序
 ] }
 ```
@@ -709,9 +712,9 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
 - 寫一集／開新系列的步驟：`docs/column-authoring.md`。
 - 規劃中的單集在專欄頁淡色、不能點；寫好正文把 `status` 改成 `published`、填 `date`、`langs` 就會變成連結。
 - 文章頁：屬於某個系列的文章在標題下多一條系列列（系列名連回 `column.html#<id>`、「第 N 篇，共 M 篇」、上一篇／下一篇），導覽亮「專欄」。
-- 這些文章照舊也出現在寫作頁。
-- 審核：單集跟著 `postsFor`（visitor 看不到 sample、`reviewed: false` 的文章）；系列標 `reviewed: false`、或過濾後一集公開的都沒有，visitor 整個系列不顯示，developer 顯示並加「僅開發者可見」。專欄頁的系列數、篇數、已刊出、已讀進度都用過濾後的清單算；developer 另外看到「開發者：全部 N／公開 M」。
-- core：`core/columns.js` 的 `buildColumns(raw, site.posts)` → `[{ id, title, dek, intro, status, reviewed, episodes: [post…] }]`、`columnsFor(columns, viewer)`、`isPublicSeries(series)`、`readOpen(search)`／`withOpen(search, ids)`、`readProgress(series, visited)`、`episodeOf(columns, post)` → `{ series, n, total, prev, next }`、`loadColumns(site)`（讀檔並依 `site.viewer` 過濾，失敗就是空的）。
+- 專欄系列的單集**不在寫作頁**（2026-12-11 起，`core/posts.js` 的 `isWritingPost`）；只有 `place: "writing"` 的系列單集在寫作頁、以系列呈現。
+- 審核：單集跟著 `postsFor`（visitor 只看得到 `reviewed: true` 而且不是 sample 的文章；沒寫 `reviewed` 的單集 visitor 看不到）；系列標 `reviewed: false`、或過濾後一集公開的都沒有，visitor 整個系列不顯示，developer 顯示並加「未審」徽章。兩層的預設相反——文章沒寫＝未審（`core/posts.js` 的 `isPublicPost`）、系列沒寫＝已審（`core/columns.js` 的 `isPublicSeries`）。專欄頁的系列數、篇數、已刊出、已讀進度都用過濾後的清單算；developer 另外看到「開發者：全部 N／公開 M」。
+- core：`core/columns.js` 的 `buildColumns(raw, site.posts)` → `[{ id, title, dek, intro, status, reviewed, episodes: [post…] }]`、`columnsFor(columns, viewer)`、`isPublicSeries(series)`、`isColumnSeries(series)`（`place` 不是 writing）、`seriesHref(series)`、`epLabel(n)`、`readOpen(search)`／`withOpen(search, ids)`、`readProgress(series, visited)`、`episodeOf(columns, post)` → `{ series, n, total, prev, next }`、`loadColumns(site)`（讀檔並依 `site.viewer` 過濾，失敗就是空的）。
 
 ## 遊戲與遊戲總覽（`games/index.html`）
 
@@ -726,14 +729,14 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
 
 ### 計分板（`games/shared/scores.js`、`games/shared/scoreboard.js`）
 
-有分數的小遊戲（現在是天空小跳、小小開車、小紙船、點心小火車、接住小星星、芽芽小隊、城堡大作戰、蛋蛋小廚房、逃出蟻穴）都有一個**只存在這台裝置**的計分板。沒有後端、不連網、沒有帳號、沒有任何鑰匙；線上排行榜等擁有者開好帳號再做（下面「之後的線上榜」）。
+有分數的小遊戲（現在是天空跳躍、小小開車、小紙船、點心小火車、接住小星星、芽芽小隊、城堡大作戰、蛋蛋小廚房、逃出蟻穴）都有一個**只存在這台裝置**的計分板。沒有後端、不連網、沒有帳號、沒有任何鑰匙；線上排行榜等擁有者開好帳號再做（下面「之後的線上榜」）。
 
 - **存什麼**：每個遊戲一個 localStorage 鍵 `gamescores.v1.<代號>`：「歷來」前 10 名、「今日」前 10 名、最近 5 局（`{ v: 1, u: 單位, all: [...], day: { key: 'YYYY-MM-DD', list: [...] }, recent: [...] }`），每筆是分數、時間戳、UTC 日期，可選的用時（同分比快）、連擊、是不是每日關卡、玩家名字 `n`。`all[0]` 就是個人最佳。
   沒有「本週」榜：只有「今日」（UTC）和「歷來」。`recent` 是後來加的，舊的紀錄沒有它，`recentOf()` 就從前 10 名裡有日期的那幾筆補。
   分數 0 不算一局。存的內容壞掉（不是 JSON、欄位怪、太大）一筆一筆丟掉，整個讀不懂就當成空的；瀏覽器不讓存時照樣顯示這局的名次，卡片上寫「這局沒有存下來」。
 - **日期以 UTC 計**：「今日」和每日關卡都用 UTC 的日期，所以台灣是早上 8 點換日；同一天全世界拿到同一關。
 - **每日關卡**：`dailySeed(代號, 日期)` 用代號＋UTC 日期算出同一個數字，`mulberry32(seed)` 是跟 `Math.random` 一樣用法的固定亂數。只有關卡亂數能便宜地換掉、又不會弄出 bug 的遊戲才有：
-  點心小火車（野餐墊上的擺設與點心出現的位置）、接住小星星（哪種星星、從哪裡、什麼時候掉，金星星的時間；星星落下後怎麼躲、怎麼打瞌睡照舊隨機），還有天空小跳的天空巡邏、城堡大作戰、蛋蛋小廚房。其他的只記分數。
+  點心小火車（野餐墊上的擺設與點心出現的位置）、接住小星星（哪種星星、從哪裡、什麼時候掉，金星星的時間；星星落下後怎麼躲、怎麼打瞌睡照舊隨機），還有天空跳躍的天空巡邏、城堡大作戰、蛋蛋小廚房。其他的只記分數。
   點心出現的位置還會避開車頭，所以玩法不同時後面的點心會不一樣；星星的間隔也會跟著螢幕寬度變：「同一關」是同一張地圖、同一串出場順序，不是一模一樣的一局。
 - **畫面**：結算卡上加一行「今日第 n 名 · 歷來第 m 名」和「計分板」鈕（在「更多小遊戲」上面），有每日關卡的遊戲在標題卡和結算卡多一個「每日關卡」開關。角落的「⋯」選單也有「計分板」。
   計分板是一個 `<dialog>`：「今日／歷來」兩個分頁（方向鍵可切）、個人最佳、剛玩的那局標「這一局」、「目前只存在這台裝置 · 日期以 UTC 計」，和要按兩次的「清除我的紀錄」（連遊戲自己舊的最佳一起清掉）。Esc、×、點外面關掉，焦點回到原來的按鈕。裡面的按鍵與觸控不會傳到遊戲。
@@ -742,9 +745,9 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
   已經有名字時，計分板會問要不要把「這台裝置上沒有名字的紀錄」也記上這個名字（`claimRuns`，已經有名字的不動）。**別人裝置上的紀錄看不到也改不了**：沒有後端。
 - **遊戲旁邊的小計分板**（`.gs-mini`）：玩家、個人最佳、今日最佳、上一局，加「看全部」「留下名字」。寬螢幕放在角落（script 的 `data-board="tl|tr|bl|br"`，預設 `bl`；`data-board-x`、`data-board-y` 往內推，避開遊戲自己的按鈕）：
   接住小星星放左上（`tl`、往下 44，下面是小麻糬走的草地），芽芽小隊放右下、往上 72（左下是路線規劃，下面是會變長的隊員列），蛋蛋小廚房放左上、往右 300 往下 40（左邊整條是食譜）。手機上一律收成左上角下方的「最佳 …」小膠囊（點一下展開），暫停卡、結算卡出現時讓開。收起／展開記在 `gamescores.mini`。
-  `data-board-pill="<media query>"`：除了窄螢幕，這些情況也收成小膠囊（遊戲自己的按鈕需要那塊地方）。天空小跳、小小開車、城堡大作戰、逃出蟻穴是 `(pointer: coarse)`（觸控的搖桿和方向鍵在左下），城堡再加 `(max-height: 480px)`，蛋蛋小廚房再加 `(max-width: 1000px), (max-height: 620px)`（食譜收起來的時候）。
+  `data-board-pill="<media query>"`：除了窄螢幕，這些情況也收成小膠囊（遊戲自己的按鈕需要那塊地方）。天空跳躍、小小開車、城堡大作戰、逃出蟻穴是 `(pointer: coarse)`（觸控的搖桿和方向鍵在左下），城堡再加 `(max-height: 480px)`，蛋蛋小廚房再加 `(max-width: 1000px), (max-height: 620px)`（食譜收起來的時候）。
 - **遊戲總覽**的卡片顯示「你的最佳」（`readBest`，只讀；還沒玩過就不顯示）；介紹頁在說明旁邊多一塊「你在這台裝置的紀錄」：玩家、最佳、今日最佳、歷來前 3（`layout/games.js` 的 `boardTile`）。
-  有好幾種模式的遊戲（天空小跳）每個玩過的模式各一段，標上模式名稱（`GAMES` 那行的 `mode: { zh, en }`）；首頁的「你的遊戲紀錄」也一樣寫成「天空小跳 · 天空巡邏」，連到同一個遊戲（`gameOf`）。
+  有好幾種模式的遊戲（天空跳躍）每個玩過的模式各一段，標上模式名稱（`GAMES` 那行的 `mode: { zh, en }`）；首頁的「你的遊戲紀錄」也一樣寫成「天空跳躍 · 天空巡邏」，連到同一個遊戲（`gameOf`）。
 - **首頁「你的遊戲紀錄」**（`layout/play-activity.js`，放在「作品」那一段最後一格）：這個瀏覽器最近玩的 4 局（遊戲、名字、分數、多久以前）和每個遊戲的最佳（`activity()`），寫明「只存在這個瀏覽器」。
   還沒玩過時是一句邀請和「挑一個小遊戲」。在作品檢視窗裡玩完，瀏覽器會送 `storage` 事件，這一格自己更新。
 - **遊戲裡怎麼接**（遊戲自己的程式先跑，所以一律經過全域、而且用 `?.`：計分板的檔案載不到時遊戲照常）：
@@ -759,7 +762,7 @@ window.GameScores?.record({ score, time, combo, daily: round?.daily });   // 每
 ```
 
   `data-lang="doc"`：遊戲自己有中英切換（跟著 `<html lang>`）；`data-legacy`：遊戲以前自己存的最佳（數字或 `{ s, t }`），第一次會搬進計分板。結算卡加 `data-scores`；有每日關卡的在標題卡放一個 `<div data-daily></div>`。
-- **一個遊戲有好幾種模式**（像天空小跳的「圈圈競速」和「天空巡邏」）：每個模式一個計分板。`GAMES` 多加一行 `'<代號>-<模式>': { …, of: '<代號>' }`（`of` 指回遊戲本身；遊戲本身那行就是第一個模式），遊戲在換模式時呼叫 `window.GameScores?.mode?.('<代號>-<模式>', '模式名稱')`，之後的 `round`／`record`／面板／小計分板都用那個模式的板子（標題後面加模式名稱）。這幾行都要寫 `mode: { zh, en }`，總覽和首頁才分得出是哪個模式。`modesOf(代號)` 列出一個遊戲的所有板子。
+- **一個遊戲有好幾種模式**（像天空跳躍的「圈圈競速」和「天空巡邏」）：每個模式一個計分板。`GAMES` 多加一行 `'<代號>-<模式>': { …, of: '<代號>' }`（`of` 指回遊戲本身；遊戲本身那行就是第一個模式），遊戲在換模式時呼叫 `window.GameScores?.mode?.('<代號>-<模式>', '模式名稱')`，之後的 `round`／`record`／面板／小計分板都用那個模式的板子（標題後面加模式名稱）。這幾行都要寫 `mode: { zh, en }`，總覽和首頁才分得出是哪個模式。`modesOf(代號)` 列出一個遊戲的所有板子。
 - **換了計分單位**（小小開車從最佳時間改成分數、芽芽小隊從種子改成分數）：`GAMES` 那行加 `was: '<舊單位>'`。存檔會記下單位 `u`；沒有 `u` 的舊存檔當成 `was` 的單位，單位跟現在不同的板子讀成空的（舊的時間不會被當成分數排名），下一局存檔時蓋掉。
 - **之後的線上榜**：`scores.js` 最後寫了介面（`submitScore`、`fetchBoard`）和研究裡的安全要求（只有兩個具名 POST、伺服器產生暱稱、Turnstile、限流、每日總量、開關、不收文字、不存 IP），細節見 `docs/research/20261207-game-scoreboard.md`。現在沒有任何實作；本機的紀錄永遠先存，線上只是加在旁邊。
 - **要看到別人的紀錄（共用排行榜）就一定要有伺服器**：研究建議的是 Cloudflare Workers + D1 + Turnstile（暱稱由伺服器產生），見上面的介面和研究文件。

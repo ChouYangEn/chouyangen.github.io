@@ -14,8 +14,8 @@
       "needs": [],
       "since": "2026-12-03",
       "status": "pass",
-      "last_run": "2026-12-08",
-      "last_result": "ok: 29 projects, 29 pages, 49 posts"
+      "last_run": "2026-12-14",
+      "last_result": "ok: 31 projects, 32 pages, 63 posts（Node 22.23.5；pages＝根目錄 13 個 .html＋games／playground／apps 裡的 .html）"
     },
     {
       "id": "core-tests",
@@ -31,8 +31,8 @@
       "needs": [],
       "since": "2026-12-03",
       "status": "pass",
-      "last_run": "2026-12-08",
-      "last_result": "198 pass"
+      "last_run": "2026-12-14",
+      "last_result": "222 pass / 0 fail（Node 22.23.5）"
     },
     {
       "id": "activity-tests",
@@ -50,8 +50,8 @@
       "needs": [],
       "since": "2026-12-05",
       "status": "pass",
-      "last_run": "2026-12-05",
-      "last_result": "18 tests pass"
+      "last_run": "2026-12-14",
+      "last_result": "20 pass（三支）"
     },
     {
       "id": "activity-local-fetch",
@@ -72,7 +72,7 @@
       "since": "2026-12-05",
       "status": "pass",
       "last_run": "2026-12-05",
-      "last_result": "9/9 repos, 0 failed, calendar profile, 48 calls (via studio refresh)"
+      "last_result": "9/9 repos, 0 failed, calendar profile, 48 calls (via studio refresh)；2026-12-14 未重跑（要連 GitHub）"
     },
     {
       "id": "posts-log-topics",
@@ -90,8 +90,8 @@
       "needs": [],
       "since": "2026-12-07",
       "status": "pass",
-      "last_run": "2026-12-07",
-      "last_result": "21 pass"
+      "last_run": "2026-12-14",
+      "last_result": "29 pass（三支）"
     },
     {
       "id": "site-browser",
@@ -111,7 +111,7 @@
       "since": "2026-12-07",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "同 themes-browser：根目錄 11 頁 0 錯誤 0 溢出（favicon 已補，不再 404）"
+      "last_result": "2026-12-07：同 themes-browser：根目錄 11 頁 0 錯誤 0 溢出（favicon 已補，不再 404）；2026-12-14 未重跑（人工／需瀏覽器）；現在根目錄 13 個 .html＝12 頁＋index_style.html（2026-12-07 之後多了 column.html、travel.html）"
     },
     {
       "id": "site-deep-browser",
@@ -130,7 +130,7 @@
       "since": "2026-12-07",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "首頁、作品、深潛、關於、小遊戲區在 1440／390 × 8 主題 0 錯誤 0 溢出"
+      "last_result": "2026-12-07：首頁、作品、深潛、關於、小遊戲區在 1440／390 × 8 主題 0 錯誤 0 溢出；2026-12-14 未重跑（人工／需瀏覽器）"
     },
     {
       "id": "site-log-about-home-browser",
@@ -149,7 +149,7 @@
       "since": "2026-12-07",
       "status": "pending",
       "last_run": "2026-12-07",
-      "last_result": "39 項全過；唯一的錯誤是 favicon 404（本來就沒有圖示）（舊路徑時的結果；日誌分頁、關於、回原位的細項還沒在根目錄重跑；頁面本身已在 themes-browser 載入無錯）"
+      "last_result": "2026-12-07：39 項全過；唯一的錯誤是 favicon 404（本來就沒有圖示）（舊路徑時的結果；日誌分頁、關於、回原位的細項還沒在根目錄重跑；頁面本身已在 themes-browser 載入無錯）；2026-12-14 未重跑（人工／需瀏覽器）"
     },
     {
       "id": "about-radar-tests",
@@ -165,8 +165,8 @@
       "needs": [],
       "since": "2026-12-07",
       "status": "pass",
-      "last_run": "2026-12-07",
-      "last_result": "9 個測試通過；全部測試 148 個通過（studio 偶發一次，重跑通過）"
+      "last_run": "2026-12-14",
+      "last_result": "9 pass（全部測試 222 pass）"
     },
     {
       "id": "about-radar-browser",
@@ -186,7 +186,7 @@
       "since": "2026-12-07",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "52 個畫面 0 錯誤 0 溢出 0 出框；圖例與鍵盤操作照預期"
+      "last_result": "2026-12-07：52 個畫面 0 錯誤 0 溢出 0 出框；圖例與鍵盤操作照預期；2026-12-14 未重跑（人工／需瀏覽器）"
     },
     {
       "id": "themes-tests",
@@ -202,8 +202,8 @@
       "needs": [],
       "since": "2026-12-07",
       "status": "pass",
-      "last_run": "2026-12-07",
-      "last_result": "4 pass（全部 133 pass）"
+      "last_run": "2026-12-14",
+      "last_result": "4 pass（全部 222 pass）"
     },
     {
       "id": "themes-browser",
@@ -223,7 +223,7 @@
       "since": "2026-12-07",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "112 次載入（11 頁 × 8 主題 @1440，首頁／作品／關於另加 @390）0 console 錯誤 0 溢出；預設 gallery 白天；頁尾 8 個主題、換了跟著分頁走；8 主題首頁電梯 1–6 與標籤一致、不重疊；英文首頁 8 主題無錯；爬 334 條站內連結全部 200、219 個帶 id 的頁都有內容"
+      "last_result": "2026-12-07：112 次載入（11 頁 × 8 主題 @1440，首頁／作品／關於另加 @390）0 console 錯誤 0 溢出；預設 gallery 白天；頁尾 8 個主題、換了跟著分頁走；8 主題首頁電梯 1–6 與標籤一致、不重疊；英文首頁 8 主題無錯；爬 334 條站內連結全部 200、219 個帶 id 的頁都有內容；2026-12-14 未重跑（人工／需瀏覽器）；當時 11 頁，現在根目錄 12 頁（多了 column.html、travel.html）"
     },
     {
       "id": "games-unit",
@@ -241,8 +241,8 @@
       "needs": [],
       "since": "2026-12-07",
       "status": "pass",
-      "last_run": "2026-12-07",
-      "last_result": "全部測試 175 個通過（含 studio 與計分板、玩家名字）"
+      "last_run": "2026-12-14",
+      "last_result": "gallery、games、content 三支 56 pass（全部測試 222 pass）"
     },
     {
       "id": "scores-unit",
@@ -258,12 +258,12 @@
       "needs": [],
       "since": "2026-12-07",
       "status": "pass",
-      "last_run": "2026-12-07",
-      "last_result": "18 個測試通過"
+      "last_run": "2026-12-14",
+      "last_result": "22 pass"
     },
     {
       "id": "scores-browser",
-      "what": "六個有分數的遊戲在 headless Chrome（1440／390、中英）各玩完一局：結算卡有名次與「計分板」鈕、鍵盤開關計分板不會讓遊戲重來、今日／歷來分頁、重新整理後還在、角落選單打得開；每日關卡兩次載入同一關、不開時不同；清除要按兩次；壞資料不出錯；總覽卡片有個人最佳；沒有 console 錯誤、沒有任何對外請求（CDP，自己的 profile，不用 --no-sandbox）",
+      "what": "有分數的遊戲（2026-12-07 時六個；2026-12-14 接了計分板的有九個：天空跳躍、小小開車、小紙船、點心小火車、接住小星星、芽芽小隊、城堡大作戰、蛋蛋小廚房、逃出蟻穴）在 headless Chrome（1440／390、中英）各玩完一局：結算卡有名次與「計分板」鈕、鍵盤開關計分板不會讓遊戲重來、今日／歷來分頁、重新整理後還在、角落選單打得開；每日關卡兩次載入同一關、不開時不同；清除要按兩次；壞資料不出錯；總覽卡片有個人最佳；沒有 console 錯誤、沒有任何對外請求（CDP，自己的 profile，不用 --no-sandbox）",
       "run": [
         "node",
         "tools/serve.mjs",
@@ -279,7 +279,7 @@
       "since": "2026-12-07",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "12 局（6 遊戲 × 2 尺寸）全部通過、0 console 錯誤、0 個對外或局中新請求；兩個每日關卡遊戲同日相同、關掉時不同；總覽 6 個最佳、3 個筆記沒有"
+      "last_result": "2026-12-07（當時六個遊戲）：12 局（6 遊戲 × 2 尺寸）全部通過、0 console 錯誤、0 個對外或局中新請求；兩個每日關卡遊戲同日相同、關掉時不同；總覽 6 個最佳、3 個筆記沒有；2026-12-14 未重跑（人工／需瀏覽器）"
     },
     {
       "id": "scores-names-browser",
@@ -299,11 +299,11 @@
       "since": "2026-12-07",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "一局 37 分、名字 Tester、補名字 1 筆；桌機與手機截圖都對；0 個網頁錯誤"
+      "last_result": "2026-12-07：一局 37 分、名字 Tester、補名字 1 筆；桌機與手機截圖都對；0 個網頁錯誤；2026-12-14 未重跑（人工／需瀏覽器）"
     },
     {
       "id": "games-browser",
-      "what": "遊戲總覽與介紹頁（1440／390、中英、畫廊白與星空）沒有 console 錯誤與水平溢出；九個遊戲的角落選單打得開、Esc 關掉後遊戲按鍵照常、暫停／結算卡有兩個連結；外部遊戲的確認視窗（用不 commit 的假資料）Esc 取消、確認後才 window.open（headless Chrome 經 CDP，自己的 profile，不用 --no-sandbox）",
+      "what": "遊戲總覽與介紹頁（1440／390、中英、畫廊白與星空）沒有 console 錯誤與水平溢出；每個遊戲的角落選單（2026-12-14：play 共 12 格＝9 個遊戲＋3 個筆記與模擬）打得開、Esc 關掉後遊戲按鍵照常、暫停／結算卡有兩個連結；外部遊戲的確認視窗（用不 commit 的假資料）Esc 取消、確認後才 window.open（headless Chrome 經 CDP，自己的 profile，不用 --no-sandbox）",
       "run": [
         "node",
         "tools/serve.mjs",
@@ -319,7 +319,7 @@
       "since": "2026-12-07",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "總覽 9 張卡、介紹頁、作品頁 0 錯誤 0 溢出；9 個遊戲選單正常、暫停與結算卡都有連結；外部確認流程照預期；遊戲連結全部 200"
+      "last_result": "2026-12-07：總覽 9 張卡、介紹頁、作品頁 0 錯誤 0 溢出；9 個遊戲選單正常、暫停與結算卡都有連結；外部確認流程照預期；遊戲連結全部 200；2026-12-14 未重跑（人工／需瀏覽器）"
     },
     {
       "id": "toolzoo-members",
@@ -335,12 +335,12 @@
       "needs": [],
       "since": "2026-12-07",
       "status": "pass",
-      "last_run": "2026-12-07",
-      "last_result": "全部通過；11 個成員都有 download；對照 GitHub 發佈頁 11 個 tag 都存在且各有一個 .exe"
+      "last_run": "2026-12-14",
+      "last_result": "tests/content.test.mjs 23 pass；15 個成員都有 download（2026-12-07 時 11 個）；GitHub 發佈頁是否存在 2026-12-14 未重查（要網路）"
     },
     {
       "id": "works-arrangement-browser",
-      "what": "作品頁重排（Playwright，1280 與 390、中英）：每件作品只出現一次（25 張卡、沒有小遊戲區、沒有件數卡）；有 cover 的 11 張卡最上面是載入成功的真截圖，「好玩的」9 張都是遊戲畫面並有一個到 games/ 的連結；搜尋打字不掉焦點、搜成員名稱找得到合集；類別／主題／標籤／排序都進網址，鈕上的數字等於按下去的件數、0 的不能按；清除條件只在有篩選時出現；gallery.html#play 轉到 ?category=play；遊戲卡點下去照舊（有標題卡的開檢視窗、其他到介紹頁），預覽卡有「怎麼玩」；手機點卡片滑出預覽；首頁、games/、介紹頁、作品頁、寫作、專欄、日誌、關於、主題頁與兩個深色主題沒有 console 錯誤、失敗的請求與水平溢出",
+      "what": "作品頁重排（Playwright，1280 與 390、中英）：每件作品只出現一次（2026-12-07 時 25 張卡，2026-12-14 作品 31 件；沒有小遊戲區、沒有件數卡）；有 cover 的 11 張卡最上面是載入成功的真截圖，「好玩的」9 張都是遊戲畫面並有一個到 games/ 的連結；搜尋打字不掉焦點、搜成員名稱找得到合集；類別／主題／標籤／排序都進網址，鈕上的數字等於按下去的件數、0 的不能按；清除條件只在有篩選時出現；gallery.html#play 轉到 ?category=play；遊戲卡點下去照舊（有標題卡的開檢視窗、其他到介紹頁），預覽卡有「怎麼玩」；手機點卡片滑出預覽；首頁、games/、介紹頁、作品頁、寫作、專欄、日誌、關於、主題頁與兩個深色主題沒有 console 錯誤、失敗的請求與水平溢出",
       "run": [
         "node",
         "tools/serve.mjs",
@@ -356,7 +356,7 @@
       "since": "2026-12-07",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "30 項全部通過；14 個網址 × 1280／390 共 28 次載入 0 console 錯誤 0 失敗請求 0 溢出"
+      "last_result": "2026-12-07（當時 25 件作品）：30 項全部通過；14 個網址 × 1280／390 共 28 次載入 0 console 錯誤 0 失敗請求 0 溢出；2026-12-14 未重跑（人工／需瀏覽器）"
     },
     {
       "id": "games-merge-browser",
@@ -376,7 +376,7 @@
       "since": "2026-12-07",
       "status": "pass",
       "last_run": "2026-12-07",
-      "last_result": "15 個頁面 0 錯誤 0 失敗請求；六個遊戲都進到遊戲畫面；9 個有分數的遊戲加天空巡邏都記到第 1 名；總覽 12 張卡、12 張截圖都載入，9 張出現「你的最佳」"
+      "last_result": "2026-12-07：15 個頁面 0 錯誤 0 失敗請求；六個遊戲都進到遊戲畫面；9 個有分數的遊戲加天空巡邏都記到第 1 名；總覽 12 張卡、12 張截圖都載入，9 張出現「你的最佳」；2026-12-14 未重跑（人工／需瀏覽器）"
     },
     {
       "id": "aca-column-check",
@@ -391,8 +391,8 @@
       "needs": [],
       "since": "2026-12-08",
       "status": "pass",
-      "last_run": "2026-12-08",
-      "last_result": "ok: 25 projects, 26 pages, 38 posts"
+      "last_run": "2026-12-14",
+      "last_result": "ok: 31 projects, 32 pages, 63 posts（跟 check-site 同一個指令）"
     },
     {
       "id": "aca-column-tests",
@@ -412,8 +412,8 @@
       "needs": [],
       "since": "2026-12-08",
       "status": "pass",
-      "last_run": "2026-12-08",
-      "last_result": "full suite 175 pass / 0 fail (column-diagrams.test needed a Windows path fix to run at all)"
+      "last_run": "2026-12-14",
+      "last_result": "五支 37 pass；全部 222 pass / 0 fail"
     },
     {
       "id": "aca-column-browser",
@@ -432,7 +432,7 @@
       "since": "2026-12-08",
       "status": "pending",
       "last_run": null,
-      "last_result": null
+      "last_result": "2026-12-14 仍未做（人工項，見 HumanTestList.md「ACA 專欄六篇」）"
     }
   ]
 }

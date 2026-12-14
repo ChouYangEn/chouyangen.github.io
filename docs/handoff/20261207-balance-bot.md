@@ -1,6 +1,8 @@
 # 互動筆記：自己站好的兩輪平衡小機器人（PID 與 LQR，附推導）
 
 ## [狀態]
+
+> **2026-12-14 註：已完成並合併，僅留作紀錄。** `d28f907`（2026-12-07）合併 `feat/lab-balance-bot` 進 main，成品 `playground/balance-bot/`（`model.js` 有 `tests/balance-bot.test.mjs`）；2026-12-12 歸入作品分類「模擬器」（`sim`，`1eb6fb9`）。手感與推導的人工檢查仍在 `HumanTestList.md`。
 已做完，待擁有者驗收。基底：最新 `main`。分支：`feat/lab-balance-bot`。
 
 ## [前情提要]

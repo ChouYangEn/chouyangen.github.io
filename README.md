@@ -8,7 +8,7 @@ A responsive, static personal portfolio for GitHub Pages. Built with plain HTML,
 - 主題用網址的 `?theme=<代號>` 選，每一頁最下面也能換：`gallery` 畫廊白（預設，2026-12-07 定）、`mint` 薄荷、`starmap` 星空、`dusk` 黃昏到黎明、`atlas` 地圖、`graphite` 石墨、`blueprint` 藍圖薄荷、`observatory` 觀測站。每個主題都有白天和晚上。
 - 細節（加主題要改哪裡、日夜怎麼記）在 `core/README.md` 的「版面與主題」。
 - 寫文章、研究、專欄系列（`data/posts.json`、`posts/`、`data/columns.json`）的步驟：`docs/column-authoring.md`。
-- 文章有沒有被你親自審過：`ReviewList.md`（進版控、不在網頁上顯示；新增文章記得補一行）。
+- 文章有沒有被你親自審過：`ReviewList.md`（進版控、不在網頁上顯示；新增文章記得補一行）。網站本身看的是 `data/posts.json` 每篇的 `"reviewed": true`——沒寫就是未審，一般訪客看不到，只有開發者模式（網址加 `?dev=1`）看得到；在 studio 的「文章審核」分頁勾「已審」就會寫進去。審完請兩邊一起改（`ReviewList.md` 打勾、studio 勾已審），`check-site` 不會幫你對。
 - 作品的展示卡（首頁精選那兩種）與標誌（icon）的規格：`docs/design/showcase-card-template.md`。`index_style.html` 是八種主題的一覽。
 - 作品頁（`gallery.html`）怎麼排：搜尋、類別／主題／標籤篩選、卡片上的截圖與連結、遊戲不另開一區，寫在 `core/README.md` 的「作品頁的排列」。
 - 小遊戲在 `games/<代號>/`、可以玩的筆記與模擬在 `playground/<代號>/`；`games/index.html` 是遊戲總覽（從資料列出全部，含介紹頁與外部遊戲）。
@@ -18,7 +18,7 @@ A responsive, static personal portfolio for GitHub Pages. Built with plain HTML,
 
 ## 用 studio 改網站內容
 
-studio 是只在自己電腦上跑的編輯小工具：在瀏覽器裡填表單，存檔後自己用 git 推上去，GitHub Pages 就會更新。需要 Node.js 24。
+studio 是只在自己電腦上跑的編輯小工具：在瀏覽器裡填表單，存檔後自己用 git 推上去，GitHub Pages 就會更新。需要 Node.js 22 以上（程式用到 `import.meta.dirname`、`Object.groupBy`；2026-12-14 在 22.23 上 `check-site` 與 222 個測試全過，作者環境與 GitHub Actions 用的是 24）。
 
 1. 雙擊 `studio.cmd`（或在這個資料夾執行 `node tools/studio.mjs`），瀏覽器會打開 `http://127.0.0.1:8010/`。
 2. 在上面的分頁改內容：
@@ -26,11 +26,14 @@ studio 是只在自己電腦上跑的編輯小工具：在瀏覽器裡填表單�
    - **匯入作品**：把 `.html` 檔或整個資料夾拖進去，原封不動放進 `apps/<代號>/`。
    - **網站文字**：自我介紹、照片、選單上的頁面名稱。
    - **經歷**：學歷、經歷、比賽等分類（可以改名、新增、調順序），每一筆的標題、單位、時間（可選「至今」）、簡介、細節、連結；還沒有真的資料的可以勾「待補」。
+   - **主題**：主題的名稱、一句話、介紹、學習路線，以及每件作品屬於哪個主題。
    - **頁面與板塊**：新增頁面，加入文字、作品、連結、圖片、嵌入頁面等板塊。
+   - **最近動態**：首頁「最近」那一段的手寫部分——「正在做」、每週一句話、「最近在忙」要列哪幾件作品、要列哪些 repo、要藏起來或釘選哪些自動抓到的項目；「重新抓一次」當場連 GitHub 抓公開活動寫進 `data/activity.json`（不帶 token）。
+   - **文章審核**：`data/posts.json` 每篇一列，勾「已審」文章才公開給一般訪客（寫 `"reviewed": true`；勾了馬上寫檔，不用按存檔）；先按「在網站上看」用開發者模式讀過再勾。
 3. 按下方的「存檔」。有沒填好的地方會列在存檔按鈕旁邊，修好才會寫進檔案；上一版設定留在 `.studio-backup/`（不進版控）。
 4. 到「檢查與發布」看預覽，照著上面的指令 `git add`、`git commit`、`git push`。studio 不會自己 commit 或 push。
 
-改的是 `data/site.json` 和 `data/lab-projects.json`（網站讀的內容）。
+「存檔」改的是 `data/site.json` 和 `data/lab-projects.json`（網站讀的內容）；「文章審核」改 `data/posts.json`，「重新抓一次」改 `data/activity.json`。上傳的圖片放 `assets/uploads/`，預覽影片放 `apps/<代號>/media/`（放在網站裡的作品）或 `assets/previews/`，匯入的作品放 `apps/<代號>/`。
 
 不用 studio 也可以：`node tools/import-app.mjs <html 或資料夾> <代號>` 匯入作品、`node tools/check-site.mjs` 檢查設定、`node --test "tests/*.test.mjs"` 跑測試。
 
@@ -42,7 +45,7 @@ studio 是只在自己電腦上跑的編輯小工具：在瀏覽器裡填表單�
 - **排程被停用時**：公開 repo 60 天沒有活動，GitHub 會自動停用排程。網站不會壞（資料超過 30 天就退回作品的加入日期）。要重新打開：Actions 分頁 → 左邊「Refresh activity」→「Enable workflow」，或 `gh workflow enable activity.yml`。
 - **手動抓一次**：studio 的「最近動態」分頁按「重新抓一次」，或 `node tools/activity.mjs --local`（不帶任何 token，只連到 GitHub，未登入每小時 60 次）。
 - **私人 repo**：只會算進貢獻日曆的「次數」，而且要你到 GitHub 個人頁設定打開「Private contributions」；名稱、訊息一律不會出現。
-- 「正在做」、每週一句話、要藏起來或釘選的項目、要列哪些 repo，都在 studio 的「最近動態」分頁改。格式說明在 `core/README.md`。
+- 「正在做」、每週一句話、首頁「最近在忙」要列哪幾件作品、要藏起來或釘選的項目、要列哪些 repo，都在 studio 的「最近動態」分頁改。格式說明在 `core/README.md`。
 
 ## Preview locally
 

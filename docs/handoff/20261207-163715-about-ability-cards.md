@@ -1,6 +1,8 @@
 # 第 14 款「關於」：能力卡＋雷達圖（自我介紹口吻）
 
 ## [狀態]
+
+> **2026-12-14 註：已完成，僅留作紀錄。** 六張能力卡（`data/site.json` 的 `capabilities`，含 `how`／`examples`／`skills`／`todo`）、`layout/about-cards.js` 與 `tests/about-content.test.mjs` 在 `86153df`（2026-12-08）進 main；三層雷達圖在 `a0db69d`（2026-12-07）；格式寫在 `core/README.md`「關於頁：能力卡與雷達圖」。數字與口吻的人工確認仍在 `HumanTestList.md`（雷達圖仍 `draft: true`）。
 待做。基底：最新 `main`。另有本機任務已處理：移除「做過的東西」區塊、找到我只顯示有網址的管道、經歷可附圖片的機制（若已合併就沿用，不要重做）。
 
 ## [前情提要]
