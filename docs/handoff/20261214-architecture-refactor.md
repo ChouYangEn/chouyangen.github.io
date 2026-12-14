@@ -13,7 +13,7 @@
 | B 統一 `reviewed` 判定 | 完成 | `9645ee0` |
 | C 盤點工具 `tools/inventory.mjs` | 完成 | `b2d9b4c` |
 | D 頁面樣板單一來源 `tools/build-pages.mjs` | 完成 | `1e43a55` |
-| E 拆模組 | `tools/content.mjs` 完成；`layout/chapters.js` 部分拆出；`chapters.css` 只寫建議 | `02db72a`、（chapters.js 那個 commit，見 git log） |
+| E 拆模組 | `tools/content.mjs` 完成；`layout/chapters.js` 拆出三個葉模組；`chapters.css` 只寫建議 | `02db72a`、`2f2aa65` |
 | F 字型按需載入 | 沒做，只寫建議（見文末） | — |
 
 ## A. 系列順序：`columns.json` 的 `episodes` 是唯一來源
@@ -121,7 +121,22 @@ observatory Manrope＋Instrument Serif＋IBM Plex Mono＋Noto Serif TC。
 
 ## 怎麼驗證的（實際跑過的）
 
-（Playwright 比對結果待補；下一個 commit 會更新本段。）
+每個任務 commit 前都跑過；最後一次（`2f2aa65` 之後）的結果：
+
+- `node tools/check-site.mjs` → `ok: 31 projects, 32 pages, 63 posts`
+- `node tools/build-pages.mjs --check` → `ok: 12 pages match tools/pages/`
+- `node --test "tests/*.test.mjs"` → 241 tests，241 pass、0 fail（`main` 上是 222；新增 19 個）。studio.test 這次沒有不穩。
+- 逐位元：D 的 commit 時把 12 頁刪掉重建，`git diff --exit-code` 為空。
+- content.mjs 拆分：新舊兩版 `import()` 的 export 名稱集合相同（42 個）；去掉 import／export 字樣後排序逐行比對，只差空行。
+  chapters.js 拆分：export 名稱集合相同（68 個，以文字解析比對）；同樣逐行比對內容沒有遺失或改動。
+- **Playwright（瀏覽器實測）**：`main` 開一個 worktree 與本分支各起一台 `node tools/serve.mjs 0`，同一組網址各載入一次比對：
+  根目錄 13 頁（含 `index_style.html`、`project.html?id=synox`、`post.html?id=91fbcc3`／`c73e351`、`topic.html?id=ai`、`page.html?id=notes`、
+  `writing.html?sort=series`、`column.html?open=ai-harness`）× 中英 × 主題（首頁、專欄頁、一篇文章跑全部 8 個主題，其他頁跑 gallery／starmap／blueprint），
+  加 4 頁開發者模式（`?dev=1`），共 130 組。結果：**0 個 console 錯誤；130 組的 `<main>` DOM 全部相同**（把網址裡的伺服器 origin 正規化之後；
+  第一次沒正規化時 54 組只差在絕對網址的埠號）。截圖逐位元：122 組相同，8 組（首頁與作品牆）不同，
+  但同一台 `main` 伺服器連續截兩次也不相同（影片預覽／延遲載入的圖），所以判定為頁面本來的不穩定、不是回歸。
+  腳本沒有進 repo（在 session 的暫存資料夾）；要重做可依上面的描述寫，或請我補一份到 `tools/`。
+- 沒跑：手機尺寸、Safari/Firefox、真的部署到 GitHub Pages。
 
 ## 寫文章的人之後的流程有什麼不同
 
