@@ -19,7 +19,8 @@ Later Martin Fowler split technical debt into four quadrants (if I remember righ
 - Inadvertent and reckless: you don't know there is a better way, or that you owe anything.
 - Inadvertent and prudent: you did it carefully, and only afterwards understood how it should have been done.
 
-The last one is the most useful to me. It says that even when you are careful you end up in debt, because some things only make sense once you have done them. That is exactly the vertical-first situation. The first pillars come out at different heights not because I was lazy, but because I had not built them before and could not know what would repeat.
+What I think deserves attention is the last one. It says that even when you are careful you end up in debt, because some things only make sense once you have done them: what you choose in the moment is not necessarily the best implementation, and that happens a lot. It also echoes what I said in the previous piece: do not treat "always horizontal slice" as a truth.
+That is exactly the vertical-first situation. The first pillars come out at different heights not because I was lazy, but because I had not built them before and could not know what would repeat.
 
 ## What deliberate debt looks like
 
@@ -63,15 +64,15 @@ Then there is inadvertent debt. It was never recorded, not because someone forgo
 
 These are questions I genuinely don't have answers to:
 
-- **How do you measure the interest?** I say it gets more expensive the longer you wait, but I can't say by how much. Right now, deciding whether to pay it back is mostly a feeling: whether I get stuck more often when changing that part, whether I'm becoming reluctant to touch it.
-- **How do you negotiate time for repayment with a team?** Deciding on my own to tidy up on the third repetition is easy. In a team, paying down debt competes with new features for time, and I don't yet know how to convince others that the time is worth it.
-- **When is a debt not worth paying back?** Some code is rarely touched again, or will be removed wholesale. Maybe that debt can simply stay, but I'm not sure how to tell, or whether "leave it" would turn into another excuse.
+- **How do you measure the interest?** I say it gets more expensive the longer you wait, but I can't say by how much. And how, exactly, should I decide whether to pay it back right now (mostly it is a feeling: whether I get stuck more often when changing that part, whether I'm becoming reluctant to touch it)?
+- **How do you negotiate time for repayment with a team?** Deciding on my own to tidy up on the third repetition is easy. In a team, paying down debt competes with new features for time, and I don't yet know how to convince others that the time is worth spending and should be spent. Nor do I know how, in later tasks, to judge whether the time that once seemed worth spending actually helped, and where.
+- **When is a debt not worth paying back?** Some code is rarely touched again, or will be removed wholesale. Maybe that debt can simply stay, but I'm not sure how to tell, or whether "leave it" would turn into another excuse, or whether that part might suddenly become a core piece of the architecture later.
 
 ## What I do now
 
-- When I leave debt, I know I'm leaving it.
-- I write the debt down in three lines: what is owed, why it was left, when to pay it back.
-- I make the trigger concrete, like "when a third one appears", rather than "later".
-- When the trigger fires, I either pay it back or judge it again and write down a new trigger, so it never just slips by.
+- **When I leave debt, I know I'm leaving it**: for example, write an ADR (Architecture Decision Record) to record the thinking and the decision.
+- **Debt left behind is written in three lines**: what is owed, why it was left, when to pay it back.
+- **The trigger is concrete**: like "when a third one appears", rather than "later".
+- **When the trigger fires**: pay it back, or judge it again and write down a new trigger, so it never just slips by. Even if a meteor hits, leave a doc recording the problem as best you can.
 
 None of this is advanced, and it is probably not the whole story of technical debt. But with what I understand today, doing these few things at least lets me be sure that what I left behind is debt and not an excuse.

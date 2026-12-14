@@ -2,23 +2,22 @@ This follows on from [The Best Implementation Is Not the Most Perfect One](post:
 
 ## Two ways to slice
 
-A **horizontal slice** builds one layer at a time. You lay out the architecture first, design the data access layer, the business logic layer and the interface layer each in full and decoupled from one another, and then fit the features in one by one.
+**Horizontal slice**: building one layer at a time. You lay out the architecture first, design the data access layer, the business logic layer and the interface layer each in full and decoupled from one another, and then fit the features in one by one.
 
-A **vertical slice** cuts one feature from top to bottom. From the screen through the API and the logic down to the database, you build only the path that this feature needs, and when it is done it can be used.
+**Vertical slice**: cutting one feature from top to bottom. From the screen through the API and the logic down to the database, you build only the path that this feature needs, and when it is done it can be used.
 
 ## What I used to believe
 
 For a long time my habit was the horizontal slice. Given a requirement, I would lay out the architecture, build the abstraction layers and decouple everything first, think through each layer's responsibility in terms of design patterns, and only then start implementing. I genuinely believed this was the best engineering practice.
 
-Many people in industry, and most beginners, work in vertical slices: they write the feature straight through from end to end, without much thought for how maintainable it will be or whether other code can share it. To be honest, back then I thought of that as the way rookies work.
+Many people in industry, and most beginners, work in vertical slices, writing the feature straight through from end to end, without much thought for how maintainable it will be or whether other code can share it. To be honest, back then I thought of that as the way rookies work, and as the source of "technical debt" and "code smells", so something to avoid at all costs.
 
 ## What I found later
 
-The problem was not the horizontal slice itself. It was that I put it first.
+The problem is not `horizontal slicing` or `vertical slicing` as such, but when each is used correctly.
 
-Before a single feature exists, the abstraction layers I design are guesses: guesses about what will be shared and how things will change later. Few of the guesses are right, and the layers that are wrong have to be carried around anyway. And until the whole architecture is built, there is nothing anyone can use or validate.
-
-So now the order is reversed. In the MVP stage, or when a new task comes in, I start from the existing architecture (or from zero) and build a vertical slice first, ship it quickly, and get to something that can be validated. Once the same thing has repeated two or three times and a stable pattern or some code smells have appeared, I consider refactoring and do the first round of horizontal abstraction.
+Before a single feature exists, the abstraction layers I design are guesses: guesses about what will be shared and how things will change later. Few of the guesses are right, and the layers that are wrong have to be carried around anyway. And until the whole architecture is built, there is nothing anyone can use or validate. Compare the familiar "MVP stage": when a new task comes in, you can quickly validate an idea, or check whether a change worked, and in practice that pays off in many ways. And that is exactly the vertical-slice approach I used to look down on.
+So through these experiences I gradually found a sense of scale: at the start of a development task, build a vertical slice quickly on the existing architecture (or from zero), ship it quickly, and get to something that can be validated. Once the same thing has repeated two or three times and a stable pattern or some code smells have appeared, I consider refactoring and do the first round of horizontal abstraction.
 
 This is the same idea as "abstract on the third repetition" from the previous piece, scaled up from a single pattern to the rhythm of a whole architecture.
 
@@ -85,17 +84,19 @@ Once the first floor is in place (with a round of both vertical and horizontal b
 
 ## Vertical or horizontal?
 
-I find both extremes too one-sided. If all you do is "get the MVP done fast", the pillars lean more with every one you add, and some day you have to stop and level them, which gets harder the longer you wait. If you think "I've learned design patterns, so I'm invincible and always go horizontal first", you are laying floors where there are no pillars yet, and however good the floor looks, you cannot tell whether anything underneath will hold it.
+So for me now, defining the best workflow simply as **the vertical-slice MVP** or **the horizontal-slice architecture** is an extreme that is too one-sided.
+It has also convinced me that what sets a senior engineer apart is understanding the trade-off and letting vertical and horizontal give way to each other. When to do which is a repeating cycle, and at each decision point you judge whether this is the moment to cut through or the moment to stop and level. Making good trade-offs against more and more conditions is perhaps the more mature kind of engineering practice.
 
-What I think sets a senior engineer apart now is understanding the trade-off and letting vertical and horizontal give way to each other. When to do which is a repeating cycle, and at each decision point you judge whether this is the moment to cut through or the moment to stop and level.
-
-That judgement also covers when it is fine to leave some technical debt, even to leave it on purpose and deal with it later. In the example above, the duplication is already visible once the second export is written, but with only two samples I would rather let it repeat and leave the tidying for the third. I have only touched technical debt at this level so far and do not have deeper insight into it yet, so I will leave it there.
+That judgement naturally also covers when it is fine to leave some technical debt, even to leave ugly code on purpose and deal with it later. In the example above, the duplication is already visible once the second export is written, but with only two samples I would rather let it repeat and leave the tidying for the third. I have only touched technical debt at this level so far and do not have deeper insight into it yet, so I will leave it there.
 
 ## What I do now
 
-- When a new feature or task comes in, build a vertical slice on the existing structure first, aiming for something that can be validated as soon as possible.
+- When a new feature or task comes in, build a "vertical slice" on the existing structure first, aiming for **something that can be validated as soon as possible**.
 - Watch for duplication and smells along the way, but note them rather than rushing to abstract.
-- When the same thing shows up a second or third time and the pattern is stable, refactor it into a horizontal layer: trim the excess, fill the gaps.
+- When the same thing shows up a second or third time and the pattern is stable, refactor it into a "horizontal layer": **trim the excess, fill the gaps**.
 - After the refactor, the next features stand on the new layer, and it is back to vertical slices.
 
-I still build horizontal layers, and I still like a tidy layered design. I just no longer make it the first step. At each decision point now, I ask myself: should I cut straight through here, or stop and level the floor?
+## Closing
+
+ - What about you: do you prefer horizontal slices or vertical slices right now?
+ - For your next development task, which way of thinking will you bring to it?

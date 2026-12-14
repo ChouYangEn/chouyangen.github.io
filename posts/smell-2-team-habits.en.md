@@ -30,7 +30,7 @@ First, how I mean to write it: none of this is a character flaw. In almost every
 
 **What it costs the team**: the later the news, the fewer options remain: swap people, cut scope, postpone something else. Estimates across the team get distorted too.
 
-**What helps**: a concrete threshold, such as "stuck on the same thing for an hour, say so", and treating early flagging explicitly as a good thing. The most effective thing I have seen is a lead saying out loud, "I sat on it for a day before asking; next time it is an hour."
+**What helps**: a concrete threshold, such as "stuck on the same thing for an hour, say so", and treating early flagging explicitly as a good thing. I used to be someone who did not dare say it out loud: I was stuck for three days before I asked a senior colleague, and it turned out to be a company convention setting. It had nothing to do with ability; without a handover, nobody could have found that setting. I was still discouraged for those three days. When you take over a project or face an unfamiliar technical situation, I think the genuinely efficient move is to read the handover notes or confirm the direction directly, so the time is not lost later.
 
 ## 4. Saying "done" without verifying
 
@@ -48,7 +48,7 @@ def load_price(item_id):
 
 **What it costs the team**: when the price cannot be fetched the system does not complain, it quietly shows 0. This is the expensive kind, because it ends up in the data rather than the logs, and nobody afterwards can tell whether 0 is real or a failure.
 
-**What helps**: write down what "done" means: which cases were tried, what happens on failure, whether there is an automated test. In review, I find one question works better than demanding tests: "if this fails, who finds out?"
+**What helps**: write down what "done" means: which cases were tried, what happens on failure, whether there is an automated test. These days I review a lot of AI-produced work, and I always ask one question: **"if this fails, who finds out?"** It works better than demanding tests, because people think of it themselves.
 
 ## 5. Copy, paste, then edit separately
 
@@ -68,7 +68,7 @@ def load_price(item_id):
 
 **What it costs the team**: a newcomer, or the same person six months later, either reopens the discussion or "fixes" it without knowing the constraint, and falls into the same hole again.
 
-**What helps**: it need not be a formal document. I prefer a very short note: context, what was chosen, what was not and why, and when to revisit. Next to the code or in the PR description is enough.
+**What helps**: it need not be a formal document. I prefer a very short note: context, what was chosen, what was not and why, and when to revisit. Next to the code or in the PR description is enough. Honestly, I do not have a great track record here either. I used to write these up as ADRs kept in the project's docs, but found that they quickly pile up context and make things harder to read. The benefit is obvious, yet I have not worked out how to deal with the documentation sprawl that comes with it.
 
 ## 7. A temporary fix that becomes permanent
 
@@ -78,12 +78,12 @@ def load_price(item_id):
 
 **What it costs the team**: what the opener said: deliberate debt should not be debt with no repayment plan. A temporary fix with no boundary becomes the foundation for something else.
 
-**What helps**: ask that a temporary fix comes with who, what condition, and what it becomes, and that it is actually scheduled. If it cannot be scheduled, admit honestly that it is permanent and make it sturdier.
+**What helps**: ask that a temporary fix comes with **who**, **what condition**, and **what it becomes**, and that it is actually scheduled. If it cannot be scheduled, admit honestly that it is permanent and make it sturdier.
 
 ## Wrap-up
 
 [![What the seven habits share: information not flowing](assets/posts/smell-2-team-habits/ink-info-flow.en.svg)](assets/posts/smell-2-team-habits/ink-info-flow.en.svg)
 
-What these seven share is not technique but **information not flowing**: requirements not flowing in, being stuck not flowing out, decisions not being kept. My own impression is that most bad habits in a team come from the system: asking costs something, saying "stuck" gets you looked down on, nobody reads the notes. Lower those costs and a lot of it improves by itself.
+What these seven share is not technique but **information not flowing**: requirements not flowing in, being stuck not flowing out, decisions not being kept. My own impression is that most bad habits in a team come from the system: asking costs something, saying "stuck" gets you looked down on, nobody reads the notes, nobody values handovers, everyone is rushing deadlines while even the basic groundwork and handovers are not done well, and ownership of technical debt is never assigned, so in the end the PL is left to carry the refactoring alone. I think lowering those costs from the management side is what makes it possible for a lot of other things to improve along with it.
 
 The next piece moves to the technical side: [Misusing Advanced Syntax and Design Patterns](post:smell-3-pattern-misuse).

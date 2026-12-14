@@ -1,6 +1,6 @@
 This is the third piece in the [bad-smell series](post:smell-and-debt-tools). The last one was about team workflow; this one moves to the technical side: more advanced syntax and architecture, and design patterns used for the wrong reasons.
 
-These negative patterns have one odd property: they are often written not because someone did not understand, but because they *did* and wanted to use it. Design patterns themselves are fine (I wrote about why they exist in [the design-pattern column](post:col-dpp-1-three-levels)); the problem is timing. Every pattern removes one piece of knowledge and adds one level of indirection, and that only pays if the knowledge really will change.
+These negative patterns have one odd property: they are often written not because someone did not understand, but because they *did* and wanted to use it. Design patterns themselves are fine (I wrote about why they exist in [the design-pattern column](post:col-dpp-1-three-levels)); the problem is timing. Every pattern is a level of indirection (and so a kind of coupling) that uses flexible encapsulation to let the caller know less (such as which concrete class is in use). So the indirection only pays if that information really will change later (more precisely, if there is a real need for that flexibility).
 
 Each item has the same shape: the counter-example, why it is a negative pattern, when it is reasonable, and a simpler alternative. The snippets are small generic examples, not from any particular project.
 
@@ -18,11 +18,28 @@ class CsvExporter(Exporter):
     def export(self, rows): ...
 ```
 
-**Why it is negative**: it pays three costs for a requirement that does not exist yet: another class, another indirection, another call path to follow. The reader has to understand the abstraction before finding there is one thing behind it.
+**Why it is negative**: it pays three costs for a requirement that does not exist yet: another class, another level of indirection, another call path to follow. The reader has to understand the abstraction before finding there is one thing behind it.
 
 **When it is reasonable**: there are already two or more implementations and the choice is made at run time from data (the user picks a format, say).
 
 **Simpler**: write one function, `export_csv(rows)`. When a second format arrives, a dictionary `{"csv": export_csv, "json": export_json}` is enough.
+
+```python
+def export_csv(rows):
+    ...
+
+# When a second format arrives:
+EXPORTERS = {"csv": export_csv, "json": export_json}
+
+def export(kind, rows):
+    try:
+        exporter = EXPORTERS[kind]
+    except KeyError:
+        raise ValueError(f"unknown format: {kind}")
+    return exporter(rows)
+```
+
+Adding a format is one more line in the dict. Only when each format needs its own settings, state or lifecycle is it worth moving to classes.
 
 ## 2. A Singleton used as a global variable
 
@@ -45,6 +62,21 @@ def price_with_tax(p):
 
 **Simpler**: pass the value in: `price_with_tax(p, tax_rate)`. If you need a set of settings, build it once at the entry point and pass it down.
 
+```python
+def price_with_tax(p, tax_rate):
+    return p * (1 + tax_rate)
+
+def main():
+    config = load_config("config.toml")  # read once, at the entry point
+    app = App(tax_rate=config.tax_rate)
+    app.run()
+
+# Tests pass the value in; no globals to touch:
+assert price_with_tax(100, 0.25) == 125
+```
+
+What the function needs is visible in its signature, and tests just pass values in instead of changing a global and restoring it afterwards.
+
 ## 3. Deep inheritance, and inheriting to reuse code
 
 ```python
@@ -62,21 +94,41 @@ class StudentSavingsAccountV2(StudentSavingsAccount): ...
 **Simpler**: composition. Make the varying part (say, the interest rule) an object or function passed in.
 
 ```python
+def flat_rate(rate):
+    return lambda balance: balance * rate
+
+def student_rate(balance):
+    return balance * (0.02 if balance < 100_000 else 0.01)
+
 class Account:
-    def __init__(self, rate_rule): self.rate_rule = rate_rule
+    def __init__(self, balance, rate_rule):
+        self.balance = balance
+        self.rate_rule = rate_rule
+
+    def interest(self):
+        return self.rate_rule(self.balance)
+
+savings = Account(50_000, flat_rate(0.01))
+student = Account(50_000, student_rate)
 ```
+
+A new kind of account is usually just one more rule function, not another subclass further down; to see how an account computes interest, look at which rule was passed in.
 
 ## 4. Interfaces wrapped layer on layer
 
-```ts
-interface IUserService { get(id: string): User }
-class UserService implements IUserService {
-  constructor(private repo: IUserRepository) {}
-  get(id: string) { return this.repo.get(id); }
+```csharp
+public interface IUserService { User? Get(int id); }
+
+public class UserService(IUserRepository repo) : IUserService
+{
+    public User? Get(int id) => repo.Get(id);
 }
-class UserRepository implements IUserRepository {
-  constructor(private dao: IUserDao) {}
-  get(id: string) { return this.dao.get(id); }
+
+public interface IUserRepository { User? Get(int id); }
+
+public class UserRepository(IUserDao dao) : IUserRepository
+{
+    public User? Get(int id) => dao.Get(id);
 }
 ```
 
@@ -86,20 +138,69 @@ class UserRepository implements IUserRepository {
 
 **Simpler**: keep one real boundary where data is accessed and call directly elsewhere.
 
+```csharp
+// The one boundary: where the database is actually touched
+public class UserRepository(DbConnection db)
+{
+    public Task<User?> GetAsync(int id) =>
+        db.QuerySingleOrDefaultAsync<User>("SELECT * FROM Users WHERE Id = @id", new { id });
+}
+
+// Everything else uses it directly, with no Service layer forwarding calls
+public static class ProfilePage
+{
+    public static async Task<string> RenderAsync(UserRepository users, int id) =>
+        await users.GetAsync(id) is { } user ? Render(user) : NotFound();  // Render and NotFound are small helpers of the page
+}
+```
+
+Extract an interface from `UserRepository` only when a test really needs to swap the data source. By then the callers show which methods the interface needs, so there is nothing to guess.
+
 ## 5. An event bus instead of a plain call
 
 ```python
-bus.publish("order_created", order)      # who handles it? unknown
-# in another file, another module:
+# orders/service.py
+def create_order(cart):
+    order = save_order(cart)
+    bus.publish("order_created", order)   # what happens next? You cannot tell from here
+    return order
+
+# inventory/handlers.py
+@bus.subscribe("order_created")
+def reserve_stock(order): ...
+
+# mail/handlers.py
 @bus.subscribe("order_created")
 def send_mail(order): ...
+
+# points/handlers.py  (added by someone six months later)
+@bus.subscribe("order_created")
+def add_points(order): ...
 ```
 
-**Why it is negative**: a clear call became "send it out and whoever listens, listens". From the sender you cannot see what will happen; from the receiver you cannot see who triggers it; ordering, failure and retries become implicit. To learn what happens after an order is created you search the whole project for a string.
+**Why it is negative**: creating an order used to be a sequence of steps with an order and different weights; now it is split into handlers that know nothing of each other. That costs three things:
 
-**When it is reasonable**: the sender really should not know the receivers (plugins, cross-module notifications), the receivers vary in number and kind, and their failure must not affect the sender.
+- **The flow is invisible.** From `create_order` you cannot see what happens after an order is created; you search the project for `"order_created"`. When `add_points` appears six months later, whoever owns `create_order` will not know.
+- **Ordering and failure become implicit.** If stock cannot be reserved, does the order still stand? Is the mail still sent? The answer depends on how the bus is implemented (synchronous or not, registration order or not, whether exceptions are swallowed), not on any line of business code.
+- **A string becomes the interface.** A typo in the event name or a renamed payload field raises no error on either side; you find out at run time that nobody received it.
 
-**Simpler**: call `send_mail(order)` directly, so order and errors are plain to see. Keep events for the boundaries that need loose coupling.
+**When it is reasonable**: the sender really should not know the receivers, as in a plugin system or integration across services (usually with a message queue). The conditions: receivers come and go, each one's failure must not affect the sender, and "fire and forget" is genuinely the requirement. A simple test: if the sender should fail or roll back when some receiver fails, that receiver should not be an event; it should be a call.
+
+**Simpler**: call things directly, and keep the steps, their order and their failure handling in one function.
+
+```python
+def create_order(cart):
+    order = save_order(cart)
+    reserve_stock(order)       # if this fails, the whole order fails
+    try:
+        send_mail(order)       # if this fails, the order stands; retry later
+    except MailError:
+        log.warning("mail failed for order %s", order.id)
+        retry_queue.add(order.id)
+    return order
+```
+
+What happens after an order is created is all in this one function, and which failures stop the order and which can be retried later is written out in plain sight. Once a plugin or another team really needs to hook in, publish an event at the end of the flow, and let it carry only things that do not decide whether the order stands (notifications, statistics); the core steps stay direct calls.
 
 ## 6. Over-clever syntax and metaprogramming
 
@@ -120,29 +221,123 @@ Or a five-level chained comprehension, nested ternaries, `getattr` assembling me
 
 **Simpler**: explicit code, even if it is a few lines longer. If a syntax trick needs a comment to be understood, that is a warning worth stopping on: what did the brevity buy?
 
-## 7. A DI container everywhere
+```python
+@dataclass
+class User:
+    id: int
+    name: str
+    email: str
+    display_name: str | None = None
 
-```ts
-@Injectable()
-class ReportService {
-  constructor(
-    @Inject(TOKEN_A) a: A, @Inject(TOKEN_B) b: B,
-    @Inject(TOKEN_C) c: C, @Inject(TOKEN_D) d: D,
-    @Inject(TOKEN_E) e: E, @Inject(TOKEN_F) f: F,
-  ) {}
-}
+    def display_name_or_email(self) -> str:
+        return self.display_name or self.email
 ```
 
-**Why it is negative**: dependency injection as a *practice* is good, but a container is a tool that hides dependencies in configuration or annotations. A constructor with six or seven parameters is a warning that the class does too much; the container removes the pain of that warning and so the problem stays.
+A few more lines of fields buy you go-to-definition, a type checker that understands the code, and search that finds things. Built-in mechanisms everyone recognises, like `dataclass`, are far cheaper than a homemade metaclass.
 
-**When it is reasonable**: a large application with many replaceable components, where lifetimes (per request, per process) need to be managed in one place.
+## 7. Dependency Injection EVERYWHERE
 
-**Simpler**: inject by hand: `new` things at the entry point and pass them in. The dependencies are all visible and no container is needed. If the parameter list becomes painful, split the class first.
+First, two things to keep apart. **Dependency injection is a practice**: a class receives what it needs through its constructor instead of calling `new` itself or reaching for a global (the Singleton in item 2 is the counter-example). **A DI container is a tool**: it remembers that "whoever asks for `IUserRepository` gets `UserRepository`" and builds the whole chain of objects for you. This item is not saying dependency injection is bad. It is about "inject everything": every class gets an interface, everything goes into the container, and you end up with this:
+
+```csharp
+public class ReportService(
+    IUserRepository users, IOrderRepository orders, IPricingService pricing,
+    ITaxCalculator tax, IExchangeRates rates, IReportFormatter formatter,
+    ILogger<ReportService> logger)
+{
+    // ...
+}
+
+// Program.cs: every class gets an interface, then a registration line each
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+builder.Services.AddScoped<IPricingService, PricingService>();
+builder.Services.AddScoped<ITaxCalculator, TaxCalculator>();
+// ...and twenty-odd more lines
+```
+
+**Why it is negative**:
+
+- **The warning is silenced.** A constructor that needs seven things says the class does too much. If you had to `new` it yourself, seven parameters would hurt enough to make you split it; with a container, one more dependency is just one more parameter and one more registration, nobody feels it, and the class keeps growing.
+- **The dependencies are invisible.** To find out which implementation `ReportService` actually receives, you go through the registrations; a missing registration or a mismatched lifetime fails at run time, not at compile time.
+- **Interfaces exist only to be injected.** `IPricingService` and `ITaxCalculator` each have exactly one implementation and exist only "so they can be registered". It is the same problem as item 4: another level of indirection with nothing that will ever be swapped.
+
+**When it is reasonable**: dependency injection as a practice is almost always worth it. A container suits large applications: many components, some that genuinely need to be swappable (such as the data source in tests), and lifetimes (one per request, one per process) that need managing in one place. Frameworks such as ASP.NET Core ship with a container; follow the convention there.
+
+**Simpler**: two cases.
+
+Where no framework is needed, such as small tools and background jobs, `new` things at the entry point and pass them in. The dependencies are all visible and no container is needed:
+
+```csharp
+// Program.cs: the whole program's dependencies are wired up here
+var connectionString = Environment.GetEnvironmentVariable("DATABASE_URL")
+    ?? throw new InvalidOperationException("DATABASE_URL is not set");
+
+await using var db = new SqlConnection(connectionString);
+var orders = new OrderRepository(db);
+var prices = new PriceCalculator(db);
+var report = new MonthlyReport(orders, prices);
+
+await report.BuildAsync(new DateOnly(2026, 11, 1));
+```
+
+Already inside ASP.NET Core, keep the container, but do two things: split classes that have grown too big, and give an interface only to what will really be swapped:
+
+```csharp
+// The old ReportService split into two classes that each do one thing, with two or three dependencies each
+public class MonthlyReport(IOrderRepository orders, PriceCalculator prices)
+{
+    public async Task<ReportData> BuildAsync(DateOnly month)
+    {
+        // ...
+    }
+}
+
+public class ReportExporter(IReportFormatter formatter, ILogger<ReportExporter> logger)
+{
+    public async Task ExportAsync(ReportData data, Stream output)
+    {
+        // ...
+    }
+}
+
+// Classes with a single implementation are registered as concrete types, no interface first
+builder.Services.AddScoped<PriceCalculator>();
+builder.Services.AddScoped<MonthlyReport>();
+builder.Services.AddScoped<ReportExporter>();
+// Only what really gets swapped has an interface: tests replace the data source with a fake
+builder.Services.AddScoped<IOrderRepository, SqlOrderRepository>();
+```
+
+My own test: take the container away and build the class yourself with `new`. Does it hurt? If it does, the problem is the class, not whether to use a container.
 
 ## Wrap-up
 
+Here are all seven side by side:
+
+| Item | What it costs | Ask first | Simpler direction |
+|---|---|---|---|
+| 1. Factory for one implementation | Another class, another level of indirection | How many implementations are there today? | A function, later a dict |
+| 2. Singleton as a global | Dependencies hidden inside functions; tests touch globals | Does the signature show what it needs? | Pass it in as a parameter |
+| 3. Deep inheritance | Reading one method means reading four levels up | Is it really "is a kind of"? | Composition: pass in the part that varies |
+| 4. Interfaces layer on layer | Every layer just forwards; a new field touches them all | Which layer will really be swapped? | Keep one data boundary |
+| 5. Event bus instead of a call | Flow, ordering and failure all invisible | If a receiver fails, should the sender fail too? | Call directly, spell out failure handling |
+| 6. Over-clever syntax | Readers and tools must decode the magic first | Can you read it without a comment? | Explicit code, built-in mechanisms |
+| 7. Inject everything | Oversized classes stop hurting; dependencies vanish from view | Would building it with `new` hurt? | Wire by hand, or split the class |
+
+The seven are really two kinds of mistake that end in the same place.
+
+**The first is abstraction ahead of need** (1, 3, 4, 7): classes, levels and interfaces added for "it might change later", where the later often never comes.
+
 [![Abstraction before need: every step up needs a signal, not 'it might change'](assets/posts/smell-3-pattern-misuse/ink-abstraction-ladder.en.svg)](assets/posts/smell-3-pattern-misuse/ink-abstraction-ladder.en.svg)
 
-What these seven share is **abstraction ahead of need**: paying a cost for "it might change later", where the later often never comes. My own test is simple: how many genuinely different implementations does this layer have today, and which piece of knowledge is going to change? If I cannot answer, I write the direct version and wait for the second requirement to show its shape.
+**The second is hiding what should be visible** (2, 5, 6): state hidden in a Singleton, flow hidden in events, rules hidden in metaprogramming. The code gets shorter and looks more loosely coupled, but what it depends on, what happens next and where a field comes from all disappear from the code.
 
-This also ties back to deliberate debt from the opener: the direct version is a simplification that is readable and bounded; premature abstraction is complexity nobody asked for yet.
+Both end the same way: **the reader cannot see what the code actually does**. Every item's cost lands on the next person to open the file, who has to jump through more files, go through the registrations once more or search for a string once more just to learn where this line really goes.
+
+So my own test is two questions before adding any layer:
+
+- **What does this layer buy?** How many genuinely different implementations are there today, and which thing is actually going to change? If I cannot answer, I write the direct version and wait for the second requirement to show its shape.
+- **What does it hide?** After adding it, can a reader still see the dependencies, the flow and the failure handling? If not, there needs to be a good enough reason, such as plugins that genuinely need loose coupling, or a framework that manages things this way by design.
+
+This also ties back to deliberate debt from the opener: the direct version is a readable, bounded simplification that can be abstracted later when it is really needed; premature abstraction and hidden flow are complexity nobody has asked for yet, which everyone is already paying for.
