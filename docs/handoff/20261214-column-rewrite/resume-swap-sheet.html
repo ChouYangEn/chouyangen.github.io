@@ -598,7 +598,7 @@ function paint(){
  for (const o of document.querySelectorAll('[data-ok]')) { const on = !!done[o.dataset.ok]; o.textContent = on ? '✓' : ''; o.closest('.row').classList.toggle('done', on); o.closest('.row').classList.toggle('upd', updOf(o.dataset.ok)); }
  for (const f of document.querySelectorAll('.f[data-fk]')) f.classList.toggle('upd', !!upd[f.dataset.fk]);
  for (const box of document.querySelectorAll('input[data-card]')) document.getElementById(box.dataset.card).classList.toggle('upd', !!upd[box.dataset.k]);
- const nu = Object.keys(upd).filter(k => k in cur).length, un = document.getElementById('updn');
+ const nu = Object.keys(upd).filter(k => k in cur && !k.includes('|')).length, un = document.getElementById('updn');
  un.hidden = !nu; un.textContent = nu ? `有 ${nu} 個項目在你打勾之後被我改過，已自動取消勾選，標成橘色「已更新」。重貼後再勾一次，標記就會消失。` : '';
  const cnt = { ok:0, wait:0, todo:0 }; const sts = {};
  for (const k of KEYS) { sts[k] = status(k); cnt[sts[k].s]++; }
