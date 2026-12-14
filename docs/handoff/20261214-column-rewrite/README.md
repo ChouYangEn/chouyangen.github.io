@@ -46,7 +46,7 @@
 | pyDMS 技術分析與重構路線（2026-12-14） | https://claude.ai/artifact/6tQVSc6rLzUjF6GPrFNR3S | 2fab1a1e-4dc9-4f56-9407-b6ba5ab2e3b5 | 2026-12-14.2（18 smell、R0～R8） |
 | ISDStockProject 技術分析與重構路線（2026-12-14） | https://claude.ai/artifact/Bqkvfj8bFF4MSWuHHdBxSb | 57ca2851-5408-4b0d-8e8a-9bd696716358 | 2026-12-14.2（13 smell、Q0～Q6；產生器 scratchpad work/refactor/gen/build_quant.py；Opus 5.5 high 寫） |
 | 交易模擬器 技術分析與重構路線（2026-12-14） | https://claude.ai/artifact/VZ8A9aFkJCqGXdtYQZmeHb | e73c181e-ee59-4fd0-89f7-0460e9ba1176 | 2026-12-14.2（13 smell、S0～S6；產生器 scratchpad work/refactor/gen/build_sim.py；Opus 5.5 high 寫） |
-| 履歷換稿單 | https://claude.ai/artifact/PKq8eig1PxaafcuqdJRz6c | b4ca19c8-ad00-41de-b7c4-df488a125399 | 2026-12-14.2（原檔 resume-swap-sheet.html；綠黃紅狀態、連結現況、要審 8 篇；審過一篇就把 7 碼 hash 加進頁面 script 的 `REVIEWED` 再重發，項目才轉綠） |
+| 履歷換稿單 | https://claude.ai/artifact/PKq8eig1PxaafcuqdJRz6c | b4ca19c8-ad00-41de-b7c4-df488a125399 | 2026-12-14.4（原檔 resume-swap-sheet.html；本輪改過的 10 張卡會自動取消作者舊勾並標「⟲ 本輪有改」；綠黃紅狀態、連結現況、要審 8 篇；審過一篇就把 7 碼 hash 加進頁面 script 的 `REVIEWED` 再重發，項目才轉綠） |
 
 盤點頁本機原檔在 scratchpad `work/plan/inventory/index.html`，資料區 `<script id="data">` 由腳本從 posts.json 重算（邏輯在 session 紀錄；重寫也只要 50 行：每篇 id/hash/title/date/status/kind/langs/漢字數/英文詞數/圖數/adr/reviewed/chg/url，依 columns.json 分系列）。
 
