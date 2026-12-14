@@ -5,6 +5,17 @@ export const ADR_KEYS = ['context', 'options', 'decision', 'consequences', 'evid
 export const STATUSES = ['published', 'planned', 'draft'];
 export const LANGS = ['zh', 'en'];
 
+/**
+ * 審核（reviewed）的唯一判定處：文章與系列「有沒有審過」都從這裡算，要改預設只改 REVIEWED_DEFAULT。
+ * 注意兩者的預設故意不同（維持現行行為，有測試鎖住，見 tests/review.test.mjs）：
+ *   - 文章（data/posts.json）沒寫 reviewed＝未審（false）：AI 寫好、站長還沒看過的文章不能自動公開；studio 勾「已審」才寫 true。
+ *   - 系列（data/columns.json）沒寫 reviewed＝已審（true）：系列只是把文章串起來，能不能看主要由單集決定；寫 false 才把整個系列藏起來。
+ * 不是布林值（打錯字，例如 "yes"）一律當作沒寫，用預設值；check-site 會另外擋下這種值。
+ */
+export const REVIEWED_DEFAULT = Object.freeze({ post: false, series: true });
+/** raw 是 posts.json 的一篇或 columns.json 的一個系列（原始資料），what 是 'post' 或 'series'。 */
+export const isReviewed = (raw, what) => typeof raw?.reviewed === 'boolean' ? raw.reviewed : REVIEWED_DEFAULT[what];
+
 const isObject = v => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const strings = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x) : [];
 const filled = s => typeof s === 'string' && s.trim() !== '';
@@ -37,17 +48,45 @@ export function buildPosts(raw) {
       topics: strings(p.topics), tags: strings(p.tags),
       langs: published ? strings(p.langs).filter(l => LANGS.includes(l)) : [],
       refs: { projects: strings(p.refs?.projects), posts: strings(p.refs?.posts) },
+      // order 可以不寫（0）：系列順序的來源是 columns.json 的 episodes，withSeriesOrder 會補上
       series: isObject(p.series) && typeof p.series.id === 'string' ? { id: p.series.id, order: Number(p.series.order) || 0 } : null,
       tested: isObject(p.tested) ? { env: typeof p.tested.env === 'string' ? p.tested.env : null, on: typeof p.tested.on === 'string' ? p.tested.on : null } : null,
       source: p.kind === 'note' && isObject(p.source) ? { ...p.source } : null,
       adr: p.kind === 'research' ? buildAdr(p.adr) : null,
       sample: p.sample === true,
-      // 審核：站長看過、在 studio 勾了「已審」（reviewed: true）才公開；沒寫或 false 都算未審，只有開發者看得到。
-      reviewed: p.reviewed === true,
+      // 審核：站長看過、在 studio 勾了「已審」（reviewed: true）才公開；沒寫或 false 都算未審，只有開發者看得到（預設值見 isReviewed）。
+      reviewed: isReviewed(p, 'post'),
     });
   });
   return posts.sort((a, b) => a.planned !== b.planned ? (a.planned ? 1 : -1)
     : a.planned ? a.order - b.order : (b.date ?? '').localeCompare(a.date ?? '') || a.order - b.order);
+}
+
+/**
+ * 系列順序的單一來源：data/columns.json 每個系列的 episodes（陣列位置就是集數）。放在這裡（不是 core/columns.js）是因為每一頁都會載入
+ * core/posts.js，core/site.js 用它不必多抓一個檔。回傳 Map<文章代號, { id: 系列代號, order: 從 1 算的位置 }>；
+ * 同一篇列在兩個系列時以先出現的為準（check-site 會擋這種情形）。
+ */
+export function episodeOrder(columnsRaw) {
+  const out = new Map();
+  for (const s of isObject(columnsRaw) && Array.isArray(columnsRaw.series) ? columnsRaw.series : []) {
+    if (!isObject(s) || typeof s.id !== 'string' || !Array.isArray(s.episodes)) continue;
+    s.episodes.forEach((id, i) => { if (typeof id === 'string' && !out.has(id)) out.set(id, { id: s.id, order: i + 1 }); });
+  }
+  return out;
+}
+
+/**
+ * 文章的 series.order 可以不寫：沒寫（buildPosts 給 0）就用 columns.json episodes 的位置補上；有寫就照原樣（寫錯由 check-site 的
+ * validateColumns 擋）。只補 series.id 對得上的系列；不在任何 episodes 的文章不動。回傳新的清單，不改傳進來的物件。
+ */
+export function withSeriesOrder(posts, columnsRaw) {
+  const where = episodeOrder(columnsRaw);
+  return (posts ?? []).map(p => {
+    if (!p?.series || p.series.order) return p;
+    const at = where.get(p.id);
+    return at && at.id === p.series.id ? { ...p, series: { ...p.series, order: at.order } } : p;
+  });
 }
 
 /** 一般瀏覽者看得到的文章：不是範例（sample），而且站長審過（reviewed: true）。全站唯一的公開規則。 */

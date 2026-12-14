@@ -7,6 +7,7 @@ import { read, validate, validateActivity, validatePosts, validateLog, validateC
 import { allowList } from '../core/activity.js';
 import { validateTravel } from './content.mjs';
 import { TRAVEL_FILE, GEO_FILE } from '../core/travel.js';
+import { checkPages } from './build-pages.mjs';
 
 const errors = [];
 const warnings = [];
@@ -67,6 +68,8 @@ for (const f of pages) {
   if (leftovers.test(html)) errors.push(`${f}: platform leftovers`);
   for (const url of brokenLinks(html, f)) errors.push(`${f}: broken link ${url}`);
 }
+// 根目錄的版型頁面要跟 tools/pages/ 的樣板一致（改頁面改樣板，再跑 node tools/build-pages.mjs）
+errors.push(...checkPages());
 if (warnings.length) console.warn(warnings.map(w => `提醒 ${w}`).join('\n'));
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 const n = Array.isArray(posts?.posts) ? posts.posts.length : null;
