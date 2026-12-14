@@ -18,7 +18,7 @@ A responsive, static personal portfolio for GitHub Pages. Built with plain HTML,
 
 ## 用 studio 改網站內容
 
-studio 是只在自己電腦上跑的編輯小工具：在瀏覽器裡填表單，存檔後自己用 git 推上去，GitHub Pages 就會更新。需要 Node.js 22 以上（程式用到 `import.meta.dirname`、`Object.groupBy`；2026-12-14 在 22.23 上 `check-site` 與 222 個測試全過，作者環境與 GitHub Actions 用的是 24）。
+studio 是只在自己電腦上跑的編輯小工具：在瀏覽器裡填表單，存檔後自己用 git 推上去，GitHub Pages 就會更新。需要 Node.js 22 以上（程式用到 `import.meta.dirname`、`Object.groupBy`；2026-12-14 在 22.23 上 `check-site` 與 241 個測試全過，作者環境與 GitHub Actions 用的是 24）。
 
 1. 雙擊 `studio.cmd`（或在這個資料夾執行 `node tools/studio.mjs`），瀏覽器會打開 `http://127.0.0.1:8010/`。
 2. 在上面的分頁改內容：
@@ -35,7 +35,10 @@ studio 是只在自己電腦上跑的編輯小工具：在瀏覽器裡填表單�
 
 「存檔」改的是 `data/site.json` 和 `data/lab-projects.json`（網站讀的內容）；「文章審核」改 `data/posts.json`，「重新抓一次」改 `data/activity.json`。上傳的圖片放 `assets/uploads/`，預覽影片放 `apps/<代號>/media/`（放在網站裡的作品）或 `assets/previews/`，匯入的作品放 `apps/<代號>/`。
 
-不用 studio 也可以：`node tools/import-app.mjs <html 或資料夾> <代號>` 匯入作品、`node tools/check-site.mjs` 檢查設定、`node --test "tests/*.test.mjs"` 跑測試。
+不用 studio 也可以：`node tools/import-app.mjs <html 或資料夾> <代號>` 匯入作品、`node tools/check-site.mjs` 檢查設定、`node --test "tests/*.test.mjs"` 跑測試。另外兩個命令列工具（2026-12-14 起）：
+
+- `node tools/inventory.mjs`：文章盤點（唯讀）——每篇的字數、圖數、語言、審核狀態與彙總，JSON 印到 stdout；`--out <path>` 寫到檔案（拒絕寫進 `data/`、`posts/`、`assets/` 與 `ReviewList.md`）；`--review-list` 印出依資料排好的 `ReviewList.md` 格式，拿來跟手寫的 `ReviewList.md` 對照（不會覆寫）。
+- `node tools/build-pages.mjs`：根目錄 12 個版型頁（`index.html`、`gallery.html`…`travel.html`，不含 `index_style.html`）的 `<head>` 由 `tools/pages/page.template.html` ＋ `tools/pages/pages.json`（每頁的 title、description、modulepreload、預先抓的資料檔、字型、css）產生。**要改這些頁的 head（標題、說明、preload）或新增一頁，改 `tools/pages/` 再跑這個指令；直接手改根目錄的 html 會被 `node tools/check-site.mjs`（同 `node tools/build-pages.mjs --check`）擋下。**
 
 ## 最近在做什麼（GitHub 活動）
 

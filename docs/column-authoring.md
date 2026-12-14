@@ -33,12 +33,12 @@
      "tags": ["…"],
      "langs": ["zh", "en"],            // 有哪幾個正文檔
      "refs": { "projects": ["<作品 slug>"], "posts": ["<上一集 id>"] },
-     "series": { "id": "<系列 id>", "order": <n> },   // n = 在 episodes 的位置，從 1 算
+     "series": { "id": "<系列 id>" },                 // order 可省略：集數＝在 columns.json 那個系列 episodes 的位置（從 1 算）；有寫就要等於那個位置
      "adr": { "context": {…}, "options": [{ "name": {…}, "tradeoff": {…} }, …], "decision": {…},
               "consequences": {…}, "evidence": [{ "label": {…}, "url": "https://…" }] } }   // 選填，有寫就整張中英都填、options 至少兩個
    ```
 
-3. 在 `data/columns.json` 那個系列的 `episodes` 尾端加 `"<id>"`。插在中間要把後面每一集的 `series.order` 一起改。
+3. 在 `data/columns.json` 那個系列的 `episodes` 尾端加 `"<id>"`。插在中間只要改 `episodes` 的位置；後面每一集如果有寫 `series.order` 就要一起改，或乾脆把 `order` 拿掉（寫錯 `check-site` 會擋）。
 4. 還沒寫好的集數可以先放：`"status": "planned"`、`"date": null`、`"langs": []`、不寫正文檔；專欄頁會淡色、不能點。寫好再改成 `published`、填 `date`、`langs`。
 
 ## 開一個新系列
@@ -56,7 +56,7 @@
   "episodes": ["<id1>", "<id2>"] }
 ```
 
-然後每一集照上面寫 `series: { id, order }`。至少要有一集在 posts.json（可以是 planned）系列才會顯示。
+然後每一集照上面寫 `series: { id }`（`order` 可省略）。至少要有一集在 posts.json（可以是 planned）系列才會顯示。
 
 ## 單篇（不屬於系列）
 
@@ -72,7 +72,7 @@
 ## 檢查與發布
 
 ```sh
-node tools/check-site.mjs            # 要印 ok:；會擋：缺欄位、正文檔不在或有檔頭、series 與 episodes 對不上、order 錯、ADR 不完整、系列的 place／reviewed 值不對；不檢查文章的 reviewed
+node tools/check-site.mjs            # 要印 ok:；會擋：缺欄位、正文檔不在或有檔頭、series 與 episodes 對不上、寫了 order 但跟 episodes 對不上、ADR 不完整、系列的 place／reviewed 值不對、根目錄頁面與 tools/pages/ 樣板不一致；不檢查文章的 reviewed
 node --test "tests/*.test.mjs"       # 全過；studio.test 偶爾不穩，只有它壞就重跑一次
 node tools/serve.mjs 0               # 本機預覽：看 writing.html、column.html、post.html?id=<id>（中英都切），看完關掉
 ```

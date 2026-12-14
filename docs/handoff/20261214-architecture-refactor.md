@@ -1,5 +1,7 @@
 # 交接：架構更新（2026-12-14）
 
+> **2026-12-14 註：已合併。** 連同 `claude/doc-align-20261214`（782e110）一起併進文章分支 `claude/laughing-heisenberg-hmihyr`（merge commit `2940d4a`、`cd66b15`，無衝突）。合併後 `node tools/check-site.mjs` → `ok: 31 projects, 32 pages, 86 posts`、`node --test "tests/*.test.mjs"` → 241 pass／0 fail、`node tools/build-pages.mjs --check` → 12 pages match。文末「需要同步更新的既有文件」1–7 已照單改（`core/README.md`、`docs/column-authoring.md`、`README.md`、`VerifyList.json`）；第 8 點（ReviewList.md 缺三個系列）由文章分支的改版補齊，並用 `node tools/inventory.mjs --review-list` 逐區塊對過（86 篇、14 個系列一致）。
+
 分支：`claude/architecture-refactor-20261214`（從 `main` 的 `0436791` 開出）。沒有開 PR、沒有 merge。
 **沒有動任何內容檔**：`data/*.json`、`posts/`、`assets/`、`ReviewList.md`、`HumanTestList.md`、`VerifyList.json`、`README.md`、
 `core/README.md`、`docs/column-authoring.md`、`apps/`、`games/`、`playground/` 都是原樣（`git diff main --stat` 可確認）。

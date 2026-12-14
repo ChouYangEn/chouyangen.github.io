@@ -37,7 +37,7 @@ el('a', linkAttrs(site, project.repo), site.t('source'));   // 也可以給網�
 - 生命週期：換頁、開新分頁都保持；關掉所有分頁再開網站就回 visitor。做法是心跳：開發者模式下每頁每 3 秒（和 pagehide、切回前景時）寫 `dev-mode-seen`，載入時最後心跳超過 30 分鐘就關旗標（`heartbeat(now)`／`expireIfStale(now)`）。
 - 切換時 window 發 `viewer-change`（detail 是新身分），別的分頁也會跟著發；`onViewerChange(fn)` 訂閱，回傳取消函式。
 - 只給開發者看的區塊一律這樣寫，切換時自動重畫、不用重載：`viewerRender(v => { node.hidden = v !== 'developer'; })`。
-- 文章在 `loadSite` 時就依身分濾好（`core/posts.js` 的 `postsFor(posts, viewer)`：visitor 只有 `isPublicPost` 的，也就是不是 sample、**而且 `reviewed` 是 `true`**——沒寫或 `false` 都算未審、只有 developer 看得到（跟系列相反：系列沒寫就算已審，見「專欄」）；developer 全部），`site.posts`、`site.postsBy()`、專欄、主題與每一個文章數字都從這裡來。`site.viewer` 是載入時的身分，`site.isPublicPost(post)` 判斷一篇 visitor 看不看得到。
+- 文章在 `loadSite` 時就依身分濾好（`core/posts.js` 的 `postsFor(posts, viewer)`：visitor 只有 `isPublicPost` 的，也就是不是 sample、**而且 `reviewed` 是 `true`**——沒寫或 `false` 都算未審、只有 developer 看得到（跟系列相反：系列沒寫就算已審，見「專欄」；兩個預設在 `core/posts.js` 的 `REVIEWED_DEFAULT`）；developer 全部），`site.posts`、`site.postsBy()`、專欄、主題與每一個文章數字都從這裡來。`site.viewer` 是載入時的身分，`site.isPublicPost(post)` 判斷一篇 visitor 看不看得到。
 - 身分一變（這一頁、別的分頁、上一頁從快取回來時已經換了）每一頁都整頁重新載入，所以畫面只要照 `site.viewer` 畫一次。`?dev=` 在任何人訂閱前就處理完、網址也清掉，重載後身分和 `site.viewer` 相同，不會一直重載。
 - 開發者看得到差別：visitor 看不到的文章在卡片上有「未審／Not reviewed」徽章（`layout/chapters.js` 的 `devBadge`，文字是 `copy.devOnly`；範例文章用自己的「範例」徽章），文章數字旁有「開發者：全部 N／公開 M」（`devCounts`，visitor 是 null、不畫）。
 
@@ -46,7 +46,7 @@ el('a', linkAttrs(site, project.repo), site.t('source'));   // 也可以給網�
 網站只有一種版面（原本的第 14 款「Atlas」）。頁面是根目錄的 `index.html`（首頁）、`gallery.html`（作品）、`writing.html`、`column.html`（專欄）、`log.html`、`journey.html`（關於）、`focus.html`、`topic.html`、`post.html`、`project.html`、`travel.html`、`page.html`；它們的程式和樣式在 `layout/`：
 
 - `layout/boot.js`：放在每一頁的 `<head>`，畫面出來前先跑（一般 script，不是 module），決定主題（`<html data-skin>`）與白天／晚上（`data-theme`）。
-- `layout/chapters.js`、`layout/chapters.css`：各頁共用的畫面（場景、磁貼、電梯、頁尾、主題清單）；`chapters.css` 本身就是 atlas 主題。
+- `layout/chapters.js`、`layout/chapters.css`：各頁共用的畫面（場景、磁貼、電梯、頁尾、主題清單）；`chapters.css` 本身就是 atlas 主題。2026-12-14 起 `chapters.js` 拆出三個葉模組（純搬移）：共用文案在 `layout/chapters/copy.js`、已讀紀錄／系列顏色／圖示等標記在 `layout/chapters/marks.js`、文章列表元件（`postCard`、`devBadge`、`logRow`、`chipRow`…）在 `layout/chapters/posts.js`；三個都從 `layout/chapters.js` 轉出，各頁仍只從 `layout/chapters.js` import（下面寫「`layout/chapters.js` 的 X」時，X 可能實際住在這三個檔）。
 - `layout/themes.css`：其他七種主題。主題只換色票、字體、邊角和場景圖層，結構、資料、動態都不變。
 - 每一頁一支 `layout/<頁>.js`；關於頁與旅行地圖另有 `about.css`、`travel.css`。
 
@@ -404,7 +404,7 @@ site.topic('ai')
     "topics": ["ai"], "tags": ["MCP"],
     "langs": ["zh"],                    // 有哪幾個語言的正文檔；已發表的至少一個
     "refs": { "projects": ["synox"], "posts": [] },
-    "series": { "id": "ai-harness", "order": 2 },       // 選填：只給專欄系列的單集（見「專欄」）
+    "series": { "id": "ai-harness" },                  // 選填：只給專欄系列的單集；order 可省略，集數以 columns.json 的 episodes 為準，有寫就要對得上（見「專欄」）
     "tested": { "env": "Node 24", "on": "2026-12-01" },  // 選填：教學的適用環境、最後驗證日
     "source": null,                     // 只有 note 才有，見下面
     "sample": false }                   // 範例：畫面標「範例」，不算進主題與文章數
@@ -708,12 +708,12 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
 ] }
 ```
 
-- 每一集的文章要寫 `"series": { "id": "<系列代號>", "order": <在 episodes 的位置，從 1 算> }`；反過來，`series.id` 是某個系列的文章一定要列在它的 `episodes`。一篇只能在一個系列。`check-site` 都會擋（`validateColumns`）。`series` 只用在專欄：指到 `columns.json` 沒有的系列也擋（主題的學習路線是 `site.json` 的 `topics[].path`，不用 `series`）。
+- 每一集的文章要寫 `"series": { "id": "<系列代號>" }`；`order` 可省略（集數＝在 `episodes` 的位置，從 1 算；載入時由 `core/posts.js` 的 `episodeOrder`／`withSeriesOrder` 補上，`core/columns.js` 也轉出這兩個名字），寫了就必須等於那個位置——插一集只要改 `episodes`，有寫 `order` 的舊文章要一起改或把 `order` 拿掉。反過來，`series.id` 是某個系列的文章一定要列在它的 `episodes`。一篇只能在一個系列。`check-site` 都會擋（`validateColumns`；規則在 `tools/content/posts.mjs`——`tools/content.mjs` 2026-12-14 起只轉出，規則按職責分在 `tools/content/*.mjs`，對外名字與 import 路徑不變）。`series` 只用在專欄：指到 `columns.json` 沒有的系列也擋（主題的學習路線是 `site.json` 的 `topics[].path`，不用 `series`）。
 - 寫一集／開新系列的步驟：`docs/column-authoring.md`。
 - 規劃中的單集在專欄頁淡色、不能點；寫好正文把 `status` 改成 `published`、填 `date`、`langs` 就會變成連結。
 - 文章頁：屬於某個系列的文章在標題下多一條系列列（系列名連回 `column.html#<id>`、「第 N 篇，共 M 篇」、上一篇／下一篇），導覽亮「專欄」。
 - 專欄系列的單集**不在寫作頁**（2026-12-11 起，`core/posts.js` 的 `isWritingPost`）；只有 `place: "writing"` 的系列單集在寫作頁、以系列呈現。
-- 審核：單集跟著 `postsFor`（visitor 只看得到 `reviewed: true` 而且不是 sample 的文章；沒寫 `reviewed` 的單集 visitor 看不到）；系列標 `reviewed: false`、或過濾後一集公開的都沒有，visitor 整個系列不顯示，developer 顯示並加「未審」徽章。兩層的預設相反——文章沒寫＝未審（`core/posts.js` 的 `isPublicPost`）、系列沒寫＝已審（`core/columns.js` 的 `isPublicSeries`）。專欄頁的系列數、篇數、已刊出、已讀進度都用過濾後的清單算；developer 另外看到「開發者：全部 N／公開 M」。
+- 審核：單集跟著 `postsFor`（visitor 只看得到 `reviewed: true` 而且不是 sample 的文章；沒寫 `reviewed` 的單集 visitor 看不到）；系列標 `reviewed: false`、或過濾後一集公開的都沒有，visitor 整個系列不顯示，developer 顯示並加「未審」徽章。兩層的預設相反——文章沒寫＝未審（`core/posts.js` 的 `isPublicPost`）、系列沒寫＝已審（`core/columns.js` 的 `isPublicSeries`）；兩個預設值只寫在 `core/posts.js` 的 `REVIEWED_DEFAULT`（`isReviewed(raw, 'post'|'series')` 是唯一判定處，不是布林的 `reviewed` 一律當沒寫），要改預設只改那裡並同步 `tests/review.test.mjs`。專欄頁的系列數、篇數、已刊出、已讀進度都用過濾後的清單算；developer 另外看到「開發者：全部 N／公開 M」。
 - core：`core/columns.js` 的 `buildColumns(raw, site.posts)` → `[{ id, title, dek, intro, status, reviewed, episodes: [post…] }]`、`columnsFor(columns, viewer)`、`isPublicSeries(series)`、`isColumnSeries(series)`（`place` 不是 writing）、`seriesHref(series)`、`epLabel(n)`、`readOpen(search)`／`withOpen(search, ids)`、`readProgress(series, visited)`、`episodeOf(columns, post)` → `{ series, n, total, prev, next }`、`loadColumns(site)`（讀檔並依 `site.viewer` 過濾，失敗就是空的）。
 
 ## 遊戲與遊戲總覽（`games/index.html`）

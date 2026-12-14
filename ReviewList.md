@@ -114,8 +114,7 @@
 
 - [ ] `e2434d1` · 只建畫面上那幾格：Infinity Treeview 怎麼設計 · `col-itv-1-design`（2026-12-14 已改寫或補圖，需重審）
 - [ ] `cdb9fba` · 我是第一個嗎？Tkinter 虛擬表格的前人與一份誠實比較 · `col-itv-2-landscape`
-- （系列簡介已改：補上第三篇規劃、狀態改為連載中，需重審）
-- [ ] `b7e41c9` · 延伸研究：Cython 與 .pyd 能替 Tkinter 表格加速多少？ · `col-itv-3-cython`
+- （系列簡介已改：補上第三篇規劃、狀態改為連載中，需重審；第三篇 `col-itv-3-cython` 還是規劃中，列在最後「規劃中」）
 
 ## 專欄：ACA：我第一次把多個 pattern 組在一起（`aca`）
 
