@@ -765,7 +765,8 @@ export function validatePosts(raw, site, data, root = '.') {
         for (const id of list(p.refs.posts)) bad(ids.has(id) && id !== p.id, `${at}：相關文章「${id}」不存在`);
       }
     }
-    if (p.series != null) bad(isObject(p.series) && SLUG.test(p.series.id ?? '') && Number.isSafeInteger(p.series.order) && p.series.order >= 1, `${at}：系列要像 { "id": "agent-path", "order": 1 }`);
+    // order 可以不寫（集數以 columns.json 的 episodes 為準）；有寫就要是 1 以上的整數，且要等於它在 episodes 的位置（validateColumns）
+    if (p.series != null) bad(isObject(p.series) && SLUG.test(p.series.id ?? '') && (p.series.order === undefined || Number.isSafeInteger(p.series.order) && p.series.order >= 1), `${at}：系列要像 { "id": "agent-path" }（order 可省略；有寫要是 1 以上的整數）`);
     if (p.tested != null) bad(isObject(p.tested) && (p.tested.env == null || typeof p.tested.env === 'string') && (p.tested.on == null || isDay(p.tested.on)), `${at}：適用環境要像 { "env": "Node 24", "on": "2026-12-01" }`);
     bad(p.sample === undefined || typeof p.sample === 'boolean', `${at}：sample（範例）只能是 true 或 false`);
     if (p.kind === 'note') validateSource(p.source, at, errors);
@@ -817,7 +818,8 @@ export function validatePosts(raw, site, data, root = '.') {
 }
 
 /**
- * 專欄（data/columns.json）：系列的代號、文字、狀態，單集都要是 posts.json 裡的文章，而且那篇的 series 指回這個系列、order 是它的位置（從 1 算）。
+ * 專欄（data/columns.json）：系列的代號、文字、狀態，單集都要是 posts.json 裡的文章，而且那篇的 series 指回這個系列；
+ * 集數以 episodes 的位置為準，文章的 series.order 可以不寫，有寫就要等於它的位置（從 1 算）。
  * 反過來，寫了 series 的文章一定要列在那個系列的 episodes 裡；series 只用在專欄，指到不存在的系列也擋。posts 是 posts.json 的原始內容。回傳錯誤清單。說明在 core/README.md「專欄」。
  */
 export function validateColumns(raw, posts) {
@@ -846,7 +848,8 @@ export function validateColumns(raw, posts) {
       listed.set(id, s.id);
       const p = byId.get(id);
       if (!p) { errors.push(`${n}：posts.json 裡沒有這篇文章`); continue; }
-      bad(isObject(p.series) && p.series.id === s.id && p.series.order === j + 1, `${n}：這篇文章的 series 要寫 { "id": "${s.id}", "order": ${j + 1} }`);
+      // 集數的來源是 episodes 的位置；文章的 series.order 可以不寫，有寫就一定要對得上（舊資料兩邊都寫，不能 drift）
+      bad(isObject(p.series) && p.series.id === s.id && (p.series.order === undefined || p.series.order === j + 1), `${n}：這篇文章的 series 要寫 { "id": "${s.id}", "order": ${j + 1} }，或省略 order 寫成 { "id": "${s.id}" }（集數以 episodes 的位置為準）`);
     }
   }
   for (const p of byId.values()) {

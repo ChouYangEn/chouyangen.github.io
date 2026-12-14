@@ -37,6 +37,7 @@ export function buildPosts(raw) {
       topics: strings(p.topics), tags: strings(p.tags),
       langs: published ? strings(p.langs).filter(l => LANGS.includes(l)) : [],
       refs: { projects: strings(p.refs?.projects), posts: strings(p.refs?.posts) },
+      // order 可以不寫（0）：系列順序的來源是 columns.json 的 episodes，withSeriesOrder 會補上
       series: isObject(p.series) && typeof p.series.id === 'string' ? { id: p.series.id, order: Number(p.series.order) || 0 } : null,
       tested: isObject(p.tested) ? { env: typeof p.tested.env === 'string' ? p.tested.env : null, on: typeof p.tested.on === 'string' ? p.tested.on : null } : null,
       source: p.kind === 'note' && isObject(p.source) ? { ...p.source } : null,
@@ -48,6 +49,33 @@ export function buildPosts(raw) {
   });
   return posts.sort((a, b) => a.planned !== b.planned ? (a.planned ? 1 : -1)
     : a.planned ? a.order - b.order : (b.date ?? '').localeCompare(a.date ?? '') || a.order - b.order);
+}
+
+/**
+ * 系列順序的單一來源：data/columns.json 每個系列的 episodes（陣列位置就是集數）。放在這裡（不是 core/columns.js）是因為每一頁都會載入
+ * core/posts.js，core/site.js 用它不必多抓一個檔。回傳 Map<文章代號, { id: 系列代號, order: 從 1 算的位置 }>；
+ * 同一篇列在兩個系列時以先出現的為準（check-site 會擋這種情形）。
+ */
+export function episodeOrder(columnsRaw) {
+  const out = new Map();
+  for (const s of isObject(columnsRaw) && Array.isArray(columnsRaw.series) ? columnsRaw.series : []) {
+    if (!isObject(s) || typeof s.id !== 'string' || !Array.isArray(s.episodes)) continue;
+    s.episodes.forEach((id, i) => { if (typeof id === 'string' && !out.has(id)) out.set(id, { id: s.id, order: i + 1 }); });
+  }
+  return out;
+}
+
+/**
+ * 文章的 series.order 可以不寫：沒寫（buildPosts 給 0）就用 columns.json episodes 的位置補上；有寫就照原樣（寫錯由 check-site 的
+ * validateColumns 擋）。只補 series.id 對得上的系列；不在任何 episodes 的文章不動。回傳新的清單，不改傳進來的物件。
+ */
+export function withSeriesOrder(posts, columnsRaw) {
+  const where = episodeOrder(columnsRaw);
+  return (posts ?? []).map(p => {
+    if (!p?.series || p.series.order) return p;
+    const at = where.get(p.id);
+    return at && at.id === p.series.id ? { ...p, series: { ...p.series, order: at.order } } : p;
+  });
 }
 
 /** 一般瀏覽者看得到的文章：不是範例（sample），而且站長審過（reviewed: true）。全站唯一的公開規則。 */

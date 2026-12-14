@@ -3,7 +3,7 @@ import { defaults, readState, writeState, query, tagsOf, readView, withView, scr
 import { sortJourney, groupJourney, period, journeyImages } from './journey.js';
 import { clipRange, pastEnd, decide, frugal } from './preview.js';
 import { buildActivity } from './activity.js';
-import { buildPosts, filterPosts, bodyFile, yearsOf, postsFor, isPublicPost } from './posts.js';
+import { buildPosts, filterPosts, bodyFile, yearsOf, postsFor, isPublicPost, withSeriesOrder } from './posts.js';
 import { getViewer, onViewerChange } from './dev-mode.js';
 import { buildLog, buildCategories } from './log.js';
 import { buildTopics } from './topics.js';
@@ -104,7 +104,8 @@ export async function loadSite({ activity: withActivity = false, posts: withPost
   const viewer = getViewer();
   // 一篇系列文是「專欄」還是「寫作」，看它的系列在 data/columns.json 的 place（core/posts.js isColumnPost／isWritingPost）
   const writingSeries = new Set((columnsRaw?.series ?? []).filter(s => s?.place === 'writing').map(s => s.id));
-  const posts = postsFor(buildPosts(postsRaw).map(p => p.series ? { ...p, inColumn: !writingSeries.has(p.series.id) } : p), viewer);
+  // series.order 沒寫的文章由 columns.json 的 episodes 位置補上（core/posts.js withSeriesOrder：系列順序只有 episodes 一個來源）
+  const posts = postsFor(withSeriesOrder(buildPosts(postsRaw), columnsRaw).map(p => p.series ? { ...p, inColumn: !writingSeries.has(p.series.id) } : p), viewer);
   onViewerChange(v => { if (v !== viewer) location.reload(); });
   addEventListener('pageshow', e => { if (e.persisted && getViewer() !== viewer) location.reload(); });
   const log = buildLog({ raw: logRaw, activity: withLog ? activity : null, weeks: info.activity?.weeks,

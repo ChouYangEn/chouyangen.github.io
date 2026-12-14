@@ -1,5 +1,6 @@
 // 專欄（data/columns.json）的純邏輯：把系列和 data/posts.json 的文章接起來、算一篇在系列裡的位置。不碰畫面，node --test 測得到。說明見 core/README.md「專欄」。
 import { bilingual, isPublicPost } from './posts.js';
+export { episodeOrder, withSeriesOrder } from './posts.js';
 
 export const COLUMNS_FILE = 'data/columns.json';
 export const SERIES_STATUSES = ['ongoing', 'done'];
