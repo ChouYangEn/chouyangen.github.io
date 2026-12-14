@@ -1,148 +1,101 @@
-In January 2026, after a year of matching, I hit a problem that would not come out right whichever way it was done. Every year Web of Science releases a batch of institution authority terms, and someone has to decide which of them should enter the authority table of the university's legacy bibliometric system, and under which code. A dozen string algorithms were tried school by school on 17 institutions and all of them failed wherever the boundary was blurred; asking an AI directly gave different answers on three runs of the same question.
+Web of Science releases a batch of institution authority terms every year, and someone has to decide which ones go into the authority table of the university's legacy metrics system, and under which code. A dozen string algorithms were tried school by school on 17 institutions and failed wherever the boundary was blurred; asking an AI directly, the same question run three times gave different answers.
 
-The usual reaction is a stronger matcher, or a better prompt. The conclusion I wrote in the technical report of 27 January was something else: the bottleneck was not the matcher but the data model — that one authority table was doing three jobs at once: name to code, code to level, level to relation. An algorithm sees only strings, and there is no single way to phrase three questions to an AI. What I proposed was to split it into two tables, and then to be clear about which parts can be automated and which will always need people.
+The conclusion I wrote in the technical report was not about the matcher but about the data model: that one authority table manages three things at once, name to code, code to level, level to relation. This post is about how the diagnosis was derived, what the proposal splits it into, and how far it has since been built. It has no accuracy figure, because it is a diagnosis rather than an algorithm.
 
-This post is how that diagnosis and proposal were derived, how far it was taken afterwards, and what was not done. It has no accuracy figure, because it is not an algorithm; it is a diagnosis. Every institution, code and term in the text is made up.
+Background first. The authority table is the core data of the legacy campus system: one row is one authority-term string paired with an institution code, over 2,000 institutions, maintained by hand for twenty years, read by the downstream finder through a rule language. Terms fall into three classes, in both systems, only in the legacy system, only in Web of Science; the third class is the work, it arrives once a year, and what was not decided last year comes back this year. It was January 2026. Every institution, code and term in this post is made up.
 
 ## The problem
 
-The task first. Authority terms fall into three classes: present on both sides, present only in the legacy system, present only in Web of Science. The third class is the work: a newly released term — should it be adopted, and under which code. The batch arrives once a year, and whatever was left undecided last year comes back this year; a separate line handles terms extracted from address strings, which first have to be checked on Web of Science for an oversized hit count, and the two lines are cleaned separately.
+A look at what the authority table is now:
 
-Look at what the current authority table is like, with made-up names:
-
-| Authority term (string) | Code | What it really is | Implicit rule |
+| Authority term (string) | Code | What it really is | Hidden rule |
 |:--|:--|:--|:--|
 | NATL X UNIV | X | the school itself | — |
 | NATL X UNIV HOSP | X | the affiliated hospital | counted into the school (subordinate) |
-| NATL X UNIV HOSP S BRANCH | X | a branch of the hospital | also counted in |
-| INST OF Y, NATL X UNIV | X | a department | counted in; the same-named department at the neighbouring school is not |
+| NATL X UNIV HOSP S BRANCH | X | a branch of the hospital | also counted into the school |
+| INST OF Y, NATL X UNIV | X | a department | counted; the same-named department at the neighbouring school is not |
 
-All four rows carry the same code, but the reason behind each row is different: one is a spelling variant, one is a subordinate institution "counted into the parent", one is a department. None of those reasons is written in the table; they are in the heads of the people who maintain it. For the same school, some subordinates are counted and some are not, depending on that year's decision.
+Four rows carry the same code for different reasons: a spelling variant, a subordinate institution counted into its parent, a department. None of those reasons is written in the table; they live in the maintainers' heads. So one table manages three things: name to code, whom this string belongs to; code to level, whether this is a school, a college, a hospital or a branch; level to relation, whether a subordinate counts into its parent, whether an alliance counts, who gets the papers after a merger.
 
-That is "one table doing three jobs":
+[![Top: the present state, one authority-term row answering name to code, code to level and level to relation at once; bottom: split into a name-variant table and a relation table, listing what can be automated and what always needs people; underneath, the counter-example where the dictionary flattened into a tree became a lossy intermediate table](assets/posts/col-er-7-why-authority-is-hard/ink-three-responsibilities.en.svg)](assets/posts/col-er-7-why-authority-is-hard/ink-three-responsibilities.en.svg)
 
-1. **Name → code**: whom this string belongs to.
-2. **Code → level**: whether this is the school, a college, the hospital or a branch.
-3. **Level → relation**: whether a subordinate counts towards its parent, whether an alliance counts, whose a merged school is.
+The practical consequences are three: every year people have to judge how to merge in a way that fits the hidden relation rules; one change in institutional relations touches many rows of the table; the hidden relations lower the relatedness between authority terms, algorithms do worse, and there is no single way to put the question to an AI.
 
-[![Top: the current state, one authority-term row answering name-to-code, code-to-level and level-to-relation at once; bottom: split into a name-variant table and a relation table, listing what can be automated and what always needs people; underneath, the counter-example where flattening the dictionary into a tree produced a lossy intermediate table](assets/posts/col-er-7-why-authority-is-hard/ink-three-responsibilities.en.svg)](assets/posts/col-er-7-why-authority-is-hard/ink-three-responsibilities.en.svg)
+Evidence one is the algorithms: 17 institutions, the same batch of terms, a dozen methods from suffix matching, n-grams, Jaccard and LCS to embedding clustering and LSH, with accuracy recorded per school. The conclusion is that they cannot handle blurred boundaries: one institution's terms contain typos, several kinds of authority, a confused hierarchy, keywords of very different lengths and abbreviations all at once. The per-school accuracy table contains real institution names and is not copied here.
 
-In practice this causes three things; the report of 27 January put it roughly like this: every year a person has to work out "how to merge so as to satisfy the implicit relation rules", which is hard to automate; when an institution's relations change, many rows of the whole table have to change; and the implicit relations weaken the association between the terms themselves, so algorithms do worse, and there will be no single way of asking that lets an AI handle every institution.
+Evidence two is the AI: the same questions, two models, several prompts, three runs each, with right, wrong and uncertain recorded cell by cell. The same question gets different answers across three runs. The cause is not a weak model: Web of Science, the legacy system and the real world cover "institutional level" differently to begin with, the question is too complex, and the model takes a different reasoning path each time. The experiment was later re-run in the repo with the same conclusion.
 
-**Evidence one: algorithms.** Take 17 institutions and run a dozen methods on the same batch of terms (suffix match, n-gram, Jaccard, LCS, fuzz, embedding, TF-IDF, TextRank, LDA, embedding clustering, LSH), recording accuracy and remarks school by school. The conclusion was that they "cannot effectively handle problems with blurred boundaries" — the terms of one institution contain typos, several institutional authorities, a tangled hierarchy, keywords of very different lengths and abbreviations all at once. I have not copied the per-school accuracies here, because that table contains real institution names and would have to be redrawn anonymised.
+Both pieces of evidence point to the same place: the thing being compared is not itself well defined. "Does NATL X UNIV HOSP count as X" has no answer at the string level.
 
-**Evidence two: AI.** The same questions with two models (gpt-5.1, gemini-2.5-pro), several different prompts, three runs each, recording right, wrong or unsure cell by cell. The same question gives different answers on three runs. The cause is not model quality: Web of Science, the legacy system and the real world simply cover "institutional level" differently, the question is too complex, the model takes a different reasoning path each time, and the answer is not reproducible. The experiment was rerun in the repo on 4 February with the same conclusion.
+## What was mine to decide
 
-Both pieces of evidence point to the same place: not that the matching is not good enough, but that **the thing to be matched is not itself well defined**. "Does NATL X UNIV HOSP count as X" has no answer at the string level.
+| Approach | Cost |
+|:--|:--|
+| A stronger matcher | The 17-school table already answers this; the [ladder](post:col-er-2-ladder) works on school names because both sides of that problem sit on the same "school" level |
+| Better prompts, multi-model consensus | Consensus can only hand the questions the two models disagree on to a person; it cannot make them agree |
+| Stay fully manual | The status quo; over 2,000 institutions once a year, decisions stay in people's heads and start over when staff change |
+| Change the data model so each table answers one question | A large undertaking; the legacy system becomes harder to administer; needs formal data-usage documentation |
 
-## Options compared
+I chose the last. The term "data coupling" was a colleague's, pointed out in the same round of discussion, and "algorithms and AI perform badly for one shared reason" was not my finding alone; that the legacy system cannot stop and the authority table must keep being read by the finder is a premise; whether to restructure the whole institution set is the unit's decision. Mine were how the three things are split, the shape of the two tables, the order of automation, and three minimal experiments.
 
-**A stronger matcher.** The 17-school table is already the answer: not one of a dozen methods holds up at the boundary. The [ladder](post:col-er-2-ladder) of the second post works on one-to-one school names because both sides of that problem are at the "school" level; here the levels on the two sides do not line up.
+## What I did
 
-**Better prompts, multi-model consensus.** Consensus can only hand the questions on which two models disagree to a person; it cannot make them agree. The root of the irreproducibility is in the question, not in the asking.
+### One: split into two tables, name variants and relations
 
-**Stay fully manual.** This is the status quo: every year someone reads the new terms one by one. Feasible, but over 2,000 institutions, once a year, and the decisions stay in people's heads — change the person next year and it starts over.
+Each row of the name-variant table answers one thing only: which code this string belongs to. The level moves into the code itself: school X, affiliated hospital X-H, branch X-H-S, hierarchical sub-codes. "NATL X UNIV HOSP" maps to X-H rather than X; whether X-H counts into X is not this table's business.
 
-**Change the data model.** Make each table responsible for one thing. I wrote the cost plainly in the report: a big job; managing the legacy system becomes more complex; a formal data-usage guide is needed. This is what was chosen.
+The relation table records relations between nodes: who is whose parent, subordinate or ally, from which year to which year, and why, a branch, a merger, a split, a rename or a regional alliance. Each relation is written as two rows, forward and reverse, so queries need no detour. An alliance is a virtual node, members pointing to it and it to the members.
 
-## The decision and the reasons
+[![What the relation table looks like: on the left the fields of a node object, parent list, subordinate list, alliance list, name and code; on the right example rows for several relations, branch, merger, split, alliance, rename, with start and end years and reasons](assets/posts/col-er-7-why-authority-is-hard/ink-relation-table.en.svg)](assets/posts/col-er-7-why-authority-is-hard/ink-relation-table.en.svg)
 
-### Split into two tables: name variants and relations
+The node shape existed half a year earlier. In July 2025, handling "one code, many authority terms", I wrote it as a Node class: a list of supervisors, a list of affiliates, a list of direct reports, plus name, code and Chinese name, each list holding Nodes too, so the hierarchy can be walked all the way down. The relation table is that class flattened into a table.
 
-Each row of the **name-variant table** answers one thing only: which code this string belongs to. The level goes into the code itself — school X, affiliated hospital X-H, branch X-H-S, hierarchical sub-codes. So "NATL X UNIV HOSP" maps to X-H, not X; whether X-H counts towards X is not this table's business.
+[![The Node class diagram from the deck: self has three Node lists, Supervisors, Affiliates and directReports, plus fields such as ac_name, serial_number and ch_name](assets/posts/col-er-7-why-authority-is-hard/deck-node-class.webp)](assets/posts/col-er-7-why-authority-is-hard/deck-node-class.webp)
 
-The **relation table** records relations between nodes: who is whose parent, child or affiliate, from which year to which, and why (branch, merger, split, rename, regional alliance). Each relation is written as two rows, forward and reverse, so lookups need no detour. An alliance uses a virtual node: members point to it, it points to the members.
+### Two: what can be automated, what always needs people
 
-[![What the relation table looks like: on the left the node object's fields, parent list, child list, affiliate list, name and code; on the right sample rows for several relation kinds, branch, merger, split, alliance, rename, with start and end years and reasons](assets/posts/col-er-7-why-authority-is-hard/ink-relation-table.en.svg)](assets/posts/col-er-7-why-authority-is-hard/ink-relation-table.en.svg)
+The name-variant side is what the earlier posts of this series do, in a fixed order: previous answers, human verdicts, then AI verdicts, then old answers; rules, the authority-term language; the similarity ladder; the AI choosing among candidates; people looking only at what remains. Anything a person has judged "no" is removed no matter which stage later matches it. The order is about cost: previous answers are free, rules cheap, the ladder costs compute, the AI costs money, people cost most. In November of the same year this order became a five-stage pipeline on the platform, each stage switchable, every match recording which stage produced it.
 
-The node shape did not appear in January. At the end of July 2025, dealing with "one code against many authority terms", I had already written it as a Node class: a list of superiors, a list of affiliates, a list of direct reports, plus name, code and local-language name, and each list holds Nodes too, so the hierarchy can be walked to the end. It entered the repo in August, and the December deck drew it as a class diagram. The January relation table is that class flattened into rows.
+The relation side always needs people. Mergers, splits and renames are facts, and no string computation yields them; a relation is filled in once a year; the program only reads it and never guesses. Who filled it in, in which year, on what announcement, is recorded alongside the relation, otherwise next year it is another person's memory.
 
-[![The Node class diagram from the December 2025 deck: self has three Node lists, Supervisors, Affiliates and directReports, plus fields such as ac_name, serial_number and ch_name](assets/posts/col-er-7-why-authority-is-hard/deck-node-class.webp)](assets/posts/col-er-7-why-authority-is-hard/deck-node-class.webp)
+### Three: three minimal experiments and two tools
 
-### After the split: what can be automated
+The start-up cost is building the hierarchy of over 2,000 institutions entirely by hand, so the March experiment plan shrank it to three: experiment one, under human supervision, admit only National Taiwan University's Web of Science-only terms first, then a few institutions with messy authority records; experiment two, simulate a merger absent from the legacy system and see whether the relation table holds, then a 1970 split case; experiment three, assess whether the first two can go fully automatic.
 
-The name-variant side is what the earlier posts of this series did, and it has a fixed order:
+Tools came before the experiments: one that roughly cuts the terms under one code into groups, 508 lines; a relation-graph editor that draws links, edits, reverses, undoes and exports CSV, which Excel can read back into the same graph, 1,789 lines. By early March the fine-grained authority tables and relation tables of five institutions were built semi-manually, and experiment one had finished the "why unclassifiable" analysis for National Taiwan University.
 
-1. Previous answers (judged by people → judged by AI → old answers)
-2. Rules (the authority-term language)
-3. The similarity ladder
-4. AI choosing among candidates
-5. People, who see only what remains
+The report's pros-and-cons table, cut to four rows; the right column is the proposal, not a measurement:
 
-Anything a person has judged "no" is removed afterwards whichever stage produces it. The point of the order is cost: previous answers are free, rules are cheap, the ladder costs compute, AI costs money, people cost most, and each stage sees only what the previous one left. In November 2026 this order became a five-stage pipeline on the platform, each stage switchable, and every match carries the reason of which stage and which step produced it.
-
-### What always needs people
-
-The relation side. Mergers, splits and renames are facts, not things a string can compute; a relation needs filling in once a year; the program reads it and never guesses it. The moment a person fills it in is the source of the data — who, in which year, on the basis of which announcement — and that has to be recorded with the relation, or next year it is someone else's memory again. The cost is the start: the hierarchy of over 2,000 institutions has to be built entirely by hand. So the experiment plan of 3 March shrank it to three minimal experiments —
-
-- **Experiment one**: under human-supervised, limited data, adopt only the Web-of-Science-only terms of National Taiwan University first; then pick a few institutions whose authorities are messy.
-- **Experiment two**: relation adoption. Simulate "the legacy system does not know about a particular merger" and see whether the relation table catches it; then do it once more with a 1970 split case.
-- **Experiment three**: assess whether one and two can reach full automation, and confirm the fallback.
-
-Tools came before the experiments, because building school by school by hand was too slow: an automatic coarse splitter (pre-grouping the authority terms under one code, 508 lines) and a relation-graph editor (draw links, edit, reverse, undo, export CSV, with Excel readable back into the same graph, 1,789 lines). By 3 March the fine-grained authority tables and relation tables of five institutions had been built semi-manually, experiment one had completed the "analysis of why classification fails" for National Taiwan University, and the rest were queued.
-
-### One pros-and-cons table
-
-The report has a six-row comparison (status quo versus after the split); I have shrunk each row to a sentence:
-
-| Aspect | Status quo | After the split |
+| Aspect | Now | After the split |
 |:--|:--|:--|
-| Maintenance cost | a relation changes, the whole table moves | only the relation table changes |
-| Algorithms | levels mixed into strings, blurred boundaries | compare within one level, clear boundaries |
-| AI | no single way of asking | the question shrinks to "is this string a variant at this level" |
-| Database | one wide table | two tables; the lookup has to change |
-| Cost of adding | adopting a term means deciding level and relation at once | adopting is adopting; relations are filled separately |
-| Future research | no relation data to use | the relation table is itself data |
+| Maintenance | One relation change moves the whole table | Only the relation table changes |
+| Algorithms | Levels mixed into strings, blurred boundaries | Compare within one level |
+| AI | No single way to ask | The question shrinks to "is this string a variant at this level" |
+| Adding terms | Admitting a term means deciding level and relation at once | Admitting is admitting; relations are filled in separately |
 
-The "after the split" column is a proposal, not a measurement.
+## How far it is verified
 
-### Counter-example: what flattening three things into one table throws away
+What has been built since: two tools and five institutions in March. In October and November of the same year the relation table became a platform feature: import an initial table, map old and new column names, validate cycles and years, produce JSON, CSV, a history-event import file and a read-only SVG; in the browser nodes can be dragged, arrows drawn and years edited, capped at 400 nodes and 800 links, with no route that writes back to the database. The rough-cut tool was moved verbatim into another feature. On the school-name side there is a new SQL schema, one institution with many names, each name carrying its source and year, with the old table's shape reproduced as a view, identical cell for cell.
 
-From October to November 2025, to let the desktop tool's tree engine digest the legacy system's authority rules, I flattened the rule table into a tree table: qualifiers could only be substrings, authority terms could only be segment-equal, plus a Levenshtein tolerance. The word-boundary symbols and wildcards of the rule language were stripped in the flattening — it became a **lossy intermediate table**.
+One counter-example verified the diagnosis from the other side. In October and November 2025, to make the desktop tool's tree engine accept the legacy system's rules, I flattened the rule table into a tree table: qualifiers could only be substrings, authority terms could only match whole segments, plus a Levenshtein tolerance; the rule language's word-boundary symbols and wildcards were stripped, and it became a lossy intermediate table. A year later, checked against 20,000 real rows: the tolerance step produced 2,069 extra groups, 93% of them matching institutions with different names, and the stripped rules missed another 291 groups. That line is frozen; the main line moved to a rule core ported verbatim, 19,999 of 20,000 against the original system.
 
-Compared on 20,000 real rows a year later: the tolerance stage over-matched 2,069 groups, 93% of them differently named institutions (94% on the full set); the stripped rules missed another 291. On 2 November 2026 that line was frozen, with its unfreezing conditions written down, and the main line moved to the rule core ported verbatim.
+When a representation squashes several things together the information is gone and no engine gets it back; the engine itself was fine, and the same comparison tree is still in use on other lines.
 
-This is the same matter as the diagnosis above: once a representation squeezes several things together, the information is gone, and no engine afterwards gets it back. The engine itself was fine — the same general comparison tree is still in use on other lines.
+Not verified:
 
-The term "data coupling" was pointed out by a colleague in the discussions of that period; the three-way split is mine, but "algorithms and AI perform badly for one shared reason" was not my discovery alone.
+- Whether algorithms and AI perform better after the split. Experiment one finished its first step, two and three were not run, there are no figures; the right column of the table is inference.
+- The per-school accuracy table for the 17 schools exists and is not in this post.
+- Whether the relation table's fields suffice, for example an institution belonging to two systems at once, was tried on five institutions only.
 
-## Consequences
+## Costs and what is not done
 
-The report has no accuracy figure; it is a diagnosis and a proposal. The consequences that can be stated are how far it was taken afterwards:
-
-- **March 2026**: two tools (coarse splitter 508 lines, editor 1,789 lines), five institutions built semi-manually; the first step of experiment one done, two and three not started.
-- **October to November 2026, on the platform**: the relation table became a feature — import an initial table, map old to new column names, validate cycles and years, produce JSON / CSV / a history-event import file and a read-only SVG; nodes can be dragged, arrows drawn and years edited in the browser, up to 400 nodes / 800 links, **with no route that writes back to the database**. The coarse splitter was ported verbatim as another feature. On the school-name side there is a new SQL schema (one institution, many names, each name carrying source and year; the old table's shape reproduced by a view, identical cell for cell) and a design draft for an "entity–name-variant" model (a draft, not yet adopted).
-- **The database overhaul of the hierarchy for all institutions was not done.** The relation table is still filled by people, read by programs, drawn read-only.
-
-What it cost:
-
-- The relation table's start rests entirely on people. Five institutions done, over 2,000 not.
-- Who issues codes for virtual nodes (alliances) is undecided.
-- Which event's year counts for a merger or split (announcement, effect, adoption by a ranking system) differs between ranking systems and is not unified.
-
-## Not yet verified
-
-- **Whether algorithms and AI perform better after the split** — experiments one, two and three were not completed, so there is no figure. The right-hand column of the pros-and-cons table is inference.
-- The per-school accuracy table of the 17 institutions exists but is not in this post.
-- Whether the relation table's columns suffice (for instance an institution belonging to two systems at once) was tried only on five institutions.
-
-## What a senior engineer would ask
-
-**Isn't this just database normalisation?**
-Yes. The difficulty is not the answer but the move: that table was maintained by hand for twenty years, the downstream lookup reads it through the rule language with the reading hard-coded; after the split the lookup has to change, and the legacy system cannot stop. That is why a verbatim port had to come first (the rule core agrees at 19,999/20,000) before growing the new thing beside it.
-
-**Why not let an LLM generate the relation table?**
-The 27 January experiment asked directly, and it was not reproducible. Relations are facts, and facts need sources; a model can be a candidate generator ("these two may be related, check it") but not a source of facts.
-
-**Is this a knowledge graph?**
-The smallest kind: nodes, directed edges, start and end years, reasons. I did not use a graph database; two tables and one read-only picture are enough; the 400-node cap is a limit of drawing in the browser, not of the data.
-
-**Don't the hierarchical sub-codes duplicate the relation table?**
-A little. The level in the code says "which level this name belongs to" and does not change over time; the relation table says "what relation holds between two nodes, from which year to which" and does change. After a merger the old school's code stays, and the relation table gains two rows.
-
-**If relations always need people, what is the point of automating?**
-Shrinking what a person has to look at from "how to merge the whole table" to "the year and reason of this one relation". The former restarts every year; the latter is filled in once.
+- The institution-wide database restructuring was not done. The relation table is still filled by people, read by programs and drawn read-only; five institutions done, over 2,000 not.
+- Who issues codes for virtual nodes is undecided.
+- Which event fixes the "year" of a merger or split, the announcement, the effective date or adoption by a ranking system, differs between systems and is not unified.
+- Hierarchical sub-codes overlap a little with the relation table: the level in a code does not change over time, the relation table does. After a merger the old school's code stays and the relation table gains two rows.
+- This is database normalisation; the hard part is the move, because the table is read hard-coded by the downstream finder and the legacy system cannot stop, so first a verbatim copy, then the new thing grows beside it.
+- An LLM cannot be the source of facts, only a candidate generator: "these two may be related, check it".
 
 ## Next
 
-After the split, the matchers the name-variant side needs are the same ones the earlier posts of this series used; to make them usable on the new tables, and shareable between the platform and the desktop tool, they first had to be pulled out of the desktop tool into a standalone library — that is the [third post](post:col-er-3-library). The last post of the series, the [eighth](post:col-er-8-what-i-later-learned), sets the methods of these eight posts against the textbooks.
+The matchers the name-variant side needs are the same batch as in the earlier posts. For them to work on the new table and be shared by the platform and the desktop tool, they first had to be pulled out of the desktop tool into a standalone library, the [next post](post:col-er-3-library).

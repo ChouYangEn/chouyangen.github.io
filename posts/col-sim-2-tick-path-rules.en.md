@@ -1,102 +1,79 @@
-A bar is only four numbers: open, high, low, close. The user has a long position inside this bar, with the stop above the low and the target below the high, so both are reachable. When the bar finishes playing, did they win or lose?
+A bar is only four numbers: open, high, low, close. The user has a long order in this bar with a stop above the low and a target below the high, and both are reachable. Historical data cannot say which of high and low came first, but the simulator must give an answer, and the same bar played twice must give the same answer, or the practice record means nothing.
 
-The historical data holds no answer; four numbers cannot tell you which extreme came first. But the simulator must give an answer, and the same bar played twice must give the same answer, or the practice record means nothing. This post is about the most critical piece of the backend's "drawing": the iron rules a base bar must obey when expanded into a tick path, how the three playback paces each walk it, which direction slippage goes, and which test guards which rule.
+This post is about the invariants the backend keeps when it expands a bar into a run of ticks, how each of three playback paces walks, which way slippage goes, and which test guards which rule.
 
-As usual, three things first: most of the code was written by several Claude Code sessions; the invariants, the test list and acceptance were mine. Dates follow the design documents. The bars in this post come from sample data. And this is not quant research: there are no signals and no strategies here, only "how the tool plays one bar".
+Background for anyone new here. This is a local trading-practice tool I built for myself (FastAPI backend, vanilla JS + Canvas frontend) that replays historical bars one at a time for order practice; the previous post covered the frontend only painting while state lives in the backend. There are no signals and no strategies here, only how a tool plays one bar. Most code was written by several Claude Code sessions; the invariants, the test list and the acceptance were mine. Dates follow the design documents; the bars come from sample data.
 
-## The problem: what happened between the four numbers
+## The problem
 
-Playing a bar is not throwing four numbers onto the screen. The user watches a bar "forming": the price moves tick by tick, a pending order fills on one of those ticks, a stop fires on another. The backend has to generate a sequence of ticks for every base bar, and the frontend repaints on each one.
+Playing a bar is not throwing four numbers onto the screen. The user watches a forming bar: the price moves tick by tick, an order fills on one tick, a stop fires on another. The backend has to generate a run of ticks for every base bar and the frontend repaints per tick. How that run is generated decides three things: the fill price, which of stop and target fires first within one bar, and whether the practice result is reproducible.
 
-How that sequence is generated decides three things: the fill price, which of stop and target fires first inside the same bar, and whether the practice result can be reproduced.
+Four constraints. There is no tick data; the source is minute or daily CSV, so the path in between is always synthetic. There are three playback paces: "direct close" finishes a bar in one tick, "fast convergence" visits the extremes but quickly, "virtual wobble" imitates intraday jitter, and the three mean different things. People react in real time: a backtest can settle it afterwards with a worst-case convention, a simulator cannot, because the person is placing orders while watching ticks, and the path is part of the practice. It must be reproducible, or "I got stopped out here last time" cannot be checked.
 
-## Constraints
+## What was mine to decide
 
-- **No tick data.** The sources are minute or daily bars in CSV; the path in between is necessarily synthetic.
-- **Three playback paces.** "Direct close" finishes a bar in one jump, "fast convergence" walks through the extremes quickly, "virtual wobble" imitates intraday jitter. Their meanings differ and cannot be served by one random generator.
-- **A person reacts in real time.** A backtest can settle things afterwards with a "worst case" convention; a simulator cannot, because the person is placing orders while watching the ticks, and the path itself is part of the practice.
-- **Reproducibility.** The same question, the same bar, played a second time must match the first, or "I got stopped out here last time" cannot be checked.
+Backtest frameworks usually handle "stop and target both reachable in one bar" with one of two conventions; I added a third:
 
-## Five invariants
+| Approach | Cost |
+|:--|:--|
+| Assume the worst case (stop first) | An after-the-fact convention; it yields a number, not a path a person can watch |
+| Guess a polyline from the open-to-close direction | Also after the fact, and still no "forming" process |
+| Tie how the path walks to the playback pace: real-extreme paces walk a fixed order, only virtual wobble synthesises randomness | The order is a convention, not the truth; the random path is not calibrated to real ticks |
 
-However a path is synthesised, every path must satisfy five conditions:
+I took the third. The core judgement in one line: randomness belongs to the virtual-wobble mode and has nothing to do with the "real extremes" modes; a user who picks fast convergence wants the four prices this bar actually visited, not a dice roll.
+
+Mine: the five invariants, the fixed extreme order, slippage always adverse, finishing the current bar on pause, one test per rule. Written by AI sessions: the two path functions, the `tick_delays` time allocation, resampling, the slippage formula; constants such as the 0.22 in `sigma` and the ×2.2 were tuned until they looked right.
+
+## What I did
+
+### Five invariants, two path functions
 
 [![One base bar expanded into a tick path: on the left a bar that is only four numbers with the stop and target of a long trade, in the middle extremes_path walking four points in a fixed order, on the right the synthetic random tick_path, with the five invariants listed below](assets/posts/col-sim-2-tick-path-rules/ink-tick-path.en.svg)](assets/posts/col-sim-2-tick-path-rules/ink-tick-path.en.svg)
 
-`path[0] == open`, `path[-1] == close`, `max(path) == high`, `min(path) == low`, and never outside `[low, high]`. These are written in the backend's AGENTS.md, both path functions must obey them, and `tests/smoke_test.py` runs each against 300 random OHLC sets. They look obvious, but "the maximum touches high exactly and never exceeds it" is not naturally true of a path with Gaussian noise; it has to be forced in a final step that pins the extremes and re-quantises to the tick size.
+Every synthetic path must satisfy `path[0] == open`, `path[-1] == close`, `max(path) == high`, `min(path) == low`, and stay within `[low, high]` throughout. "Touches the high exactly, never exceeds it" does not hold naturally on a path with Gaussian noise; the last step has to force the extremes and requantise to the tick size.
 
-## What is usually done, and what I did
+`extremes_path` (shared by direct close and fast convergence): open → first extreme → second extreme → close, all four points the bar's real O/H/L/C with no synthetic points between. The order is fixed: a bullish bar probes the low before attacking the high, a bearish bar spikes high before selling off. The two paces differ only in timing, direct close with `spread=0` and a one-beat pause after the close, fast convergence with one beat divided by `fast_factor` and no pause. Computing the same bar twice gives the same path point for point.
 
-Backtesting frameworks handle "both stop and target touched in the same bar" with one of two conventions: assume the worst case (stop first), or guess a polyline from the open-to-close direction. Both are **after-the-fact** conventions; they yield a number, not a path that can be played for a person.
+`tick_path` (virtual wobble only): the same four anchors, with steps proportional to the move inserted between them, Gaussian noise of `sigma = (high − low) × intensity × 0.22`, clipped to `[low, high]`, each segment ending exactly on its anchor; a pullback anchor is inserted when the range is large enough. Timing comes from `tick_delays`: log-normal weights, a 10% chance of a pause, a longer look at the first tick of a bar (×2.2), and the day's opening bar slowed overall (budget ×1.6).
 
-I tied "how the path walks" to "the playback pace" and split it into two functions:
+This split came from a fix. Before late October 2026, fast convergence flipped the extreme order with 35% probability, on the thinking that a little uncertainty looks more real; the result was that the same bar played twice hit the stop first once and the target first once. Two related things were fixed the same day: "direct close" used to run `tick_path` with delay 0, so fills were decided on a synthetic path nobody could see, and it now walks `extremes_path`; and `fast_factor` was adjustable on the panel while the playback loop never read it. The common root cause of all three was that the display names of the paces were changed first and the semantics caught up later; the internal keys were not changed (`direct` / `wobble` / `fast`), which makes it the easiest mistake to repeat.
 
-**`extremes_path`** (shared by direct close and fast convergence): open → first extreme → second extreme → close, where all four points are the bar's real O/H/L/C and there is no synthetic point in between. The order is **fixed**: a bullish bar probes the low first and then attacks the high, a bearish bar spikes up first and then sells off. The two paces differ only in how time is allocated: direct close uses `spread=0` and pauses one beat after finishing; fast convergence uses `spread = one beat ÷ fast_factor` with no pause. Computing the same bar twice yields the same path point by point, and the test asserts `fp == dp` directly.
+### Three timeframes: source, base, timeframe
 
-**`tick_path`** (virtual wobble only): the same four anchors, but between them it inserts a number of steps proportional to the move, adds Gaussian noise with `sigma = (high − low) × intensity × 0.22`, clips to `[low, high]`, and makes the end of every segment land exactly on its anchor; when the move is violent enough it inserts pullback anchors. Timing comes from `tick_delays`: log-normal weights, a 10% chance of a pause, a longer look at the first tick after a bar opens (×2.2), and the first bar of the day slowed down overall (budget ×1.6).
-
-The contrast between the two is the core judgement of this post: **randomness belongs to the wobble mode, not to the "real extremes" modes.** When the user picks fast convergence they want "the four prices this bar really went through", not a dice roll.
-
-## The fix of 2026-10-29: the 35% flip
-
-That judgement was not there from the start. Before 2026-10-29 the path used by fast convergence flipped the extreme order with 35% probability; the thinking at the time was "a little uncertainty feels more real". The result was that the same bar played twice could hit the stop once and the target once, the practice result was not reproducible, and the definition of "fast" was supposed to be "the real extremes" anyway.
-
-Two related things were fixed the same day. Direct close used to run `tick_path` with every delay set to zero, which meant fills were judged on a **synthetic** path that the person simply could not see; it now walks `extremes_path`, and fills are judged only against the four real prices. And `fast_factor` was a dead setting: adjustable in the panel, never read by the playback loop. After the fix it is a real multiplier.
-
-The common root cause of all three: the "display name" and the "meaning" of a playback pace are two different things, and the display names were changed first while the meanings caught up later. The hand-over document puts this item first because the internal keys were never renamed (still `direct` / `wobble` / `fast`), which makes it the easiest mistake to repeat.
-
-## Three timeframes: source, base, timeframe
-
-Before 2026-08-09 the engine hard-coded "1-minute bars": the data was 1-minute, the engine advanced 1 minute at a time, and the practice bar the user saw was aggregated from 1-minute bars. The day stock data was fed in, the whole meaning broke: Taiwanese stocks come in 5, 10, 30, 60-minute and daily bars, with no 1-minute series.
-
-The fix was to separate three timeframes and require `source_tf` (the file itself) ≤ `base_tf` (the unit the engine advances and generates movement in) ≤ `timeframe` (the practice bar the user sees), with base dividing practice evenly.
+The engine originally hard-coded 1-minute bars: data in 1-minute bars, stepping in 1-minute bars, the practice bars the user sees aggregated from 1-minute bars. In August of the same year stock data went in and the semantics broke, because Taiwan equities only come in 5, 10, 30, 60-minute and daily bars. The fix split it into three timeframes with the rule `source_tf` (the file itself) ≤ `base_tf` (the unit the engine steps and generates movement in) ≤ `timeframe` (the practice bar the user sees), and base must divide practice evenly.
 
 [![Toolbar: 5-minute bars, 1-minute base, 30 reference bars; one of three playback paces (direct close, virtual wobble, fast convergence)](assets/posts/col-sim-2-tick-path-rules/topbar.webp)](assets/posts/col-sim-2-tick-path-rules/topbar.webp)
 
-The toolbar above shows exactly these three: a 5-minute practice bar, a 1-minute base, 30 bars of reference. Separating them brought three more rules with it:
+The toolbar shows exactly these three: 5-minute practice bars, 1-minute base, a 30-bar reference window. Three rules follow. Aggregation aligns to the wall clock (`ts // 60 // n`), so missing minutes and market closures never shift a bar, and each practice bar carries `src=(start, end)` back to base indices. The number of practice bars may not be computed as base bars divided by the ratio: with gaps in the data, the base bars covered by one practice bar do not equal `timeframe / base_tf`, and a measured stretch of crypto data needed 90 five-minute bars where division would cut 122. Each base bar's time budget is `bar_interval_sec ÷ the base bars this practice bar actually covers`.
 
-- **Aggregation aligns to the wall clock** (`ts // 60 // n`), so missing minutes and market closures do not shift bars; every practice bar carries `src=(start, end)` pointing back to base indices, which the engine uses to cut the "forming" bar.
-- **"How many practice bars" must never be computed as "base bars ÷ ratio".** When the data has gaps (weekends, closures, missing minutes), the number of base bars inside one practice bar is not `timeframe / base_tf`. A stretch of cryptocurrency data that measured 90 five-minute bars would have been cut into 122 by multiplication; that is my own measurement, and `tests/instruments_test.py` guards it.
-- **The time budget per base bar** is `bar_interval_sec ÷ the number of base bars this practice bar actually covers`, not divided by the ratio.
+### Slippage always adverse; pause finishes the bar
 
-## Slippage is always against the trader
+The fill rules are written at the top of `backend/trading.py`: slippage = `(tick_size + recent mean tick move × U(0.5, 2)) × slip_factor`, so the faster the tape, the more chasing costs; market and breakout orders fill at the current tick plus adverse slippage; a true limit order fills at its own price and is never improved; a triggered stop exits as a market order and pays slippage, a target behaves as a limit and pays none; within one tick the stop is checked first and the target second, and if the stop fires the target is not looked at.
 
-How a fill price is computed is another set of iron rules, written at the top of `backend/trading.py`:
+Decimal places were a trap: `tick_size` derives from the price's decimal places, and the old version "guessed from the first 500 bars", so an adjusted price such as `33.42904281616211` was read as 6 places, `tick_size` became 0.000001 and slippage was zero. Decimal places now come from the instrument profile, with `instruments.detect_decimals` only as a fallback when the profile omits them.
 
-- Slippage = `(tick_size + mean recent tick move × U(0.5, 2)) × slip_factor`. The faster the market jumps, the more chasing costs; that is deliberate.
-- Market and breakout orders fill at "the current tick price plus slippage in the adverse direction".
-- A true limit order fills at its own price and is never given a better one.
-- A triggered stop exits as a market order (takes slippage); a target exits as a limit (fills at the target price, no slippage).
-- Within one tick the stop is checked before the target; if the stop holds, the target is not examined.
+A round is "flat → in a position → flat again"; when the position returns to zero `round_closed` is emitted, the engine sets the pause reason to `round_review` and stops for the person to review, and the frontend resumes only after the review queue is cleared. On pause the current base bar is played out immediately rather than stopped mid-bar, otherwise resuming replays the same bar and pending orders trigger twice; that rule is written at the top of `engine.py`, older than any test.
 
-Decimal places were the trap in this area. `tick_size` derives from the price's decimal count, and the old version guessed it from "the first 500 bars"; on adjusted stock prices such as `33.42904281616211` it guessed 6 places, `tick_size` became 0.000001, and slippage was effectively zero. Decimals now come from the instrument profile (`instruments.detect_decimals` is only a fallback when the profile does not say), and guessing is forbidden.
+## How far it is verified
 
-## Rounds, and what pausing means
+- Five invariants → `test_tick_path_invariants`, `test_extremes_path_invariants`, 300 random OHLC sets each; the latter also checks the same bar twice is identical and that direct close and fast convergence give the same path (`assert fp == dp`).
+- Time budget sums to the budget → `test_tick_delays`.
+- Market-order slippage adverse → `test_market_order_slippage_adverse`; breakout orders and stops → `test_stop_order_and_sl`; targets pay no slippage → `test_tp_no_slippage`.
+- Wall-clock alignment, incremental extension equals full recompute → `test_resample_alignment`, `test_incremental_append_matches_full_resample`.
+- Practice-bar count is not a division (90 vs 122) → `tests/instruments_test.py`.
+- Round lifecycle and lot budget → `test_round_lifecycle`, `test_round_budget_rejects_pending`; only the active fork advances → `test_fork_independence`.
 
-A round is "flat → entry → back to flat". When the position returns to zero, `process_tick` emits `round_closed`; the engine sets the pause reason to `round_review` and stops so the person can review the round; the frontend resumes only after the review queue is empty.
+`smoke_test.py` finishes with 4,132 assertions (the December 2026 figure on my machine).
 
-Pausing itself has a rule that is easy to miss: **when pausing, the current base bar is played to the end immediately (without sleeping)** rather than stopping halfway. Otherwise the same bar would replay on resume and pending orders would trigger twice. This is pinned in one sentence at the top of `engine.py`, earlier than any test.
+Not verified: the extreme order "bullish probes the low first" is a heuristic, and without tick data I cannot measure how often it is wrong; its value is reproducibility rather than correctness. Virtual wobble's noise and pauses were never calibrated against real tick data.
 
-## Verification: which rule belongs to which test
+## Costs and what is not done
 
-- The five path invariants → `test_tick_path_invariants`, `test_extremes_path_invariants` (300 random cases each; the latter also checks that the same bar twice is identical and that direct close and fast convergence share the path).
-- Delays sum to the budget → `test_tick_delays`.
-- Market-order slippage is adverse → `test_market_order_slippage_adverse`; breakout orders and stops → `test_stop_order_and_sl`; targets take no slippage → `test_tp_no_slippage`.
-- Wall-clock aggregation, and incremental extension matching a full recompute → `test_resample_alignment`, `test_incremental_append_matches_full_resample`.
-- Group counts are not divided out → `tests/instruments_test.py`.
-- Round lifecycle and lot budget → `test_round_lifecycle`, `test_round_budget_rejects_pending`.
-- Only the active fork advances → `test_fork_independence`.
+- The slippage model is coarse: no volume, no partial fills, no order book; it only guarantees the direction is adverse and the size tracks volatility.
+- The 35% flip was put in deliberately, not a bug; only later did I accept that "looks real" and "reproducible" conflict in this mode and the mode should take the latter.
+- Constants such as `intensity`, 0.22 and ×2.2 have no basis beyond looking right.
+- The three paces keep their old internal keys, so the mapping from display name to meaning has to be remembered in documents.
 
-A full `smoke_test.py` run is 4,132 assertions (as run on my machine on 2026-12-14).
+## Next
 
-## Costs, and what was not done
-
-**The order is a convention, not the truth.** "A bullish bar probes the low first" is a heuristic; without tick data I cannot measure how often it is wrong. Its value is reproducibility, not correctness.
-
-**Virtual wobble is synthetic.** Gaussian noise with log-normal pauses looks like intraday jitter, but it was never calibrated against any real tick data; constants such as `intensity`, `0.22` and `×2.2` were tuned until they looked right.
-
-**The slippage model is crude.** No volume, no partial fills, no order book. It guarantees only that the direction is adverse and the size scales with volatility.
-
-**The 35% was put there on purpose, not by accident.** It was added to "feel more real"; only later did I admit that "feels real" and "reproducible" conflict in this mode, and that this mode must choose the latter.
-
-The next post leaves the engine and looks at how the frontend, without a framework, folds 66 tools and 19 settings into three registries, and why a 4-step wizard replaced the tabs — [three registries and the 4-step wizard](post:col-sim-3-registries-and-wizard). The previous post is [the snapshot protocol and (ts, price) positioning](post:col-sim-1-snapshot-protocol).
+The [next post](post:col-sim-3-registries-and-wizard) leaves the engine for the frontend: how 66 tools and 19 settings were collected into three registries without a framework, and why a 4-step wizard replaced the tabs. The previous post is [the snapshot protocol and (ts, price) positioning](post:col-sim-1-snapshot-protocol).

@@ -18,6 +18,8 @@
 
 > 2026-12-14：新增 24 篇正文（含原本只有標題的 server-setup-notes）、改寫或補圖 43 篇（標在每行括號裡）。新篇與改寫篇都還沒 `reviewed: true`，訪客看不到，審完勾選即可。
 
+> 2026-12-14 第二輪改稿（口吻／字數／骨架）：48 篇（col-dp-*、col-ai-*、lab-server-rebuild、local-llm-behind-a-tunnel、server-setup-notes、col-er-1～11、col-lm-*、col-qv-*、col-sim-*、col-aca-1～6、col-itv-2）正文已重寫，一律標「需重審」或「未審」；改稿細節與待拍板事項見 `docs/handoff/20261214-column-rewrite/README.md`。
+
 - [x] `91fbcc3` · Rust 學習日誌 1：所有權，從一個工程師的直覺出發 · `rust-log-1-ownership` · 審過 2026-12-12（2026-12-14 已改寫或補圖，需重審）
 - [x] `dec7748` · 改文件不該重建 image：我想怎麼在小團隊推 CI/CD · `ci-cd-for-small-teams` · 審過 2026-12-12
 - [x] `428221c` · 最好的實作不是最完美的：我學到的 trade-off · `tradeoff-not-perfection` · 審過 2026-12-09（2026-12-14 已改寫或補圖，需重審）
@@ -113,7 +115,7 @@
 ## 專欄：Infinity Treeview：一個 Tkinter 虛擬表格（`infinity-treeview`）
 
 - [ ] `e2434d1` · 只建畫面上那幾格：Infinity Treeview 怎麼設計 · `col-itv-1-design`（2026-12-14 已改寫或補圖，需重審）
-- [ ] `cdb9fba` · 我是第一個嗎？Tkinter 虛擬表格的前人與一份誠實比較 · `col-itv-2-landscape`
+- [ ] `cdb9fba` · 我是第一個嗎？Tkinter 虛擬表格的前人與一份誠實比較 · `col-itv-2-landscape`（2026-12-14 已改寫或補圖，需重審）
 - （系列簡介已改：補上第三篇規劃、狀態改為連載中，需重審；第三篇 `col-itv-3-cython` 還是規劃中，列在最後「規劃中」）
 
 ## 專欄：ACA：我第一次把多個 pattern 組在一起（`aca`）

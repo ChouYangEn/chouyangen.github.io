@@ -1,113 +1,70 @@
-Halfway through a research route, the session finds that the core engine undercounts overnight interest by one night. The fastest fix is to change that line. The rule in this project is: **not allowed.** The route may only file a change request with a minimal reproduction, and then go do something else.
+Halfway through a research route, the core engine turns out to be charging one financing night too few. The fastest fix is to change that line. The rule in this project is that you may not: a route can only file a change request with a minimal reproduction, then go and do something else.
 
-This post is about that rule, "a route may not change the core", and the whole apparatus around it: how a request flows, what a version number means, who fixes on which branch, how merges happen, and how, after a fix, you know which existing conclusions need recomputing. It is the other half of [the research ledger](post:col-qv-3-research-ledger): the ledger governs a route's own numbers; this governs the boundary between a route and the core.
+This post is about that rule, "a route may not change the core", and the set of things around it: three roles, how a request flows, what a version number means, how merges are done, and how, after a fix, you know which existing conclusions need recomputing.
 
-(As usual: no strategy content. The content of the requests is given by category only. The protocol was set in mid September together with the contract, the concurrency rules in October, and it was used at scale for the first time in mid November, when 27 requests were collected into three major versions.)
+Background for anyone new here. This is my own personal quant research platform; its subject is how to reject an idea, it claims no strategy is profitable, and the content of requests is given here by category only. Several research routes share one core engine; the routes are run by memoryless AI sessions, and the reviewers are AI sessions too. The previous post's [research ledger](post:col-qv-3-research-ledger) governs a route's own numbers; this one governs the boundary between route and core. The protocol was fixed with the contract in mid-September 2026 and used at scale for the first time in mid-November. Role isolation, the one-way flow and the meaning of the version number are mine; the process details were proposed by AI sessions and approved by me; the fixes and the reviews were done by AI sessions.
 
 ## The problem
 
-Several routes share one core. The core is the ruler; the routes are the people measuring things with it. If the people measuring may also adjust the ruler, three things happen:
+The core is the ruler; the routes measure with it. If the people measuring can adjust the ruler on the side, three things happen: once the ruler changes, no number measured with the old one can be compared with the new, and nobody knows which were measured with the old; two routes each change it once, and either the merge conflicts or the merged ruler is one nobody has validated; and the adjuster is the one being measured, so fixing bugs while looking at results naturally bends the ruler in its own favour. Never changing the core is not an option either; the defects routes hit are real.
 
-- Once the ruler changes, nothing measured with the old one can be compared with the new, and nobody knows which numbers the old ruler measured.
-- Two routes each change it once: if they touch the same place, the merge conflicts; if different places, nobody has validated the merged ruler.
-- The person adjusting the ruler is the person being measured. There is an incentive to adjust it in one's own favour; not malice, just the natural tendency to fix bugs while looking at results.
+## What was mine to decide
 
-Yet never changing the core is not an option either: the defects the routes hit are real, and not fixing them means measuring with a wrong ruler.
+| Approach | Cost |
+|:--|:--|
+| Anyone may change it, with code review afterwards | Works in a human team because reviewers have memory and context; here they have neither |
+| Freeze the core | Numbers stay comparable; not fixing means measuring with a wrong ruler |
+| Role isolation with a one-way flow: three roles each writing only their own things, requests flowing one way, every change with a machine-readable record | Slow, many documents, the owner's decisions become a bottleneck |
 
-## What is usually done, and what I did
+I took the third. My three rules: a route may not change the core and may not even read its source; the first digit of the version says whether numbers changed; merges are done by the supervising role, always `--no-ff`. Proposed by AI and approved by me: the step checklists, the record formats, the `git merge-tree` rehearsal. In mid-November I also gave one thing up, covered below.
 
-The usual answer is code review: anyone may change it, and someone looks afterwards. That works in a human team because the reviewer has memory and context.
+## What I did
 
-Here the researchers are AI sessions with no memory, and so are the reviewers. So I changed it to **role isolation plus a one-way flow**: three roles, each allowed to write only its own things; requests flow in one direction only; and every change to the core carries a machine-readable record from which a program can compute who is affected.
+### Three roles, one-way flow
 
 [![Three swimlanes of research governance: a route session may only file requests; the supervising session reads, records, opens decision sheets and merges; the core maintenance session fixes on its own branch and merges only after review and a full self-test; a route editing the core directly is forbidden](assets/posts/col-qv-4-change-requests/ink-cr-flow.en.svg)](assets/posts/col-qv-4-change-requests/ink-cr-flow.en.svg)
 
-## Three roles
+The route session researches in its own worktree on its own branch. Its rule file lists what it may not read, and the core's source is on that list; the only way it knows the core is through the API document. When it hits a core problem it appends one request to the request file in its own folder (append only, never edit old ones), with a minimal reproduction, expected versus actual, and the affected variants; blocked variants are marked "waiting on this request" and it does other work. Working around the problem inside the route is forbidden.
 
-**The route session** researches in its own worktree on its own branch. Its rule file lists what it may not read, and the core's source is on that list; the only way it knows the core is the API document. On hitting a core problem it appends a request to the request file in its own folder (append only, never edit old ones), with the required attachments: a minimal reproduction, expected versus actual, the affected variants. Blocked variants are marked "waiting on this request", and the session works on something else. Working around it inside the route is forbidden: a workaround is a secret adjustment to the ruler.
+The supervising session sits on trunk and does no research. It reads each route branch's requests with `git show branch:path`, never checkout, because checkout changes the working tree and only one session at a time may touch trunk. It records them in a status table (accepted / deferred / returned / done). Anything needing a human opens a decision sheet: one question per file, options listed, a recommendation marked; the owner answers with an option, and without an answer the recommendation is followed and noted. Which version digit to bump, and the final merge, are decided here.
 
-**The supervising session** sits on the trunk and does no research. It reads the requests on each route branch with `git show branch:path`, without checkout, because a checkout changes the working directory's state and only one session may touch the trunk at a time. It records each request in the status table (accepted / deferred / rejected / done). Anything needing a human decision gets a decision sheet: one question per file, the options listed, a recommendation marked; the owner picks an option, and if there is no reply the recommendation is followed and noted. Which digit of the version to bump is decided here too. Finally, it merges.
+The core maintenance session fixes on a fix branch, one commit per request; a change that touches data updates three documents in the same commit. Locally it runs only the fast self-check; the full self-test runs only in the cloud (about 90 minutes). Before merge it passes an independent review: another session, read-only, tracing call paths.
 
-**The core maintenance session** fixes on a fix branch, one commit per request; a change that touches data updates three documents in the same commit. Locally it runs only the quick self-test; the full one runs only in the cloud (about 90 minutes). Before merging it must pass independent review: another session, read-only, tracing call paths.
+The three roles cannot be the same session; the writable scopes in the rule files do not overlap.
 
-The three roles may not be the same session. This is not "preferably not"; the writable scopes in the rule files simply do not overlap.
+### The version number says whether numbers changed
 
-## What a version number means
+Third digit: a bug fix, numbers unchanged. Second: a new feature, existing numbers unchanged. First: existing numbers change. Every changelog entry carries three fixed machine-readable lines: which request it answers, whether it changes numbers, and which routes, venues, timeframes and conditions it affects. A core command reads those lines against the routes' variant ledgers and lists the variants to recompute; a route's first step at its next start is to recompute them. Two rules sit beside this: every ledger row records the core version, and walk-forward raises an error when one verdict mixes numbers from two core versions. 1.0.0 is the exception, a first-digit bump for the API freeze, as the record states.
 
-Here a version number is not "how many releases" but "did the numbers change":
-
-- **Third digit**: a bug fix, numbers unchanged.
-- **Second digit**: a new feature, existing numbers unchanged.
-- **First digit**: existing numbers change.
-
-Every changelog entry carries three fixed machine-readable lines: which request it answers; whether it changes numbers; which routes, venues, timeframes and conditions it affects. A core command reads those three lines, compares them against a route's variant ledger, and lists the variants to recompute. The first thing a route does on its next start is recompute those.
-
-Two further rules sit beside it: every ledger row records the core version; and walk-forward raises an error if one verdict mixes numbers from two core versions. So "comparing old and new definitions side by side" is impossible at the program level.
-
-1.0.0 is the exception: it bumped the first digit because the API was frozen, not because numbers changed. The record says so.
-
-## Walked once for real: 27 requests into three major versions
-
-On 13 November the five routes finished their first round, and the requests had accumulated to twenty-odd (27 after de-duplication on the route side: 2 to 7 from each of the five strategy routes, plus 3 from a tooling line). What happened that day:
-
-1. The supervising session read the requests on every branch and opened 9 decision sheets. The next day the owner changed the sheets to "authorised to follow the recommendation": I had gone through all 9 questions, and not one needed its recommendation changed.
-2. The core collected the fixes on a fix branch as 2.0.0: 13 entries, 8 changing numbers (categories: fill semantics, the expectancy denominator, cost stress including funding, the broker's interest nights, a fake-volume mask, price scaling, and so on).
-3. An independent reviewer did a read-only re-check and found 6 items.
-4. The full self-test ran in the cloud: the 2,148-cell comparison against the old engine was still bit-identical. Compatibility mode touches none of the changed paths, so what this step proves is "nothing that should not have moved was moved".
-5. Before merging, a rehearsal with `git merge-tree`: six branches into the trunk, 0 conflicts, 0 overreach. Then always `git merge --no-ff`, never rebase: the history must keep the shape of "this was one merge".
-6. The routes started, recomputed the affected variants, sixty-odd of them, and **not one verdict flipped**.
-
-3.0.0 (11-28) and 3.1.0 (12-01) followed the same path. For 3.1.0 the review was raised to three reviewers plus a judge; the first round rejected 14 items, the second found 3 guarded by no test, and 27 mutations were confirmed one by one to turn red; that part is in [the autopsy post](post:col-qv-2-autopsy).
+### One real pass: 27 requests into three major versions
 
 [![The core engine's version line: 14 versions, 41 changes, 13 of which change numbers; how 2.0.0 landed](assets/posts/col-qv-2-autopsy/ink-core-versions.en.svg)](assets/posts/col-qv-2-autopsy/ink-core-versions.en.svg)
 
-## Concurrency rules
+In mid-November the five routes finished their first round and the requests had piled up to twenty-odd (27 after route-side deduplication). What happened that day: the supervising session read every branch's requests and opened 9 decision sheets, and the next day the owner switched them to "authorised to follow the recommendation", having gone through all 9 and found none that needed a different answer; the core collected them on the fix branch as 2.0.0, 13 entries of which 8 change numbers (categories: fill semantics, expectancy denominator, cost stress, broker financing nights, fake-volume mask, price scale); the independent reviewer, read-only, found 6 items; the cloud full self-test showed the 2,148-cell old-engine comparison still bit-identical, which proves nothing outside the intended paths was touched; before merging, `git merge-tree` rehearsed six branches into trunk with 0 conflicts and 0 out-of-scope changes, then everything merged `--no-ff` with no rebase, so the history keeps the shape of "this was one merge"; the routes then started and recomputed their affected variants.
 
-Several of these were set only after being hit:
+3.0.0 and 3.1.0 followed the same road. The 3.1.0 review was upgraded to three reviewers plus a judge; the mutation-testing part is in the [autopsy post](post:col-qv-2-autopsy).
 
-- **Only one session at a time may work on the core in the main project folder.** On 15 September two sessions nearly overwrote each other.
-- **Route worktrees share one root, at most 4 at a time.** Set on 7 October, for machine load.
-- **A fixed merge order**: tooling lines first, the new core second, the routes next, and finally the routes sync the trunk.
-- **Watch the state, not just the commits.** A route's state file says "closed", "blocked" or "stopped"; that is what the supervising session reads, not the commit count.
-- **Process violations are recorded; history is not rewritten.** In 3.0.0, two data commits were not in the same commit as their documents, and the record itself notes the violation of the data-change checklist.
+The concurrency rules were each set after being hit: only one session at a time does core work in the main project folder (after two sessions nearly overwrote each other); at most 4 route worktrees open at once (machine load); a fixed merge order of tooling lines first, the new core version second, then the routes, and finally routes syncing trunk; supervision reads the route state file's "closed / blocked / stopped", not commit counts; process violations are recorded, not rewritten, and 3.0.0 has two data commits that were not in the same commit as their documents, which the record notes itself.
 
-## Consequences
+## How far it is verified
 
-What it bought:
+- After 2.0.0 landed, the routes recomputed sixty-odd variants and not one verdict flipped.
+- 2.0.0's cloud full self-test: the 2,148-cell comparison bit-identical; the six-branch rehearsal 0 conflicts, 0 out of scope.
+- 3.1.0: 14 items rejected in the first round, 3 found without a guarding test in the second, 27 mutations each confirmed to turn a test red.
 
-- Every change to the core comes with three things, a request, a record and an affected list, and it does not merge without all three.
-- "Which version of the ruler measured this number" can always be answered.
-- A route cannot adjust the ruler, so a route's conclusion has no preference about the core; the reviewer is read-only, so the reviewer has no preference about the fix either.
+Not verified:
 
-What it cost:
+- "Sixty-odd variants, 0 flips" is the 2.0.0 record; I did not count flips again after 3.0.0 and 3.1.0.
+- The request count differs by scope (27 after route-side deduplication; 28 rows in the core's table, 27 done), hence "about 27".
+- The independent reviewer is another AI session running the same model as the one that fixed; "independent" means no shared context and read-only, not a different brain. That limit I cannot remove.
 
-- Slow. After hitting a defect, a route waits for the request to travel the whole path before continuing that variant; in between it can only do other things.
-- Many documents. Requests, the status table, decision sheets, the changelog, review records: five kinds of file, each with a fixed format.
-- "One decision sheet per question" was fine at 9; with more, the owner's decisions become the bottleneck, which is why on 14 November it changed to "authorised to follow the recommendation". That is a concession, and I know it.
+## Costs and what is not done
 
-## Not yet verified
-
-- "Sixty-odd variants, 0 flips" is the 2.0.0 record. I have not counted flips again for the recomputations after 3.0.0 and 3.1.0.
-- The request counts differ in scope (27 de-duplicated on the route side; 28 rows in the core's table, 27 done), which is why I write "about 27".
-- The independent reviewer is another AI session. It uses the same model as the session that made the fix; "independent" means no shared context and read-only, not a different mind. That limitation I cannot remove.
-
-## What a senior engineer would ask
-
-**Isn't this just an ordinary PR process?**
-Similar in shape. Three differences: a route may not even read the core's source; the changelog is machine-readable and a program computes the affected variants; and a bit-for-bit comparison is required before merging. An ordinary PR process relies on the reviewer's memory; here nobody has one.
-
-**Why `git show` and not a checkout?**
-Because only one session at a time may touch the trunk's working directory. `git show` reads objects without touching it.
-
-**Why `--no-ff`?**
-After a rebase you can no longer see that "this batch came in as one merge". And "this batch" is exactly the unit for deciding which variants to recompute.
-
-**Changing the decision sheets to "the AI follows its own recommendation": isn't that giving up governance?**
-What was given up is the act of me nodding at each one, not the record. Every decision sheet is still there, with its recommendation and reasoning, and I can read them one by one afterwards. I conceded time, not traceability.
-
-**Did you do this, or did the AI?**
-Role isolation, the one-way flow, and "the version number says whether numbers changed": those three were mine. The details of the process (the step lists, the record formats, the merge-tree rehearsal) were proposed by AI sessions and approved by me. The fixes themselves and the reviews were done by AI sessions.
+- Slow: a route that hits a defect waits for the request to travel the whole road before continuing that variant.
+- Many documents: requests, status table, decision sheets, changelog, review records, five kinds of file each with a fixed format.
+- "One question per decision sheet" was fine at 9; at more the owner becomes the bottleneck, so it became "follow the recommendation". What I gave up is the time to nod at each one; every sheet, recommendation and reason is still there, and traceability was not given up.
+- Only three things separate this from an ordinary PR flow: routes may not even read the core's source, the changelog is machine-readable, and a bit-for-bit comparison precedes the merge. The rest has the same shape.
 
 ## Next
 
-These posts have all been about the platform from September onward. [The next post](post:col-qv-8-old-lab-negatives) goes back to the three labs shut down between July and September: all of them negative results, and every later line of defence was first bitten there.
+These posts have all been about the platform after September. The [next post](post:col-qv-8-old-lab-negatives) goes back to three labs shut down between July and September: all negative results, and every later line of defence was bitten there first.
