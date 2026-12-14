@@ -1,6 +1,6 @@
 {
   "defaults": {
-    "modulepreload": ["{{entry}}", "layout/chapters.js", "core/site.js"],
+    "modulepreload": ["{{entry}}", "layout/chapters.js", "layout/chapters/copy.js", "layout/chapters/marks.js", "layout/chapters/posts.js", "core/site.js"],
     "data": ["data/site.json", "data/lab-projects.json", "data/posts.json", "data/log.json", "data/activity.json"],
     "fonts": "web",
     "css": ["layout/chapters.css", "layout/themes.css"]
@@ -20,7 +20,7 @@
     { "file": "topic.html", "title": "Chou YangEn — Topic", "description": "Chou YangEn — one topic: what is happening, the work, the writing and the log." },
     { "file": "log.html", "title": "Chou YangEn — Log", "description": "Chou YangEn — the log: things done, week by week." },
     { "file": "journey.html", "title": "Chou YangEn — About", "description": "Chou YangEn — about: what I do, the tools, and the background.",
-      "modulepreload": ["{{entry}}", "layout/chapters.js", "layout/about-cards.js", "core/site.js"],
+      "modulepreload": ["{{entry}}", "layout/chapters.js", "layout/chapters/copy.js", "layout/chapters/marks.js", "layout/chapters/posts.js", "layout/about-cards.js", "core/site.js"],
       "css": ["layout/chapters.css", "layout/about.css", "layout/themes.css"] },
     { "file": "page.html", "title": "Chou YangEn — Page", "description": "Chou YangEn — a page of the portfolio." },
     { "file": "travel.html", "title": "Chou YangEn — Travel map", "description": "Chou YangEn — a travel map: places I would like to see and places I have been, each with its story.",
