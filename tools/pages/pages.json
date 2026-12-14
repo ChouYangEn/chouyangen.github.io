@@ -1,0 +1,31 @@
+{
+  "defaults": {
+    "modulepreload": ["{{entry}}", "layout/chapters.js", "core/site.js"],
+    "data": ["data/site.json", "data/lab-projects.json", "data/posts.json", "data/log.json", "data/activity.json"],
+    "fonts": "web",
+    "css": ["layout/chapters.css", "layout/themes.css"]
+  },
+  "pages": [
+    { "file": "index.html", "title": "Chou YangEn", "description": "Chou YangEn — what I make, what I write, what I am doing now.", "entry": "layout/home.js" },
+    { "file": "focus.html", "title": "Chou YangEn — Featured", "description": "Chou YangEn — the featured projects, one at a time." },
+    { "file": "gallery.html", "title": "Chou YangEn — Works", "description": "Chou YangEn — every project, by category and topic.",
+      "css": ["layout/chapters.css", "layout/themes.css", "layout/upcoming.css"] },
+    { "file": "project.html", "title": "Chou YangEn — Project", "description": "Chou YangEn — one project: what it does, and the deep dive for engineers." },
+    { "file": "writing.html", "title": "Chou YangEn — Writing", "description": "Chou YangEn — research, articles, tutorials and curated notes." },
+    { "file": "column.html", "title": "Chou YangEn — Column", "description": "Chou YangEn — series of in-depth research, read in order.",
+      "data": ["data/site.json", "data/lab-projects.json", "data/posts.json", "data/columns.json", "data/log.json", "data/activity.json"],
+      "css": ["layout/chapters.css", "layout/column.css", "layout/themes.css"] },
+    { "file": "post.html", "title": "Chou YangEn — Post", "description": "Chou YangEn — a post.",
+      "css": ["layout/chapters.css", "layout/column.css", "layout/themes.css"] },
+    { "file": "topic.html", "title": "Chou YangEn — Topic", "description": "Chou YangEn — one topic: what is happening, the work, the writing and the log." },
+    { "file": "log.html", "title": "Chou YangEn — Log", "description": "Chou YangEn — the log: things done, week by week." },
+    { "file": "journey.html", "title": "Chou YangEn — About", "description": "Chou YangEn — about: what I do, the tools, and the background.",
+      "modulepreload": ["{{entry}}", "layout/chapters.js", "layout/about-cards.js", "core/site.js"],
+      "css": ["layout/chapters.css", "layout/about.css", "layout/themes.css"] },
+    { "file": "page.html", "title": "Chou YangEn — Page", "description": "Chou YangEn — a page of the portfolio." },
+    { "file": "travel.html", "title": "Chou YangEn — Travel map", "description": "Chou YangEn — a travel map: places I would like to see and places I have been, each with its story.",
+      "data": ["data/site.json", "data/lab-projects.json", "data/posts.json", "data/log.json", "data/activity.json", "data/travel.json", "assets/geo/countries.json"],
+      "fonts": "none",
+      "css": ["layout/chapters.css", "layout/themes.css", "layout/travel.css"] }
+  ]
+}
