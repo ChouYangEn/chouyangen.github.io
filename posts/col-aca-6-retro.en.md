@@ -1,10 +1,10 @@
 The previous four posts each told one line. This one puts them on a single table: what was chosen then, the recorded reason, the cost seen now, what I would do now, what to keep; then the things that only show when the four lines sit side by side; finally the open problems. There is no new evidence here; every claim had its location in the earlier posts.
 
-Background first. ACA is the Tkinter desktop tool I wrote in the lab in 2025 to map inconsistently written institution names onto standard names (authority control), later the forerunner of a research-data platform; the [first post](post:col-aca-1-why) says what it is. The series splits its architecture into four design lines: the main window's FSM plus event bus, Command automation, the matching rule tree, the table widget. In 2025 I wrote all of it alone; the 2026 rework was partly my own hands and partly a coding agent's, and a table below says which was which.
+Background first. ACA is the Tkinter desktop tool I wrote in the lab in 2025 to map inconsistently written institution names onto standard names (authority control); [the opening post](post:col-aca-1-why) says what it is and where it was used. The series splits its architecture into four design lines: the main window's FSM plus event bus, Command automation, the matching rule tree, the table widget. In 2025 I wrote all of it alone; the 2026 rework was partly my own hands and partly a coding agent's, and a table below says which was which.
 
 ## Timeline
 
-[![Timeline of ACA from 2025-06 to 2026-10, axis not to scale with the second half of 2025 taking 60% of the width: 2025-06-17 project start with the events folder already present; 07-10 the home-made SingletonEventManager; 07-11 the virtual-scrolling Treeview trial; 07-24 FSM trials wired into the main window and column ticks moved onto events; 08-05 the first rule tree, 08-07 rebuilt as a Composite with an iterator framework; 08-20 to 26 the Command automation framework; 09-01 the event manager extracted into a package; 10-29 automation wired into ACA with the note to reconsider an easier method; 11-03 the PRIS constraint tree joined into the rule tree; 2026-04-22 to 05-04 twelve clean-up stages of the rule tree and the strangler_pattern branch; 06-18 to 24 Treeview analysis, rewrite and extraction as infinity-treeview; 06-29 SDK bumped to 0.9.1; 10-13 the last merge, 707 commits in all.](assets/columns/aca/timeline.en.svg)](assets/columns/aca/timeline.en.svg)
+[![Timeline of ACA from 2025-06 to 2026-10, axis not to scale with the second half of 2025 taking 60% of the width: 2025-06-17 project start with the events folder already present; 07-10 the home-made SingletonEventManager; 07-11 the virtual-scrolling Treeview trial; 07-24 FSM trials wired into the main window and column ticks moved onto events; 08-05 the first rule tree, 08-07 rebuilt as a Composite with an iterator framework; 08-20 to 26 the Command automation framework; 09-01 the event manager extracted into a package; 10-29 automation wired into ACA with the note to reconsider an easier method; 11-03 the constraint tree joined into the rule tree; 2026-04-22 to 05-04 twelve clean-up stages of the rule tree and the strangler_pattern branch; 06-18 to 24 Treeview analysis, rewrite and extraction as infinity-treeview; 06-29 SDK bumped to 0.9.1; 10-13 the last merge, 707 commits in all.](assets/columns/aca/timeline.en.svg)](assets/columns/aca/timeline.en.svg)
 
 All four lines were born in July and August 2025, within two months. The rework happened in April to June 2026, also within two months. In the half year between, the program grew features and the architecture did not move.
 
@@ -19,24 +19,24 @@ All four lines were born in July and August 2025, within two months. The rework 
 
 ## The dividing line: the same three plus three, why A and not B
 
-This is the question the series opened with. One pair per line:
+This is the question the opening post asked: on each line I chose three patterns, and beside them sat a simpler set of three I did not choose. One pair per line:
 
 | Line | Chosen | Not chosen | Where the line falls |
 |:--|:--|:--|:--|
-| Main window | FSM plus event bus plus Mediator | callback plus dict plus direct calls | Will the component be replaced wholesale? If yes, keep an event boundary; if not, call directly |
+| Main window | FSM plus event bus plus Mediator | callback plus dict plus direct calls | Will the component be replaced wholesale? If yes, keep a boundary so it does not know who uses it (an event or an injected callback both work); if not, call directly |
 | Automation | Command plus Factory plus Service Locator | service layer plus function list plus direct calls | Has the logic been pulled out of the screen? If not, only widgets can be driven; if so, widgets need not be driven at all |
 | Rules | Composite plus Strategy plus injected Context | function plus dict plus vectorisation | Must every node's result be visible, and must a second tree hang in? If yes, nodes must be objects; if not, matrices are far faster |
-| Table | mixins plus linked list plus wide interface | Facade plus plugins plus hooks | How many features stack? One, a mixin is enough; three, compose |
+| Table | mixins plus linked list plus wide interface | Facade plus plugins plus hooks | Do the features change the same methods? If not, a mixin is enough; if so, compose |
 
-Each dividing line is a question answerable yes or no, and has nothing to do with which pattern is more advanced. Being able to say what that question is, I now think, is the difference between understanding and reciting.
+Before choosing an approach I now ask a yes-or-no question of this kind, for example whether the table widget will ever be replaced wholesale: if yes, spend the effort to separate it; if not, let the main window call it directly.
 
 ## What only shows when the four lines sit side by side
 
 - Framework before product. `hyper_framework/` is a quarter of `src/`; the events folder existed on day one and the automation framework was finished before any screen was connected. The unused parts can be listed: `DelayEventBusManager`, `GenericFactory`, `ObjectPool`, `SingletonObjectsPool`, `AuthManager`, seven per-section tick event classes, two unregistered commands, one empty-shell command. They caused no bugs; what they cost is that every reader has to ask first "is this in use?".
-- "Connectable" and "connected" are two different things. Every component of the automation framework runs, but ACA's buttons have no names; 100% complete, 0% useful to the product. I marked it STOP myself, then left it for a year.
+- "Connectable" and "connected" are two different things. Every component of the automation framework runs, but ACA's buttons have no names; 100% complete, 0% useful to the product. On the day it was wired in I marked it STOP myself, and the framework was not touched again.
 - Performance intuition in the wrong place. In the rule tree I wrote my doubt next to a line that runs once, and left unmarked the costs paid per pair (`iterrows`, Context rebuilding, pickling the whole tree); neither was measured.
 - What broke was the stacking. The trouble with three mixins is that all three change the same methods; the trouble with the event bus is that it was used for calls inside one window. Each pattern on its own was a correct use.
-- The real return was outside the project. Three public packages grew out of ACA: the event bus and logging became [isd_py_framework_sdk](https://github.com/ChouYangEn/ISDPythonFrameworkSDK), the string-matching strategies and the rule tree's bases became [isd_str_sdk](https://github.com/ChouYangEn/MegaStringComparingToolKit), the table widget became [infinity-treeview](https://github.com/ChouYangEn/Python-Infinity-Treeview). Each was forced to gain documentation and tests on the way out. Would writing them as packages from the start have been better? Without ACA as a real user, I would not have known what to extract.
+- The real return was outside the project. Three public packages grew out of ACA: the event bus and logging became [isd_py_framework_sdk](https://github.com/ChouYangEn/ISDPythonFrameworkSDK), the string-matching strategies and the rule tree's bases became [isd_str_sdk](https://github.com/ChouYangEn/MegaStringComparingToolKit), the table widget became [infinity-treeview](https://github.com/ChouYangEn/Python-Infinity-Treeview). Each was forced to gain documentation and tests on the way out. Had they been packages from the start, without ACA as a real user I would not have known what to extract.
 - The rework used one trick twice. The rule tree's clean-up branch is called `strangler_pattern`, and the table widget kept old callers alive with a compatibility shim: let the new grow alongside, then cut over one piece at a time. The cost is that old names live longer than planned, and both lines still show it.
 
 ## Estimated versus actual
@@ -53,7 +53,7 @@ The progress decks hold several time estimates, each checked against the git his
 | 2025-07-22 | Time left before the integration experiment with the existing system | 15 to 25.5 days | The constraint tree joined the rule tree on 11-03, three and a half months later. The automation framework and a whole run of performance experiments came in between, neither inside that estimate |
 | 2026-04-14 | Take ACA apart cleanly and extract reusable packages (51-item inventory) | Days per item, with a risk multiplier | 04-22 first `[stage1]` → 05-18 `strangler_pattern` merged into `dev`, five weeks; on the package side 04-07 first wheel → 06-29 framework 0.9.1, twelve weeks |
 
-Two observations. What was underestimated is that scope grows: each estimate was reasonable for its scope, but the scope changed before the next estimate (C# port → own rewrite; integration experiment → automation and performance first). The 2026 estimate was the most accurate because it came after an inventory: each of 51 items had a description, priority and risk multiplier, and the work was committed stage by stage as `[stageN]`, traceable back.
+Two observations. What was underestimated is that scope grows: each estimate was reasonable for its scope, but the scope changed before the next estimate (C# port → own rewrite; integration experiment → automation and performance first). The 2026 estimate is the only one that can be checked item by item, because it came after an inventory: each of 51 items had a description, priority and risk multiplier, and the work was committed stage by stage as `[stageN]`, traceable back.
 
 ## The 2026 rework: stages, packages, agent
 
@@ -63,11 +63,11 @@ The inventory of 14 April 2026 has 51 rows in five grades, SUPER/HIGH/MEDIUM/LOW
 
 | Stage | Date | What | Inventory items |
 |:--|:--|:--|:--|
-| 1–8 | 04-22 to 04-27 | "try clean up nasty `EntireCompareTree` in `lib`", eight times | SUPER: rule tree, `multi_condition_clean` |
+| 1–8 | 04-22 to 04-27 | cleaning up `EntireCompareTree` in `lib`, eight times | SUPER: rule tree, `multi_condition_clean` |
 | 9 | 04-29 | Same, plus backing up the data of the first-level authority address-matching tool | Same |
 | 10-1 to 10-4 | 05-04 | GUI logger switched to the framework's; old logger and timer structures deleted "because the framework has them" | HIGH: `logging` |
 | 11, 12 | 04-30, 05-04 (both numbers used twice) | Delete unneeded files, recheck imports; `Node` now from isd_str_sdk; old `SingletonMetaclass` replaced by the framework's | Rule-tree wrap-up; framework `base` |
-| 13 | 05-05 | "try clean up nasty `RefillingNAProj`" | HIGH: one of three refilling test projects |
+| 13 | 05-05 | cleaning up `RefillingNAProj` | HIGH: one of three refilling test projects |
 | 14–16 | 05-06 | "Old Exp Fix", four times | Old experiments under MEDIUM/LOW |
 | 17-1 to 17-7 | 05-08 to 05-13 | `ThesisNAProblem` cleaned five times, core library upgraded, whole project extracted; last commit "ARCHIVED: clean up old projects" | HIGH: the other refilling project |
 
@@ -79,7 +79,7 @@ The package side came in three steps. **Single file** (December 2025): the one-t
 
 **SDK** (from late April): on top of the packages, a desktop Workbench for colleagues who do not code: cleaning functions chained, two lists plus strategy plus threshold, two tables plus match results sorted into three outputs; its title bar reads "37 cleaning functions · 18 matching strategies".
 
-The order cannot be reversed: only after the single file had run one round did I know what was needed every year. The 36 cleaning strategies of the first post became 37 here; the missing one, and the type guard on every strategy, were filled in because tests demanded it during extraction (isd_str_sdk reports 185 tests passing, 4 expected failures).
+The order cannot be reversed: only after the single file had run one round did I know what was needed every year. The 36 cleaning strategies of the opening post became 37 here; the extra one was added during extraction, and the package's documentation lists 185 tests passing and 4 expected failures.
 
 [![Cleaning Lab screen of the ISD String SDK Workbench: four tabs, Cleaning Lab, Matching Lab, TDD Workbench, Result Helper; cleaning functions chained on the left, a preview of the result on a CSV column on the right; sample data.](assets/posts/col-aca-6-retro/shot-2026-04-workbench.webp)](assets/posts/col-aca-6-retro/shot-2026-04-workbench.webp)
 
@@ -108,6 +108,6 @@ The dividing line: can "what done looks like" be written down before the work st
 
 ## Back to the start of the series
 
-The [first post](post:col-aca-1-why) said the series would separate "wanted to try" from "actually needed". The split comes out roughly as: the main-window line half and half, the automation line mostly wanted-to-try, the rule-tree line mostly needed but used too heavily, the table line needed at its core and wanted-to-try in its wrapping. That is my judgement, not a number.
+[The opening post](post:col-aca-1-why) said the series would separate "wanted to try" from "actually needed". The split comes out roughly as: the main-window line half and half (16 of 31 event classes in use), the automation line mostly wanted-to-try (16 command types, not one of ACA's own windows wired in), the rule-tree line mostly needed but used too heavily, the table line needed at its core and wanted-to-try in its wrapping. The brackets are evidence; the proportions are my judgement.
 
-If I did it again I would still use these patterns, in the reverse order: one function plus one dict first, upgraded when real pain pushes, and at the upgrade I now know what question each line's dividing line asks. The sentence in [the trade-off post](post:tradeoff-not-perfection), "if one function and one dictionary solve it, skip the event bus", was learned here. Most of the "what I would do now" entries in the table have no measurement behind them and carry 【to be measured】; what is certain is structural: the short-circuit is gone, nodes hold state, `iterrows` objectifies the whole table. For a one-person project "the team cannot absorb it" still holds, because that team includes me a year later: the 2026 `agent.md` needs eight notes to explain the 2025 events and state machine, and who fires and who listens still takes a grep to find in full.
+If I did it again I would still use these patterns, in the reverse order: one function plus one dict first, upgraded when real pain pushes, and at the upgrade I now know what question each line's dividing line asks. The sentence in [The Best Implementation Is Not the Most Perfect One](post:tradeoff-not-perfection), "if one function and one dictionary solve it, skip the event bus", was learned here. Most of the "what I would do now" entries in the table have no measurement behind them and carry 【to be measured】; what is certain is structural: the short-circuit is gone, nodes hold state, `iterrows` objectifies the whole table. For a one-person project "the team cannot absorb it" still holds, because that team includes me a year later: the 2026 `agent.md` needs eight notes to explain the 2025 events and state machine, and who fires and who listens still takes a grep to find in full.

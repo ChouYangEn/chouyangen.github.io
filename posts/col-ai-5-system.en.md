@@ -1,8 +1,8 @@
-The first four episodes each covered one project. Lined up, they invite a tidy diagram: the SDK at the bottom, the sign-in packages beside it, the timer on top of those, and the harness at the very top, one toolchain. Half of that diagram is true.
+The earlier episodes each covered one project. Lined up, they invite a tidy diagram: the SDK at the bottom, the sign-in packages beside it, the timer on top of those, and the harness at the very top, one toolchain. Half of that diagram is true.
 
-This post separates the half that is true from the half that is not, lists what other people can pick up today and how much verification is still owed, and sets out the few practices this year left behind.
+This post separates the half that is true from the half that is not, lists how much is public today and how much verification is still owed, and sets out the few practices this year left behind.
 
-Background first, for anyone who has not read the first four. All five projects are mine, built within 2026, and their only user is me. [ntu_easy_llm](https://github.com/ChouYangEn/ntu_easy_llm) folds several LLM APIs into one and can switch source when a quota runs out; three sign-in packages, [ClaudeLogin](https://github.com/ChouYangEn/ClaudeLogin), ChatGPTLogin and GithubCopilotLogin, drive the already-signed-in official CLIs through subprocess so that a subscription can be used like an API; [ClaudeTimerResetter](https://github.com/ChouYangEn/ClaudeTimerResetter) picks a stuck conversation back up after the quota resets; [mvpPipelineStudy](https://github.com/ChouYangEn/mvpPipelineStudy) is a Claude Code harness experiment that deliberately did less. Most of the code was written by AI coding agents (52 of the SDK's 83 commits carry a co-author line, and nearly every commit in the other repositories does); my work was deciding what is not allowed, letting exceptions through one by one and by name, defining what counts as done, and reading the records afterwards.
+Background first, for anyone who has not read the earlier episodes. All five projects are mine, built within 2026, and their only user is me. [ntu_easy_llm](https://github.com/ChouYangEn/ntu_easy_llm) folds several LLM APIs into one and can switch source when a quota runs out; three sign-in packages, [ClaudeLogin](https://github.com/ChouYangEn/ClaudeLogin), ChatGPTLogin and GithubCopilotLogin, drive the already-signed-in official CLIs through subprocess so that a subscription can be used like an API; [ClaudeTimerResetter](https://github.com/ChouYangEn/ClaudeTimerResetter) picks a stuck conversation back up after the quota resets; [mvpPipelineStudy](https://github.com/ChouYangEn/mvpPipelineStudy) is a Claude Code harness experiment that deliberately did less. Most of the code was written by AI coding agents (52 of the SDK's 83 commits carry a co-author line, and nearly every commit in the other repositories does); my work was deciding what is not allowed, letting exceptions through one by one and by name, defining what counts as done, and reading the records afterwards.
 
 ## The problem
 
@@ -21,7 +21,7 @@ The series is written in the order the ideas appeared, but the five projects ove
 
 [![The five projects overlap in time (2026)](assets/posts/col-ai-5-system/ink-year-timeline.en.svg)](assets/posts/col-ai-5-system/ink-year-timeline.en.svg)
 
-That the two events of 10-15 fall on the same day is a fact in the git logs; I left no record saying "because of that incident I started a new project", so I will not write it that way. What can be said is that the things the timer gained after the incident (permissions not left to defaults, success not read from exit codes, evidence kept before acting) and the things mvp wrote as hard rules from day one are the same set. The question to answer is how these five connect, which to keep, and which to stop.
+That the two events of 10-15 fall on the same day is a fact in the git logs; I left no record saying "because of that incident I started a new project", What can be said is that the things the timer gained after the incident (permissions not left to defaults, success not read from exit codes, evidence kept before acting) and the things mvp wrote as hard rules from day one are the same set. The question to answer is how these five connect, which to keep, and which to stop.
 
 ## What was mine to decide
 
@@ -31,7 +31,7 @@ That the two events of 10-15 fall on the same day is a fact in the git logs; I l
 | Keep them separate, connected only by narrow interfaces | Each piece can be replaced alone | Duplication: the three sign-in packages contain a passage identical line for line, and mvp rewrote what had been learned elsewhere |
 | Stop investing in the parts that overlap with native features | No race that is already lost | Code already written becomes repair-only |
 
-I took the second, and for mvp the third as well. Every time I merged the rules of two things I paid for it; the price of keeping them apart is duplication, and I accept that in exchange for being able to replace each piece alone.
+They grew up separately to begin with; looking back I kept the second, and for mvp the third as well. Merging the rules of two things cost me at least once (the timer's usage gate); the price of keeping them apart is duplication, and I accept that in exchange for being able to replace each piece alone.
 
 Not mine to decide: in these six months Claude Code made session resume, scheduling, cloud sessions, sub-agents and workflows native features, which changed where mvp and the timer stand; the behaviour and terms of the vendors' CLIs and APIs are not in my hands either.
 
@@ -65,19 +65,15 @@ So the precise meaning of "one toolchain" is: the lower half, SDK, sign-in and t
 
 ### Three: the practices that stayed
 
-Each has a concrete event from the first four episodes behind it:
+I gather the practices that stayed into three, each tied to an event from the earlier episodes:
 
-- What a failure means is harder than what a success looks like: the SDK's hard part was telling two kinds of 429 apart, the timer's incident was an exit code of 0 with everything blocked by permissions, and mvp spent the most effort on "the reason for stopping needs a type".
-- Where it is a guess, mark it: classification rules are marked "assumed" beside them (19 places in the SDK); anything that never ran against the real CLI says `verified_with_real_cli: False` in its capability table.
-- Where the words are stronger than the mechanism, change the mechanism: the "read-only template" could write files, "approved" did not match, "sent" exited within a second, and each fix made the program really judge and block by default when the judgement itself breaks.
-- The cost is in the environment: the probe's prompt did not change and its cost became a hundred times higher; in one mvp run my prompt was about 8K tokens and the project's instruction file about 70K, counted every turn. Measure the whole first, then optimise the few lines you wrote.
+- Tell which kind of failure it is, and judge success by the result itself, not by what the program says: the SDK's hard part was telling two kinds of 429 apart, the timer's incident was an exit code of 0 with everything blocked by permissions, and mvp spent the most effort on "the reason for stopping needs a type".
+- Turn what was only said into something the program checks: the "read-only template" could write files, "approved" did not match, "sent" exited within a second, and each fix made the program really judge and block by default when the judgement itself breaks.
 - If it can be computed, do not hand it to the model: fetching, merging back, removing a worktree and closing a ticket can all be computed before the button is pressed; mvp's six stalled runs were all stuck on wrap-up, and wrap-up is now always done by the program.
-- Two concepts should not share one rule: the timer removed "check usage" from the resumer; mvp wrote it as "one concept may have only one answer".
-- Acceptance comes in two lists: one a machine can verify and one a person must try by hand, so that "all tests pass" is not mistaken for "verified"; the second list is easily left sitting, see below.
 
 ## How far it is verified
 
-What other people can use today, as it stands:
+What is public today, as it stands (the only user is still me):
 
 - ntu_easy_llm: MIT, wheels on GitHub Releases, not on PyPI; a getting-started guide for "someone who was only handed a .whl", a 12-step beginner tutorial, and a fake source that runs with no key and no network. 0.6 is a pre-release.
 - The three sign-in packages: MIT, with beginner tutorials. The Claude one has run on my machine; the other two have not been verified against the real CLIs, and their capability tables say so.
@@ -88,11 +84,11 @@ Not verified: the SDK's 0.6 adapters have only run against fake servers; the Cod
 
 ## Costs and what is not done
 
-- The position on the usage endpoint: in one repository I wrote "does not touch the token", and in another I read the token to query usage; episode two covered it, and it is not resolved.
+- The position on the usage endpoint: in one repository I wrote "does not touch the token", and in another I read the token to query usage; the timer episode covered it, and it is not resolved.
 - Whether native features replace it: mvp already admits the overlapping parts are a lost race, and my guess is that the timer's resumer is on the same road; what should last are the parts that do not depend on a particular tool: error kinds, permission judgement, measurement.
 - Duplication: the three sign-in packages contain a passage identical line for line, and mvp rewrote what other repositories had already learned.
 - Documentation behind the code: the timer's README version lags and its design documents keep the old cost figure; one entry in the SDK's changelog has a date that does not match git.
-- Which to build first if I started over, I do not know; what hindsight does show is that error kinds and "success is not read from the exit code" were each learned by three projects hitting them separately.
+- Which project to build first if I started over, I cannot say; what I can say is two things: errors need kinds, and success is not read from the exit code, each learned by three projects hitting them separately.
 - The next step is finishing the verification that is owed, which matters more than writing something new; the lists are in each repository's `HumanTestList.md`.
 
 ## Closing

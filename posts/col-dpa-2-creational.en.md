@@ -1,4 +1,4 @@
-Creational patterns answer one question: **who holds the decision about which concrete class gets made?** Writing `Foo()` hard-codes that decision at the call site. Creational patterns move it: to a subclass (Factory Method), to a swappable factory object (Abstract Factory), to a step-by-step assembler (Builder), to a sample object (Prototype), or they collapse it to exactly one (Singleton).
+Programs constantly need to "make" an object: an order, a database connection, a screen widget; objects are built from classes (a class is an object's blueprint). Creational patterns answer one question: **who holds the decision about which concrete class gets made?** Writing `Foo()` hard-codes that decision at the call site. Creational patterns move it: to a subclass (Factory Method), to a swappable factory object (Abstract Factory), to a step-by-step assembler (Builder), to a sample object (Prototype), or they collapse it to exactly one (Singleton).
 
 Moving it means the caller no longer needs to know the concrete class; the cost is one more level of indirection, and "who actually created this object?" now takes some tracing.
 
@@ -6,7 +6,7 @@ Moving it means the caller no longer needs to know the concrete class; the cost 
 
 [![Creational decision flowchart. Starting from "I need to create objects", ask six questions in order. A whole family of matching objects that change together: Abstract Factory. Many parameters or steps, or staged assembly with validation: Builder. A subclass or plugin decides the concrete class: Factory Method. Copying an existing object is cheaper than building: Prototype. Expensive objects reused in batches: Object Pool. Truly one for the whole program: one instance plus dependency injection, Singleton only as a last resort. Otherwise call the constructor or a factory function.](assets/columns/dp-atlas/flow-creational.en.svg)](assets/columns/dp-atlas/flow-creational.en.svg)
 
-Abstract Factory is asked before Factory Method because "a whole set must change together" is the narrower, easier-to-confirm signal; if only one product varies, you do not need a family.
+Abstract Factory is asked before Factory Method because "a whole set must change together" is the narrower, easier-to-confirm signal; if only one product varies, you do not need a family. Discount the "many parameters or steps" box in Python: when there are many parameters but no need for staged assembly, try a `dataclass` with keyword arguments first (see the Builder entry below).
 
 ## First, pull three names apart: Simple Factory, Factory Method, Abstract Factory
 
@@ -18,7 +18,7 @@ These three are the most often confused. The difference is **where the decision 
 | Factory Method | A subclass overrides a method that creates the object | Adding a subclass | Yes |
 | Abstract Factory | A factory object that creates a whole set of related products | Adding a factory (a new family); a new product kind changes every factory | Yes |
 
-DesignPatternPalace's `CreationalPatterns - FactoryPattern.py` is a Simple Factory: `AnimalFactory.get_animal('dog')` uses `if/elif` to return a `Dog` or a `Cat`. In most cases that is **the right choice**; it just isn't called Factory Method. The `AbstractFactoryPattern.py` next to it has `create_dog()` and `create_cat()`, but only one concrete factory and no abstract interface. The point of Abstract Factory is "several factories behind one interface; swap the factory and you swap the whole set", and the entry below draws the difference.
+In my notes, the Palace (Python exercises I wrote while learning patterns; see the [overview episode](post:col-dpa-1-map)), the animal factory I called a Factory Method is really a Simple Factory: `AnimalFactory.get_animal('dog')` uses `if/elif` to return a `Dog` or a `Cat`. In most cases that is the right choice; only the name was wrong. The `AbstractFactoryPattern.py` next to it has `create_dog()` and `create_cat()`, but only one concrete factory and no abstract interface. The point of Abstract Factory is "several factories behind one interface; swap the factory and you swap the whole set", and the entry below draws the difference.
 
 ## Factory Method
 
@@ -28,7 +28,7 @@ DesignPatternPalace's `CreationalPatterns - FactoryPattern.py` is a Simple Facto
 - **Use when**: a framework has written the procedure and lets the user's subclass choose a component (a document framework where `Application.create_document()` is overridden by `DrawingApp` and `TextApp`); a plugin architecture whose core only knows the interface.
 - **Smell it cures**: the parent's procedure hard-codes `ConcreteProduct()`, so every variant copies the whole procedure just to change one line of construction.
 - **When not to**: without the "parent procedure + subclass variants" structure you do not need it. Classes are objects in Python, so passing the class in (`def run(make=Product)`) is usually enough; to pick a class by name, a dict or a Simple Factory will do.
-- **Note**: Python's `@classmethod` alternative constructors (`datetime.fromtimestamp()`, `dict.fromkeys()`) are often called factory methods, but they are named constructors, not the GoF Factory Method: they do not let a subclass decide what is created. Factory Method is also one of the few GoF patterns built on **inheritance**, and it usually lives inside a Template Method (`someOperation` in the diagram is that skeleton).
+- **Note**: Python's `@classmethod` alternative constructors (`datetime.fromtimestamp()`, `dict.fromkeys()`) are often called factory methods, but they are named constructors, not the GoF Factory Method: they do not let a subclass decide what is created. Factory Method is also one of the few GoF patterns built on **inheritance**, and it usually lives inside a Template Method (the parent fixes the procedure and subclasses fill in steps; see the [behavioural](post:col-dpa-4-behavioral) episode); `someOperation` in the diagram is that skeleton.
 
 ## Abstract Factory
 
@@ -52,7 +52,7 @@ There are two schools of Builder; keep them apart:
 | Director? | Yes; it fixes the order of steps | Usually not; the caller chains `.set_x().set_y().build()` |
 | Needed in Python? | Occasionally | Mostly not: keyword arguments with defaults already solve it |
 
-DesignPatternPalace's `BuilderPattern.py` (`CarBuilder().set_wheels(4).set_color("Black").build()`) is the second kind.
+The Palace's `BuilderPattern.py` (`CarBuilder().set_wheels(4).set_color("Black").build()`) is the second kind.
 
 - **Intent**: separate the construction of a complex object from its representation, so construction can happen in steps and be validated once at the end.
 - **Use when**: things assembled step by step (SQL queries, HTTP requests, documents, test data); objects that are immutable once built but need many steps to assemble; constraints across fields that can only be checked once everything is set (validate in `build()`).
@@ -87,13 +87,13 @@ car = Car(color="black", engine="V8")   # already named, optional and validated
 [![Two class diagrams compared. (a) Singleton: Config has a private constructor, a static instance and a static getInstance method returning the one instance; OrderService and Report call it directly. (b) Dependency injection: OrderService and Report hold only a reference to a Config interface; a CompositionRoot creates one AppConfig and passes the same instance to both.](assets/columns/dp-atlas/singleton-di.svg)](assets/columns/dp-atlas/singleton-di.svg)
 
 - **Intent**: ensure a class has only one instance, and provide a global point of access to it.
-- **The trouble is the second half.** "Only one instance" is often a reasonable requirement; the "global access point" is the source of pain:
+- **Cost**: "only one instance" is often a reasonable requirement; the trouble is the "global access point":
   - **Dependencies are hidden.** `OrderService`'s constructor does not reveal that it needs configuration; you only find out by reading every method.
   - **Tests contaminate each other.** The singleton's state survives across tests; one test changes it and the next test's result changes.
-  - **Lifetime is hard to control.** When is it created, when released, what if two threads reach it for the first time together; C++ adds the order of initialisation and destruction of static objects across translation units.
+  - **Lifetime is hard to control.** When is it created, when released, what if two threads reach it for the first time together.
 - **Alternative**: diagram (b). At the program's composition root (usually `main`), create **one** instance and pass it as a parameter to whoever needs it. "Only one" is guaranteed by whoever assembles the program, not enforced by the class. A singleton lifetime in a DI container (ASP.NET Core's `AddSingleton`, for example) means "one per container", not a global access point; they are different things.
 - **When it is acceptable**: something that truly must be unique, is used everywhere, and holds no state that would affect tests. The most common Python form is **one module-level instance**: a module is executed once on first import (later imports get it from `sys.modules`), so `config = load_config()` in a module is already unique, and the dependency at least shows up in an `import`. `logging.getLogger(name)` is another example: the same name always returns the same logger.
-- **Note**: the Palace's `CreationalPatterns - Singleton.py` returns the same instance from `__new__`, a common Python idiom with two details to know. First, `__init__` still runs on every `Singleton()` call, so if `__init__` resets fields, the second call wipes the state. Second, another thread can slip in between the `_instance is None` check and the assignment, so it needs a lock under multithreading.
+- **Note**: the Singleton in my notes returns the same instance from `__new__`, a common Python idiom with two details to know. First, `__init__` still runs on every `Singleton()` call, so if `__init__` resets fields, the second call wipes the state. Second, another thread can slip in between the `_instance is None` check and the assignment, so it needs a lock under multithreading.
 
 ## Object Pool
 
@@ -104,7 +104,7 @@ Not one of the GoF 23, but very common wherever resources are involved.
 - **Intent**: reuse a set of objects that are expensive to create, instead of throwing each away after use and building a new one next time.
 - **Use when**: database connections, threads, large buffers, the bullets and particles a game spawns and discards in bulk.
 - **Smell it cures**: profiling shows time going into repeatedly creating and destroying the same expensive object; or an external resource has a hard limit (the database allows 100 connections).
-- **When not to**: the objects are cheap (in a garbage-collected language a hand-written pool is often slower than plain allocation, and adds "forgot to release" bugs). Most of the time the pool should come from a library: database drivers, SQLAlchemy's engine and HTTP client sessions all pool connections; your job is to set the limits, not to write one.
+- **When not to**: the objects are cheap. In a garbage-collected language allocating a small object is already cheap, and a hand-written pool adds "forgot to release" bugs; when games pool bullets and particles, the reason is usually avoiding GC pauses, not allocation speed. Don't do it before measuring. Most of the time the pool should come from a library: database drivers, SQLAlchemy's engine and HTTP client sessions all pool connections; your job is to set the limits, not to write one.
 - **Note**: two bugs everyone hits. **Forgetting to release**: always wrap use in `try/finally` or a context manager (the Palace's `ObjectPoolPattern.py` shows acquire and release; in real use the release belongs in `finally`). **Dirty objects**: reset state before returning an object (a connection with an open transaction, a buffer not cleared), or the next user receives the previous user's data.
 
 ## Summary of this episode

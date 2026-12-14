@@ -1,8 +1,8 @@
-這是[壞味道小系列](post:smell-and-debt-tools)的第三篇。前一篇是團隊流程上的習慣；這一篇換到技術這一側：比較進階的語法、架構，以及被錯用的設計模式。
+這是壞味道系列的最後一篇。系列開篇[壞味道與負面寫法](post:smell-and-debt-tools)講怎麼看到壞味道、刻意的債和爛程式怎麼分，[團隊裡常見的幾種習慣](post:smell-2-team-habits)講工作流程；這一篇換到技術這一側：比較進階的語法、架構，以及被錯用的設計模式。
 
-這類負面寫法有一個特別的地方：它們往往不是不懂才寫出來的，而是**懂了、想用上**才寫出來的。設計模式本身沒有問題（我在[設計模式的專欄](post:col-dpp-1-three-levels)寫過它們為什麼存在），問題在於用的時機。每個模式都是一層間接（也是一種耦合），用有彈性的封裝讓呼叫端少知道一些資訊（例如具體用的是哪個類別）。所以只有那些資訊之後真的會變（更準確地說，真的有這種彈性的需求），這層間接才划算。
+這類負面寫法有一個特別的地方：它們往往不是不懂才寫出來的，而是**懂了、想用上**才寫出來的。設計模式本身沒有問題，問題在用的時機。每用一個模式，就像在呼叫端和實作之間多放一個轉手的人：呼叫端可以少知道一些事，例如具體用的是哪個類別（模式為什麼存在，我在設計模式系列的開篇[三種「做完」](post:col-dpp-1-three-levels)寫過）。只有那些事之後真的會變，多一個轉手的人才划算。
 
-下面每一項都是同樣的格式：反例、為什麼是負面寫法、什麼情況用才合理、比較簡單的做法。程式片段是通用的小例子，不來自任何特定專案。
+程式片段是通用的小例子，不來自任何特定專案；第 4、7 項用 C#（依賴注入在 ASP.NET Core 是內建慣例），其餘用 Python。
 
 ## 1. 只有一種實作，卻加了 Factory 和 Strategy
 
@@ -18,7 +18,7 @@ class CsvExporter(Exporter):
     def export(self, rows): ...
 ```
 
-**為什麼是負面寫法**：它為一個還不存在的需求付了三層成本：多一個類別、多一個間接層、多一個要追的呼叫路徑。讀的人要先搞懂抽象，才發現背後只有一個東西。
+**為什麼是負面寫法**：它為一個還不存在的需求付了三層成本：多一個類別、多一個間接層、多一個要追的呼叫路徑。讀的人要先搞懂抽象，才發現背後只有一個東西。`Exporter` 就是一個 Strategy 介面，背後也只有一個實作。
 
 **什麼時候合理**：已經有兩種以上實作，而且選擇是在執行時由資料決定（例如使用者選格式）。
 
@@ -39,7 +39,7 @@ def export(kind, rows):
     return exporter(rows)
 ```
 
-新增格式只是在字典裡多一行。等到每種格式都需要自己的設定、狀態或生命週期，才值得換成類別。
+新增格式只是在字典裡多一行。字典查函式本身就是一個輕量的 Strategy，只是不用類別；這一項要避免的是用類別去包一個還不存在的選擇。等到每種格式都需要自己的設定、狀態或生命週期，才值得換成類別。
 
 ## 2. 把 Singleton 當全域變數用
 
@@ -116,6 +116,8 @@ student = Account(50_000, student_rate)
 
 ## 4. 一層一層包起來的 interface
 
+下面的 `class UserService(IUserRepository repo)` 是 C# 的主要建構式寫法，括號裡就是建構式的參數。
+
 ```csharp
 public interface IUserService { User? Get(int id); }
 
@@ -143,7 +145,7 @@ public class UserRepository(IUserDao dao) : IUserRepository
 public class UserRepository(DbConnection db)
 {
     public Task<User?> GetAsync(int id) =>
-        db.QuerySingleOrDefaultAsync<User>("SELECT * FROM Users WHERE Id = @id", new { id });
+        db.QuerySingleOrDefaultAsync<User>("SELECT Id, Name, Email FROM Users WHERE Id = @id", new { id });
 }
 
 // 其他地方直接用它，不再包一層 Service 轉手
@@ -154,7 +156,7 @@ public static class ProfilePage
 }
 ```
 
-等測試真的需要換掉資料來源，才從 `UserRepository` 抽出一個介面。那時候介面該有哪些方法，看呼叫端實際用了什麼就知道，不用先猜。
+等測試真的需要換掉資料來源，才從 `UserRepository` 抽出一個介面。呼叫端只有一兩個時，到那時要改的也就是那幾行；介面該有哪些方法，看呼叫端實際用了什麼就知道，不用先猜。
 
 ## 5. 用 event bus 取代簡單的呼叫
 
@@ -190,17 +192,18 @@ def add_points(order): ...
 
 ```python
 def create_order(cart):
-    order = save_order(cart)
-    reserve_stock(order)       # 失敗就整筆失敗
+    with db.transaction():         # 存訂單和扣庫存在同一個交易裡
+        order = save_order(cart)
+        reserve_stock(order)       # 扣不到就丟例外，整筆回滾，訂單不會留下
     try:
-        send_mail(order)       # 失敗不影響訂單，記下來晚點重寄
+        send_mail(order)           # 交易成功之後才寄；失敗不影響訂單，記下來晚點重寄
     except MailError:
         log.warning("mail failed for order %s", order.id)
         retry_queue.add(order.id)
     return order
 ```
 
-訂單建立之後會發生什麼，讀這一個函式就知道；哪一步失敗要擋下、哪一步可以晚點重試，也寫在明處。等到真的有外掛或別的團隊要掛進來，再在流程最後發一個事件，而且只讓它承接不影響訂單成立的事（通知、統計）；核心步驟仍然直接呼叫。
+訂單建立之後會發生什麼，讀這一個函式就知道；哪一步失敗要整筆回滾、哪一步可以晚點重試，也寫在明處。信放在交易之外，是為了不在訂單還可能回滾的時候先把信寄出去。等到真的有外掛或別的團隊要掛進來，再在流程最後發一個事件，而且只讓它承接不影響訂單成立的事（通知、統計）；核心步驟仍然直接呼叫。
 
 ## 6. 過度聰明的語法和 metaprogramming
 
@@ -274,7 +277,7 @@ var connectionString = Environment.GetEnvironmentVariable("DATABASE_URL")
     ?? throw new InvalidOperationException("DATABASE_URL is not set");
 
 await using var db = new SqlConnection(connectionString);
-var orders = new OrderRepository(db);
+var orders = new SqlOrderRepository(db);
 var prices = new PriceCalculator(db);
 var report = new MonthlyReport(orders, prices);
 
@@ -325,19 +328,21 @@ builder.Services.AddScoped<IOrderRepository, SqlOrderRepository>();
 | 6. 過度聰明的語法 | 讀的人和工具都要先解魔法 | 不寫註解看得懂嗎？ | 顯式程式碼、語言內建機制 |
 | 7. 什麼都注入 | 過大的類別不再痛，依賴看不見 | 自己 `new` 起來會痛嗎？ | 手動組裝，或拆小類別 |
 
-七項其實是兩種錯，最後落在同一個結果上。
+回頭看這七項，大致分成兩類。
 
-**第一種是抽象先於需求**（1、3、4、7）：為了「以後可能會變」，先加了類別、層級和介面，而那個以後常常沒有來。
+**第一類是抽象先於需求**（1、3、4、7）：為了「以後可能會變」，先加了類別、層級和介面，而那個以後常常沒有來。下面這張圖由下往上是直接呼叫、字典、介面加類別、DI container，每往上一階，都要有一個已經出現的需求當理由。
 
 [![抽象先於需求：每往上一階都要有訊號，不是「以後可能會變」](assets/posts/smell-3-pattern-misuse/ink-abstraction-ladder.zh.svg)](assets/posts/smell-3-pattern-misuse/ink-abstraction-ladder.zh.svg)
 
-**第二種是把該看得見的東西藏起來**（2、5、6）：狀態藏進 Singleton、流程藏進事件、規則藏進 metaprogramming。程式變短了、看起來更鬆耦合，但它依賴什麼、接下來會發生什麼、欄位從哪裡來，都從程式碼裡消失了。
+**第二類是把該看得見的東西藏起來**（2、5、6；第 7 項兩類都有：介面是過早的抽象，container 把依賴藏起來）：狀態藏進 Singleton、流程藏進事件、規則藏進 metaprogramming。程式變短了、看起來更鬆耦合，但它依賴什麼、接下來會發生什麼、欄位從哪裡來，都從程式碼裡消失了。
 
-兩種錯的共同結果是：**讀的人看不見程式真正在做什麼**。每一項的代價，最後都落在下一個打開檔案的人身上：要多跳幾個檔案、多翻一次註冊、多搜一次字串，才知道這一行到底會跑到哪裡。
+兩類的共同結果是讀的人看不見程式真正在做什麼：下一個打開檔案的人要多跳幾個檔案、多翻一次註冊、多搜一次字串，才知道這一行會跑到哪裡。
 
 所以我自己的判斷方式，是在加任何一層之前問兩個問題：
 
 - **這一層換到了什麼？** 現在有幾個真的不同的實作、哪一件事真的會變？答不出來，就先寫直接的版本，等第二個需求出現，形狀自己會浮出來。
 - **它藏起了什麼？** 加了之後，讀的人還看不看得到依賴、流程和失敗處理？如果看不到，就要有一個夠好的理由，例如外掛真的需要鬆耦合，或框架本來就這樣管理。
 
-這也跟系列開頭講的刻意技術債連得起來：直接的版本，是一筆讀得懂、有界線的簡化，之後真的需要時再抽；過早的抽象和藏起來的流程，則是還沒有人要用、卻已經每個人都在付的複雜度。
+這也跟系列開篇講的刻意技術債連得起來：直接的版本，是一筆讀得懂、有界線的簡化，之後真的需要時再抽；過早的抽象和藏起來的流程，則是還沒有人要用、卻已經每個人都在付的複雜度。
+
+三篇合起來看同一件事：開篇用工具找出哪裡在變味，團隊習慣那篇看味道怎麼從流程長出來，這一篇看寫法用過頭的樣子。標準都一樣：一個簡化或一層抽象，有沒有人看過、選過、寫下理由，讀的人還看不看得見它在做什麼。

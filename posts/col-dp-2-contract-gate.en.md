@@ -2,7 +2,7 @@ On a report line, the files people back-fill by hand and the files external prog
 
 This post is about the lock I put on every input port: the data-contract gate. How a lock is declared, how levels are assigned, what a person can do when it fails, and how a feature author's own checks plug in.
 
-Background for anyone who has not read the earlier posts: I am a research assistant in a lab at National Taiwan University. From July 2026 I turned a set of hand-relayed report scripts into an internal research data platform, single machine, no CI, with most of the code written by AI coding agents and the rules and acceptance mine. The rule of [the previous post](post:col-dp-1-workflow) was "nodes exchange files only"; it made the line connect, and it put "is the file that came across right" on the table.
+Background for anyone who has not read the earlier posts: this is the internal platform I built as a research assistant in a lab at National Taiwan University, turning a hand-relayed report line into workflows on a web page, on one machine with no CI, much of the code written by AI coding agents and the rules and acceptance mine. The rule of [the previous post](post:col-dp-1-workflow) was "nodes exchange files only"; it made the line connect, and it put "is the file that came across right" on the table.
 
 ## The problem
 
@@ -12,7 +12,7 @@ What has to be stopped is not "the program has a bug" but "what the upstream ste
 - The later it is found, the more it costs. Raising after the downstream has computed everything, versus never letting it start, differs by the whole wasted stretch.
 - Blocking wrongly costs more than missing. Once the gate stops a file that was in fact correct, nobody trusts it again, and people start routing around the whole workflow.
 
-The third point drove almost every design decision that follows.
+The third point is my judgement at design time, never measured; almost every design decision that follows comes from it.
 
 ## What was mine to decide
 
@@ -24,7 +24,7 @@ The third point drove almost every design decision that follows.
 
 I took the third, and set one discipline for clauses: check only what the downstream program really reads, and be able to point at the line. The gate does not know how many rows this period should have; it only knows "N rows went out to be filled in, N should come back". Invented rules block the whole line the day the data changes legitimately: an export gains a column, a school renames itself, this period happens to lack one field. None of those is an error.
 
-Not mine to decide this time: the content of each clause is written by whoever owns that feature; I set the shape and the levels. "Lock all three new features first and audit them one by one later" was the project lead's decision (below). The checkers and the screens were mostly implemented by agents.
+The content of each clause is written by whoever owns that feature and is not mine; I set the shape and the levels. "Lock all three new features first and audit them one by one later" was the project lead's decision (below). The checkers and the screens were mostly implemented by agents.
 
 ## What I did
 
@@ -47,7 +47,7 @@ The level is written on the clause, not on the checker: the same check should bl
 
 [![The data-contract gate on an input port: clauses, checkers, three levels and five outcomes](assets/posts/col-dp-2-contract-gate/gate.en.svg)](assets/posts/col-dp-2-contract-gate/gate.en.svg)
 
-A lock reads like this (a rewritten generic example):
+A lock reads like this (a rewritten generic example). Of the three rules only "the name column may not be empty" blocks the file, because the downstream reads that column on its first line; the other two only warn:
 
 ```python
 GateSpec("g_list", "Is this list readable?", checks=(
@@ -59,8 +59,6 @@ GateSpec("g_list", "Is this list readable?", checks=(
         level="warn", why="this step only fills columns; rows in must equal rows out"),
 ))
 ```
-
-Only one of the three blocks. The fewer clauses that block, the more each one has to stand up.
 
 Checkers are programs too and can fail. When one raises, the gate neither quietly passes nor pretends it is a data error: the exception becomes a visible red gate whose message says "this is the checker's problem, not the data's". The clerk who sees red needs to know whether to call the person who delivered the file, or me.
 
@@ -97,21 +95,20 @@ ensures("enriched_file", same_row_count)  # what my output guarantees
 
 The same function is used in four places with an identical verdict: the author's own pytest, the author running the feature in a local console, the feature running alone on the platform, and the workflow's lock. The last is the point: at registration, the upstream's `ensures` and the downstream's `requires` are merged automatically into the same lock, so whoever writes a feature need not understand workflows. For a node started by a workflow, the contract on the worker side only verifies and does not block, because the lock has already judged once.
 
-One more kind of clause has a non-constant expectation: "which schools this time" is what the user picked in the ① setup form. In early October I tried letting a clause say "the expected value comes from this field of ① setup", resolved to this run's value the moment the lock runs; change the setup and the lock rechecks. The next day, once feature contracts were connected, most of those clauses on that report line were replaced by the features' own contracts, since a clause was reading the very parameter that the setup field holds. The mechanism is now used in one place, kept because only the flow knows that "these two steps' parameters are the same set".
+In early October I also tried a kind of clause whose expected value comes from what the user picked in the form (the ① setup tab); the next day, once feature contracts were connected, it was mostly replaced, and it survives in one place.
 
 ## How far it is verified
 
 - The 15 checkers are counted from the registration lines at the end of the file. Contract clause functions living in production features and shared by tests and the platform: 26, across 6 files; another 5 in the SDK's examples and skeleton (searched for `^@clause`, then classified file by file).
 - A `block` clause without a `why` is caught by the validation script; that is a programmatic check, not a verbal agreement.
 - The two screenshots above are a demonstration flow on synthetic data, not a real report flow.
-- Not verified: how many real errors the gate has stopped and how many times it blocked wrongly; I have no statistic I can cite. "Block wrongly once and nobody trusts it" is a design judgement, not a measurement. Whether `warn` becomes a yellow light nobody reads, and whether anyone reads it, there is no data. Whether three levels are fine-grained enough will take more flows.
+- Not verified: how many real errors the gate has stopped and how many times it blocked wrongly; I have no statistic I can cite, so "block wrongly once and nobody trusts it" is still an assumption. Whether `warn` becomes a yellow light nobody reads, and whether anyone reads it, there is no data. Whether three levels are fine-grained enough will take more flows.
 
 ## Costs and what is not done
 
 - Some conservation clauses currently only warn, not block.
 - The checkers live in the workflow layer; a feature run on its own cannot use them, except for its own contracts.
 - The file specification on the reference page and the clauses on the gate are still two declarations and can drift apart.
-- "Expected value from ① setup" was tried, mostly superseded by a better approach, and survives in one place.
 - The other line of defence is the golden-sample regression comparison ([the golden parity post](post:col-dp-9-parity)); it can only prove "unchanged", not "right in the first place".
 
 ## Next

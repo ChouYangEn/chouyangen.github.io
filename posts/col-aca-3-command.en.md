@@ -19,7 +19,7 @@ Background first. ACA is the Tkinter desktop tool I wrote in the lab in 2025 to 
 
 Why this was wanted is documented nowhere in the repository. The most likely motive: the same flow took seven or eight clicks every time, and I wanted it replayable 【inferred】.
 
-The scale of that week is on the progress deck of 19 August: three phases adding up to 4,848 lines, annotated "record broken"; `git log -- src/hyper_framework/api` shows 48 commits, 39 of them in that week. After it was wired into the product, `api/` was touched by only four more commits. Those two numbers are the control group for the "STOP" section below.
+The scale of that week is on the progress deck of 19 August: three phases adding up to 4,848 lines, annotated "record broken"; `git log -- src/hyper_framework/api` shows 48 commits, 39 of them in that week. After it was wired into the product, `api/` was touched by only four more commits. Written fast, wired in little: those two numbers are the control group for the "STOP" section below.
 
 ## What was mine to decide
 
@@ -30,7 +30,7 @@ The scale of that week is on the progress deck of 19 August: three phases adding
 | Extract a service layer first: pull module logic out of the windows into pure functions, and let scripts call the functions | The right direction. But the module logic was glued to the screens at the time and would not come loose |
 | JSON scripts plus Command, Simple Factory, Service Locator and a runner polling with `app.after` | Work can start while the logic is still glued to the screen; the cost is a framework finished before any screen is connected |
 
-I took the fourth. The comparison is Command plus Factory plus Service Locator against service layer plus function list plus direct calls: the former can start now, the latter has to pay down debt first.
+I took the fourth (a Service Locator is a register that finds objects by name; here it registers widgets). The comparison is Command plus Factory plus Service Locator against service layer plus function list plus direct calls: the former can start now, the latter has to pay down debt first.
 
 Not mine: ACA runs only on Windows and must be packaged as a single executable, the hard requirement from the first post, so pop-ups are closed through `win32gui` and packaging needs `multiprocessing.freeze_support()`; Windows `multiprocessing` spawns child processes, so the target must be a module-level picklable object, which is why every async command's target is a `@staticmethod`, a platform constraint rather than a style choice; Tkinter forbids touching widgets from another thread, and that rule shaped the runner.
 
@@ -71,13 +71,13 @@ A script can call the sixteen kinds registered in `_COMMANDS_MAP`, in three grou
 
 The usual way is a background thread running the script, hopping back to the main thread with `after_idle` whenever it touches a widget. Mine schedules the whole flow with `app.after`: `RUN` mode spaces commands 10 ms apart, `DISPLAY` mode 500 ms so a person can watch the screen move; every kind of waiting (is the child process alive, is the widget enabled, has the event arrived) re-schedules itself every 100 ms.
 
-The two differ in how they fail. A background thread that forgets to hop back shows up as an intermittent `RuntimeError: main thread is not in main loop` or a screen that silently stops updating, only under some timings; an `after` chain fails deterministically, one callback raising stops at that step and fires `CommandAutomationError`. The cost is that every kind of wait becomes a small state machine that re-schedules itself, and `_run_next_command` has three `after` exits in one method (10, 500 and 100 ms), harder to read than one `for` loop.
+The two differ in how they fail. A background thread that forgets to hop back shows up as an intermittent `RuntimeError: main thread is not in main loop` or a screen that silently stops updating, only under some timings; an `after` chain fails deterministically, one callback raising stops at that step and fires `CommandAutomationError`; that holds for the synchronous and polling commands, while for the five subprocess commands the main loop does not decide when they end. The cost is that every kind of wait becomes a small state machine that re-schedules itself, and `_run_next_command` has three `after` exits in one method (10, 500 and 100 ms), harder to read than one `for` loop.
 
 ## How far it is verified
 
 - The framework runs: the five demo Toplevels under `api/tests/` can all be driven by a script, and scripts load three ways (command-line path, built-in default, file dialog).
 - After wiring it into ACA I ran one `git grep`: the main window builds a `WidgetManager` only when `ON_AUTO_MODE` is true, and registers a single name, `"root"`; no Toplevel in ACA's production code inherits the automatable base `AutoCommandToplevelBase`, module D's window inherits `tk.Toplevel`; the event that `wait_for_event_triggered` waits for is fired nowhere in production, only by one test script.
-- So "connectable" and "connected" are two different things: the framework is 100% complete and 0% useful to the product. ACA's own buttons have no names, so a script has nothing to grab. That STOP is the moment I saw it: making it useful meant going back and turning every module window into a registrable base, while the simpler way (extract a service layer first) was already in view. The branch merged into `dev` a week later and was not touched again.
+- ACA's own buttons have no names, so a script has nothing to grab. So "connectable" and "connected" are two different things: the framework is 100% complete and 0% useful to the product. That STOP is the moment I saw it: making it useful meant going back and turning every module window into a registrable base, while the simpler way (extract a service layer first) was already in view. The branch merged into `dev` a week later and was not touched again. What I do now is in the last section: extract a service layer first, and name widgets on the day the screen is written.
 - Not verified: cross-platform (it cannot; `FindToplevel` and pop-up closing go through `win32gui`, though the framework layer need not have been bound); whether any non-programmer would write JSON scripts (no record); `add_task(is_urgent=True)`, the cut-in, is used by only two handlers, which insert an `insert_text` after a login or file write to put a message into the on-screen log box.
 
 ## Costs and what is not done
@@ -85,7 +85,7 @@ The two differ in how they fail. A background thread that forgets to hop back sh
 - Waiting three seconds spawns two processes: `WaitSecondCommand` starts a `Process` to `time.sleep` and a `Manager()` just for one shared dict. `app.after(3000, …)` is one line; the same pattern is copied into `login`, `generate_file` and `find_toplevel`.
 - Demo code lives in production modules: `LoginCommand`'s child process hard-codes test credentials, `GenerateFileCommand` writes a string to a file, `AuthManager` opens a `multiprocessing.Pool(4)` at construction that nothing uses.
 - Private state leaks: the two polling commands set `self._runner._is_waiting = True` and call `_run_next_command()` directly; the runner should offer `wait_until(predicate, timeout)`.
-- `events/UIEvents.py` imports `ICommand` for a type annotation, so events and api import each other, one of the reverse edges on the dependency graph in [post 1](post:col-aca-1-why).
+- `events/UIEvents.py` imports `ICommand` for a type annotation, so events and api import each other, one of the reverse edges on the dependency graph in [the opening post](post:col-aca-1-why).
 - Finding a Toplevel detours through Win32: both sides are in the same process, and `app.winfo_children()` would do.
 - No undo, no macros; of Command's four selling points, one and a half are used.
 - Today I would extract the service layer first. Module D already has a function that never touches the screen, `main_outer_caller(df1, df2, config, …)`; scripts call it and the screen is just another caller. For the part that truly needs to drive the screen (regression tests), keep JSON and the naming, drop `multiprocessing`, and name widgets on the first day a screen is written.

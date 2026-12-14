@@ -1,14 +1,14 @@
-先講會讓人失望的事：這三個套件裡沒有一行 OAuth。沒有 PKCE，沒有 device code，沒有刷新 token 的程式，也沒有任何一行去呼叫 Anthropic、OpenAI 或 GitHub 的 HTTP 端點。
+我每個月已經在付 Claude、ChatGPT、Copilot 的訂閱。這三個套件讓我的程式透過電腦上已登入的官方命令列工具送出問題，走的是訂閱，不必再為輕量的工作另付 API 金鑰的錢。
 
-標題寫「訂閱當 API」，實際做的是用 `subprocess` 跑我自己電腦上已登入的官方命令列工具，包成一個 `ask()`。這篇講為什麼選這條路、做到什麼程度、哪些沒驗過。
+做法要先講清楚：套件裡沒有一行 OAuth（各家讓第三方程式代你登入的標準流程），沒有刷新 token 的程式，也沒有任何一行去呼叫 Anthropic、OpenAI 或 GitHub 的 HTTP 端點；它們只是用 `subprocess` 跑官方 CLI，包成一個 `ask()`。這篇講為什麼選這條路、做到什麼程度：Claude 那支在我機器上跑過，另外兩支只照文件寫，還沒在真的 CLI 上跑過。
 
-先交代背景。[上一篇](post:col-ai-1-sdk)的 SDK 把多家 LLM 收成一套，預設來源是 API 金鑰，按量計費。這篇是它的一類來源：三個套件 [ClaudeLogin](https://github.com/ChouYangEn/ClaudeLogin)（套件名 `claude_subscription`）、[ChatGPTLogin](https://github.com/ChouYangEn/ChatGPTLogin)、[GithubCopilotLogin](https://github.com/ChouYangEn/GithubCopilotLogin)，各驅動一家的官方 CLI：Claude Code、Codex CLI、Copilot CLI。用的人只有我。三個 repo 的 commit 幾乎都帶 AI 協作署名：實作由 AI coding agent 進行，界線畫在哪、哪些事不做、哪些要照實標「沒驗證」，是我的決定。
+[上一篇](post:col-ai-1-sdk)的 SDK 把多家 LLM 收成一套，預設來源是 API 金鑰，按量計費。這篇是它的一類來源：三個套件 [ClaudeLogin](https://github.com/ChouYangEn/ClaudeLogin)（套件名 `claude_subscription`）、[ChatGPTLogin](https://github.com/ChouYangEn/ChatGPTLogin)、[GithubCopilotLogin](https://github.com/ChouYangEn/GithubCopilotLogin)，各驅動一家的官方 CLI：Claude Code、Codex CLI、Copilot CLI。用的人只有我。三個 repo 的 commit 幾乎都帶 AI 協作署名：實作由 AI coding agent 進行，界線畫在哪、哪些事不做、哪些要照實標「沒驗證」，是我的決定。
 
 ## 問題
 
-我每個月已經在付 Claude、ChatGPT、Copilot 的訂閱。對「整理一小段文字」「回一句話」這種輕量的事，再付一次 API 金鑰的錢有點可惜。各家陸續推出了裝在本機、用我的帳號登入、有非互動模式的命令列工具，讓這件事變得可行。
+對「整理一小段文字」「回一句話」這種輕量的事，已經付了訂閱還要再付一次 API 金鑰的錢有點可惜。各家陸續推出了裝在本機、用我的帳號登入、有非互動模式的命令列工具，讓這件事變得可行。
 
-三個套件的時間不整齊。ClaudeLogin 2026 年 6 月開始，56 個 commit，單一檔案 1,741 行；另外兩支同年 11 月同一天開，各 14 個 commit、三百多行；同月底三者對齊成同一組介面（`ask()`、同名的錯誤類別、一張 `CAPABILITIES` 能力表），同一天接進 SDK 的 `remote/subscription/*`。
+ClaudeLogin 2026 年 6 月開始，是三支裡最大的一支；另外兩支同年 11 月才開，同月底三者對齊成同一組介面（`ask()`、同名的錯誤類別、一張 `CAPABILITIES` 能力表），接進 SDK 的 `remote/subscription/*`。
 
 ## 我決定的範圍
 
@@ -65,7 +65,7 @@ Claude 這一支在我的機器上跑過，花費也量過（單次呼叫、haik
 | 給了 `acceptEdits`：寫檔成功 | US$0.024 |
 | 接續同一場對話的第二輪 | 第一輪的 8.5 倍（每輪重送完整歷史） |
 
-失敗的那一次比成功的還貴；開了工具是純文字的 15 到 45 倍，所以工具預設關。
+失敗的那一次比成功的還貴；開了工具是純文字的約 9 到 47 倍（讀一個檔約 9 倍、寫檔被擋約 47 倍），所以工具預設關。
 
 - 離線測試：Codex 24 個、Copilot 19 個，用假的執行器，全過；Claude 那支另有離線的契約測試。
 - 額度用完會丟出專門的錯誤，Claude 那邊帶著重置時間的原文字串；官方只給時刻，所以「還要等幾秒」那個欄位目前一律是空的。
@@ -80,7 +80,7 @@ Claude 這一支在我的機器上跑過，花費也量過（單次呼叫、haik
 - 三個 README 都有同一段聲明：不推薦拿個人訂閱服務別人、轉售或共用；程式技術上不擋任何用法，但沒被擋不代表服務商允許。這是文件上的聲明，不是程式強制。
 - 合不合規我不能替讀者回答。設計上的立場是：請求一律由官方程式送出、我不持有憑證、不服務他人、保持低頻；要給很多人用，每個人自備 API 金鑰最沒爭議。
 
-還有一個我自己的矛盾。我在 ClaudeLogin 的說明寫「抽出訂閱的 OAuth token 自己打 API 是明確禁止的」，那個 repo 也確實沒這樣做；但下一篇的 ClaudeTimerResetter 有一個檔案讀 `CLAUDE_CODE_OAUTH_TOKEN` 或 Claude Code 的憑證檔，取出 access token 對一支用量端點發 GET。那支端點只回用量視窗、不經過模型、不計費，是 Claude Code 自己 `/usage` 指令用的同一支，但不是公開文件化的 API。「唯讀、不經過模型」是技術描述，不等於條款允許；我沒有在任何 repo 寫下為什麼認為它在界線內，照我自己的標準這是未解。
+「不碰憑證」這條界線，在我自己的另一個專案裡有一個例外：下一篇的計時器會讀訂閱憑證去查用量。那是什麼、跟這裡的說法怎麼衝突，在下一篇那個機制旁邊一起講。
 
 ## 下一篇
 

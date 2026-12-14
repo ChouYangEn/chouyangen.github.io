@@ -10,15 +10,15 @@
         "en": "Putting My Own Model on the Wire: What the Tunnel, the Encryption and the Relay Each Buy"
       },
       "summary": {
-        "zh": "SYNOX 的 agent 迴圈很吃我的 Claude 訂閱用量，所以我把自己 GPU 上的模型開給外面用。記下三層設計各自換到什麼、付了什麼，以及資源有限時怎麼部署。",
-        "en": "SYNOX's agent loop burns through my Claude subscription, so I opened the model on my own GPU to outside users. What each of the three layers buys, what it costs, and how to deploy when resources are limited."
+        "zh": "我寫的 AI 助理 SYNOX 很吃 Claude 訂閱用量，所以把自己 GPU 上的模型開給外面用：不開 port 的通道、每把 key 限量排隊的閘道、可選的端對端加密中繼。記下三層各換到什麼、付了什麼、驗到哪裡；省了多少用量這篇沒有數字。",
+        "en": "SYNOX, the AI assistant I wrote, burns through my Claude subscription, so I opened the model on my own GPU to outside users: a tunnel with no open ports, a gateway with per-key limits and a queue, and an optional end-to-end encrypted relay. What each layer buys, what it costs, how far it is verified; the post has no numbers on usage saved."
       },
       "date": "2026-12-07",
       "updated": "2026-12-14",
       "topics": ["ai"],
       "tags": ["local LLM", "security", "ADR"],
       "langs": ["zh", "en"],
-      "refs": { "projects": ["llm-gateway", "synox"], "posts": [] },
+      "refs": { "projects": ["llm-gateway", "synox"], "posts": ["lab-server-rebuild", "server-setup-notes"] },
       "series": { "id": "servers-and-services", "order": 2 },
       "adr": {
         "context": {
@@ -82,8 +82,8 @@
         "en": "One Supervising Session, Many Agents: What This Site's Git History Looks Like"
       },
       "summary": {
-        "zh": "一個主 session 加上子 agent 和雲端 session 同時做，每個一條分支或 worktree。用這個網站自己的 git 歷史當證據：318 個 commit、92 次合併、79 個分支名稱、一個晚上的真實分支圖，以及十一條管理規矩各自在歷史裡的樣子。",
-        "en": "One supervising session plus sub-agents and cloud sessions working in parallel, one branch or worktree each. The evidence is this site's own git history: 318 commits, 92 merges, 79 branch names, a real branch graph of one evening, and eleven management rules with what each looks like in the history."
+        "zh": "一個主 session 加子 agent 和雲端 session 同時做，各一條分支。用這個網站公開的 git 歷史當證據：318 個 commit、92 次合併裡 13 次要人手解衝突、一個晚上的分支圖，以及七條規矩在歷史裡的樣子。",
+        "en": "A supervising session plus sub-agents and cloud sessions working in parallel, one branch each. The evidence is this site's public git history: 318 commits, 13 of 92 merges needing a hand-resolved conflict, one evening's branch graph, and seven rules as they appear in the history."
       },
       "date": "2026-12-07",
       "updated": null,
@@ -106,8 +106,8 @@
         "en": "One Worktree per Agent: Keeping Parallel Agents from Colliding"
       },
       "summary": {
-        "zh": "讓好幾個 coding agent 同時改同一個專案之後，我學到的事：隔離比協調便宜、派工說明要自給自足、合併是人的決定。",
-        "en": "What I learned from letting several coding agents work on one project at once: isolation is cheaper than coordination, briefs must stand on their own, and merging stays a human decision."
+        "zh": "讓好幾個 coding agent 同時改同一個專案之後，我學到的事：用隔離取代協調、派工說明要自給自足、合併是人的決定。",
+        "en": "What I learned from letting several coding agents work on one project at once: isolation instead of coordination, briefs must stand on their own, and merging stays a human decision."
       },
       "date": "2026-12-07",
       "updated": "2026-12-14",
@@ -168,8 +168,8 @@
       "status": "published",
       "title": { "zh": "閘門比 agent 數量重要", "en": "Gates Matter More Than Agent Count" },
       "summary": {
-        "zh": "多開 agent 會多出產出，不會多出信心。測試基準、驗收清單、「沒全過不准合併」，以及 pass^k 為什麼讓我不再相信只過一次的檢查。",
-        "en": "More agents add output, not confidence. Baselines, acceptance checklists, \"not all green, not merged\", and why pass^k made me stop trusting a check that passed once."
+        "zh": "多開 agent 會多出產出，不會多出信心。開工前的基準、驗收清單、比基準多一個紅就不合併；pass^k 為什麼讓我不再相信只過一次的檢查；以及閘門回答不了的事：改出來的東西對不對。",
+        "en": "More agents add output, not confidence. A baseline before the work, an acceptance checklist, no merge if anything is redder than the baseline; why pass^k made me stop trusting a check that passed once; and what a gate cannot answer: whether what was built is right."
       },
       "date": "2026-12-07",
       "updated": "2026-12-14",
@@ -211,8 +211,8 @@
         "en": "Bad Smells and Negative Patterns: Deliberate Debt Is Still Not Terrible Code"
       },
       "summary": {
-        "zh": "先垂直再水平，前提是看得到壞味道。這篇是小系列的開頭：整理實務上常遇到的壞味道與負面寫法、四種訊號各自會誤導的地方，並說明刻意留下的技術債也不該是爛到極點的程式，以及我目前用來分辨的幾個問題。",
-        "en": "Vertical first, then horizontal assumes you can see the smells. This opens a small series: the bad smells and negative patterns common in practice, where each of four kinds of signal tends to mislead, and why debt left on purpose should not be terrible code, with the questions I currently use to tell them apart."
+        "zh": "「先垂直再水平」和「刻意留債」都假設你看得到哪裡在變味。系列開篇：常見的壞味道、四種工具訊號各自怎麼誤導（只在自己網站的 repo 跑過，沒附結果），以及分辨刻意的技術債和爛程式的六個問題。",
+        "en": "\"Vertical first, then horizontal\" and \"deliberate debt\" both assume you can see where code is starting to smell. The series opener: common smells, how four kinds of tool signal mislead (run only on this site's own repository, results not included), and six questions for telling deliberate debt from bad code."
       },
       "date": "2026-12-09",
       "updated": "2026-12-14",
@@ -411,15 +411,15 @@
         "en": "How to write the manual for the next person: six stages, one script with five modes, verify before you move on"
       },
       "summary": {
-        "zh": "三本操作手冊 56＋15＋12 頁，讀者是沒看過這台機器的下一個人。六階段重架每一階段先驗再走、防火牆與代理先各自驗再合驗；一支維運腳本五個模式，備份要有完成標記、還原七階段 fail-stop；測試服每樣東西各兩份；專用唯讀帳號加權杖；定期檢查表與刻意留白的【待填】。沒實測的 26 頁照實標。",
-        "en": "Three operating manuals, 56 + 15 + 12 pages, written for the next person who has never seen the machine. A six-stage rebuild verified stage by stage, with firewall and proxy verified separately then together; one ops script with five modes, backups with a completion marker, a seven-stage fail-stop restore; a test instance with two of everything; a dedicated read-only account plus a token; a periodic checklist and blanks left on purpose. The 26 untested pages are labelled as such."
+        "zh": "三本操作手冊 56＋15＋12 頁，給沒看過這台機器的下一個人。第 0 階段備份加六個階段、每階段先驗再走，順序與自動重架工具不同；一支 673 行腳本五個模式，備份有完成標記、還原七階段 fail-stop；測試服、檢查表與【待填】。沒實測的 26 頁照實標。",
+        "en": "Three operating manuals, 56 + 15 + 12 pages, for the next person who has never seen the machine. Stage 0 backup plus six stages, each verified before the next, ordered differently from the automatic rebuild tool; one 673-line script with five modes, backups with a completion marker, a seven-stage fail-stop restore; a test instance, a checklist and blanks left on purpose. The 26 untested pages are labelled as such."
       },
       "date": "2026-12-04",
       "updated": "2026-12-14",
       "topics": ["platforms"],
       "tags": ["infrastructure", "handoff", "operations", "PowerShell"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["lab-server-rebuild"] },
+      "refs": { "projects": [], "posts": ["lab-server-rebuild", "col-dp-3-plugin-sdk"] },
       "series": { "id": "servers-and-services", "order": 3 }
     },
     {
@@ -474,8 +474,8 @@
         "en": "The starting point: an SDK that folds every LLM API into one"
       },
       "summary": {
-        "zh": "從「少寫三種呼叫方式」開始，十一個月後才發現難的不是統一成功的格式，而是分清楚失敗的意義：同樣是 429，只有一種該換來源。",
-        "en": "It began as \"write three call styles once\". Eleven months later the hard part turned out to be not the format of success but the meaning of failure: two kinds of 429, and only one of them means \"switch source\"."
+        "zh": "系列起點：2026 年五個自用專案依序是 SDK、訂閱登入、額度計時器、harness 實驗與收尾回顧。這篇把三家 LLM API 收成一套，難處是替失敗分類：同樣是 HTTP 429，只有額度用完該換來源。分法靠比對錯誤文字，只有離線測試，還沒對真服務驗證。",
+        "en": "Where the series starts: five personal projects from 2026, an SDK, subscription sign-ins, a quota timer, a harness experiment and a look back. This one folds three LLM APIs into one, and the hard part is classifying failure: of two kinds of HTTP 429, only quota exhaustion means switching source. The classification matches error text and has offline tests only, not real services."
       },
       "date": "2026-12-07",
       "updated": "2026-12-14",
@@ -559,8 +559,8 @@
         "en": "Subscriptions as an API: borrowing the official CLIs' sign-in for Claude, ChatGPT and Copilot"
       },
       "summary": {
-        "zh": "三個套件裡沒有一行 OAuth：它們用 subprocess 驅動已登入的官方命令列工具。這篇講為什麼選這條路、兩支沒在真的 CLI 上驗證過，以及我自己一個還沒交代的矛盾。",
-        "en": "There is not one line of OAuth in the three packages: they drive the already signed-in official CLIs through subprocess. Why that route, why two of them were never verified against the real CLI, and one contradiction of my own that is still unaccounted for."
+        "zh": "已經在付三家訂閱，輕量工作不想再付 API 金鑰的錢。三個套件沒有一行 OAuth，只用 subprocess 驅動已登入的官方 CLI。Claude 那支在本機跑過並量了花費（開工具貴約 9 到 47 倍，所以預設關）；另外兩支只照文件寫，沒在真的 CLI 上跑過。",
+        "en": "The subscriptions are already paid for, so light work should not need a separately billed API key. The three packages contain no OAuth; they drive the signed-in official CLIs through subprocess. The Claude one has run locally with measured costs (tools on cost about 9 to 47 times more, so they are off by default); the other two were written from the docs and never run against the real CLIs."
       },
       "date": "2026-12-07",
       "updated": "2026-12-14",
@@ -647,12 +647,12 @@
       "kind": "research",
       "status": "published",
       "title": {
-        "zh": "額度用完之後：讓 session 自己接回去",
-        "en": "After the quota runs out: letting a session pick itself back up"
+        "zh": "額度用完之後：到點替我把卡住的對話接回去",
+        "en": "After the quota runs out: resuming a stuck conversation at a time I set"
       },
       "summary": {
-        "zh": "一個從不偵測「額度用完」的接回工具：重置時間只來自用量端點或人。它怎麼排程、哪三次壞過，以及讓它安靜停擺兩三週的兩美分預算上限。",
-        "en": "A resume tool that never detects \"quota exhausted\": the reset time comes only from a usage endpoint or from a person. How it schedules, the three times it broke, and the two-cent budget cap that quietly kept it out of service for two to three weeks."
+        "zh": "一支從不偵測「額度用完」的接回工具：resetter 提早開啟額度視窗，resumer 在人填的時間送出 continue。它怎麼排程、哪三次壞過，以及兩美分的預算上限讓探針每次失敗、有回報卻兩三週沒人看。讀訂閱憑證查用量的立場還沒寫下。",
+        "en": "A resume tool that never detects \"quota exhausted\": the resetter opens the quota window early, and the resumer sends continue at a time a person fills in. How it schedules, the three times it broke, and a two-cent budget cap that made the probe fail every time, reported yet unseen for two to three weeks. My position on reading the subscription credential to query usage is still unwritten."
       },
       "date": "2026-12-07",
       "updated": "2026-12-14",
@@ -734,12 +734,12 @@
       "kind": "research",
       "status": "published",
       "title": {
-        "zh": "少一點機制，夠不夠用：一個刻意不加東西的 Claude Code harness 實驗",
-        "en": "Is less machinery enough? A Claude Code harness experiment that tried not to add any"
+        "zh": "少一點機制，夠不夠用：不需要 DAG，缺的是權限與收尾",
+        "en": "Is less machinery enough? No DAG needed; permissions and wrap-up ran short"
       },
       "summary": {
-        "zh": "拿掉 DAG、registry、排程器，只留範本、git 與一個紀錄資料夾，然後把每一次撞牆寫下來。四週、68 條紀錄之後的答案：拓撲不需要，邊界與收尾需要得比想像多。",
-        "en": "Remove the DAG, the registry and the scheduler; keep templates, git and a folder of records; then write down every wall you hit. The answer after four weeks and 68 entries: topology is not needed, boundaries and wrap-up are needed far more than expected."
+        "zh": "拿掉 DAG、registry、排程器，只留範本、git 與紀錄資料夾，撞牆才加回來。四週、68 條紀錄後的答案：DAG 一次都沒需要過；權限判斷、收尾的 git 步驟、下一步怎麼決定各長成一千六到兩千行，整套四萬兩千行。樣本只有我一個人。",
+        "en": "Remove the DAG, the registry and the scheduler; keep templates, git and a folder of records; add things back only after hitting a wall. The answer after four weeks and 68 entries: a DAG was never needed, while permission judgement, the git steps of wrap-up and deciding the next step each grew to 1,600 to 2,000 lines, forty-two thousand in all. The sample is me alone."
       },
       "date": "2026-12-07",
       "updated": "2026-12-14",
@@ -824,10 +824,13 @@
       "hash": "379ee64",
       "kind": "research",
       "status": "published",
-      "title": { "zh": "收成一套系統：給別人用的工具鏈", "en": "Bringing it together: a toolchain for other people to use" },
+      "title": {
+        "zh": "五個專案放在一起：哪些真的接上了、還欠什麼",
+        "en": "Five projects side by side: what really connects, and what is still owed"
+      },
       "summary": {
-        "zh": "五個專案排在一起像一條工具鏈，但只有一半是真的依賴。這篇分清楚哪些真的接在一起、別人現在能用什麼、這一年留下的七條做法，和還沒還的驗證欠帳。",
-        "en": "Side by side the five projects look like one toolchain, but only half of that is real dependency. What is really connected, what others can use today, seven practices the year left behind, and the verification debt still owed."
+        "zh": "五個專案排在一起像一條工具鏈，只有一半是真的依賴：SDK、登入套件、計時器之間有程式依賴，harness 實驗只承接問題。這篇列出哪些真的接上、目前公開到什麼程度（用的人仍只有我）、留下的三條做法，和還沒還的驗證欠帳。",
+        "en": "Side by side the five projects look like one toolchain, but only half of that is real dependency: the SDK, sign-in packages and timer depend on each other in code, while the harness experiment only inherited problems. What really connects, how much is public today (the only user is still me), three practices that stayed, and the verification debt still owed."
       },
       "date": "2026-12-07",
       "updated": "2026-12-14",
@@ -907,15 +910,25 @@
       "status": "published",
       "title": { "zh": "三種「做完」：做到、做穩、團隊不壞", "en": "Three kinds of done: it works, it holds, the team survives it" },
       "summary": {
-        "zh": "同一個功能有三種做完。壞味道是症狀，耦合（A 知道 B 的什麼）才是病；模式是有名字的「讓它不用知道」，每一個都是拿掉一份知識、換來一層間接。",
-        "en": "One feature can be done three ways. Smells are symptoms and coupling (what A knows about B) is the disease; a pattern is a named way of not having to know, each trading one piece of knowledge for one level of indirection."
+        "zh": "同一個功能可以只是能跑，也可以是別人接手也改不壞。這是學習筆記加上我的判斷：用「做到、做穩、團隊不壞」問該不該用模式，每個模式都是拿掉一份知識、換來一層間接；附 ACA 與研究資料平台上的兩個真實決定。",
+        "en": "A feature can merely run, or survive the next person changing it. Study notes plus my judgment: \"works, holds, the team survives it\" as the question of whether to use a pattern, each pattern trading one piece of knowledge for one level of indirection; with two real decisions from ACA and the research data platform."
       },
       "date": "2026-12-07",
       "updated": "2026-12-14",
       "topics": ["code"],
       "tags": ["design patterns", "code smells", "coupling", "Python"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["col-dpp-2-principles"] },
+      "refs": {
+        "projects": [],
+        "posts": [
+          "col-dpp-2-principles",
+          "col-aca-6-retro",
+          "col-dp-8-human-check",
+          "col-sim-3-registries-and-wizard",
+          "col-aca-2-fsm-bus",
+          "col-dpa-1-map"
+        ]
+      },
       "series": { "id": "dp-practice", "order": 1 },
       "adr": {
         "context": {
@@ -990,19 +1003,19 @@
       "kind": "research",
       "status": "published",
       "title": {
-        "zh": "原則不是清單：SOLID、三次法則、MVC，還有 MVCC",
-        "en": "Principles are not a checklist: SOLID, the Rule of Three, MVC, and MVCC"
+        "zh": "原則不是清單：SOLID、三次法則、MVC 各自在問什麼",
+        "en": "Principles are not a checklist: what SOLID, the Rule of Three and MVC each ask"
       },
       "summary": {
-        "zh": "開放封閉原則只能對你選的那個方向封閉；三次法則管什麼時候抽象，童軍原則管什麼時候清理；MVC 一家在分配畫面狀態；MVCC 是資料庫的並行控制，不是 MVC 的變體。",
-        "en": "The Open-Closed Principle closes only the direction you choose; the Rule of Three governs when to abstract and the Boy Scout Rule when to clean; the MVC family allocates view state; MVCC is database concurrency control, not a variant of MVC."
+        "zh": "開放封閉原則只能對你選的那個方向封閉；三次法則管什麼時候抽象，童軍原則管什麼時候清理；MVC 一家在分配畫面狀態。附我在研究資料平台上照三次法則等到第三次才抽審核頁的決定與代價。",
+        "en": "The Open-Closed Principle closes only the direction you choose; the Rule of Three governs when to abstract and the Boy Scout Rule when to clean; the MVC family allocates view state. With the research-data-platform decision to wait for the third case before extracting the review page, and its cost."
       },
       "date": "2026-12-07",
       "updated": "2026-12-14",
       "topics": ["code"],
       "tags": ["SOLID", "OCP", "Rule of Three", "MVC", "MVCC"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["col-dpp-1-three-levels", "col-dpp-3-lifetime"] },
+      "refs": { "projects": [], "posts": ["col-dpp-1-three-levels", "col-dpp-3-lifetime", "col-dp-8-human-check"] },
       "series": { "id": "dp-practice", "order": 2 },
       "adr": {
         "context": {
@@ -1088,15 +1101,15 @@
         "en": "When an object dies: Python, C++, C# and the lifetime of a pattern"
       },
       "summary": {
-        "zh": "類別圖不畫誰擁有誰、誰先死。C++ 的風險是參照活得比物件久，GC 語言的風險是物件活得比你以為的久；Observer、Singleton、Command、Factory 在三個語言裡因此壞成不同的樣子。附三種語言實際跑過的程式。",
-        "en": "Class diagrams do not show who owns whom or who dies first. In C++ the risk is a reference outliving its object; in GC languages, an object outliving what you think. Observer, Singleton, Command and Factory therefore break differently in each, with code actually run in all three languages."
+        "zh": "類別圖不畫誰擁有誰、誰先死。C++ 的風險是參照活得比物件久，GC 語言的風險是物件活得比你以為的久；Observer、Singleton、Command、Factory 在三個語言裡壞成不同的樣子。C++、C# 是為對照寫的示意片段。",
+        "en": "Class diagrams do not show who owns whom or who dies first. In C++ the risk is a reference outliving its object; in GC languages, an object outliving what you think. Observer, Singleton, Command and Factory therefore break differently in each. The C++ and C# are illustrative snippets written for the comparison."
       },
       "date": "2026-12-07",
       "updated": "2026-12-14",
       "topics": ["code"],
       "tags": ["C++", "C#", "Python", "RAII", "memory", "Observer"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["col-dpp-2-principles", "col-dpp-4-drivers"] },
+      "refs": { "projects": [], "posts": ["col-dpp-2-principles", "col-dpp-4-drivers", "col-aca-2-fsm-bus"] },
       "series": { "id": "dp-practice", "order": 3 },
       "adr": {
         "context": {
@@ -1137,8 +1150,8 @@
           "en": "Default to the third, with weak references only where the publisher far outlives the subscriber and there is no natural moment to unsubscribe. Factories declare ownership in the return type (unique_ptr, IDisposable, context manager); commands that outlive the current scope capture by value; the list is always copied before notifying."
         },
         "consequences": {
-          "zh": "好處：所有權在型別或協定上看得到。代價：C# 與 Python 的版本靠慣例與審查，不是編譯器。驗證範圍：片段在 CPython 3.13、g++ 13（C++17，開 ASan／UBSan）、.NET 8 上編譯並執行過；全是單一執行緒的玩具尺寸，沒有量任何效能，也沒在 PyPy 上驗證。",
-          "en": "Gains: ownership is visible in a type or a protocol. Costs: the C# and Python versions rest on convention and review, not the compiler. Scope of verification: the snippets were compiled and run on CPython 3.13, g++ 13 (C++17, with ASan/UBSan) and .NET 8; all are single-threaded and toy-sized, with no performance measured and nothing verified on PyPy."
+          "zh": "好處：所有權在型別或協定上看得到。代價：C# 與 Python 的版本靠慣例與審查，不是編譯器。驗證範圍：片段在 CPython 3.13、g++ 13（C++17，開 ASan／UBSan）、.NET 8 上編譯並執行過；全是單一執行緒的玩具尺寸，沒有量任何效能，也沒在 PyPy 上驗證。C++ 與 C# 只貼了片段，用來編譯執行的完整檔案與指令沒有公開，讀者無法重跑，文中把它們當示意片段。",
+          "en": "Gains: ownership is visible in a type or a protocol. Costs: the C# and Python versions rest on convention and review, not the compiler. Scope of verification: the snippets were compiled and run on CPython 3.13, g++ 13 (C++17, with ASan/UBSan) and .NET 8; all are single-threaded and toy-sized, with no performance measured and nothing verified on PyPy. Only snippets of the C++ and C# are shown; the complete files and commands used to build and run them are not published, so readers cannot rerun them, and the article treats them as illustrative."
         },
         "evidence": [
           {
@@ -1186,15 +1199,15 @@
         "en": "One function, one dictionary: event-, data- and function-driven design, and when not to use a pattern"
       },
       "summary": {
-        "zh": "架構簡單時函式就夠了：函式加字典是 event bus，閉包是 Strategy，一張表是狀態機。列出輕的做法少了什麼、哪個訊號出現才升級成模式類別，三種語言的程式都跑過。",
-        "en": "When the architecture is simple, functions are enough: a function plus a dictionary is an event bus, a closure is a Strategy, a table is a state machine. What the light versions lack, which signal justifies upgrading to a pattern class, with code run in three languages."
+        "zh": "架構簡單時函式就夠了：函式加字典是 event bus，閉包是 Strategy，一張表是狀態機。列出輕的做法少了什麼、哪個訊號出現才升級成模式類別；附 ACA 事件匯流排的回顧：重來一次會把順序倒過來。",
+        "en": "When the architecture is simple, functions are enough: a function plus a dictionary is an event bus, a closure is a Strategy, a table is a state machine. What the light versions lack and which signal justifies upgrading; with the ACA event-bus retrospective: next time, the order would be reversed."
       },
       "date": "2026-12-07",
       "updated": "2026-12-14",
       "topics": ["code"],
       "tags": ["event-driven", "data-driven", "functions", "Strategy", "State"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["col-dpp-3-lifetime", "col-dpp-5-practice"] },
+      "refs": { "projects": [], "posts": ["col-dpp-3-lifetime", "col-dpp-5-practice", "col-aca-6-retro"] },
       "series": { "id": "dp-practice", "order": 4 },
       "adr": {
         "context": {
@@ -1228,8 +1241,8 @@
           "en": "Start with the lightest and upgrade on a signal: a Strategy class when several operations must be swapped together or identity and configuration are needed; State classes when each state has a large block of its own behaviour; a Command class when undo is needed; when a rule table starts needing control flow, write it back as code. Externally exposed extension points, shapes a framework prescribes, and problems whose structure is the pattern get the full pattern directly."
         },
         "consequences": {
-          "zh": "好處：從函式升到類別，呼叫端通常只改一行。代價：事件驅動的可發現性問題不會因為輕而消失；資料驅動把錯誤從編譯期搬到執行期，要在載入時驗證。「函式驅動」是整理用的詞，不是通行術語。片段都跑過（Python 3.13、g++ 13、.NET 8），沒有量效能。",
-          "en": "Gains: going from a function to a class usually changes one line at the call site. Costs: the discoverability problem of event-driven code does not go away by being light; data-driven design moves errors from compile time to run time and needs validation at load. \"Function-driven\" is an organising word, not an established term. The snippets were all run (Python 3.13, g++ 13, .NET 8); no performance was measured."
+          "zh": "好處：只要升級後仍是一個可以呼叫的東西，從函式升到類別時呼叫端不用改；變成好幾個操作要一起換時就不是了。代價：事件驅動的可發現性問題不會因為輕而消失；資料驅動把錯誤從編譯期搬到執行期，要在載入時驗證。「函式驅動」是整理用的詞，不是通行術語。Python 片段在 3.13 跑過；C++ 與 C# 只用一句話描述型別，沒有附程式；沒有量效能。",
+          "en": "Gains: as long as it is still something callable afterwards, going from a function to a class leaves the call site unchanged; once several operations must be swapped together, that no longer holds. Costs: the discoverability problem of event-driven code does not go away by being light; data-driven design moves errors from compile time to run time and needs validation at load. \"Function-driven\" is an organising word, not an established term. The Python snippets were run on 3.13; C++ and C# are described by their types in one sentence, with no code; no performance was measured."
         },
         "evidence": [
           {
@@ -1273,15 +1286,18 @@
         "en": "Problems in practice: over-engineering, testability, and whether the team can read it"
       },
       "summary": {
-        "zh": "模式用錯多半是太早、太多、只有作者懂。過度設計的幾種長相、模式作為測試的接縫（以及 Singleton 怎麼把它封死）、執行期才出現的問題、拆掉模式也是重構，收成審查時問的七個問題。",
-        "en": "Patterns mostly go wrong by being too early, too many, or readable only by the author. The forms over-engineering takes, patterns as seams for testing (and how Singleton seals one shut), problems that appear only at run time, removing a pattern as a refactoring, gathered into seven review questions."
+        "zh": "模式用錯多半是太早、太多、只有作者懂。過度設計的長相（附 ACA 沒人用的框架）、模式作為測試的接縫、執行期才出現的問題、團隊接不住時怎麼選（附兩次自己付過的代價）、拆掉模式也是重構，收成審查時問的七個問題。",
+        "en": "Patterns mostly go wrong by being too early, too many, or readable only by the author. Over-engineering (with ACA's unused framework), patterns as test seams, run-time problems, what to choose when the team cannot absorb a pattern (with two prices I paid), removing a pattern as refactoring, gathered into seven review questions."
       },
       "date": "2026-12-07",
       "updated": "2026-12-14",
       "topics": ["code"],
       "tags": ["over-engineering", "testing", "code review", "team"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["col-dpp-4-drivers"] },
+      "refs": {
+        "projects": [],
+        "posts": ["col-dpp-4-drivers", "col-aca-6-retro", "tradeoff-not-perfection", "col-dpa-1-map"]
+      },
       "series": { "id": "dp-practice", "order": 5 },
       "adr": {
         "context": {
@@ -1357,15 +1373,25 @@
       "status": "published",
       "title": { "zh": "怎麼用這本圖鑑：從痛點走到 pattern 的總流程", "en": "How to use the atlas: from a pain to a pattern" },
       "summary": {
-        "zh": "從手上的症狀出發，而不是從 pattern 的名字出發：先問一個函式或一張表夠不夠，再沿著總決策流程翻到建立型、結構型、行為型或 GoF 之外的那一頁。附 UML 記號圖例與症狀索引。",
-        "en": "Start from the symptom in front of you, not from a pattern's name: first ask whether a function or a dictionary is enough, then follow the master flowchart to the creational, structural, behavioural or beyond-GoF page. Includes a UML notation legend and a symptom index."
+        "zh": "設計模式是前人替常見的寫程式麻煩取的名字。這本圖鑑從症狀查：先問一個函式或一張表夠不夠，再沿總流程翻到建立型、結構型、行為型或 GoF 之外。範例對照我學 pattern 時寫的 Python 筆記 DesignPatternPalace。",
+        "en": "A design pattern is a named answer to a recurring programming trouble. This atlas looks them up by symptom: first ask whether a function or a dictionary is enough, then follow the master flowchart to creational, structural, behavioural or beyond-GoF. Examples follow DesignPatternPalace, Python notes I wrote while learning patterns."
       },
       "date": "2026-12-07",
       "updated": null,
       "topics": ["code"],
       "tags": ["design patterns", "GoF", "UML", "flowchart"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["col-dpa-2-creational"] },
+      "refs": {
+        "projects": [],
+        "posts": [
+          "col-dpa-2-creational",
+          "col-dpp-1-three-levels",
+          "tradeoff-not-perfection",
+          "col-aca-1-why",
+          "col-aca-6-retro",
+          "col-dp-8-human-check"
+        ]
+      },
       "series": { "id": "dp-atlas", "order": 1 }
     },
     {
@@ -1401,7 +1427,7 @@
       "topics": ["code"],
       "tags": ["design patterns", "GoF", "structural", "UML"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["col-dpa-2-creational", "col-dpa-4-behavioral"] },
+      "refs": { "projects": [], "posts": ["col-dpa-2-creational", "col-dpa-4-behavioral", "col-aca-4-rule-tree"] },
       "series": { "id": "dp-atlas", "order": 3 }
     },
     {
@@ -1422,7 +1448,16 @@
       "topics": ["code"],
       "tags": ["design patterns", "GoF", "behavioural", "UML"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["col-dpa-3-structural", "col-dpa-5-beyond"] },
+      "refs": {
+        "projects": [],
+        "posts": [
+          "col-dpa-3-structural",
+          "col-dpa-5-beyond",
+          "col-aca-3-command",
+          "col-aca-2-fsm-bus",
+          "col-dpp-4-drivers"
+        ]
+      },
       "series": { "id": "dp-atlas", "order": 4 }
     },
     {
@@ -1443,7 +1478,10 @@
       "topics": ["code"],
       "tags": ["design patterns", "architecture", "resilience", "UML"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["col-dpa-4-behavioral", "col-dpa-6-lookalikes"] },
+      "refs": {
+        "projects": [],
+        "posts": ["col-dpa-4-behavioral", "col-dpa-6-lookalikes", "tradeoff-not-perfection", "col-aca-2-fsm-bus"]
+      },
       "series": { "id": "dp-atlas", "order": 5 }
     },
     {
@@ -1464,7 +1502,7 @@
       "topics": ["code"],
       "tags": ["design patterns", "GoF", "comparison", "flowchart"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["col-dpa-5-beyond"] },
+      "refs": { "projects": [], "posts": ["col-dpa-5-beyond", "col-aca-3-command"] },
       "series": { "id": "dp-atlas", "order": 6 }
     },
     {
@@ -1477,20 +1515,20 @@
         "en": "Human steps are nodes too: a workflow engine that hands off files only"
       },
       "summary": {
-        "zh": "報表產線有一半以上是人在做。我沒有引進排程框架，只定一條規則：節點之間只用檔案交接。續跑、單點重跑、人工換檔從這條規則推出來；代價是單機、一次只跑一格。",
-        "en": "More than half of a report line is people. I brought in no scheduling framework and set one rule instead: nodes exchange files only. Resume, single-step rerun and manual file replacement follow from it; the cost is one machine and one node at a time."
+        "zh": "接手時十幾支報表腳本各在同事電腦上跑，產線大半是人：18 條流程、411 個步驟，程式自己跑的只占 27%。我沒有引進排程框架，只定一條規則：節點之間只用檔案交接；續跑、單點重跑、人工換檔都從它推出來，代價是單機、一次只跑一個節點。",
+        "en": "When I took over, a dozen-odd report scripts ran on colleagues' own computers, and most of each line was people: of 18 flows and 411 steps, programs run only 27%. I brought in no scheduling framework and set one rule: nodes exchange files only. Resume, single-step rerun and manual file replacement follow from it; the cost is one machine and one node at a time."
       },
       "date": "2026-09-16",
       "updated": "2026-12-14",
       "topics": ["platforms", "automation"],
       "tags": ["workflow", "Python", "SSE", "ADR"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["col-dp-2-contract-gate", "col-dp-4-ai-lanes"] },
+      "refs": { "projects": [], "posts": ["col-dp-2-contract-gate", "col-dp-4-ai-lanes", "col-dp-5-job-platform"] },
       "series": { "id": "research-data-platform", "order": 1 },
       "adr": {
         "context": {
-          "zh": "校務研究統計報表的產線是人工、外部程式與平台功能的接力，照流程總表平台自動執行的格數只占 7%～50%。沒有人說得出卡在哪一格，上一格交錯要到下一格才爆，中斷後不知道從哪裡接。平台只跑在一台 Windows 機器上。",
-          "en": "The production line for institutional research reports is a relay of manual work, external programs and platform features; by the flow table the platform runs only 7% to 50% of the steps. Nobody could say which step was stuck, a bad hand-off blew up one step later, and after an interruption nobody knew where to resume. The platform runs on one Windows machine."
+          "zh": "校務研究統計報表的產線是人工、外部程式與平台功能的接力；直接數註冊表，18 條流程、411 個節點裡由程式自己跑的只有 111 個（27%）。沒有人說得出卡在哪一步，上一步交錯要到下一步才爆，中斷後不知道從哪裡接。平台只跑在一台 Windows 機器上。",
+          "en": "The production line for institutional research reports is a relay of manual work, external programs and platform features; counting the registry directly, programs run only 111 of the 411 nodes in 18 flows (27%). Nobody could say which step was stuck, a bad hand-off blew up one step later, and after an interruption nobody knew where to resume. The platform runs on one Windows machine."
         },
         "options": [
           {
@@ -1529,8 +1567,8 @@
           "en": "Take the third approach. Nodes come in five kinds: feature, external, manual, flag and setup; the engine is an idempotent tick(), driven by a callback when a job ends and by re-queuing at service start; background jobs run in a standard-library process pool, each with an append-only events.jsonl that the web side tails over SSE, with no message queue."
         },
         "consequences": {
-          "zh": "好處：已註冊 18 條工作流；自動化比例可以直接從流程宣告算出來；每個動作留在該次執行的紀錄。代價與已知限制：並行上限是 1；多個網頁服務進程不安全；服務重啟時正在跑的那一格要手動重跑；取消是協作式、不能強制終止；外部程式節點不會真的執行外部程式；沒有 CI。",
-          "en": "Gains: 18 registered workflows; the automation ratio can be computed straight from the flow declaration; every action stays in that run's log. Costs and known limits: concurrency is 1; several web service processes would be unsafe; on a restart the node that was running must be rerun by hand; cancellation is cooperative and cannot force termination; an external node does not actually run the external program; there is no CI."
+          "zh": "好處：續跑、單點重跑、人工換檔不必另寫引擎；自動化比例可以直接從流程宣告數出來；每個動作留在該次執行的紀錄。代價與已知限制：並行上限是 1；多個網頁服務進程不安全；服務重啟時工作流層把正在跑的節點標成失敗、要手動重跑，舊 worker 卻仍會把那個 job 跑完，兩層還沒接起來；取消是協作式、不能強制終止；外部程式節點不會真的執行外部程式；沒有 CI。",
+          "en": "Gains: resume, single-step rerun and manual replacement need no engine of their own; the automation ratio can be counted straight from the flow declaration; every action stays in that run's log. Costs and known limits: concurrency is 1; several web service processes would be unsafe; on a restart the workflow layer marks the running node failed and it must be rerun by hand, while the old worker still finishes that job, so the two layers are not yet joined up; cancellation is cooperative and cannot force termination; an external node does not actually run the external program; there is no CI."
         },
         "evidence": [
           {
@@ -1637,8 +1675,8 @@
         "en": "A platform, a zero-dependency SDK, and four repos from two colleagues"
       },
       "summary": {
-        "zh": "對外只有一個零相依的 SDK，同事的程式在自己的進程裡跑，換版要過三關；以及我怎麼用示範 commit 與小 PR 把兩位同事的四個 repo 接上來，新舊報表數字一致。",
-        "en": "One zero-dependency SDK as the only outward surface, colleagues' code running in its own process, a three-check gate on every version change; and how I connected two colleagues' four repos with demonstration commits and small PRs, with old and new reports agreeing."
+        "zh": "對外只有一個零相依的 SDK，同事的程式在自己的進程裡跑，換版要過三關。我用示範 commit 與小 PR 把兩位同事的四個 repo 接上來，新舊報表數字一致；同事版的工作流還沒切換，PR 在寫成時也還沒合。",
+        "en": "One zero-dependency SDK as the only outward surface, colleagues' code running in its own process, a three-check gate on every version change. I connected two colleagues' four repos with demonstration commits and small PRs, and old and new reports agree; the colleague versions of the workflows are not switched over yet, and the PRs were unmerged when this was written."
       },
       "date": "2026-11-25",
       "updated": "2026-12-14",
@@ -1686,8 +1724,8 @@
           "en": "Colleagues' repos use subprocess mode. The only outward surface is an SDK with zero third-party dependencies (13 form-field constructors, contracts, and the local tools init / check / describe / web / run_local); local runs and the platform share one lifecycle function. A version change must pass three checks (check in their environment, describe plus id collision, hand-written front-end signature) or be reverted to the old commit with a ticket. Onboarding never edits their algorithms: rules are first passed on as demonstration commits on copies, then as small PRs opened in their repos and not merged on their behalf."
         },
         "consequences": {
-          "zh": "結果：2 位同事的 4 個專案以子進程模式登記；18 筆接入 PR；49 個示範 commit；新舊報表各 4 份與 6 份數字一致。代價與未完成：新舊前端與工作流副本並存、尚未切換；文件寫成時 PR 未合；換版閘門只有刻意弄壞一版的實測，沒有正式環境的攔截紀錄；同事是否已套回示範 commit 未確認。",
-          "en": "Results: 4 projects from 2 colleagues registered in subprocess mode; 18 onboarding PRs; 49 demonstration commits; old and new reports matching for 4 and 6 reports. Costs and unfinished parts: old and new front ends and workflow copies coexist and nothing is cut over; the PRs were unmerged when the documents were written; the version gate has only a deliberately-broken-version test and no production record; whether colleagues applied the demonstration commits is unconfirmed."
+          "zh": "結果：2 位同事的 4 個專案以子進程模式登記，新舊報表各 4 份與 6 份數字一致；過程中做了 49 個示範 commit、開了 18 筆接入 PR。代價與未完成：新舊前端與工作流副本並存、尚未切換；文件寫成時 PR 未合；換版閘門只有刻意弄壞一版的實測，沒有正式環境的攔截紀錄；同事是否已套回示範 commit 未確認。",
+          "en": "Results: 4 projects from 2 colleagues registered in subprocess mode, with old and new reports matching for 4 and 6 reports; along the way, 49 demonstration commits and 18 onboarding PRs. Costs and unfinished parts: old and new front ends and workflow copies coexist and nothing is cut over; the PRs were unmerged when the documents were written; the version gate has only a deliberately-broken-version test and no production record; whether colleagues applied the demonstration commits is unconfirmed."
         },
         "evidence": [
           {
@@ -1717,8 +1755,8 @@
         "en": "One person, many agents: where the rules live, who may merge, how to know nothing broke"
       },
       "summary": {
-        "zh": "主分支約 97% 的提交帶 AI 共同作者標記；架構、取捨與驗收由我負責。規矩寫在 repo 裡、決策只增不改、工作包與交接卡、合併只有我做、驗證的項數不能變少。",
-        "en": "About 97% of commits on main carry an AI co-author trailer; the architecture, trade-offs and acceptance are mine. Rules kept in the repo, append-only decisions, work packages and handoff cards, merges done only by me, and a validation check count that may not drop."
+        "zh": "一個人帶很多個 AI agent 施工：規矩寫在 repo 裡、決策只增不改、工作包與交接卡、合併只有我做、驗證的項數不能變少。主分支約 97% 的提交帶 AI 共同作者標記，那是 commit 的比例，不是工作量。",
+        "en": "One person building with many AI agents: rules kept in the repo, append-only decisions, work packages and handoff cards, merges done only by me, and a validation check count that may not drop. About 97% of commits on main carry an AI co-author trailer; that is a share of commits, not of the work."
       },
       "date": "2026-10-23",
       "updated": "2026-12-14",
@@ -1775,8 +1813,8 @@
           "en": "Take the third approach. CLAUDE.md is the index and .claude/rules holds one document rule (this repo has no hooks, skills or subagent configuration); decision records are append-only, and an agent may draft but not put one into effect; spoken decisions are numbered and kept in the original words; each work package has a kickoff note and a handoff card, with 12 hard rules each carrying \"how to verify\"; lanes work in their own git worktrees and may only commit; a merge is rehearsed with merge-tree, merged back with --no-ff, followed by the whole validation and a gate tag, and only I do those."
         },
         "consequences": {
-          "zh": "結果：59 份決策紀錄（生效中 30）；95 支驗證腳本；黃金樣本 27 個套件 32 個案例；28 張交接卡；發版前的兩份獨立審查退回 51 項。代價：合併與硬關卡只有一個人做；沒有 CI，驗證靠人記得跑；最近一次全套驗證是 81 支裡 6 支紅；文件會落後於程式。97% 是 commit 標記的比例，不是工作量或品質的指標。",
-          "en": "Results: 59 decision records (30 in effect); 95 validation scripts; golden samples of 27 packages and 32 cases; 28 handoff cards; two independent pre-release reviews that sent back 51 findings. Costs: one person does all merging and hard gates; no CI, so validation depends on someone remembering to run it; the latest full validation had 6 red out of 81; documents fall behind the code. 97% is a share of commit trailers, not a measure of work or quality."
+          "zh": "結果（2026-12-11）：65 份決策紀錄（生效中 33）；99 支驗證腳本；黃金樣本 27 個套件 32 個案例；28 張交接卡；發版前的兩份獨立審查提出 51 項，修或處理 37 項。代價：合併與硬關卡只有一個人做；沒有 CI，驗證靠人記得跑；最近一次全套驗證在 Linux 沙盒裡 98 支有 23 支紅，原因都是環境，正式機同日沒有紀錄；文件會落後於程式。97% 是 commit 標記的比例，不是工作量或品質的指標。",
+          "en": "Results (2026-12-11): 65 decision records (33 in effect); 99 validation scripts; golden samples of 27 packages and 32 cases; 28 handoff cards; two independent pre-release reviews that raised 51 findings, 37 fixed or handled. Costs: one person does all merging and hard gates; no CI, so validation depends on someone remembering to run it; the latest full validation, in a Linux sandbox, had 23 red out of 98, all environmental, with no production record for that day; documents fall behind the code. 97% is a share of commit trailers, not a measure of work or quality."
         },
         "evidence": [
           {
@@ -1802,12 +1840,12 @@
       "kind": "research",
       "status": "published",
       "title": {
-        "zh": "把實驗室伺服器重架成單一入口：設計做完了，重架還沒走完",
-        "en": "Rebuilding a lab server around a single entry: the design is done, the rebuild is not"
+        "zh": "把實驗室伺服器重架成單一入口：存取控制驗過了，完整重架與還原還沒走",
+        "en": "Rebuilding a lab server around a single entry: access control verified, a full rebuild and restore still to come"
       },
       "summary": {
-        "zh": "單一入口、三道來源圍籬、後端只聽本機；應用層兩道門與對所有角色關閉的破壞性 SQL；13 步重架收成 5 個會自己重查的階段；20 章交接書。設計與交接做完了，正式機上的重架與備份還原驗證還在進行。",
-        "en": "One entry, three source fences, backends on localhost only; two doors in the application layer and destructive SQL closed for every role; a 13-step rebuild folded into 5 self-checking stages; a 20-chapter handoff book. Design and handoff are done; verifying the rebuild and a backup-and-restore on the production machine is still in progress."
+        "zh": "一台出過事的實驗室伺服器，重新規劃成單一入口：反向代理是唯一的門、三道來源圍籬、後端只聽本機，平台本身也不准刪資料。存取控制已在主機上驗過，交出 20 章交接書；維運工具寫好但沒執行過，正式機重架與備份還原還沒走。",
+        "en": "A lab server that had an incident, re-planned around a single entry: one reverse proxy as the only door, three source fences, backends on localhost only, and a platform that cannot delete data. Access control is verified on the host and a 20-chapter handoff book is delivered; the ops tool is written but never executed, and the production rebuild and a backup-and-restore are still to come."
       },
       "date": "2026-12-04",
       "updated": "2026-12-14",
@@ -1816,7 +1854,13 @@
       "langs": ["zh", "en"],
       "refs": {
         "projects": [],
-        "posts": ["col-dp-1-workflow", "col-dp-3-plugin-sdk", "local-llm-behind-a-tunnel", "server-setup-notes"]
+        "posts": [
+          "col-dp-1-workflow",
+          "col-dp-3-plugin-sdk",
+          "col-dp-7-write-paths",
+          "local-llm-behind-a-tunnel",
+          "server-setup-notes"
+        ]
       },
       "series": { "id": "servers-and-services", "order": 1 },
       "adr": {
@@ -1844,12 +1888,12 @@
           }
         ],
         "decision": {
-          "zh": "採第二個做法：主機防火牆、反向代理的來源白名單、應用層可選的來源檢查三道圍籬；網路層決定連不連得到、帳號層決定是誰；機密只放不進版控的設定檔，文件只列變數名；服務包成系統服務監管。重架 13 步由維運工具收成 5 個固定階段，每一步前即時重驗前面各階段、動作冪等、第三方安裝檔以 SHA-256 鎖定、失敗自動退回。換機照「舊機保留不上線當退路」的順序走，不順便升級。",
-          "en": "Take the second approach: three fences, the host firewall, the reverse proxy's source allowlist and an optional source check in the application; the network layer decides whether you can connect and the account layer decides who you are; secrets live only in config files kept out of version control, and documents list only variable names; services are supervised as system services. The 13-step rebuild is folded by an ops tool into 5 fixed stages that re-verify earlier stages live before each step, with idempotent actions, third-party installers pinned by SHA-256 and automatic rollback on failure. A migration follows an order in which the old machine is kept offline as the way back, with no upgrades along the way."
+          "zh": "採第二個做法：主機防火牆、反向代理的來源白名單、應用層可選的來源檢查三道圍籬；網路層決定連不連得到、帳號層決定是誰；機密只放不進版控的設定檔，文件只列變數名；服務包成系統服務監管。重架 13 步由維運工具收成 5 個固定階段，工具被要求每一步前即時重驗前面各階段、動作冪等、第三方安裝檔以 SHA-256 鎖定、失敗自動退回；工具寫好了，還沒執行過。換機照「舊機保留不上線當退路」的順序走，不順便升級。",
+          "en": "Take the second approach: three fences, the host firewall, the reverse proxy's source allowlist and an optional source check in the application; the network layer decides whether you can connect and the account layer decides who you are; secrets live only in config files kept out of version control, and documents list only variable names; services are supervised as system services. The 13-step rebuild is folded by an ops tool into 5 fixed stages; the tool is required to re-verify earlier stages live before each step, keep actions idempotent, pin third-party installers by SHA-256 and roll back automatically on failure; it is written but has not been executed. A migration follows an order in which the old machine is kept offline as the way back, with no upgrades along the way."
         },
         "consequences": {
-          "zh": "有的：20 章的交接書（13 條設計決策、51 題 FAQ、4 則事件紀錄）、一頁一步的導覽、獨立審查的 40 項發現逐項列處置。還在進行的：在正式機上驗證重架，以及把備份與從備份還原完整走一次；測試實例未部署；起點的事件沒有根因結論。",
-          "en": "In place: a 20-chapter handoff book (13 design decisions, 51 FAQ entries, 4 incident records), a one-step-per-page guide, and 40 findings from an independent review each listed with a disposition. Still in progress: verifying the rebuild on the production machine, and running a backup and a restore from it end to end; the test instance is not deployed; the incident at the start has no root-cause conclusion."
+          "zh": "有的：存取控制的驗證腳本 80 項在主機上全過、每次改動從三個位置重測；20 章的交接書（13 條設計決策、51 題 FAQ、4 則事件紀錄）、一頁一步的導覽；另一個 AI 模型交叉審查的 40 項發現逐項列處置。還沒做的：維運工具沒執行過；正式機上的完整重架，以及把備份與從備份還原完整走一次；測試實例未部署；起點的事件沒有根因結論。",
+          "en": "In place: the access-control verification script passed all 80 checks on the host, and every change is retested from three positions; a 20-chapter handoff book (13 design decisions, 51 FAQ entries, 4 incident records) and a one-step-per-page guide; 40 findings from a cross-review by another AI model, each listed with a disposition. Not yet done: the ops tool has never been executed; a full rebuild on the production machine, and running a backup and a restore from it end to end; the test instance is not deployed; the incident at the start has no root-cause conclusion."
         },
         "evidence": [
           {
@@ -1876,8 +1920,8 @@
       "status": "published",
       "title": { "zh": "我怎麼指揮 coding agent", "en": "How I direct coding agents" },
       "summary": {
-        "zh": "每個人都在用 AI，有差別的是怎麼用。六件我實際在做的事：一個 agent 一個 worktree、照職責分角色、JSON CLI 加 Skill、hook 當權限邊界、文件當介面、閘門與一本會重數的帳。每一項連到做出它的那一篇。",
-        "en": "Everyone uses AI; what differs is how. Six things I actually do: one worktree per agent, roles by responsibility, a JSON CLI plus a Skill, a hook as the permission boundary, documents as the interface, gates and a ledger that gets recounted. Each links to the post where it was built."
+        "zh": "系列入口。我在臺大的實驗室把報表腳本做成研究資料平台，四位同事在用，程式大多由 agent 寫，規則、合併與驗收由我定。這篇是地圖：worktree 隔離、角色分工、文件當介面、閘門，各連到講深的那一篇。",
+        "en": "The series entry. In a university lab I turned report scripts into a research data platform used by four colleagues; agents write most of the code, and I set the rules, merges and acceptance. This is the map: worktree isolation, roles, documents as the interface, gates, each linked to its post."
       },
       "date": "2026-12-07",
       "updated": "2026-12-14",
@@ -1912,15 +1956,15 @@
         "en": "IDs first, rescue the only copies, then talk about rewriting: an inventory of a 165,000-line legacy system"
       },
       "summary": {
-        "zh": "接手一套約 16.5 萬行、42 個分析、幾乎沒有測試與文件的舊版計量系統。不改任何分析程式：先編號、畫相依地圖，把只存在一台機器上的原始碼救進版控，移出 1,426 個誤追蹤的建置產物，再照影響範圍排替換順序。",
-        "en": "Taking over a legacy bibliometrics system of about 165,000 lines and 42 analyses with almost no tests or documents. No analysis code is changed: assign IDs, map the dependencies, rescue source that existed on one machine only, untrack 1,426 build outputs, then sequence the replacement by blast radius."
+        "zh": "系列入口。一套約 16.5 萬行、幾乎沒有測試的舊版計量系統，算學校的論文與專利統計。不改任何分析程式：先編號、畫相依，把只存在一台機器上的原始碼救進版控，移出 1,426 個誤追蹤的建置產物，再照影響範圍排替換順序。後半段的權控整期 81 萬條只差 46 條。",
+        "en": "The series entry. A legacy bibliometrics system of about 165,000 lines with almost no tests computes a university's paper and patent statistics. No analysis code is changed: assign IDs, map dependencies, rescue source that existed on one machine only, untrack 1,426 build outputs, then sequence the replacement by blast radius. Later, authority control over a full period of 810,000 addresses differs in only 46."
       },
       "date": "2026-07-13",
       "updated": "2026-12-14",
       "topics": ["code"],
       "tags": ["legacy", ".NET", "migration", "git", "ADR"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["col-lm-2-oracle"] },
+      "refs": { "projects": [], "posts": ["col-lm-2-oracle", "col-aca-1-why", "col-dp-1-workflow"] },
       "series": { "id": "legacy-modernization", "order": 1 },
       "adr": {
         "context": {
@@ -2071,7 +2115,7 @@
       "topics": ["code"],
       "tags": ["legacy", "specification", "API design", "migration"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["col-lm-2-oracle"] },
+      "refs": { "projects": [], "posts": ["col-lm-1-inventory", "col-lm-2-oracle", "col-lm-4-rule-core"] },
       "series": { "id": "legacy-modernization", "order": 3 },
       "adr": {
         "context": {
@@ -2140,8 +2184,8 @@
         "en": "From a model experiment to explainable rules: where institution-name matching started"
       },
       "summary": {
-        "zh": "中止 LSTM 分類實驗之後，改用設定檔驅動的規則與相似度流程，判定外部寫法要不要收進詞表；並用字首分桶加並查集替專利權人名稱分群。每一筆判定都帶理由交給人複核。沒有準確率數字。",
-        "en": "After stopping an LSTM classification experiment, a configuration-driven pipeline of rules and similarity decides whether an external spelling enters the vocabulary, and first-letter bucketing with union-find clusters patent-assignee names. Every decision carries its reason to a human reviewer. There is no accuracy figure."
+        "zh": "同一個機構在論文資料庫裡有很多種寫法，這個系列講怎麼讓程式先判、沒把握的交給 AI 或人。起點是兩個實驗：LSTM 分類過擬合後停掉，改用設定檔驅動的規則與相似度判定外部寫法要不要收進詞表；並用字首分桶加並查集替專利權人名稱分群。每筆判定帶理由交人複核。",
+        "en": "One institution has many spellings in a bibliographic database; this series is about letting programs decide first and handing what they are unsure of to an AI or a person. It starts with two experiments: an LSTM classifier overfitted and was stopped, replaced by configuration-driven rules and similarity deciding whether an external spelling enters the vocabulary, and first-letter bucketing with union-find clustering patent-assignee names. Every decision carries its reason to a human reviewer."
       },
       "date": "2025-04-15",
       "updated": "2026-12-14",
@@ -2159,8 +2203,8 @@
           {
             "name": { "zh": "訓練分類模型（LSTM）", "en": "Train a classification model (LSTM)" },
             "tradeoff": {
-              "zh": "2025-04-08 重測過（1,000／5,000／15,000 epoch、兩組學習率）：過擬合、信心 0.14–0.27，八點結論後停掉；根因是題目框錯（學 fac_tag 而不是 serial_tag），不是模型。",
-              "en": "Retested on 2025-04-08 (1,000 / 5,000 / 15,000 epochs, two learning rates): overfitting, confidence 0.14–0.27, stopped after eight conclusions; the root cause was a wrongly framed task (learning fac_tag instead of serial_tag), not the model."
+              "zh": "2025-04-08 重測過（1,000／5,000／15,000 epoch、兩組學習率）：過擬合、信心 0.14–0.27，八點結論後停掉；根因是題目框錯：模型學的是「這是哪一種機構」，要答的是「這兩個寫法是不是同一個」。",
+              "en": "Retested on 2025-04-08 (1,000 / 5,000 / 15,000 epochs, two learning rates): overfitting, confidence 0.14–0.27, stopped after eight conclusions; the root cause was a mis-framed question: the model learnt \"what kind of institution is this\" when the question was \"are these two spellings the same one\"."
             }
           },
           {
@@ -2214,8 +2258,8 @@
         "en": "A 20-stage ladder and ten thousand verdicts: match the certain automatically, send the fuzzy to an LLM, give people only the doubtful"
       },
       "summary": {
-        "zh": "把排名榜上寫法不一的校名，一對一對回標準機構清單：由嚴到鬆的 20 段階梯，配到就從兩邊移除；模糊候選先過 LLM 查證，判定連否定一起快取。累積 10,158 筆判定，只有 4.4% 判為同一機構。沒有準確率數字。",
-        "en": "Mapping school names spelled differently on ranking lists one to one onto a standard institution list: a 20-stage ladder from strict to loose removes matches from both sides; fuzzy candidates are verified by an LLM first, and verdicts are cached, negatives included. Of 10,158 verdicts so far, only 4.4% say \"the same institution\". There is no accuracy figure."
+        "zh": "把四個世界大學排名上寫法不一的校名，一對一對回標準機構清單：由嚴到鬆的 20 段階梯，配到就從兩邊移除；模糊候選先過 LLM 查證，判定連否定一起快取，再跟去年的人工答案對帳。10,158 筆判定只有 4.4% 判為同一機構，當時有過濾失效，比例偏低。沒有標註集。",
+        "en": "School names from four world university rankings, spelled differently each year, matched one to one onto a standard institution list: a 20-stage strict-to-loose ladder removing matches from both sides; fuzzy candidates verified by an LLM, verdicts cached including \"no\", then reconciled with last year's manual answers. Of 10,158 verdicts only 4.4% said \"same\", deflated by a broken filter at the time. No labelled set."
       },
       "date": "2025-11-20",
       "updated": "2026-12-14",
@@ -2264,8 +2308,8 @@
           "en": "The ladder plus a verification layer: the first 2 stages adopt names equal after cleaning; the next 18 use 6 algorithms with thresholds from 0.975 down to 0.8 and always send candidates through the LLM; confirmed matches leave both tables and each stage can resume. The layer asks 20 pairs per batch, parses strictly, accepts only when two models agree, and caches yes, no and uncertain under the sorted pair of names. The result is then reconciled with last year's manual answers and handed to people in five classes."
         },
         "consequences": {
-          "zh": "好處：AI 費用集中在模糊地帶，重跑幾乎不再花錢；每一步有紀錄。快取 10,158 筆，判為同一機構的只有 443 筆（4.4%）。代價與缺陷：門檻是經驗值，沒有標註集與準確率；候選分數被記成固定 1.0，同段可能一對多；規則樹引擎的尾批缺陷在桌面版凍結未修；快取不會過期；共識讓成本乘以模型數，2026-10 起預設單一模型。",
-          "en": "Gains: AI cost concentrates on the fuzzy zone and a re-run costs almost nothing more; every step is on record. The cache holds 10,158 verdicts, only 443 of them (4.4%) \"the same institution\". Costs and defects: thresholds are empirical, with no labelled set and no accuracy; candidate scores were recorded as a fixed 1.0, so one stage can match one name to several; the rule-tree engine's tail-batch defect is frozen unfixed in the desktop version; the cache never expires; consensus multiplies cost by the number of models, and since 2026-10 the default is a single model."
+          "zh": "好處：AI 費用集中在模糊地帶，重跑幾乎不再花錢；每一步有紀錄。快取 10,158 筆，判為同一機構的只有 443 筆（4.4%），當時「每列只留最高分」的過濾失效，比例偏低。代價與缺陷：門檻是經驗值，沒有標註集與準確率；候選分數被記成固定 1.0，同段可能一對多；規則樹引擎的尾批缺陷在桌面版凍結未修；快取不會過期；共識讓成本乘以模型數，2026-10 起預設單一模型。",
+          "en": "Gains: AI cost concentrates on the fuzzy zone and a re-run costs almost nothing more; every step is on record. The cache holds 10,158 verdicts, only 443 of them (4.4%) \"the same institution\", a ratio deflated because the \"keep only the top score per row\" filter was not working. Costs and defects: thresholds are empirical, with no labelled set and no accuracy; candidate scores were recorded as a fixed 1.0, so one stage can match one name to several; the rule-tree engine's tail-batch defect is frozen unfixed in the desktop version; the cache never expires; consensus multiplies cost by the number of models, and since 2026-10 the default is a single model."
         },
         "evidence": [
           {
@@ -2386,8 +2430,8 @@
         "en": "107 variants, 1 through all seven gates: a validation ladder with the conditions fixed in advance"
       },
       "summary": {
-        "zh": "一次掃很多策略，光靠運氣就有贏家。七關階梯否決想法：門檻事先寫死、沒過就剪、每次挑選計入試驗次數、封存考一血統一考且先標已用再跑。107 個變體登記、62 個停在基準關、走完七關 1 個，只列紙上觀察。不寫策略規則，不宣稱獲利。",
-        "en": "Scan many strategies and luck alone yields winners. A seven-gate ladder rejects ideas: thresholds fixed in advance, failures cut, every selection counted as a trial, one sealed exam per lineage marked used before it runs. 107 variants, 62 stopped at baseline, 1 passed all seven, paper watch only. No strategy rules, no profit claim."
+        "zh": "一次掃很多策略，光靠運氣就有贏家。七關階梯否決想法：門檻事先寫死、沒過就剪、每次挑選計入試驗次數、封存資料每個血統只准考一次、開考前先登記已用。107 個變體中 87 個在某一關失敗，走完七關 1 個，裁決 L1（勉強活著）。不寫策略規則，不宣稱獲利。",
+        "en": "Scan many strategies and luck alone yields winners. A seven-gate ladder rejects ideas: thresholds fixed in advance, failures cut, every selection counted as a trial, one sealed exam per lineage, marked used before it runs. Of 107 variants, 87 failed at some gate; 1 passed all seven, ruled L1 (barely alive). No strategy rules, no profit claim."
       },
       "date": "2026-09-15",
       "updated": "2026-12-14",
@@ -2429,8 +2473,8 @@
           "en": "The third: a seven-gate ladder where what fails is cut with no parameter tuning to rescue it; the sealed period is counted per lineage and marked as used before it runs; every act of selection is added to the trial count for the Deflated Sharpe; results that \"look effective\" must also pass a random-entry control, block-bootstrap confidence intervals and a BH-FDR correction."
         },
         "consequences": {
-          "zh": "從變體帳統計：107 個變體登記（5 條路線、31 支策略），62 個第一個失敗點在基準關，已裁決的 18 個裡 17 個被判為沒有優勢，走完七關的 1 個，封存考全部只用過 1 次。那 1 個只列為紙上觀察，不代表能獲利；11 月總結的結論是沒有任何研究線在散戶成本下確定贏過買進持有。代價：窄的優勢可能被誤殺；封存期對低頻策略的證據力弱；流程重；第一波路線開得太寬。檢定數字是研究紀錄的轉述，沒有重跑。",
-          "en": "Counted from the variant ledgers: 107 variants registered (5 routes, 31 strategies), 62 first failed at the baseline gate, 17 of the 18 ruled on were judged to have no edge, 1 went through all seven gates, and the sealed exam was used once in all. That 1 is on paper watch only and is not a claim of profit; the November summary concludes that no research line is confirmed to beat buy-and-hold under retail costs. Costs: a narrow edge may be killed by mistake; the sealed period is weak evidence for low-frequency strategies; the process is heavy; the first wave opened too many routes. The test figures are relayed from research records and were not re-run; the records name only some of the seven gates."
+          "zh": "從變體帳統計：107 個變體登記（5 條路線、31 支策略），第一個失敗點在基準關 62 個、第 2／3／4 關 11／13／1 個，帳上沒有失敗紀錄 20 個；已裁決的 18 個裡 17 個被判為沒有優勢，走完七關的 1 個，封存考全部只用過 1 次。那 1 個裁決 L1（勉強活著），總結報告只把它列為紙上觀察對象，不代表能獲利；11 月總結的結論是沒有任何研究線在散戶成本下確定贏過買進持有。代價：窄的優勢可能被誤殺；封存期對低頻策略的證據力弱；流程重；第一波路線開得太寬。檢定數字是研究紀錄的轉述，沒有重跑。",
+          "en": "Counted from the variant ledgers: 107 variants registered (5 routes, 31 strategies), first failures at the baseline gate 62 and at gates 2/3/4 11/13/1, with 20 having no failure on record; 17 of the 18 ruled on were judged to have no edge, 1 went through all seven gates, and the sealed exam was used once in all. That 1 was ruled L1 (barely alive) and is listed by the summary report as a paper-watch candidate only, not a claim of profit; the November summary concludes that no research line is confirmed to beat buy-and-hold under retail costs. Costs: a narrow edge may be killed by mistake; the sealed period is weak evidence for low-frequency strategies; the process is heavy; the first wave opened too many routes. The test figures are relayed from research records and were not re-run; the records name only some of the seven gates."
         },
         "evidence": [
           {
@@ -2460,8 +2504,8 @@
         "en": "The only positive cell did not exist: autopsy of a false positive, and a new backtest core compared bit for bit"
       },
       "summary": {
-        "zh": "唯一為正的一格拆損益後，3 筆交易高於全部 26,214 筆的總和，追到一條接錯的報價；隔離後六軸全負，同一假陽性從快取回來第二次才加快取指紋。舊引擎 15 條問題、85 個檔案依賴，不就地修：新核心先逐位元重現 2,148 格，再打開正確語意。全量對照紀錄只到 2.0.0。",
-        "en": "In the only positive cell, 3 trades beat the sum of all 26,214; the cause was a mis-spliced quote. Quarantined, all six axes went negative; the cache fingerprint came only after the same false positive returned. The old engine had 15 problems and 85 dependants, so a new core first reproduced 2,148 cells bit for bit, then enabled correct semantics. Full parity is recorded up to 2.0.0."
+        "zh": "唯一為正的一格拆損益後，3 筆交易高於全部 26,214 筆的總和，追到一條接錯的報價；隔離後全負，同一假陽性從快取回來第二次才加快取指紋。舊引擎 15 條問題、85 個檔案依賴，不就地修：新核心先逐位元重現 2,148 格，再打開正確語意。全量對照紀錄只到 2.0.0。",
+        "en": "In the only positive cell, 3 trades beat the sum of all 26,214; the cause was a mis-spliced quote. Quarantined, everything went negative; the cache fingerprint came only after the same false positive returned. The old engine had 15 problems and 85 dependants, so a new core first reproduced 2,148 cells bit for bit, then enabled correct semantics. Full parity is recorded up to 2.0.0."
       },
       "date": "2026-08-26",
       "updated": "2026-12-14",
@@ -2536,12 +2580,12 @@
       "kind": "research",
       "status": "published",
       "title": {
-        "zh": "只建畫面上那幾格：Infinity Treeview 怎麼設計",
-        "en": "Build only the cells on screen: how Infinity Treeview is designed"
+        "zh": "列再多也不卡的桌面表格：Infinity Treeview 只建畫面上那幾格",
+        "en": "A desktop table that stays fast however many rows: Infinity Treeview builds only the cells on screen"
       },
       "summary": {
-        "zh": "ttk.Treeview 一百萬列要 7 秒、多吃近 700 MB；Infinity Treeview 只建「可見列 × 欄」個 Label，捲動只改一個起始索引，再加上一套動作前可改寫或取消的 Hook 管線。欄沒有虛擬化，這是它的代價。",
-        "en": "A million rows take ttk.Treeview 7 seconds and almost 700 MB more; Infinity Treeview builds only visible rows × columns Labels, scrolling changes one start index, and every action passes a hook pipeline that can rewrite or cancel it. Columns are not virtualised, and that is the cost."
+        "zh": "桌面程式要捲幾十萬列的表，Tkinter 內建表格一百萬列要 7 秒、多吃近 700 MB。Infinity Treeview 只建畫面上看得到的那幾格、捲動時換字，0.04 秒開好。第一版是我 2025 年寫的，2026 年抽成套件、改用 hook 擴充。代價是欄多就慢；這只是跟內建表格比。",
+        "en": "Scrolling a table of hundreds of thousands of rows: Tkinter's built-in table takes 7 s and almost 700 MB more for a million. Infinity Treeview builds only the visible cells and retexts them on scroll: 0.04 s. I wrote the first version in 2025; in 2026 it became a package extended by hooks. Many columns are slow, and this compares only against the built-in."
       },
       "date": "2025-07-11",
       "updated": "2026-12-14",
@@ -2552,8 +2596,8 @@
       "series": { "id": "infinity-treeview", "order": 1 },
       "adr": {
         "context": {
-          "zh": "桌面程式要在 Tkinter 裡瀏覽幾十萬列起跳的 DataFrame。ttk.Treeview 一列一個項目，實測一百萬列建表 7.15 秒、多用 694 MB、捲一列 62 ms；舊的表格元件用 mixin 疊功能，各自計算格線座標，加功能就互相弄亂版面，也無法給別的專案用。",
-          "en": "A desktop application had to browse DataFrames of a few hundred thousand rows and up in Tkinter. ttk.Treeview keeps one item per row; measured, a million rows took 7.15 s to build, 694 MB more memory and 62 ms per one-row scroll. The old table widget stacked features as mixins that each computed grid coordinates, so adding a feature broke the layout, and nothing could be reused elsewhere."
+          "zh": "桌面工具 ACA 要在 Tkinter 裡瀏覽幾十萬列起跳的 DataFrame。ttk.Treeview 一列一個項目，實測一百萬列建表 7.15 秒、多用 694 MB、捲一列 62 ms。表格第一版是我 2025 年寫的，功能用 mixin 疊上去，各自計算格線座標，加功能就互相弄亂版面，也無法給別的專案用；2026 年重寫並抽成套件，大部分程式由 AI coding agent 寫。",
+          "en": "The desktop tool ACA had to browse DataFrames of a few hundred thousand rows and up in Tkinter. ttk.Treeview keeps one item per row; measured, a million rows took 7.15 s to build, 694 MB more memory and 62 ms per one-row scroll. I wrote the first version of the table in 2025, stacking features as mixins that each computed grid coordinates, so adding a feature broke the layout and nothing could be reused; in 2026 it was rewritten and extracted as a package, most of the code by an AI coding agent."
         },
         "options": [
           {
@@ -2583,18 +2627,18 @@
           {
             "name": { "zh": "固定數量的 Label，捲動時換字", "en": "A fixed pool of Labels whose text changes on scroll" },
             "tradeoff": {
-              "zh": "每格是真的 Tk 元件，沿用舊元件的做法；欄沒有虛擬化，每次捲動要對每格呼叫 config。",
-              "en": "Every cell is a real Tk widget, carried over from the old widget; columns are not virtualised and each scroll calls config per cell."
+              "zh": "每格是真的 Tk 元件，2025 年第一版就這樣畫，抽套件時沿用；欄沒有虛擬化，每次捲動要對每格呼叫 config。",
+              "en": "Every cell is a real Tk widget; the 2025 first version drew this way and the extraction kept it; columns are not virtualised and each scroll calls config per cell."
             }
           }
         ],
         "decision": {
-          "zh": "固定 visible_rows × 欄數 個 Label，狀態只有 start_index；所有可攔截的動作走同一種 before 管線（None 放行、新值改寫、False 取消），after 只通知；外掛以組合掛上，格線座標只由渲染層計算一次並交給外掛。",
-          "en": "A fixed pool of visible_rows × columns Labels with start_index as the only state; every interceptable action goes through the same before pipeline (None passes, a value rewrites, False cancels), after hooks only observe; plugins attach by composition, and grid coordinates are computed once by the renderer and handed to plugins."
+          "zh": "固定 visible_rows × 欄數 個 Label，狀態只有 start_index；所有可攔截的動作走同一種 before 管線（None 放行、新值改寫、False 取消），after 只通知；外掛以組合掛上，格線座標只由渲染層計算一次並交給外掛；核心不含 ACA 的知識，ACA 專用的成對欄位合併拆成純函式由 ACA 呼叫。",
+          "en": "A fixed pool of visible_rows × columns Labels with start_index as the only state; every interceptable action goes through the same before pipeline (None passes, a value rewrites, False cancels), after hooks only observe; plugins attach by composition, and grid coordinates are computed once by the renderer and handed to plugins; the core holds no ACA knowledge, and ACA's paired-column merge became a pure function ACA calls."
         },
         "consequences": {
-          "zh": "好處：一百萬列建表 0.04 秒、捲一列 2.8 ms，記憶體不再隨列數增加；應用邏輯不必改元件原始碼。代價：欄數 200 時捲一列 113 ms（tksheet 約 4 ms）；沒有編輯、排序、篩選、鍵盤操作；False 不能當改寫值；例外預設被吞；資料重排後選取可能指到別筆。",
-          "en": "Gains: a million rows built in 0.04 s, 2.8 ms per one-row scroll, memory no longer grows with rows; application logic never edits the widget. Costs: 113 ms per scroll at 200 columns (tksheet about 4 ms); no editing, sorting, filtering or keyboard handling; False cannot be a rewrite value; exceptions are swallowed by default; after a reorder the selection may point at other records."
+          "zh": "好處（對照 ttk.Treeview）：一百萬列建表 0.04 秒、捲一列 2.8 ms，記憶體不再隨列數增加；一萬列時內建的捲動仍較快；應用邏輯不必改元件原始碼。代價：欄數 200 時捲一列 113 ms（tksheet 約 4 ms）；沒有編輯、排序、篩選、鍵盤操作；False 不能當改寫值；例外預設被吞；資料重排後選取可能指到別筆。",
+          "en": "Gains (against ttk.Treeview): a million rows built in 0.04 s, 2.8 ms per one-row scroll, memory no longer grows with rows; at ten thousand rows the built-in still scrolls faster; application logic never edits the widget. Costs: 113 ms per scroll at 200 columns (tksheet about 4 ms); no editing, sorting, filtering or keyboard handling; False cannot be a rewrite value; exceptions are swallowed by default; after a reorder the selection may point at other records."
         },
         "evidence": [
           {
@@ -2625,8 +2669,8 @@
         "en": "Was I first? Prior art for virtual Tkinter tables, and an honest comparison"
       },
       "summary": {
-        "zh": "不是。只畫看得到的格子，Tktable 在 1997 年、pandastable 在 2014 年、tksheet 在 2019 年就做到了，tksheet 連欄都虛擬化。我的版本站得住的不同在擴充方式：一套規則管所有動作、外掛不碰座標、對 pandas 順手、環狀捲動。",
-        "en": "No. Drawing only the visible cells was done by Tktable in 1997, pandastable in 2014 and tksheet in 2019, and tksheet virtualises columns too. What holds up as different in mine is how it is extended: one set of rules for every action, plugins that never touch coordinates, pandas-friendly access, circular scrolling."
+        "zh": "不是。只畫看得到的格子，Tktable 1997、pandastable 2014、tksheet 2019 就做到了，tksheet 連欄都虛擬化；效能上我的版本也沒有優勢。查完站得住的不同在擴充方式：一套規則攔截所有動作、外掛不碰座標，加上對 pandas 順手、環狀捲動。",
+        "en": "No. Tktable in 1997, pandastable in 2014 and tksheet in 2019 already drew only the visible cells, and tksheet virtualises columns too; mine has no speed advantage either. What holds up as different is how it is extended: one rule set intercepting every action, plugins that never touch coordinates, plus pandas-friendly access and circular scrolling."
       },
       "date": "2025-07-25",
       "updated": "2026-12-14",
@@ -2637,8 +2681,8 @@
       "series": { "id": "infinity-treeview", "order": 2 },
       "adr": {
         "context": {
-          "zh": "我原本的說法是：沒有人做過能無限捲動的 Tkinter 表格，類似的東西在介面可調整性、API 設計、資料存取上都不如我的。查 git 歷史、PyPI 與當年的程式碼後，Tktable（1997）、tkintertable（2013）、pandastable（2014）、tksheet（2019）都已經只畫看得到的格子。",
-          "en": "My original claim: nobody had built a Tkinter table that scrolls without limit, and similar things were worse in adjustability, API design and data access. Checking git histories, PyPI and the code of the time, Tktable (1997), tkintertable (2013), pandastable (2014) and tksheet (2019) all already drew only the visible cells."
+          "zh": "我 2025 年寫第一版時的判斷是：沒有人做過能無限捲動的 Tkinter 表格，類似的東西在介面可調整性、API 設計、資料存取上都不如我的；這個判斷沒有留下根據。2026 年查 git 歷史、PyPI 與當年的程式碼後，Tktable（1997）、tkintertable（2013）、pandastable（2014）、tksheet（2019）都已經只畫看得到的格子。",
+          "en": "My judgement when writing the first version in 2025: nobody had built a Tkinter table that scrolls without limit, and similar things were worse in adjustability, API design and data access; it left no record of its basis. Checking git histories, PyPI and the code of the time in 2026, Tktable (1997), tkintertable (2013), pandastable (2014) and tksheet (2019) all already drew only the visible cells."
         },
         "options": [
           {
@@ -2651,8 +2695,8 @@
           {
             "name": { "zh": "放棄自製，改用 tksheet", "en": "Drop it and use tksheet" },
             "tradeoff": {
-              "zh": "功能多、兩個方向都虛擬化；要改寫既有程式，攔截規則要自己包，而且它已停止開發。",
-              "en": "More features, virtualised both ways; existing code must be rewritten, interception has to be wrapped by hand, and its development has stopped."
+              "zh": "功能多、兩個方向都虛擬化；ACA 裡接表格的程式要改寫，攔截規則要自己包。",
+              "en": "More features, virtualised both ways; the code in ACA that drives the table must be rewritten, and interception has to be wrapped by hand."
             }
           },
           {
@@ -2661,18 +2705,18 @@
               "en": "Keep it, positioned honestly: a small pandas-native, read-only browser with interception before every action"
             },
             "tradeoff": {
-              "zh": "說法站得住；要公開承認前人更完整、自己的欄沒有虛擬化。",
-              "en": "The claim holds up; it means stating openly that the prior work is more complete and that my columns are not virtualised."
+              "zh": "「第一個」與「比較好」的說法要放棄；剩下的「不同」範圍只到查過的專案。",
+              "en": "The \"first\" and \"better\" claims go; the remaining \"different\" points are scoped to the projects checked."
             }
           }
         ],
         "decision": {
-          "zh": "選第三條。對外的說法改成：只畫看得到那幾格的 Tkinter 表格前人早有；Infinity Treeview 的不同在擴充方式（同一套 before／after 規則、外掛不碰座標）、pandas 的標籤與位置存取、環狀捲動。新專案建議先評估 tksheet 或 pandastable。",
-          "en": "The third. The public claim becomes: Tkinter tables drawing only the visible cells existed long before; what differs in Infinity Treeview is how it is extended (one before/after rule set, plugins that never touch coordinates), pandas label and position access, and circular scrolling. For new projects, evaluate tksheet or pandastable first."
+          "zh": "選第三條。對外的說法改成：只畫看得到那幾格的 Tkinter 表格前人早有；Infinity Treeview 的不同在擴充方式（同一套 before／after 規則、外掛不碰座標）、pandas 的標籤與位置存取、環狀捲動。新專案建議先評估 tksheet（它已停止開發、只修 bug）或 pandastable。",
+          "en": "The third. The public claim becomes: Tkinter tables drawing only the visible cells existed long before; what differs in Infinity Treeview is how it is extended (one before/after rule set, plugins that never touch coordinates), pandas label and position access, and circular scrolling. For new projects, evaluate tksheet (development stopped, bug fixes only) or pandastable first."
         },
         "consequences": {
-          "zh": "好處：每一句都有出處，剩下的「不同」範圍標清楚（只到查過的專案）。代價：放棄「第一個」與「比較好」的說法；比較的量測只各跑一次、在雲端虛擬顯示上，只能看數量級。",
-          "en": "Gains: every sentence has a source, and the remaining \"different\" points are scoped (only to the projects checked). Costs: the \"first\" and \"better\" claims are dropped; the comparative measurements are single runs on a cloud virtual display and only show order of magnitude."
+          "zh": "好處：每一句都有出處，剩下的「不同」範圍標清楚（只到查過的專案）。代價：放棄「第一個」與「比較好」的說法；效能上沒有優勢，列方向與 tksheet 同一個數量級，200 欄時慢二十幾倍；比較的量測只各跑一次、在雲端虛擬顯示上，只能看數量級。",
+          "en": "Gains: every sentence has a source, and the remaining \"different\" points are scoped (only to the projects checked). Costs: the \"first\" and \"better\" claims are dropped; there is no speed advantage, the row direction matches tksheet's order of magnitude and 200 columns are over twenty times slower; the comparative measurements are single runs on a cloud virtual display and only show order of magnitude."
         },
         "evidence": [
           {
@@ -2695,7 +2739,10 @@
             "url": "https://github.com/wjoye/tktable"
           },
           {
-            "label": { "zh": "Tcl wiki：Virtual Scrolling", "en": "Tcl wiki: Virtual Scrolling" },
+            "label": {
+              "zh": "Tcl wiki：Virtual Scrolling（只讀到搜尋摘要）",
+              "en": "Tcl wiki: Virtual Scrolling (search summaries only)"
+            },
             "url": "https://wiki.tcl-lang.org/page/Virtual+Scrolling"
           },
           {
@@ -2733,8 +2780,8 @@
         "en": "What ACA is, and why I wanted to get the patterns right this time"
       },
       "summary": {
-        "zh": "一個把雜亂機構名稱收斂到權控表的 Tkinter 桌面工具，也是我第一次刻意把多個設計模式組在一起的專案。開場寫 2025 年 4～6 月的前史（選型、五段式設計、五層架構圖）、它是什麼、四條設計線怎麼對應接下來四篇、套件依賴圖上的兩條反向邊、三十六個清理策略與型別守衛，以及這個系列的誠實規則：沒看到的不寫、推測的標出來。",
-        "en": "A Tkinter desktop tool that collapses messy institution names onto an authority table, and the first project where I deliberately combined several design patterns. The opening: the prehistory of April to June 2025 (tool evaluation, the five-stage design, the five-layer diagram), what it is, how four design lines map onto the next four episodes, the two reverse edges on the package dependency graph, thirty-six cleaning strategies and their type guards, and the honesty rules of the series: nothing unseen is written, guesses are marked."
+        "zh": "一個把雜亂機構名稱對到標準名稱的 Tkinter 桌面工具，也是我第一次刻意組合多個設計模式。系列要回答：四條設計線各用一組三個模式，旁邊都有更簡單的三件事，分界線在哪。這篇講它是什麼、用在哪裡、哪些是我決定的，以及依賴圖上的兩條反向邊與型別守衛。",
+        "en": "A Tkinter desktop tool that maps messy institution names onto standard names, and the first project where I deliberately combined several design patterns. The series asks: each of four design lines uses a set of three patterns, with a simpler set of three beside it; where is the dividing line? This post covers what the tool is, where it was used, what I decided, the two reverse edges on the dependency graph, and the type guards."
       },
       "tags": ["design patterns", "architecture", "Tkinter", "retrospective"],
       "refs": { "projects": [], "posts": ["col-aca-2-fsm-bus", "col-dpa-1-map", "col-dpp-1-three-levels"] },
@@ -2993,7 +3040,7 @@
       "tags": ["design patterns", "Composite", "Strategy", "dependency injection", "string matching"],
       "refs": {
         "projects": ["string-toolkit"],
-        "posts": ["col-aca-3-command", "col-aca-5-treeview", "col-dpa-4-behavioral", "col-dpa-5-beyond"]
+        "posts": ["col-aca-3-command", "col-aca-5-treeview", "col-er-6-231-billion", "col-er-7-why-authority-is-hard"]
       },
       "adr": {
         "context": {
@@ -3033,8 +3080,8 @@
           }
         ],
         "decision": {
-          "zh": "2025-08-05 先寫了二元樹版本，08-07 整個重寫成第二種；2025-11-03 用 PRISLeafNode 加 PRISTreeStructureContext 把約束樹掛進來；N×M 用 ProcessPool 每 5,000 列一批。",
-          "en": "A binary-tree version on 2025-08-05, rewritten wholesale as the second option on 08-07; the constraint tree hung in on 2025-11-03 through PRISLeafNode plus PRISTreeStructureContext; N by M on a ProcessPool in batches of 5,000."
+          "zh": "2025-08-05 先寫了二元樹版本，08-07 整個重寫成第二種；2025-11-03 用一個約束樹葉節點加一個約束樹 Context 把約束樹掛進來；N×M 用 ProcessPool 每 5,000 列一批。",
+          "en": "A binary-tree version on 2025-08-05, rewritten wholesale as the second option on 08-07; the constraint tree hung in on 2025-11-03 through a constraint-tree leaf node plus a constraint-tree Context; N by M on a ProcessPool in batches of 5,000."
         },
         "consequences": {
           "zh": "好處：規則任意巢狀、每個節點看得到結果、新增邏輯閘只改策略表。代價：UniversalIterator 用 iterrows 把整張表物件化；每一對重建三種 Context 走完整棵樹，2025-08-15 加的短路在後來的重寫中遺失；節點保存結果所以每批要 pickle 整棵樹；結果繞一圈 CSV；我在建樹的攤平那行懷疑效能、卻沒標真正每對都付的地方；兩種結果形狀靠 sdk_compat 墊片；2026-04 的十二個清理 commit 都寫著 nasty。現在會保留 JSON 與編輯器，把規則編譯成矩陣運算，節點不存狀態；倍數沒量過。",
@@ -3080,8 +3127,8 @@
         "en": "Drawing a table cleanly: virtual scrolling, a mixin stack, and the rewrite a year later"
       },
       "summary": {
-        "zh": "幾萬列資料要在 Tkinter 裡捲得順，第一版只建十列 label、改索引不改 widget，再用三層 Mixin 疊上 checkbox 與 Excel 匯出，另寫一個鏈結串列管欄序。一年後的分析列出十一個 bug、三個結構性，鏈結串列多餘；重寫成 Facade 加 Model／View 加 hook 加 plugin，抽成公開套件，ACA 只改三個 import。虛擬捲動的想法對，外層的包法錯。",
-        "en": "Tens of thousands of rows have to scroll smoothly in Tkinter; the first version created only ten rows of labels and moved an index instead of widgets, then stacked three mixins for checkboxes and Excel export, with a separate linked list for column order. The analysis a year later listed eleven bugs, three structural, and a redundant linked list; the rewrite is a Facade plus Model/View plus hooks plus plugins, extracted into a public package, with three import changes in ACA. The virtual-scrolling idea was right, the wrapping was wrong."
+        "zh": "幾萬列資料要在 Tkinter 裡捲得順，第一版只建十列 label、改索引不改 widget，再用三層 Mixin 疊上 checkbox 與 Excel 匯出，另寫一個鏈結串列管欄序。一年後的分析列出十一個 bug，鏈結串列多餘；重寫成 Facade 加 hook 加 plugin，抽成公開套件，ACA 改三個 import、留一層相容 shim。壞在每一層都覆寫同一批方法。",
+        "en": "Tens of thousands of rows have to scroll smoothly in Tkinter; the first version created only ten rows of labels and moved an index instead of widgets, then stacked three mixins for checkboxes and Excel export, with a linked list for column order. The analysis a year later listed eleven bugs and a redundant linked list; the rewrite is a Facade plus hooks plus plugins, extracted into a public package, with three import changes and a compatibility shim in ACA. What broke was every layer overriding the same methods."
       },
       "tags": ["design patterns", "Facade", "mixins", "composition", "Tkinter"],
       "refs": {
@@ -3167,8 +3214,8 @@
       "status": "published",
       "title": { "zh": "當時的取捨與現在的取捨：一張總表", "en": "Then and now: one table of trade-offs" },
       "summary": {
-        "zh": "四條線排在同一張表上：當時選了什麼、有紀錄的理由、現在看的代價、現在會怎麼做、保留什麼；再加四條線並排才看得到的事：框架先於產品、能通不等於有接上、效能直覺放錯地方、壞的是疊加不是模式、真正的回收是三個公開套件。每一組三加三的分界線，都是一個可以回答是或否的問題。",
-        "en": "The four lines on one table: what was chosen then, the recorded reason, the cost seen now, what I would do now, what to keep; plus what only shows side by side: framework before product, connecting is not the same as being connected, performance intuition in the wrong place, the stacking broke rather than the patterns, and the real return was three public packages. Every three-plus-three dividing line is a question answerable yes or no."
+        "zh": "四條線排在同一張表上：當時選了什麼、有紀錄的理由、現在看的代價、現在會怎麼做、保留什麼；再回答開場的問題：每條線三個模式對上一組更簡單的三件事，分界線都是一個是或否的問題。另有六個跨線觀察、估時對實際，以及哪些交給 coding agent。",
+        "en": "The four lines on one table: what was chosen then, the recorded reason, the cost seen now, what I would do now, what to keep; then the answer to the opening question: on each line three patterns against a simpler set of three, and every dividing line is a yes-or-no question. Plus six cross-line observations, estimates against actuals, and what was handed to a coding agent."
       },
       "tags": ["design patterns", "trade-offs", "retrospective", "architecture"],
       "refs": {
@@ -3200,8 +3247,8 @@
           }
         ],
         "decision": {
-          "zh": "採第二種：一張五欄總表、一張三加三對照表、五個跨線觀察、一份還沒解的清單；每個「現在會怎麼做」沿用前四篇的【待實測】標記。",
-          "en": "The second: one five-column table, one three-plus-three comparison, five cross-line observations, one list of open problems; every \"what I would do now\" keeps the 【to be measured】 marks of the earlier episodes."
+          "zh": "採第二種：一張五欄總表、一張三加三對照表、六個跨線觀察、一份還沒解的清單；每個「現在會怎麼做」沿用前四篇的【待實測】標記。",
+          "en": "The second: one five-column table, one three-plus-three comparison, six cross-line observations, one list of open problems; every \"what I would do now\" keeps the 【to be measured】 marks of the earlier episodes."
         },
         "consequences": {
           "zh": "能帶走的一句話：每個模式都在回答一個是或否的問題。限制：沒有新的量測，比例（想用用看與真的需要各占多少）是作者的判斷，不是數字。",
@@ -3248,8 +3295,8 @@
         "en": "Map of the Mess, part 1: drawing architecture's boundary from the bad code inward"
       },
       "summary": {
-        "zh": "架構是在劃創意的邊界，邊界以內可以放心寫，但那不等於怎麼寫都行。這個系列反著寫：把會讓專案滑進屎山的寫法一個一個標出來。開篇先標五個坑：上帝函式、複製後分岔、隱藏的全域狀態、什麼都知道的耦合、吞掉的錯誤。",
-        "en": "Architecture draws a boundary for creativity; inside it you can write freely, but that does not mean anything goes. This series works backwards, marking the ways of writing that slide a project into a mess. The opener marks five: god functions, drifting copies, hidden global state, coupling that knows everything, and swallowed errors."
+        "zh": "架構劃出一塊可以放心寫的範圍，但那不等於怎麼寫都行。這個系列反著寫：用反例把邊界逼出來。開篇講為什麼要反著寫、和〈壞味道與負面寫法〉怎麼分工，並標出「太鬆」那一側的五個坑各自怎麼長出來。目前只有這一篇。",
+        "en": "Architecture marks out a space where you can write freely, but that does not mean anything goes. This series works backwards, using counter-examples to close in on the boundary. The opener explains why, how it divides the work with Bad Smells and Negative Patterns, and how five pits on the too-loose side grow. Only this piece so far."
       },
       "date": "2026-12-11",
       "updated": "2026-12-14",
@@ -3258,7 +3305,14 @@
       "langs": ["zh"],
       "refs": {
         "projects": [],
-        "posts": ["smell-and-debt-tools", "tradeoff-not-perfection", "tech-debt-deliberate", "col-dpp-1-three-levels"]
+        "posts": [
+          "smell-and-debt-tools",
+          "smell-3-pattern-misuse",
+          "vertical-then-horizontal",
+          "tradeoff-not-perfection",
+          "tech-debt-deliberate",
+          "col-dpp-1-three-levels"
+        ]
       },
       "series": { "id": "scrap-map", "order": 1 }
     },
@@ -3270,8 +3324,8 @@
       "reviewed": true,
       "title": { "zh": "團隊裡常見的幾種習慣：負面寫法是怎麼累積的", "en": "Habits That Drag a Team Down: How Negative Patterns Accumulate" },
       "summary": {
-        "zh": "從團隊管理的角度，寫資歷還在累積的工程師在工作流程上常見的七件事：需求沒問清楚、PR 過大、卡關不說、沒驗證就說完成、複製貼上後分岔、決定沒留下、臨時方案變永久。每項寫成因、對團隊的代價，以及帶人的人可以怎麼引導。",
-        "en": "From the team-management side, seven workflow habits common among engineers still building experience: unclear requirements, oversized PRs, not saying when stuck, calling it done without verifying, copies that drift, decisions not kept, and temporary fixes that become permanent. Each covers the cause, the cost to the team, and how whoever guides people can help."
+        "zh": "程式裡的很多壞味道是從工作流程長出來的。七個常見的習慣：需求沒問清楚、PR 過大、卡關不說、沒驗證就說完成、複製後分岔、決定沒留下、臨時方案變永久。每項寫成因、團隊的代價，以及我覺得有用的引導做法。",
+        "en": "Many smells in code grow out of the workflow. Seven common habits: unclear requirements, oversized PRs, not saying when stuck, calling it done without verifying, copies that drift, decisions not kept, temporary fixes that become permanent. Each covers the cause, the cost to the team, and practices I have found useful."
       },
       "date": "2026-12-12",
       "updated": "2026-12-14",
@@ -3280,7 +3334,13 @@
       "langs": ["zh", "en"],
       "refs": {
         "projects": [],
-        "posts": ["smell-and-debt-tools", "smell-3-pattern-misuse", "vertical-then-horizontal", "tech-debt-deliberate"]
+        "posts": [
+          "smell-and-debt-tools",
+          "smell-3-pattern-misuse",
+          "vertical-then-horizontal",
+          "tech-debt-deliberate",
+          "acceptance-is-not-green"
+        ]
       },
       "series": { "id": "smell-series", "order": 2 }
     },
@@ -3295,8 +3355,8 @@
         "en": "Misusing Advanced Syntax and Design Patterns: Abstraction Ahead of Need"
       },
       "summary": {
-        "zh": "七種比較進階、常因為「想用上」而寫出來的負面寫法：只有一種實作的 Factory 與 Strategy、當全域變數用的 Singleton、過深的繼承、層層轉發的 interface、取代簡單呼叫的 event bus、過度聰明的語法，以及到處用的 DI container。每項附反例、合理的情況與較簡單的做法。",
-        "en": "Seven negative patterns that more advanced code often falls into because someone wanted to use the technique: a Factory and Strategy for one implementation, a Singleton used as a global, deep inheritance, layers of forwarding interfaces, an event bus replacing a plain call, over-clever syntax, and a DI container everywhere. Each has a counter-example, when it is reasonable, and a simpler alternative."
+        "zh": "七種常因「想用上」而寫出的負面寫法：單一實作的 Factory 與 Strategy、當全域用的 Singleton、過深繼承、層層轉發的 interface、取代呼叫的 event bus、過度聰明的語法、到處用的 DI container。每項附反例與較簡單的做法，最後收回整個系列。",
+        "en": "Seven negative patterns often written because someone wanted to use the technique: a Factory and Strategy for one implementation, a Singleton as a global, deep inheritance, forwarding interfaces, an event bus instead of a call, over-clever syntax, a DI container everywhere. Each has a counter-example and a simpler alternative; the end ties the series together."
       },
       "date": "2026-12-12",
       "updated": "2026-12-14",
@@ -3319,8 +3379,8 @@
         "en": "Rebuild the big, delta the small: a trading simulator's snapshot protocol and (ts, price) positioning"
       },
       "summary": {
-        "zh": "前端零相依、多分頁、會斷線、K 線走滑動視窗、一局多個 fork，逐欄位同步的狀態樹一直出事。改成一條規則：開局、seek、切週期、切 fork、重連走 REST 完整快照整個重建，tick 與交易事件走 WS 增量且帶 fork；繪圖以 (ts, price) 存；session 以（帳號, 分頁）分格。每條規則對一支測試；重建成本沒量。",
-        "en": "A zero-dependency frontend, multiple tabs, dropped connections, a sliding bar window and several forks kept breaking a field-by-field state tree. One rule instead: open, seek, timeframe and fork switches and reconnect rebuild from a full REST snapshot; ticks and trade events are WS deltas tagged with their fork; drawings are stored as (ts, price); sessions are keyed by (account, tab). One test per rule; rebuild cost unmeasured."
+        "zh": "我為自己做的交易練習工具會重播歷史行情。早期版本切週期後線對不上、斷線重連同一根 K 算兩次。改成一條規則：大變化由後端給完整快照、前端整個重畫，小變化才推增量；線存時間與價位。測試守著分頁與存檔回收；重連那條沒有專屬測試，重建成本沒量。",
+        "en": "A trading-practice tool I built for myself replays past market data. Early on, lines drifted after a timeframe switch and a reconnect counted a bar twice. One rule fixed it: big changes get a full snapshot from the backend and a full repaint, only small ones are pushed as deltas; lines store time and price. Tests guard tabs and save-and-reclaim; reconnect has no dedicated test and rebuild cost is unmeasured."
       },
       "date": "2026-09-12",
       "updated": "2026-12-14",
@@ -3343,8 +3403,8 @@
         "en": "A bar is only four numbers: tick-path iron rules, three timeframes and slippage that is always against you"
       },
       "summary": {
-        "zh": "同一根 K 裡停損與停利都碰得到時誰先觸發，歷史資料沒有答案，模擬器要給可重現的答案。一根 K 展開成 tick 路徑的五條不變量；直接K收與快速收斂走寫死順序的真實極值，只有虛擬震盪合成隨機；source、base、timeframe 三個週期拆開、練習 K 數不能用除的；滑價永遠不利。每條鐵律對一支測試。",
-        "en": "When both stop and target are reachable in one bar, history has no answer and the simulator must give a reproducible one. Five invariants for expanding a bar into a tick path; direct close and fast convergence walk the real extremes in a fixed order, only virtual wobble is synthetic; source, base and timeframe split, with practice-bar counts never computed by division; slippage always adverse. One test per rule."
+        "zh": "同一根 K 裡停損停利都碰得到時誰先觸發，歷史資料沒有答案。一根 K 展開成 tick 要守五條不變量：直接K收與快速收斂走寫死順序的真實極值，重播相同有測試；只有虛擬震盪合成隨機，重播是否一致沒測。三個週期拆開、練習 K 數不照倍率換算、滑價永遠不利。",
+        "en": "When stop and target are both reachable in one bar, history cannot say which came first. Expanding a bar into ticks keeps five invariants: direct close and fast convergence walk the real extremes in a fixed order, tested to replay identically; only virtual wobble is random, and its replay is untested. Three timeframes split, practice-bar counts not derived by ratio, slippage always adverse."
       },
       "date": "2026-08-09",
       "updated": "2026-12-14",
@@ -3364,8 +3424,8 @@
         "en": "Registries as plain objects, tests as the compiler: three registries and the 4-step wizard"
       },
       "summary": {
-        "zh": "「這個設定只有一個面板改得到」是同一份清單手抄了兩份、漏了一邊。零相依前端把 66 支工具、19 個設定、30 個幾何判斷各收成一張 node 載得進的註冊表，工具列、精靈、文件從它推導；settings_test 在註冊表、index.html、後端之間做九項比對。4 步精靈與手機版一次一塊。輸入框仍手放、幾何仍在前端。",
-        "en": "\"This setting can only be changed in one panel\" came from one list hand-copied twice with one side missing. The zero-dependency frontend collects 66 tools, 19 settings and 30 geometry functions into registries node can load; toolbar, wizard and docs derive from them, and settings_test runs nine checks across registry, index.html and backend. A 4-step wizard and a one-block-at-a-time mobile view. Inputs still hand-placed; geometry still in the frontend."
+        "zh": "兩個設定各只有一個面板改得到，因為同一份清單手抄了兩份、漏了一邊。零相依前端把 66 支工具、19 個設定、30 個幾何判斷各收成一張註冊表，其他地方從它推導，測試在註冊表、index.html、後端之間做九項比對。開局改成 4 步精靈、手機版一次一塊。輸入框仍手放、幾何仍在前端。",
+        "en": "Two settings could each be changed in only one panel, because one list had been hand-copied twice with one side missing. The zero-dependency frontend collects 66 tools, 19 settings and 30 geometry functions into one registry each, everything else derives from them, and a test runs nine checks across registry, index.html and backend. A 4-step opening wizard and a one-block mobile view. Inputs still hand-placed; geometry still in the frontend."
       },
       "date": "2026-10-29",
       "updated": "2026-12-14",
@@ -3397,8 +3457,8 @@
       "series": { "id": "ai-engineering-method", "order": 7 },
       "adr": {
         "context": {
-          "zh": "研究資料平台的工作流子系統在 2026-09-04 到 10-07 的 34 天內長出 97 個 commit、7 條流程、12 種檢查器，同一期間那些流程最前面的兩段沒有人跑過一次；09-16 一天落地十二條決策，其中確認節點沒有真資料且降低自動化率；09-24 加了「跳過 A＋B」的開關繞過沒人跑的事實。路線圖寫第一階段只要求單步可用，做的卻是第三階段的事。程式碼抽象有「第三次案例才萃取」的法則，機制沒有。",
-          "en": "Between 2026-09-04 and 10-07 the research data platform's workflow subsystem grew by 97 commits, 7 flows and 12 checkers in 34 days, while the first two segments of those flows were never run; twelve decisions landed in one day on 09-16, including a confirmation node with no real-data case that lowered the automation rate; on 09-24 a \"skip A and B\" switch routed around the fact that nobody had run them. The roadmap asked only for single-step usability in stage one, but stage-three work was being done. Code abstractions had a rule of three; mechanisms had none."
+          "zh": "研究資料平台（四位同事用來產出每年 15 份報表的內部平台）的工作流子系統，在 2026 年 9 月初到 10 月初的 34 天內長出 97 個 commit、7 條流程、12 種檢查器，同一期間那些流程最前面的兩段沒有人跑過一次；9 月中一天落地十二條決策，其中「確認節點」（兩個自動步驟之間要人打勾的步驟）沒有真資料、還降低了自動化率；一週後又加了一個開關，讓流程預設跳過沒人跑過的那兩段。路線圖第一階段只要求每支功能單步可用，做的卻是後面階段的串接。程式碼抽象有「第三次案例才萃取」的法則，機制沒有。",
+          "en": "The research data platform (an internal platform four colleagues use to produce 15 reports a year) has a workflow subsystem that grew by 97 commits, 7 flows and 12 checkers in the 34 days from early September to early October 2026, while the first two segments of those flows were never run; twelve decisions landed in one day in mid-September, including a \"confirmation node\" (a step between two automatic steps that waits for a person's tick) with no real-data case that lowered the automation rate; a week later a switch let flows skip, by default, the two segments nobody had run. The roadmap asked only for single-step usability in stage one, but the chaining of a later stage was being built. Code abstractions had a rule of three; mechanisms had none."
         },
         "options": [
           {
@@ -3427,12 +3487,12 @@
           }
         ],
         "decision": {
-          "zh": "採第三個：加平台機制之前寫下三題的答案（真資料壞過嗎、四個人裡誰會碰到、不做哪一份報表出不來），每題要名詞不收形容詞；三題都答得出來才做且答案直接成為決策紀錄的理由，兩題做最小版標實驗並給兩週到期日，一題以下不做並寫一行進待裁決清單；例外要寫出來；繞過還沒發生的事實的機制一律不做；機制類提交一週超過三分之一則下週不加；session 開頭跑追問三題的 skill，之後每份決策紀錄的理由要對得上三題。管轄範圍只有「平台級機制要不要現在做」。",
-          "en": "Take the third: before any platform mechanism, write down the answers to three questions (has real data broken, which of the four people will hit it, which report fails without it), nouns only; build only with all three answered and let the answers become the decision record's rationale; with two, build the smallest version marked experimental with a two-week expiry; with one or none, do not build and write one line into the pending list; exceptions must be written down; a mechanism that routes around a fact that has not happened is never built; if mechanism commits exceed a third of a week, no mechanisms the next week; a session starts with a skill that grills on the three questions, and every later decision record's rationale must map onto them. The scope is only whether a platform-level mechanism is built now."
+          "zh": "採第三個：加平台機制之前寫下三題的答案（真資料壞過嗎、四位使用者裡誰會碰到、不做哪一份報表出不來），每題要名詞不收形容詞；三題都答得出來才做且答案直接成為決策紀錄的理由，兩題做最小版標實驗並給兩週到期日，一題以下不做並寫一行進待裁決清單；例外要寫出來；繞過還沒發生的事實的機制一律不做；機制類提交一週超過三分之一則下週不加；session 開頭跑追問三題的 skill，之後每份決策紀錄的理由要對得上三題。管轄範圍只有「平台級機制要不要現在做」。",
+          "en": "Take the third: before any platform mechanism, write down the answers to three questions (has real data broken, which of the four users will hit it, which report fails without it), nouns only; build only with all three answered and let the answers become the decision record's rationale; with two, build the smallest version marked experimental with a two-week expiry; with one or none, do not build and write one line into the pending list; exceptions must be written down; a mechanism that routes around a fact that has not happened is never built; if mechanism commits exceed a third of a week, no mechanisms the next week; a session starts with a skill that grills on the three questions, and every later decision record's rationale must map onto them. The scope is only whether a platform-level mechanism is built now."
         },
         "consequences": {
-          "zh": "2026-10-08 起到那一輪報表 deadline 前機制凍結，路線圖第三階段標「暫停擴張」，已做的機制不回溯拆。第一次正式套用在 2026-12-09：背景程序跨重啟那份決策只答得出兩題，做最小版、到期 12-23。負結果：規則本身在分支躺了兩個月才編進主線；十二種檢查器哪幾種是真資料逼出來的、兩週到期合不合理，到今天仍待確認；比例的量法沒有自動化。",
-          "en": "Mechanisms were frozen from 2026-10-08 until that report round's deadline, stage three of the roadmap was marked \"expansion paused\", and existing mechanisms were not torn out. The first formal application came on 2026-12-09: the background-process-survives-restart decision answered only two questions and was built as the smallest version with an expiry of 12-23. Negative results: the rule itself sat on a branch for two months before being numbered into the main line; which of the twelve checkers were forced by real data, and whether the two-week expiry is reasonable, are still pending; the ratio is not measured automatically."
+          "zh": "2026-10-08 起到那一輪報表 deadline 前機制凍結，路線圖上串接那個階段標「暫停擴張」，已做的機制不回溯拆。第一次正式套用在 2026-12-09：背景程序跨重啟那份決策只答得出兩題，做最小版、到期 12-23。負結果：規則本身在分支躺了兩個月才編進主線；十二種檢查器哪幾種是真資料逼出來的、兩週到期合不合理，到今天仍待確認；比例沒有量過。",
+          "en": "Mechanisms were frozen from 2026-10-08 until that report round's deadline, the chaining stage of the roadmap was marked \"expansion paused\", and existing mechanisms were not torn out. The first formal application came on 2026-12-09: the background-process-survives-restart decision answered only two questions and was built as the smallest version with an expiry of 12-23. Negative results: the rule itself sat on a branch for two months before being numbered into the main line; which of the twelve checkers were forced by real data, and whether the two-week expiry is reasonable, are still pending; the ratio has not been measured."
         },
         "evidence": [
           {
@@ -3462,8 +3522,8 @@
         "en": "Acceptance is not a green run: what I verify when 97% of commits come from agents"
       },
       "summary": {
-        "zh": "1,775 個 commit 裡 1,721 個帶 AI 共同作者標記。validate 全綠、parity 全綠證明的是等價，不是正確。三個實例：上線前那張「驗證完成 3／要先修 5／可用沒驗完 10／還沒驗 4」的表，要先修的 5 支在程式自己的檢查裡全綠；合併後煙霧測試抓到的 60／64 回歸；最終篩檢 8 支，含一個 parity 永遠不會抓到的 SQL 注入。",
-        "en": "1,721 of 1,775 commits carry an AI co-author trailer. All-green validate and parity prove equivalence, not correctness. Three cases: the pre-launch table of 3 verified / 5 fix first / 10 usable but unverified / 4 not verified, where the 5 to fix were green in their own checks; a post-merge smoke test catching a 60-of-64 regression; and a final screen of 8 features including a SQL injection that parity would never catch."
+        "zh": "我負責驗收的平台，97% 的 commit 帶 AI 共同作者標記。全綠證明的是等價，不是正確：上線前要先修的 5 支在自己的檢查裡全綠；合併後煙霧測試抓到 60／64 回歸；篩檢 8 支，含一個 parity 抓不到的 SQL 注入。",
+        "en": "On the platform I accept, 97% of commits carry an AI co-author trailer. All green proves equivalence, not correctness: 5 features to fix first were green in their own checks; a post-merge smoke test caught a 60-of-64 regression; a screen of 8 found a SQL injection parity cannot catch."
       },
       "date": "2026-12-09",
       "updated": "2026-12-14",
@@ -3492,8 +3552,8 @@
         "en": "A close-of-bar signal cannot fill before the close: three execution modes, and why the default is the most conservative"
       },
       "summary": {
-        "zh": "系列前傳。回測引擎曾讓收盤訊號在同一根的開盤成交，每個數字都含前視。一個 commit 把成交時點綁到訊號時點：next_open 預設、same_close 只給盤後定價、same_open 標 WRONG 留作對照。當時沒有自動化測試與隨機進場對照，缺口後來才補。不寫策略內容。",
-        "en": "The prequel. The backtest engine once filled close-of-bar signals at the same bar's open. One commit tied the fill to the signal: next_open default, same_close only for at-close orders, same_open labelled WRONG as a control. No automated tests or random-entry control then; filled in later. No strategy content."
+        "zh": "系列入口。回測的好數字可能來自運氣、大盤（beta）或偷看未來，扣掉這些剩下的才是 alpha。這篇處理最底層的偷看未來：5 月把成交時點綁到訊號時點，預設下一根開盤成交，錯的模式標 WRONG 留作對照；保留它要量的前視租金後來沒量。不寫策略內容。",
+        "en": "Series entry. A good backtest number may come from luck, the market (beta) or peeking at the future; what remains is alpha. This post handles the lowest layer, peeking: in May the fill was tied to the signal, next-bar open by default, the wrong mode labelled WRONG as a control; the look-ahead rent it was kept to measure was never measured. No strategy content."
       },
       "date": "2026-05-11",
       "updated": "2026-12-14",
@@ -3541,8 +3601,8 @@
           "en": "The third: next_open as default (a pending flag across one bar; each bar settles pending orders before evaluating signals), same_close only for after-hours at-close orders, same_open labelled WRONG; slippage always adverse and a parameter; an open position at end of data not force-closed by default; the negative shift kept and labelled a future leak. The new core (September) later refused same_open outright."
         },
         "consequences": {
-          "zh": "之後的回測數字預設都是 next_open；舊策略的數字一起變差。當時的驗證很薄：5 個檔案、+152／−26 行、同日另一個 commit 做成參數，沒有自動化測試證明三種模式不同，沒有隨機進場對照，重繪型指標沒被擋；這些是後來 as-of 審計、金絲雀與階梯補的。",
-          "en": "All later backtest numbers default to next_open; the old strategies' numbers got worse together. Verification at the time was thin: 5 files, +152/−26 lines, another commit the same day made it a parameter, no automated test proving the three modes differ, no random-entry control, repainting indicators not blocked; the as-of audit, canaries and ladder closed those gaps later."
+          "zh": "之後的回測數字預設都是 next_open；舊策略的數字一起變差。當時的驗證很薄：同日另一個 commit 做成參數，沒有自動化測試證明三種模式不同，沒有隨機進場對照，重繪型指標沒被擋；這些是後來新核心的審計、金絲雀與階梯補的。保留 same_open 要量的前視租金一直沒有量。",
+          "en": "All later backtest numbers default to next_open; the old strategies' numbers got worse together. Verification at the time was thin: another commit the same day made it a parameter, no automated test proving the three modes differ, no random-entry control, repainting indicators not blocked; the new core's audits, canaries and the ladder closed those gaps later. The look-ahead rent same_open was kept to measure was never measured."
         }
       }
     },
@@ -3556,8 +3616,8 @@
         "en": "How researchers with no memory keep a ledger: route, cell, strategy, variant; numbers written only by the program; one route per worktree"
       },
       "summary": {
-        "zh": "十幾個沒有記憶的 AI session 同時研究，數字怎麼記才不會互相覆蓋、不會引用作廢的數字。資料夾就是帳本：路線、格、策略、變體四層與固定檔名；數字只准程式寫、規格雜湊凍結、全紀錄表重生成；一條路線一個 worktree、只 commit 不合併。乾淨 worktree 重跑 191 檔逐位元相同。不寫策略內容。",
-        "en": "A dozen memoryless AI sessions research at once; how to record numbers so they neither overwrite each other nor get cited after being voided. The folders are the ledger: route, cell, strategy, variant with fixed names; numbers written only by the program, specs frozen by hash, the full table regenerated; one worktree per route, commit but never merge. A clean-worktree rerun matched 191 files bit for bit. No strategy content."
+        "zh": "十幾個沒有記憶的 AI session 同時研究，數字怎麼記才不會互相覆蓋、不會引用作廢的數字。資料夾就是帳本：路線、格、策略、變體四層與固定檔名；數字只准程式寫；一條路線一個 worktree、只提交不合併。空快取全量重跑只在一條工具線做過一次。不寫策略內容。",
+        "en": "A dozen memoryless AI sessions research at once; how to record numbers so they neither overwrite each other nor get cited after being voided. The folders are the ledger: route, cell, strategy, variant with fixed names; numbers written only by the program; one worktree per route, commit but never merge. An empty-cache full rerun was done only once, on one tooling line. No strategy content."
       },
       "date": "2026-09-21",
       "updated": "2026-12-14",
@@ -3617,8 +3677,8 @@
         "en": "A route may not change the core, only file a request: three roles, a version number that says whether numbers changed, 27 requests into three major versions"
       },
       "summary": {
-        "zh": "多條路線共用一顆核心，量東西的人不能順手改尺。三種角色、單向流：路線只能追加需求單附最小重現檔，監督 session 用 git show 讀單、--no-ff 合併，core 在獨立分支修、獨立審查、雲端全量自檢。版本號第一位＝會改既有數字。27 張單收成三個大版，重算 60 多個變體 0 個判決翻轉。",
-        "en": "Several routes share one core; whoever measures may not adjust the ruler. Three roles, one-way flow: routes only append requests with a minimal reproduction, a supervising session reads them with git show and merges --no-ff, the core is fixed on its own branch with independent review and a cloud full self-test. First version digit means existing numbers change. 27 requests became three major versions; sixty-odd variants recomputed, 0 verdicts flipped."
+        "zh": "多條研究路線共用一顆核心，量東西的人不能順手改尺。三種角色、單向流：路線只能開需求單附最小重現檔，監督角色讀單、開決策單、合併，核心在獨立分支修、獨立審查、全量自檢。版本號第一位代表既有數字會變。27 張單收成三個大版，重算 60 多個變體 0 個判決翻轉。",
+        "en": "Several research routes share one core; whoever measures may not adjust the ruler. Three roles, one-way flow: routes only file requests with a minimal reproduction, a supervising role reads them, opens decision sheets and merges, the core is fixed on its own branch with independent review and a full self-test. First version digit means existing numbers change. 27 requests became three major versions; sixty-odd variants recomputed, 0 verdicts flipped."
       },
       "date": "2026-10-07",
       "updated": "2026-12-14",
@@ -3656,8 +3716,8 @@
               "en": "Role isolation with a one-way request flow, machine-readable changelog, version number meaning whether numbers changed"
             },
             "tradeoff": {
-              "zh": "每次改動都有單、紀錄、受影響清單；代價是慢、文件多、擁有者決策會成瓶頸。",
-              "en": "Every change has a request, a record and an affected list; the price is slowness, many documents, and the owner's decisions becoming a bottleneck."
+              "zh": "每次改動都有單、紀錄、受影響清單；代價是慢、文件多、我的決策會成瓶頸。",
+              "en": "Every change has a request, a record and an affected list; the price is slowness, many documents, and my decisions becoming a bottleneck."
             }
           }
         ],
@@ -3681,8 +3741,8 @@
         "en": "Three labs shut down: old indicators, market hypotheses, the old boundary lab; three negative results, and the three appearances of one false positive"
       },
       "summary": {
-        "zh": "7 到 9 月開了三個實驗室、關了三個，全是負結果：最強的濾網輸給買進持有、選股贏的是前視；酷的做法差異幾乎全是 beta；唯一的正結果是壞報價、harness 成本扣兩次。實驗室唯讀保留，後來的每一道防線都在這裡先被咬過。數字只當方向，不寫策略內容。",
-        "en": "Three labs opened and shut between July and September, all negative: the strongest filter lost to buy-and-hold and the selection win was look-ahead; the cool approaches were almost all beta; the only positive was a bad quote on a harness that charged costs twice. The labs are kept read-only; every later defence was bitten here first. Numbers are direction only; no strategy content."
+        "zh": "7 到 9 月開了三個實驗室、關了三個，全是負結果，否定過的方向就不必再花預算：最強的濾網輸給買進持有、選股贏的是前視；酷的做法差異幾乎全是 beta；唯一的正結果是壞報價、舊程式成本扣兩次。實驗室唯讀保留，後來的防線都在這裡先出過事。數字只當方向。",
+        "en": "Three labs opened and shut between July and September, all negative, so refuted directions need no more budget: the strongest filter lost to buy-and-hold and the selection win was look-ahead; the cool approaches were almost all beta; the only positive was a bad quote on code that charged costs twice. The labs are kept read-only; every later defence first went wrong here. Numbers are direction only."
       },
       "date": "2026-08-04",
       "updated": "2026-12-14",
@@ -3781,12 +3841,12 @@
           }
         ],
         "decision": {
-          "zh": "採第四個做法。事件由 ctx 的五個方法 append 到 runs/<job_id>/events.jsonl、每寫即 flush，SSE 每 0.4 秒 tail；失敗時事件順序 log→status→error 固定。job 狀態全部在 runs/<job_id>/（input、result、events、cancel.flag），SQLite 只是索引；跨執行累積的在 var/ledger/<功能>/<工作線>/，接續重跑是新 job_id 沿用參數。三層（契約←功能←統管）依賴單向、功能不 import 統管層、懶載入與閒置釋放、載入失敗逐支隔離。handler 必須頂層可 import（spawn）；取消是旗標＋check_cancel()，JobCancelled 為 BaseException 且 worker 在出口再對一次旗標；孤兒 worker 跑完手上的 job 自己結束；parallel_budget()＝(核心−1)÷worker 數；權限在建 job 的端點依序查角色、允許清單、額度、SQL 等級；成功看例外不看回傳值；上傳檔名消毒。",
-          "en": "Take the fourth approach. Events are appended by the five ctx methods to runs/<job_id>/events.jsonl, flushed on every write and tailed by SSE every 0.4 s; on failure the order log→status→error is fixed. All job state lives in runs/<job_id>/ (input, result, events, cancel.flag) with SQLite as an index only; what accumulates across runs lives in var/ledger/<feature>/<line>/, and continuing is a new job_id reusing the parameters. Three layers (contract ← feature ← runtime) with one-way dependencies, features never importing the runtime, lazy loading and idle release, load failures isolated per feature. Handlers must be top-level and importable (spawn); cancel is a flag plus check_cancel(), JobCancelled is a BaseException and the worker reconciles the flag once more at the exit; an orphan worker finishes its job and exits; parallel_budget() = (cores − 1) ÷ worker count; permissions are checked at the job-creating endpoint in the order role, allowed list, quota, SQL tier; success is read from exceptions, not return values; upload file names are sanitised."
+          "zh": "採第四個做法。功能呼叫五個方法，把事件逐行寫進每個 job 自己的事件檔，網頁每 0.4 秒讀檔尾推給瀏覽器；job 的一切都在自己的資料夾，SQLite 只是索引，跨執行累積的東西另放在 ledger。程式分契約、功能、統管三層，依賴單向。兩個硬限制：handler 必須是頂層、可 import 的函式（Windows 用 spawn 起進程）；取消是旗標，功能要自己檢查，worker 在出口再對一次帳。服務重啟後，舊 worker 把手上的 job 跑完才結束。",
+          "en": "Take the fourth approach. A feature calls five methods that write events line by line into each job's own event file, and the web side reads the tail every 0.4 s and pushes it to the browser; everything about a job lives in its own folder, SQLite is only an index, and what accumulates across runs goes into the ledger. Code is in three layers, contract, feature and runtime, with one-way dependencies. Two hard limits: a handler must be a top-level, importable function (Windows starts processes with spawn); cancel is a flag the feature must check, and the worker reconciles once more at the exit. After a service restart the old worker finishes the job in hand before it ends."
         },
         "consequences": {
-          "zh": "好處：跨進程不用 broker、重啟不丟事件、可重播、觀察免費、kernel 五個月只有 4,731 行。代價：單機、SQLite 單寫入者、每個開著的分頁一個 tail、事件檔不輪替、取消要功能配合、spawn 的限制每個新人都會踩一次。多機、巨大事件檔的效能、重啟時排隊中的 job、閒置釋放的記憶體曲線都沒有驗過。",
-          "en": "Gains: no broker between processes, no events lost on restart, replay, observation for free, a kernel of 4,731 lines after five months. Costs: one machine, a single SQLite writer, one tail per open tab, no rotation of event files, cancellation that needs the feature's cooperation, a spawn limit every newcomer trips over once. Multi-machine, the performance of huge event files, queued jobs across a restart and the memory curve of idle release are all unverified."
+          "zh": "好處：跨進程不用 broker、重啟不丟事件、可重播、觀察免費。代價：單機、SQLite 單寫入者、每個開著的分頁一個 tail、事件檔不輪替、取消要功能配合、spawn 的限制每個新人都會踩一次。多機、巨大事件檔的效能、重啟時排隊中的 job、閒置釋放的記憶體曲線都沒有驗過。",
+          "en": "Gains: no broker between processes, no events lost on restart, replay, observation for free. Costs: one machine, a single SQLite writer, one tail per open tab, no rotation of event files, cancellation that needs the feature's cooperation, a spawn limit every newcomer trips over once. Multi-machine, the performance of huge event files, queued jobs across a restart and the memory curve of idle release are all unverified."
         }
       }
     },
@@ -3800,8 +3860,8 @@
         "en": "Only two paths write anything: eleven defences, add-only, and \"can delete\" as a red light"
       },
       "summary": {
-        "zh": "所有功能只讀，只有兩支會寫到外面。寫資料庫的一支：三種模式、刪除永遠不做、十一道防線、母體限 db-editor 而衍生版釘死參數。寫檔案伺服器的一支：只新增、先預測再執行、刪得掉是紅燈。",
-        "en": "Every feature is read-only; exactly two write outside. The database one: three modes, delete never, eleven defences, a mother limited to db-editor and derived versions with pinned parameters. The file-server one: add-only, predict before running, and \"can delete\" as a red light."
+        "zh": "所有功能只讀，只有兩支會寫到外面。寫資料庫的一支：三種模式、刪除永遠不做、一列經過十一步、母體限 db-editor 而衍生版釘死參數。寫檔案伺服器的一支：只新增、先預測再執行、刪得掉是紅燈；它的新版還沒接真伺服器重測。",
+        "en": "Every feature is read-only; exactly two write outside. The database one: three modes, delete never, eleven steps per row, a mother limited to db-editor and derived versions with pinned parameters. The file-server one: add-only, predict before running, \"can delete\" as a red light; its new version has not been re-tested on the real server."
       },
       "date": "2026-09-24",
       "updated": "2026-12-14",
@@ -3849,12 +3909,12 @@
           }
         ],
         "decision": {
-          "zh": "先由資料存取分級（2026-08-12）把 DELETE／DROP／TRUNCATE／ALTER 對所有角色關閉。寫資料庫只有「SQL 資料鍵入」：角色→目錄裡的表→NDMS_SQLWRITE_ALLOW→表頭與欄名一模一樣→NULL 只認字面值、日期只收年在前→參數化不消毒→每列分新增／更新／不用改／略過／沒處理→先確認清單（真送再 ROLLBACK、指紋一樣才寫）→重複在寫前、當下、寫後查同一支函式（表大於 30 萬列整表掃描自動跳過）→autocommit=True 加手動 BEGIN／COMMIT／ROLLBACK、整輪最多重來 20 次→交出匯入總結給閘門；沒處理的列停在等待人工、同一個 job 再跑一輪；母體限 db-editor，衍生版用 fixed_params 釘死目標、模式、鍵、範圍。寫檔案伺服器只有「NAS 備份」：open(\"xb\") 不覆蓋不刪不改名、SHA-256 回比、五種結果（衝突停下交人、寫完驗不過最危險）、先預測再執行且指紋核對、NDMS_NASWRITE_ALLOW 空＝一個都不准寫、dest_root 只能縮小、能刪就印紅字、zip 在解析前讀 EOCD 檢查項目數／大小／壓縮比／目錄大小並拒絕而非截斷。2026-12-09 加一份「按下去會寫到哪」的對照表，只管畫面怎麼講。",
-          "en": "Data-access tiers (2026-08-12) first close DELETE / DROP / TRUNCATE / ALTER to every role. The only database writer is \"SQL data entry\": role → table from the catalogue → NDMS_SQLWRITE_ALLOW → header exactly equal to column names → NULL only as the literal word, dates year-first only → parameterised, not sanitised → each row classified as insert / update / unchanged / skipped / unhandled → confirm the list first (really send, then ROLLBACK; write only if the fingerprint matches) → duplicates checked before, during and after with the same function (whole-table scan skipped automatically above 300,000 rows) → autocommit=True with manual BEGIN / COMMIT / ROLLBACK, at most 20 restarts per round → an import summary handed to the gate; unhandled rows stop at awaiting review and the same job runs another round; the mother is limited to db-editor and derived versions pin target, mode, key and scope through fixed_params. The only file-server writer is \"NAS backup\": open(\"xb\") never overwrites, deletes or renames, SHA-256 verified afterwards, five outcomes (conflict stops for a person; written-but-failed-verification is the most dangerous), predict before running with a fingerprint check, an empty NDMS_NASWRITE_ALLOW meaning nothing may be written, dest_root only narrowing, a red line if the account can delete, and zips checked from the EOCD before parsing for member count / size / ratio / directory size and refused rather than truncated. On 2026-12-09 one table of \"where does this button write\" was added, governing only what the screen says."
+          "zh": "先把 DELETE／DROP／TRUNCATE／ALTER 對所有角色關閉。寫資料庫只有「SQL 資料鍵入」一支：一列從檔案到資料庫經過十一步，包括表名白名單、表頭與欄名一字不差、參數化、每列分五堆、先試寫再退回讓人確認清單、三個時間點查重複、交易自己管；資料有錯的列停下交給人，同一個 job 再跑一輪；母體限 db-editor，衍生版把目標、模式、鍵釘死。寫檔案伺服器只有「NAS 備份」一支：只新增、不覆蓋不刪不改名、寫完比對雜湊、先預測再執行、落點白名單空的就一個都不准寫、帳號刪得掉就印紅字、zip 先檢查目錄宣告再解。12 月加一份「按下去會寫到哪」的對照表，只管畫面怎麼講。",
+          "en": "First close DELETE / DROP / TRUNCATE / ALTER to every role. The only database writer is \"SQL data entry\": a row passes eleven steps from file to database, among them a table whitelist, headers matching column names exactly, parameterisation, every row sorted into five piles, a trial write rolled back so a person can confirm the list, duplicate checks at three points, and hand-managed transactions; rows with bad data stop for a person and the same job runs another round; the mother is limited to db-editor and derived versions pin target, mode and key. The only file-server writer is \"NAS backup\": add only, never overwrite, delete or rename, verify the hash after writing, predict before running, an empty destination whitelist meaning nothing may be written, a red line if the account can delete, and zips checked from their directory before extraction. In December one table of \"where does this button write\" was added, governing only what the screen says."
         },
         "consequences": {
-          "zh": "好處：防線只有一份、每一列的去向講得出來、寫壞的檔不會被程式蓋掉、權限開太大會被講出來。代價：寫入慢、衍生版要人宣告（目前 4 份 JSON）、等待人工的 job 佔 job_id、備份區一寫就留著、白名單是 .env 字串設錯整條路就關。NAS 備份新版還沒接真伺服器重測；兩支衍生版照 11 月紀錄還沒真寫過正式庫；交易手管只在一種驅動上驗過；審核迴圈平均幾輪沒有統計。",
-          "en": "Gains: one copy of the defences, every row's fate explainable, a bad file never overwritten by the program, an over-wide permission said out loud. Costs: slow writes, derived versions someone must declare (4 JSON files so far), awaiting-review jobs holding a job_id, anything written to the backup area staying there, whitelists as .env strings that close the whole path when wrong. The new NAS backup has not been re-tested against the real server; two derived versions had not written to the production database as of the November record; manual transaction handling is verified on one driver; the average number of review rounds is not counted."
+          "zh": "好處：防線只有一份、每一列的去向講得出來、寫壞的檔不會被程式蓋掉、權限開太大會被講出來。代價：寫入慢、衍生版要人宣告（目前 4 份 JSON）、等待人工的 job 佔 job_id、備份區一寫就留著、白名單是設定檔字串，設錯整條路就關。NAS 備份新版還沒接真伺服器重測；兩支衍生版照 11 月紀錄還沒真寫過正式庫；交易手管只在一種驅動上驗過；審核迴圈平均幾輪沒有統計。",
+          "en": "Gains: one copy of the defences, every row's fate explainable, a bad file never overwritten by the program, an over-wide permission said out loud. Costs: slow writes, derived versions someone must declare (4 JSON files so far), awaiting-review jobs holding a job_id, anything written to the backup area staying there, whitelists as strings in a settings file that close the whole path when wrong. The new NAS backup has not been re-tested against the real server; two derived versions had not written to the production database as of the November record; manual transaction handling is verified on one driver; the average number of review rounds is not counted."
         }
       }
     },
@@ -3913,8 +3973,8 @@
           }
         ],
         "decision": {
-          "zh": "2026-08-12 定三次法則與保留位（不進 __all__、不被內省、方法 raise NotImplementedError）。2026-10-29 IHumanCheck 正式進 SDK：功能只寫 build_items()（必寫）、write_verdicts()、finish()；三種決定加復原、整批只動沒判的；進度檔一種形狀、讀不出來先備份再報錯、暫存檔加 os.replace、一 job 一鎖；每判一筆就存、畫面 15 秒同步、記顯示名稱；通用路由與分頁；收尾限同角色或 root；刻意不動停點。2026-11-04 六個裁決：② 跑到底、停點是功能宣告的開關預設停；收尾三條路（直接產出／回 worker claim 章同一 job 再送／先檢查回 409）；逐列判與帶入升進平台；判＝登入、確認＝同角色或 root、同線有 job 409；撤銷事件留歷史且算人判。同日 SDK 加決定詞、撤銷、分頁 500、重跑一次再檢查；11-09 最複雜的一支接上，⑤ 結束收尾永遠鎖住。2026-11-25 Excel 來回：匯出三張表＋匯出資訊、隱藏欄對回每一筆、plan() 只讀、apply() 走同一個 decide()、digest 不同退回、三方比對預設保留網頁。",
-          "en": "2026-08-12 set the rule of three and the placeholder (not in __all__, not introspected, methods raise NotImplementedError). 2026-10-29 made IHumanCheck real in the SDK: a feature writes only build_items() (required), write_verdicts() and finish(); three decisions plus undo, bulk touching only the undecided; one progress-file shape, back up then fail when unreadable, temp file plus os.replace, one lock per job; save per decision, 15-second sync, display names recorded; a generic route and tab; finish limited to the same role or root; stop semantics deliberately untouched. 2026-11-04 six rulings: ② runs to the end and the stop is a feature-declared switch defaulting to stop; three finish routes (direct / back to the worker by claiming a stamp and resubmitting the same job / check first, returning 409); row-by-row and carry-in promoted to the platform; deciding = login, confirming = same role or root, another job on the line = 409; retraction events keep history and count as human. The same day the SDK gained decision words, retraction, paging at 500 and rerun-once-and-check; on 11-09 the most complex feature was connected, with ⑤ close out locking for good. 2026-11-25 the Excel round trip: three sheets plus export info, hidden columns matching each item, plan() read-only, apply() through the same decide(), a digest mismatch sent back, the three-way merge keeping the web by default."
+          "zh": "2026-08-12 定三次法則，並在 SDK 先佔好保留位（只佔名字，呼叫會報錯）。2026-10-29 IHumanCheck 正式進 SDK：功能只寫三件事（列出待判清單、寫判定表、收尾）；三種決定加復原；進度檔一種形狀，讀不出來先備份再報錯，寫入原子、一個 job 一把鎖；多人同時判每筆即存；收尾限同角色或 root；刻意不動停點。2026-11-04 負責人裁六題：停點是功能宣告的開關、預設停；收尾三條路（直接產出、同一個 job 回 worker 跑完、先檢查）；逐列判與帶入舊 job 升進平台；同一條線有 job 在跑就拒絕；撤銷留歷史、算人判。11 月下旬加 Excel 匯出匯入，套用走跟網頁同一個 decide()，三方比對預設保留網頁。",
+          "en": "On 2026-08-12 the rule of three was set and a placeholder reserved in the SDK (it only holds a name and errors when called). On 2026-10-29 IHumanCheck became real in the SDK: a feature writes three things (list the items to decide, write the verdict table, finish); three decisions plus undo; one progress-file shape, backed up and failing loudly when unreadable, written atomically, one lock per job; several people deciding at once, saved per item; finish limited to the same role or root; stop semantics deliberately untouched. On 2026-11-04 the lead ruled six questions: the stop is a feature-declared switch defaulting to stop; three finish routes (produce directly, the same job back to the worker, check first); row-by-row decisions and carry-in from old jobs promoted into the platform; refuse while another job runs on the same line; retractions keep history and count as human. In late November an Excel export and import were added, applied through the same decide() as the web, with a three-way merge that keeps the web by default."
         },
         "consequences": {
           "zh": "好處：新功能接 ③ 只寫三件事，八份重複的底層剩一份，10 支功能宣告了它。代價：三條收尾路並存、舊功能停點預設各不相同、Excel 與網頁同時用會有衝突要人看、第一個案例（唯讀原版）沒有接。多人同時判沒有真的兩個人跑過一整輪；撤銷在下一輪的處理只在一支上走過；三次法則的時機無法證明最優；Excel 來回實際用過幾次沒有紀錄。",
@@ -3932,8 +3992,8 @@
         "en": "Moving twenty-odd legacy programs without CI: two parity standards, differences with reasons, and a check count that may not drop"
       },
       "summary": {
-        "zh": "搬運的要求是「一個字不能動」，而沒有 CI、搬的人多是 agent。每支功能一份 parity.json，忠實與回歸兩種標準分開、逐格比沒有容差、已知差異必填理由、驗證的項數不能變少。",
-        "en": "The requirement for the move was \"not one character may change\", with no CI and mostly agents doing the moving. One parity.json per feature, faithful and regression standards kept apart, cell-by-cell comparison with no tolerance, known differences with mandatory reasons, and a check count that may not drop."
+        "zh": "搬運的要求是「一個字不能動」，而沒有 CI、搬的人多是 agent。每支功能一份 parity.json，忠實與回歸兩種標準分開、逐格比沒有容差、已知差異必填理由、驗證的項數不能變少。32 個案例裡忠實只有 9 個，其餘只證明沒變。",
+        "en": "The requirement for the move was \"not one character may change\", with no CI and mostly agents doing the moving. One parity.json per feature, faithful and regression standards kept apart, cell-by-cell comparison with no tolerance, known differences with mandatory reasons, a check count that may not drop. Only 9 of 32 cases are faithful; the rest only show nothing changed."
       },
       "date": "2026-10-22",
       "updated": "2026-12-14",
@@ -3942,7 +4002,13 @@
       "langs": ["zh", "en"],
       "refs": {
         "projects": [],
-        "posts": ["col-dp-4-ai-lanes", "col-dp-8-human-check", "col-dp-2-contract-gate", "gates-over-agent-count"]
+        "posts": [
+          "col-dp-4-ai-lanes",
+          "col-dp-8-human-check",
+          "col-dp-2-contract-gate",
+          "gates-over-agent-count",
+          "acceptance-is-not-green"
+        ]
       },
       "series": { "id": "research-data-platform", "order": 8 },
       "adr": {
@@ -3971,8 +4037,8 @@
           }
         ],
         "decision": {
-          "zh": "ADR-0040（2026-10-22）：每支功能 samples/parity.json，一案例＝params＋expect（輸出鍵對期望檔、哪幾欄、怎麼排）；驗證走本機執行器、Output.match 找產物；standard 寫在案例上：faithful 期望＝原系統真跑出來且確認沒被已知 bug 汙染、--freeze 不覆蓋；regression 期望＝自己某天凍結、source 要寫日期與為什麼做不到 faithful；全部字串逐格、無容差，排序寫在案例、忽略就拿掉欄；known_diff 每條 where／got／why 必填、那幾列兩邊必須真的不同、變相同就報偏離消失；not_applicable 要理由。2026-11-04 scripted_ai 劇本 AI、2026-11-19 human_check decision skip。2026-11-09 validate_all.py --save／--baseline：項數不能變少、綠不能變紅。",
-          "en": "ADR-0040 (2026-10-22): a samples/parity.json per feature, one case = params + expect (output key against expected file, which columns, which sort); validation goes through the local runner and finds outputs by Output.match; the standard is written on the case: faithful = the original system's real output confirmed free of known bugs, never overwritten by --freeze; regression = the feature's own output frozen on some day, with source stating the date and why faithful was impossible; everything compared as strings, cell by cell, no tolerance, sort written in the case, columns left out to ignore; each known_diff requires where / got / why, those rows must really differ, and equality is reported as a vanished deviation; not_applicable needs a reason. 2026-11-04 the scripted AI, 2026-11-19 human_check decision skip. 2026-11-09 validate_all.py --save / --baseline: the check count may not drop and green may not turn red."
+          "zh": "2026-10-22 定案：每支功能一份 samples/parity.json，一個案例是「這組參數與輸入檔」對「這份期望檔、看哪幾欄、怎麼排序」，走跟平台同一條本機執行路徑。標準寫在案例上：忠實＝原系統真跑出來、確認沒被已知 bug 汙染，凍結指令不能覆蓋它；回歸＝自己某天的輸出凍結而成，要寫日期與為什麼做不到忠實。全部當字串逐格比、沒有容差；已知差異每條要寫哪幾列、得到什麼、為什麼，兩邊變得相同就報錯；不能離線跑的要寫理由。11 月加照劇本回答的假 AI 與人工確認的替身，並加總入口與基準線：項數不能變少、綠不能變紅。",
+          "en": "Decided on 2026-10-22: a samples/parity.json per feature, one case being \"these parameters and input files\" against \"this expected file, these columns, this sort\", run through the same local path as the platform. The standard is written on the case: faithful = the original system's real output, confirmed free of known bugs, which the freeze command cannot overwrite; regression = the feature's own output frozen on some day, stating the date and why faithful was impossible. Everything compared as strings, cell by cell, no tolerance; each known difference states which rows, what we get and why, and becoming equal on both sides is reported; anything that cannot run offline needs a reason. In November a scripted fake AI and a stand-in for human review were added, along with a single entry point and a baseline: the check count may not drop and green may not turn red."
         },
         "consequences": {
           "zh": "好處：搬完有機器能逐格說「一樣」，差異都有理由，改驗證來變綠的路被堵住。代價：只證明沒變（忠實 9／32）、凍結要人判斷、oracle 難找、全套幾十分鐘、劇本 AI 測不到 prompt 品質。parity 抓到真回歸與誤報的次數沒有統計；忠實 oracle 未汙染是一人判斷；沒有在 CI 跑過；浮點產出還沒有案例。",
@@ -3990,8 +4056,8 @@
         "en": "12.2 billion pairs you cannot finish: first-letter buckets, in-bucket comparison, union-find to close"
       },
       "summary": {
-        "zh": "兩年新增的 68,829 筆專利權人名稱要併回 177,902 筆權控詞，兩兩比是 N² 的量。先定命名規則，再用每個詞的首字元分桶、只在桶內比，跨桶結果用並查集合併，輸出「程式敢保證」與「給人看的建議」兩欄。理論 280 倍、實測 28 倍；需人工的從六萬多桶縮到 9,460 筆。沒有準確率數字。",
-        "en": "68,829 new patent-assignee names from two years had to be merged into 177,902 existing authority terms, and pairwise comparison is N². Naming rules first, then bucket by each token's first character and compare only inside a bucket, merge cross-bucket results with union-find, and output two columns: what the program vouches for and a suggestion for people. 280x in theory, 28x measured; rows needing a person fell from sixty-odd thousand buckets to 9,460. No accuracy figure."
+        "zh": "兩年新增的 68,829 筆專利權人名稱要併回 177,902 筆權控詞，兩兩比約 122 億對。先定命名規則，再用每個詞的首字元分桶、只在桶內比，跨桶結果用並查集合併，輸出「程式敢保證」與「給人看的建議」兩欄。兩年資料一天內跑完；需人工的最後 9,460 筆，人改了 87 筆。驗法是人看建議欄。",
+        "en": "68,829 patent-assignee names added over two years had to merge into 177,902 authority terms, about 12.2 billion pairs. Naming rules first, then buckets by each word's first character with comparison only inside a bucket, union-find for cross-bucket merges, and two output columns: what the program vouches for and a suggestion for people. Two years of data ran within a day; 9,460 rows ended with people, who changed 87. Verification was people reading the suggestion column."
       },
       "date": "2025-05-20",
       "updated": "2026-12-14",
@@ -4043,8 +4109,8 @@
           "en": "The fourth. The key is each token's first character (K=47, at most the first 4+2 tokens per name), one name in several buckets; pairwise comparison inside a bucket skipping pairs already clustered; union-find merges cross-bucket results; hierarchy is not force-merged; output D1 (minimal clusters the program vouches for) and D2 (a suggestion for people)."
         },
         "consequences": {
-          "zh": "05-06 定案：26,164 配到既有／41,922 需新增、權控詞 140,981 → 181,467、需人工 60,237 桶 → 9,460 筆（其中 6,789 相似度滿分）、最後手修 87 筆。獨立腳本，沒有併進任何 repo；沒有準確率。",
-          "en": "Settled 05-06: 26,164 matched to existing / 41,922 to be added, authority terms 140,981 → 181,467, rows for people 60,237 buckets → 9,460 (6,789 of them at full similarity), 87 fixed by hand at the end. A standalone script never merged into any repo; no accuracy figure."
+          "zh": "05-06 定案：26,164 配到既有／41,922 需新增；需人工的最後 9,460 筆（其中 6,789 相似度滿分），人最後手修 87 筆。兩年資料一天內跑完；簡報上理論 280 倍、實測 28 倍，推導與基準沒有留下。獨立腳本，沒有併進任何 repo；沒有標註集。",
+          "en": "Settled 05-06: 26,164 matched to existing / 41,922 to be added; 9,460 rows ended with people (6,789 of them at full similarity), 87 fixed by hand at the end. Two years of data ran within a day; the deck gives 280x in theory and 28x measured, with neither derivation nor baseline preserved. A standalone script never merged into any repo; no labelled set."
         }
       }
     },
@@ -4058,8 +4124,8 @@
         "en": "Let the co-authors vouch for you: the candidate, bind, verify trio and walking back through years"
       },
       "summary": {
-        "zh": "論文裡只到校級、院系空白的作者要補上二級單位。重現既有做法是 3,549 列 × 259,417 列、11 小時；改成把「誰可以替誰作證」寫成集合條件（通訊作者＋共同作者重疊、ID、Email），每種做成候選→綁定→驗證三件組，從目標年往回一年一年跑、命中就移出。共同作者群組約 0.48 小時；各目標年回填率 9% 到 63%，差在能比的年數。沒有準確率。",
-        "en": "Authors known only at school level, with the department blank, needed their second-level unit. Reproducing the existing approach was 3,549 rows × 259,417 rows, eleven hours; instead, 'who may vouch for whom' was written as set conditions (corresponding author plus co-author overlap, ID, email), each a candidate→bind→verify trio, run from the target year backwards and removing a row on a hit. Co-author groups took about 0.48 hours; refill rates per target year ranged from 9% to 63%, the difference being how many years could be compared. No accuracy figure."
+        "zh": "論文裡只到校級、院系空白的作者要補上二級單位。重現既有做法跑了 11 小時；改成把「誰可以替誰作證」寫成集合條件（共同作者重疊、ID、Email），每種做成候選、綁定、驗證三件組，從目標年往回逐年跑，約半小時。回填率 9% 到 63%，差在能比的年數；一年後一次 73 筆小樣本粗估 63%。",
+        "en": "Authors known only at school level, with the department blank, needed a second-level unit. Reproducing the usual approach took 11 hours; instead, \"who may vouch for whom\" became set conditions (co-author overlap, IDs, email), each a candidate, bind, verify trio, run backwards year by year from the target year in about half an hour. Refill rates ran from 9% to 63%, depending on years available; a year later a rough estimate on a 73-row sample gave 63%."
       },
       "date": "2025-10-28",
       "updated": "2026-12-14",
@@ -4111,8 +4177,8 @@
           "en": "The fourth. M1 corresponding author plus co-author overlap (≥1 / ≥2), M2 any author plus ≥3 co-authors (off by default), M3 equal ID plus name fuzzy 0.97, M4 email plus name fuzzy 0.97; default order M1, M3, M4; year by year from the target year backwards; the remainder classified into five kinds for people."
         },
         "consequences": {
-          "zh": "全交叉 39,734.59 s → 共同作者群組約 0.48 h（不同輸入）；Module H (12.53 s, 36,932.69 s) → (7.22 s, 18.20 s)；2025 目標年 44 → 25、2023 年 260 → 97；ESI 場景回填率取決於資料面（50 → 39/4/7 vs 4/6/40）。148 commits 於 2025-10-28 squash 併回。2026-05 換地址證據＋AI 選擇題：73 筆 49 自動。",
-          "en": "Full cross 39,734.59 s → co-author groups about 0.48 h (different inputs); Module H (12.53 s, 36,932.69 s) → (7.22 s, 18.20 s); target year 2025 44 → 25, 2023 260 → 97; in the ESI scenario the refill rate depended on the data surface (50 → 39/4/7 vs 4/6/40). 148 commits squashed and merged on 2025-10-28. In 2026-05 the evidence changed to addresses plus AI multiple choice: 49 of 73 automatic."
+          "zh": "全交叉 39,734.59 s → 共同作者群組約 0.48 h（不同輸入）；合併回填模組兩段 12.53 s、36,932.69 s → 7.22 s、18.20 s；2025 目標年 44 → 25、2023 年 260 → 97；ESI 場景回填率取決於拿哪個資料庫找證據。2026-05 換地址證據＋AI 選擇題：73 筆 49 自動，以工讀生答案為準粗估 63%。",
+          "en": "Full cross 39,734.59 s → co-author groups about 0.48 h (different inputs); the merge-and-refill module's two phases 12.53 s and 36,932.69 s → 7.22 s and 18.20 s; target year 2025 44 → 25, 2023 260 → 97; in the ESI scenario the refill rate depended on which database the evidence came from. In 2026-05 the evidence changed to addresses plus AI multiple choice: 49 of 73 automatic, a rough 63% against the student assistants' answers."
         }
       }
     },
@@ -4126,8 +4192,8 @@
         "en": "23.1 billion pairs: work out the ETA before touching anything, from an estimated 2,615 days to an estimated 9"
       },
       "summary": {
-        "zh": "264,463 條地址對 87,397 條權控規則全量重跑，單執行緒外推 2,615 天。不換語言、不買機器，分五刀：複雜度分層、多進程、每批 5,000 對、批次 I/O（實測 138.71 倍）、一對多輸出。120 萬對 30.28 秒、4 億對 3 小時 23 分是實測；231 億對的 9 天是 ETA，沒有人跑完。一年後真正解掉它的是候選集索引：48 分鐘變 15 秒。",
-        "en": "Rerunning 264,463 addresses against 87,397 authority rules from scratch extrapolated to 2,615 days on one thread. Without changing language or buying machines, five cuts: complexity tiers, multiprocessing, batches of 5,000 pairs, batched I/O (138.71x measured), one-to-many output. 1.2 million pairs in 30.28 s and 400 million in 3 h 23 min are measured; the 9 days for 23.1 billion is an ETA nobody ran to completion. What actually dissolved it a year later was a candidate-set index: 48 minutes to 15 seconds."
+        "zh": "264,463 條地址對 87,397 條規則，單執行緒外推 2,615 天。分五刀：分層、多進程、每批 5,000 對、批次 I/O（實測 138.71 倍）、一對多輸出；231 億對的 9 天是估算，沒人跑完。基準一直是自己的第一版：舊系統的規則語言逐字搬成 Python 一期 48 分鐘，加索引 15 秒。",
+        "en": "264,463 addresses against 87,397 rules extrapolated to 2,615 days single-threaded. Five cuts: tiering, multiprocessing, 5,000-pair batches, batched I/O (138.71x measured), one-to-many output; the 9 days for 23.1 billion pairs are an estimate nobody completed. The baseline was always my own first version: the legacy rule language ported verbatim to Python runs a period in 48 minutes, 15 seconds with an index."
       },
       "date": "2025-11-04",
       "updated": "2026-12-14",
@@ -4176,8 +4242,8 @@
           "en": "The fourth. ProcessPoolExecutor, workers = cores, top-level picklable functions under Windows spawn; 5,000 pairs per batch, futures in flight ≤ 2× cores; results accumulated in the worker and written in bulk; output 1:1 / 1:N / 1:0 with a sort key, write-back update-only."
         },
         "consequences": {
-          "zh": "120 萬對 30.28 s（16 workers，實測）；4 億對 3 h 23 min（實測）；231 億對 ETA 9 天（估）；批次 I/O 100 萬對 3,695.09 → 26.64 s（138.71×）、1,000 萬對 2,393.7 → 227.1 s。單執行緒估算的基準含逐筆 I/O，不能當核心倍數。2026-10 平台規則核心加候選集索引：815,111 條 48 分鐘 → 15 秒。",
-          "en": "1.2 M pairs 30.28 s (16 workers, measured); 400 M pairs 3 h 23 min (measured); 23.1 B pairs ETA 9 days (estimate); batched I/O 1 M pairs 3,695.09 → 26.64 s (138.71x), 10 M pairs 2,393.7 → 227.1 s. The single-thread baseline includes row-by-row I/O and cannot be read as a core multiple. 2026-10 platform rule core with candidate-set index: 815,111 rows 48 min → 15 s."
+          "zh": "120 萬對 30.28 s（16 workers，實測）；4 億對 3 h 23 min（實測）；231 億對 ETA 9 天（估）；批次 I/O 100 萬對 3,695.09 → 26.64 s（138.71×）、1,000 萬對 2,393.7 → 227.1 s。單執行緒估算的基準含逐筆 I/O，不能當核心倍數。2026-10 平台規則核心加候選集索引：815,111 條 48 分鐘 → 15 秒。基準：舊系統的規則語言沒有模糊比對，逐字搬成 Python 不加索引一期 48 分鐘；這一輪五刀的路線比它慢約兩個數量級，當時倍數的基準都是自己的第一版。",
+          "en": "1.2 M pairs 30.28 s (16 workers, measured); 400 M pairs 3 h 23 min (measured); 23.1 B pairs ETA 9 days (estimate); batched I/O 1 M pairs 3,695.09 → 26.64 s (138.71x), 10 M pairs 2,393.7 → 227.1 s. The single-thread baseline includes row-by-row I/O and cannot be read as a core multiple. 2026-10 platform rule core with candidate-set index: 815,111 rows 48 min → 15 s. Baseline: the legacy rule language has no fuzzy matching, and ported verbatim to Python without an index it runs a period in 48 minutes; the route of these five cuts was about two orders of magnitude slower, and every multiple at the time used my own first version as the baseline."
         }
       }
     },
@@ -4210,8 +4276,8 @@
           {
             "name": { "zh": "更強的比對器", "en": "A stronger matcher" },
             "tradeoff": {
-              "zh": "17 校表已是答案：邊界上沒有一種站得住。",
-              "en": "The 17-school table is the answer: none holds at the boundary."
+              "zh": "17 校逐校試過：邊界上沒有一種站得住。",
+              "en": "Tried school by school on 17 schools: none holds up at the boundary."
             }
           },
           {
@@ -4259,8 +4325,8 @@
         "en": "A year later, against the textbooks: what I added and what I left out"
       },
       "summary": {
-        "zh": "系列終篇。七篇的做法沒有一個來自文獻；2026-05 把教科書層級的名詞對過一遍：字首分桶是 blocking、由嚴到鬆雙邊移除是迭代式比對、只問模糊地帶是主動學習的選樣直覺、AI 只選不生成是分類化、歷年判定表是人在迴圈、一張表拆兩張是實體與提及的分離。每一列寫我多做的與沒做的；文獻有而我沒做的最大一塊是機率式紀錄連結與標註集——所以八篇沒有一個準確率數字。",
-        "en": "The series finale. None of the methods in the seven posts came from the literature; in 2026-05 I went through the textbook-level terms once: first-letter bucketing is blocking, strict-to-loose with bilateral removal is iterative matching, asking only the fuzzy zone is the sampling intuition of active learning, AI choosing not generating is classification framing, the cross-year verdict table is human-in-the-loop, splitting one table into two is the entity–mention separation. Each row lists what I added and what I left out; the biggest block the literature has and I do not is probabilistic record linkage and a labelled set — which is why none of the eight posts has an accuracy figure."
+        "zh": "方法學八篇的收尾。當時都沒先查文獻；2026-05 把教科書層級的名詞對過一遍：字首分桶是 blocking、由嚴到鬆是迭代式比對、只問模糊地帶是主動學習的直覺、AI 只選不生成是分類化、判定表是人在迴圈、拆表是實體與提及分離。文獻有而我沒做的最大一塊是標註集與機率式紀錄連結。",
+        "en": "The close of the eight method posts. None began from the literature; in 2026-05 the textbook vocabulary was matched: bucketing is blocking, strict-to-loose is iterative matching, asking only in the grey zone is the active-learning intuition, AI choosing not generating is classification, the verdict table is human in the loop, splitting the table separates entities from mentions. The largest gap: a labelled set and probabilistic record linkage."
       },
       "date": "2026-05-15",
       "updated": "2026-12-14",
@@ -4294,8 +4360,8 @@
         "en": "Eighty thousand Boolean expressions ported verbatim: a rule language, 815,065 of 815,111, and 48 minutes down to 15 seconds"
       },
       "summary": {
-        "zh": "舊版計量系統的一級權控：每條權控詞是一條 VB 解析的布林式，查找器是 C#。逐字搬成 Python 的規則核心：同一套斷詞與文法、遞迴下降取代 SLR 表、AST 86,923／86,924 棵相同、整期 815,065／815,111 條地址相同；已知的時間窗 bug 照搬、修法做成預設關的開關；必要 token 的倒排索引讓整期 2,913 秒變 15 秒、0 條不同。外部表的形狀抽成一層 schema（每支讀者一個 view、怪癖標籤可 grep、validate 驗程式 probe 驗環境）。",
-        "en": "First-level authority control in the legacy bibliometrics system: every term is a Boolean expression parsed in VB, the finder is C#. Ported verbatim into a Python rule core: same tokeniser and grammar, recursive descent replacing the SLR table, 86,923 of 86,924 ASTs identical, 815,065 of 815,111 addresses identical over a full period; a known time-window bug ported as is, its fix a switch off by default; an inverted index of required tokens takes the full period from 2,913 seconds to 15 with 0 rows different. The shape of every external table pulled into a schema layer (one view per reader, grep-able quirk tags, validate for the code and probe for the environment)."
+        "zh": "把舊系統權控的規則引擎逐字搬到 Python：整期 815,111 條地址新舊只差 46 條，每一條查得出原因；已知 bug 也照搬，修法做成預設關的開關；再用倒排索引把整期從 48 分鐘壓到 15 秒，結果一條沒變。最後把外部表的欄位形狀抽成一層。",
+        "en": "The old system's authority-control rule engine ported verbatim into Python: over a full period of 815,111 addresses old and new differ in 46, each with a traceable cause; known bugs ported too, their fixes switches off by default; then an inverted index takes the full period from 48 minutes to 15 seconds with not one result changed. Finally the shape of external tables goes into its own layer."
       },
       "date": "2026-10-28",
       "updated": "2026-12-14",
@@ -4304,7 +4370,13 @@
       "langs": ["zh", "en"],
       "refs": {
         "projects": [],
-        "posts": ["col-lm-3-spec", "col-lm-6-strangler-order", "col-er-9-aca-core", "col-er-10-dictionary-gap"]
+        "posts": [
+          "col-lm-1-inventory",
+          "col-lm-3-spec",
+          "col-lm-6-strangler-order",
+          "col-er-9-aca-core",
+          "col-er-10-dictionary-gap"
+        ]
       },
       "series": { "id": "legacy-modernization", "order": 4 },
       "adr": {
@@ -4381,8 +4453,8 @@
         "en": "Unlisting is not deleting, a freeze needs written conditions: when replacing a legacy system, the order is the method"
       },
       "summary": {
-        "zh": "同一件事在 2026 年秋天有四個實作並存。五步有日期：逐字搬當尺（10-22）→ 抽核心（10-28）→ 新版並列、容錯只進建議（11-03）→ 舊版下架但仍註冊、逐格比對照跑（11-09；12-10 加「即將移除」小章）→ 凍結寫下三個解凍條件（11-02）。每個狀態是程式宣告的欄位，不是口頭約定。報表那一層同一套順序：15 份 × 6 階段、舊流程凍結仍可執行。最後一張沒有美化的驗證表：22 支分四色。",
-        "en": "In the autumn of 2026 one job had four coexisting implementations. Five dated steps: a verbatim port as the ruler (10-22) → extract the core (10-28) → the new version in parallel with tolerance only in suggestions (11-03) → the old unlisted but still registered, its cell-by-cell comparison still running (11-09; a 'to be removed' badge added 12-10) → a freeze with three written unfreeze conditions (11-02). Every state is a declared field in code, not a verbal agreement. The report layer follows the same order: 15 reports × 6 stages, the old flow frozen yet runnable. Finally an unprettified verification table: 22 features in four colours."
+        "zh": "10 月底權控有三個實作並存、第四個待寫。五步：逐字搬當尺 → 抽核心 → 新版並列、容錯只進建議 → 舊版下架不刪、逐格比對照跑；樹路線另外凍結、寫下三個解凍條件。每個狀態寫成程式裡的欄位。報表層用同一套順序；最後是 22 支功能的四色驗證表。",
+        "en": "By late October authority control had three coexisting implementations and a fourth to write. Five steps: a verbatim port as the ruler → extract the core → the new version alongside, tolerance only in suggestions → the old unlisted, not deleted, its comparison still running; the tree route frozen separately with three written unfreeze conditions. Every state is a field in code. The report layer follows the same order; last, a four-colour verification table of 22 features."
       },
       "date": "2026-11-09",
       "updated": "2026-12-14",
@@ -4391,7 +4463,13 @@
       "langs": ["zh", "en"],
       "refs": {
         "projects": [],
-        "posts": ["col-lm-4-rule-core", "col-lm-2-oracle", "col-er-9-aca-core", "col-er-10-dictionary-gap"]
+        "posts": [
+          "col-lm-1-inventory",
+          "col-lm-4-rule-core",
+          "col-lm-2-oracle",
+          "col-er-9-aca-core",
+          "col-er-10-dictionary-gap"
+        ]
       },
       "series": { "id": "legacy-modernization", "order": 5 },
       "adr": {
@@ -4468,8 +4546,8 @@
         "en": "Five matching flows folded into one pipeline, each still cell-identical"
       },
       "summary": {
-        "zh": "規則樹、降門檻階梯、地址階梯、作者綁定、權控詞規則五條流程，收成固定五格的產線：以前的答案 → 規則 → 階梯 → AI → 人工，每格可開可關、核心注入、只收上一格還沒配到的列；人判「否」一票否決只套一次；三個桶以左表的列互斥；對位檢查不猜相似度、列號指錯就失敗（第一版相似度檢核被否決）；斷點以該格拿到的輸入為鍵、讀判定表的格不跳過。五個 facade 各自跟原流程逐格相同；挑比法是一張五條規則的表，不是模型。通用比對功能還沒拿真字典跑成功。",
-        "en": "Five flows — rule tree, threshold ladder, address ladder, author binding, authority-term rules — folded into a pipeline of five fixed stages: prior answers → rules → ladder → AI → human, each switchable with an injected core, each receiving only rows the previous stage left unmatched; a human 'no' vetoes once; three buckets mutually exclusive by left row; an alignment check that guesses no similarity and fails when a row number points wrong (the first similarity-based version was rejected); checkpoints keyed by a stage's input, with verdict-reading stages never skipped. Five facades each cell-identical to their original flow; the method chooser is a five-rule table, not a model. The general matching feature has not yet run successfully on the real dictionary."
+        "zh": "五條各自長大的機構名比對流程，收成一條固定五個階段的產線：以前的答案、規則、相似度階梯、AI、人工，每個階段可開可關。五條舊流程各寫成一份宣告，新舊輸出逐格相同；人判「否」一次否決，列號對不上直接失敗；挑比法是一張規則表。通用比對功能還沒拿真字典跑成功。",
+        "en": "Five institution-name matching flows that had grown separately, folded into one pipeline of five fixed stages: prior answers, rules, similarity ladder, AI, people, each switchable. Each old flow became one declaration with output identical cell for cell; a human \"no\" vetoes once; misaligned row numbers fail the run; the method is chosen by a rule table. The general matching feature had not yet run on the real dictionary."
       },
       "date": "2026-11-02",
       "updated": "2026-12-14",
@@ -4522,11 +4600,11 @@
           }
         ],
         "decision": {
-          "zh": "採第三個：三種形狀（Entities／Pairs／Verdicts）；五格順序照業務方 10-27 的四段加規則格；①②③ 交回配到與建議、④⑤ 取代建議桶；④ 開著時 ③ 逐段當場查證；人判否決末端套一次；三桶互斥加 left_rest；對位檢查用核心交回的（左列號、右列號、左名、右名）對原表、不符即 MisalignedError；斷點命名空間為產線指紋、一格以輸入為鍵、讀判定表的格 stage_checkpoint=False、路徑由平台給；F1～F5 五份 facade 各開不同格、各與原程式逐格對照；chooser 五條規則照序、前三名含備選。",
-          "en": "The third: three shapes (Entities / Pairs / Verdicts); five stages in the business side's 10-27 order plus a rule stage; ①②③ return matched and suggested, ④⑤ replace the suggestion bucket; with ④ on, ③ verifies per segment on the spot; the human veto applied once at the end; three exclusive buckets plus left_rest; the alignment check compares the core's returned (left row, right row, left name, right name) against the original tables and raises MisalignedError on mismatch; checkpoint namespace is the pipeline fingerprint, a stage keyed by its input, verdict-reading stages stage_checkpoint=False, path given by the platform; five facades F1–F5 enabling different stages, each compared cell by cell with its original; a five-rule chooser in order with a top three including fallbacks."
+          "zh": "採第三個：內部只有候選表、配對表、判定表三種形狀；五個階段照業務方定的四段再加一個規則階段；人判「否」在產線末端一次否決；配到、建議、沒配到三個桶以左表的列互斥；每個核心交回它比的兩個名字與列號，跑完對回原表，對不上就讓執行失敗；斷點以每個階段拿到的輸入為鍵，讀判定表的階段不跳過；五條舊流程各寫成一份宣告、各與原程式逐格對照；挑比法是五條照順序看的規則，列出前三名。",
+          "en": "The third: three internal shapes only, candidate table, pair table, verdict table; five stages, the business side's four plus a rule stage; a human \"no\" vetoes once at the end of the pipeline; matched, suggested and unmatched buckets mutually exclusive by left-table row; every core returns the two names and row numbers it compared, checked against the original tables after each run, a mismatch failing the run; checkpoints keyed by each stage's input, with verdict-reading stages never skipped; each old flow written as one declaration and compared cell for cell with its original; the method chosen by five rules read in order, listing a top three."
         },
         "consequences": {
-          "zh": "好處：五條流程共用三桶、一份判定表、一次否決、一個指紋；新需求寫宣告不長流程；列號接錯當場失敗。代價：五份逐格證明永久維護；五格固定；所有轉換不能重排索引；斷點 pickle 只讀自己寫的、pandas 換版不認。通用比對功能被 206 條寫壞的詞卡住、挑比法只在設計好的輸入上驗過、斷點等價只在小資料上證過。",
+          "zh": "好處：五條流程共用三桶、一份判定表、一次否決、一個指紋；新需求寫宣告不長流程；列號接錯當場失敗。代價：五份逐格證明永久維護；五格固定；所有轉換不能重排索引；斷點檔只讀自己寫的、pandas 換版就不認。通用比對功能被 206 條寫壞的詞卡住、挑比法只在設計好的輸入上驗過、斷點等價只在小資料上證過。",
           "en": "Gains: the five flows share three buckets, one verdict table, one veto, one fingerprint; a new need is a declaration, not a sixth flow; misaligned row numbers fail on the spot. Costs: five cell-identical proofs maintained for good; five fixed stages; no transformation may reorder the index; pickled checkpoints read only their own writes and break on a pandas upgrade. The general matching feature is blocked by 206 broken terms, the chooser was checked only on designed inputs, and checkpoint equivalence was proven only on small data."
         },
         "evidence": [
@@ -4561,8 +4639,8 @@
         "en": "Of 180,000 unmatched addresses, 72% are not in the dictionary: feeding the dictionary beats changing the algorithm"
       },
       "summary": {
-        "zh": "整期 815,111 條地址 15 秒跑完，185,842 條沒命中分四類：字典沒有 134,066、泛用詞 24,166、疑似缺詞 21,362、限定詞擋住 6,248。放寬比對只能動三成還會放大錯誤，所以做兩支餵字典的工具：字典健檢九項（一期 246 秒、每條建議帶動作、改字＝停用加新增、只新增寫回）與新機構權控詞產生（先分狀態、只在該機構候選裡切段、規則核心驗命中；20 間試跑召回 98.0%、85 條、20 間只有 7 間真的要新詞）。前史：2026-01 的權控詞收納判斷，16 種演算法對人工、1,566 行網路模組換成一條閉式公式；11-11 實跑 1,169 詞，沒有人判時機器能定的不到三成。都還沒真的寫過正式字典。",
-        "en": "A full period of 815,111 addresses runs in 15 seconds; 185,842 unmatched fall into four classes: not in dictionary 134,066, generic term 24,166, suspected missing spelling 21,362, blocked by qualifier 6,248. Loosening the matcher touches only 28% and amplifies errors, so two dictionary-feeding tools: a nine-item health check (246 s per period, an action on every suggestion, a correction = retire plus add, insert-only write-back) and new-institution term generation (status first, segmenting only within that institution's candidates, hits verified by the rule core; a 20-institution trial at 98.0% recall, 85 terms, only 7 of 20 needing new terms). Prehistory: the term-intake judgement of 2026-01, 16 algorithms against human judgement, a 1,566-line network module replaced by one closed-form formula; a real run on 11-11 over 1,169 terms, with the machine able to decide fewer than three in ten without human judgements. Neither tool has yet written to the production dictionary."
+        "zh": "整期 815,111 條地址 15 秒跑完，185,842 條沒命中，七成二是字典裡根本沒有那個機構。放寬比對救不了，所以做兩支餵字典的工具：字典健檢九項、每條建議帶動作；新機構權控詞先分狀態、規則核心驗命中，20 間試跑涵蓋 98.0%、只有 7 間真要新詞。兩支都還沒寫進正式字典。",
+        "en": "A full period of 815,111 addresses ran in 15 seconds; 185,842 went unmatched, 72% because the institution was simply not in the dictionary. Loosening the match cannot fix that, so two dictionary-feeding tools: a nine-item health check with an action on every suggestion; new-institution terms sorted by status first and verified by the rule core, 98.0% coverage on 20 institutions, only 7 needing new terms. Neither has written to the production dictionary yet."
       },
       "date": "2026-11-10",
       "updated": "2026-12-14",
@@ -4573,8 +4651,8 @@
       "series": { "id": "entity-resolution", "order": 10 },
       "adr": {
         "context": {
-          "zh": "一級權控字典約 87,000 列、館員經舊介面維護，沒有版本只有時間窗，沒有畫面能回答「哪些詞從沒命中、哪個機構的詞掛錯代碼」；舊系統每期 48 分鐘只寫命中。產線快到 15 秒之後，第一次看得見 22.8% 的沒命中與它的組成，以及 150 條頭尾全形空白的寫壞的詞。",
-          "en": "The first-level dictionary has about 87,000 rows maintained by librarians through a legacy UI, with time windows instead of versions and no screen that could say which terms never matched or which institution's terms sit under the wrong code; the old system wrote only hits in 48 minutes per period. Once the pipeline ran in 15 seconds, the 22.8% unmatched and its composition became visible for the first time, along with 150 broken terms with full-width spaces."
+          "zh": "一級權控字典約 87,000 列、館員經舊介面維護，沒有版本只有時間窗，沒有畫面能回答「哪些詞從沒命中、哪個機構的詞掛錯代碼」；舊系統每期只寫命中。產線快到 15 秒之後，第一次看得見 22.8% 的沒命中與它的組成，以及 150 條頭尾全形空白的寫壞的詞。",
+          "en": "The first-level dictionary has about 87,000 rows maintained by librarians through a legacy UI, with time windows instead of versions and no screen that could say which terms never matched or which institution's terms sit under the wrong code; the old system wrote only hits each period. Once the pipeline ran in 15 seconds, the 22.8% unmatched and its composition became visible for the first time, along with 150 broken terms with full-width spaces."
         },
         "options": [
           {
@@ -4638,12 +4716,12 @@
       "kind": "research",
       "status": "published",
       "title": {
-        "zh": "九步停四次變成只停一次：三支功能一行不改的外殼",
-        "en": "From nine steps with four stops to one stop: a shell around three features with not a line changed"
+        "zh": "九步停四次變成每段只停一次：三支功能一行不改的外殼",
+        "en": "From nine steps with four stops to one stop per stage: a shell around three features with not a line changed"
       },
       "summary": {
-        "zh": "每年一次把幾份排名清單與引文資料庫的機構名對到同一套權控代碼的產線：舊流程九步、每支程式後面一個停點。改成三段十一步、一支功能六種模式、表單只長出那一步會讀的卡片、同一份交付表一路加欄、目標篩選當驗收；人工只停一次（底下三支想停就記著、最後合成一頁：採用／新機構／丟棄）；歷史優先順序寫死；丟棄也記進判定表；新機構暫時代碼進出不污染資料庫；AI 的「不確定」不進歷史。底下三支一行不改。12 月同事實跑兩次被擋、當天修。",
-        "en": "A once-a-year pipeline mapping institution names from several ranking lists and citation databases onto one set of authority codes: nine steps in the old flow, a stop behind every program. Reworked into three stages and eleven steps, one feature with six modes, a form showing only the cards that step reads, one handover table gaining columns throughout, target filtering as acceptance; a single human stop (the three features underneath are not allowed to stop, their requests remembered and composed into one page: adopt / new / discard); history-first order fixed; discards written into the verdict table; temporary codes for new institutions stripped and restored without polluting the database; the AI's 'uncertain' kept out of history. Not a line changed in the three features. Two of a colleague's December runs were blocked and fixed the same day."
+        "zh": "每年一次把排名清單與引文資料庫的機構名對到同一套權控代碼的產線，舊流程九步、每支程式後面一個停點。改成一支功能分步驟跑、同一份交付表一路加欄；每段只停一次：底下三支想停就記著，最後合成一頁採用、新機構或丟棄。三支一行不改。12 月同事實跑兩次被擋、當天修；真名單結果未回。",
+        "en": "A yearly pipeline mapping institution names from ranking lists and citation databases onto one set of authority codes: nine steps, a stop after every program. Now one feature run step by step, one handover table gaining columns, one stop per stage: the three features underneath are remembered when they want to stop and composed into one page of adopt, new or discard. Not a line changed in the three. Two December runs blocked and fixed the same day; real-list results not back."
       },
       "date": "2026-11-18",
       "updated": "2026-12-14",
@@ -4684,8 +4762,8 @@
           }
         ],
         "decision": {
-          "zh": "採第三個：一支功能、模式對應流程圖步驟號、`.when(\"mode=…\")` 只長出會讀的卡片、55 格 key 與預設值不變；三段共用一份交付表加欄；④ 目標篩選後 ⑤ 再判、主表異動 0 列過關；②③／⑤／⑦ 共用「跑完全部只停一次」（不讓底下停、記著，最後一頁三類合成、採用／新機構／丟棄，判完拆回各支進度檔）；歷史優先：人判→去年答案→AI 判→完全比對→模糊加 AI→人工，開跑讀歷年判定表、交完只新增寫回；丟棄寫「否」並另記、再出現改必判；暫時代碼固定格式帶國碼、交三支前清空、跑完配回、匯入檔不收；AI「不確定」不進歷史。",
-          "en": "The third: one feature with modes mapped to flowchart step numbers, `.when(\"mode=…\")` growing only the cards that are read, 55 field keys and defaults unchanged; three stages sharing one handover table that gains columns; ⑤ re-judges after ④ target filtering, 0 changed rows passes; ②③ / ⑤ / ⑦ share 'run everything, stop once' (the features underneath are not allowed to stop, their requests remembered, one final page composing three classes with adopt / new / discard, judgements split back into each progress file); history first: human → last year's answer → AI → exact → fuzzy plus AI → human, reading the historical verdict table at start and writing back insert-only at the end; discards written as 'no' plus a separate record, reappearance becomes must-judge; temporary codes in a fixed format with country code, blanked before the three features and restored after, excluded from the import file; the AI's 'uncertain' kept out of history."
+          "zh": "採第三個：一支功能，表單第一格選流程圖上的哪一步，只長出那一步會讀的卡片，55 個參數欄位的名稱與預設值不變；三段共用一份交付表加欄；④ 目標篩選後 ⑤ 再判、主表異動 0 列過關；②③、⑤、⑦ 各自「跑完全部只停一次」（不讓底下停、記著，最後一頁三類合成、採用／新機構／丟棄，判完拆回各支進度檔）；歷史優先：人判→去年答案→AI 判→完全比對→模糊加 AI→人工，開跑讀歷年判定表、交完只新增寫回；丟棄寫「否」並另記、再出現改必判；暫時代碼固定格式帶國碼、交三支前清空、跑完配回、匯入檔不收；AI「不確定」不進歷史。",
+          "en": "The third: one feature whose first form field picks the flowchart step, growing only the cards that step reads, with the names and defaults of the 55 parameter fields unchanged; three stages sharing one handover table that gains columns; ⑤ re-judges after ④ target filtering, 0 changed rows passes; ②③, ⑤ and ⑦ each \"run everything, stop once\" (the features underneath are not allowed to stop, their requests remembered, one final page composing three classes with adopt / new / discard, judgements split back into each progress file); history first: human → last year's answer → AI → exact → fuzzy plus AI → human, reading the historical verdict table at start and writing back insert-only at the end; discards written as 'no' plus a separate record, reappearance becomes must-judge; temporary codes in a fixed format with country code, blanked before the three features and restored after, excluded from the import file; the AI's 'uncertain' kept out of history."
         },
         "consequences": {
           "zh": "好處：一輪從停四五次變成每段一次；三支一行沒改、逐格比對仍有效（外殼自己 457 項驗證）；新增機構那一支 2027 測試資料 202 間走過、餵回 0 格不同。代價：多一層轉接的新錯誤；依賴三支停點行為不變；12-07 與 12-09 兩次被擋都在暫時代碼進出那一段；複雜度搬進狀態機。真名單結果未回；目標篩選那關只驗冪等案例；歷年判定表沒有對帳。",
@@ -4700,8 +4778,8 @@
           },
           {
             "label": {
-              "zh": "ADR-0051（目標篩選釘在四校段）、ADR-0052（暫時代碼）、ADR-0057（國家欄）、ADR-0058（AI 不確定不進歷史）、ADR-0066（暫時代碼固定 14 碼）",
-              "en": "ADR-0051 (target filtering pinned in the four-ranking stage), ADR-0052 (temporary codes), ADR-0057 (country column), ADR-0058 (AI 'uncertain' not in history), ADR-0066 (temporary codes fixed at 14 characters)"
+              "zh": "四份決策紀錄：目標篩選釘在四校段、暫時代碼、國家欄、AI 不確定不進歷史",
+              "en": "Four decision records: target filtering pinned in the four-ranking stage, temporary codes, the country column, AI 'uncertain' kept out of history"
             }
           },
           {

@@ -1,6 +1,6 @@
 我現在的工作方式是：一個主 session，加上好幾個子 agent 和雲端 session 同時做事，每一個都在自己的分支或 git worktree 上。[一個 worktree 一個 agent](post:one-worktree-per-agent) 講的是為什麼要隔離；這篇講實際怎麼組、分支圖長什麼樣、要怎麼管。
 
-證據就是這個網站自己的 git 歷史。架構、派工單、驗收和合不合併由我決定；程式和文章大多是 AI agent 照派工單做出來的。我其他專案的歷史也是同一個形狀，不過這篇只用這個 repo 的數字。
+證據是這個網站自己的 git 歷史。選它是因為 repo 公開，下面每個數字都查得到；研究資料平台用的是同一套規矩，它的歷史也是同一個形狀，不過這篇只用這個 repo 的數字。架構、派工單、驗收和合不合併由我決定；程式和文章大多是 AI agent 照派工單做出來的。
 
 ## 怎麼組起來：三層
 
@@ -30,6 +30,8 @@
 
 「要手動解衝突」是用 `git show --remerge-diff` 算的：git 自己重新合一次，結果跟實際的合併 commit 不一樣，就算一次。
 
+這張表裡最有判斷價值的是最後一列：同時開好幾個執行者，92 次合併裡 79 次 git 自己合得起來；要人手處理的 13 次，大多落在兩種檔案上：登記用的資料清單和共用的測試清單。下面第 5 條規矩就是衝著它們訂的。
+
 ## 一個晚上的分支圖
 
 下面是 12-07 22:10 到 12-08 01:14 的真實 commit，橫軸是 commit 時間。
@@ -40,79 +42,50 @@
 
 - **main 只收合併。**這段時間 main 上有 7 個 commit，全部是合併。
 - **23:00 到 24:00 之間有 7 次分支合併**：雲端 session 的 `-scores`、`-rating`、`-zoo4`，兩條專欄分支合進 main；子 agent 的 `feat/1207-tradeoff`、`feat/1207-dp-practice` 合進主 session 的分支。
-- **三個子 agent 從同一個 commit 出發。**`5d7f71e` 是主 session 剛把 main 併回之後的那一個。三個子 agent 各做一份不同的內容（一篇文章、兩個專欄系列），各交一個 commit，依序合回來。
-- **虛線是把 main 併回。**主 session 合進 main 之前先併一次 main（01:14 的 `43b0a34`），所以最後那個合進 main 的 `158e05f` 沒有任何衝突。
-
-同一段在 `git log --graph --oneline` 裡長這樣（三個子 agent 那一段，太長的訊息截掉了）：
-
-```text
-*   56a3ea3 Merge branch 'feat/1207-dp-atlas' into claude/friendly-r…
-|\
-| * f5d248f Add the design-pattern atlas column so a pattern can be…
-* |   9133d69 Merge branch 'feat/1207-dp-practice' into claude/frie…
-|\ \
-| * | 3a3ac03 Explain why design patterns matter instead of re-teaching them
-| |/
-* |   752338d Merge branch 'feat/1207-tradeoff' into claude/friendl…
-|\ \
-| |/
-|/|
-| * 1fe747c Add a Writing essay on trade-offs over perfect architecture
-|/
-* 5d7f71e Unlink the foundation-SDK log entry from the LLM SDK episode…
-```
+- **三個子 agent 從同一個 commit 出發**，也就是主 session 剛把 main 併回之後的那一個。三個子 agent 各做一份不同的內容（一篇文章、兩個專欄系列），各交一個 commit，依序合回來。
+- **虛線是把 main 併回。**主 session 合進 main 之前先在 01:14 併一次 main，所以最後那次合進 main 沒有任何衝突。
 
 ## 怎麼管
 
-下面每一條都附它在歷史裡的樣子。
+下面七條規矩，每一條都附它在歷史裡的樣子。
 
-### 1. 分支名稱要看得出是誰、做什麼
+### 1. 分支名稱看得出是誰、做什麼，而且從最新的基底開
 
-子 agent 用 `feat/<月日>-<主題>`，雲端 session 用平台給的 `claude/<session 名稱>`，再加後綴分出不同工作。修 bug 用 `fix/`、雜事用 `chore/`、文件用 `docs/`。翻歷史的時候，光看合併訊息就知道哪一塊是哪個執行者做的。
+子 agent 用 `feat/<月日>-<主題>`，雲端 session 用 Claude Code 自動給的 `claude/<session 名稱>`，再加後綴分出不同工作；修 bug 用 `fix/`、雜事用 `chore/`、文件用 `docs/`。翻歷史的時候，光看合併訊息就知道哪一塊是哪個執行者做的。
 
-### 2. 從同一個、最新的基底開
+開分支一律從當下 main 的最新一個 commit 開：那三個子 agent 是同一個起點，雲端 session 那三條短分支的父節點也都是當下 main 的最新一個。基底舊了，衝突就留到合併時才爆。
 
-三個子 agent 都從 `5d7f71e` 開分支。雲端 session 的分支也是一樣：`-scores`、`-rating`、`-zoo4` 的那個 commit，父節點都是當下 main 的最新一個。基底舊了，衝突就留到合併時才爆。
-
-### 3. 小分支、小 commit
+### 2. 小分支，一律 `--no-ff`
 
 84 次分支合併裡，35 次只帶進 1 個 commit，中位數是 2 個。分支小，審得完，要撤也撤得乾淨。commit 訊息寫為什麼，不只寫改了什麼，例如 `Unlink the foundation-SDK log entry from the LLM SDK episode; they are different projects`。
 
-### 4. 一律 `--no-ff`
+雲端 session 的分支常常就是在 main 最新的 commit 上多一個 commit，本來可以快轉，我還是留合併 commit。所以 main 的第一父線 92 個裡 78 個是合併；每個執行者的工作在歷史裡是一整塊，要撤就 `git revert -m 1` 撤一整塊。
 
-雲端 session 的分支常常就是在 main 最新的 commit 上多一個 commit，本來可以快轉，我還是留合併 commit。所以 main 的第一父線幾乎全是合併：92 個裡 78 個。每個執行者的工作在歷史裡是一整塊，要撤就 `git revert -m 1` 撤一整塊。
+### 3. 合併前先把 main 併回來
 
-### 5. 合併前先把 main 併回來
+這個 repo 裡有 7 次是先把 main 併進功能分支，衝突在分支上解、也在分支上驗證，然後才合進 main；其中 6 次在這一步就解了衝突。這幾條分支後來合進 main 時，5 次零衝突，剩下 1 次只在共用的測試清單上多補了一筆。
 
-這個 repo 裡有 7 次是先把 main 併進功能分支，衝突在分支上解，也在分支上驗證，然後才合進 main。這 7 次裡有 6 次在這一步就解了衝突。這 7 次分屬 6 條分支；它們後來被合併時，5 次完全乾淨，剩下 1 次只在共用的測試清單上多補了一筆。衝突沒有消失，只是移到一個測試還能跑、壞了不影響別人的地方。
+### 4. 只有一個地方合併到 main
 
-### 6. 資料檔的衝突：取聯集，再交給格式器
-
-最常衝突的是登記用的資料檔，例如文章清單 `data/posts.json`、專欄清單 `data/columns.json`。兩個子 agent 各加自己的內容，兩邊都在清單同一個位置後面加了新的項目，git 就分不出先後。`56a3ea3` 就是這樣：`feat/1207-dp-practice` 和 `feat/1207-dp-atlas` 各在兩個檔案裡加了自己的系列。
-
-解法固定：兩邊都留（取聯集），不要挑一邊；再用 repo 自己的格式器重寫一次（這裡是 `tools/content.mjs` 的 `format()`）；最後跑 `node tools/check-site.mjs`。歷史裡也有專門把資料檔排回格式器版面的 commit，例如 `Write posts.json in the repo formatter's layout`、`columns.json: canonical formatting for the new series`。大家的格式一樣，下一次衝突的 diff 才會小。
-
-### 7. 只有一個地方合併到 main
-
-12-07 21:52 同一分鐘，兩條線各自往 main 合併：一邊合了 `feat/works-real-shots`，另一邊合了主 session 的分支。三分鐘後多了一個 `695f8f7 Merge origin/main` 把兩份 main 對起來，還得在三個檔案上手動解衝突。
+這一條是出過事才定的。12-07 21:52 同一分鐘，兩條線各自往 main 合併：一邊合了 `feat/works-real-shots`，另一邊合了主 session 的分支。三分鐘後只好多一個 `Merge origin/main` 把兩份 main 對起來，還得在三個檔案上手動解衝突。
 
 所以規則是：子 agent 和雲端 session 只推自己的分支；合併到 main 只在一個地方做，也就是主 session（或我自己），而且要等我看過驗收結果。git 看不出是誰合併的，因為 commit 用的都是同一個 noreply 身分，所以這條要靠派工單寫死，不能只靠習慣。
 
-### 8. 不讓兩個 agent 改同一個檔
+### 5. 不讓兩個 agent 改同一個檔；避不開的清單取聯集
 
-拆工作時照檔案的範圍拆：三個子 agent 各寫自己的文章檔、自己的圖檔資料夾，彼此不重疊。真的避不開的只有登記用的清單（第 6 條），那種衝突形狀固定，取聯集就好。派工單裡也會寫「共用檔案只做加在既有行之間的修改，方便和其他分支合併」。如果兩件工作一定要改同一個程式檔，就排成先後，不要同時做。
+拆工作時照檔案的範圍拆：三個子 agent 各寫自己的文章檔、自己的圖檔資料夾，彼此不重疊。派工單也會寫「共用檔案只做加在既有行之間的修改」。兩件工作一定要改同一個程式檔，就排成先後，不要同時做。
 
-### 9. 每個執行者一份自給自足的派工單
+真的避不開的是登記用的清單，例如文章清單 `data/posts.json`、專欄清單 `data/columns.json`：兩個子 agent 各在清單同一個位置後面加了自己的系列，git 就分不出先後。解法固定：兩邊都留（取聯集），不要挑一邊；再用 repo 自己的格式器（`tools/content.mjs` 的 `format()`）重寫一次；最後跑 `node tools/check-site.mjs`。大家的格式一樣，下一次衝突的 diff 才會小。
 
-子 agent 和雲端 session 看不到我和主 session 的對話。這個 repo 的 [`docs/handoff/`](https://github.com/ChouYangEn/chouyangen.github.io/tree/main/docs/handoff) 留著 8 份派工單，段落都一樣：狀態與基底分支、前情提要、任務（含不要做的事）、從空白 clone 開始的安裝步驟、驗證清單、要交回什麼。分支名稱寫在單子裡；每一份也都寫明不要自己合併。
+### 6. 每個執行者一份自給自足的派工單，合併前驗證
 
-### 10. 合併前驗證
+子 agent 和雲端 session 看不到我和主 session 的對話。這個 repo 的 [`docs/handoff/`](https://github.com/ChouYangEn/chouyangen.github.io/tree/main/docs/handoff) 留著 8 份派工單，段落都一樣：狀態與基底分支、前情提要、任務（含不要做的事）、從空白 clone 開始的安裝步驟、驗證清單、要交回什麼。分支名稱寫在單子裡，每一份也都寫明不要自己合併。
 
-驗證清單照抄進每一份派工單：開工前先記測試基準；做完 `node --test` 要 fail 0、不能比基準多壞；`node tools/check-site.mjs` 要印出 `ok:`；用無頭瀏覽器截圖看過；diff 和 commit 訊息裡搜不到個人路徑和信箱；人才能做的檢查寫進 `HumanTestList.md`。大部分清單的最後一句是：任何一項沒過，不准合併。主 session 驗收時會自己再跑一次檢查，不只看執行者的回報。
+驗證清單照抄進每一份派工單：開工前先記測試基準；做完 `node --test` 要 fail 0、不能比基準多壞；`node tools/check-site.mjs` 要印出 `ok:`；用無頭瀏覽器截圖看過；diff 和 commit 訊息裡搜不到個人路徑和信箱；人才能做的檢查寫進 `HumanTestList.md`。任何一項沒過，不准合併。主 session 驗收時會自己再跑一次，不只看執行者的回報。
 
-這篇文章也是這樣做出來的：一個子 agent 在主 session 的分支上寫、跑檢查、截圖、commit，合不合併由我決定。
+這篇文章也走同一套流程：派工單由我寫，一個子 agent 照它在主 session 的分支上寫稿、跑檢查、截圖、commit，合不合併由我決定。
 
-### 11. 收掉 worktree 和分支
+### 7. 收掉 worktree 和分支
 
 做完的流程應該是：合併或放棄、`git worktree remove`、刪本地和遠端的分支。這一條我做得最差：寫這篇的時候，那三個子 agent 的 worktree 還在，遠端還有 13 條早就合進 main、但沒刪的分支。分支本身不會壞事，但下一個人（或下一個 agent）會花時間猜哪些還活著。
 
@@ -125,6 +98,6 @@
 
 ## 相關
 
-- [一個 worktree 一個 agent](post:one-worktree-per-agent)：為什麼隔離比協調便宜。
-- [閘門比 agent 數量重要](post:gates-over-agent-count)：第 10 條為什麼是硬規矩。
+- [一個 worktree 一個 agent](post:one-worktree-per-agent)：為什麼用隔離取代協調。
+- [閘門比 agent 數量重要](post:gates-over-agent-count)：第 6 條的驗證為什麼是硬規矩。
 - [我怎麼指揮 coding agent](post:how-i-direct-coding-agents)：這套做法在整體裡的位置。

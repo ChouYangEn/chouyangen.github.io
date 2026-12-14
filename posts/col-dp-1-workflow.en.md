@@ -1,8 +1,8 @@
-Draw one institutional-statistics report line from end to end and this is what it looks like: someone downloads files from an external system, someone imports them into a database, someone runs another program and sends the result back, someone corrects records one by one, and only between those are a few steps where a program runs on its own. By the platform's own flow table, the nodes executed by programs make up 7% to 50% of each flow (the document's own figure; I did not recount every flow).
+I am a research assistant in a lab at National Taiwan University. When I took this over in July 2026, the campus's report and data work was a dozen-odd scripts, each running on a colleague's own computer: no visible progress, failures that only showed an error trace the programmer could read, outputs scattered across personal folders. Draw one report line from end to end and most of it is not a program at all: someone downloads files from an external system, someone imports them into a database, someone corrects records one by one, and only between those are a few steps where a program runs on its own. I counted the 18 flows now registered on the platform, 411 steps in all: programs run only 111 of them, about 27%.
 
-This post is about how I turned a line that is half people into a workflow the system can run: the three rules I set, how human steps became nodes, what was verified and what was not.
+This series is about how I gathered all that into an internal research data platform: colleagues press "run" on a web page, the program runs in the background, the screen shows progress live, and every run leaves a record; the steps people do are placed on the same flow. Its users are four colleagues, and it runs a few dozen features, from report data to authority-control matching (authority control: mapping the many spellings of an institution's name to one standard code). The positioning, every hard rule, merging and acceptance are mine; much of the code was written by AI coding agents, and the division of labour is in [one person, many agents](post:col-dp-4-ai-lanes). The platform is still in its first stage: one machine, no CI.
 
-Background first. I am a research assistant in a lab at National Taiwan University. From July 2026 I turned a set of hand-relayed report scripts into an internal research data platform: FastAPI plus SQLite plus a worker process pool, workflows that hand off files, data-contract gates, and a zero-dependency SDK for colleagues. The platform is still in its first stage, single machine, no CI. Most of the code was written by AI coding agents; the positioning, every hard rule and the acceptance were mine, and [the fourth post](post:col-dp-4-ai-lanes) covers the division of labour. Workflows were not the platform's first piece: the first version had one dashboard and one feature, with a job process pool and an event file underneath. Workflows were layered on two months later; the lower layer is written up separately in [the life of a job](post:col-dp-5-job-platform).
+Each of the eight posts covers one layer: the first four run from the workflow to how it was built, the next four dig down to the base. One approach runs through all of them: I set the platform's boundaries, and each boundary has a script guarding it. This post is about the workflow: how a line that is mostly people became a flow visible in the system, the three rules I set, how human steps became nodes (a node: one step on a flow), what was verified and what was not. The oldest part of the platform is the job layer underneath (a job: one background run); workflows were layered on two months later, and the base is written up in [the life of a job](post:col-dp-5-job-platform).
 
 ## The problem
 
@@ -21,21 +21,21 @@ So what I wanted was not just scheduling. I wanted the steps that were not yet a
 | An existing workflow framework (Airflow, Prefect, n8n) | A dozen-step line on one machine would carry a whole extra service; "wait for a person to drop a file in" is an exception there and the main case here |
 | A message queue plus workers (Celery, RQ and the like) | One more resident service to install, watch and back up, in exchange for throughput I do not need |
 | The event-driven ETL I had drawn myself | Processing units chaining event objects in memory; it gives none of cross-process, replay or manual file replacement |
-| Nodes hand off files only | One machine, one step at a time; many intermediate files on disk |
+| Nodes hand off files only | One machine, one node at a time; many intermediate files on disk |
 
-I took the fourth. The third was my own earlier drawing: the planning deck of that August had a UML diagram in which every step was a "processing unit" interface consuming one event and emitting one, grouped by role into fetch, clean, compute, output, deliver. Two weeks later the decision was file hand-off; all that survived of the drawing were those five roles, now small labels next to each node on the flow chart.
+I took the fourth. The third was my own earlier drawing: the planning deck of that August had a UML diagram in which every step was a "processing unit" interface consuming one event and emitting one. Two weeks later the decision was file hand-off; all that survived of the drawing were five roles, fetch, clean, compute, output and deliver, now small labels next to each node on the flow chart.
 
 [![The event-driven ETL abstraction I drew and then dropped: processor-unit interface, events, generic envelope, set against the three file hand-off rules that replaced it](assets/posts/col-dp-1-workflow/ink-etl-abstraction.en.svg)](assets/posts/col-dp-1-workflow/ink-etl-abstraction.en.svg)
 
 The three hard rules:
 
 1. Nodes exchange files only. The upstream step writes files, the downstream step reads them, with no shared in-memory object.
-2. One node is one background job, each running in its own process.
+2. One node is one job, each running in its own process.
 3. One run has exactly one copy of its state: the `run.json` in that run's folder, written atomically, with no in-memory state kept between requests.
 
-The first rule buys the most. Resume is "the files are still there, continue from the step not yet done"; single-step rerun is "throw away this step's output and do it again"; manual replacement is "put a different file in that place". None of the three needs a separate engine.
+Of the three, the first is the most useful. Resume is "the files are still there, continue from the step not yet done"; single-step rerun is "throw away this step's output and do it again"; manual replacement is "put a different file in that place". None of the three needs a separate engine.
 
-Not mine to decide this time: which steps on each report line are done by people and which by external systems is the business as it stands, and I only drew it faithfully. Once the three rules were set, most of the engine, canvas and inspector were implemented by agents, and my job was to check that the rules held.
+Which steps on each report line are done by people and which by external systems is the business as it stands; I only drew it faithfully, and that part was not my call. Once the three rules were set, most of the engine, canvas and inspector were implemented by agents, and what I reviewed was whether the rules held.
 
 ## What I did
 
@@ -55,29 +55,29 @@ There are five kinds of node:
 | Confirm (flag) | a person | tick and sign |
 | Setup | a person filling a form | added automatically at the front; writes the parameters out as a file |
 
-A flow is a pure declaration: nodes, ports, which port connects to which. At registration the platform adds four things: it turns the form parameters into the first node, attaches each input port's lock to the line, merges the contracts a feature declares for itself into those locks, and grows a confirm node, which a person must tick, in the middle of every control edge that only expresses order. A flow with a broken declaration (a missing port, a cycle, an unknown checker) is recorded as an error and does not stop the service from starting.
+A flow is a pure declaration: nodes, ports, which port connects to which. At registration the platform adds four things: it turns the form parameters into the first node, attaches each input port's lock to the line, merges the contracts a feature declares for itself into those locks, and handles the edges that only express order. Some steps pass no file along, only "B may start once A is done"; such an edge grows a confirm node in the middle that a person must tick, so that someone owns "A really is done".
 
 ![Workflow run screen: three swim lanes, five nodes, stopped at the step a person has to do](assets/posts/col-dp-1-workflow/run-waiting.webp)
 
-*The run screen. A demonstration flow written for the screenshot, running on synthetic survey data. The whole line is one picture; the status bar says which step it is stopped at and whose turn it is.*
+*The run screen. A demonstration flow written for the screenshot, running on synthetic survey data. The whole line is one picture; the status bar says which node it is stopped at and whose turn it is.*
 
 ![The confirm node selected: the side panel offers "confirm done" and "skip this time"](assets/posts/col-dp-1-workflow/human-step.webp)
 
 *The same demonstration run with the confirm node selected: tick and sign when done, and only then does the flow continue.*
 
-Drawing human steps as nodes had a benefit I had not planned for: the automation ratio can be computed straight from the flow declarations. That is where the 7% to 50% in the opening comes from.
+Drawing human steps as nodes had a benefit I had not planned for: the automation ratio can be counted straight from the flow declarations. The 27% in the opening was counted that way.
 
 [![Five kinds of node and the lock on each input port: the registry counts 18 flows, 411 nodes, 393 locks, 1,214 clauses; by kind, external 120, feature 111, manual 86, confirm 76, setup 18](assets/posts/col-dp-1-workflow/ink-nodes-gates.en.svg)](assets/posts/col-dp-1-workflow/ink-nodes-gates.en.svg)
 
 ### Two: the engine is a function you can call again
 
-There is no separate scheduler service. The engine is a function, `tick()`, which does the same few things each time: confirm the setup node, collect results and artifacts of finished jobs, pick up manually uploaded files, evaluate locks, and only then start the feature nodes that can run now. "This step can run" and "stuck" are never stored; both are computed each time from `run.json` and the files on disk.
+There is no separate scheduler service. The engine is a function, `tick()`, which does the same few things each time: confirm the setup node, collect results and artifacts of finished jobs, pick up manually uploaded files, evaluate locks, and only then start the feature nodes that can run now. "This node can run" and "stuck" are never stored; both are computed each time from `run.json` and the files on disk.
 
-It is called from the job-finished callback: the run's id goes into a queue and one background thread ticks them one by one. On startup the service re-queues every run still in progress. So closing the browser or logging out does not stop a flow.
+It is called from the job-finished callback: the run's id goes into a queue and one background thread ticks them one by one. On startup the service re-queues every whole run not yet finished, so closing the browser or logging out does not stop a flow. What gets re-queued is the run, not the job running at that moment; what happens to that job is under the costs below.
 
 [![Lifecycle of one run: parameters, manual upload, locks, background jobs, confirm nodes, downloading the artifacts](assets/posts/col-dp-1-workflow/lifecycle.en.svg)](assets/posts/col-dp-1-workflow/lifecycle.en.svg)
 
-Rerunning one step resets every downstream step to "not run" by default, because the most dangerous state is "looks right, actually used the old file". Changing a parameter midway works the same way: the platform lists which steps already ran on the old value, a person chooses rerun or keep, and the kept steps are marked "ran on old parameters".
+Rerunning one node resets every downstream node to "not run" by default, because the most dangerous state is "looks right, actually used the old file". Changing a parameter midway works the same way: the platform lists which nodes already ran on the old value, a person chooses rerun or keep, and the kept nodes are marked "ran on old parameters".
 
 ![The workflow canvas with the inspector on the right: a node is selected and the panel lists its input ports, the lock verdicts and the available actions](assets/posts/col-dp-1-workflow/canvas-inspector.webp)
 
@@ -87,17 +87,16 @@ Every action is appended to that run's `log.jsonl`: who waived what, and for wha
 
 ## How far it is verified
 
-- The automation ratio has two measures. The documents say 7% to 50% per flow; I counted the registry directly (a static count in mid-December): 18 flows, 411 nodes, of which 111 feature nodes make 27%, the rest being 120 external, 86 manual, 76 confirm and 18 setup. The 27% puts confirm and setup nodes in the denominator; the 7% to 50% is each flow's own ratio. Both are listed.
+- The 27% in the opening is my direct count of the registry (a static count in mid-December): 18 flows, 411 nodes, 111 of them feature nodes, the rest 120 external, 86 manual, 76 confirm and 18 setup. The denominator includes the confirm and setup nodes the platform grows by itself; without them, programs run 111 of 317, about a third. The project's flow table also gives a per-flow figure of 7% to 50%, which I did not recount, so I do not use it as evidence.
 - Of the 18 flows, 12 are report flows and 6 are parallel copies rewired to colleagues' code.
-- The engine's validation script has 1,125 assertions. That is the document's own record; I did not rerun it for this inventory.
 - The two run screenshots above are a demonstration flow on synthetic data, not a real report flow.
 - Not verified: multi-machine workers are a direction only, not built; one machine, SQLite and low write volume are the current boundary, and what happens at scale was never measured; the table of legal state transitions is defined, but the checking function currently has no caller, so I will not call it a runtime-enforced state machine.
 
 ## Costs and what is not done
 
-- One step at a time; the concurrency limit is hard-coded to 1.
+- One node at a time; the concurrency limit is hard-coded to 1.
 - The lock on `run.json` holds within a single process only; several web service processes would be unsafe.
-- On a service restart, the step that was running is marked failed and must be rerun by hand; its job record is also left saying "running".
+- On a service restart, the workflow layer and the job layer are not yet joined up. The old worker is not killed and finishes the job in hand (covered in [the life of a job](post:col-dp-5-job-platform)); the workflow layer, though, has already marked that node failed and needs someone to rerun it by hand, and its job record is also left saying "running".
 - Cancel cannot force a stop. A feature that does not check the flag runs to its natural end.
 - The "external program" node does not execute any external program; it only waits for a person to bring the output file back.
 - A run is not bound to a snapshot of the flow declaration and parameters as they were at the time.

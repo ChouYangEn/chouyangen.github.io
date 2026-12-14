@@ -2,7 +2,7 @@ Between October and November 2026, the platform gained twenty-odd programs moved
 
 This post is about how, under those conditions, I know that what was moved is the same as before: a comparison called golden parity, two standards, a rule that every difference needs a reason, and a baseline under which the number of validation checks may not drop.
 
-Background for anyone who has not read the earlier posts: I am a research assistant in a lab at National Taiwan University. From July 2026 I turned a set of hand-relayed report scripts into an internal research data platform, single machine, no CI, with most of the code written by AI coding agents and the rules and acceptance mine. The earlier posts covered the platform's layers; this one covers how moved-in code is verified.
+Background for anyone who has not read the earlier posts: this is the internal platform I built as a research assistant in a lab at National Taiwan University, on one machine with no CI, much of the code written by AI coding agents and the rules and acceptance mine. The earlier posts covered the platform's layers; this one covers how moved-in code is verified.
 
 ## The problem
 
@@ -26,7 +26,7 @@ I took the third. The comparison itself is a few dozen lines of pandas and not t
 
 "Compare against the old output cell by cell" was not new this time. In December 2025, still working on the old desktop tool, I wrote an Excel structure test: compare a program's output workbook with the previous version's sheet by sheet and cell by cell, counting which cells were rightly skipped and which were skipped but should not have been. One thing was learned then: the old output is only a lower bound. The old tool had a bug that dropped the trailing batch, so part of its historical output was itself wrong, and using it as an oracle proves only "I am no more wrong than it was". The platform turned this into an institution, and separated "the old output is right" from "the old output is my own last run".
 
-Not mine: "not one character" is the lead's requirement; which old outputs still exist and whether the original system still runs depend on what colleagues kept; the cases and the moving were mostly done by agents, and `--freeze` is pressed by me.
+A few things were outside my scope: "not one character" is the lead's requirement; which old outputs still exist and whether the original system still runs depend on what colleagues kept; the cases and the moving were mostly done by agents, and `--freeze` is pressed by me.
 
 ## What I did
 
@@ -36,7 +36,7 @@ Every feature's folder holds a `samples/parity.json`. A case is "these parameter
 
 [![The shape of golden parity: one config file, two standards, one script comparing cell by cell, known differences with mandatory reasons, stand-ins for the scripted AI and the human review, and a baseline whose check count may not drop](assets/posts/col-dp-9-parity/ink-parity.en.svg)](assets/posts/col-dp-9-parity/ink-parity.en.svg)
 
-Two standards are written on the case and never mixed. `faithful`: the expected file is the original system's real output, confirmed free of known bugs, and it proves "moved correctly"; `--freeze` never overwrites it, so the program has no way to write its own output in as a faithful standard. `regression`: the expected file is this feature's own output on some day, frozen with `--freeze`, and it proves only "unchanged since that day"; the case's `source` field must give the freeze date and why faithful was impossible: the original system does not run, the original output cannot be found, the original output was polluted by a bug, each must be written down. Regression cases are many and faithful cases few, and the ratio is not pretty, but lumping them together as "tests pass" would be the real dishonesty.
+Two standards are written on the case and never mixed. `faithful`: the expected file is the original system's real output, confirmed free of known bugs, and it proves "moved correctly"; `--freeze` never overwrites it, so the program has no way to write its own output in as a faithful standard. `regression`: the expected file is this feature's own output on some day, frozen with `--freeze`, and it proves only "unchanged since that day"; the case's `source` field must give the freeze date and why faithful was impossible: the original system does not run, the original output cannot be found, the original output was polluted by a bug, each must be written down. Regression cases are many and faithful cases few, and the ratio is not pretty, so the two are listed apart and reported apart.
 
 Everything is compared as strings, cell by cell, with no tolerance. One differing cell is red, and the cell is named. For order-independence, write a sort key in the case; to ignore a column, drop it. No fuzzy matching, because once there is a tolerance someone will widen it.
 
@@ -54,11 +54,11 @@ A few features stop at ③ human review and wait. In mid-November `human_check: 
 
 Parity guards "the output has not changed"; a second line guards "the checks themselves were not tampered with". In early November an entry script, `validate_all.py`, was added: it runs every validation script in turn and prints a table, `--save` stores the result as JSON, `--baseline` compares with the last one. Two rules only: the check count may not drop, and green may not turn red. A dropped count almost always means one thing: someone deleted a check.
 
-These two rules are the same thing as the hard rules in the work packages ([the fourth post](post:col-dp-4-ai-lanes)): "do not freeze a red sample yourself", "the count may not drop". A rule written in a document is one thing; a script that catches it is another; both are needed.
+These two rules are the same thing as the hard rules in the work packages (covered in [one person, many agents](post:col-dp-4-ai-lanes)): "do not freeze a red sample yourself", "the count may not drop". With the two rules only in a document, an agent may still delete a check; a script that catches it is what holds.
 
 ## How far it is verified
 
-- A static count on 2026-12-11: 27 `parity.json` files, 32 cases, 9 faithful and 23 regression. The first batch, on the day of the decision in late October, had 9 cases, 8 regression and 1 faithful: the authority-word difference table, with 0 cells differing from the old tool's real output.
+- A static count on 2026-12-11: 27 `parity.json` files, 32 cases, 9 faithful and 23 regression. So only 9 cases can show "as correct as the old system"; the other 23 can only show "no worse than the day it was frozen". The first batch, on the day of the decision in late October, had 9 cases, 8 regression and 1 faithful: the authority-word difference table, with 0 cells differing from the old tool's real output.
 - The representative faithful case: first-level authority rule matching, with 20,000 addresses the old system really processed as the standard, 19,999 identical, and the 1 difference a full-width space in one dictionary term, written as a `known_diff` with a reason, not "99.995% counts as passed".
 - The baseline saved that day was 67 scripts and 5,279 checks; by December there are 99 validation scripts.
 - In December the full suite ran once in a Linux sandbox: of 98 scripts, 75 green and 23 red, all 23 environmental (database driver, colleagues' repos not cloned, a real database required). Parity itself does not depend on Windows; what went red was around it.
@@ -71,8 +71,8 @@ These two rules are the same thing as the hard rules in the work packages ([the 
 - Oracles are hard to find. The old system must run, its output must have been kept, and it must be confirmed free of known bugs; only a handful of features meet all three.
 - A full run takes tens of minutes, with a 900-second cap per script; "run once before merging" is a real wait.
 - The scripted AI does not test prompt quality, only the wiring; a broken question does not turn parity red.
-- Connecting it to CI is a day's work; it is not connected because that machine has no CI runner and the only person merging is me. A known gap, not a design.
+- No CI. That machine has no CI runner and for now I am the only person merging; I estimate connecting it at a day's work and have not done it, which is a gap.
 
 ## The series so far
 
-The four later posts filled in the lower layers: [the life of a job](post:col-dp-5-job-platform), [two write paths](post:col-dp-7-write-paths), [human review is a page of the platform](post:col-dp-8-human-check), and this one. The through-line is still the same sentence: one person defines the platform's boundaries so that a colleague's repo goes live on pull, and every boundary has a script guarding it.
+The four later posts filled in the lower layers: [the life of a job](post:col-dp-5-job-platform), [two write paths](post:col-dp-7-write-paths), [human review is a page of the platform](post:col-dp-8-human-check), and this one. Where the migrated features stand: reporting to colleagues in mid-November, the 22 of them sorted into 3 verified, 5 fix first, 10 usable but unverified and 4 not verified, with the categories defined in [acceptance is not a green run](post:acceptance-is-not-green). Colleagues' repos can connect, but the colleague versions of the workflows have not been switched over yet. I set the platform's boundaries and each boundary has a script guarding it; what is not yet guarded is listed under "not verified" in each post.

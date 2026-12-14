@@ -1,8 +1,10 @@
-The same university can appear dozens of ways in the author-affiliation field of different databases: full name, abbreviation, old name, with a department added, with the country missing, with one extra comma. Matching them to standard names by eye, one row at a time, never finishes.
+The same university can appear dozens of ways in the author-affiliation field of different databases: full name, abbreviation, old name, with a department added, with the country missing, with one extra comma. "Natl Taiwan Univ", "National Taiwan University, Dept. of Physics" and "NTU, Taipei" must all land on the same standard name. Matching by eye, one row at a time, never finishes.
 
-ACA is the desktop tool written for that job. This post is about what it is, which decisions were mine and which were not, and how to read the five posts that follow.
+ACA is the desktop tool written for that job, and the first project where I deliberately combined several design patterns. ACA has four design lines; on each I used a set of three patterns, and beside each there was a simpler set of three things I could have used instead (on the main window, for example: FSM, event bus and Mediator, against callback, dict and direct call). The series sorts out which were forced by requirements, which I just wanted to try, and where the dividing line lies. The answer is in the summary table of the last post. This post is about what ACA is, which decisions were mine and which were not.
 
-Background first. In 2025 I worked in a university lab doing bibliometrics; colleagues had to map hundreds of thousands of inconsistently written institution names onto one table of standard names, a job called authority control. ACA is the Windows desktop program I wrote for it in Python and Tkinter: 707 commits on `dev`, about 24,000 lines under `src/`, one author throughout; it later became the forerunner of a research-data platform. The repository is private, so there is no link; every claim names the file or commit it comes from, nothing unseen is written, recollection is marked 【inferred】, anything unmeasured 【to be measured】. The 2025 commits had no AI involvement; from 2026 some analysis and rewriting went to a coding agent, and where that comes up I say what I decided and what it did.
+Background first. In 2025 I worked in a university lab doing bibliometrics; colleagues had to map hundreds of thousands of inconsistently written institution names onto one table of standard names, a job called authority control. ACA is the Windows desktop program I wrote for it in Python and Tkinter: 707 commits on `dev`, about 24,000 lines under `src/`; the 2025 code was written by me alone. The repository is private, so there is no link; every claim names the file or commit it comes from, nothing unseen is written, recollection is marked 【inferred】, anything unmeasured 【to be measured】. The 2025 commits carry no AI co-author signature; from 2026 some analysis and rewriting went to a coding agent, and where that comes up I say what I decided and what it did.
+
+Where it was used and how accurate it is are covered more fully in the series "Are these two institution names the same?" on this site; three points from it. Matching ranking-list school names one by one to the standard institution list (for library and institutional-research staff) was done in ACA, see [the 20-stage ladder](post:col-er-2-ladder). The full re-run of first-level authority control (about 260,000 addresses against 87,000 rules) used ACA's rule tree, see [23.1 billion pairs](post:col-er-6-231-billion). The research-data platform (the internal platform I later built out of a set of report scripts relayed by hand) took over twenty-odd programs from it and from the existing in-house system, see [moving legacy programs without CI](post:col-dp-9-parity). That series has no accuracy figures, because there is no labelled set; what it has is reconciliation and records.
 
 ## The problem
 
@@ -17,8 +19,9 @@ How big it grew:
 | `hyper_framework/` (framework layer) | about 6,300 lines, 68 files |
 | `lib/` (algorithms) | about 6,700 lines, 74 files |
 | `main_window/` (screens and business logic) | about 9,600 lines, 81 files |
+| Other (remaining folders under `src/`, by subtraction) | about 1,400 lines, 8 files |
 
-The framework layer is a quarter of the whole. That ratio is what the later posts are about.
+The framework layer is a quarter of the whole, a lot for a desktop tool; the later posts show where the extra sits.
 
 ## What was mine to decide
 
@@ -31,8 +34,8 @@ The git history starts on 17 June 2025, but the decision was not made that day. 
 
 Mine, and never changed afterwards:
 
-- Python 3.11, for three reasons written on the deck: pandas 2.2 support, PyInstaller 5 supporting only up to 3.11, known GIL behaviour.
-- The module split. Modules A to I (J is the base layer) kept their names from the early-June document to the last commit; what changed was their insides.
+- Python 3.11: the deck's reasons were pandas 2.2 support and PyInstaller 5 supporting only up to 3.11.
+- The module split: modules A to I (J is the base layer) kept their names from early June to the end.
 - Framework before features. The folder `src/hyper_framework/events/` existed on the day of the first commit.
 - Which combination of patterns each of the four design lines uses (next section).
 
@@ -42,19 +45,21 @@ Not mine to pick: the target is Windows and the result must be packaged as a sin
 
 ### One: a five-stage design and nine modules
 
-The first design sketch, late May, cut all work into five stages, "input → pre-processing → core computation → post-processing → output", allowed only two types between stages (a table, or a list of strings), and swapped computation units with the Strategy pattern. Early June fixed the division into modules A to J: each must read and write Excel, SQL and DataFrame, run in stages, and support checkpoints. On 24 June a five-layer architecture diagram followed (base, extension, bridge, data, user interface); that week's progress was estimated at "under 10%".
+The first design sketch, late May, cut all work into five stages, "input → pre-processing → core computation → post-processing → output", allowed only two types between stages (a table, or a list of strings), and swapped computation units with the Strategy pattern. Early June fixed the division into modules A to J: each must read and write Excel, SQL and DataFrame, run in stages, and support checkpoints. On 24 June a five-layer architecture diagram followed (base, extension, bridge, data, user interface); that week's progress was estimated at "under 10%". That was a plan; the four-layer diagram in the next section is drawn from the final code.
 
 [![First GUI screenshot from the deck of 24 June 2025: an empty main window, a column of buttons on the left, four sections with no data loaded on the right.](assets/posts/col-aca-1-why/shot-2025-06-first-gui.webp)](assets/posts/col-aca-1-why/shot-2025-06-first-gui.webp)
 
-The progress board of 8 July records each module's completion: A 22.62%, B 10.4%, C 66.77%, D 24.15% (note: "problems with parallel computation"), H 10.25%. Pre-cleaning took shape first because it is the stage least dependent on the others.
+The progress board of 8 July records each module's completion: A 22.62%, B 10.4%, C 66.77%, D 24.15% (note: "problems with parallel computation"), H 10.25% (the deck's figures; how they were computed is not written). Pre-cleaning took shape first; it depends least on the others.
 
 [![Module progress board of 8 July 2025: A 22.62%, B 10.4%, C 66.77%, D 24.15%, H 10.25%.](assets/posts/col-aca-1-why/shot-2025-07-progress-board.webp)](assets/posts/col-aca-1-why/shot-2025-07-progress-board.webp)
 
 ### Two: four layers and four lines
 
-[![ACA's four-layer architecture diagram: at the top the main window v2, with ModuleButtonsProxy holding the button-unlock rules on the left and four ToggleSectionFrames each carrying a WidgetBuilderFSM on the right; in the middle a SingletonEventManager event bus; the third layer holds the Toplevel windows of Modules C/G, D/F and H and the automation framework's JSON script, AutomationRunner, Command objects and WidgetManager; at the bottom the algorithm library's EntireCompareTree rule-tree engine, PRISTree constraint tree, isd_str_sdk strategy table, and the DataFrames held by GlobalDFSingletonManager. Dashed lines are events, solid lines are direct calls or injected callbacks.](assets/columns/aca/architecture.en.svg)](assets/columns/aca/architecture.en.svg)
+[![ACA's four-layer architecture diagram: at the top the main window v2, with ModuleButtonsProxy holding the button-unlock rules on the left and four ToggleSectionFrames each carrying a WidgetBuilderFSM on the right; in the middle a SingletonEventManager event bus; the third layer holds the Toplevel windows of Modules C/G, D/F and H and the automation framework's JSON script, AutomationRunner, Command objects and WidgetManager; at the bottom the algorithm library's EntireCompareTree rule-tree engine, constraint tree, isd_str_sdk strategy table, and the DataFrames held by GlobalDFSingletonManager. Dashed lines are events, solid lines are direct calls or injected callbacks.](assets/columns/aca/architecture.en.svg)](assets/columns/aca/architecture.en.svg)
 
 Top to bottom, four layers: main window, event bus, module windows plus the automation framework, algorithm library. Running through them are four independent design lines, one per post that follows:
+
+Three patterns per line, each with an unchosen set of alternatives: that is the "three plus three" of the opening.
 
 1. **[FSM plus event bus](post:col-aca-2-fsm-bus)**: how four sections learn that one of them changed. Each section's content is built by a three-state machine, sections notify each other through events, and the button-unlock rules live in one Proxy.
 2. **[Command automation](post:col-aca-3-command)**: how one JSON file runs the whole screen. Command objects, a factory, a Runner polling with `app.after`, and a register that names widgets.
@@ -71,24 +76,20 @@ Outside the four lines, the string strategies of pre-cleaning (module C) are use
 
 The usual way is a dict mapping to a list of functions, or one pandas `.str` chain. I made every strategy inherit a base class and pinned the types with two decorators: if the incoming string or the return value is not the declared type, `raise TypeError`. The reason is that the order of strategies is set by the user on screen, not by the programmer; an error like "the previous one emits a list, the next one assumes a str" is caught at the first row with a message naming the strategy. The cost is one extra layer of class boilerplate per strategy; I did not count the lines across 36 of them, 【estimate】 two to three hundred.
 
-The same package has another set of strategies that pick replacement tables with an `IntFlag`: eight kinds of table (stopwords, symbols, schools, organisations, hospitals, …) combine with `|`, and `get_data(mask)` returns the combined table; eight boolean parameters would be too long.
-
 ## How far it is verified
 
 [![ACA src package dependency graph: three layers top to bottom, main_window, hyper_framework, lib; black arrows are forward dependencies, red dashed lines are the two reverse edges, FSM importing GUI components and events importing api; below, a matrix of import-line counts from each package to third-party packages.](assets/posts/col-aca-1-why/ink-module-deps.svg)](assets/posts/col-aca-1-why/ink-module-deps.svg)
 
 - Dependency direction: a regular expression over every `from src.… import` under `src/` (`origin/dev` as of October 2026, imports inside the same sub-package not counted) shows that `lib/` never imports back into `main_window/`; GUI depends on framework, framework on algorithms, and the direction is broadly right.
 - Two reverse edges, both in the framework layer: the state machine reaches straight into the GUI layer for the table widget it builds in the "loaded" state, and the events layer imports the api layer so that an event can carry a Command object. The right way is for the state machine to accept a factory function and for events to carry only a Command's identifier; at the time each had a single caller and the extra layer looked redundant. The cost came due in 2026 when the table widget was extracted: an adapter file had to stay in place so the FSM would not change.
-- Where the type guards do not reach: `RuntimeMatchingController` is an `Enum`, and eight places in the code compare `mode == "MatchBreak"`. An Enum member compared to a string is always False, so the "stop at first match" mode never took effect and never raised; the FIXME next to it worried about string comparison being slow. I found this on re-reading the code in 2026; it is in no commit message.
+- Where the type guards do not reach: `RuntimeMatchingController` is a plain `Enum` (it does not inherit from `str`), and eight places in the code compare `mode == "MatchBreak"`. An Enum member compared to a string is always False, so the "stop at first match" mode never took effect and never raised; the FIXME next to it worried about string comparison being slow. I found this on re-reading the code in 2026; it is in no commit message.
 - Not verified: the project has no single pytest entry point, tests are scattered across folders; the performance of the built-in table and of the rule-tree engine was never measured in 2025; the choice of Tkinter has no record.
 
 ## Costs and what is not done
 
 - The framework layer is a quarter of the code, and the events folder predates any need for it: many patterns were not forced by requirements, I knew them first and wanted to try them. Separating "wanted to try" from "actually needed" is what this series does.
 - The two reverse edges are the result of saving a layer at the time, and count as debt.
-- The "stop at first match" mode never worked, and no test caught it.
-- Only three kinds of evidence are used to call something over-designed: code later deleted or never called, doubts I left in comments and commit messages, and what the two rewrites of 2026 actually removed. Without evidence I write only "I would do it differently now".
-- The product side (`main_window/` at 9,600 lines, and a refill workflow packaged as an executable under `StableProjs/`) is tied too closely to the users' data, so the series leaves it out.
+- Only three kinds of evidence are used to call something over-designed: code later deleted or never called, doubts I left in comments and commit messages, and what the two rewrites of 2026 actually removed.
 - Pattern definitions are not taught again; see the [design-pattern atlas](post:col-dpa-1-map) and [why understand design patterns](post:col-dpp-1-three-levels).
 
 ## Next

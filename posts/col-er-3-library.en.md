@@ -2,7 +2,7 @@ Both records had an empty institution-name field, and the comparison said: ident
 
 This post is about pulling the cleaning and matching of institution names out of the desktop tool into a standalone library, [MegaStringComparingToolKit](https://github.com/ChouYangEn/MegaStringComparingToolKit): how it was extracted, which policies were set, what was verified and what was not.
 
-Background first. The batch of string-matching and cleaning code under the desktop tool is used by the ladder and the rule tree alike, but it was hard-wired into the tool, and another project could only copy and paste it. The extraction ran from April to November 2026, 68 commits and 8 tagged versions: the first 52 commits are my own design and implementation, the last 16 all carry an AI co-author, with me leading design and acceptance. It is no matching algorithm of my own invention; core computations such as edit distance use rapidfuzz. What I did was composition, normalisation, null policy and compatibility, so that every pipeline uses the same judgement.
+Background first. The batch of string-matching and cleaning code under the desktop tool is used by the ladder and the rule tree alike, but it was hard-wired into the tool, and another project could only copy and paste it. The extraction ran from April to November 2026; the date at the head of this post is when it began, and the text follows it through to November; in all 68 commits and 8 tagged versions: the first 52 commits are my own design and implementation, the last 16 all carry an AI co-author, with me leading design and acceptance. It is no matching algorithm of my own invention; core computations such as edit distance use rapidfuzz. What I did was composition, normalisation, null policy and compatibility, so that every pipeline uses the same judgement.
 
 ## The problem
 
@@ -76,7 +76,7 @@ The combination with every gap removed equals the old strategy's result, so the 
 
 ## How far it is verified
 
-- Test counts are records, not something I just ran. README and commits record tests growing from 325 at 0.4.6 to 637 at 0.4.10a2, with 327 test functions and the rest from parameterisation; I did not execute them while compiling this. Another source gives 0.4.6's count as 286.
+- Test counts are records, not something I just ran. README and commits record tests growing from 325 at 0.4.6 to 637 at 0.4.10a2, with 327 test functions and the rest from parameterisation; I did not execute them while compiling this. Another record gives 0.4.6's count as 286, and I have not re-run them to check.
 - Null policy: 19 two-column strategy keys are registered for it, and parameterised tests check all three modes on 14 of those classes.
 - Logic-gate fix: 84 new tests, all failing before and all passing after; the commit records 264 input results identical to the downstream patch loaded for real, and the comparison test left in the repo is 4 gates × 15 boolean combinations.
 - Superset strategy: 400 name variants from a fixed random seed verify "only adds, never loses"; all 7 acceptance cases from the ticket are tests, one of them deliberately locking a current "does not match".
@@ -102,4 +102,4 @@ Not verified:
 
 ## Next
 
-By this post the methodological parts are all in place, and the boundary has not moved: there is not one accuracy figure in these posts, because I have no labelled set; what I have is reconciliation, comparison and records. The [last post](post:col-er-8-what-i-later-learned) looks back a year later at what each of these practices is called in the textbooks, what I did beyond them, and what I left out.
+By this post the methodological parts are all in place, and the boundary has not moved: I have no labelled set, and apart from one rough estimate on 73 rows in the candidate, bind, verify post, no accuracy has been computed against reference answers; what I have is reconciliation, comparison and records. The [next post](post:col-er-8-what-i-later-learned) closes the method part, looking back a year later at what each of these practices is called in the textbooks, what I did beyond them, and what I left out; the three after it show the methods landing on the platform.

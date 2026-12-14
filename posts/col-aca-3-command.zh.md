@@ -19,7 +19,7 @@
 
 為什麼要這個，程式庫裡沒有文件。最可能的動機是同一條流程每次要手點七八步，想要能重現【推測】。
 
-那一週的規模，8 月 19 日的進度簡報有數字：三個階段加總 4,848 行，旁邊寫著「破紀錄」；`git log -- src/hyper_framework/api` 共 48 個 commit，39 個落在那一週。接進產品之後，`api/` 只再被四個 commit 碰過。這兩個數字是後面「STOP」那一段的對照組。
+那一週的規模，8 月 19 日的進度簡報有數字：三個階段加總 4,848 行，旁邊寫著「破紀錄」；`git log -- src/hyper_framework/api` 共 48 個 commit，39 個落在那一週。接進產品之後，`api/` 只再被四個 commit 碰過。寫得快、接上得少，這兩個數字是後面「STOP」那一段的對照組。
 
 ## 我決定的範圍
 
@@ -30,7 +30,7 @@
 | 先抽 service 層：把模組邏輯從視窗抽成純函式，腳本直接呼叫函式 | 正解的方向。但當時模組邏輯和畫面黏在一起，抽不動 |
 | JSON 腳本加 Command、Simple Factory、Service Locator、`app.after` 輪詢的執行器 | 邏輯還黏在畫面上時就能動工；代價是框架先寫完、畫面後面才接 |
 
-我選第四條。對照是 Command 加 Factory 加 Service Locator，對上 service 層加函式清單加直接呼叫：前者可以先動工，後者要先還技術債。
+我選第四條（Service Locator：一本按名字找物件的登記簿，這裡登記的是 widget）。對照是 Command 加 Factory 加 Service Locator，對上 service 層加函式清單加直接呼叫：前者可以先動工，後者要先還技術債。
 
 不是我決定的：ACA 只支援 Windows、要打包成單一執行檔，是上一篇說的硬需求，所以關彈窗走 `win32gui`、打包要補 `multiprocessing.freeze_support()`；Windows 的 `multiprocessing` 用 spawn 起子行程，target 必須是模組層級可以 pickle 的東西，所以非同步指令的 target 全是 `@staticmethod`，這是平台限制，跟風格無關；Tkinter 不允許跨執行緒碰 widget，這條規定決定了執行器的形狀。
 
@@ -71,13 +71,13 @@
 
 一般做法是開一條背景執行緒跑腳本，碰 widget 時再 `after_idle` 丟回主執行緒。我的做法是整條流程都用 `app.after` 排程：`RUN` 模式兩條指令間隔 10 毫秒，`DISPLAY` 模式間隔 500 毫秒讓人看得到畫面在動；每一種「等」（子行程還活著沒、widget 亮了沒、事件來了沒）都是每 100 毫秒再排一次自己。
 
-兩種做法差在出錯的方式。背景執行緒忘了丟回主執行緒，症狀是偶發的 `RuntimeError: main thread is not in main loop` 或無聲的畫面不更新，只在某些時序出現；`after` 鏈的錯是確定性的，一個 callback 丟例外就停在那一步、發 `CommandAutomationError`。代價是每一種等都要寫成一個會重新排程自己的小狀態機，`_run_next_command` 一個方法裡有三個 `after` 出口（10、500、100 毫秒），比一條 `for` 迴圈難讀。
+兩種做法差在出錯的方式。背景執行緒忘了丟回主執行緒，症狀是偶發的 `RuntimeError: main thread is not in main loop` 或無聲的畫面不更新，只在某些時序出現；`after` 鏈的錯是確定性的，一個 callback 丟例外就停在那一步、發 `CommandAutomationError`；這只限同步與輪詢指令，開子行程的五種什麼時候結束不由主迴圈決定。代價是每一種等都要寫成一個會重新排程自己的小狀態機，`_run_next_command` 一個方法裡有三個 `after` 出口（10、500、100 毫秒），比一條 `for` 迴圈難讀。
 
 ## 驗證到哪裡
 
 - 框架能跑：`api/tests/` 裡五種示範 Toplevel 都能被腳本操作，載入腳本有三條路（命令列路徑、內建預設、檔案對話框）。
 - 接進 ACA 之後我做了一次 `git grep`：主視窗只在 `ON_AUTO_MODE` 為真時建 `WidgetManager`，而且只登記了一個名字 `"root"`；ACA 正式程式裡沒有任何一個 Toplevel 繼承可被自動化的基底 `AutoCommandToplevelBase`，模組 D 的視窗繼承的是 `tk.Toplevel`；`wait_for_event_triggered` 等的事件，整個正式程式沒有地方發，唯一發它的是一支測試腳本。
-- 所以「能接通」和「有接上」是兩件事：框架完成度 100%，對產品的效用 0%。ACA 自己的按鈕沒有名字，腳本沒有地方下手。那個 STOP 就是接通當下意識到這點：要讓它有用，得回頭把每個模組視窗改成可登記的基底，而更簡單的做法（先抽 service 層）已經擺在眼前。一週後分支合進 `dev`，之後沒有再動。
+- ACA 自己的按鈕沒有名字，腳本沒有地方下手。所以「能接通」和「有接上」是兩件事：框架完成度 100%，對產品的效用 0%。那個 STOP 就是接通當下意識到這點：要讓它有用，得回頭把每個模組視窗改成可登記的基底，而更簡單的做法（先抽 service 層）已經擺在眼前。一週後分支合進 `dev`，之後沒有再動。我現在的做法寫在最後一節：先抽 service 層，寫畫面的第一天就幫 widget 取名字。
 - 沒驗的：跨平台（不能，`FindToplevel`、關彈窗都走 `win32gui`，框架層本來可以不綁）；有沒有不寫程式的使用者會寫 JSON 腳本（無紀錄）；`add_task(is_urgent=True)` 這個插隊只有兩個處理器在用，登入或寫檔結束後插一條 `insert_text` 把訊息寫進畫面的 log 框。
 
 ## 代價與沒做的
@@ -85,7 +85,7 @@
 - 等三秒要開兩個行程：`WaitSecondCommand` 開一個 `Process` 去 `time.sleep`，再開一個 `Manager()` 只為了一個共享字典。`app.after(3000, …)` 一行就夠；同樣的模式複製到 `login`、`generate_file`、`find_toplevel`。
 - 示範程式留在正式模組：`LoginCommand` 的子行程寫死了測試帳密，`GenerateFileCommand` 把字串寫進檔案，`AuthManager` 建構時開 `multiprocessing.Pool(4)` 沒人用。
 - 私有狀態外露：兩個輪詢指令直接寫 `self._runner._is_waiting = True`、直接呼叫 `_run_next_command()`；執行器該給一個 `wait_until(predicate, timeout)`。
-- `events/UIEvents.py` 為了型別標註 import 了 `ICommand`，events 與 api 互相 import，就是[第 1 篇](post:col-aca-1-why)依賴圖上的反向邊之一。
+- `events/UIEvents.py` 為了型別標註 import 了 `ICommand`，events 與 api 互相 import，就是[開場那篇](post:col-aca-1-why)依賴圖上的反向邊之一。
 - 找 Toplevel 繞一圈 Win32：兩邊在同一個行程裡，直接查 `app.winfo_children()` 就好。
 - 撤銷、巨集都沒有；Command 的四個賣點用到一個半。
 - 現在會先抽 service 層。模組 D 其實已經有一個不碰畫面的函式 `main_outer_caller(df1, df2, config, …)`，腳本呼叫它，畫面只是另一個呼叫端；真的要操作畫面的部分（回歸測試）保留 JSON 與命名，拿掉 `multiprocessing`，widget 命名在寫畫面的第一天就做。

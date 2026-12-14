@@ -1,46 +1,48 @@
-This series is an atlas, not a tutorial. A tutorial starts from the pattern: "this is Observer, and this is its shape." An atlas goes the other way. It starts from the pain in front of you ("changing one class means notifying five places", "the constructor takes eight arguments", "the same `if` on state is repeated in every method"), tells you which page to turn to, what that page's pattern will cost you, and when you should not use it at all.
+Programming keeps running into the same troubles: payment methods keep being added and the `if` chain grows; one object changes and more places need telling; building an object takes eight arguments. The named solution to each is a design pattern; the 23 most cited come from a 1994 book by four authors, known as GoF (the Gang of Four). This series is an atlas for looking them up: start from the symptom, find the page, see what that pattern costs and when not to use it.
 
-The other series running alongside this one is about the thinking behind patterns: why decouple, how memory and object lifetimes in different languages shape a design, when a single function is enough. This series does one thing: **map situations to patterns, then tell look-alike patterns apart**.
+A tutorial starts from the pattern ("this is Observer, and this is its shape"), so you have to guess the name before you can look it up. This atlas goes the other way, and every entry carries an extra column, "when not to", with a simpler alternative, often just a function or a dict. Most of the pits I have fallen into were patterns used too early and too heavily; that story is in [The best implementation is not the most perfect one](post:tradeoff-not-perfection). Why patterns exist and when they are not worth it is the job of a parallel series, [Why design patterns matter](post:col-dpp-1-three-levels); this one only does the lookup.
+
+The examples come from my notes, [DesignPatternPalace](https://github.com/ChouYangEn/DesignPatternPalace/tree/LearningBranch/pack) ("the Palace" below): Python exercises I wrote one pattern at a time around when I started planning architecture myself, in folders by lesson (Course 1, Course 2 and so on; "Course N" below means lesson N), not a production system. This series came from rereading them; where the notes differ from the GoF intent (I called a Simple Factory a Factory Method, for instance), I say so.
 
 ## How to read the atlas
 
 What the six episodes cover:
 
-| Ep. | Contents | Turn to it when |
+| Episode | Contents | Turn to it when |
 |:--|:--|:--|
-| 1 (this one) | Notation, the master decision flow, a symptom index | You don't know where to start |
-| 2 | Creational: Factory Method, Abstract Factory, Builder, Prototype, Singleton (and DI), Object Pool | The pain is in which object to create and how |
-| 3 | Structural: Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy | The pain is in mismatched interfaces, or how objects are composed or wrapped |
-| 4 | Behavioural: all 11 from GoF | The pain is in varying behaviour, passing requests, or how objects talk |
-| 5 | Beyond GoF: Event Bus, Repository, Unit of Work, Specification, Null Object, Retry and Circuit Breaker, Middleware | The pain is at the application boundary: data, events, external services |
-| 6 | Telling look-alikes apart, and combining patterns | Two patterns both seem to fit |
+| This one | The master decision flow, a symptom index, notation | You don't know where to start |
+| [Creational](post:col-dpa-2-creational) | Factory Method, Abstract Factory, Builder, Prototype, Singleton (and DI), Object Pool | The pain is in which object to create and how |
+| [Structural](post:col-dpa-3-structural) | Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy | The pain is in mismatched interfaces, or how objects are composed or wrapped |
+| [Behavioural](post:col-dpa-4-behavioral) | All 11 from GoF | The pain is in varying behaviour, passing requests, or how objects talk |
+| [Beyond GoF](post:col-dpa-5-beyond) | Event Bus, Repository, Unit of Work, Specification, Null Object, Retry and Circuit Breaker, Middleware | The pain is at the application boundary: data, events, external services |
+| [Look-alike patterns](post:col-dpa-6-lookalikes) | Telling look-alikes apart, and combining patterns | Two patterns both seem to fit |
 
 Every pattern entry has the same shape, so they can be compared:
 
 - **Intent**: one sentence on what it solves.
 - **Use when**: concrete situations, as close as possible to ones you will actually meet.
-- **Smell it cures**: the code smell that disappears once it is in place. No smell, no need.
+- **Smell it cures**: the code smell (a sign that the code still runs but is getting more painful to change) that disappears once it is in place. No smell, no need.
 - **When not to**: the simpler alternative (often a function, a dict, or one more parameter).
 - **Structure**: one minimal UML class diagram, with only the participants and relationships that matter.
 
-The examples follow my own notes repo, [DesignPatternPalace](https://github.com/ChouYangEn/DesignPatternPalace/tree/LearningBranch/pack) (Python), where it has one. A few of the examples there are simplified and differ from the GoF definition (the notes' `FactoryPattern.py`, for instance, is a Simple Factory rather than a Factory Method). Where that happens I say exactly what the difference is, because those gaps are precisely what gets probed in interviews and code reviews.
+This atlas is a reference to look things up in; it does not hold the stories of my own decisions on work projects. Those are elsewhere: the [ACA series](post:col-aca-1-why) records the first time I deliberately combined an FSM with an event bus, Command, and Composite with Strategy in one desktop tool, and [what looks over-designed a year later](post:col-aca-6-retro); on the research data platform, the human-review page was [extracted into one shared page only on the third case](post:col-dp-8-human-check).
 
 ## What a pattern is, and is not
 
 A design pattern is **a recurring problem plus a named solution with known costs**. Three things matter:
 
-1. **The name is a communication tool.** Writing "use Strategy here" in a review is faster than "extract this logic behind an interface and let the caller inject an implementation", and the reader immediately knows what cost you are taking on.
-2. **It describes relationships, not code.** The same Observer is a list of callbacks in Python, an `event` in C#, and perhaps a set of `std::function` in C++. The class diagrams in this atlas draw only the relationships; the language is just spelling.
+1. **The name is a communication tool.** "Use Strategy here" in a review is faster than "extract this logic behind an interface and let the caller inject an implementation", and the reader knows the cost at once.
+2. **It describes relationships.** The same Observer is a list of callbacks in Python and an `event` in C#. The class diagrams in this atlas draw only the relationships; the language is just spelling.
 3. **Every pattern has a cost.** One more level of indirection, a few more classes, one more concept a reader must understand first. It only pays off when the pain of not having it is larger than the cost of having it.
 
-The most cited classification comes from GoF (Gamma, Helm, Johnson and Vlissides, *Design Patterns*, 1994): 23 patterns grouped by **purpose** into 5 creational, 7 structural and 11 behavioural. Fewer people remember the second axis, **scope**:
+GoF (Gamma, Helm, Johnson and Vlissides, *Design Patterns*, 1994) groups 23 patterns by **purpose** into 5 creational, 7 structural and 11 behavioural. Fewer people remember the second axis, **scope**:
 
 | Scope | Meaning | GoF patterns in it |
 |:--|:--|:--|
 | Class | Relationships set up through inheritance, fixed at compile time | Factory Method, Adapter (class form), Interpreter, Template Method |
 | Object | Relationships set up through composition, changeable at run time | All the others |
 
-That table is itself design advice: only 4 of the 23 rely on inheritance; the rest rely on holding another object. GoF states the principle in its opening chapter: favour object composition over class inheritance. In episode 6 this axis is the cut that separates Template Method from Strategy.
+GoF places only 4 in class scope (Adapter comes in both forms); the rest rely on holding another object. So even the people who catalogued these patterns chose composition most of the time, and GoF states the principle in its opening chapter: favour object composition over class inheritance. When the [look-alike patterns](post:col-dpa-6-lookalikes) episode separates Template Method from Strategy, "inheritance or composition" is one row of the comparison table.
 
 ## Question zero: do you need a pattern at all
 
@@ -58,16 +60,62 @@ PAYMENTS = {"card": pay_by_card, "paypal": pay_by_paypal}
 checkout(100, PAYMENTS[method])
 ```
 
-Two rules of thumb are often confused when deciding whether to step up to a full pattern. Keep them apart:
+To decide whether to step up to a full pattern, I use the Rule of Three (Fowler quotes Don Roberts on it in *Refactoring*): write it once, tolerate the copy the second time, and only on the third can you see what is genuinely shared. The human-review page above waited for its third case for exactly this reason.
 
-- **Rule of Three**: abstract on the third occurrence. Write it once, tolerate the copy the second time, and only on the third can you see what is genuinely shared and what is coincidence (Fowler quotes Don Roberts on this in *Refactoring*). It answers **when** to abstract.
-- **Boy Scout Rule**: leave the campground a little cleaner than you found it (popularised by Robert C. Martin). It is about tidying **each time you pass through**, which is a different question from whether to introduce a pattern.
+## The master decision flow
 
-Every entry in this series has a "when not to" so that question zero is more than a slogan.
+[![Master decision flowchart. Start from "a design pain shows up" and ask five questions in order. If a function, dict or parameter solves it, use no pattern yet; pain in which object to create goes to creational, episode 2; mismatched interfaces or composition goes to structural, episode 3; varying behaviour, who handles a request or how objects talk goes to behavioural, episode 4; data access, cross-module events or failing services goes to episode 5; otherwise it is probably a problem of layers and module boundaries.](assets/columns/dp-atlas/flow-master.en.svg)](assets/columns/dp-atlas/flow-master.en.svg)
+
+The five questions in the chart, in order:
+
+1. Would a function, a dict or a parameter solve it? If so, no pattern yet.
+2. Is the pain in which object to create? Turn to creational.
+3. Is it in mismatched interfaces, or how objects are composed or wrapped? Turn to structural.
+4. Is it in varying behaviour, who handles a request, or how objects talk? Turn to behavioural.
+5. Is it in data access, cross-module events, or failing external services? Turn to beyond GoF.
+
+The rule is **stop at the first yes**. The order roughly starts from the signals easiest to confirm; the first few questions in the behavioural chart often all get a yes, and that episode explains what to do then. Click any diagram to open it at full size; the notation is explained at the end.
+
+Two warnings for using it:
+
+1. **One pain can map to two patterns.** "We need undo", for example: Command turns operations into objects, Memento keeps state snapshots, and they are often used together. The flowchart gives a first candidate; the [look-alike patterns](post:col-dpa-6-lookalikes) episode deals with "both fit" and combinations.
+2. **Reaching the last box usually means the problem is not in the code structure.** Some pains are not cured by any pattern: module boundaries drawn in the wrong place, missing layers, a data model that is itself wrong. Forcing a pattern onto those only hides the problem deeper.
+
+## Symptom index
+
+When you can name the symptom, look it up here. The left column is the complaint you hear in a code review (colleagues checking each other's code), the middle column the matching pattern, the right column the simpler way.
+
+| The symptom you see | Look first at | Episode | Simpler alternative |
+|:--|:--|:--|:--|
+| A long `if/elif` picks an algorithm by kind, and kinds keep being added | Strategy | Behavioural | A dict of functions |
+| The same `if self.state == …` in every method | State | Behavioural | A transition table (dict) |
+| Several subclasses copy one procedure and change two middle steps | Template Method | Behavioural | Pass those two steps in as arguments |
+| Undo/redo, queueing, or a log of what was done | Command (+ Memento) | Behavioural | Store `(function, args)` |
+| Changing one object means manually notifying more and more places | Observer | Behavioural | A list of callbacks |
+| UI widgets reference one another; change one, touch all | Mediator | Behavioural | One coordinating function |
+| `isinstance(node, Folder)` all over code that walks a tree | Composite | Structural | — |
+| A stable type hierarchy that keeps getting new operations | Visitor | Behavioural | `functools.singledispatch` |
+| Eight constructor arguments, half optional, with cross-field checks | Builder | Creational | Keyword arguments + `dataclass` |
+| `new ConcreteX()` in 20 places; swapping it means 20 edits | Factory Method / DI | Creational | One factory function |
+| A whole set of components must change together (dark/light, MySQL/Postgres) | Abstract Factory | Creational | — |
+| A global variable renamed `XxxManager.getInstance()` | DI instead of Singleton | Creational | One module-level instance |
+| A third-party SDK's interface does not fit your code | Adapter | Structural | A conversion function |
+| Doing one thing means touching six subsystems in order | Facade | Structural | One function |
+| Lazy loading, permission checks or caching without changing the class | Proxy | Structural | `functools.cache` |
+| Subclass count multiplies as features × platforms | Bridge or Decorator | Structural | — |
+| Masses of similar small objects eat memory | Flyweight | Structural | `sys.intern`, a cache |
+| `if x is None` checks everywhere | Null Object | Beyond GoF | `Optional` plus one check |
+| SQL scattered through business logic; tests need a database | Repository | Beyond GoF | One query module |
+| Several writes must succeed or fail together | Unit of Work | Beyond GoF | The ORM session / transaction |
+| Combinations of filter conditions keep multiplying | Specification | Beyond GoF | Predicate functions |
+| One external service fails and the whole system stalls | Retry + Circuit Breaker | Beyond GoF | A timeout |
+| Module A emits an event and should not know that B, C and D listen | Event Bus | Beyond GoF | A function and a dict |
+
+If the right column solves it, don't use the middle one. The middle column is for the day the right column stops coping: too many kinds for a dict to manage, a need for a group of related behaviours rather than one function, or a team that needs a name everyone recognises.
 
 ## Reading the diagrams
 
-The atlas uses two kinds of diagram: **UML class diagrams** (to see relationships) and **flowcharts** (to make decisions). A few places use UML sequence and state diagrams, explained where they appear. The notation follows the standards strictly, because an arrow drawn the wrong way round means the opposite thing.
+You can read this series without the diagrams; this section is for those who want to. There are two kinds: **UML class diagrams** (to see relationships) and **flowcharts** (to make decisions); the few sequence and state diagrams are explained where they appear. The notation follows the standards, because an arrow drawn the wrong way round means the opposite thing.
 
 [![Notation key. Top: six UML class relationships; generalization is a solid line with a hollow triangle at the parent, realization a dashed line with a hollow triangle, composition a filled diamond at the owner, aggregation a hollow diamond at the owner, association a solid line, dependency a dashed line with an open arrow pointing at what is used. Middle: the class box, italic for abstract and underline for static. Bottom: the four flowchart shapes, terminator, process, decision and predefined process.](assets/columns/dp-atlas/legend.en.svg)](assets/columns/dp-atlas/legend.en.svg)
 
@@ -76,53 +124,9 @@ The points most often drawn wrong, and most often asked about:
 - **The triangle always sits at the parent (or interface).** The arrow reads "I am a kind of that", pointing from the subclass to the parent.
 - **Solid vs dashed triangle**: inheriting a class (you get its implementation) is solid; implementing an interface (you only promise behaviour) is dashed. In Python, subclassing an `ABC` used purely as an interface, or satisfying a `Protocol`, is the latter: what you promise is the method signatures, not inherited code.
 - **The diamond sits at the whole.** `Car ◆—— Engine` reads "Car owns Engine". Filled (composition) means the part's lifetime follows the whole: delete the whole and the part goes too. Hollow (aggregation) means the part can exist on its own, even belong to something else at the same time.
-- **Association vs dependency**: association is holding a reference long-term (usually a field); dependency is brief use (a parameter, a local variable, something created inside a method). The dependency arrow points at what is used. `«create»` is a kind of dependency meaning "this creates it".
-- **Italics**: an italic class name means an abstract class; an italic method means an abstract method. Underline means a static member (belonging to the class itself, not to an instance).
+- **Association vs dependency**: association is holding a reference long-term (usually a field); dependency is brief use (a parameter, a local variable), with the arrow pointing at what is used. Italics mean abstract; underline means a static member.
 
-The flowcharts use the ISO 5807 shapes: the rounded **terminator** (start, end), the rectangular **process**, the diamond **decision** (always exactly two exits, yes and no), and the **predefined process** with double side lines, meaning "this step is defined elsewhere", which in this series means "turn to a pattern or another episode".
-
-## The master decision flow
-
-[![Master decision flowchart. Start from "a design pain shows up" and ask five questions in order. If a function, dict or parameter solves it, use no pattern yet; pain in which object to create goes to creational, episode 2; mismatched interfaces or composition goes to structural, episode 3; varying behaviour, who handles a request or how objects talk goes to behavioural, episode 4; data access, cross-module events or failing services goes to episode 5; otherwise it is probably a problem of layers and module boundaries.](assets/columns/dp-atlas/flow-master.en.svg)](assets/columns/dp-atlas/flow-master.en.svg)
-
-The rule for this chart (and every flowchart in later episodes) is **stop at the first yes**. The order of the questions is deliberate: the most specific, least ambiguous signals are asked first. Click any diagram to open it at full size.
-
-Two warnings for using it:
-
-1. **One pain can belong to two families.** "We need undo", for example: turning operations into objects is Command (behavioural), keeping state snapshots is Memento (behavioural), and they are often used together. The flowchart gives you a first candidate; episode 6 deals with "both fit" and how to combine.
-2. **The last box is not a failure.** Some pains are not cured by any pattern: module boundaries drawn in the wrong place, missing layers, a data model that is itself wrong. Forcing a pattern onto those only hides the problem deeper.
-
-## Symptom index
-
-The flowchart is for walking from the top; this table is for when you can already name the symptom. The left column is phrased the way you would say it in a code review.
-
-| The symptom you see | Look first at | Ep. | Simpler alternative |
-|:--|:--|:--|:--|
-| A long `if/elif` picks an algorithm by kind, and kinds keep being added | Strategy | 4 | A dict of functions |
-| The same `if self.state == …` in every method | State | 4 | A transition table (dict) |
-| Several subclasses copy one procedure and change two middle steps | Template Method | 4 | Pass those two steps in as arguments |
-| Undo/redo, queueing, or a log of what was done | Command (+ Memento) | 4 | Store `(function, args)` |
-| Changing one object means manually notifying more and more places | Observer | 4 | A list of callbacks |
-| UI widgets reference one another; change one, touch all | Mediator | 4 | One coordinating function |
-| `isinstance(node, Folder)` all over code that walks a tree | Composite | 3 | — |
-| A stable type hierarchy that keeps getting new operations | Visitor | 4 | `functools.singledispatch` |
-| Eight constructor arguments, half optional, with cross-field checks | Builder | 2 | Keyword arguments + `dataclass` |
-| `new ConcreteX()` in 20 places; swapping it means 20 edits | Factory Method / DI | 2 | One factory function |
-| A whole set of components must change together (dark/light, MySQL/Postgres) | Abstract Factory | 2 | — |
-| A global variable renamed `XxxManager.getInstance()` | DI instead of Singleton | 2 | One module-level instance |
-| A third-party SDK's interface does not fit your code | Adapter | 3 | A conversion function |
-| Doing one thing means touching six subsystems in order | Facade | 3 | One function |
-| Lazy loading, permission checks or caching without changing the class | Proxy | 3 | `functools.cache` |
-| Subclass count multiplies as features × platforms | Bridge or Decorator | 3 | — |
-| Masses of similar small objects eat memory | Flyweight | 3 | `sys.intern`, a cache |
-| `if x is None` checks everywhere | Null Object | 5 | `Optional` plus one check |
-| SQL scattered through business logic; tests need a database | Repository | 5 | One query module |
-| Several writes must succeed or fail together | Unit of Work | 5 | The ORM session / transaction |
-| Combinations of filter conditions keep multiplying | Specification | 5 | Predicate functions |
-| One external service fails and the whole system stalls | Retry + Circuit Breaker | 5 | A timeout |
-| Module A emits an event and should not know that B, C and D listen | Event Bus | 5 | A function and a dict |
-
-The right-hand column is not filler. This series' position is: **if the right column solves it, don't use the middle one.** The middle column earns its place on the day the right column stops coping: too many kinds for a dict to manage, a need for a group of related behaviours rather than one function, or a team that needs a name everyone recognises.
+The flowcharts use the ISO 5807 shapes: rounded for start and end, a rectangle for a process, a diamond for a decision with exactly two exits (yes and no), and a box with double side lines for "turn to a pattern or another episode".
 
 ## Next
 

@@ -4,7 +4,7 @@ The first four episodes covered why patterns exist, how to read the principles, 
 
 ## What over-engineering looks like
 
-In the table of smells in the [first episode](post:col-dpp-1-three-levels), the last row was "speculative generality". In code it takes a few fixed forms:
+In the table of smells in [the three-kinds-of-done episode](post:col-dpp-1-three-levels), the last row was "speculative generality". In code it takes a few fixed forms:
 
 | Form | How to recognise it | The change it claims to guard against | The one question to ask |
 |:--|:--|:--|:--|
@@ -17,7 +17,9 @@ In the table of smells in the [first episode](post:col-dpp-1-three-levels), the 
 
 Each has legitimate uses on its own. The trouble is that the "one day" never came, while the indirection is paid for daily by everyone who reads the code.
 
-Why is it hard to spot? Because in review, over-engineering looks like **care**. Code with one layer fewer looks rougher; code with one more looks more professional. To bring the problem out, put the burden of proof in the right place: not "why not add it", but "what does adding it guard against".
+My own project has a list like this. ACA wrote its framework first: a delayed-event manager, a generic factory, an object pool, seven per-section checkbox event classes, none of them used by production code when I later took stock. They caused no bugs; what they caused is that everyone reading the code first has to decide "is this in use". Every component of the automation framework runs, but not one of ACA's own windows was registered with it, so its value to the product was zero ([the ACA retrospective](post:col-aca-6-retro)).
+
+It is hard to spot because in review, over-engineering looks like care. Code with one layer fewer looks rougher; code with one more looks more professional. To bring the problem out, put the burden of proof in the right place: not "why not add it", but "what does adding it guard against".
 
 ## Pattern-itis
 
@@ -30,7 +32,7 @@ Symptoms:
 - One requirement brings in two or three patterns at once, because "they are often used together anyway".
 - Nobody can say where the version without it would break.
 
-There is one remedy, and it is boring: before starting, write one sentence. **"This layer exists so that when ___ changes, ___ does not have to. That kind of change has already happened ___ times."** If all three blanks can be filled, the last one in particular with something other than zero, use it. If not, write the most direct version first. The Rule of Three in the [second episode](post:col-dpp-2-principles) is another way of saying the same thing.
+There is one remedy, and it is boring: before starting, write one sentence. **"This layer exists so that when ___ changes, ___ does not have to. That kind of change has already happened ___ times."** If all three blanks can be filled, the last one in particular with something other than zero, use it. If not, write the most direct version first. The Rule of Three in [the principles episode](post:col-dpp-2-principles) is another way of saying the same thing.
 
 My own notes, DesignPatternPalace, are themselves an example to treat with care. Every file there was written in order to write out a pattern: the problem was set up for the pattern, not the other way round. For practice that is the right way to do it, but that direction (pattern first, problem afterwards) is exactly what must not be carried into work.
 
@@ -38,7 +40,7 @@ My own notes, DesignPatternPalace, are themselves an example to treat with care.
 
 In *Working Effectively with Legacy Code*, Michael Feathers uses the word seam: a place where you can alter behaviour without editing the code at that place. Tests need seams in order to swap out what is slow, nondeterministic or has side effects.
 
-Many patterns happen to be seams, and that is the main way they help at level two (working safely and reliably). But the order has to be right: **use a pattern because a seam is needed; do not expect that using a pattern makes code testable.** Some patterns seal a seam shut.
+Many patterns happen to be seams, and that is the main way they help at level two (working safely and reliably). But the order has to be right: first ask what has to be swapped out to test this behaviour, and only then decide whether to add a layer. Using a pattern does not make code testable by itself, and some patterns seal a seam shut.
 
 ```python
 from datetime import datetime, timezone, timedelta
@@ -71,7 +73,7 @@ def test_expires_exactly_at_the_deadline():
 
 The second version uses no pattern at all, and its seam is the cleanest: the dependency is in the signature and the test needs no tooling. "What time is it" is decided once by the outermost caller and passed down.
 
-Here is Singleton's real problem, rather than the lifetime discussed in the [third episode](post:col-dpp-3-lifetime): it takes the dependency out of the signature. Reading `is_expired(token)` does not reveal that it reads a clock, and so does not reveal that the same input can give different results.
+[The object-lifetime episode](post:col-dpp-3-lifetime) covered when a Singleton dies; its more common cost is here: it takes the dependency out of the signature. Reading `is_expired(token)` does not reveal that it reads a clock, and so does not reveal that the same input can give different results.
 
 The opposite direction goes wrong too. Tests for over-decoupled code look like this: build five mocks, set what each returns, call one method, verify the mocks were called in a certain order. That test checks "the code is written the way I wrote it", not "the behaviour is right". Refactor the internals (behaviour entirely unchanged) and every test breaks. When mock setup in a test is longer than the assertions, the boundaries have usually been cut too fine; go back, merge a few things, and test through a more outward interface.
 
@@ -90,22 +92,28 @@ Testing notes per pattern:
 
 ## Problems that only appear at run time
 
-The cost of indirection was one sentence in episode one. Here it is broken down into what you actually meet:
+The cost of indirection was only one sentence in "Three kinds of done". Here it is broken down into what you actually meet:
 
 - **Call stacks get longer and less informative.** Above the failing line sit ten frames of `invoke`, `dispatch`, `handle`. Event-driven code especially: the stack says "the bus called this", not who emitted it or why. Events need to carry their origin, or every debugging session is archaeology.
 - **"Go to definition" stops at the interface.** To learn which implementation actually runs, you have to find where things are assembled. If assembly is scattered, or resolved by name at run time by a container, the question has an answer only when the program is running.
 - **Errors move from compile time to start-up, then to run time.** A dependency-injection container with one registration missing is discovered at start-up (with luck) or on first use (without). A typo in a table-driven rule is discovered when execution reaches that rule. Each time a decision is deferred, you have to restore the checking the compiler used to do: validate the wiring at start-up, validate the whole table at load time.
 - **Event cascades.** A's handler emits B, and B's handler changes state A is in the middle of using. Within a single thread that is already enough to go wrong; no concurrency required. The symptom is "this value changed between these two lines, and all there is in between is one `emit`".
-- **Notifying while holding a lock.** The subject holds a lock to protect its subscriber list and calls handlers inside it; a handler calls back into another method of the subject that wants the same lock. This is Observer's classic deadlock under multithreading. Every notification snippet in episode three copies the list before traversing it; in a multithreaded version, the copy happens inside the lock and the calls outside it.
+- **Notifying while holding a lock.** The subject holds a lock to protect its subscriber list and calls handlers inside it; a handler calls back into another method of the subject that wants the same lock. This is Observer's classic deadlock under multithreading. Every notification snippet in "When an object dies" copies the list before traversing it; in a multithreaded version, the copy happens inside the lock and the calls outside it.
 - **Order dependence gets hidden.** Two handlers subscribe to one event, and one comes to depend, unnoticed, on the other running first. Nothing happens until someone rearranges the order of module imports.
 
 None of these is a reason "not to use it". They are what to be ready for once you have. A design assessed only for the flexibility it brings, and not for the above, has been half assessed.
 
 ## Whether the team can read it
 
-This section is my own position: **if other people cannot take over your work, something is wrong.** Not with them. With the code, which has not achieved level three.
+This section is my own position: if other people cannot take over your work, something is wrong, and the problem lies in the code not reaching level three, not in the people taking it over.
 
-The quality of a design has to count the people who read it. The same structure of Visitor with double dispatch is a clear idiom in a team where everyone has written a compiler, and in another team a black box nobody dares touch. Same code, different outcome. So when a team cannot absorb a pattern, my choice is to switch to something simpler that they can follow, even if it is less elegant on paper. The best implementation is not the most perfect one; it is the one this team can maintain right now. (How this view came about is in a separate essay on trade-offs on the Writing page; that covers the process, and this covers only the practice.)
+The quality of a design has to count the people who read it. The same structure of Visitor with double dispatch is a clear idiom in a team where everyone has written a compiler, and in another team a black box nobody dares touch. Same code, different outcome.
+
+This position comes from two prices I paid myself. The first is in [The Best Implementation Is Not the Most Perfect One](post:tradeoff-not-perfection): I wrote something I found elegant, a colleague who wanted to change one small behaviour first had to understand three layers of abstraction before daring to touch it, and in the end people either came to ask me or went around my design and wrote their own copy.
+
+The second is ACA, which I wrote alone: eleven months later, the notes written for coding agents needed eight caveats to explain its events and state machines, and finding who emits and who listens still took grep ([the ACA retrospective](post:col-aca-6-retro)). The team includes your later self.
+
+So when a team cannot absorb a pattern, I switch to something simpler that they can follow, even if it is less elegant on paper, and keep the original version in my notes until the team and the need are both there. What gets accommodated is the form of expression; correctness, security and keeping data intact are not accommodated.
 
 Concretely:
 
@@ -125,25 +133,27 @@ When to remove one:
 - Every change in this area means changing the interface and its sole implementation together.
 - A newcomer asks "what is this layer for" and nobody has anything more specific to say than "just in case".
 
-Removing it is no admission of failure. Adding it was a bet placed with too little information; now there is enough to know that direction will not change, and withdrawing the bet is the same discipline. The [fourth episode](post:col-dpp-4-drivers) said that upgrading from a function to a class is cheap; the other half belongs here: the sooner a wrong guess is noticed, the cheaper it is to remove, because few depend on it yet.
+Adding it was a bet placed with too little information; now that you know the direction will not change, withdraw the bet. [One function, one dictionary](post:col-dpp-4-drivers) said that upgrading from a function to a class is cheap; the other half belongs here: the sooner a wrong guess is noticed, the cheaper it is to remove, because few depend on it yet.
+
+To persuade a team to remove one, I would bring countable things: how long it has existed, how many implementations it has, how many files each change touched over the past year, then try the removal once on a branch so everyone can see what is lost and whether any test breaks. That is a suggested practice; no such count was made in this series. Not every decision should wait, either: data formats, external interfaces and cross-service protocols are expensive to change and deserve thought up front; the internal structure of a process, given tests, is cheap to change and can wait until there is enough information.
 
 ## Seven questions to ask in review
 
 The five episodes, gathered into things that can be asked directly in a code review:
 
-1. **Which kind of change does this indirection guard against? How many times has it happened?** (Episodes one and two)
-2. **What is the most direct version without it? Where does that break?** (Episode four)
-3. **Is each reference here ownership or acquaintance? Who disappears first?** (Episode three)
-4. **Where do things that are subscribed, registered or put into a collection get taken out again?** (Episode three)
+1. **Which kind of change does this indirection guard against? How many times has it happened?** ("Three kinds of done", "Principles are not a checklist")
+2. **What is the most direct version without it? Where does that break?** ("One function, one dictionary")
+3. **Is each reference here ownership or acquaintance? Who disappears first?** ("When an object dies")
+4. **Where do things that are subscribed, registered or put into a collection get taken out again?** ("When an object dies")
 5. **To test this behaviour, what has to be swapped out? Can it be?** (This episode)
 6. **When it fails, do the stack and the logs show who triggered it?** (This episode)
-7. **How many places must the next person change to add a kind? How will they know which?** (Level three, episode one)
+7. **How many places must the next person change to add a kind? How will they know which?** (Level three of "Three kinds of done")
 
 For none of them is the model answer the name of a pattern.
 
 ## Back to the three levels
 
-Episode one said the same feature can be done in three ways: it works, it works safely and reliably, it works without breaking the team. After five episodes, where design patterns sit among those levels can be stated more exactly:
+"Three kinds of done" said the same feature can be done in three ways: it works, it works safely and reliably, it works without breaking the team. After five episodes, where design patterns sit among those levels can be stated more exactly:
 
 - At **it works**, they are superfluous and sometimes in the way.
 - At **safely and reliably**, their contribution is seams and ownership: making things replaceable for testing, and giving "who is responsible for releasing this" a definite answer. But they do not handle failure for you; that is separate work.
@@ -151,7 +161,7 @@ Episode one said the same feature can be done in three ways: it works, it works 
 
 So the answer to "do I need to understand design patterns" is yes, and well enough to decide **not** to use one. Those who only know how to use them over-engineer; those who do not know them step on every kind of coupling afresh. A sufficient understanding is this: on seeing a structure, being able to say which piece of knowledge it removed, which level of indirection it added, who is responsible for its lifetime in this language, and whether this team can afford it now.
 
-For looking up "which pattern to consult in a given situation", or telling two look-alike patterns apart, the parallel "atlas" series is arranged for that purpose.
+For looking up "which pattern to consult in a given situation", or telling two look-alike patterns apart, the parallel [design-pattern atlas](post:col-dpa-1-map) is arranged for that purpose.
 
 [![After five parts: where design patterns sit in the three levels](assets/posts/col-dpp-5-practice/ink-pattern-three-levels.en.svg)](assets/posts/col-dpp-5-practice/ink-pattern-three-levels.en.svg)
 
@@ -159,22 +169,5 @@ For looking up "which pattern to consult in a given situation", or telling two l
 
 - There are no measurements in this series: no defect rates, no development speed, no performance figures. Every claim of "easier to maintain" is an inference built on countable things such as "how many places a change touches" and "how many jumps a reader makes", not an experimental result.
 - The DesignPatternPalace cited here is a set of Python study notes, each file demonstrating with printed output, never tested by production load or maintenance by many hands. Its role in this series is a record of "how I understood this at the time".
-- The section on whether the team can read it is a position, not a provable conclusion. For different teams at different stages the reasonable answer differs.
+- The section on whether the team can read it is a position, not a provable conclusion. The two experiences cited come from two other articles on this site and are not quantified; for different teams at different stages the reasonable answer differs.
 - The multithreading parts (notifying under a lock, Singleton initialisation) describe only the shape of the problem; every example in this series is single-threaded.
-
-## What a senior engineer would ask
-
-**Isn't "accommodating the team" just lowering the bar?**
-Separate two things. Correctness, security, data not being corrupted: no accommodation. What is accommodated is the form of expression: where several structures are good enough for the same problem, pick the one the team can maintain. Nor is it static; a team's ability grows and the design can be raised with it. By contrast, an ingenious structure only its author can maintain drops to zero quality the day the author leaves.
-
-**Without designing up front, won't it be harder to change later?**
-It depends on the kind of decision. Data formats, external interfaces and cross-service protocols are expensive to change and deserve more thought in advance. Structure inside a process (which classes, whether to use some pattern) is cheap to change given tests, and can wait until there is enough information. Mixing the two kinds is what makes it seem that everything must be settled at the start.
-
-**Is a dependency-injection container over-engineering?**
-In an application with a large object graph and several kinds of lifetime (singleton, per-request, per-use), the hand-wiring it saves is real. In a small program, a `main` function that builds things by hand and passes them down is thirty lines, readable top to bottom, and a missing registration is a compile error. Start with the latter, and switch when the wiring itself becomes the burden.
-
-**How do you persuade a team to remove an abstraction already in use?**
-With numbers. How long it has existed, how many implementations it has, how many files each change touched over the past year. Then do a small trial removal on a branch, so everyone can see what is gone afterwards and whether any test broke. Arguing "is this design good" goes nowhere; comparing "the code with it and without it" tends to.
-
-**Is there a one-sentence version of these five episodes?**
-Patterns are a handful of already-named ways of arranging "who needs to know what". First make sure a piece of knowledge really will change, isolate it by the lightest means the language offers, write down who owns whom, and then confirm that the next person can read it.

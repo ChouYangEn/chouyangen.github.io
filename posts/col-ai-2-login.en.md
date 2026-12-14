@@ -1,14 +1,14 @@
-The disappointing part first: there is not one line of OAuth in these three packages. No PKCE, no device code, no code that refreshes a token, and not a single line that calls an HTTP endpoint at Anthropic, OpenAI or GitHub.
+I already pay monthly for Claude, ChatGPT and Copilot. These three packages let my programs send questions through the official command-line tools already signed in on my computer, so they run on the subscription and light work does not need a separately billed API key.
 
-The title says "subscriptions as an API". What they actually do is use `subprocess` to run the official command-line tools already signed in on my own computer, wrapped as one `ask()`. This post is about why I took that route, how far it goes, and what has not been verified.
+The method needs saying up front: the packages contain not one line of OAuth (the standard flow by which a vendor lets a third-party program sign in on your behalf), no code that refreshes a token, and not a single line that calls an HTTP endpoint at Anthropic, OpenAI or GitHub; they only use `subprocess` to run the official CLIs, wrapped as one `ask()`. This post is about why I took that route and how far it goes: the Claude one has run on my machine, while the other two were written from the documentation and have never run against the real CLIs.
 
-Background first. The SDK in the [previous episode](post:col-ai-1-sdk) folds several LLM providers into one package, with API keys, billed by usage, as the default source. This post is one family of its sources: three packages, [ClaudeLogin](https://github.com/ChouYangEn/ClaudeLogin) (package name `claude_subscription`), [ChatGPTLogin](https://github.com/ChouYangEn/ChatGPTLogin) and [GithubCopilotLogin](https://github.com/ChouYangEn/GithubCopilotLogin), each driving one vendor's official CLI: Claude Code, the Codex CLI, the Copilot CLI. The only user is me. Almost every commit in the three repositories carries an AI co-author line: AI coding agents did the implementation; where the lines are drawn, what is deliberately not done and what must be labelled "not verified" were my decisions.
+The SDK in the [previous episode](post:col-ai-1-sdk) folds several LLM providers into one package, with API keys, billed by usage, as the default source. This post is one family of its sources: three packages, [ClaudeLogin](https://github.com/ChouYangEn/ClaudeLogin) (package name `claude_subscription`), [ChatGPTLogin](https://github.com/ChouYangEn/ChatGPTLogin) and [GithubCopilotLogin](https://github.com/ChouYangEn/GithubCopilotLogin), each driving one vendor's official CLI: Claude Code, the Codex CLI, the Copilot CLI. The only user is me. Almost every commit in the three repositories carries an AI co-author line: AI coding agents did the implementation; where the lines are drawn, what is deliberately not done and what must be labelled "not verified" were my decisions.
 
 ## The problem
 
-I already pay monthly for Claude, ChatGPT and Copilot. For light work such as tidying a short text or answering in one sentence, paying a second time through an API key felt wasteful. What made this possible is that the vendors each shipped a command-line tool that is installed locally, signed in with my account, and has a non-interactive mode.
+For light work such as tidying a short text or answering in one sentence, paying a second time through an API key on top of the subscription felt wasteful. What made this possible is that the vendors each shipped a command-line tool that is installed locally, signed in with my account, and has a non-interactive mode.
 
-The three packages do not line up in time. ClaudeLogin started in June 2026, has 56 commits and is a single file of 1,741 lines; the other two were started on the same day in November of that year, with 14 commits and a little over three hundred lines each; at the end of that month the three were aligned on one interface (`ask()`, error classes with the same names, a `CAPABILITIES` table) and plugged into the SDK as `remote/subscription/*` the same day.
+ClaudeLogin started in June 2026 and is the largest of the three; the other two were started only in November of that year, and at the end of that month the three were aligned on one interface (`ask()`, error classes with the same names, a `CAPABILITIES` table) and plugged into the SDK as `remote/subscription/*`.
 
 ## What was mine to decide
 
@@ -65,7 +65,7 @@ The Claude wrapper has run on my machine, and I measured its cost (single calls,
 | With `acceptEdits`: the write succeeds | US$0.024 |
 | Second turn of a resumed conversation | 8.5 times the first (every turn resends the full history) |
 
-The failed call cost more than the successful one; with tools on, cost is 15 to 45 times plain text, which is why tools are off by default.
+The failed call cost more than the successful one; with tools on, cost is about 9 to 47 times plain text (about 9 times for reading one file, about 47 for the blocked write), which is why tools are off by default.
 
 - Offline tests: 24 for Codex and 19 for Copilot, against a fake runner, all passing; the Claude wrapper has offline contract tests as well.
 - When the quota runs out a dedicated error is raised, and on the Claude side it carries the reset time as the original text; the vendor only gives a clock time, so the "seconds to wait" field is currently always empty.
@@ -80,7 +80,7 @@ Not verified: everything about the Codex and Copilot wrappers (flags, event name
 - All three READMEs carry the same statement: using a personal subscription to serve other people, resell or share is not recommended; the code does not technically block any use, but not being blocked does not mean the provider allows it. It is a statement in documentation, not something the code enforces.
 - Whether this is compliant I cannot answer for the reader. The design position is: requests are always sent by the vendor's own program, I hold no credential, I do not serve others, and I keep the frequency low; for many users, each person bringing their own API key is the least controversial route.
 
-There is also a contradiction of my own. In ClaudeLogin's documentation I wrote that extracting the subscription's OAuth token and calling the API yourself is explicitly prohibited, and that repository indeed does not do it; but ClaudeTimerResetter, the project of the next episode, has one file that reads `CLAUDE_CODE_OAUTH_TOKEN` or Claude Code's credential file, takes the access token, and sends a GET to a usage endpoint. That endpoint returns only the usage windows, does not go through a model and is not billed, and it is the same one Claude Code's own `/usage` command uses, but it is not a publicly documented API. "Read-only and no model involved" is a technical description, not the same as permitted by the terms; in no repository did I write down why I believe this falls inside the line, so by my own standard it is unresolved.
+The line "does not touch credentials" has one exception in another project of mine: the timer in the next episode reads the subscription credential to query usage. What that is, and how it conflicts with what is said here, is covered next to that mechanism in the next episode.
 
 ## Next
 

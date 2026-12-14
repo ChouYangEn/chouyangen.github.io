@@ -1,4 +1,4 @@
-A batch of authors from National Taiwan University in the paper data were known only as "National Taiwan University": the college or department level was blank, and the data called it NA. 3,548 rows, 648 papers. The annual report counts down to departments, so those rows needed their second-level unit filled in. The only clues were the author's name, an occasional ResearcherID or ORCID, the other authors on the same paper, and an email on a few rows.
+A batch of authors from National Taiwan University in the paper data were known only as "National Taiwan University": the college or department level was blank, and the data called it NA. 3,548 rows, 648 papers. The annual report counts down to departments, so those rows needed their second-level unit filled in. The only clues were the author's name, an occasional ResearcherID or ORCID (an identifier for a researcher in bibliographic databases), the other authors on the same paper, and an email on a few rows.
 
 I first reproduced the usual approach: fuzzy-match each NA author's name against every author row with a known unit. 3,549 rows against 259,417 rows took eleven hours, and a similar name is not the same person in that unit. This post is about the route taken afterwards: write down "who may vouch for whom" as set conditions, turn each kind of testimony into a candidate, bind, verify trio, and run from the target year backwards one year at a time.
 
@@ -84,17 +84,17 @@ Classification of the remaining 25 papers, target year 2025:
 | Dual affiliation (joint work with a research institute) | 7 | A policy question; the client decides |
 | No ID, no co-authors | 9 | None of the current methods work |
 
-The second scenario is ESI highly cited authors: the same program on a different data surface, looking up units in ten years of Web of Science papers. The two years' lists had 50 and 80 papers; 39 and 66 had every author matched, 4 and 5 partially, 7 and 9 were not in the database. Using only the ESI project's own database, the figures become 4 / 6 / 40 and 29 / 6 / 45. Same algorithm; the refill rate depends on which data surface the evidence is looked for in.
+The second scenario is ESI highly cited authors (the per-field highly cited lists published from an international citation database): the same program on a different data surface, looking up units in ten years of Web of Science papers. The two years' lists had 50 and 80 papers; 39 and 66 had every author matched, 4 and 5 partially, 7 and 9 were not in the database. Using only the ESI project's own database, the figures become 4 / 6 / 40 and 29 / 6 / 45. Same algorithm; the refill rate depends on which data surface the evidence is looked for in.
 
 Not verified:
 
-- No accuracy figure. A few rows were sampled and confirmed by hand that "name similar and ResearcherID equal" caught the right ones, but there was no tally; whether the refilled units are correct has not been checked row by row.
+- No accuracy figure for this version. A few rows were sampled and confirmed by hand that "name similar and ResearcherID equal" caught the right ones, but there was no tally; whether the refilled units are correct has not been checked row by row.
 - The 0.97 threshold was set directly and never swept; whether M1's overlap of 1 or 2 is better has no comparison figure.
 - M2 is off by default out of concern about false matches, not because it was measured.
 
-A year later there was one rough estimate. In May 2026 an ESI list had 89 NA rows and all four methods produced 0 successes; these people's co-authors and IDs were not in the historical data. I changed the evidence: take the address strings from the author's own papers over the years, run a strict-to-loose ladder against the second-level unit mapping, and hand the matched candidates to an AI whose prompt gives only the address and the candidates' codes, names and similarity, and which may pick one of those codes only, answer "none" if nothing fits, and "uncertain" if it cannot tell.
+A year later there was one rough estimate, one of the few figures in this series with reference answers to compare against. In May 2026 an ESI list had 89 NA rows and all four methods produced 0 successes; these people's co-authors and IDs were not in the historical data. I changed the evidence: take the address strings from the author's own papers over the years, run a strict-to-loose ladder against the second-level unit mapping, and hand the matched candidates to an AI whose prompt gives only the address and the candidates' codes, names and similarity, and which may pick one of those codes only, answer "none" if nothing fits, and "uncertain" if it cannot tell.
 
-Of 73 targets, 49 were refilled automatically, 20 needed a human verdict, 4 could not be told apart at the second level, and the AI was called only twice. Taking the student assistants' manual answers as all correct, the algorithm alone got 15 right, and with AI verification 46, 63%; that is a rough estimate assuming the people were always right.
+Of 73 targets, 49 were refilled automatically, 20 needed a human verdict, 4 could not be told apart at the second level, and the AI was called only twice. Taking the student assistants' manual answers as the reference, the algorithm alone got 15 right, and with AI verification 46, 63%. The sample is only 73 rows and assumes the assistants were always right, so it can only stand as a rough estimate, not as the accuracy of the method.
 
 ## Costs and what is not done
 

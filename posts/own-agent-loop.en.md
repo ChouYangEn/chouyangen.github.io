@@ -1,12 +1,12 @@
 An agent framework gives you a loop for free: call the model, run the tool it asks for, feed the result back, repeat. Writing that loop by hand is a small amount of code. What it teaches is not how to write it, but how many decisions a framework was quietly making on your behalf.
 
-This is a reflection on those decisions, not a walkthrough. The only code below is a sketch.
+It sits in this series because the checks in [Gates Matter More Than Agent Count](post:gates-over-agent-count) all receive replies that leave this loop through one of its exits; knowing why the loop stopped, and where, is what tells a gate what to check. The only code below is a sketch.
 
-## What I expected
+## What I expected: just plumbing
 
 The loop itself is the classic ReAct shape ([Yao et al., 2022](https://arxiv.org/abs/2210.03629)): the model reasons, takes an action, observes the result, and goes again. I expected the hand-written version to be mostly plumbing, and a framework to be mostly a way of not writing that plumbing.
 
-## What actually happens
+## Every line is a policy
 
 The plumbing really is short. Stripped down, it looks like this:
 
@@ -54,4 +54,4 @@ None of this is an argument against frameworks. Anthropic's "Building effective 
 - Spend extra reasoning on planning and final checks, not on every step.
 - When I use a framework, look up its defaults for these four questions before trusting it.
 
-Related: [Gates Matter More Than Agent Count](post:gates-over-agent-count), on the checks that decide whether an agent's work is accepted.
+Next: once the loop hands back a reply, how the work order it receives should be written and what it should get to see is in [Five takeaways on context engineering](post:curated-context-engineering).

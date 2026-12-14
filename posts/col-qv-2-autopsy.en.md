@@ -1,8 +1,8 @@
-Of six test axes only one cell was positive, profit factor 1.397. The research designed three fixes around it, and only after work had started did a profit breakdown show that 3 trades together made more than all 26,214 trades combined.
+The old boundary lab stress-tested a strategy along six directions (how many times the cost, which exit removed, which set of instruments and so on, called six test axes), and only one cell was positive, with a profit factor (total gains divided by total losses; above 1 means making money) of 1.397. The research designed three fixes around it, and only after work had started did a profit breakdown show that 3 trades together made more than all 26,214 trades combined, which means the other twenty-odd thousand lost money in sum.
 
 This post is about two things: how that false positive was traced to a mis-spliced quote series and which three guards were added afterwards; and why, once an audit of the old backtest engine listed 15 problems, I did not fix it in place but built a new core beside it that first reproduces the old engine bit for bit and only then turns on correct semantics.
 
-Background for anyone new here. This is my own personal quant research platform; its subject is how to reject an idea, it claims no strategy is profitable, and strategy rules, parameters and instruments are never written. The previous post's [validation ladder](post:col-qv-1-ladder) governs people; this one governs what sits under the process, the data and the engine. In time it came before the ladder: the false positive was traced in August 2026, the new core started in mid-September. The tracing, the engine audit and the "build beside it" plan were proposed or executed by AI sessions; the rulings and acceptance were mine.
+Background for anyone new here. This is my own personal quant research platform; its subject is how to reject an idea, it claims no strategy is profitable, and strategy rules, parameters and instruments are never written. [The post on the seven-gate validation ladder](post:col-qv-1-ladder) governs people; this one governs what sits under the process, the data and the engine. In time it came before the ladder: the false positive was traced in August 2026, and the date at the top is the day that tracing closed; the new core started in mid-September, and its versions run into early December. The tracing, the engine audit and the "build beside it" plan were proposed or executed by AI sessions; the rulings and acceptance were mine.
 
 ## The problem
 
@@ -32,13 +32,13 @@ Mine: do not change the old engine, prove nothing broke before discussing what i
 
 [![Autopsy of a false positive: from the only positive cell, breaking down the profit, finding the bad quote, quarantining and recomputing, to three guards](assets/posts/col-qv-2-autopsy/autopsy.en.svg)](assets/posts/col-qv-2-autopsy/autopsy.en.svg)
 
-It was found by breaking down the profit. Total profit was highly concentrated: 3 trades exceeded the total of all trades, and the single largest instrument accounted for 143% of total profit; remove it and the total turned negative. Tracing led to a mis-spliced FX quote series: a managed-float currency with a narrow real range, yet the series bounced between two levels many times apart, with single-bar moves over threshold 28 times. The project had a seam-repair tool at the time, but it was applied to Taiwan equities only.
+It was found by breaking down the profit. Total profit was highly concentrated: 3 trades exceeded the total of all trades, and the single largest instrument accounted for 143% of total profit (over 100% because the other instruments together lost money); remove it and the total turned negative. Tracing led to a mis-spliced FX quote series: a managed-float currency with a narrow real range, yet the series bounced between two levels many times apart, with single-bar moves over threshold 28 times. The project had a seam-repair tool at the time, but it was applied to Taiwan equities only.
 
 Recomputed with that series quarantined, trades went from 26,214 to 25,469, the profit factor from 1.397 to 0.828, and all six axes were negative. Both profit factors come from the old framework with its flawed cost calculation, so what can be quoted is the before-and-after difference, not a precise performance.
 
 Three guards: a source scan that only flags candidates and deletes nothing; a concentration check that removes the largest contributor when computing a result to see whether the conclusion survives, later gate 2 of the ladder; and a cache fingerprint, so that when the quarantine list changes, cached results built on the old list are invalidated automatically.
 
-The third was added only after a second bite. That batch of cells was computed into the cache on 10 August, before any quarantine existed; the next day the false positive was caught, the series quarantined and the first two guards committed; three days later a second strategy reused the cached cells and the same false positive came back, with 928 of the 932 FX cache cells computed before quarantine, all of them void; the cache fingerprint did not land in the repo until 26 August. One lesson: fixing the source does not invalidate what was already derived from it.
+The third was added only after a second bite. That batch of cells was computed into the cache before any quarantine existed; the next day the false positive was caught, the series quarantined and the first two guards committed; three days later a second strategy reused the cached cells and the same false positive came back, with 928 of the 932 FX cache cells computed before quarantine, all of them void; the cache fingerprint did not land in the repo until 26 August. I had fixed the quote, without realising that results computed from the bad quote and stored in the cache were still there for the next strategy to pick up.
 
 What survived the contamination was a shape: one exit type recorded as a trailing take-profit, 5,733 trades with a 2.4% win rate, actually functioned as a stop-loss. A win rate over thousands of trades is not moved by 3 outliers.
 
@@ -46,7 +46,7 @@ What survived the contamination was a shape: one exit type recorded as a trailin
 
 [![The new core: a compatibility mode reproduces the old engine's 2,148 cells bit for bit; only the new mode turns on the correct semantics](assets/posts/col-qv-2-autopsy/parity.en.svg)](assets/posts/col-qv-2-autopsy/parity.en.svg)
 
-Compatibility mode must reproduce the old engine's results bit for bit, its errors included. The baseline is a frozen set of 2,148 cells: 179 old specs × 6 datasets × 2 execution modes; 84 of them are exceptions, and the exception strings are part of the baseline, so a failure has to fail identically. Each cell records every trade at full precision, the repr of every statistic, the data fingerprint and the hash of the old engine's source tree; the cutoff date is pinned so it does not drift with data updates. One comparison takes about 15 minutes.
+Compatibility mode must reproduce the old engine's results bit for bit, its errors included. The baseline is a frozen set of 2,148 cells: 179 old specs × 6 datasets × 2 execution modes; 84 of them are exceptions, and the exception strings are part of the baseline, so a failure has to fail identically. Each cell records every trade at full precision, the repr of every statistic, the data fingerprint and the hash of the old engine's source tree; the cutoff date is pinned so it does not drift with data updates.
 
 Only the new mode adopts correct fill, cost and margin semantics. The 16 semantic differences between old and new are all registered, each with its own self-test. Look-ahead protection has three layers: the strategy interface can only reach data "up to now"; every indicator gets an as-of audit, where truncating future data must not change the result, plus a shuffled-order audit; and 6 canary tests cheat on purpose to confirm the audit itself catches it. Three independently written simulators, working from the spec alone, reconcile against the engine to 1e-9.
 
@@ -54,7 +54,7 @@ Only the new mode adopts correct fill, cost and margin semantics. The 16 semanti
 
 [![The core engine's version line and three reference bases: 14 versions, 41 changes, 13 of which change numbers; how 2.0.0 landed](assets/posts/col-qv-2-autopsy/ink-core-versions.en.svg)](assets/posts/col-qv-2-autopsy/ink-core-versions.en.svg)
 
-From 0.1.0 to 3.1.0 there are 14 versions and 41 change entries, 13 marked "changes numbers". The first digit of the version means existing numbers change; that is a rule, not a convention:
+From 0.1.0 to 3.1.0 there are 14 versions and 41 change entries, 13 marked "changes numbers". The first digit of the version means existing numbers change, and that is written as a rule:
 
 | Version | Date | What changed (category) |
 |:--|:--|:--|
@@ -68,7 +68,7 @@ From 0.1.0 to 3.1.0 there are 14 versions and 41 change entries, 13 marked "chan
 
 Three of the number-changing entries in 2.0.0. The expectancy denominator moved from per-trade average to capital-weighted, so the same strategy cannot be compared across the two definitions, which is why every ledger row records the core version. After a fill within a bar, only prices after the fill are considered, and the limit order on the other side is always treated pessimistically. Broker financing nights follow the broker's rule, daylight saving included. Every number-changing entry states which routes, venues and timeframes it affects, and one command compares it against the variant ledgers and lists the variants to recompute.
 
-How the core changes after that, with routes forbidden to edit it and allowed only to file requests, is in the [change-request post](post:col-qv-4-change-requests).
+How the core changes after that, with routes forbidden to edit it and allowed only to file requests, is in [the post on routes that may only file change requests](post:col-qv-4-change-requests).
 
 ## How far it is verified
 
@@ -95,4 +95,4 @@ Not verified:
 
 ## Next
 
-The engine can be compared bit for bit because there is only one of it. There are a dozen research lines, each producing its own numbers; the [next post](post:col-qv-3-research-ledger) is about how those numbers are kept so that they do not overwrite each other at merge time.
+The engine can be compared bit for bit because there is only one of it. There are a dozen research lines, each producing its own numbers; [the post on how memoryless researchers keep a ledger](post:col-qv-3-research-ledger) is about how those numbers are kept so that they do not overwrite each other at merge time.

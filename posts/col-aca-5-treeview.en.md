@@ -1,12 +1,12 @@
 There is a commit from 14 July 2025 whose message ends with "(I LIKE IT !!)". The feature finished that day: table columns could be resized by dragging. Eleven months later another document listed eleven bugs in the same widget, one of them "scroll once after loading an empty table and you divide by zero".
 
-This post is about the table widget every section of ACA uses, in the version that lived inside the main program: why it was drawn by hand, how it was wrapped at the time, and why it was torn down and rewritten a year later. How the rewritten widget itself is designed is in [Build only the cells on screen](post:col-itv-1-design), and is not repeated here.
+This post is about the table widget every section of ACA uses. It records the version that lived inside the main program in July 2025: why it was drawn by hand and how it was wrapped; in June 2026 it was torn down and rewritten, and the second half says why. How the rewritten widget itself is designed is in [Build only the cells on screen](post:col-itv-1-design), and is not repeated here.
 
-Background first. ACA is the Tkinter desktop tool I wrote in the lab in 2025 to map inconsistently written institution names onto standard names (authority control); one table of bibliographic data can hold tens of thousands of rows, and the user scrolls it, ticks columns and drags column widths. The 2025 version is my code; the analysis and rewrite of June 2026 were done by a coding agent, with what to analyse, the boundary of the rewrite and whether to accept it decided by me.
+Background first. ACA is the Tkinter desktop tool I wrote in the lab in 2025 to map inconsistently written institution names onto standard names (authority control); one table of bibliographic data can hold tens of thousands of rows, and the user scrolls it, ticks columns and drags column widths. The 2025 version is my code; the later analysis and rewrite were done by a coding agent, with what to analyse, the boundary of the rewrite and whether to accept it decided by me.
 
 ## The problem
 
-Tkinter's `ttk.Treeview` can display a table, but two things I wanted it does not have: a checkbox in the column header (the user ticks which columns go into matching, the source of the tick event in [post 2](post:col-aca-2-fsm-bus)), and draggable column widths. Headers cannot hold widgets, which is the direct reason for drawing my own; how slow tens of thousands of rows would be was not measured at the time 【inferred: the commit messages say what was built, not why the built-in was rejected】.
+Tkinter's `ttk.Treeview` can display a table, but two things I wanted it does not have: a checkbox in the column header (the user ticks which columns go into matching, the tick event in [the post on FSM plus event bus](post:col-aca-2-fsm-bus) is fired from here), and draggable column widths. Headers cannot hold widgets, which is the direct reason for drawing my own; how slow tens of thousands of rows would be was not measured at the time 【inferred: the commit messages say what was built, not why the built-in was rejected】.
 
 The core idea is in the commit message of 11 July: "Try Build Virtual Render Treeview, Use 10 Object To Display 20 Items". Only `visible_rows` (default 10) times the column count of `tk.Label` are created; scrolling rebuilds no widget, it changes one `start_index` and writes `df.iloc[start_index : start_index + visible_rows]` back into that fixed batch of labels. Tens of thousands of rows, a few dozen widgets, always. That idea is still right today and survived the rewrite untouched.
 
@@ -15,7 +15,7 @@ The core idea is in the commit message of 11 July: "Try Build Virtual Render Tre
 | Option | Cost |
 |:--|:--|
 | `ttk.Treeview` with an add-on checkbox row | Built in, nothing to draw; the header problem needs a workaround |
-| Draw a virtual-scrolling table, stack features as multiple-inheritance mixins | Least code, quickest to see working; every layer has to know how the others lay out the grid |
+| Draw a virtual-scrolling table, stack features as mixins (small pieces of behaviour mixed into a class by multiple inheritance) | Least code, quickest to see working; every layer has to know how the others lay out the grid |
 | Draw it, add features by composition (the table holds a set of plugins) | The cost comes first: the interface between plugin and widget has to be set |
 
 In 2025 I took the second; the only reason I can give now is "least code, quickest to see working" 【inferred: no record of a comparison】. The comparison is mixins plus a linked list plus a wide interface (`df` handed out as a reference, business methods hung on the widget) against Facade plus composed plugins plus hooks; the former runs fastest with one user and features still growing, the latter pays back on every later change. In 2026 it became the third.
@@ -46,42 +46,43 @@ Three classes chain `__init__` and `_create_headers_and_rows` through cooperativ
 
 On 18 June 2026 I asked a coding agent to analyse the widget from scratch, with the goal written in `exps/new_infinity_treeview/README.md`: "pull the infinite-scroll Treeview out of the project and rebuild it in a clean, empty project as a more usable, API-shaped standalone tool with callbacks/hooks." Its conclusions, as given.
 
-The mixin stack was the main reason to rewrite: `_create_headers_and_rows`, `_apply_column_widths` and `_rebuild_rows` each exist in the base and in a mixin; the base puts data cells at grid column `col*2`, the checkbox mixin shifts to `col*2+2` because the select-all takes two cells, and the `_rebuild_rows` overridden in another file writes `col*2` again. Once the user changes "rows shown" and triggers a rebuild, data and headers are one column apart (B1).
+The mixin stack was the main reason to rewrite: `_create_headers_and_rows`, `_apply_column_widths` and `_rebuild_rows` each exist in the base and in a mixin; the base puts data cells at grid column `col*2`, the checkbox mixin shifts to `col*2+2` because the select-all takes two cells, and the `_rebuild_rows` overridden in another file writes `col*2` again. Once the user changes "rows shown" and triggers a rebuild, data and headers are one column apart.
 
-B5 also breaks outright: `start_index % data_len` divides by zero on an empty table. The rest are quality problems: the `df` property `print`s every time it is read; selection records the screen row, so after scrolling the highlight stays put while pointing at other data (B7); every `set_data` rebuilds everything and wipes the column widths the user dragged; the export thread reads `self._df` directly and goes inconsistent if the data is swapped mid-way.
+An empty table also breaks outright: `start_index % data_len` divides by zero. The rest are quality problems: the `df` property `print`s every time it is read; selection records the screen row, so after scrolling the highlight stays put while pointing at other data; every `set_data` rebuilds everything and wipes the column widths the user dragged; the export thread reads `self._df` directly and goes inconsistent if the data is swapped mid-way.
 
 The linked list is redundant: pandas' `df.columns` is already ordered, and every operation ends by rebuilding with `df[cols]`, cancelling the O(1) insertion it claimed, then calls `gc.collect()`; the proxy class that held it was never instantiated, dead code. The only thing of value is the domain logic merging paired `[EDIT]` columns, and that is a second implementation of the widget's `proj_specific_*`.
 
 ### Three: the rewrite and the compatibility layer
 
-The commit of 22 June, "add layered InfinityTable widget to replace mixin-based treeview", was extracted two days later into the standalone pip package [Python-Infinity-Treeview](https://github.com/ChouYangEn/Python-Infinity-Treeview), and ACA switched to the 0.2.0 wheel. The right half of the diagram is its shape: `InfinityTable` is a [Facade](post:col-dpa-3-structural) composing a data model, a render layer, a hook registry and selection management (selection records data-row indices); the checkbox row and Excel import/export became plugins attached with `plugins=[…]`, overriding no method; merging paired `[EDIT]` columns became a pure function. Details are in itv-1.
+The commit of 22 June, "add layered InfinityTable widget to replace mixin-based treeview", was extracted two days later into the standalone pip package [Python-Infinity-Treeview](https://github.com/ChouYangEn/Python-Infinity-Treeview), and ACA switched to the 0.2.0 wheel. The right half of the diagram is its shape: `InfinityTable` is a [Facade](post:col-dpa-3-structural) composing a data model, a render layer, a hook registry and selection management (selection records data-row indices); the checkbox row and Excel import/export became plugins attached with `plugins=[…]`, overriding no method; merging paired `[EDIT]` columns became a pure function. Details are in [Build only the cells on screen](post:col-itv-1-design).
 
-The change on ACA's side is small: three imports now point at a 133-line compatibility shim that inherits `InfinityTable` and keeps the old class names, the old parameter order and `proj_specific_module_cg__update_data` (now calling the pure function); the dead code holding the linked list was deleted from the main window. What stayed in ACA is the boundary of the extraction:
+The change on ACA's side is small: three imports now point at a 133-line compatibility shim (the fourth, the state machine's, needed no change at all because the shim sits in the original location) that inherits `InfinityTable` and keeps the old class names, the old parameter order and `proj_specific_module_cg__update_data` (now calling the pure function); the dead code holding the linked list was deleted from the main window. What stayed in ACA is the boundary of the extraction, and I drew it:
 
 | What stayed | Why |
 |:--|:--|
 | The 133-line shim: two old class names, old parameter order, the old `.df`/`set_data` method names | Its docstring says "this layer is deliberately kept in the application's source tree, because it is the only project-specific glue" |
 | One callback per column (`set_header_checkbox_callback`) | The wheel's plugin has a single `on_change`; ACA's FSM routes by column name |
 | `proj_specific_module_cg__update_data` | The callers (modules C/G) still use the name; the next step is to move it into the main window and delete this layer |
-| Four import sites, all pointing at the shim | The FSM one is the red reverse edge on the dependency graph in [post 1](post:col-aca-1-why) |
+| Four import sites, all pointing at the shim | The FSM one is the red reverse edge on the dependency graph in [the opening post](post:col-aca-1-why) |
 | The old experiment `exps/unlimited_treeview/` | To be deleted once the new version is stable; still there at the last merge in October 2026 |
 
 ## How far it is verified
 
-- The rewrite commit carries twelve headless unit tests: hook cancel, rewrite, pipeline and fail-safe; empty table; head-to-tail wrap; three selection modes; column-width retention; paired-column merge. The package's later test count is in itv-1.
-- B1 (offsets computed twice) is structurally impossible in the composed version; B5 and B7 are guarded by tests.
-- The old callers change nothing: three imports redirected, one `isinstance` check untouched, the main window almost unchanged, which is the boundary from [post 2](post:col-aca-2-fsm-bus) paying off.
-- The analysis was written by the agent, and every bug carries a file name, line number and trigger that check out against the code; B1's trigger (changing the "rows shown" dropdown) is in the list.
-- Not verified: how slow `ttk.Treeview` is at tens of thousands of rows was not measured in 2025, only when writing itv-1; whether anyone outside ACA uses the package is not visible from the repository; whether `.df` returns a copy or a reference is still undecided.
+- The rewrite commit carries twelve headless unit tests: hook cancel, rewrite, pipeline and fail-safe; empty table; head-to-tail wrap; three selection modes; column-width retention; paired-column merge. At extraction the package had 15 tests.
+- Data and headers one column apart (each layer computing its own offset) is structurally impossible in the composed version; the empty table and the selection drifting after a scroll are guarded by tests.
+- The old callers change nothing: three imports redirected, one `isinstance` check untouched, the main window almost unchanged, which is the boundary from [the post on FSM plus event bus](post:col-aca-2-fsm-bus) paying off.
+- The analysis was written by the agent, and every bug carries a file name, line number and trigger that check out against the code; the trigger for the one-column shift (changing the "rows shown" dropdown) is in the list.
+- How slow `ttk.Treeview` is at many rows was not measured in 2025, only when writing [Build only the cells on screen](post:col-itv-1-design): a million rows take 7 seconds to build, nearly 700 MB extra, and 62 milliseconds per row scrolled; the hand-drawn version takes 0.04 seconds and 2.8 milliseconds.
+- Not verified: whether anyone outside ACA uses the package is not visible from the repository; whether `.df` returns a copy or a reference is still undecided.
 
 ## Costs and what is not done
 
-- The virtual-scrolling idea was right, the wrapping was wrong. One mixin is fine, three stacked are not: the trouble starts when the second mixin also changes the same methods.
+- Building a few dozen labels and swapping data on scroll is still in place today; what broke was the wrapping. The number of mixins was not the problem; every layer overriding the same methods and computing its own grid offset was. By that test, the day the second mixin went in was the day to switch to composition.
 - "Encapsulation" was not achieved then: the `df` property returns the internal reference, and the linked list's docstring tells users "never store `.df` in a variable", pushing memory management onto the caller by documentation.
 - Business logic in a generic widget; the name `proj_specific_` already admits it.
-- Deleting the shim means first changing four callers and the FSM reverse edge, and that edge has stood since July 2025.
+- Deleting the shim means first changing four callers and the FSM reverse edge, and that edge has stood since the first version.
 - The hook contract (`None`/`False`/new value, pipeline, fail-safe) is one more set of rules to remember; three structural bugs fewer, a net reduction, but not free.
-- The analysis was worth more than the rewrite: more than half of the eleven bugs I did not know before rewriting; without that list, B7 would most likely have been carried over as it was.
+- The analysis I had the agent do first was worth more than the rewrite: more than half of the eleven bugs I did not know before rewriting; without that list, the selection drift would most likely have been carried over as it was.
 
 ## Next
 

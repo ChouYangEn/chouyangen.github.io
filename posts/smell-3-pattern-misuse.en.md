@@ -1,8 +1,8 @@
-This is the third piece in the [bad-smell series](post:smell-and-debt-tools). The last one was about team workflow; this one moves to the technical side: more advanced syntax and architecture, and design patterns used for the wrong reasons.
+This is the last piece in the bad-smell series. The opener, [Bad Smells and Negative Patterns](post:smell-and-debt-tools), was about seeing smells and telling deliberate debt from bad code, and [Habits That Drag a Team Down](post:smell-2-team-habits) was about workflow; this one moves to the technical side: more advanced syntax and architecture, and design patterns used for the wrong reasons.
 
-These negative patterns have one odd property: they are often written not because someone did not understand, but because they *did* and wanted to use it. Design patterns themselves are fine (I wrote about why they exist in [the design-pattern column](post:col-dpp-1-three-levels)); the problem is timing. Every pattern is a level of indirection (and so a kind of coupling) that uses flexible encapsulation to let the caller know less (such as which concrete class is in use). So the indirection only pays if that information really will change later (more precisely, if there is a real need for that flexibility).
+These negative patterns have one odd property: they are often written not because someone did not understand, but because they *did* and wanted to use it. Design patterns themselves are fine; the problem is timing. Every pattern puts a go-between between the caller and the implementation, so the caller can know less, such as which concrete class is in use (why patterns exist is the subject of [Three kinds of done](post:col-dpp-1-three-levels), the first piece in my design-pattern series). The go-between only pays if those things really will change later.
 
-Each item has the same shape: the counter-example, why it is a negative pattern, when it is reasonable, and a simpler alternative. The snippets are small generic examples, not from any particular project.
+The snippets are small generic examples, not from any particular project; items 4 and 7 are in C# (DI is built into ASP.NET Core), the rest in Python.
 
 ## 1. A Factory and a Strategy for a single implementation
 
@@ -18,7 +18,7 @@ class CsvExporter(Exporter):
     def export(self, rows): ...
 ```
 
-**Why it is negative**: it pays three costs for a requirement that does not exist yet: another class, another level of indirection, another call path to follow. The reader has to understand the abstraction before finding there is one thing behind it.
+**Why it is negative**: it pays three costs for a requirement that does not exist yet: another class, another level of indirection, another call path to follow. The reader has to understand the abstraction before finding there is one thing behind it. `Exporter` is a Strategy interface, and it too has a single implementation.
 
 **When it is reasonable**: there are already two or more implementations and the choice is made at run time from data (the user picks a format, say).
 
@@ -39,7 +39,7 @@ def export(kind, rows):
     return exporter(rows)
 ```
 
-Adding a format is one more line in the dict. Only when each format needs its own settings, state or lifecycle is it worth moving to classes.
+Adding a format is one more line in the dict. A dict of functions is itself a lightweight Strategy, just without classes; what this item warns against is wrapping a choice that does not exist yet in classes. Only when each format needs its own settings, state or lifecycle is it worth moving to classes.
 
 ## 2. A Singleton used as a global variable
 
@@ -116,6 +116,8 @@ A new kind of account is usually just one more rule function, not another subcla
 
 ## 4. Interfaces wrapped layer on layer
 
+`class UserService(IUserRepository repo)` below is C#'s primary-constructor syntax: the parentheses hold the constructor's parameters.
+
 ```csharp
 public interface IUserService { User? Get(int id); }
 
@@ -143,7 +145,7 @@ public class UserRepository(IUserDao dao) : IUserRepository
 public class UserRepository(DbConnection db)
 {
     public Task<User?> GetAsync(int id) =>
-        db.QuerySingleOrDefaultAsync<User>("SELECT * FROM Users WHERE Id = @id", new { id });
+        db.QuerySingleOrDefaultAsync<User>("SELECT Id, Name, Email FROM Users WHERE Id = @id", new { id });
 }
 
 // Everything else uses it directly, with no Service layer forwarding calls
@@ -154,7 +156,7 @@ public static class ProfilePage
 }
 ```
 
-Extract an interface from `UserRepository` only when a test really needs to swap the data source. By then the callers show which methods the interface needs, so there is nothing to guess.
+Extract an interface from `UserRepository` only when a test really needs to swap the data source. With only one or two callers, those few lines are all you change then; the callers show which methods the interface needs, so there is nothing to guess.
 
 ## 5. An event bus instead of a plain call
 
@@ -190,17 +192,18 @@ def add_points(order): ...
 
 ```python
 def create_order(cart):
-    order = save_order(cart)
-    reserve_stock(order)       # if this fails, the whole order fails
+    with db.transaction():         # saving the order and reserving stock share one transaction
+        order = save_order(cart)
+        reserve_stock(order)       # raises if stock is short; everything rolls back, no order is left
     try:
-        send_mail(order)       # if this fails, the order stands; retry later
+        send_mail(order)           # sent only after the commit; if it fails, the order stands; retry later
     except MailError:
         log.warning("mail failed for order %s", order.id)
         retry_queue.add(order.id)
     return order
 ```
 
-What happens after an order is created is all in this one function, and which failures stop the order and which can be retried later is written out in plain sight. Once a plugin or another team really needs to hook in, publish an event at the end of the flow, and let it carry only things that do not decide whether the order stands (notifications, statistics); the core steps stay direct calls.
+What happens after an order is created is all in this one function, and which failures roll the whole order back and which can be retried later is written out in plain sight. The mail sits outside the transaction so that no mail goes out while the order could still be rolled back. Once a plugin or another team really needs to hook in, publish an event at the end of the flow, and let it carry only things that do not decide whether the order stands (notifications, statistics); the core steps stay direct calls.
 
 ## 6. Over-clever syntax and metaprogramming
 
@@ -274,7 +277,7 @@ var connectionString = Environment.GetEnvironmentVariable("DATABASE_URL")
     ?? throw new InvalidOperationException("DATABASE_URL is not set");
 
 await using var db = new SqlConnection(connectionString);
-var orders = new OrderRepository(db);
+var orders = new SqlOrderRepository(db);
 var prices = new PriceCalculator(db);
 var report = new MonthlyReport(orders, prices);
 
@@ -325,19 +328,21 @@ Here are all seven side by side:
 | 6. Over-clever syntax | Readers and tools must decode the magic first | Can you read it without a comment? | Explicit code, built-in mechanisms |
 | 7. Inject everything | Oversized classes stop hurting; dependencies vanish from view | Would building it with `new` hurt? | Wire by hand, or split the class |
 
-The seven are really two kinds of mistake that end in the same place.
+Looking back, the seven fall roughly into two groups.
 
-**The first is abstraction ahead of need** (1, 3, 4, 7): classes, levels and interfaces added for "it might change later", where the later often never comes.
+**The first is abstraction ahead of need** (1, 3, 4, 7): classes, levels and interfaces added for "it might change later", where the later often never comes. The figure below goes, from bottom to top, from a direct call to a dict, to interface plus classes, to a DI container; each step up needs a requirement that has already appeared.
 
 [![Abstraction before need: every step up needs a signal, not 'it might change'](assets/posts/smell-3-pattern-misuse/ink-abstraction-ladder.en.svg)](assets/posts/smell-3-pattern-misuse/ink-abstraction-ladder.en.svg)
 
-**The second is hiding what should be visible** (2, 5, 6): state hidden in a Singleton, flow hidden in events, rules hidden in metaprogramming. The code gets shorter and looks more loosely coupled, but what it depends on, what happens next and where a field comes from all disappear from the code.
+**The second is hiding what should be visible** (2, 5, 6; item 7 is both: the interfaces are premature abstraction, and the container hides the dependencies): state hidden in a Singleton, flow hidden in events, rules hidden in metaprogramming. The code gets shorter and looks more loosely coupled, but what it depends on, what happens next and where a field comes from all disappear from the code.
 
-Both end the same way: **the reader cannot see what the code actually does**. Every item's cost lands on the next person to open the file, who has to jump through more files, go through the registrations once more or search for a string once more just to learn where this line really goes.
+Both end the same way: the reader cannot see what the code actually does. The next person to open the file has to jump through more files, go through the registrations once more or search for a string once more to learn where this line goes.
 
 So my own test is two questions before adding any layer:
 
 - **What does this layer buy?** How many genuinely different implementations are there today, and which thing is actually going to change? If I cannot answer, I write the direct version and wait for the second requirement to show its shape.
 - **What does it hide?** After adding it, can a reader still see the dependencies, the flow and the failure handling? If not, there needs to be a good enough reason, such as plugins that genuinely need loose coupling, or a framework that manages things this way by design.
 
-This also ties back to deliberate debt from the opener: the direct version is a readable, bounded simplification that can be abstracted later when it is really needed; premature abstraction and hidden flow are complexity nobody has asked for yet, which everyone is already paying for.
+This also ties back to deliberate debt from the series opener: the direct version is a readable, bounded simplification that can be abstracted later when it is really needed; premature abstraction and hidden flow are complexity nobody has asked for yet, which everyone is already paying for.
+
+The three pieces look at one thing: the opener uses tools to find where code smells, the team-habits piece at how smells grow out of the workflow, this one at overused techniques. The yardstick is the same: was a simplification or layer looked at, chosen and its reason written down, and can a reader still see what it does?
