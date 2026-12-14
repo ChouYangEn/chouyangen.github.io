@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildColumns, episodeOf, epLabel, columnsFor, isPublicSeries, readOpen, withOpen, readProgress } from '../core/columns.js';
+import { buildColumns, episodeOf, epLabel, columnsFor, isPublicSeries, readOpen, withOpen, readProgress, readIds, withExpand, allSeriesHref, columnView, seriesHref } from '../core/columns.js';
 import { buildPosts } from '../core/posts.js';
 import { read, format, validate, validateColumns, FILES } from '../tools/content.mjs';
 
@@ -85,4 +85,32 @@ test('the open series live in ?open=a,b and read progress counts published episo
   const s = { episodes: [{ id: 'a' }, { id: 'b' }, { id: 'c', planned: true }] };
   assert.deepEqual(readProgress(s, ['a', 'c', 'zz']), { read: 1, total: 2 });
   assert.deepEqual(readProgress(s, null), { read: 0, total: 2 });
+});
+
+test('the menu keeps what is open in ?expand= and never writes ?open=, so a reload stays the menu', () => {
+  assert.deepEqual(readIds('?expand=b,a,b', 'expand'), ['b', 'a']);
+  assert.equal(withExpand('?lang=en&open=x&theme=mint', ['a', 'b']), 'lang=en&theme=mint&expand=a,b');
+  assert.equal(withExpand('?lang=en&expand=a', []), 'lang=en');
+  assert.equal(allSeriesHref('?lang=en&open=a,b&expand=c&theme=mint'), 'column.html?lang=en&theme=mint');
+  assert.equal(allSeriesHref('?open=a'), 'column.html');
+  assert.equal(allSeriesHref(''), 'column.html');
+});
+
+test('a ?open= link that names a series this reader can see is the focus view; anything else is the menu', () => {
+  const ids = ['a', 'b', 'c'];
+  assert.deepEqual(columnView('?open=b', '', ids), { mode: 'focus', open: ['b'], scrollTo: null, missing: false });
+  assert.deepEqual(columnView('?open=c,zz,a', '', ids), { mode: 'focus', open: ['c', 'a'], scrollTo: null, missing: false });   // unknown ids dropped, order kept
+  assert.deepEqual(columnView('?open=b', '#b', ids), { mode: 'focus', open: ['b'], scrollTo: 'b', missing: false });   // what seriesHref writes
+  assert.deepEqual(columnView('?open=b', '#a', ids).open, ['b', 'a']);
+  // nothing the reader can see (not found, or not public for a visitor, whose list has no such id): the menu, with a note
+  assert.deepEqual(columnView('?open=zz', '', ids), { mode: 'menu', open: [], scrollTo: null, missing: true });
+  assert.deepEqual(columnView('?open=a', '', []), { mode: 'menu', open: [], scrollTo: null, missing: true });
+  // the plain menu: ?expand= (what a click writes) and a #<id> anchor open series there, without a note
+  assert.deepEqual(columnView('', '', ids), { mode: 'menu', open: [], scrollTo: null, missing: false });
+  assert.deepEqual(columnView('?expand=c,zz', '#a', ids), { mode: 'menu', open: ['c', 'a'], scrollTo: 'a', missing: false });
+  assert.deepEqual(columnView('?expand=a', '#%E0%A4%A', ids), { mode: 'menu', open: ['a'], scrollTo: null, missing: false });   // a broken anchor is ignored
+  // the link the series bar on a post and the project page use opens that series in focus
+  const href = seriesHref({ id: 'b', place: 'column' });
+  const [search, hash] = href.slice('column.html'.length).split('#');
+  assert.equal(columnView(search, hash, ids).mode, 'focus');
 });

@@ -693,7 +693,7 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
 
 ## 專欄（`column.html`＋`data/columns.json`）
 
-導覽「專欄」（`site.json` 的 `pages` 裡 `id: "column"`、`needs: "column"`，名稱照 `label` 改）放**系列**：一組照時間讀的深入文章。單集就是 `data/posts.json` 的一般文章（通常是 `kind: "research"`，可以有 `adr`；`article`、`note` 也可以），不另開內容系統。**專欄＝某個專案的詳細解說**（2026-12-12 起）：教學、反思類的系列寫 `place: "writing"`，單集改在寫作頁以系列呈現、算成「文章」，專欄頁不列（`core/columns.js` 的 `isColumnSeries`、`core/posts.js` 的 `isColumnPost`／`isWritingPost`）。專欄頁上面是「全部系列」的卡片（照 `columns.json` 的順序，每張有篇數、狀態、「已讀 X／Y」）；預設不展開任何系列，點一張卡才在下面展開那個系列的單集，可以同時開好幾個，再點一次收起。展開的系列記在網址 `column.html?open=a,b`（重整、分享都一樣）；`#<id>` 錨點也會打開那個系列。讀過的單集標「✓ 已讀」，跟寫作頁卡片用同一份紀錄（`layout/chapters.js` 的 `readVisited`，文章頁 `markVisited` 記）。
+導覽「專欄」（`site.json` 的 `pages` 裡 `id: "column"`、`needs: "column"`，名稱照 `label` 改）放**系列**：一組照時間讀的深入文章。單集就是 `data/posts.json` 的一般文章（通常是 `kind: "research"`，可以有 `adr`；`article`、`note` 也可以），不另開內容系統。**專欄＝某個專案的詳細解說**（2026-12-12 起）：教學、反思類的系列寫 `place: "writing"`，單集改在寫作頁以系列呈現、算成「文章」，專欄頁不列（`core/columns.js` 的 `isColumnSeries`、`core/posts.js` 的 `isColumnPost`／`isWritingPost`）。專欄頁上面是「全部系列」的卡片（照 `columns.json` 的順序，每張有篇數、狀態、「已讀 X／Y」）；預設不展開任何系列，點一張卡才在下面展開那個系列的單集，可以同時開好幾個，再點一次收起。展開的系列記在網址 `column.html?expand=a,b`（重整、分享都一樣，還是目錄）；`#<id>` 錨點也會打開那個系列。**專注模式**（2026-12-14 起）：連結帶 `?open=a,b`（文章頁的系列列、專案頁的系列卡都用 `seriesHref`，履歷等外部連結也是）就只畫那幾個系列、全部展開，上面一個「← 全部系列」回目錄（保留 lang、theme），不出現頁首介紹和系列卡片；`open=` 裡沒有一個是這位讀者看得到的系列（打錯、訪客看不到未審的）就退回目錄，多一行「找不到或還沒公開」。哪一種畫面只在載入時決定（`columnView`），目錄裡點開系列只寫 `expand=`、不寫 `open=`，所以重整不會突然變成專注模式。讀過的單集標「✓ 已讀」，跟寫作頁卡片用同一份紀錄（`layout/chapters.js` 的 `readVisited`，文章頁 `markVisited` 記）。
 
 ```jsonc
 { "series": [
@@ -714,7 +714,7 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
 - 文章頁：屬於某個系列的文章在標題下多一條系列列（系列名連回 `column.html#<id>`、「第 N 篇，共 M 篇」、上一篇／下一篇），導覽亮「專欄」。
 - 專欄系列的單集**不在寫作頁**（2026-12-11 起，`core/posts.js` 的 `isWritingPost`）；只有 `place: "writing"` 的系列單集在寫作頁、以系列呈現。
 - 審核：單集跟著 `postsFor`（visitor 只看得到 `reviewed: true` 而且不是 sample 的文章；沒寫 `reviewed` 的單集 visitor 看不到）；系列標 `reviewed: false`、或過濾後一集公開的都沒有，visitor 整個系列不顯示，developer 顯示並加「未審」徽章。兩層的預設相反——文章沒寫＝未審（`core/posts.js` 的 `isPublicPost`）、系列沒寫＝已審（`core/columns.js` 的 `isPublicSeries`）；兩個預設值只寫在 `core/posts.js` 的 `REVIEWED_DEFAULT`（`isReviewed(raw, 'post'|'series')` 是唯一判定處，不是布林的 `reviewed` 一律當沒寫），要改預設只改那裡並同步 `tests/review.test.mjs`。專欄頁的系列數、篇數、已刊出、已讀進度都用過濾後的清單算；developer 另外看到「開發者：全部 N／公開 M」。
-- core：`core/columns.js` 的 `buildColumns(raw, site.posts)` → `[{ id, title, dek, intro, status, reviewed, episodes: [post…] }]`、`columnsFor(columns, viewer)`、`isPublicSeries(series)`、`isColumnSeries(series)`（`place` 不是 writing）、`seriesHref(series)`、`epLabel(n)`、`readOpen(search)`／`withOpen(search, ids)`、`readProgress(series, visited)`、`episodeOf(columns, post)` → `{ series, n, total, prev, next }`、`loadColumns(site)`（讀檔並依 `site.viewer` 過濾，失敗就是空的）。
+- core：`core/columns.js` 的 `buildColumns(raw, site.posts)` → `[{ id, title, dek, intro, status, reviewed, episodes: [post…] }]`、`columnsFor(columns, viewer)`、`isPublicSeries(series)`、`isColumnSeries(series)`（`place` 不是 writing）、`seriesHref(series)`、`epLabel(n)`、`readOpen(search)`／`withOpen(search, ids)`（專注模式的 `?open=`）、`readIds(search, key)`／`withIds(search, key, ids)`、`withExpand(search, ids)`（目錄的 `?expand=`，同時拿掉 `open`）、`allSeriesHref(search)`（回目錄的連結）、`columnView(search, hash, ids)` → `{ mode: 'focus'|'menu', open, scrollTo, missing }`、`readProgress(series, visited)`、`episodeOf(columns, post)` → `{ series, n, total, prev, next }`、`loadColumns(site)`（讀檔並依 `site.viewer` 過濾，失敗就是空的）。
 
 ## 遊戲與遊戲總覽（`games/index.html`）
 
