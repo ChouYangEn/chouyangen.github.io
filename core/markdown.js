@@ -1,9 +1,11 @@
 // 文章正文用的小型 Markdown：先 parse 成純資料（node --test 測得到），再用版型給的 h()（就是 core 的 el()）建元素。
 // 不用 innerHTML、不支援原始 HTML（寫了會照字面顯示）；連結只收 https:、http:、mailto:、#錨點與網站裡的相對路徑，圖片只收 https: 與相對路徑。
-// 支援：標題、段落、清單（可以有層次、可以有編號）、引文、程式碼區塊（``` 或 ~~~）、分隔線、表格、行內碼、粗體、斜體、刪除線、連結、圖片、<https://…>。
+// 支援：標題、段落、清單（可以有層次、可以有編號）、引文、程式碼區塊（``` 或 ~~~；認得的語言會上色，見 core/highlight.js）、分隔線、表格、行內碼、粗體、斜體、刪除線、連結、圖片、<https://…>。
+
+import { highlight } from './highlight.js';
 
 const CJK = /[⺀-鿿豈-﫿＀-￯　-〿]/;
-const FENCE = /^ {0,3}(`{3,}|~{3,})\s*([\w+-]*)\s*$/;
+const FENCE = /^ {0,3}(`{3,}|~{3,})\s*([\w+#.-]*)\s*$/;
 const HEADING = /^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/;
 const HR = /^ {0,3}([-*_])(\s*\1){2,}\s*$/;
 const QUOTE = /^ {0,3}>\s?/;
@@ -233,7 +235,8 @@ export const headings = blocks => blocks.flatMap(b => b.type === 'heading' ? [pl
  * 區塊 → 元素陣列。h 是 core 的 el()；link(url) 回傳 <a> 的屬性（例如 linkAttrs），image(url) 回傳完整網址，
  * post(id) 回傳另一篇文章的網址（正文裡寫 [文字](post:<id>)；沒給就只留文字）。
  * 網址不安全的連結只留文字、不安全的圖片只留說明文字。正文的 # 與 ## 都畫成 <h2>（頁面的 <h1> 是文章標題）。
- * class：.md-table（表格外面一層，窄的時候可以左右捲）、.md-code（<pre>）、程式碼語言在 data-lang。
+ * class：.md-table（表格外面一層，窄的時候可以左右捲）、.md-code（<pre>）、程式碼語言在 data-lang；
+ * 認得的語言（core/highlight.js）程式碼切成 <span class="tok-<kind>">，不上色的部分是純文字。
  */
 export function renderMarkdown(blocks, { h, link = url => ({ href: url }), image = url => url, post = null } = {}) {
   const inline = nodes => nodes.map(n => {
@@ -260,7 +263,7 @@ export function renderMarkdown(blocks, { h, link = url => ({ href: url }), image
       case 'heading': return h(`h${Math.max(2, b.level)}`, {}, inline(b.children));
       case 'paragraph': return h('p', {}, inline(b.children));
       case 'hr': return h('hr');
-      case 'code': return h('pre', { class: 'md-code', 'data-lang': b.lang }, h('code', {}, b.text));
+      case 'code': return h('pre', { class: 'md-code', 'data-lang': b.lang }, h('code', {}, highlight(b.text, b.lang).map(t => t.kind ? h('span', { class: `tok-${t.kind}` }, t.text) : t.text)));
       case 'quote': return h('blockquote', {}, block(b.children));
       case 'list': return h(b.ordered ? 'ol' : 'ul', { start: b.ordered && b.start !== 1 ? String(b.start) : null }, b.items.map(item => h('li', {}, tight(item))));
       case 'table': {
