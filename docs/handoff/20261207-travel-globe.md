@@ -1,6 +1,8 @@
 # 第 14 款「關於」這一側：旅行地圖（可以轉的 3D 地球）
 
 ## [狀態]
+
+> **2026-12-14 註：已完成並合併，僅留作紀錄。** `be41f40`（2026-12-07）合併 `feat/s14-travel-globe` 進 main：`travel.html`、`layout/travel.js`、`core/travel.js`、`data/travel.json`、`assets/geo/`；格式在 `core/README.md`「旅行地圖」。資料仍是 4 筆示意（`sample: true`），真實清單要擁有者提供（`HumanTestList.md`）。
 已做，待驗收。基底：最新 `main`。分支：`feat/s14-travel-globe`。
 
 ## [前情提要]

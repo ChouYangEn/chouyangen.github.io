@@ -3,6 +3,8 @@
 逐篇確認：內容正確、是你的口吻、是你的理解。**打勾 = 你親自讀過並認可**；沒勾 = 還沒審（可能是 AI 寫的初稿）。
 找文章用 hash（文章頁資訊列的 `#abc1234`，或 `data/posts.json` 的 `hash`）。改了內容要重審就取消打勾。新增文章時在這裡補一行。
 
+**網站不讀這份清單**：一般訪客看不看得到一篇文章，程式只看 `data/posts.json` 那一筆有沒有 `"reviewed": true`（沒寫＝未審，只有開發者模式 `?dev=1` 看得到；`core/posts.js` 的 `isPublicPost`）。所以這裡打勾時，也要在 studio「文章審核」分頁勾「已審」（或手動在 `status` 後面加 `"reviewed": true`），取消打勾就把它拿掉；兩邊要一起改，`node tools/check-site.mjs` 不會幫你對。系列（`data/columns.json`）相反：沒寫就是已審，只有 `reviewed: false` 才會把整個系列藏起來。做法見 `docs/column-authoring.md`「審核」一節。
+
 規劃中（planned）的文章只有標題、沒有正文，不用審，列在最後。
 
 ## 等候專案（2026-12-12 站長）
