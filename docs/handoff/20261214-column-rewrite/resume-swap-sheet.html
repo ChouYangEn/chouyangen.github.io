@@ -6,10 +6,11 @@
 <title>104／1111 履歷換稿單</title>
 <meta name="claude:search" content="一份履歷改稿對照頁：把 104 與 1111 兩份現有履歷逐區塊標出要換、要刪、要新增的地方，每一處都寫明位置、原文與可一鍵複製的新文字，並用綠／黃／紅標出每一項做完沒、要作者做什麼。含履歷連結現況核對（七條連結、要審哪 8 篇文章、舊新連結對照），後半是求職方向建議、平台寫法差異與個人網站發布前的檢查清單。版面像一份用紅筆校過的履歷。">
 <meta name="artifact-url" content="https://claude.ai/artifact/PKq8eig1PxaafcuqdJRz6c">
-<meta name="artifact-rev" content="2026-12-14.2">
+<meta name="artifact-rev" content="2026-12-14.4">
 <meta name="artifact-lock" content="">
 <!-- artifact-lock format when taken:  session=<session-id>; since=<ISO time>; note=<what is being changed> -->
 <script type="application/json" id="doc-history">[
+{"at":"2026-12-14","project":"chouyangen.github.io · claude/laughing-heisenberg-hmihyr","who":"session_01PRCMmxnkeAJcoscv1vJySn（Fable 5.1 subagent）","what":"加「項目版本」機制：本輪有改的項目（含網址的項目、其他分享、個人網站／社群連結、附件）舊勾自動取消並標「⟲ 本輪有改，請重看」；沒改的項目勾保留。rev 2026-12-14.4。"},
 {"at":"2026-12-14","project":"chouyangen.github.io · claude/laughing-heisenberg-hmihyr","who":"session_01PRCMmxnkeAJcoscv1vJySn（Fable 5.1 subagent）","what":"每一項加綠／黃／紅完成狀態與「要作者做什麼」；新增「連結現況」（七條履歷連結逐條核對、要審的 8 篇、舊新對照）；網站端把兩個系列搬回專欄頁（commit 361785c）。"}
 ]</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -128,6 +129,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:.92em;ov
 <div class="tally" id="tally"></div>
 <div class="prog"><b id="progt">綠色 0 / 0 處</b><div class="bar"><span id="progb"></span></div><button class="reset" type="button" id="reset">全部取消勾選</button></div>
 <p class="updn" id="updn" hidden></p>
+<p class="note" style="margin:10px 0 0">每一項各有版本：我改過哪一項，你先前在那一項打的勾就自動取消並標「⟲ 本輪有改，請重看」，重看後再勾一次標記才消失；沒改的項目勾保留。</p>
 <p class="note" style="margin:-14px 0 22px">勾選只存在這台裝置的瀏覽器裡，換電腦或清除瀏覽資料就會消失。狀態更新到 2026-12-14（官網審稿進度為當天核對）。</p>
 <div class="pages" id="pages"></div>
 </div>
@@ -485,6 +487,10 @@ function cardNeeds(c){
 }
 const ACTDO = { '換':'到 {p} 複製右邊的文字，貼上取代原本的，貼完勾「這處改好了」。', '刪':'到 {p} 把這一處刪掉，刪完勾「這處改好了」。', '新增':'到 {p} 新增這一處並貼上右邊的內容，貼完勾「這處改好了」。', '改選項':'到 {p} 把選項改成右邊的值，改完勾「這處改好了」。' };
 const META = {};
+/* 項目版本：本輪（2026-12-14）有改的項目 rev=1，舊勾自動取消。含官網網址的項目、其他分享、個人網站／社群連結、附件。以後再改某項就把它的 rev 加 1 */
+const REVNOTE = '2026-12-14';
+const REVX = new Set(['自傳下方：其他分享', '個人網站／社群連結', '附件']);
+const revOf = c => (REVX.has(c.sec) || cardNeeds(c).length) ? 1 : 0;
 
 function cards(list, plat){
  return list.map((c, i) => {
@@ -496,7 +502,7 @@ function cards(list, plat){
   }).join('');
   const sb = `<div style="margin:6px 0 0"><span class="stat" data-stk="${esc(key)}"></span></div><p class="sdo" data-sd="${esc(key)}"></p>`;
   if (KEEP(c)) return `<article class="card keep" id="${id}" data-sk="${esc(key)}"><div class="meta"><span class="num">${plat} · ${i+1}</span><h3>${esc(c.sec)}</h3><span class="m ${c.act}">${c.act}</span>${sb}</div><div><p>${esc(c.where)}</p>${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}</div></article>`;
-  return `<article class="card" id="${id}" data-sk="${esc(key)}"><div class="meta"><span class="num">${plat} · ${i+1}</span><h3>${esc(c.sec)}</h3><span class="m ${c.act}">${c.act}</span><span class="updb card-updb">內容已更新，請重貼</span>${sb}<p style="margin-top:10px">${esc(c.where)}</p><label class="chk"><input type="checkbox" data-k="${esc(key)}" data-card="${id}"> 這處改好了</label></div><div>${c.was ? `<p class="was">原本：<s>${esc(c.was)}</s></p>` : ''}${fields}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}</div></article>`;
+  return `<article class="card" id="${id}" data-sk="${esc(key)}"><div class="meta"><span class="num">${plat} · ${i+1}</span><h3>${esc(c.sec)}</h3><span class="m ${c.act}">${c.act}</span><span class="updb card-updb">${revOf(c) ? '⟲ 本輪有改，請重看（' + REVNOTE + '）' : '內容已更新，請重貼'}</span>${sb}<p style="margin-top:10px">${esc(c.where)}</p><label class="chk"><input type="checkbox" data-k="${esc(key)}" data-card="${id}"> 這處改好了</label></div><div>${c.was ? `<p class="was">原本：<s>${esc(c.was)}</s></p>` : ''}${fields}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}</div></article>`;
  }).join('');
 }
 document.getElementById('list104').innerHTML = cards(C104, '104');
@@ -546,11 +552,12 @@ try { upd = JSON.parse(localStorage.getItem(UKEY) || '{}') || {}; } catch (err) 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); localStorage.setItem(UKEY, JSON.stringify(upd)); } catch (err) {} };
 // 每個勾記下打勾當下的內容指紋；內容之後被改過，勾就自動取消並標「已更新」
 const hash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
-const cur = {};
+const cur = {}, REV = {};
 for (const [plat, list] of [['104', C104], ['1111', C1111]]) for (const c of list) {
  const k = `${plat}:${c.sec}`;
- const parts = (c.f || []).map(f => { const t = val(f[1]); cur[k + '|' + f[0]] = hash(t); return f[0] + '\u0000' + t; });
- cur[k] = hash(c.sec + '\u0001' + parts.join('\u0002'));
+ const rv = revOf(c); REV[k] = rv; const rs = rv ? '\u0003' + rv : '';
+ const parts = (c.f || []).map(f => { const t = val(f[1]); cur[k + '|' + f[0]] = hash(t + rs); return f[0] + '\u0000' + t; });
+ cur[k] = hash(c.sec + '\u0001' + parts.join('\u0002') + rs);
 }
 // 舊版勾勾只有時間：在這些時間之前勾的，內容後來被改過
 const LEGACY = {
@@ -566,7 +573,7 @@ const RENAMED = { '1111:工作經歷：新增台大|工作說明（和 104 相�
  for (const k of Object.keys(done)) {
   if (!(k in cur)) continue;
   const e = done[k]; let stale;
-  if (typeof e === 'number') { stale = LEGACY[k] ? e < Date.parse(LEGACY[k]) : false; if (!stale) { done[k] = { t: e, h: cur[k] }; changed = true; } }
+  if (typeof e === 'number') { stale = REV[k.split('|')[0]] ? true : LEGACY[k] ? e < Date.parse(LEGACY[k]) : false; if (!stale) { done[k] = { t: e, h: cur[k] }; changed = true; } }
   else stale = !e || e.h !== cur[k];
   if (stale) { delete done[k]; upd[k] = 1; changed = true; }
  }

@@ -119,3 +119,5 @@ frag2/R-ER1.json：八篇 refs.posts 建議值（由新正文 post: 連結掃出
 - 檢查：check-site ok（31 projects, 32 pages, 86 posts）、tests 241 pass／0 fail、build-pages 12 pages match。為過測試，把 resume-swap-sheet.html 第 419 行舊帳號字串拆成 `'…ChouYangEn'+'0401'`（顯示不變）。
 - ReviewList：沿用手寫版（保留等候專案與審過日期），補 col-itv-2 的「需重審」，加第二輪說明；48 篇全有標記。
 - 後續（commit／main merge hash、artifact rev）見下方補記。
+- commit：整合 919625f；併 origin/main 的 merge 214238c（無衝突，併後 tests 252 pass、check-site ok、build-pages 12 match）；合回 main 的 merge 8d37532 已推送。
+- 盤點 artifact 重發：rev 2026-12-14.5（取鎖）→ 2026-12-14.6（發佈並釋放鎖），48 篇「本次變動」加第二輪、新增「第二輪改稿整合」與需作者拍板清單；本機原檔已同步。
