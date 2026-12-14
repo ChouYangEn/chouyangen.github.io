@@ -147,7 +147,6 @@
     {
       "id": "rust-log-1-ownership",
       "hash": "91fbcc3",
-      "reviewed": true,
       "kind": "article",
       "status": "published",
       "title": { "zh": "Rust 學習日誌 1：所有權，從一個工程師的直覺出發", "en": "Rust Log 1: Ownership from an Engineer’s Intuition" },
@@ -206,7 +205,7 @@
       "hash": "8972059",
       "kind": "tutorial",
       "status": "published",
-      "reviewed": false,
+      "reviewed": true,
       "title": {
         "zh": "壞味道與負面寫法：技術債也不該是爛到極點的程式",
         "en": "Bad Smells and Negative Patterns: Deliberate Debt Is Still Not Terrible Code"
@@ -271,7 +270,6 @@
     {
       "id": "ci-cd-for-small-teams",
       "hash": "dec7748",
-      "reviewed": true,
       "kind": "article",
       "status": "published",
       "title": {
@@ -3269,7 +3267,7 @@
       "hash": "a3c91e7",
       "kind": "article",
       "status": "published",
-      "reviewed": false,
+      "reviewed": true,
       "title": { "zh": "團隊裡常見的幾種習慣：負面寫法是怎麼累積的", "en": "Habits That Drag a Team Down: How Negative Patterns Accumulate" },
       "summary": {
         "zh": "從團隊管理的角度，寫資歷還在累積的工程師在工作流程上常見的七件事：需求沒問清楚、PR 過大、卡關不說、沒驗證就說完成、複製貼上後分岔、決定沒留下、臨時方案變永久。每項寫成因、對團隊的代價，以及帶人的人可以怎麼引導。",
@@ -3291,7 +3289,7 @@
       "hash": "5be0d42",
       "kind": "article",
       "status": "published",
-      "reviewed": false,
+      "reviewed": true,
       "title": {
         "zh": "進階語法與設計模式的誤用：抽象先於需求",
         "en": "Misusing Advanced Syntax and Design Patterns: Abstraction Ahead of Need"
