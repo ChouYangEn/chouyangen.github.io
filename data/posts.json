@@ -2814,8 +2814,8 @@
           }
         ],
         "decision": {
-          "zh": "採第二種，六篇：開場、四條線各一篇、總表。四條線：FSM（有限狀態機）加事件匯流排，畫面四個區塊各用狀態機決定顯示什麼、互相廣播通知；Command 自動化，用一份 JSON 腳本重跑畫面操作；規則樹，把比對規則組成一棵樹；表格元件，幾萬列也捲得順。證據是檔名與 commit 日期，推測標【推測】、沒量的標【待實測】；不放程式庫連結，只連三個從它抽出的公開套件。",
-          "en": "The second: six episodes, an opening, one per line, a summary. The lines: FSM (finite-state machine) plus event bus: each of four screen sections picks what to show with a state machine and broadcasts changes; Command automation: a JSON script replays screen operations; the rule tree: matching rules assembled into a tree; the table widget: smooth over tens of thousands of rows. Evidence: file names and commit dates; guesses marked 【inferred】, unmeasured claims 【to be measured】; links only to the three public packages extracted from it."
+          "zh": "採第二種，六篇：開場、四條線各一篇、總表。四條線：FSM（有限狀態機）加事件匯流排，畫面四個區塊各用狀態機決定顯示什麼、互相廣播通知；表格元件，幾萬列也捲得順；規則樹，把比對規則組成一棵樹；Command 自動化，用一份 JSON 腳本重跑畫面操作。證據是檔名與 commit 日期，推測標【推測】、沒量的標【待實測】；不放程式庫連結，只連三個從它抽出的公開套件。",
+          "en": "The second: six episodes, an opening, one per line, a summary. The lines: FSM (finite-state machine) plus event bus: each of four screen sections picks what to show with a state machine and broadcasts changes; the table widget: smooth over tens of thousands of rows; the rule tree: matching rules assembled into a tree; Command automation: a JSON script replays screen operations. Evidence: file names and commit dates; guesses marked 【inferred】, unmeasured claims 【to be measured】; links only to the three public packages extracted from it."
         },
         "consequences": {
           "zh": "好處：\n・每條線都收斂成一個是非題：這組模式是需求逼出來的，還是我想用用看。\n代價與已知限制：\n・只有行數、commit 數這類可數的數字，效能沒量。\n・當時為什麼這樣選，只能靠註解與 commit 訊息，憑回憶的標【推測】。",
