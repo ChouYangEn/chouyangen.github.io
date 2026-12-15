@@ -1,10 +1,11 @@
 // Site layout — one post (post.html?id=…): the title and facts, for a curated note the source card before the text, for a research post the ADR
 // summary card (context, options, decision, consequences, evidence) before the text, for an episode of a column series (data/columns.json) a
 // series bar (the series, back to column.html#<id>, "Ep. n of m", previous and next episode), a line when the text is in the other language, the body
-// (core/markdown.js through site.postBody, no innerHTML), then related work and posts. A planned post says it is planned;
+// (core/markdown.js through site.postBody, no innerHTML; its pictures open in the viewer of layout/lightbox.js), then related work and posts. A planned post says it is planned;
 // a missing body says the text is not up yet; an unknown id says there is no such post.
 import { loadSite } from '../core/site.js';
 import { loadColumns, episodeOf, seriesHref } from '../core/columns.js';
+import { mountLightbox } from './lightbox.js';
 import { devHiddenNotice, copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, badge, devBadge, kindOf, topicName, postRow, postHref, extra, iconBox, keepTheme, adrCard, markVisited } from './chapters.js';
 
 const site = await loadSite(LOAD);
@@ -65,6 +66,7 @@ async function render() {
       : [body.fallback && el('p', { class: 'notice' }, t(copy.onlyIn, { lang: t(copy.langName[body.lang]) })), ...body.nodes],
     post.kind === 'note' && typeof mail === 'string' && mail.includes('@') && el('p', { class: 'post-foot' }, t(copy.takedown), el('a', { href: `mailto:${mail}` }, mail)));
   bodyTile.replaceChildren(prose);
+  mountLightbox(site, prose);   // the pictures in the text open large in a viewer (layout/lightbox.js)
   keepTheme(bodyTile);
 }
 

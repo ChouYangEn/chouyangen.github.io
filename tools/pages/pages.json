@@ -16,6 +16,7 @@
       "data": ["data/site.json", "data/lab-projects.json", "data/posts.json", "data/columns.json", "data/log.json", "data/activity.json"],
       "css": ["layout/chapters.css", "layout/column.css", "layout/themes.css"] },
     { "file": "post.html", "title": "Chou YangEn — Post", "description": "Chou YangEn — a post.",
+      "modulepreload": ["{{entry}}", "layout/chapters.js", "layout/chapters/copy.js", "layout/chapters/marks.js", "layout/chapters/posts.js", "layout/lightbox.js", "core/lightbox.js", "core/site.js"],
       "css": ["layout/chapters.css", "layout/column.css", "layout/themes.css"] },
     { "file": "topic.html", "title": "Chou YangEn — Topic", "description": "Chou YangEn — one topic: what is happening, the work, the writing and the log." },
     { "file": "log.html", "title": "Chou YangEn — Log", "description": "Chou YangEn — the log: things done, week by week." },

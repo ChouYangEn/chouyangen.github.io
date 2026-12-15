@@ -5,7 +5,7 @@
 - `data/activity.json`：GitHub 上的公開活動（機器產生，見「最近在做什麼」）
 - `data/posts.json`＋`posts/<id>.<lang>.md`：文章的清單與正文；`data/log.json`：手寫的日誌（見「主題、文章、日誌」）
 - `core/site.js`：讀內容、雙語、經歷、Gallery、開啟作品、預覽短片、捲動位置（沒有樣式）
-- `core/gallery.js`、`core/journey.js`、`core/preview.js`、`core/activity.js`、`core/posts.js`、`core/columns.js`、`core/log.js`、`core/topics.js`、`core/markdown.js`（程式碼上色在 `core/highlight.js`：TypeScript/JavaScript、Java、C#、C/C++、Python、Rust，其他語言不上色）、`core/games.js`、`core/travel.js`、`core/dev-mode.js`：上面用到的純邏輯（不碰畫面，`node --test` 測得到）
+- `core/gallery.js`、`core/journey.js`、`core/preview.js`、`core/activity.js`、`core/posts.js`、`core/columns.js`、`core/log.js`、`core/topics.js`、`core/markdown.js`（程式碼上色在 `core/highlight.js`：TypeScript/JavaScript、Java、C#、C/C++、Python、Rust，其他語言不上色）、`core/games.js`、`core/travel.js`、`core/dev-mode.js`、`core/lightbox.js`（文章圖片燈箱：換張、按鍵、滑動、兩種尺寸；畫面在 `layout/lightbox.js`）：上面用到的純邏輯（不碰畫面，`node --test` 測得到）
 - 根目錄的 `*.html`＋`layout/`：網站唯一的版面（2026-12-07 定案），只有畫面，內容一律從 core 拿；八種主題見下面「版面與主題」
 
 ```js
@@ -458,11 +458,13 @@ await site.postBody(post, { postUrl: id => `post.html?id=${id}` })
     { "name": { "zh": "…", "en": "…" }, "tradeoff": { "zh": "…", "en": "…" } }   // tradeoff 可以是 null
   ],
   "decision": { "zh": "…", "en": "…" },           // 決定
-  "consequences": { "zh": "…", "en": "…" },       // 後果：好處、代價、之後要做的
+  "consequences": { "zh": "…", "en": "…" },       // 後果：好處、代價、之後要做的；可以用 \n 分行，例 "好處：…\n代價與已知限制：…"
   "evidence": [ { "label": { "zh": "…", "en": "…" }, "url": "https://…" } ]      // 選填；url 可以是 null（私有的只寫名字）
 }
 ```
 
+- 卡片上的文字（背景、選項的取捨、決定、後果）可以在字串裡用 `\n` 分行（2026-12-15）：一行畫成一段，行首的短標籤（中文到全形「：」最多 16 字，英文到「: 」最多 40 字、標籤裡不能有句讀）畫成粗體、自己一行，內容在下一行，例如 `"好處：…\n代價與已知限制：…"`、`"Benefits: …\nCosts and known limits: …"`。沒有 `\n` 的照原樣整段顯示。判斷在 `core/posts.js` 的 `adrLines`，畫面在 `layout/chapters/posts.js` 的 `adrCard`；`check-site` 本來就不擋 `\n`。
+- 文章正文裡的圖片點了會在燈箱裡放大（`layout/lightbox.js`，邏輯在 `core/lightbox.js`）：`[![說明](圖.svg)](圖.svg)` 這種連到圖本身的寫法與沒有連結的圖都會接上，連到別的頁面的圖片連結維持原本的連結；說明文字（alt）就是燈箱下方的圖說，所以 alt 要寫成一句完整的說明。
 - 有 `adr` 時，文章頁在正文前畫一張「決策摘要（ADR）」卡；正文負責推理過程，建議段落：問題、比較過的選項、決定與理由、後果、還沒驗證的（哪些量過、哪些是推測）。
 - 背景、選項（至少兩個）、決定、後果缺一個，或文字少了一種語言，`check-site` 會擋；不認得的欄位也會擋。只有 `research` 能寫 `adr`。
 - core 的 `post.adr` 是 `{ context, options: [{ name, tradeoff }], decision, consequences, evidence: [{ label, url }] }` 或 `null`；不完整的不畫半張卡。
