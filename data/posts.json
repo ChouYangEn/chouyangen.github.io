@@ -1599,8 +1599,8 @@
         "en": "A lock on every input port: a data-contract gate that refuses to predict row counts"
       },
       "summary": {
-        "zh": "交接處的錯，兩邊各自都沒有錯。15 種檢查器、三個等級寫在條款上、檢查器自己壞掉要看得見、放行必填原因；以及為什麼我刻意不讓閘門預測業務數字。",
-        "en": "An error at a hand-off is one where neither side did anything wrong. Fifteen checkers, three levels written on the clause, a crashing checker that must be visible, waivers that need a reason; and why I deliberately keep the gate from predicting business numbers."
+        "zh": "交接處的錯，兩邊各自都沒有錯。擋錯、擋得不明不白、漏擋都嚴重，所以我在每個輸入埠放一把鎖：15 種檢查器、等級寫在條款上、檢查器壞掉要看得見、放行要寫原因，功能作者的檢查自動接上。",
+        "en": "An error at a hand-off is one where neither side did anything wrong. Blocking wrongly, blocking without a reason and missing a bad file are all serious, so every input port gets a lock: fifteen checkers, levels on the clause, a crashing checker that shows, waivers that need a reason, and authors' own checks plugged in."
       },
       "date": "2026-09-18",
       "updated": "2026-12-14",
@@ -1611,21 +1611,21 @@
       "series": { "id": "research-data-platform", "order": 2 },
       "adr": {
         "context": {
-          "zh": "節點之間只用檔案交接之後，問題變成「交過來的檔對不對」。人工回填或外部程式交回的檔常少筆、換筆、欄位不對，以前要到下游算完才發現。而閘門只要誤擋一次，就沒有人會再相信它。",
-          "en": "Once nodes exchange files only, the question becomes \"is the file handed over right\". Files filled by hand or returned by external programs often miss rows, swap rows or have a wrong column, and this used to be found only after downstream finished. And a gate that blocks wrongly once is a gate nobody trusts again."
+          "zh": "節點只用檔案交接後，問題變成「交過來的檔對不對」。人工回填或外部程式交回的檔常少筆、換筆、欄位不對，以前到下游算完才發現。擋錯、擋得不明不白、漏擋都一樣嚴重，而使用者不全是工程師。",
+          "en": "Once nodes exchange files only, the question becomes \"is the file handed over right\". Files filled by hand or returned by external programs often miss rows, swap rows or have a wrong column, found only after downstream finished. Blocking wrongly, blocking without a reason and missing a bad file are equally serious, and not every user is an engineer."
         },
         "options": [
           {
             "name": { "zh": "在執行函式中間寫 assert", "en": "Asserts inside the run function" },
             "tradeoff": {
-              "zh": "最省事；但不跑功能就驗不了一份檔，不能分級與放行，一次只報第一個錯。",
-              "en": "The least effort; but a file cannot be checked without running the feature, there are no levels or waivers, and only the first error is reported."
+              "zh": "最省事；但要跑功能才驗得了檔，不能分級、不能放行，一次只報第一個錯。",
+              "en": "The least effort; but a file can only be checked by running the feature, with no levels or waivers, and only the first error is reported."
             }
           },
           {
             "name": { "zh": "讓閘門懂業務、預測該有幾筆", "en": "A gate that knows the business and predicts row counts" },
             "tradeoff": {
-              "zh": "看起來最聰明；業務數字一變就誤擋。",
+              "zh": "看似最聰明；業務數字一變就擋錯。",
               "en": "Looks the smartest; one change in the business numbers and it blocks wrongly."
             }
           },
@@ -1635,18 +1635,18 @@
               "en": "One lock per input port, each clause with its own level and reason; feature contracts merged in automatically"
             },
             "tradeoff": {
-              "zh": "可以單獨重檢、分級、放行並留痕；代價是條款要人寫、要維護，而且只在工作流這一層有效。",
-              "en": "Can be re-checked on its own, graded, waived and traced; the cost is clauses that someone must write and maintain, and it only applies at the workflow layer."
+              "zh": "不跑功能也能重檢，可分級、可放行並留紀錄；代價是條款要人寫、要維護，且只在工作流層有效。",
+              "en": "Re-checkable without running the feature, graded, waivable and recorded; the cost is clauses someone must write and maintain, and it only applies at the workflow layer."
             }
           }
         ],
         "decision": {
-          "zh": "採第三個做法。檢查器 15 種（靜態 11、動態 1、功能契約 2、永久鎖 1），結果只有一種形狀；等級 block／warn／info 寫在條款上，block 必須寫得出下游哪一行會壞；守恆只查不需業務知識的不變式，不預測筆數；檢查器丟例外時顯示成紅色閘門並說明是檢查器的問題；功能作者用 @clause 寫的 requires／ensures 在自己的 pytest、本機執行、平台單獨執行與工作流的鎖裡是同一支函式；放行與注入都必填原因並記錄操作者。",
-          "en": "Take the third approach. Fifteen checkers (11 static, 1 dynamic, 2 feature contract, 1 permanent lock) return one result shape; the levels block / warn / info are written on the clause, and a block clause must name the downstream line that would break; conservation checks only invariants that need no business knowledge and never predict counts; a checker that throws is shown as a red gate saying the checker failed; the requires / ensures a feature author writes with @clause are the same function in their pytest, in a local run, in a standalone run on the platform and in the workflow lock; waivers and injections both need a reason and record the operator."
+          "zh": "採第三個做法。檢查器 15 種（靜態 11、動態 1、功能契約 2、永久鎖 1），結果同一種格式。等級寫在條款上：block 擋、warn 提醒、info 只列數字；block 必寫理由，指出下游哪一行會壞。守恆只比筆數與鍵值，不預測該有幾筆。檢查器出錯就亮紅燈並講明。作者用 @clause 寫的 requires／ensures，在 pytest、本機、平台與工作流的鎖裡是同一支函式。放行與換檔都要寫原因、記下是誰。",
+          "en": "Take the third approach. Fifteen checkers (11 static, 1 dynamic, 2 feature contract, 1 permanent lock) return one result shape. The level is on the clause: block stops, warn flags, info only shows numbers; a block clause must give a reason naming the downstream line that would break. Conservation only compares counts and keys, never predicting how many rows there should be. A checker that throws turns the gate red and says so. The requires / ensures an author writes with @clause are the same function in pytest, a local run, the platform and the workflow lock. Waivers and file swaps need a reason and record who."
         },
         "consequences": {
-          "zh": "好處：錯的交接在門口停下，訊息講得出位置、實際值、預期值與修法；例外留痕。代價：部分守恆條款目前只警告；檢查器住在工作流層，單獨執行的功能用不到；參考頁與閘門仍是兩份宣告。閘門實際攔下與誤擋的次數沒有統計。",
-          "en": "Gains: a bad hand-off stops at the door with a message giving the location, actual value, expected value and a fix; exceptions leave a trace. Costs: some conservation clauses only warn for now; checkers live in the workflow layer and standalone features cannot use them; the reference page and the gate are still two declarations. There is no statistic on how often the gate caught or wrongly blocked something."
+          "zh": "好處：\n・壞的交接在入口停下，講得出位置、實際值、預期值與修法。\n・放行、換檔都留紀錄。\n代價與已知限制：\n・部分守恆條款只警告、不擋。\n・檢查器住在工作流層，功能單獨執行時用不到。\n・參考頁規格與閘門條款是兩份宣告。\n・真實執行時擋下與誤擋的次數沒有統計，只有一份壞檔在重放時被擋下。",
+          "en": "Gains:\n・A bad hand-off stops at the entrance, saying the location, actual value, expected value and a fix.\n・Waivers and file swaps are recorded.\nCosts and known limits:\n・Some conservation clauses only warn.\n・Checkers live in the workflow layer, so a feature run on its own cannot use them.\n・The spec on the reference page and the gate's clauses are two declarations.\n・There is no count of real-run catches or wrong blocks; only one real bad file has been blocked, in a replay."
         },
         "evidence": [
           {
