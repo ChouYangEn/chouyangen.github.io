@@ -38,8 +38,8 @@
 <text x="140" y="438" font-size="15" text-anchor="start" fill="#1c2430">只列數字，不參與判定</text>
 <polyline points="360,454 360,480" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
 <rect x="40" y="480" width="640" height="84" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
-<text x="360" y="505" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">15 種檢查器</text>
-<text x="360" y="528" font-size="15" text-anchor="middle" fill="#566173">靜態檔案檢查 11 · 動態預檢 1</text>
+<text x="360" y="505" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">16 種檢查器</text>
+<text x="360" y="528" font-size="15" text-anchor="middle" fill="#566173">靜態檔案檢查 11 · 動態檢查 2</text>
 <text x="360" y="549" font-size="15" text-anchor="middle" fill="#566173">功能契約 2 · 永久鎖 1</text>
 <polyline points="360,564 360,586" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
 <rect x="40" y="586" width="640" height="68" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>

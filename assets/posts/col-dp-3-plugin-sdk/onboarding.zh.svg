@@ -49,9 +49,9 @@
 <text x="536" y="427" font-size="15" text-anchor="middle" fill="#566173">不進平台進程</text>
 <polyline points="536,442 536,472" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
 <rect x="384" y="472" width="304" height="84" rx="10" fill="#ffffff" stroke="#1c2430" stroke-width="2"/>
-<text x="536" y="497" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">換版閘門（三關）</text>
-<text x="536" y="520" font-size="15" text-anchor="middle" fill="#566173">check · describe＋代號</text>
-<text x="536" y="541" font-size="15" text-anchor="middle" fill="#566173">撞號 · 前端簽章</text>
+<text x="536" y="497" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">換版閘門（四關）</text>
+<text x="536" y="520" font-size="15" text-anchor="middle" fill="#566173">check · describe＋撞號</text>
+<text x="536" y="541" font-size="15" text-anchor="middle" fill="#566173">簽章 · 工作流用到的名字</text>
 <polyline points="536,556 536,586" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
 <rect x="384" y="586" width="304" height="84" rx="10" fill="#e3f4e8" stroke="#15803d" stroke-width="1.5"/>
 <text x="536" y="611" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">過：表單出現</text>

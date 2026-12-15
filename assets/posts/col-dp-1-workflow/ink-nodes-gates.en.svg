@@ -13,16 +13,16 @@
 <text x="220" y="76" font-size="11.5" text-anchor="end" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">120</text>
 <text x="240" y="76" font-size="10.5" text-anchor="start" fill="#566173">run outside the platform; hands a file back</text>
 <text x="20" y="98" font-size="11.5" text-anchor="start" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">manual</text>
-<text x="220" y="98" font-size="11.5" text-anchor="end" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">86</text>
+<text x="220" y="98" font-size="11.5" text-anchor="end" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">92</text>
 <text x="240" y="98" font-size="10.5" text-anchor="start" fill="#566173">a person uploads a file or presses &quot;done&quot;</text>
 <text x="20" y="120" font-size="11.5" text-anchor="start" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">feature</text>
-<text x="220" y="120" font-size="11.5" text-anchor="end" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">111</text>
+<text x="220" y="120" font-size="11.5" text-anchor="end" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">115</text>
 <text x="240" y="120" font-size="10.5" text-anchor="start" fill="#566173">one job</text>
 <text x="20" y="142" font-size="11.5" text-anchor="start" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">flag</text>
 <text x="220" y="142" font-size="11.5" text-anchor="end" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">76</text>
 <text x="240" y="142" font-size="10.5" text-anchor="start" fill="#566173">a tick and a signature</text>
 <line x1="20" y1="154" x2="540" y2="154" stroke="#8a94a3" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="220" y="172" font-size="11.5" text-anchor="end" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">411</text>
+<text x="220" y="172" font-size="11.5" text-anchor="end" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">421</text>
 <rect x="570" y="14" width="330" height="128" rx="8" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.4"/>
 <text x="582" y="54.5" font-size="10.5" text-anchor="start" fill="#1c2430" font-weight="700">The lock sits on the input port</text>
 <text x="582" y="71.5" font-size="10.5" text-anchor="start" fill="#1c2430">one lock = one interface contract, with any number of clauses</text>
@@ -38,14 +38,14 @@
 <rect x="492" y="206" width="32" height="32" rx="4" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.6"/><path d="M502.0,221 v-4 a6,6 0 0 1 12,0 v4" fill="none" stroke="#1d4ed8" stroke-width="2"/><rect x="500.0" y="221" width="16" height="11" rx="2" fill="#1d4ed8"/>
 <rect x="524" y="200" width="150" height="44" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
 <text x="599.0" y="225.0" font-size="11" text-anchor="middle" fill="#1c2430" font-weight="700">flag</text>
-<text x="20" y="280" font-size="13" text-anchor="start" fill="#1c2430" font-weight="700">Where the clauses in a lock come from (15 checkers)</text>
+<text x="20" y="280" font-size="13" text-anchor="start" fill="#1c2430" font-weight="700">Where the clauses in a lock come from (16 checkers)</text>
 <rect x="20" y="300" width="880" height="50" rx="6" fill="#ffffff" stroke="#8a94a3" stroke-width="1.1"/>
 <text x="32" y="319" font-size="11" text-anchor="start" fill="#1c2430" font-weight="700">A  Static checks declared on the flow  (11)</text>
 <text x="32" y="335" font-size="10" text-anchor="start" fill="#566173">file exists, sheets and headers, row count, encoding, layout markers, row conservation, key conservation, filled columns,</text>
 <text x="32" y="347" font-size="10" text-anchor="start" fill="#566173">parameter-file fields, archive manifest, one column against a list</text>
 <rect x="20" y="358" width="880" height="50" rx="6" fill="#ffffff" stroke="#8a94a3" stroke-width="1.1"/>
-<text x="32" y="377" font-size="11" text-anchor="start" fill="#1c2430" font-weight="700">B  Dynamic  (1)</text>
-<text x="32" y="395" font-size="10" text-anchor="start" fill="#566173">asks a feature’s own precheck(); it can ask the downstream feature, so a downstream limit blocks upstream</text>
+<text x="32" y="377" font-size="11" text-anchor="start" fill="#1c2430" font-weight="700">B  Dynamic  (2)</text>
+<text x="32" y="395" font-size="10" text-anchor="start" fill="#566173">asks a feature’s own precheck(), possibly the downstream one so a downstream limit blocks upstream; or checks a list the platform looks up live</text>
 <rect x="20" y="416" width="880" height="50" rx="6" fill="#ffffff" stroke="#8a94a3" stroke-width="1.1"/>
 <text x="32" y="435" font-size="11" text-anchor="start" fill="#1c2430" font-weight="700">C  The feature’s own contract  (2)</text>
 <text x="32" y="451" font-size="10" text-anchor="start" fill="#566173">at registration the upstream ensures and the downstream requires are attached to the same lock; the author changes &quot;what is</text>
@@ -63,5 +63,6 @@
 <rect x="620" y="538" width="280" height="36" rx="6" fill="none" stroke="#566173" stroke-width="1.4"/>
 <text x="632" y="561" font-size="12" text-anchor="start" fill="#566173" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">info</text>
 <text x="690" y="561" font-size="10.5" text-anchor="start" fill="#566173">shows the numbers only</text>
-<text x="20" y="604" font-size="10.5" text-anchor="start" fill="#1c2430" font-style="italic">Registry totals (static count, 2026-12-14): 18 workflows, 411 nodes, 393 locks, 1,214 clauses. Node names are illustrative, not any real flow.</text>
+<text x="20" y="592" font-size="10.5" text-anchor="start" fill="#1c2430" font-style="italic">Registry totals (counted 2026-12-15): 18 workflows, 421 nodes; at least 455 locks with clauses and 1,156 clauses</text>
+<text x="20" y="609" font-size="10.5" text-anchor="start" fill="#1c2430" font-style="italic">(features in colleagues’ repos not loaded, so their clauses are not counted). Node names are illustrative, not any real flow.</text>
 </svg>

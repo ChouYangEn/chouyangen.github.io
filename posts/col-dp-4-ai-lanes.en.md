@@ -30,7 +30,7 @@ I took the third. What I decide and what goes to agents is split clearly:
 | Acceptance on real data | Review each other |
 | Which model and reasoning effort for which package | |
 
-What counts as correct in the business is set by the project lead and colleagues; that is outside my scope, and my job is only to make it verifiable. How an agent implements within the scope of a package, I do not read line by line; I look at whether the validations pass and the rules held.
+What counts as correct in the business is not in this table: my colleagues and I settle that together, agents take no part in it, and the platform's job is only to make it verifiable. How an agent implements within the scope of a package, I do not read line by line; I look at whether the validations pass and the rules held.
 
 ## What I did
 
@@ -42,7 +42,7 @@ The rule file under `.claude/rules/` governs how documents move, in 11 steps: fi
 
 Documents come in four layers: principles (8), decision records, architecture, code, each constraining the one below. They also come in two tracks: a handover-track document that is out of date counts as broken; a record-track document may be out of date, but must say so.
 
-Decision records: 65, counting the files in the folder on main; the numbering has gaps and renumberings. By status line: 33 in force, 18 partially landed or draft, 8 partially superseded or proposed, 2 direction, 1 superseded, 1 trial. So 33 are in force, not "65 current rules". Two rules: content is append-only, and a change means a new record; an unapproved one says in its status line "draft, in force only after the lead has read it". Agents may draft; they may not put one in force.
+Decision records: 65, counting the files in the folder on main; the numbering has gaps and renumberings. By status line: 33 in force, 18 partially landed or draft, 8 partially superseded or proposed, 2 direction, 1 superseded, 1 trial. So 33 are in force, not "65 current rules". Two rules: content is append-only, and a change means a new record; an unapproved one says in its status line that it is a draft, in force only after I have read it. Agents may draft; they may not put one in force.
 
 Spoken decisions are kept too. My verbatim answers to agents' questions are numbered one by one in a decision register, with a status, never rewritten; conflicting ones are listed separately for me to adjudicate. By December there were 234 numbered decisions. When the next session's agent asks the same question, what it finds is the sentence I said, not some earlier agent's paraphrase.
 
@@ -59,13 +59,13 @@ A round of work is split into packages. Each has a kickoff note: goal, what to r
 
 The third and fourth rules close the same road: the fastest way to make a validation green is to change the validation. Each package ends with a handoff card in four fixed sections: what was done, what was deliberately not done, known risks, open decisions. There are 28 now.
 
-The round with gate records was four lanes plus an integration desk. Each lane is a git worktree of the same repo with its own virtual environment, config and port; anything one lane needs to tell another goes into a mailbox folder outside the repo. The reasons for the isolation are in [one worktree per agent](post:one-worktree-per-agent). Merging happens only at the integration desk, and only by me: rehearse with `git merge-tree` for conflicts; merge back `--no-ff` in a fixed order; run the full validation; if it passes, tag a gate. By the scheduling document's record the gate tags run from G1 to G6, three of them hard gates I reviewed in person (my copy carries no tags; this is the document's own statement).
+The round with gate records was four lanes plus an integration desk. Each lane is a git worktree of the same repo with its own virtual environment, config and port; anything one lane needs to tell another goes into a mailbox folder outside the repo. The reasons for the isolation are in [one worktree per agent](post:one-worktree-per-agent). Merging happens only at the integration desk, and only by me: rehearse with `git merge-tree` for conflicts; merge back `--no-ff` in a fixed order; run the full validation; if it passes, tag a gate. By the scheduling document's record the gate tags run from G1 to G6, three of them hard gates I reviewed in person.
 
 Which model and how much reasoning effort each package gets is a table, split by cost of failure: errors that propagate downstream and are hard to spot (architecture, review) get the high-end model; inventory and running validations get the cheap one.
 
 [![The project scale table of late October that year: commits, decision records, validation scripts, features](assets/posts/col-dp-4-ai-lanes/scale-table-2026-10-22.webp)](assets/posts/col-dp-4-ai-lanes/scale-table-2026-10-22.webp)
 
-*The scale table used for the mid-point report to the lead: 682 commits (597 plus 85 merges), 41 decision records, 46 validation scripts. The deck's own figures, on a different basis from the December numbers; the baseline mechanism did not exist yet.*
+*The scale table used for the mid-point progress report: 682 commits (597 plus 85 merges), 41 decision records, 46 validation scripts. These are the figures on the deck at the time, counted differently from the December numbers; the baseline mechanism did not exist yet.*
 
 [![Bar chart of commits per week from the same deck](assets/posts/col-dp-4-ai-lanes/weekly-commits-2026-10-22.webp)](assets/posts/col-dp-4-ai-lanes/weekly-commits-2026-10-22.webp)
 
@@ -101,4 +101,4 @@ Review has really caught things too. Before the SDK 0.14.0 release I arranged tw
 
 ## Next
 
-The four posts together describe a platform still in its first stage: one machine, one node at a time, no CI, with every limitation written in the repo. The overall approach to directing agents is collected separately in [how I direct coding agents](post:how-i-direct-coding-agents). Looking back in December I added four more posts, digging into the layers these four left out: [the life of a job](post:col-dp-5-job-platform), [two write paths](post:col-dp-7-write-paths), [human review is a page of the platform](post:col-dp-8-human-check), and [moving legacy code without CI](post:col-dp-9-parity).
+The four posts together describe a platform still in its first stage: one machine, workflows advancing one node at a time, no CI, with every limitation written in the repo. The overall approach to directing agents is collected separately in [how I direct coding agents](post:how-i-direct-coding-agents). Looking back in December I added four more posts, digging into the layers these four left out: [the life of a job](post:col-dp-5-job-platform), [two write paths](post:col-dp-7-write-paths), [human review is a page of the platform](post:col-dp-8-human-check), and [moving legacy code without CI](post:col-dp-9-parity).

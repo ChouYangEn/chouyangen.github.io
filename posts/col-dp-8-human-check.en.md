@@ -1,6 +1,6 @@
-Every matching feature on the platform, whether it uses rules, similarity or AI, ends with a batch of cases the program does not dare decide. The project lead's principle is one sentence: every authority-control flow (authority control: mapping inconsistently written institution names onto standard codes) should have one human reading before it delivers a final answer. So the "③ human review" tab existed early; the problem was that there were five of it, one per feature, each missing one thing.
+Every matching feature on the platform, whether it uses rules, similarity or AI, ends with a batch of cases the program does not dare decide. The principle I set is one sentence: every authority-control flow (authority control: mapping inconsistently written institution names onto standard codes) should have one human reading before it delivers a final answer. So the "③ human review" tab existed early; the problem was that there were five of it, one per feature, each missing one thing.
 
-This post is about how five copies became one page of the platform: why I deliberately did not act while there were fewer than three cases; why the extraction took "deciding and recording" but not "stopping"; and the six questions the lead ruled on a month later.
+This post is about how five copies became one page of the platform: why I deliberately did not act while there were fewer than three cases; why the extraction took "deciding and recording" but not "stopping"; and the six questions I ruled on a month later.
 
 Background for anyone who has not read the earlier posts: this is the internal platform I built as a research assistant in a lab at National Taiwan University, on one machine with no CI, much of the code written by AI coding agents and the rules and acceptance mine. A feature on the platform has four tabs: ① setup, ② run, ③ human review, ④ done; both write paths of [the previous post](post:col-dp-7-write-paths) stop at ③ to show a person the list.
 
@@ -20,7 +20,7 @@ Each of the five hand-written pages was missing one thing: one did not check the
 
 I took the third, wrote it down as a rule that August (the rule of three: abstract from fewer than three real cases and the abstraction takes the first sample's shape), and reserved the place first. At the time there was only one real case: the last step of secondary-unit refilling (an author's affiliation filled in only to the university, with the department level empty, to be completed with the department). The second was expected to be the cell-by-cell check of a report and had not appeared.
 
-A few things were outside my scope: "a human reads once before the final answer" is the lead's principle; the six rulings were the lead's, and I prepared the options and recommendations; the content of a verdict (are these two names the same institution) belongs to colleagues; the interface and the generic tab were mostly implemented by agents.
+The division of labour first: the principle "a human reads once before the final answer" and the six rulings below are mine; the options and recommendations for the six questions were inventoried and prepared by agents; the content of a verdict (are these two names the same institution) belongs to colleagues and is outside my scope; the interface and the generic tab were mostly implemented by agents.
 
 ## What I did
 
@@ -42,7 +42,7 @@ What was deliberately not done that day was written down too: do not touch the s
 
 ### Two: six rulings
 
-A month later every one of those "wait for a second feature" items had its second feature. By then eight features were connected to ③, each in its own way; I collected the differences into six questions, each with options and a recommendation, and asked the lead to rule:
+A month later every one of those "wait for a second feature" items had its second feature. By then eight features were connected to ③, each in its own way; I had agents inventory the differences into six questions, each with options and a recommendation, and ruled on them one by one:
 
 | Question | Ruling |
 |:--|:--|
@@ -67,7 +67,7 @@ Import is two steps. `plan()` only reads: it computes "what this will become" fo
 
 ## How far it is verified
 
-- By December, 10 features declare `human_check` (a static count of declarations). Five review pages were hand-written.
+- By December, 10 features declare `human_check`; I counted the declarations directly. Five review pages were hand-written.
 - The Excel round trip has 58 checks, including "export then import unchanged is a no-op", "a sorted file maps back", "a file not exported from ③ is refused".
 - Backing up and raising on an unreadable progress file, and atomic writes, were both added after the October incident, which really happened once.
 - The progress file, atomic replace and lock use only the standard library; `os.replace` is atomic on both Windows and Linux.

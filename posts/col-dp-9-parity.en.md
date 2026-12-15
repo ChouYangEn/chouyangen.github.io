@@ -1,4 +1,4 @@
-Between October and November 2026, the platform gained twenty-odd programs moved over from the old desktop tool and the institution's legacy system: authority matching (mapping inconsistently written institution names onto standard codes), secondary-unit refilling, dictionary cleaning, report data. The project lead's requirement for the move was one sentence: behaviour identical to the character, and "not one character may change" appears more than once in the handoff records. The project has no CI and no test framework, and most of the moving was done by AI agents.
+Between October and November 2026, the platform gained twenty-odd programs moved over from the old desktop tool and the institution's legacy system: authority matching (mapping inconsistently written institution names onto standard codes), secondary-unit refilling, dictionary cleaning, report data. My requirement for the move was one sentence: behaviour identical to the character; I wrote "not one character may change" into the handoff records more than once. The project has no CI and no test framework, and most of the moving was done by AI agents.
 
 This post is about how, under those conditions, I know that what was moved is the same as before: a comparison called golden parity, two standards, a rule that every difference needs a reason, and a baseline under which the number of validation checks may not drop.
 
@@ -26,7 +26,7 @@ I took the third. The comparison itself is a few dozen lines of pandas and not t
 
 "Compare against the old output cell by cell" was not new this time. In December 2025, still working on the old desktop tool, I wrote an Excel structure test: compare a program's output workbook with the previous version's sheet by sheet and cell by cell, counting which cells were rightly skipped and which were skipped but should not have been. One thing was learned then: the old output is only a lower bound. The old tool had a bug that dropped the trailing batch, so part of its historical output was itself wrong, and using it as an oracle proves only "I am no more wrong than it was". The platform turned this into an institution, and separated "the old output is right" from "the old output is my own last run".
 
-A few things were outside my scope: "not one character" is the lead's requirement; which old outputs still exist and whether the original system still runs depend on what colleagues kept; the cases and the moving were mostly done by agents, and `--freeze` is pressed by me.
+The division of labour: "not one character" is the requirement I set, and `--freeze` is pressed by me; the cases and the moving were mostly done by agents; outside my scope is which old outputs still exist and whether the original system still runs, which depend on what colleagues kept.
 
 ## What I did
 
@@ -58,7 +58,7 @@ These two rules are the same thing as the hard rules in the work packages (cover
 
 ## How far it is verified
 
-- A static count on 2026-12-11: 27 `parity.json` files, 32 cases, 9 faithful and 23 regression. So only 9 cases can show "as correct as the old system"; the other 23 can only show "no worse than the day it was frozen". The first batch, on the day of the decision in late October, had 9 cases, 8 regression and 1 faithful: the authority-word difference table, with 0 cells differing from the old tool's real output.
+- Counted directly on 2026-12-11: 27 `parity.json` files, 32 cases, 9 faithful and 23 regression. So only 9 cases can show "as correct as the old system"; the other 23 can only show "no worse than the day it was frozen". The first batch, on the day of the decision in late October, had 9 cases, 8 regression and 1 faithful: the authority-word difference table, with 0 cells differing from the old tool's real output.
 - The representative faithful case: first-level authority rule matching, with 20,000 addresses the old system really processed as the standard, 19,999 identical, and the 1 difference a full-width space in one dictionary term, written as a `known_diff` with a reason, not "99.995% counts as passed".
 - The baseline saved that day was 67 scripts and 5,279 checks; by December there are 99 validation scripts.
 - In December the full suite ran once in a Linux sandbox: of 98 scripts, 75 green and 23 red, all 23 environmental (database driver, colleagues' repos not cloned, a real database required). Parity itself does not depend on Windows; what went red was around it.

@@ -49,9 +49,9 @@
 <text x="536" y="427" font-size="15" text-anchor="middle" fill="#566173">outside the platform</text>
 <polyline points="536,442 536,472" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
 <rect x="384" y="472" width="304" height="84" rx="10" fill="#ffffff" stroke="#1c2430" stroke-width="2"/>
-<text x="536" y="497" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Version gate (three checks)</text>
-<text x="536" y="520" font-size="15" text-anchor="middle" fill="#566173">check · describe + id</text>
-<text x="536" y="541" font-size="15" text-anchor="middle" fill="#566173">clash · UI signature</text>
+<text x="536" y="497" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Version gate (four checks)</text>
+<text x="536" y="520" font-size="15" text-anchor="middle" fill="#566173">check · describe + id clash</text>
+<text x="536" y="541" font-size="15" text-anchor="middle" fill="#566173">signature · names in use</text>
 <polyline points="536,556 536,586" fill="none" stroke="#1c2430" stroke-width="1.8" marker-end="url(#ak)"/>
 <rect x="384" y="586" width="304" height="84" rx="10" fill="#e3f4e8" stroke="#15803d" stroke-width="1.5"/>
 <text x="536" y="611" font-size="18" text-anchor="middle" fill="#1c2430" font-weight="700">Pass: the form appears</text>

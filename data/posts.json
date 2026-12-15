@@ -1527,8 +1527,8 @@
       "series": { "id": "research-data-platform", "order": 1 },
       "adr": {
         "context": {
-          "zh": "校務研究統計報表的產線是人工、外部程式與平台功能的接力；直接數註冊表，18 條流程、411 個節點裡由程式自己跑的只有 111 個（27%）。沒有人說得出卡在哪一步，上一步交錯要到下一步才爆，中斷後不知道從哪裡接。平台只跑在一台 Windows 機器上。",
-          "en": "The production line for institutional research reports is a relay of manual work, external programs and platform features; counting the registry directly, programs run only 111 of the 411 nodes in 18 flows (27%). Nobody could say which step was stuck, a bad hand-off blew up one step later, and after an interruption nobody knew where to resume. The platform runs on one Windows machine."
+          "zh": "校務研究統計報表的產線是人工、外部程式與平台功能的接力。2026-12-15 直接數平台登記的流程清單：18 條流程、421 個節點（節點：流程上的一個步驟）裡，由程式自己跑的只有 115 個（27%）。沒有人說得出卡在哪一步，上一步交錯要到下一步才爆，中斷後不知道從哪裡接。平台只跑在一台 Windows 機器上。",
+          "en": "The production line for institutional research reports is a relay of manual work, external programs and platform features. Counting the platform's list of registered flows on 2026-12-15: of the 421 nodes (a node is one step on a flow) in 18 flows, programs run only 115 (27%). Nobody could say which step was stuck, a bad hand-off blew up one step later, and after an interruption nobody knew where to resume. The platform runs on one Windows machine."
         },
         "options": [
           {
@@ -1553,22 +1553,22 @@
           },
           {
             "name": {
-              "zh": "三條硬規則：只用檔案交接、一個節點一個 job、狀態只有一份 run.json；事件寫 JSONL、SSE 讀檔尾",
-              "en": "Three hard rules: files only, one node one job, a single run.json as state; events in JSONL, tailed over SSE"
+              "zh": "三條硬規則：節點之間只用檔案交接、一個節點就是一個 job（一次背景執行）、每次執行的狀態只存一份 run.json；進度事件逐行寫進檔案，網頁直接讀檔",
+              "en": "Three hard rules: nodes hand off files only, one node is one job (one background run), each run keeps its state in a single run.json; progress events go line by line into a file the web page reads directly"
             },
             "tradeoff": {
-              "zh": "續跑、單點重跑、人工換檔不必另寫引擎，人工步驟與程式步驟是同一種節點；代價是一次只跑一格、鎖只在單一進程有效。",
-              "en": "Resume, single-step rerun and manual replacement need no engine of their own, and human and program steps are the same kind of node; the cost is one node at a time and a lock that only holds in one process."
+              "zh": "續跑、單點重跑、人工換檔不必另寫引擎，人做的步驟和程式步驟是同一種節點；代價是同一次執行一次只推進一個節點、run.json 的鎖只在單一進程有效。",
+              "en": "Resume, single-step rerun and manual replacement need no engine of their own, and human and program steps are the same kind of node; the cost is that a run advances one node at a time, and the lock on run.json holds within one process only."
             }
           }
         ],
         "decision": {
-          "zh": "採第三個做法。節點分功能、外部程式、人工、確認、參數設定五種。引擎是一個重複呼叫也不會出事的函式 tick()：每個 job 結束時叫它一次，服務重開時把沒跑完的執行再排進去。背景工作用標準函式庫的進程池，每個 job 的事件一行一行寫進自己的 events.jsonl，網頁用 SSE 讀檔尾即時更新（事件本來就寫在檔案裡，畫面直接讀檔，不必另外架一套訊息佇列服務來維護）。",
-          "en": "Take the third approach. Nodes come in five kinds: feature, external, manual, flag and setup. The engine is a function, tick(), that is safe to call again and again: each job calls it once when it ends, and on restart the service re-queues every unfinished run. Background jobs run in a standard-library process pool, and each job appends its events line by line to its own events.jsonl, which the web page tails over SSE for live updates (the events already live in a file, so the page just reads it, with no separate message-queue service to run and maintain)."
+          "zh": "採第三個做法。節點分功能、外部程式、人工、確認、參數設定五種。引擎是一個重複呼叫也不會出事的函式 tick()：每個 job 結束時叫它一次，服務重開時把沒跑完的執行再排進去。背景工作用標準函式庫的進程池，每個 job 的事件一行一行寫進自己的 events.jsonl，網頁用 SSE（瀏覽器開著一條連線，伺服器有新的一行就推過來）讀檔尾即時更新（事件本來就寫在檔案裡，畫面直接讀檔，不必另外架一套訊息佇列服務來維護）。",
+          "en": "Take the third approach. Nodes come in five kinds: feature, external, manual, flag and setup. The engine is a function, tick(), that is safe to call again and again: each job calls it once when it ends, and on restart the service re-queues every unfinished run. Background jobs run in a standard-library process pool, and each job appends its events line by line to its own events.jsonl, which the web page tails over SSE (a connection the browser keeps open so the server can push each new line) for live updates (the events already live in a file, so the page just reads it, with no separate message-queue service to run and maintain)."
         },
         "consequences": {
-          "zh": "好處：\n・續跑、單點重跑、人工換檔都不必另外寫一套引擎。\n・人做的步驟也是節點，自動化比例直接從流程宣告數得出來。\n・每個動作都記在那次執行的紀錄裡，事後查得到。\n代價與已知限制：\n・同一次執行裡，工作流一次只推進一個節點，檢查過了才往下；互不相干的分支也不會同時跑（平台上其他工作照常並行）。\n・網頁服務要維持單一進程，開多個會不安全。\n・服務重開時，工作流把正在跑的節點標成失敗、要人手動重跑，舊的 job 卻仍會跑完，兩邊的狀態還沒對起來。\n・取消只是送出請求，要功能自己檢查到才會停，不能強制中止。\n・「外部程式」節點只等人交回產出檔，不會真的去執行那支程式。\n・還沒有 CI 流水線，驗證靠手動跑 validate、跟基準線比。",
-          "en": "Gains:\n・Resume, single-step rerun and manual file replacement need no engine of their own.\n・Human steps are nodes too, so the automation ratio can be counted straight from the flow declarations.\n・Every action is recorded in that run's log and can be looked up later.\nCosts and known limits:\n・Within one run, the workflow advances one node at a time and moves on only after the checks pass; unrelated branches never run at the same time (other work on the platform still runs in parallel).\n・The web service must stay a single process; several would be unsafe.\n・On a restart, the workflow marks the running node failed and it must be rerun by hand, while the old job still finishes; the two sides' states are not yet reconciled.\n・Cancelling only sends a request; the feature stops when it checks for it, and nothing can force a stop.\n・An \"external program\" node only waits for a person to hand back the output file; it does not run that program.\n・No CI pipeline yet; verification means running validate by hand against a baseline."
+          "zh": "好處：\n・續跑、單點重跑、人工換檔都不必另外寫一套引擎。\n・人做的步驟也是節點，自動化比例直接從流程宣告數得出來。\n・每個動作都記在那次執行的紀錄裡，事後查得到。\n代價與已知限制：\n・同一次執行裡，工作流一次只推進一個節點，檢查過了才往下；互不相干的分支也不會同時跑（平台上其他工作照常並行）。\n・網頁服務要維持單一進程，開多個會不安全。\n・服務重開時，工作流把正在跑的節點標成失敗、要人手動重跑，舊的 job 卻仍會跑完，兩邊的狀態還沒對起來。\n・取消只是送出請求，要功能自己檢查到才會停，不能強制中止。\n・「外部程式」節點只等人交回產出檔，不會真的去執行那支程式。\n・還沒有 CI 流水線（推上程式就自動驗證），驗證靠手動跑一支總驗證腳本、跟基準線比。",
+          "en": "Gains:\n・Resume, single-step rerun and manual file replacement need no engine of their own.\n・Human steps are nodes too, so the automation ratio can be counted straight from the flow declarations.\n・Every action is recorded in that run's log and can be looked up later.\nCosts and known limits:\n・Within one run, the workflow advances one node at a time and moves on only after the checks pass; unrelated branches never run at the same time (other work on the platform still runs in parallel).\n・The web service must stay a single process; several would be unsafe.\n・On a restart, the workflow marks the running node failed and it must be rerun by hand, while the old job still finishes; the two sides' states are not yet reconciled.\n・Cancelling only sends a request; the feature stops when it checks for it, and nothing can force a stop.\n・An \"external program\" node only waits for a person to hand back the output file; it does not run that program.\n・No CI pipeline yet (nothing checks each push automatically); verification means running one validation script by hand and comparing against a baseline."
         },
         "evidence": [
           {
@@ -1599,8 +1599,8 @@
         "en": "A lock on every input port: a data-contract gate that refuses to predict row counts"
       },
       "summary": {
-        "zh": "交接處的錯，兩邊各自都沒有錯。擋錯、擋得不明不白、漏擋都嚴重，所以我在每個輸入埠放一把鎖：15 種檢查器、等級寫在條款上、檢查器壞掉要看得見、放行要寫原因，功能作者的檢查自動接上。",
-        "en": "An error at a hand-off is one where neither side did anything wrong. Blocking wrongly, blocking without a reason and missing a bad file are all serious, so every input port gets a lock: fifteen checkers, levels on the clause, a crashing checker that shows, waivers that need a reason, and authors' own checks plugged in."
+        "zh": "上一步交出的檔不符合下一步的假設，這種錯兩邊各自都沒寫錯。擋錯、擋了講不出原因、該擋沒擋都一樣嚴重，所以我在每個節點的入口放一把鎖，資料合規才放行：16 種檢查器、每條規則自己標擋不擋、檢查器壞了看得見、放行要寫原因，功能作者自己的檢查也自動接上。",
+        "en": "When one step hands over a file that does not fit the next step's assumptions, neither side wrote anything wrong. Blocking wrongly, blocking without a reason and missing a bad file are equally serious, so every node's entrance gets a lock that lets data in only when it is valid: sixteen checkers, each rule stating whether it blocks, a crashing checker that shows, waivers that need a reason, and authors' own checks plugged in."
       },
       "date": "2026-09-18",
       "updated": "2026-12-14",
@@ -1611,48 +1611,54 @@
       "series": { "id": "research-data-platform", "order": 2 },
       "adr": {
         "context": {
-          "zh": "節點只用檔案交接後，問題變成「交過來的檔對不對」。人工回填或外部程式交回的檔常少筆、換筆、欄位不對，以前到下游算完才發現。擋錯、擋得不明不白、漏擋都一樣嚴重，而使用者不全是工程師。",
-          "en": "Once nodes exchange files only, the question becomes \"is the file handed over right\". Files filled by hand or returned by external programs often miss rows, swap rows or have a wrong column, found only after downstream finished. Blocking wrongly, blocking without a reason and missing a bad file are equally serious, and not every user is an engineer."
+          "zh": "平台把報表產線接成工作流，每一步（節點）只透過檔案把結果交給下一步。人工回填或外部程式交回的檔，常少了幾筆、換了幾筆或欄位不對，以前要到下游算完才發現，有時整串都得重算。檢查本身也要做對：擋錯、擋了講不出原因、該擋沒擋，都一樣嚴重；而用平台的人不全是工程師，要看得懂怎麼自己修。",
+          "en": "The platform turns a report line into a workflow in which each step (node) passes its results to the next only through files. Files filled in by hand or returned by external programs often miss rows, swap rows or have a wrong column, and this used to surface only after the downstream had finished, sometimes forcing the whole chain to be recomputed. The checking itself has to be right too: blocking wrongly, blocking without saying why and missing a bad file are equally serious, and not everyone using the platform is an engineer, so they need to see how to fix things themselves."
         },
         "options": [
           {
-            "name": { "zh": "在執行函式中間寫 assert", "en": "Asserts inside the run function" },
+            "name": {
+              "zh": "在功能程式裡寫 assert（條件不成立就讓程式中斷）",
+              "en": "Asserts in the feature's code (stop the program when a condition fails)"
+            },
             "tradeoff": {
-              "zh": "最省事；但要跑功能才驗得了檔，不能分級、不能放行，一次只報第一個錯。",
-              "en": "The least effort; but a file can only be checked by running the feature, with no levels or waivers, and only the first error is reported."
-            }
-          },
-          {
-            "name": { "zh": "讓閘門懂業務、預測該有幾筆", "en": "A gate that knows the business and predicts row counts" },
-            "tradeoff": {
-              "zh": "看似最聰明；業務數字一變就擋錯。",
-              "en": "Looks the smartest; one change in the business numbers and it blocks wrongly."
+              "zh": "最省事；但要把功能跑起來才檢查得到檔，分不出輕重、不能由人放行，而且一次只報第一個錯。",
+              "en": "The least effort; but a file can only be checked by running the feature, there is no telling serious from minor, no human waiver, and only the first error is reported."
             }
           },
           {
             "name": {
-              "zh": "每個輸入埠一把鎖，條款各自帶等級與理由；功能自己的契約自動併入",
-              "en": "One lock per input port, each clause with its own level and reason; feature contracts merged in automatically"
+              "zh": "讓檢查懂業務，預測這一期該有幾筆",
+              "en": "A check that knows the business and predicts how many rows this period should have"
             },
             "tradeoff": {
-              "zh": "不跑功能也能重檢，可分級、可放行並留紀錄；代價是條款要人寫、要維護，且只在工作流層有效。",
-              "en": "Re-checkable without running the feature, graded, waivable and recorded; the cost is clauses someone must write and maintain, and it only applies at the workflow layer."
+              "zh": "看起來最聰明；但業務數字本來就會變，預測一錯就把正常的檔擋下。",
+              "en": "Looks the smartest; but business numbers do change, and one wrong prediction blocks a normal file."
+            }
+          },
+          {
+            "name": {
+              "zh": "每個節點的輸入口一把鎖，鎖裡一條條檢查規則（條款）各自標擋不擋與理由；功能作者寫的檢查自動接上",
+              "en": "A lock at each node's input, holding check rules (clauses) that each state whether they block and why; feature authors' own checks attached automatically"
+            },
+            "tradeoff": {
+              "zh": "不必跑功能就能重新檢查，分得出輕重，可由人放行並留紀錄；代價是規則要有人寫、要維護，而且只在工作流裡有效。",
+              "en": "Re-checkable without running the feature, graded, waivable with a record; the cost is rules someone must write and maintain, and they only apply inside a workflow."
             }
           }
         ],
         "decision": {
-          "zh": "採第三個做法。檢查器 15 種（靜態 11、動態 1、功能契約 2、永久鎖 1），結果同一種格式。等級寫在條款上：block 擋、warn 提醒、info 只列數字；block 必寫理由，指出下游哪一行會壞。守恆只比筆數與鍵值，不預測該有幾筆。檢查器出錯就亮紅燈並講明。作者用 @clause 寫的 requires／ensures，在 pytest、本機、平台與工作流的鎖裡是同一支函式。放行與換檔都要寫原因、記下是誰。",
-          "en": "Take the third approach. Fifteen checkers (11 static, 1 dynamic, 2 feature contract, 1 permanent lock) return one result shape. The level is on the clause: block stops, warn flags, info only shows numbers; a block clause must give a reason naming the downstream line that would break. Conservation only compares counts and keys, never predicting how many rows there should be. A checker that throws turns the gate red and says so. The requires / ensures an author writes with @clause are the same function in pytest, a local run, the platform and the workflow lock. Waivers and file swaps need a reason and record who."
+          "zh": "採第三個。資料進節點前先檢查，合規才放行；產出不另設關卡，上一步對產出的保證併進下一步入口的鎖。每條規則自己標等級：block 沒過就不准跑，warn 標黃照走，info 只列數字；block 一定要寫理由。檢查器（做某一類檢查的現成程式）共 16 種：檢查檔案本身 11、問外界當下狀態 2（功能自己的預檢、平台當下查到的清單）、接功能作者的檢查 2、永久鎖（接上了但還不准跑，不能放行）1；結果都是同一種格式，加新檢查不用改畫面。筆數類規則只比進出的筆數與鍵值對不對得上，不預測該有幾筆。檢查器自己出錯會亮紅燈，寫明不是資料的錯。功能作者寫的同一支檢查函式，在自己的測試、本機執行、平台與工作流的鎖裡判定都一樣。放行或換檔都要寫原因、記下是誰。",
+          "en": "Take the third. Data is checked before it enters a node and let in only if valid; outputs get no separate checkpoint, and a step's guarantee about its output is merged into the lock at the next step's entrance. Each rule states its level: block means the node may not run, warn flags yellow and carries on, info only lists numbers; a block rule must give a reason. There are 16 checkers (ready-made programs for one kind of check): 11 that inspect the file itself, 2 that ask about the current state of the outside world (a feature's own precheck, a list the platform looks up at that moment), 2 that attach feature authors' checks, and 1 permanent lock (connected but not yet allowed to run, and not waivable); all return the same result format, so a new check needs no screen change. Row-count rules only compare whether counts and keys match between in and out, never predicting how many rows there should be. A checker that fails turns red and says the fault is not the data's. The same check function an author writes gives the same verdict in their own tests, a local run, the platform and the workflow lock. Waivers and file swaps need a reason and record who did it."
         },
         "consequences": {
-          "zh": "好處：\n・壞的交接在入口停下，講得出位置、實際值、預期值與修法。\n・放行、換檔都留紀錄。\n代價與已知限制：\n・部分守恆條款只警告、不擋。\n・檢查器住在工作流層，功能單獨執行時用不到。\n・參考頁規格與閘門條款是兩份宣告。\n・真實執行時擋下與誤擋的次數沒有統計，只有一份壞檔在重放時被擋下。",
-          "en": "Gains:\n・A bad hand-off stops at the entrance, saying the location, actual value, expected value and a fix.\n・Waivers and file swaps are recorded.\nCosts and known limits:\n・Some conservation clauses only warn.\n・Checkers live in the workflow layer, so a feature run on its own cannot use them.\n・The spec on the reference page and the gate's clauses are two declarations.\n・There is no count of real-run catches or wrong blocks; only one real bad file has been blocked, in a replay."
+          "zh": "好處：\n・壞掉的交接在節點入口就停下，畫面講得出哪裡錯、實際值、預期值與怎麼修，使用者多半能自己處理。\n・放行與換檔都留紀錄，事後查得到是誰、為什麼。\n・功能作者的檢查自動接進鎖，寫功能的人不必懂工作流。\n代價與已知限制：\n・部分筆數類規則目前只警告、不擋。\n・鎖只存在工作流裡，功能單獨執行時用不到（功能自己帶的檢查除外）。\n・參考頁寫的檔案規格與鎖上的規則是兩份宣告，可能對不上。\n・真實執行中擋下與誤擋的次數，我沒有統計。",
+          "en": "Gains:\n・A bad hand-off stops at the node's entrance, and the screen says what is wrong, the actual value, the expected value and how to fix it, so users can usually handle it themselves.\n・Waivers and file swaps are recorded, so who did it and why can be traced later.\n・Feature authors' checks attach to the lock automatically, so whoever writes a feature need not understand workflows.\nCosts and known limits:\n・Some row-count rules currently only warn, not block.\n・Locks exist only inside workflows, so a feature run on its own cannot use them (its own checks excepted).\n・The file spec on the reference page and the rules on the lock are two declarations and can drift apart.\n・I have no count of real-run blocks or wrong blocks."
         },
         "evidence": [
           {
             "label": {
-              "zh": "repo 內（私有）：檢查器註冊表（15 行）與檔頭的設計紀律",
-              "en": "In the repo (private): the checker registry (15 lines) and the design discipline in its file header"
+              "zh": "repo 內（私有）：檢查器註冊表（16 行）與檔頭的設計紀律",
+              "en": "In the repo (private): the checker registry (16 lines) and the design discipline in its file header"
             },
             "url": null
           },
@@ -1676,8 +1682,8 @@
         "en": "A platform, a zero-dependency SDK, and four repos from two colleagues"
       },
       "summary": {
-        "zh": "對外只有一個零相依的 SDK，同事的程式在自己的進程裡跑，換版要過三關。我用示範 commit 與小 PR，把兩位同事的四個 repo 以子進程模式接上平台；演算法留在他們自己的 repo，平台直接跟著主線走。",
-        "en": "One zero-dependency SDK as the only outward surface, colleagues' code running in its own process, a three-check gate on every version change. With demonstration commits and small PRs I connected two colleagues' four repos in subprocess mode; the algorithms stay in their own repos, and the platform follows their main line."
+        "zh": "同事的程式要上平台，我三個月換了三種接法：先複製進平台、再用進程內外掛，最後是子進程模式加一個零相依的 SDK。兩位同事的四個 repo 現在在自己的環境裡跑，換版要過四關；新舊並排逐格比對一致，才把工作流換過去。",
+        "en": "Getting colleagues' code onto the platform took three ways of connecting in three months: copy it in, then an in-process plugin, finally subprocess mode with a zero-dependency SDK. Two colleagues' four repos now run in their own environments behind a four-check version gate; the workflows were switched only after old and new, side by side, matched cell by cell."
       },
       "date": "2026-11-25",
       "updated": "2026-12-14",
@@ -1688,31 +1694,31 @@
       "series": { "id": "research-data-platform", "order": 3 },
       "adr": {
         "context": {
-          "zh": "兩位同事各自維護報表、查詢與報表數據生成程式，相依套件與 Python 環境都跟平台不同。他們要能在自己的電腦上先跑、先驗；平台不能因為別人的一次更新就壞掉；演算法要留在原作者手上。我也希望未來的工程師能用寫外掛、由平台掛載的方式，來擴充功能、切分工作。",
-          "en": "Two colleagues each maintain report, query and report-data programs whose dependencies and Python environments differ from the platform's. They need to run and verify on their own machines first; the platform must not break on someone else's update; the algorithms stay with their authors. I also wanted future engineers to extend features and split up work by writing plugins the platform mounts."
+          "zh": "團隊裡兩位同事各自維護報表數據、Word 報表與查詢程式，放在自己的 repo，相依套件與 Python 環境都跟平台不同。這些程式要變成平台上的功能，條件有三個：他們要能在自己的電腦上先跑、先驗；平台不能因為別人的一次更新就壞掉；演算法留在原作者手上。我也希望未來的工程師能用寫外掛、由平台掛載的方式來擴充功能、切分工作（外掛：平台用 git 取得一個外部 repo，把它當成平台上的一支功能來執行）。",
+          "en": "Two colleagues on the team each maintain report-data, Word-report and query programs in their own repos, with dependencies and Python environments unlike the platform's. For these to become features on the platform there were three conditions: they must be able to run and verify on their own machines first; the platform must not break on someone else's update; the algorithms stay with their authors. I also wanted future engineers to extend features and split up work by writing plugins the platform mounts (a plugin: the platform fetches an external repo with git and runs it as one of its features)."
         },
         "options": [
           {
             "name": { "zh": "把程式複製進平台的 repo", "en": "Copy the code into the platform's repo" },
             "tradeoff": {
-              "zh": "最快上線；從此有兩份，沒有人知道哪一份才對。",
-              "en": "The fastest way to go live; from then on there are two copies and nobody knows which is right."
+              "zh": "最快上線；從此有兩份，同事改他的、我改我的，沒有人知道哪一份才對。",
+              "en": "The fastest way to go live; from then on there are two copies, each edited separately, and nobody knows which is right."
             }
           },
           {
             "name": {
-              "zh": "進程內外掛：讀對方的宣告檔後直接 import",
-              "en": "In-process plugin: read their declaration file and import directly"
+              "zh": "進程內外掛：平台讀對方 repo 的宣告檔後直接 import",
+              "en": "In-process plugin: the platform reads the repo's declaration file and imports it directly"
             },
             "tradeoff": {
-              "zh": "簡單；但對方的相依要裝進平台的環境，程式跑在平台的進程裡。",
-              "en": "Simple; but their dependencies go into the platform's environment and their code runs inside the platform's process."
+              "zh": "不必複製貼上；但對方的相依要裝進平台的環境，程式跑在平台的進程裡，兩邊綁在一起。",
+              "en": "No copy-paste; but their dependencies go into the platform's environment and their code runs inside the platform's process, tying the two together."
             }
           },
           {
             "name": {
-              "zh": "子進程外掛：各自的虛擬環境，跨進程只走 JSON、標準輸出、環境變數與檔案",
-              "en": "Subprocess plugin: its own virtual environment; only JSON, stdout, environment variables and files cross the boundary"
+              "zh": "子進程外掛：對方的程式在自己的虛擬環境裡另開進程跑，跨進程只交換 JSON、標準輸出、環境變數與檔案",
+              "en": "Subprocess plugin: their code runs as a separate process in its own virtual environment; only JSON, stdout, environment variables and files cross the boundary"
             },
             "tradeoff": {
               "zh": "兩邊環境互不相干；代價是多一層協定、多開進程，而且不支援中途等人審核與平台的 SQL 介面。",
@@ -1721,12 +1727,12 @@
           }
         ],
         "decision": {
-          "zh": "前期交付日期太趕、SDK 也還沒做，我的取捨是先把同事的核心程式複製進平台、用進程內外掛接上，先把報表串起來；報表大約交付九成之後，再抽出 SDK，改成健康的外掛平台。目標一開始就是子進程模式：同事的程式在自己的虛擬環境裡跑，執行環境隔離，Python 版本與相依互不影響；跨進程只交換資料，理論上連 C# 的舊程式也接得上。對外只有一個零第三方相依的 SDK（13 種表單欄位建構式、契約、本機工具 init／check／describe／web／run_local），直接從平台本機的實作抽出來。原本想讓平台把物件實例（instance）直接傳給外掛，後來發現這樣會讓複雜度拉高，改成只認資料與閘門，讓環境、版本與執行真正解耦。換版要過三關，沒過就退回舊 commit。接入時由 AI coding agent 在同事 repo 的複本上做示範 commit，再開 PR 到他們的 repo，不代合。",
-          "en": "Early on the deadlines were tight and there was no SDK yet, so my trade-off was to copy the colleagues' core code into the platform and connect it as an in-process plugin, just to get the reports wired up; once about ninety percent of the reports were delivered, I extracted the SDK and turned this into a healthy plugin platform. The goal was subprocess mode from the start: colleagues' code runs in its own virtual environment, runtimes isolated, Python versions and dependencies independent; only data crosses the process boundary, so in principle even legacy C# could connect. The only outward surface is an SDK with zero third-party dependencies (13 form-field constructors, contracts, the local tools init / check / describe / web / run_local), extracted directly from the platform's own implementation. I first meant to have the platform pass object instances straight to plugins, found that it drove complexity up, and switched to recognising only data and gates, so environment, version and execution are truly decoupled. A version change must pass three checks or roll back to the old commit. For onboarding, an AI coding agent made demonstration commits on copies of the colleagues' repos, then PRs were opened in their repos and never merged on their behalf."
+          "zh": "這三個做法我依序都走過。前期交付日期太趕，能交給同事的 SDK 也還沒做出來，我先把同事的核心程式複製進平台，再改成進程內外掛，當成定好還債時間的技術債：報表交付到大約九成就回頭處理。還債時定案的是第三個做法，子進程模式：同事的程式在自己的虛擬環境裡另開一個進程跑，Python 版本與相依互不影響，跨進程只交換資料。對外只留一個零第三方相依的 SDK（平台交給同事的開發套件：13 種表單欄位、資料契約，以及本機工具 init／check／describe／web／run_local），直接從平台自己的實作抽出來；同事在自己的 repo 用它宣告表單，平台照宣告把表單畫出來。原本想讓平台把執行中的物件直接傳給外掛，做下去發現兩邊會綁死，改成只認資料與閘門。同事推新版要過四關檢查，沒過就退回舊版。接入時不直接改同事的 repo：由 AI coding agent 在複本上做示範 commit，再開 PR 到他們的 repo，不代合。切換前，新舊實作用同樣的參數並排跑、逐格比對一致，才把工作流改接過去。",
+          "en": "I went through all three approaches, in order. Early on the deadlines were tight and there was no SDK I could hand to colleagues, so I first copied their core code into the platform, then turned it into an in-process plugin, as technical debt with a repayment date: once the reports were about ninety percent delivered, go back and deal with it. What I settled on when repaying it was the third approach, subprocess mode: a colleague's code runs as a separate process in its own virtual environment, Python versions and dependencies independent, and only data crosses the process boundary. The only outward surface is an SDK with zero third-party dependencies (the development kit the platform hands to colleagues: 13 form-field types, data contracts, and the local tools init / check / describe / web / run_local), extracted directly from the platform's own implementation; colleagues declare their forms with it in their own repos and the platform draws the forms from the declarations. I first meant to have the platform pass live objects straight to plugins, found that it locked the two sides together, and switched to recognising only data and gates. A new version pushed by a colleague must pass four checks or the platform rolls back to the old one. Onboarding never edits a colleague's repo directly: AI coding agents made demonstration commits on copies, then PRs were opened in their repos and never merged on their behalf. Before switching, the old and new implementations ran side by side with the same parameters and had to match cell by cell; only then were the workflows rewired."
         },
         "consequences": {
-          "zh": "好處：\n・兩位同事的 4 個 repo 以子進程模式接上，環境互不影響。\n・接入做了 49 個示範 commit、18 筆 PR，內容都已進同事 repo 的主線。\n代價與已知限制：\n・不支援中途等人審核，也不能用平台的 SQL 介面。\n・換版閘門只有刻意弄壞一版的實測，沒有正式環境的攔截紀錄。",
-          "en": "Gains:\n・The two colleagues' 4 repos are connected in subprocess mode, their environments independent.\n・Onboarding took 49 demonstration commits and 18 PRs, whose content is all on the main line of the colleagues' repos.\nCosts and known limits:\n・No pausing for human review midway, and no access to the platform's SQL interface.\n・The version gate's only evidence is a deliberately broken version; there is no production record of catches."
+          "zh": "好處：\n・兩位同事的 4 個 repo 都以子進程模式接上，環境互不影響；演算法仍在他們自己的 repo。\n・接入做了 49 個示範 commit、18 筆 PR，內容都已進同事 repo 的主線。\n・六條報表工作流換線前，新舊逐格比對 0 格不同；換線後舊實作停用。\n代價與已知限制：\n・三個月換了三種接法，每換一次都要收前一種的轉接與文件。\n・子進程模式不支援中途停下來等人審核，也不能用平台的 SQL 介面；需要中途等人確認的那條報表流程還留在平台內建的版本。\n・換版檢查只有刻意弄壞一版的實測，沒有正式環境的攔截紀錄。\n・換版檢查看的是宣告、載入與名字，不是演算法算得對不對。",
+          "en": "Gains:\n・The two colleagues' 4 repos are all connected in subprocess mode, their environments independent; the algorithms remain in their own repos.\n・Onboarding took 49 demonstration commits and 18 PRs, whose content is all on the main line of the colleagues' repos.\n・Before six report workflows were switched, old and new were compared cell by cell with 0 cells different; after the switch the old implementation was retired.\nCosts and known limits:\n・Three ways of connecting in three months; at each change the previous one's adapters and documents had to be cleared away.\n・Subprocess mode cannot pause midway for human review and has no access to the platform's SQL interface; the one report flow that needs a person to confirm midway stays on the platform's built-in version.\n・The version check's only evidence is a deliberately broken version; there is no production record of catches.\n・The version check looks at declarations, loading and names, not at whether the algorithm is right."
         },
         "evidence": [
           {
@@ -1740,6 +1746,13 @@
             "label": {
               "zh": "私有文件：外部專案交接單（示範 commit、測試數、新舊報表比對）",
               "en": "Private document: the external-project handoff note (demonstration commits, test counts, old/new report comparison)"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "私有文件：12 月換線的比對紀錄（六條報表工作流逐格比對）",
+              "en": "Private document: the record of the December switch-over (cell-by-cell comparison of six report workflows)"
             },
             "url": null
           }
@@ -1814,8 +1827,8 @@
           "en": "Take the third approach. CLAUDE.md is the index and .claude/rules holds one document rule (this repo has no hooks, skills or subagent configuration); decision records are append-only, and an agent may draft but not put one into effect; spoken decisions are numbered and kept in the original words; each work package has a kickoff note and a handoff card, with 12 hard rules each carrying \"how to verify\"; lanes work in their own git worktrees and may only commit; a merge is rehearsed with merge-tree, merged back with --no-ff, followed by the whole validation and a gate tag, and only I do those."
         },
         "consequences": {
-          "zh": "結果（2026-12-11）：65 份決策紀錄（生效中 33）；99 支驗證腳本；黃金樣本 27 個套件 32 個案例；28 張交接卡；發版前的兩份獨立審查提出 51 項，修或處理 37 項。代價：合併與硬關卡只有一個人做；沒有 CI，驗證靠人記得跑；最近一次全套驗證在 Linux 沙盒裡 98 支有 23 支紅，原因都是環境，正式機同日沒有紀錄；文件會落後於程式。97% 是 commit 標記的比例，不是工作量或品質的指標。",
-          "en": "Results (2026-12-11): 65 decision records (33 in effect); 99 validation scripts; golden samples of 27 packages and 32 cases; 28 handoff cards; two independent pre-release reviews that raised 51 findings, 37 fixed or handled. Costs: one person does all merging and hard gates; no CI, so validation depends on someone remembering to run it; the latest full validation, in a Linux sandbox, had 23 red out of 98, all environmental, with no production record for that day; documents fall behind the code. 97% is a share of commit trailers, not a measure of work or quality."
+          "zh": "好處：\n・規矩與決定都留在版控裡：65 份決策紀錄（生效中 33）、28 張交接卡（2026-12-11 的數字）。\n・99 支驗證腳本；黃金樣本 27 個套件、32 個案例。\n・發版前的兩份獨立審查提出 51 項，修或處理了 37 項。\n代價與已知限制：\n・合併與硬關卡只有我一個人做。\n・沒有 CI，驗證靠人記得跑。\n・最近一次全套驗證在 Linux 沙盒裡跑，98 支有 23 支紅，原因都是環境；正式機同一天沒有紀錄。\n・文件會落後於程式。\n・97% 是 commit 標記的比例，不是工作量或品質的指標。",
+          "en": "Gains:\n・Rules and decisions stay in version control: 65 decision records (33 in effect) and 28 handoff cards (figures as of 2026-12-11).\n・99 validation scripts; golden samples of 27 packages and 32 cases.\n・Two independent pre-release reviews raised 51 findings, 37 of them fixed or handled.\nCosts and known limits:\n・One person, me, does all merging and hard gates.\n・No CI, so validation depends on someone remembering to run it.\n・The latest full validation ran in a Linux sandbox with 23 red out of 98, all environmental; there is no production record for that day.\n・Documents fall behind the code.\n・97% is a share of commit trailers, not a measure of work or quality."
         },
         "evidence": [
           {
@@ -3038,8 +3051,8 @@
         "en": "A rule is a tree: Composite, Strategy and injected Contexts"
       },
       "summary": {
-        "zh": "我把比對規則做成任意巢狀的 AND／OR 樹，葉子是「某兩欄用某演算法比、門檻多少」，資料用三種 Context 物件注入，走訪放在節點外面，另一棵舊的約束樹用 Adapter 包成一片葉。這一篇講我兩天內寫的兩個版本、為什麼不選一個遞迴函式或矩陣運算，以及現在回頭看的效率問題：iterrows、每一對重建 Context、短路遺失、節點有狀態所以每批要 pickle 整棵樹。",
-        "en": "I built matching rules as an arbitrarily nested AND/OR tree whose leaves say which two columns to compare with which algorithm at which threshold; data arrives through three kinds of Context object, traversal lives outside the nodes, and an older constraint tree is wrapped as one leaf by an Adapter. This post covers the two versions I wrote in two days, why I did not pick one recursive function or matrix operations, and the efficiency problems I see looking back: iterrows, contexts rebuilt per pair, the lost short-circuit, stateful nodes that force the whole tree to be pickled per batch."
+        "zh": "比對規則的想法像四則運算：我用一棵可以任意巢狀的 AND／OR 樹，把多個條件、多個欄位、多種比對方法組成一條規則，葉子是「某兩欄用某演算法比、門檻多少」。資料用三種 Context 物件注入，走訪放在節點外面，另一棵舊的約束樹用 Adapter 包成一片葉；平常跑無畫面模式，除錯時才開圖像化模式追每個節點。這一篇講我兩天內寫的兩個版本、為什麼不選一個遞迴函式或矩陣運算、8 月那輪優化，以及現在回頭看的效率問題：iterrows、每一對重建 Context、短路沒做回來、節點有狀態所以每批要 pickle 整棵樹。",
+        "en": "Matching rules work like arithmetic: I use an arbitrarily nested AND/OR tree to combine several conditions, columns and matching methods into one rule, whose leaves say which two columns to compare with which algorithm at which threshold. Data arrives through three kinds of Context object, traversal lives outside the nodes, and an older constraint tree is wrapped as one leaf by an Adapter; day to day it runs headless, and a visual mode follows each node when debugging. This post covers the two versions I wrote in two days, why I did not pick one recursive function or matrix operations, the August optimisation round, and the efficiency problems I see looking back: iterrows, contexts rebuilt per pair, a short-circuit never brought back, stateful nodes that force the whole tree to be pickled per batch."
       },
       "tags": ["design patterns", "Composite", "Strategy", "dependency injection", "string matching"],
       "refs": {
@@ -3048,48 +3061,48 @@
       },
       "adr": {
         "context": {
-          "zh": "使用者要在畫面上一層一層組出 AND／OR 的比對規則、存檔、載回，跑在幾十萬對資料上，還要看到每個節點為什麼是真；權控詞自帶的約束條件已經是另一棵二元樹。",
-          "en": "The user must assemble AND/OR matching rules level by level on screen, save and reload them, run them over hundreds of thousands of pairs, and see why each node is true; the constraints an authority term carries are already a separate binary tree."
+          "zh": "ACA 是我 2025 年在實驗室寫的桌面工具，把寫法不一的機構名稱對到標準名稱（權控）。一條比對規則像四則運算：把多個條件、多個欄位、多種比對方法用 AND／OR 組起來，例如「名稱相似度至少 0.97，而且國家相同」。使用者要在畫面上一層一層組出這種規則、存檔、載回，跑在幾十萬對資料上；主管還要求看得到每一個條件為什麼成立。權控表裡每個標準詞自帶的約束條件，本身已經是另一棵樹。",
+          "en": "ACA is a desktop tool I wrote in a lab in 2025 to map inconsistently written institution names onto standard names (authority control). A matching rule works like arithmetic: AND/OR combine several conditions, columns and matching methods, for example \"name similarity at least 0.97, and the same country\". The user must assemble such rules level by level on screen, save and reload them, and run them over hundreds of thousands of pairs; my supervisor also required that why each condition holds be visible. The constraints every standard term in the authority table carries are already a separate tree."
         },
         "options": [
           {
             "name": {
-              "zh": "一個遞迴函式：list 做 all／any，dict 查策略表算分數",
-              "en": "One recursive function: all/any over a list, a strategy-table lookup for a dict"
+              "zh": "一個遞迴函式：規則是巢狀 list 就對子項做 all／any，是 dict 就查策略表算分數",
+              "en": "One recursive function: all/any over a nested list, a strategy-table lookup for a dict"
             },
             "tradeoff": {
-              "zh": "二十行；少了節點保存結果、畫面元件一一對應、掛約束樹的位置。",
-              "en": "Twenty lines; lacks nodes that keep results, a one-to-one mapping to screen components, and a place to hang the constraint tree."
+              "zh": "二十行就寫得完；但少了三樣當時都是需求的東西：每個條件保存結果、畫面元件和條件一一對應、一個能掛約束樹的位置。",
+              "en": "Twenty lines; but it lacks three things that were all requirements: each condition keeping its result, a one-to-one mapping between screen components and conditions, and a place to hang the constraint tree."
             }
           },
           {
             "name": {
-              "zh": "Composite 加 Strategy 加 Context 注入，外部執行器後序走訪，約束樹用 Adapter 包成葉",
-              "en": "Composite plus Strategy plus injected Context, an external executor walking post-order, the constraint tree wrapped as a leaf by an Adapter"
+              "zh": "三個設計模式組成一棵規則樹（EntireCompareTree）：Composite（樹上每個節點 Node 是一個條件或一個邏輯閘，閘底下可以再掛節點）、Strategy（每種比對方法包成可替換的物件）、Context 注入（節點要的資料由外面打包送進去）；走訪交給節點外的執行器；約束樹用 Adapter（一層轉接的殼）整棵包成一片葉",
+              "en": "Three design patterns forming one rule tree (EntireCompareTree): Composite (each tree Node is a condition or a logic gate, and gates hold further nodes), Strategy (each matching method wrapped as a swappable object), Context injection (the data a node needs is packed and handed in from outside); an executor outside the nodes does the traversal; the constraint tree is wrapped whole as one leaf by an Adapter (a thin converting shell)"
             },
             "tradeoff": {
-              "zh": "每個節點是可以被畫、被查、被掛東西的物件；代價是每一對資料都要走一遍物件樹。",
+              "zh": "每個節點都是可以被畫、被查、被掛東西的物件；代價是每一對資料都要走一遍物件樹。",
               "en": "Every node is an object that can be drawn, queried and hung onto; the cost is that every pair of rows walks an object tree."
             }
           },
           {
             "name": {
-              "zh": "編譯成向量運算：每個葉算一個 N×M 分數矩陣，邏輯閘變成矩陣的 & 與 |",
-              "en": "Compile to vector operations: one N by M score matrix per leaf, logic gates as matrix & and |"
+              "zh": "編譯成向量運算：每個葉一次算出 N×M 的分數矩陣，邏輯閘變成矩陣的 & 與 |",
+              "en": "Compile to vector operations: one N by M score matrix per leaf at once, logic gates as matrix & and |"
             },
             "tradeoff": {
-              "zh": "快得多；當時沒想到，而且約束樹那片葉子要另外處理。",
-              "en": "Far faster; not thought of at the time, and the constraint-tree leaf needs separate handling."
+              "zh": "快得多；當時我沒想到這條路、還認定字串無法向量化，而且約束樹那片葉子要另外處理。",
+              "en": "Far faster; I did not think of it then and believed strings could not be vectorised, and the constraint-tree leaf needs separate handling."
             }
           }
         ],
         "decision": {
-          "zh": "2025-08-05 先寫了二元樹版本，08-07 整個重寫成第二種；2025-11-03 用一個約束樹葉節點加一個約束樹 Context 把約束樹掛進來；N×M 用 ProcessPool 每 5,000 列一批。",
-          "en": "A binary-tree version on 2025-08-05, rewritten wholesale as the second option on 08-07; the constraint tree hung in on 2025-11-03 through a constraint-tree leaf node plus a constraint-tree Context; N by M on a ProcessPool in batches of 5,000."
+          "zh": "2025-08-05 先寫了二元樹版本，兩天後整個重寫成第二種；平常跑不畫圖的無畫面模式，除錯時才開圖像化模式追每個節點；2025-11-03 用一個約束樹葉節點加一個約束樹 Context 把約束樹掛進來；全配對 N×M 用多行程平行，每 5,000 列一批。",
+          "en": "A binary-tree version on 2025-08-05, rewritten wholesale as the second option two days later; day to day a headless mode that draws nothing, with a visual mode to follow each node when debugging; the constraint tree hung in on 2025-11-03 through a constraint-tree leaf node plus a constraint-tree Context; all N by M pairs run across processes in batches of 5,000."
         },
         "consequences": {
-          "zh": "好處：規則任意巢狀、每個節點看得到結果、新增邏輯閘只改策略表。代價：UniversalIterator 用 iterrows 把整張表物件化；每一對重建三種 Context 走完整棵樹，2025-08-15 加的短路在後來的重寫中遺失；節點保存結果所以每批要 pickle 整棵樹；結果繞一圈 CSV；我在建樹的攤平那行懷疑效能、卻沒標真正每對都付的地方；兩種結果形狀靠 sdk_compat 墊片；2026-04 的十二個清理 commit 都寫著 nasty。現在會保留 JSON 與編輯器，把規則編譯成矩陣運算，節點不存狀態；倍數沒量過。",
-          "en": "Gains: rules nest freely, every node shows its result, a new logic gate only touches the strategy table. Costs: UniversalIterator objectifies the whole table with iterrows; every pair rebuilds three contexts and walks the whole tree, and the short-circuit added on 2025-08-15 was lost in a later rewrite; nodes keep results so the whole tree is pickled per batch; results detour through CSV; I doubted performance at the flattening line of build_tree and did not mark what every pair really pays; two result shapes are held together by the sdk_compat shim; the twelve clean-up commits of 2026-04 all say nasty. Today: keep the JSON and the editor, compile rules to matrix operations, stateless nodes; no factor measured."
+          "zh": "好處：\n・規則可以任意巢狀，新增一種比對方法或邏輯閘只改策略表。\n・每個節點看得到結果，除錯時開圖像化模式就能一步步追。\n・2025-08 那輪優化，2,000 × 100 對從 45.16 秒降到 1.95 秒（約 23 倍），幾乎都省在字串處理那一步。\n代價與已知限制：\n・大資料只快了 2.84 倍，原因我當時沒追下去。\n・每一對資料都重建 Context、走完整棵樹；8 月試過的短路會跳錯節點，當週取消，之後沒有做回來。\n・節點保存結果，每批都要把整棵樹序列化送到子行程；UniversalIterator 用 iterrows 把整張表逐列變成物件；結果還繞一圈 CSV。\n・跟同事用雜湊合併做的同一組完全相等比對，結果幾乎一樣，ACA 卻要 244.78 秒、對方不到一秒；ACA 一直沒有先用雜湊篩一輪。\n・樹的執行順序與 Context 注入都沒有測試。\n・現在重做會保留 JSON 與編輯器，把規則編譯成矩陣運算、節點不存狀態；能快幾倍還沒量過。",
+          "en": "Gains:\n・Rules nest freely; a new matching method or logic gate only touches the strategy table.\n・Every node shows its result, and the visual mode follows it step by step when debugging.\n・The 2025-08 optimisation round took 2,000 × 100 pairs from 45.16 seconds to 1.95 (about 23×), almost all of it in the string-processing step.\nCosts and known limits:\n・On large data it was only 2.84× faster; I did not chase the cause at the time.\n・Every pair rebuilds the Contexts and walks the whole tree; the short-circuit I tried in August skipped nodes wrongly, was cancelled that week and never came back.\n・Nodes keep results, so each batch serialises the whole tree to a child process; UniversalIterator turns the whole table into objects row by row with iterrows; results detour through a CSV.\n・On the same exact-equality matching a colleague did with a hash merge, results were nearly identical, but ACA took 244.78 seconds and the hash merge under one; ACA never added a hash pre-filter.\n・Execution order and Context injection have no tests.\n・Rebuilding today: keep the JSON and the editor, compile rules to matrix operations, stateless nodes; no speed-up measured yet."
         },
         "evidence": [
           {
@@ -3855,8 +3868,8 @@
           "en": "Take the fourth approach. A feature calls five methods that write events line by line into each job's own event file, and the web side reads the tail every 0.4 s and pushes it to the browser; everything about a job lives in its own folder, SQLite is only an index, and what accumulates across runs goes into the ledger. Code is in three layers, contract, feature and runtime, with one-way dependencies. Two hard limits: a handler must be a top-level, importable function (Windows starts processes with spawn); cancel is a flag the feature must check, and the worker reconciles once more at the exit. After a service restart the old worker finishes the job in hand before it ends."
         },
         "consequences": {
-          "zh": "好處：跨進程不用 broker、重啟不丟事件、可重播、觀察免費。代價：單機、SQLite 單寫入者、每個開著的分頁一個 tail、事件檔不輪替、取消要功能配合、spawn 的限制每個新人都會踩一次。多機、巨大事件檔的效能、重啟時排隊中的 job、閒置釋放的記憶體曲線都沒有驗過。",
-          "en": "Gains: no broker between processes, no events lost on restart, replay, observation for free. Costs: one machine, a single SQLite writer, one tail per open tab, no rotation of event files, cancellation that needs the feature's cooperation, a spawn limit every newcomer trips over once. Multi-machine, the performance of huge event files, queued jobs across a restart and the memory curve of idle release are all unverified."
+          "zh": "好處：\n・跨進程不用 broker。\n・服務重啟不丟事件，執行過程可以重播。\n・功能作者不必另外寫程式就有即時畫面。\n代價與已知限制：\n・單機；SQLite 一次只有一個寫入者。\n・每個開著的分頁各讀一次事件檔的檔尾；事件檔不輪替。\n・取消要功能配合。\n・spawn 的限制每個新人都會踩一次。\n・多機、巨大事件檔的效能、重啟時排隊中的 job、閒置釋放的記憶體曲線都沒有驗過。",
+          "en": "Gains:\n・No broker between processes.\n・No events lost on a restart, and a run can be replayed.\n・A feature author gets a live screen without writing extra code.\nCosts and known limits:\n・One machine; a single SQLite writer.\n・One tail of the event file per open tab; event files are never rotated.\n・Cancellation needs the feature to cooperate.\n・The spawn limit trips every newcomer once.\n・Multi-machine, the performance of huge event files, queued jobs across a restart and the memory curve of idle release are all unverified."
         }
       }
     },
@@ -3923,8 +3936,8 @@
           "en": "First close DELETE / DROP / TRUNCATE / ALTER to every role. The only database writer is \"SQL data entry\": a row passes eleven steps from file to database, among them a table whitelist, headers matching column names exactly, parameterisation, every row sorted into five piles, a trial write rolled back so a person can confirm the list, duplicate checks at three points, and hand-managed transactions; rows with bad data stop for a person and the same job runs another round; the mother is limited to db-editor and derived versions pin target, mode and key. The only file-server writer is \"NAS backup\": add only, never overwrite, delete or rename, verify the hash after writing, predict before running, an empty destination whitelist meaning nothing may be written, a red line if the account can delete, and zips checked from their directory before extraction. In December one table of \"where does this button write\" was added, governing only what the screen says."
         },
         "consequences": {
-          "zh": "好處：防線只有一份、每一列的去向講得出來、寫壞的檔不會被程式蓋掉、權限開太大會被講出來。代價：寫入慢、衍生版要人宣告（目前 4 份 JSON）、等待人工的 job 佔 job_id、備份區一寫就留著、白名單是設定檔字串，設錯整條路就關。NAS 備份新版還沒接真伺服器重測；兩支衍生版照 11 月紀錄還沒真寫過正式庫；交易手管只在一種驅動上驗過；審核迴圈平均幾輪沒有統計。",
-          "en": "Gains: one copy of the defences, every row's fate explainable, a bad file never overwritten by the program, an over-wide permission said out loud. Costs: slow writes, derived versions someone must declare (4 JSON files so far), awaiting-review jobs holding a job_id, anything written to the backup area staying there, whitelists as strings in a settings file that close the whole path when wrong. The new NAS backup has not been re-tested against the real server; two derived versions had not written to the production database as of the November record; manual transaction handling is verified on one driver; the average number of review rounds is not counted."
+          "zh": "好處：\n・防線只有一份。\n・每一列的去向講得出來。\n・寫壞的檔不會被程式蓋掉。\n・權限開太大會被講出來。\n代價與已知限制：\n・寫入慢。\n・衍生版要人宣告（目前 4 份 JSON）。\n・等待人工的 job 佔著 job_id；備份區一寫就留著。\n・白名單是設定檔裡的字串，設錯整條路就關。\n・NAS 備份新版還沒接真伺服器重測。\n・兩支衍生版照 11 月的紀錄還沒真寫過正式庫。\n・交易手管只在一種驅動上驗過；審核迴圈平均幾輪沒有統計。",
+          "en": "Gains:\n・One copy of the defences.\n・Every row's fate can be explained.\n・A bad file is never overwritten by the program.\n・An over-wide permission is said out loud.\nCosts and known limits:\n・Writes are slow.\n・Derived versions must be declared by someone (4 JSON files so far).\n・An awaiting-review job holds its job_id; anything written to the backup area stays there.\n・Whitelists are strings in a settings file; a wrong one closes the whole path.\n・The new NAS backup has not been re-tested against the real server.\n・Two derived versions had not written to the production database as of the November record.\n・Manual transaction handling is verified on one driver; the average number of review rounds is not counted."
         }
       }
     },
@@ -3938,8 +3951,8 @@
         "en": "Human review is a page of the platform: extract on the third case, six rulings, and a three-way merge for the Excel round trip"
       },
       "summary": {
-        "zh": "「③ 人工確認」曾有五份各寫各的，每份少一件。第三次案例才抽、只抽判與記不抽停；負責人裁了六題；Excel 來回走同一個 decide()，三方比對預設保留網頁。",
-        "en": "There were five hand-written \"③ human review\" pages, each missing one thing. Extracted on the third case, taking deciding and recording but not stopping; six rulings by the project lead; an Excel round trip through the same decide(), with a three-way merge that keeps the web by default."
+        "zh": "「③ 人工確認」曾有五份各寫各的，每份少一件。第三次案例才抽、只抽判與記不抽停；我裁了六題；Excel 來回走同一個 decide()，三方比對預設保留網頁。",
+        "en": "There were five hand-written \"③ human review\" pages, each missing one thing. Extracted on the third case, taking deciding and recording but not stopping; six rulings of mine; an Excel round trip through the same decide(), with a three-way merge that keeps the web by default."
       },
       "date": "2026-11-04",
       "updated": "2026-12-14",
@@ -3953,8 +3966,8 @@
       "series": { "id": "research-data-platform", "order": 7 },
       "adr": {
         "context": {
-          "zh": "每一條權控流程交出最終答案前都該有一次人工判讀（負責人原則）。審核頁要解決的事每一份都一樣（清單、進度、多人、收尾、權限、更正），五份手寫的各缺一件；2026-10-19 一份進度檔讀不出來被當成空的，洗掉所有人的進度。",
-          "en": "Every authority-control flow needs one round of human judgement before its final answer (the project lead's principle). Every review page has to solve the same things (list, progress, concurrency, finish, permissions, correction) and each of the five hand-written ones missed one; on 2026-10-19 an unreadable progress file was treated as empty and wiped everyone's progress."
+          "zh": "每一條權控流程交出最終答案前都該有一次人工判讀（我定的原則）。審核頁要解決的事每一份都一樣（清單、進度、多人、收尾、權限、更正），五份手寫的各缺一件；2026-10-19 一份進度檔讀不出來被當成空的，洗掉所有人的進度。",
+          "en": "Every authority-control flow needs one round of human judgement before its final answer (a principle I set). Every review page has to solve the same things (list, progress, concurrency, finish, permissions, correction) and each of the five hand-written ones missed one; on 2026-10-19 an unreadable progress file was treated as empty and wiped everyone's progress."
         },
         "options": [
           {
@@ -3983,12 +3996,12 @@
           }
         ],
         "decision": {
-          "zh": "2026-08-12 定三次法則，並在 SDK 先佔好保留位（只佔名字，呼叫會報錯）。2026-10-29 IHumanCheck 正式進 SDK：功能只寫三件事（列出待判清單、寫判定表、收尾）；三種決定加復原；進度檔一種形狀，讀不出來先備份再報錯，寫入原子、一個 job 一把鎖；多人同時判每筆即存；收尾限同角色或 root；刻意不動停點。2026-11-04 負責人裁六題：停點是功能宣告的開關、預設停；收尾三條路（直接產出、同一個 job 回 worker 跑完、先檢查）；逐列判與帶入舊 job 升進平台；同一條線有 job 在跑就拒絕；撤銷留歷史、算人判。11 月下旬加 Excel 匯出匯入，套用走跟網頁同一個 decide()，三方比對預設保留網頁。",
-          "en": "On 2026-08-12 the rule of three was set and a placeholder reserved in the SDK (it only holds a name and errors when called). On 2026-10-29 IHumanCheck became real in the SDK: a feature writes three things (list the items to decide, write the verdict table, finish); three decisions plus undo; one progress-file shape, backed up and failing loudly when unreadable, written atomically, one lock per job; several people deciding at once, saved per item; finish limited to the same role or root; stop semantics deliberately untouched. On 2026-11-04 the lead ruled six questions: the stop is a feature-declared switch defaulting to stop; three finish routes (produce directly, the same job back to the worker, check first); row-by-row decisions and carry-in from old jobs promoted into the platform; refuse while another job runs on the same line; retractions keep history and count as human. In late November an Excel export and import were added, applied through the same decide() as the web, with a three-way merge that keeps the web by default."
+          "zh": "8 月定三次法則，並在 SDK 先佔好保留位（只佔名字，呼叫會報錯）。10 月底 IHumanCheck 正式進 SDK：功能只寫三件事（列出待判清單、寫判定表、收尾）；三種決定加復原；進度檔一種形狀，讀不出來先備份再報錯，寫入原子、一個 job 一把鎖；多人同時判每筆即存；收尾限同角色或 root；刻意不動停點。11 月初我裁了六題：停點是功能宣告的開關、預設停；收尾三條路（直接產出、同一個 job 回 worker 跑完、先檢查）；逐列判與帶入舊 job 升進平台；同一條線有 job 在跑就拒絕；撤銷留歷史、算人判。11 月下旬加 Excel 匯出匯入，套用走跟網頁同一個 decide()，三方比對預設保留網頁。",
+          "en": "In August the rule of three was set and a placeholder reserved in the SDK (it only holds a name and errors when called). At the end of October IHumanCheck became real in the SDK: a feature writes three things (list the items to decide, write the verdict table, finish); three decisions plus undo; one progress-file shape, backed up and failing loudly when unreadable, written atomically, one lock per job; several people deciding at once, saved per item; finish limited to the same role or root; stop semantics deliberately untouched. In early November I ruled on six questions: the stop is a feature-declared switch defaulting to stop; three finish routes (produce directly, the same job back to the worker, check first); row-by-row decisions and carry-in from old jobs promoted into the platform; refuse while another job runs on the same line; retractions keep history and count as human. In late November an Excel export and import were added, applied through the same decide() as the web, with a three-way merge that keeps the web by default."
         },
         "consequences": {
-          "zh": "好處：新功能接 ③ 只寫三件事，八份重複的底層剩一份，10 支功能宣告了它。代價：三條收尾路並存、舊功能停點預設各不相同、Excel 與網頁同時用會有衝突要人看、第一個案例（唯讀原版）沒有接。多人同時判沒有真的兩個人跑過一整輪；撤銷在下一輪的處理只在一支上走過；三次法則的時機無法證明最優；Excel 來回實際用過幾次沒有紀錄。",
-          "en": "Gains: a new feature writes three things to get ③, eight duplicated foundations became one, 10 features declare it. Costs: three finish routes coexist, old features keep different stop defaults, Excel and the web used together produce conflicts for a person, the first case (the read-only original) is not connected. Two real people have never decided a whole round at once; retraction on the next round has been exercised on one feature; the timing of the rule of three cannot be proven optimal; actual use of the Excel round trip is not recorded."
+          "zh": "好處：\n・新功能接 ③ 只寫三件事。\n・八份重複的底層剩一份，10 支功能宣告了它。\n代價與已知限制：\n・三條收尾路並存；舊功能停點的預設各不相同。\n・Excel 與網頁同時用會有衝突，要人看。\n・第一個案例（唯讀原版）沒有接。\n・多人同時判沒有真的兩個人跑過一整輪。\n・撤銷在下一輪的處理只在一支功能上走過。\n・三次法則的時機無法證明最優；Excel 來回實際用過幾次沒有紀錄。",
+          "en": "Gains:\n・A new feature writes three things to get ③.\n・Eight duplicated foundations became one, and 10 features declare it.\nCosts and known limits:\n・Three finish routes coexist; old features keep different stop defaults.\n・Excel and the web used together produce conflicts a person must look at.\n・The first case (the read-only original) is not connected.\n・Two real people have never decided a whole round at once.\n・Retraction on the next round has been exercised on one feature only.\n・The timing of the rule of three cannot be proven optimal; actual use of the Excel round trip is not recorded."
         }
       }
     },
@@ -4002,8 +4015,8 @@
         "en": "Moving twenty-odd legacy programs without CI: two parity standards, differences with reasons, and a check count that may not drop"
       },
       "summary": {
-        "zh": "搬運的要求是「一個字不能動」，而沒有 CI、搬的人多是 agent。每支功能一份 parity.json，忠實與回歸兩種標準分開、逐格比沒有容差、已知差異必填理由、驗證的項數不能變少。32 個案例裡忠實只有 9 個，其餘只證明沒變。",
-        "en": "The requirement for the move was \"not one character may change\", with no CI and mostly agents doing the moving. One parity.json per feature, faithful and regression standards kept apart, cell-by-cell comparison with no tolerance, known differences with mandatory reasons, a check count that may not drop. Only 9 of 32 cases are faithful; the rest only show nothing changed."
+        "zh": "我對搬運的要求是「一個字不能動」，而沒有 CI、搬的人多是 agent。每支功能一份 parity.json，忠實與回歸兩種標準分開、逐格比沒有容差、已知差異必填理由、驗證的項數不能變少。32 個案例裡忠實只有 9 個，其餘只證明沒變。",
+        "en": "My requirement for the move was \"not one character may change\", with no CI and mostly agents doing the moving. One parity.json per feature, faithful and regression standards kept apart, cell-by-cell comparison with no tolerance, known differences with mandatory reasons, a check count that may not drop. Only 9 of 32 cases are faithful; the rest only show nothing changed."
       },
       "date": "2026-10-22",
       "updated": "2026-12-14",
@@ -4051,8 +4064,8 @@
           "en": "Decided on 2026-10-22: a samples/parity.json per feature, one case being \"these parameters and input files\" against \"this expected file, these columns, this sort\", run through the same local path as the platform. The standard is written on the case: faithful = the original system's real output, confirmed free of known bugs, which the freeze command cannot overwrite; regression = the feature's own output frozen on some day, stating the date and why faithful was impossible. Everything compared as strings, cell by cell, no tolerance; each known difference states which rows, what we get and why, and becoming equal on both sides is reported; anything that cannot run offline needs a reason. In November a scripted fake AI and a stand-in for human review were added, along with a single entry point and a baseline: the check count may not drop and green may not turn red."
         },
         "consequences": {
-          "zh": "好處：搬完有機器能逐格說「一樣」，差異都有理由，改驗證來變綠的路被堵住。代價：只證明沒變（忠實 9／32）、凍結要人判斷、oracle 難找、全套幾十分鐘、劇本 AI 測不到 prompt 品質。parity 抓到真回歸與誤報的次數沒有統計；忠實 oracle 未汙染是一人判斷；沒有在 CI 跑過；浮點產出還沒有案例。",
-          "en": "Gains: after a move a machine can say \"identical\" cell by cell, every difference has a reason, the road of changing the check to make it green is closed. Costs: it only proves unchanged (9 faithful of 32), freezing needs a human, oracles are hard to find, a full run takes tens of minutes, the scripted AI does not test prompt quality. Real regressions caught versus false alarms are not counted; the oracle's purity is one person's judgement; it has never run in CI; there is no floating-point case yet."
+          "zh": "好處：\n・搬完有機器能逐格說「一樣」。\n・差異都有理由。\n・「改驗證來變綠」的路被堵住。\n代價與已知限制：\n・只證明沒變（忠實 9／32）。\n・凍結要人判斷；oracle（當標準答案的舊輸出）難找。\n・全套要跑幾十分鐘。\n・照劇本回答的假 AI 測不到 prompt 品質。\n・parity 抓到真回歸與誤報的次數沒有統計。\n・忠實案例的舊輸出沒被汙染，是一個人的判斷。\n・沒有在 CI 跑過；浮點產出還沒有案例。",
+          "en": "Gains:\n・After a move a machine can say \"identical\" cell by cell.\n・Every difference has a reason.\n・The road of changing the check to make it green is closed.\nCosts and known limits:\n・It only proves unchanged (9 faithful of 32).\n・Freezing needs a human; oracles (old outputs used as the answer key) are hard to find.\n・A full run takes tens of minutes.\n・The scripted fake AI does not test prompt quality.\n・Real regressions caught versus false alarms are not counted.\n・That a faithful case's old output is uncontaminated is one person's judgement.\n・It has never run in CI; there is no floating-point case yet."
         }
       }
     },
