@@ -5,7 +5,7 @@
 - `data/activity.json`：GitHub 上的公開活動（機器產生，見「最近在做什麼」）
 - `data/posts.json`＋`posts/<id>.<lang>.md`：文章的清單與正文；`data/log.json`：手寫的日誌（見「主題、文章、日誌」）
 - `core/site.js`：讀內容、雙語、經歷、Gallery、開啟作品、預覽短片、捲動位置（沒有樣式）
-- `core/gallery.js`、`core/journey.js`、`core/preview.js`、`core/activity.js`、`core/posts.js`、`core/columns.js`、`core/log.js`、`core/topics.js`、`core/markdown.js`（程式碼上色在 `core/highlight.js`：TypeScript/JavaScript、Java、C#、C/C++、Python、Rust，其他語言不上色）、`core/games.js`、`core/travel.js`、`core/dev-mode.js`、`core/lightbox.js`（文章圖片燈箱：換張、按鍵、滑動、兩種尺寸；畫面在 `layout/lightbox.js`）：上面用到的純邏輯（不碰畫面，`node --test` 測得到）
+- `core/gallery.js`、`core/journey.js`、`core/preview.js`、`core/activity.js`、`core/posts.js`、`core/columns.js`、`core/log.js`、`core/topics.js`、`core/markdown.js`（程式碼上色在 `core/highlight.js`：TypeScript/JavaScript、Java、C#、C/C++、Python、Rust，其他語言不上色）、`core/games.js`、`core/travel.js`、`core/dev-mode.js`、`core/lightbox.js`（文章圖片燈箱：換張、按鍵、滑動、兩種尺寸，以及連續縮放與拖曳的計算——以一點為中心縮放、邊界夾取、雙指捏合、滾輪倍數、拖曳門檻、點兩下、手勢分流；畫面在 `layout/lightbox.js`）：上面用到的純邏輯（不碰畫面，`node --test` 測得到）
 - 根目錄的 `*.html`＋`layout/`：網站唯一的版面（2026-12-07 定案），只有畫面，內容一律從 core 拿；八種主題見下面「版面與主題」
 
 ```js
@@ -465,6 +465,7 @@ await site.postBody(post, { postUrl: id => `post.html?id=${id}` })
 
 - 卡片上的文字（背景、選項的取捨、決定、後果）可以在字串裡用 `\n` 分行（2026-12-15）：一行畫成一段，行首的短標籤（中文到全形「：」最多 16 字，英文到「: 」最多 40 字、標籤裡不能有句讀）畫成粗體、自己一行，內容在下一行，例如 `"好處：…\n代價與已知限制：…"`、`"Benefits: …\nCosts and known limits: …"`。沒有 `\n` 的照原樣整段顯示。判斷在 `core/posts.js` 的 `adrLines`，畫面在 `layout/chapters/posts.js` 的 `adrCard`；`check-site` 本來就不擋 `\n`。
 - 文章正文裡的圖片點了會在燈箱裡放大（`layout/lightbox.js`，邏輯在 `core/lightbox.js`）：`[![說明](圖.svg)](圖.svg)` 這種連到圖本身的寫法與沒有連結的圖都會接上，連到別的頁面的圖片連結維持原本的連結；說明文字（alt）就是燈箱下方的圖說，所以 alt 要寫成一句完整的說明。
+- 燈箱裡的操作（2026-12-15 第二版）：滾輪（觸控板雙指捏合也是）以游標為中心連續縮放，範圍從「適應視窗」到適應視窗的 8 倍或原圖像素的 4 倍（取大的）；放大後按住拖曳移動，圖的邊不會被拖離框的邊；點一下（或點兩下，只算一次）在「適應視窗」與「放大到點的那一點」之間切換；手機上兩指捏合縮放、放大後單指拖曳，只有在適應視窗時單指左右滑才換張；鍵盤 + ／ = 放大、－ 縮小、0 回適應視窗，放大時方向鍵改成移動，適應視窗時 ← → 照舊換張；換張一律回到適應視窗。工具列的百分比（適應視窗＝100%）按一下回適應視窗，窄螢幕上它和「放大」輪流出現。移動到超過 5 像素就算拖曳，放開時不會被當成點圖或點背景。手勢中用 transform 移動，停下來才把寬高設成新的倍率，所以向量圖放大後仍然清楚。
 - 有 `adr` 時，文章頁在正文前畫一張「決策摘要（ADR）」卡；正文負責推理過程，建議段落：問題、比較過的選項、決定與理由、後果、還沒驗證的（哪些量過、哪些是推測）。
 - 背景、選項（至少兩個）、決定、後果缺一個，或文字少了一種語言，`check-site` 會擋；不認得的欄位也會擋。只有 `research` 能寫 `adr`。
 - core 的 `post.adr` 是 `{ context, options: [{ name, tradeoff }], decision, consequences, evidence: [{ label, url }] }` 或 `null`；不完整的不畫半張卡。

@@ -819,21 +819,29 @@ a.post-card:hover .post-title { color: var(--acc-t); }
 @media (hover: none) { .zoom-hint span { display: none !important; } }
 .lightbox .lb-bar { flex-wrap: wrap; }
 .lb-count { font-weight: 700; font-size: 13.5px; white-space: nowrap; }
-.lb-keys { margin-right: auto; font-size: 12.5px; color: var(--mute); }
+.lb-keys { flex: 1 1 0; min-width: 0; margin-right: auto; font-size: 12.5px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* a long hint is cut short (full text in its title), the buttons stay on one row */
 .lb-zoom { border: 0; cursor: pointer; font-family: inherit; }
 .lb-close { width: 36px; padding: 0; display: inline-grid; place-items: center; }
 .lightbox svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .lb-figure { flex: 1; min-height: 0; margin: 0; display: flex; flex-direction: column; }
 .lb-view { position: relative; flex: 1; min-height: 0; }
-.lb-stage { position: absolute; inset: 0; display: flex; overflow: auto; padding: 16px 64px; overscroll-behavior: contain; }
-.lb-img { flex: none; margin: auto; max-width: none; border-radius: var(--r-sm); user-select: none; -webkit-user-drag: none; }
-.lb-img.lb-auto { max-width: 100%; max-height: 100%; }
+/* zoom and pan (layout/lightbox.js): the stage clips, the picture sits at its top-left corner and is moved with a transform (translate + scale);
+   touch-action: none hands every finger on the stage to the script, so the browser neither scrolls the page nor zooms it. The padding is only
+   for the fitted size (clear of the ‹ › buttons); a zoomed picture uses the whole stage. */
+.lb-stage { position: absolute; inset: 0; display: flex; overflow: hidden; padding: 16px 64px; overscroll-behavior: contain; touch-action: none; }
+.lb-img { position: absolute; left: 0; top: 0; flex: none; margin: 0; max-width: none; transform-origin: 0 0; border-radius: var(--r-sm); user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
+.lb-img.lb-auto { position: static; margin: auto; max-width: 100%; max-height: 100%; transform: none; }
 .lb-img.can-zoom { cursor: zoom-in; }
-.lightbox.is-zoomed .lb-img { cursor: zoom-out; }
+.lightbox.is-zoomed .lb-stage, .lightbox.is-zoomed .lb-img { cursor: grab; }
+.lightbox.is-panning .lb-stage, .lightbox.is-panning .lb-img { cursor: grabbing; }
+.lightbox.is-moving .lb-img { will-change: transform; }
+@media (prefers-reduced-motion: no-preference) { .lb-img.lb-anim { transition: transform .2s ease-out; } }
+.lb-pct { border: 0; cursor: pointer; font-family: inherit; font-variant-numeric: tabular-nums; min-width: 64px; justify-content: center; }
+.lb-pct:disabled { cursor: default; opacity: .6; }
 .lb-nav { position: absolute; top: 50%; translate: 0 -50%; width: 44px; height: 44px; border: 0; border-radius: 999px; display: grid; place-items: center; cursor: pointer;
   background: color-mix(in srgb, var(--tile) 88%, transparent); color: var(--ink); box-shadow: 0 2px 10px rgb(0 0 0 / .22); }
 .lb-nav:hover { background: var(--inv); color: var(--on-inv); }
-.lb-nav:focus-visible, .lb-close:focus-visible, .lb-zoom:focus-visible, .lb-orig:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.lb-nav:focus-visible, .lb-close:focus-visible, .lb-zoom:focus-visible, .lb-pct:focus-visible, .lb-orig:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .lb-prev { left: 10px; } .lb-next { right: 10px; }
 .lb-cap { flex: none; max-height: 28%; overflow: auto; margin: 0; padding: 10px 20px 14px; font-size: 14px; line-height: 1.6; color: var(--mute); text-align: center; border-top: 1px solid var(--line); }
 /* the same dark-theme flip as in the text for drawings made dark-on-transparent */
@@ -844,6 +852,7 @@ a.post-card:hover .post-title { color: var(--acc-t); }
   .lb-keys { display: none; }
   .lb-count { margin-right: auto; }
   .lb-stage { padding: 8px; }
+  .lb-pct:disabled, .lightbox.is-zoomed .lb-zoom { display: none; }   /* one button on a phone: 放大 at fit, the % (back to fit) while zoomed */
   .lb-nav { top: auto; bottom: 10px; translate: none; width: 40px; height: 40px; }
   .lb-cap { font-size: 13px; padding: 8px 14px 12px; }
 }
