@@ -1,6 +1,6 @@
 A few months after the platform went live, every feature on it was still written on my side. But two colleagues each wrote and maintained their own report and query programs, with their own repos, their own Python environments and dependencies unlike the platform's. Their code had to come onto the platform, and I did not want to move it in.
 
-This post covers three things: the SDK that is the platform's outward surface, how a colleague's repo becomes a form on the platform, and how I actually got them connected. One term first: "plugin" here means this platform's own mechanism (fetching an external repo with git and running it as a platform feature); it has nothing to do with Claude Code plugins. The result first: the two colleagues' four projects are registered on the platform, and reports run side by side in the old and new versions agree; but the colleague versions of the workflows have not been switched to production, and the 18 PRs opened in their repos were still unmerged when this was written.
+This post covers three things: the SDK that is the platform's outward surface, how a colleague's repo becomes a form on the platform, and how I actually got them connected. One term first: "plugin" here is this platform's own mechanism for mounting an outside program and running it (fetching an external repo with git and running it as a platform feature). To me it has much in common with today's agent architectures and cloud services: in each, the platform defines the interface and different programs come in carrying their own environments, getting the work done inside one runtime's scheduling and screens.
 
 Background for anyone who has not read the earlier posts: this is the internal platform I built as a research assistant in a lab at National Taiwan University, on one machine with no CI, much of the code written by AI coding agents and the rules and acceptance mine. The first two posts covered [workflows](post:col-dp-1-workflow) that hand off files and the [contract gate](post:col-dp-2-contract-gate) on each input port.
 
@@ -9,27 +9,25 @@ Background for anyone who has not read the earlier posts: this is the internal p
 The programs to be connected had four properties:
 
 - The algorithms were written and maintained by colleagues, who know better than I do why they compute the way they do.
-- Their dependencies differ from the platform's, and the Python version is not guaranteed to match.
-- They need to run on their own machines first, without coming to me for a deployment after every changed line.
-- The platform must not break because of someone else's push.
+- Sooner or later their dependencies will differ from the platform's, and the Python version is not guaranteed to match. So room for that had to be left from the start, before the runtime or the dependencies became the thing everything got stuck on.
+- They need to run on their own machines first, without coming to me for a deployment after every changed line. So the SDK has to simulate the platform's runtime locally and draw the form too, letting them see roughly what it will look like on the platform.
+- The platform must not break because of someone else's push. So once new code (tst-code) is deployed, there has to be a way to check that the package is complete and actually runs.
 
 ## What was mine to decide
 
-| Approach | Cost |
-|:--|:--|
-| Copy the code into the platform repo | From that moment there are two copies; the colleague edits theirs, I edit mine, and nobody knows which is right |
-| In-process plugin: the platform reads the repo's declaration file and imports it | Their dependencies must be installed into the platform's environment, and their code runs inside the platform's process |
-| Subprocess plugin: their code runs in its own virtual environment, and only JSON and stdout cross the process boundary | One more protocol, one more process; stopping midway for human review is not possible |
+| Approach | Cost | My view |
+|:--|:--|:--|
+| Copy the code into the platform repo | From that moment there are two copies; the colleague edits theirs, I edit mine, and nobody knows which is right | A bad approach, but early on I chose this trade-off on purpose, as controlled technical debt that let me deliver in the short term ([how I think about and control technical debt](post:tech-debt-deliberate)). |
+| In-process plugin: the platform reads the repo's declaration file and imports it | Their dependencies must be installed into the platform's environment, and their code runs inside the platform's process | Importing directly ties the platform to the external project; not a clean split. As with the row above, it was controlled technical debt I took on early, on purpose. |
+| Subprocess plugin: their code runs in its own virtual environment, and only JSON and stdout cross the process boundary | One more protocol, one more process; stopping midway for human review is hard | The approach I consider ideal: platform and outside code decoupled as cleanly as they can be. This is how pyDMS (this platform) connects colleagues' repos today, but at the start it was too far off for a small lab like ours. |
 
-The platform had the second first. For colleagues' repos I chose the third, decided in late November of that year; two days later it could be managed from the web: a platform admin pastes a repo URL, and it is checked before download, update, reinstall, disable or remove, with no shell on the host.
-
-Mine: the SDK's zero dependencies, the four things allowed on the subprocess boundary, the three checks of the version gate, the rule sheet for colleagues. Outside my scope: how the algorithms compute belongs to the colleagues, and I never changed a line; when their repos merge my PRs is their call; the SDK internals, the subprocess shell and the admin page were mostly implemented by agents.
+I will not repeat the details of the first two here and go straight to the third: what it took, and how in the end a colleague only has to paste their repo's URL on the platform to use their code there directly.
 
 ## What I did
 
 ### One: a single zero-dependency SDK as the only outward surface
 
-The platform's outward surface is one SDK whose dependency list is empty, and stays empty: a validation script walks every import with an AST and allows only the standard library. The reason is practical. The SDK gets installed into colleagues' environments and must not fight the packages already there.
+The platform's outward surface is one SDK. It uses only Python's standard library; its third-party dependency list is empty, and that is a hard rule: a validation script walks every import with an AST (the syntax tree, which lists every import without running the code) and allows only the standard library. The reason is practical. The SDK gets installed into colleagues' environments and must not fight the packages already there, so a clean base matters.
 
 The SDK holds three kinds of thing. First, 13 constructors for declaring forms, from file and text to table. The colleague declares the inputs and the platform draws the form; out of the same declaration grow a pre-check that says before the button is pressed "here is what will happen if you run it this way", and the "⓪ reference" tab. Second, the contracts of [the previous post](post:col-dp-2-contract-gate). Third, local tools for colleagues:
 
@@ -43,13 +41,13 @@ The SDK holds three kinds of thing. First, 13 constructors for declaring forms, 
 
 Local console, local web page and platform share one lifecycle function. What a colleague sees on their own machine is what will happen on the platform.
 
-![A form grown from a declaration: cards, a grid, conditional display, and the sheets and columns listed automatically next to the file field](assets/posts/col-dp-3-plugin-sdk/form-from-declaration.webp)
+![A form grown from a declaration: single-line text, multi-line text, number, dropdown, checkbox and file upload, each with a note underneath](assets/posts/col-dp-3-plugin-sdk/form-from-declaration.webp)
 
-*The ① setup tab of one feature. Not one line of front-end code; the whole form grows from the SDK declaration, and once a file is chosen the sheet and column dropdowns fill themselves.*
+*The ① setup tab of the example feature that demonstrates "every input type". Not one line of front-end code; the whole form grows from the SDK declaration, down to the note under each field.*
 
-![The ⓪ reference tab: file specifications, what each step does, the flow chart](assets/posts/col-dp-3-plugin-sdk/reference-page.webp)
+![The ⓪ reference tab: five steps of "roughly what will happen" and a table of "the defaults and why"](assets/posts/col-dp-3-plugin-sdk/reference-page.webp)
 
-*The "⓪ reference" tab of the same feature. Declaring a `Reference` produces this page; the author writes no separate manual, and there are no two copies to drift apart.*
+*The "⓪ reference" tab of another feature: roughly what will happen if you run it this way, and why each default is what it is. Declaring a `Reference` produces this page; the author writes no separate manual, and there are no two copies to drift apart.*
 
 What a colleague hands over is often not one program but a main program plus a few small ones that run before or after: merge the earlier half-years first in October, top up the integration codes in this period's database before producing a report. I did not wrap each as its own feature, and I did not add nodes to the workflow. The approach is companion steps: declared on the main feature, run in order inside the same job, each followed by a check, and if the check fails the main program does not run; the form offers "run only this step"; a step that writes the database must pass the write permission. To the colleague, their small program is still their small program, with one more line of declaration.
 
@@ -72,9 +70,9 @@ Only four things cross the process boundary: JSON, stdout, environment variables
 
 After a colleague pushes a new version, the platform does not switch to it directly. The version gate has three checks: run `check` in their environment; read `describe` and confirm the declaration is readable and the feature id collides with nobody; for the few whose forms are hand-written on the platform side, compare the signatures of the colleague's functions. Only when all three pass is the declaration cache updated, and the new form appears after a restart. If any check fails, the platform rolls back to the old commit and writes a ticket saying where it got stuck. The test server updates automatically; production only fetches and never switches on its own.
 
-![Diagnostics on the external-project admin page: check a URL before adding, the project list, and for each problem what was seen, whose it is and the next step](assets/posts/col-dp-3-plugin-sdk/plugin-diagnostics.webp)
+![Background checks on the platform admin page: one row each for the platform and every external project, with version, last check time and pass or fail](assets/posts/col-dp-3-plugin-sdk/background-check.webp)
 
-*Diagnostics on the external-project admin page. The two projects shown are fictional demonstrations not downloaded in the screenshot environment, so both read "broken"; the point is that every problem is written as "what was seen, whose it is, the next step".*
+*The background checks under "is anything broken right now" on the platform admin page: checks that run in the background after an external project changes version, one row each for the platform and every external project, saying whether it passed; a project that fails has its features held back. Colleagues' repo names are replaced with code names.*
 
 ### Three: how I actually connected the colleagues
 
@@ -92,25 +90,21 @@ The rules that mattered:
 - Say so before changing a seam: function names, parameter names, output file names, sheet names, form keys, feature ids. A seam table is kept in the README.
 - Real data never enters the repo.
 
-Round two: pushing the SDK. Each repo was split into a few small PRs: rules, the SDK wheel, form declarations, seam documentation, small fixes. The PRs were opened in their repos, I did not merge on their behalf, and when to merge is their decision; 18 in total. The rule sheet for colleagues has 21 rules, each with "what happens if broken, how to fix".
+Round two: pushing the SDK. Each repo was split into a few small PRs: rules, the SDK wheel, form declarations, seam documentation, small fixes. The PRs were opened in their repos, I did not merge on their behalf, and when to merge is their decision; 18 in total. Their content is now all on the main line of the colleagues' repos, and the platform follows that main line. The rule sheet for colleagues has 21 rules, each with "what happens if broken, how to fix".
 
 ## How far it is verified
 
-- Old and new side by side: old and new versions ran in parallel on the same parameters, 4 and 6 reports of two kinds, with identical numbers.
-- The platform's external-project registry has 6 entries: 4 subprocess mode with declarative forms, which are the two colleagues' four repos of the title, plus 1 in-process library and 1 disabled (counted from the registry file). The deployment rehearsal record lists 14 declarative features usable (the document's own figure, not rerun).
+- The platform has the two colleagues' 4 repos registered, all running in subprocess mode, their forms grown from their own SDK declarations. The deployment rehearsal record lists 14 declarative features usable (the document's own figure, not rerun).
 - The handoff note of the time: the three repos' own tests at 85, 68 and 45 items, a 54-item smoke test that touches no database; the platform's full validation at 74 scripts green (plus 1 that was already red and unrelated), 7 workflows building.
 - The SDK's zero dependencies are guarded by the AST import scan; on the platform side another 22-item validation guards "what is used is the installed copy": version sufficient, source not the repo tree, the platform's `ctx` satisfying the SDK interface, all 149 names the platform imports present in the installed SDK.
 - Before the SDK 0.14.0 release it went through two independent reviews; the outcome is in [one person, many agents](post:col-dp-4-ai-lanes).
-- Not verified: the version gate's only evidence is my own record of deliberately breaking a version; there is no count of production interceptions. Whether the colleagues have applied the demonstration commits and rotated the passwords is not confirmed in the handoff documents, and I will not claim it for them. The cost of one extra process start was not measured. There are only two colleagues; whether this approach is too heavy for ten, I do not know.
+- Not verified: the version gate's only evidence is my own record of deliberately breaking a version; there is no count of production interceptions. The cost of one extra process start was not measured. There are only two colleagues; whether this approach is too heavy for ten, I do not know.
 
 ## Costs and what is not done
 
 - Subprocess mode does not support "stop midway and wait for review", nor the platform's SQL interface.
 - Every read of a declaration spawns another process.
-- The workflows using colleagues' repo versions coexist as copies alongside the originals; nothing has been switched over.
-- The decision record for subprocess mode still says "proposal" in its status while the registry already uses it; the documentation lags the code.
-- The 18 PRs were not yet merged when the documents were written.
-- The gate looks at declarations and loading, not at algorithm results; correctness rests on the side-by-side runs.
+- The gate looks at declarations and loading, not at algorithm results; whether the algorithm is right is still for the colleagues' own tests to show.
 
 ## Next
 
