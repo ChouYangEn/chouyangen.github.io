@@ -1676,8 +1676,8 @@
         "en": "A platform, a zero-dependency SDK, and four repos from two colleagues"
       },
       "summary": {
-        "zh": "對外只有一個零相依的 SDK，同事的程式在自己的進程裡跑，換版要過三關。我用示範 commit 與小 PR 把兩位同事的四個 repo 接上來，新舊報表數字一致；同事版的工作流還沒切換，PR 在寫成時也還沒合。",
-        "en": "One zero-dependency SDK as the only outward surface, colleagues' code running in its own process, a three-check gate on every version change. I connected two colleagues' four repos with demonstration commits and small PRs, and old and new reports agree; the colleague versions of the workflows are not switched over yet, and the PRs were unmerged when this was written."
+        "zh": "對外只有一個零相依的 SDK，同事的程式在自己的進程裡跑，換版要過三關。我用示範 commit 與小 PR，把兩位同事的四個 repo 以子進程模式接上平台；演算法留在他們自己的 repo，平台直接跟著主線走。",
+        "en": "One zero-dependency SDK as the only outward surface, colleagues' code running in its own process, a three-check gate on every version change. With demonstration commits and small PRs I connected two colleagues' four repos in subprocess mode; the algorithms stay in their own repos, and the platform follows their main line."
       },
       "date": "2026-11-25",
       "updated": "2026-12-14",
@@ -1688,8 +1688,8 @@
       "series": { "id": "research-data-platform", "order": 3 },
       "adr": {
         "context": {
-          "zh": "兩位同事各自維護報表、查詢、報表數據生成程式，相依與 Python 環境跟平台不同。他們要能在自己的電腦上先跑、先驗；平台自然不能因為別人的一次更新壞掉；演算法的擁有者要留在原作者。希望可以讓未來工程師透過編寫外掛程式，並在平台端掛載的機制，來完成功能擴充與任務切分。",
-          "en": "Two colleagues each maintain reporting and query programs whose dependencies and Python environments differ from the platform's. They need to run and verify on their own machines first; the platform must not break on someone else's push; ownership of the algorithms should stay with their authors. \"Plugin\" here is the platform's own mechanism, not a Claude Code plugin."
+          "zh": "兩位同事各自維護報表、查詢與報表數據生成程式，相依套件與 Python 環境都跟平台不同。他們要能在自己的電腦上先跑、先驗；平台不能因為別人的一次更新就壞掉；演算法要留在原作者手上。我也希望未來的工程師能用寫外掛、由平台掛載的方式，來擴充功能、切分工作。",
+          "en": "Two colleagues each maintain report, query and report-data programs whose dependencies and Python environments differ from the platform's. They need to run and verify on their own machines first; the platform must not break on someone else's update; the algorithms stay with their authors. I also wanted future engineers to extend features and split up work by writing plugins the platform mounts."
         },
         "options": [
           {
@@ -1721,18 +1721,18 @@
           }
         ],
         "decision": {
-          "zh": "其實這邊前期為了應付太匆忙的交付日期，加上 SDK 尚未開發出來。我的 trade off 是先接受`由我先 copy 進同事repo並透過 claude 改寫成平台版本`先達到串起來，並在所有報表交付完成90%以後，我重新提取 SDK 做到 健康的 plugin 平台移植。而我當初期許最終的結果就是，思考如何透過 SDK 掛載同事的 repo 以子進程模式執行(runtime隔離、python版本與dependency不受影響、C# legacy 也可以運作接上去)。對外只有一個零第三方相依的 SDK（13 種表單欄位建構式、契約、本機工具 init／check／describe／web／run_local），直接由本機平台實作抽取出來的抽象。原本打算讓平台可以直接傳遞 instance 來給 plugin 使用，但後來發現者樣會讓複雜度提高之後，改成由我前面補充的 runtime隔離、只認資料與gate，做到真正的環境版本與運行解耦。",
-          "en": "Colleagues' repos use subprocess mode. The only outward surface is an SDK with zero third-party dependencies (13 form-field constructors, contracts, and the local tools init / check / describe / web / run_local); local runs and the platform share one lifecycle function. A version change must pass three checks (check in their environment, describe plus id collision, hand-written front-end signature) or be reverted to the old commit with a ticket. Onboarding never edits their algorithms: rules are first passed on as demonstration commits on copies, then as small PRs opened in their repos and not merged on their behalf."
+          "zh": "前期交付日期太趕、SDK 也還沒做，我的取捨是先把同事的核心程式複製進平台、用進程內外掛接上，先把報表串起來；報表大約交付九成之後，再抽出 SDK，改成健康的外掛平台。目標一開始就是子進程模式：同事的程式在自己的虛擬環境裡跑，執行環境隔離，Python 版本與相依互不影響；跨進程只交換資料，理論上連 C# 的舊程式也接得上。對外只有一個零第三方相依的 SDK（13 種表單欄位建構式、契約、本機工具 init／check／describe／web／run_local），直接從平台本機的實作抽出來。原本想讓平台把物件實例（instance）直接傳給外掛，後來發現這樣會讓複雜度拉高，改成只認資料與閘門，讓環境、版本與執行真正解耦。換版要過三關，沒過就退回舊 commit。接入時由 AI coding agent 在同事 repo 的複本上做示範 commit，再開 PR 到他們的 repo，不代合。",
+          "en": "Early on the deadlines were tight and there was no SDK yet, so my trade-off was to copy the colleagues' core code into the platform and connect it as an in-process plugin, just to get the reports wired up; once about ninety percent of the reports were delivered, I extracted the SDK and turned this into a healthy plugin platform. The goal was subprocess mode from the start: colleagues' code runs in its own virtual environment, runtimes isolated, Python versions and dependencies independent; only data crosses the process boundary, so in principle even legacy C# could connect. The only outward surface is an SDK with zero third-party dependencies (13 form-field constructors, contracts, the local tools init / check / describe / web / run_local), extracted directly from the platform's own implementation. I first meant to have the platform pass object instances straight to plugins, found that it drove complexity up, and switched to recognising only data and gates, so environment, version and execution are truly decoupled. A version change must pass three checks or roll back to the old commit. For onboarding, an AI coding agent made demonstration commits on copies of the colleagues' repos, then PRs were opened in their repos and never merged on their behalf."
         },
         "consequences": {
-          "zh": "結果：2 位同事的 4 個專案以子進程模式登記，新舊報表各 4 份與 6 份數字一致；過程中做了 49 個示範 commit、開了 18 筆接入 PR。代價與未完成：新舊前端與工作流副本並存、尚未切換；文件寫成時 PR 未合；換版閘門只有刻意弄壞一版的實測，沒有正式環境的攔截紀錄；同事是否已套回示範 commit 未確認。",
-          "en": "Results: 4 projects from 2 colleagues registered in subprocess mode, with old and new reports matching for 4 and 6 reports; along the way, 49 demonstration commits and 18 onboarding PRs. Costs and unfinished parts: old and new front ends and workflow copies coexist and nothing is cut over; the PRs were unmerged when the documents were written; the version gate has only a deliberately-broken-version test and no production record; whether colleagues applied the demonstration commits is unconfirmed."
+          "zh": "好處：\n・兩位同事的 4 個 repo 以子進程模式接上，環境互不影響。\n・接入做了 49 個示範 commit、18 筆 PR，內容都已進同事 repo 的主線。\n代價與已知限制：\n・不支援中途等人審核，也不能用平台的 SQL 介面。\n・換版閘門只有刻意弄壞一版的實測，沒有正式環境的攔截紀錄。",
+          "en": "Gains:\n・The two colleagues' 4 repos are connected in subprocess mode, their environments independent.\n・Onboarding took 49 demonstration commits and 18 PRs, whose content is all on the main line of the colleagues' repos.\nCosts and known limits:\n・No pausing for human review midway, and no access to the platform's SQL interface.\n・The version gate's only evidence is a deliberately broken version; there is no production record of catches."
         },
         "evidence": [
           {
             "label": {
-              "zh": "repo 內（私有）：外部專案登記檔（6 筆）與接入 PR 清單（18 筆）",
-              "en": "In the repo (private): the external-project registry (6 entries) and the onboarding PR list (18)"
+              "zh": "repo 內（私有）：外部專案登記檔與接入 PR 清單（18 筆）",
+              "en": "In the repo (private): the external-project registry and the onboarding PR list (18)"
             },
             "url": null
           },
