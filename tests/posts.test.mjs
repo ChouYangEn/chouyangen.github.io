@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPosts, filterPosts, bodyFile, bilingual, yearsOf, buildAdr, isPublicPost, postsFor } from '../core/posts.js';
+import { buildPosts, filterPosts, bodyFile, bilingual, yearsOf, buildAdr, isPublicPost, postsFor, adrLines } from '../core/posts.js';
 import { buildLog, ownerEntries, buildCategories, pageWeeks, PAGE_SIZE, foldMonths, collapseCommits } from '../core/log.js';
 import { buildTopics } from '../core/topics.js';
 import { buildActivity } from '../core/activity.js';
@@ -202,4 +202,22 @@ test('posts by viewer: a visitor gets only posts marked reviewed: true (never sa
   const published = viewer => filterPosts(postsFor(posts, viewer), { status: 'published' }).length;
   assert.equal(published('visitor'), 1);
   assert.equal(published('developer'), 4);
+});
+
+test('ADR text with "\\n": one line each, a short leading label split off; without "\\n" it stays one piece (older data unchanged)', () => {
+  assert.equal(adrLines('好處：不開 port。代價：請求沒有前向保密。'), null, 'no line break: drawn as written');
+  assert.equal(adrLines(null), null);
+  assert.deepEqual(adrLines('好處：不開 port、管理頁沒有對外路徑。\n代價與已知限制：請求沒有前向保密；解密端看得到明文。'), [
+    { label: '好處', text: '不開 port、管理頁沒有對外路徑。' },
+    { label: '代價與已知限制', text: '請求沒有前向保密；解密端看得到明文。' }]);
+  assert.deepEqual(adrLines('Benefits: no open port.\r\nCosts and known limits: no forward secrecy; the decrypting host sees plain text.'), [
+    { label: 'Benefits', text: 'no open port.' },
+    { label: 'Costs and known limits', text: 'no forward secrecy; the decrypting host sees plain text.' }]);
+  assert.deepEqual(adrLines('代價：\n第一點\n\n  第二點  '), [{ label: '代價', text: '' }, { label: null, text: '第一點' }, { label: null, text: '第二點' }],
+    'a label alone on its line, blank lines skipped, spaces trimmed');
+  assert.deepEqual(adrLines('這一句很長而且只是在句子中間剛好用了一個冒號的說明文字：後面\n每天 12:30 跑一次'), [
+    { label: null, text: '這一句很長而且只是在句子中間剛好用了一個冒號的說明文字：後面' }, { label: null, text: '每天 12:30 跑一次' }],
+    'a colon deep in a sentence, or in a time, is not a label');
+  assert.deepEqual(adrLines('還沒驗證，結論：先不做\nNote, see below: x'), [{ label: null, text: '還沒驗證，結論：先不做' }, { label: null, text: 'Note, see below: x' }],
+    'punctuation before the colon means a sentence, not a label');
 });

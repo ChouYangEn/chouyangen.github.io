@@ -101,6 +101,10 @@ test('research posts: a full ADR passes; missing fields, one option, a bad kind 
   const ok = { posts: [post('a', { kind: 'research', adr: adr(), refs: { projects: [slug], posts: [] } }),
     post('res-no-adr', { kind: 'research', status: 'planned', date: null, langs: [] })] };
   assert.deepEqual(validatePosts(ok, withTopics(site), data, own), { errors: [], warnings: [] }, 'adr is optional; a full one passes');
+  const lines = { posts: [post('a', { kind: 'research', refs: { projects: [slug], posts: [] },
+    adr: adr({ consequences: { zh: '好處：甲\n代價與已知限制：乙；丙', en: 'Benefits: a\nCosts and known limits: b; c' } }) })] };
+  assert.deepEqual(validatePosts(lines, withTopics(site), data, own), { errors: [], warnings: [] }, 'consequences may be split into lines with \\n');
+  assert.equal(JSON.parse(format('posts', lines)).posts[0].adr.consequences.zh, '好處：甲\n代價與已知限制：乙；丙', 'the canonical format keeps the line break');
   rmSync(own, { recursive: true, force: true });
   const planned = extra => post(`x${Math.random().toString(36).slice(2, 8)}`, { status: 'planned', date: null, langs: [], ...extra });
   const raw = { posts: [

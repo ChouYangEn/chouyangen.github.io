@@ -168,4 +168,11 @@ export const copy = {
   // page
   notFound: { zh: '沒有這一頁。', en: 'There is no such page.' },
   backHome: { zh: '回到首頁', en: 'Back to the start' },
+  // the picture viewer on a post (layout/lightbox.js)
+  lbHint: { zh: '點開放大', en: 'Click to enlarge' }, lbTitle: { zh: '點一下放大檢視', en: 'Click to view larger' },
+  lbDialog: { zh: '圖片檢視', en: 'Picture viewer' },
+  lbPrev: { zh: '上一張', en: 'Previous picture' }, lbNext: { zh: '下一張', en: 'Next picture' }, lbClose: { zh: '關閉（Esc）', en: 'Close (Esc)' },
+  lbZoomIn: { zh: '放大', en: 'Zoom in' }, lbFit: { zh: '適應視窗', en: 'Fit' }, lbOriginal: { zh: '原圖', en: 'Original' },
+  lbOriginalTitle: { zh: '在新分頁開啟原圖', en: 'Open the original in a new tab' },
+  lbKeys: { zh: '← → 換張・Esc 關閉・點圖放大', en: '← → to switch · Esc to close · click the picture to zoom' },
 };

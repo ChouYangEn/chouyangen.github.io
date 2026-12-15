@@ -113,6 +113,22 @@ export function buildAdr(v) {
 }
 
 /**
+ * ADR 卡片裡一格文字的分行（2026-12-15）：字串裡用「\n」分行，例如 "好處：…\n代價與已知限制：…"。
+ * 沒有「\n」→ 回傳 null，畫面照原樣整段顯示（舊資料不變）。有「\n」→ 一行一筆 { label, text }，空行跳過：
+ * 行首到第一個冒號是短標籤（中文全形「：」最多 16 字；英文「: 」最多 40 字、不含句讀）就拆成 label（不含冒號），其餘是 text；
+ * 只有標籤的一行（"好處："）text 是空字串，內容在下一行。不像標籤的（句子裡的冒號、時間 12:30）label 是 null。
+ */
+export function adrLines(text) {
+  if (typeof text !== 'string' || !text.includes('\n')) return null;
+  return text.split(/\r?\n/).map(s => s.trim()).filter(Boolean).map(line => {
+    const zh = line.match(/^([^：:。，、；！？\s][^：:。，、；！？]{0,15})：\s*(.*)$/);
+    const en = !zh && line.match(/^([A-Za-z][A-Za-z0-9 '’()&/-]{0,39}):(?:\s+(.*))?$/);
+    const m = zh || en;
+    return m ? { label: m[1].trim(), text: (m[2] ?? '').trim() } : { label: null, text: line };
+  });
+}
+
+/**
  * 篩選：{ topic, kind, status: 'published'|'planned', year, sample: false（拿掉範例）, project: 作品代號（refs.projects 有它）}；沒給的條件不篩。
  */
 export function filterPosts(posts, { topic, kind, status, year, sample, project } = {}) {

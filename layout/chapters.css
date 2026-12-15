@@ -805,6 +805,49 @@ a.post-card:hover .post-title { color: var(--acc-t); }
 /* column diagrams (assets/columns/<series>/*.svg) and post diagrams named ink-*.svg (assets/posts/<id>/ink-*.svg) are drawn dark-on-transparent; in the dark theme flip lightness and keep the hues */
 :root:not([data-theme="light"]) .prose img[src*="/assets/columns/"][src$=".svg"],
 :root:not([data-theme="light"]) .prose img[src*="/assets/posts/"][src*="/ink-"][src$=".svg"] { filter: invert(1) hue-rotate(180deg); }
+/* a picture in a post opens large (layout/lightbox.js): the picture is a link or button with a small "enlarge" mark in its corner; the word
+   shows on hover and focus. The viewer is an .app-dialog (same window, bar and scroll lock as the project viewer) with the picture in the middle */
+.prose .zoomable { position: relative; display: block; width: fit-content; max-width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: zoom-in; border-radius: var(--r-sm); text-decoration: none; }
+.prose .zoomable:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+.zoom-hint { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 7px; border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent); color: var(--ink); box-shadow: 0 1px 4px rgb(0 0 0 / .18); font-size: 12px; font-weight: 600; line-height: 1;
+  opacity: .78; pointer-events: none; transition: opacity .15s; }
+.zoom-hint svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.zoom-hint span { display: none; white-space: nowrap; }
+.zoomable:hover .zoom-hint, .zoomable:focus-visible .zoom-hint { opacity: 1; }
+.zoomable:hover .zoom-hint span, .zoomable:focus-visible .zoom-hint span { display: inline; }
+@media (hover: none) { .zoom-hint span { display: none !important; } }
+.lightbox .lb-bar { flex-wrap: wrap; }
+.lb-count { font-weight: 700; font-size: 13.5px; white-space: nowrap; }
+.lb-keys { margin-right: auto; font-size: 12.5px; color: var(--mute); }
+.lb-zoom { border: 0; cursor: pointer; font-family: inherit; }
+.lb-close { width: 36px; padding: 0; display: inline-grid; place-items: center; }
+.lightbox svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.lb-figure { flex: 1; min-height: 0; margin: 0; display: flex; flex-direction: column; }
+.lb-view { position: relative; flex: 1; min-height: 0; }
+.lb-stage { position: absolute; inset: 0; display: flex; overflow: auto; padding: 16px 64px; overscroll-behavior: contain; }
+.lb-img { flex: none; margin: auto; max-width: none; border-radius: var(--r-sm); user-select: none; -webkit-user-drag: none; }
+.lb-img.lb-auto { max-width: 100%; max-height: 100%; }
+.lb-img.can-zoom { cursor: zoom-in; }
+.lightbox.is-zoomed .lb-img { cursor: zoom-out; }
+.lb-nav { position: absolute; top: 50%; translate: 0 -50%; width: 44px; height: 44px; border: 0; border-radius: 999px; display: grid; place-items: center; cursor: pointer;
+  background: color-mix(in srgb, var(--tile) 88%, transparent); color: var(--ink); box-shadow: 0 2px 10px rgb(0 0 0 / .22); }
+.lb-nav:hover { background: var(--inv); color: var(--on-inv); }
+.lb-nav:focus-visible, .lb-close:focus-visible, .lb-zoom:focus-visible, .lb-orig:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.lb-prev { left: 10px; } .lb-next { right: 10px; }
+.lb-cap { flex: none; max-height: 28%; overflow: auto; margin: 0; padding: 10px 20px 14px; font-size: 14px; line-height: 1.6; color: var(--mute); text-align: center; border-top: 1px solid var(--line); }
+/* the same dark-theme flip as in the text for drawings made dark-on-transparent */
+:root:not([data-theme="light"]) .lb-img[src*="/assets/columns/"][src$=".svg"],
+:root:not([data-theme="light"]) .lb-img[src*="/assets/posts/"][src*="/ink-"][src$=".svg"] { filter: invert(1) hue-rotate(180deg); }
+@media (max-width: 760px) {
+  .lightbox .lb-bar { justify-content: flex-end; }
+  .lb-keys { display: none; }
+  .lb-count { margin-right: auto; }
+  .lb-stage { padding: 8px; }
+  .lb-nav { top: auto; bottom: 10px; translate: none; width: 40px; height: 40px; }
+  .lb-cap { font-size: 13px; padding: 8px 14px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .zoom-hint { transition: none; } }
 .md-table { overflow-x: auto; }
 .prose table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.6; }
 .prose th, .prose td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
@@ -837,6 +880,11 @@ a.post-card:hover .post-title { color: var(--acc-t); }
 .adr-options li > b { display: block; }
 .adr-decision { display: block; font-weight: 700; padding: 10px 14px; border-radius: var(--r-sm); background: var(--soft); }
 .adr-evidence a { color: var(--acc-t); text-decoration: underline; text-underline-offset: 3px; }
+/* an ADR field written with "\n" (core/posts.js adrLines): one paragraph per line, a leading "好處：" / "Costs:" label bold on its own line */
+.adr-lines { display: flex; flex-direction: column; gap: 8px; }
+.adr-line { margin: 0; }
+.adr-label { display: block; font-weight: 700; color: var(--ink); }
+.adr-options .adr-lines { gap: 4px; }
 @media (max-width: 600px) { .adr-card dl { grid-template-columns: 1fr; gap: 2px; } .adr-card dd + dt { margin-top: 10px; } .research-card { padding: 18px; } }
 /* a topic */
 .path-list { list-style: none; margin: 0; padding: 0; counter-reset: step; display: flex; flex-direction: column; }

@@ -2,6 +2,7 @@
 // Pages import these names from layout/chapters.js as before; see docs/handoff/20261214-architecture-refactor.md.
 import { el, linkAttrs } from '../../core/site.js';
 import { epLabel } from '../../core/columns.js';
+import { adrLines } from '../../core/posts.js';
 import { copy } from './copy.js';
 import { isVisited, seriesColor, extra, icons, iconBox } from './marks.js';
 
@@ -72,6 +73,17 @@ export function researchCard(site, post) {
     meta && el('span', { class: 'k' }, meta));
 }
 
+/**
+ * One ADR text field: as written when it has no line break (older data stays the same); with "\n" one line per paragraph, and a short
+ * label at the start of a line ("好處：", "Costs:") drawn bold on its own line above its text (core/posts.js adrLines).
+ */
+function adrText(site, value, tag = 'span', cls = '') {
+  const text = site.t(value), lines = adrLines(text);
+  if (!lines) return el(tag, { class: cls || null }, text);
+  return el('div', { class: `adr-lines${cls ? ` ${cls}` : ''}` }, lines.map(l => el('p', { class: 'adr-line' },
+    l.label && el('b', { class: 'adr-label' }, l.label), l.text && el('span', {}, l.text))));
+}
+
 /** The ADR summary card shown before a research post's text: context, options with their trade-offs, decision, consequences, evidence. */
 export function adrCard(site, adr) {
   const t = k => site.t(k);
@@ -79,10 +91,10 @@ export function adrCard(site, adr) {
   return el('section', { class: 't c4 adr-card', 'aria-labelledby': 'adr-h' },
     el('b', { class: 'tt', id: 'adr-h' }, t(copy.adrCard)),
     el('dl', {},
-      row('adrContext', t(adr.context)),
-      row('adrOptions', el('ol', { class: 'adr-options' }, adr.options.map(o => el('li', {}, el('b', {}, t(o.name)), o.tradeoff && el('span', { class: 'p' }, t(o.tradeoff)))))),
-      row('adrDecision', el('span', { class: 'adr-decision' }, t(adr.decision))),
-      row('adrConsequences', t(adr.consequences)),
+      row('adrContext', adrText(site, adr.context)),
+      row('adrOptions', el('ol', { class: 'adr-options' }, adr.options.map(o => el('li', {}, el('b', {}, t(o.name)), o.tradeoff && adrText(site, o.tradeoff, 'span', 'p'))))),
+      row('adrDecision', adrText(site, adr.decision, 'span', 'adr-decision')),
+      row('adrConsequences', adrText(site, adr.consequences)),
       adr.evidence.length ? row('adrEvidence', el('ul', { class: 'adr-evidence' }, adr.evidence.map(x => el('li', {},
         x.url ? el('a', linkAttrs(site, x.url), t(x.label), /^https?:/.test(x.url) && el('span', { class: 'ext-mark' })) : t(x.label))))) : null));
 }
