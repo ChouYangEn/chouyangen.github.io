@@ -3312,7 +3312,7 @@
       "updated": "2026-12-14",
       "topics": ["code"],
       "tags": ["code smells", "technical debt", "anti-patterns", "architecture"],
-      "langs": ["zh"],
+      "langs": ["zh", "en"],
       "refs": {
         "projects": [],
         "posts": [
