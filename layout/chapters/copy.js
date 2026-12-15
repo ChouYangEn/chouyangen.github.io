@@ -174,5 +174,7 @@ export const copy = {
   lbPrev: { zh: '上一張', en: 'Previous picture' }, lbNext: { zh: '下一張', en: 'Next picture' }, lbClose: { zh: '關閉（Esc）', en: 'Close (Esc)' },
   lbZoomIn: { zh: '放大', en: 'Zoom in' }, lbFit: { zh: '適應視窗', en: 'Fit' }, lbOriginal: { zh: '原圖', en: 'Original' },
   lbOriginalTitle: { zh: '在新分頁開啟原圖', en: 'Open the original in a new tab' },
-  lbKeys: { zh: '← → 換張・Esc 關閉・點圖放大', en: '← → to switch · Esc to close · click the picture to zoom' },
+  lbKeys: { zh: '← → 換張・滾輪縮放・拖曳移動・點圖（或點兩下）放大／還原・0 適應視窗・Esc 關閉',
+    en: '← → to switch · wheel to zoom · drag to move · click (or double-click) to zoom in or out · 0 to fit · Esc to close' },
+  lbPct: { zh: '目前倍率', en: 'Zoom' }, lbPctTitle: { zh: '目前倍率（適應視窗＝100%）；按一下回到適應視窗', en: 'Current zoom (fit = 100%); click to fit the window' },
 };
