@@ -35,6 +35,17 @@ export const columnsFor = (columns, viewer) => viewer === 'developer' ? columns
   : columns.filter(isPublicSeries).map(s => ({ ...s, episodes: s.episodes.filter(isPublicPost) }));
 
 /**
+ * 「存在、但 visitor 還看不到」的專欄系列代號（2026-12-15）：專欄頁（column.html）上沒有這個系列，但它不是打錯字——作者還在審。
+ * raw 是 data/columns.json，posts 是**沒有依身分過濾**的整份文章（core/site.js 過濾前留的）。只算放在專欄頁的系列（place 不是 writing）；
+ * 條件：系列至少有一集是已經寫出來的真文章（不是範例、不是規劃中），而且 visitor 看不到它（isPublicSeries 不成立：系列本身標未審，或沒有任何公開集數）。
+ * 一集都沒有、或只有範例／規劃中的系列算不存在。developer 看得到全部，所以永遠是空的。回傳代號清單，**不回傳標題或集數**。
+ */
+export function pendingSeriesIds(raw, posts, viewer) {
+  if (viewer === 'developer') return [];
+  return buildColumns(raw, posts).filter(s => isColumnSeries(s) && !isPublicSeries(s) && s.episodes.some(p => !p.sample && !p.planned)).map(s => s.id);
+}
+
+/**
  * 專欄頁網址裡的兩份系列清單（都是逗號分隔的代號）：
  * - ?open=a,b：「只看這幾個系列」的連結（專注模式）。給文章頁的系列列、專案頁、履歷等外部連結用，頁面自己不會寫它。
  * - ?expand=a,b：一般目錄（全部系列）裡讀者點開了哪幾個；頁面點開、收起時寫回去，重整或分享還是同樣的目錄、同樣幾個打開。
@@ -64,10 +75,12 @@ export function allSeriesHref(search, file = 'column.html') {
 /**
  * 專欄頁這一次載入是哪一種畫面（只在載入時決定一次，之後點開、收起都不會換）：
  * - focus：網址的 ?open= 至少有一個代號是 ids（這位讀者看得到的系列）裡的 → 只畫那幾個系列，全部展開。
- * - menu：其他情況 → 全部系列的目錄，展開的是 ?expand= 裡認得的。missing：?open= 有寫、但一個都對不到（找不到或還沒公開），畫面要講一聲。
+ * - pending：沒有可以 focus 的，但 ?open=（或 #錨點）指到的系列存在、只是還沒審（pendingIds，見 pendingSeriesIds）→ 畫「這個系列還在審核中」。
+ *   回傳多一個 pending（那些代號，照寫的順序）；不帶標題。pendingIds 沒給就沒有這一種（舊呼叫照舊）。
+ * - menu：其他情況 → 全部系列的目錄，展開的是 ?expand= 裡認得的。missing：?open= 有寫、但一個都對不到（找不到），畫面要講一聲。
  * 兩種都認 #<id> 錨點：那個系列加進要看的清單、並捲過去（scrollTo）。
  */
-export function columnView(search, hash, ids) {
+export function columnView(search, hash, ids, pendingIds = []) {
   const known = new Set(ids);
   let anchor = '';
   try { anchor = decodeURIComponent(String(hash ?? '').replace(/^#/, '')); } catch { /* 壞掉的錨點就當沒有 */ }
@@ -76,6 +89,9 @@ export function columnView(search, hash, ids) {
   const asked = readOpen(search);
   const focus = asked.filter(id => known.has(id));
   if (focus.length) return { mode: 'focus', open: withAnchor(focus), scrollTo, missing: false };
+  const waiting = new Set(pendingIds);
+  const pending = [...new Set([...asked, anchor])].filter(id => id && waiting.has(id) && !known.has(id));
+  if (pending.length) return { mode: 'pending', open: [], scrollTo: null, missing: false, pending };
   return { mode: 'menu', open: withAnchor(readIds(search, EXPAND_PARAM).filter(id => known.has(id))), scrollTo, missing: asked.length > 0 };
 }
 

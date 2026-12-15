@@ -5,11 +5,13 @@
 //   as ?expand=a,b (core/columns.js withExpand), so a reload or a shared link shows the same menu with the same ones open.
 // - focus (a link with ?open=a,b — the series bar on a post, a project page, a résumé): only those series, open, with a quiet "← All series"
 //   link back to the menu; no intro, no grid. If none of the ids is a series this reader can see, the menu is shown with a short note instead.
+// - pending (the same links, but the series exists and a visitor cannot see it yet): a friendly "still being reviewed" tile instead of the menu, without the series name.
 // Both read a #<id> anchor: that series is opened too and scrolled to. Episodes this browser has opened carry the site's "Read" mark (layout/chapters.js readVisited, recorded by
 // layout/post.js). Everything — series, episodes, every number — comes from the viewer-filtered list (core/columns.js loadColumns → columnsFor):
 // a visitor never sees a series with reviewed: false or without one public episode; the developer sees it with the "Developer only" badge.
 import { loadSite } from '../core/site.js';
 import { loadColumns, isColumnSeries, columnsFor, isPublicSeries, epLabel, columnView, withOpen, withExpand, allSeriesHref, readProgress } from '../core/columns.js';
+import { pendingTile } from './pending.js';
 import { copy, el, mountChrome, mountElevator, stage, reveal, footerStage, blocksFor, LOAD, badge, devBadge, postHref, introTile, keepTheme, readVisited, reducedMotion } from './chapters.js';
 
 const site = await loadSite(LOAD);
@@ -29,8 +31,9 @@ const seriesDevBadge = series => isPublicSeries(series) ? null : badge(site, 'de
 const statusBadge = series => badge(site, series.status === 'done' ? 'seriesDone' : 'seriesOngoing', series.status === 'done' ? '' : 'dashed');
 
 /* ---------- which view and which series are open (core/columns.js columnView; unknown ids dropped, a #<id> anchor folded into the query) ---------- */
-const view = columnView(location.search, location.hash, columns.map(s => s.id));
+const view = columnView(location.search, location.hash, columns.map(s => s.id), site.pendingSeries);
 const focus = view.mode === 'focus';
+const pending = view.mode === 'pending';   // the link points to a series that exists but is still being reviewed (visitors only)
 let open = view.open;
 let scrollTo = view.scrollTo;
 /** Write the open series back: ?open= in focus (only the ids that exist), ?expand= in the menu (and never ?open=, so a reload stays the menu). */
@@ -39,7 +42,7 @@ const saveOpen = () => {
   const url = `${location.pathname}${q ? `?${q}` : ''}`;
   if (url !== `${location.pathname}${location.search}`) history.replaceState(history.state, '', url);
 };
-saveOpen();
+if (!pending) saveOpen();
 
 /** One episode on the timeline: the number, the title, the date and summary, "Read" once opened; a link when it is out, faded text when planned. */
 function episode(post, n, visited) {
@@ -126,6 +129,15 @@ function renderFocus(label) {
 function render() {
   const t = (k, v) => site.t(k, v);
   const label = page ? t(page.label) : t(copy.seriesKicker);
+  if (pending) {   // no series name, no episodes: only a kind note and the way back to the whole column (layout/pending.js)
+    main.replaceChildren(stage(4, { id: 'column-stage', plain: true, children: [el('div', { class: 'grid grid-auto', style: 'padding-top:24px' },
+      pendingTile(site, { what: 'series', back: { href: allSeriesHref(location.search), label: t(copy.pendingBackColumn) } }))] }));
+    document.querySelector('footer.lv')?.remove();
+    main.after(footerStage(site));
+    keepTheme(document);
+    reveal(document);
+    return;
+  }
   if (focus) { renderFocus(label); return finish(); }
   const visited = new Set(readVisited());
   const episodes = columns.flatMap(published);

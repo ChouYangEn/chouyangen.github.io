@@ -71,6 +71,14 @@ export const copy = {
   relatedWork: { zh: '相關作品', en: 'Related work' }, relatedPosts: { zh: '相關文章', en: 'Related posts' },
   testedEnv: { zh: '適用環境', en: 'Tested with' }, testedOn: { zh: '最後驗證', en: 'Last checked' }, updatedOn: { zh: '更新', en: 'Updated' },
   backWriting: { zh: '回到寫作', en: 'Back to writing' }, postNotFound: { zh: '沒有這篇文章。', en: 'There is no such post.' },
+  // a post or a series the author has not reviewed yet (layout/pending.js): said kindly, no title, no date promised
+  pendingKicker: { zh: '審核中', en: 'In review' }, pendingStamp: { zh: '審核中', en: 'In review' },
+  pendingPostTitle: { zh: '這篇還在努力審稿中', en: 'This post is still being reviewed' },
+  pendingPostBody: { zh: '作者正在趕工審核這篇文章，等審好就會放出來。感謝你的等待！', en: 'The author is hard at work reviewing this post and will put it up once it is ready. Thank you for waiting!' },
+  pendingSeriesTitle: { zh: '這個系列還在努力審稿中', en: 'This series is still being reviewed' },
+  pendingSeriesBody: { zh: '作者正在趕工審核這個系列的文章，審好就會陸續放出來。感謝你的等待！', en: 'The author is hard at work reviewing the posts in this series and will put them up as they are ready. Thank you for waiting!' },
+  pendingBackColumn: { zh: '回到專欄', en: 'Back to the column' },
+  pendingArt: { zh: '一隻戴著安全帽的小貓坐在書桌前審稿，桌上有一疊文章和一個「審核中」的小章', en: 'A little cat in a hard hat sits at a desk reviewing a pile of papers, with a small "In review" stamp' },
   // log page
   logLead: { zh: '做完的事，一條一句：手寫的紀錄和 GitHub 自動抓的動態，按年、月摺疊。', en: 'Things done, one line each: hand-written entries and GitHub activity, folded by year and month.' },
   weekRange: { zh: '{from} – {to}', en: '{from} – {to}' }, ownerSrc: { zh: '手寫', en: 'Note' }, ghSrc: { zh: 'GitHub', en: 'GitHub' },
