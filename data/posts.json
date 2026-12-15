@@ -2781,48 +2781,51 @@
         "en": "What ACA is, and why I wanted to get the patterns right this time"
       },
       "summary": {
-        "zh": "一個把雜亂機構名稱對到標準名稱的 Tkinter 桌面工具，也是我第一次刻意組合多個設計模式。系列要回答：四條設計線各用一組三個模式，旁邊都有更簡單的三件事，分界線在哪。這篇講它是什麼、用在哪裡、哪些是我決定的，以及依賴圖上的兩條反向邊與型別守衛。",
-        "en": "A Tkinter desktop tool that maps messy institution names onto standard names, and the first project where I deliberately combined several design patterns. The series asks: each of four design lines uses a set of three patterns, with a simpler set of three beside it; where is the dividing line? This post covers what the tool is, where it was used, what I decided, the two reverse edges on the dependency graph, and the type guards."
+        "zh": "ACA 是我 2025 年用 Python 寫的桌面工具，把寫法雜亂的機構名稱對到標準名稱，也是我第一次刻意組合多個設計模式。系列要回答：它的四條設計線各用一組三個模式解決一個問題，旁邊都有更簡單的寫法可選，哪些是需求逼出來的、哪些只是我想用用看。這篇講它是什麼、用在哪裡、哪些是我決定的，以及依賴圖上兩處下層回頭依賴上層的地方，和在執行時擋下型別錯誤的守衛。",
+        "en": "ACA is a Python desktop tool I wrote in 2025 that maps messily written institution names onto standard names, and the first project where I deliberately combined several design patterns. The series asks: each of its four design lines solves one problem with a set of three patterns, with a simpler way of writing it beside them; which were forced by requirements and which did I just want to try? This post covers what the tool is, where it was used, what I decided, the two places on the dependency graph where a lower layer reaches back up, and the guards that stop type errors at run time."
       },
       "tags": ["design patterns", "architecture", "Tkinter", "retrospective"],
       "refs": { "projects": [], "posts": ["col-aca-2-fsm-bus", "col-dpa-1-map", "col-dpp-1-three-levels"] },
       "adr": {
         "context": {
-          "zh": "要回顧一個私有的桌面工具專案，重點是多重設計模式的組合與取捨，而不是功能。程式庫不能公開，讀者只能靠文中引用的檔名與 commit。",
-          "en": "A private desktop-tool project is to be reviewed, with the focus on combinations of design patterns and their trade-offs rather than features. The repository cannot be made public; readers rely only on the file names and commits cited."
+          "zh": "ACA 是我 2025 年在大學實驗室寫給同事用的桌面工具，把寫法不一的機構名稱對到一份標準名稱表。它也是我第一次刻意組合多個設計模式（解決常見設計問題的慣用程式結構）。系列回顧這些組合值不值得，不談功能。程式庫屬單位、不公開。",
+          "en": "ACA is a desktop tool I wrote for colleagues in a university lab in 2025, to map inconsistently written institution names onto a table of standard names. It was also my first deliberate combination of design patterns (standard structures for recurring design problems). The series asks whether they were worth it, not what the tool does. The repository is the unit's, not public."
         },
         "options": [
           {
-            "name": { "zh": "照模組 A 到 I 的功能逐一介紹", "en": "Walk through the features of modules A to I one by one" },
+            "name": {
+              "zh": "照功能逐一介紹各模組（載入、清理、比對、存檔等八個步驟）",
+              "en": "Walk through the features (eight steps: load, clean, match, save, etc.)"
+            },
             "tradeoff": {
-              "zh": "完整，但看不到取捨；而且功能與使用者的資料綁太緊，寫不乾淨。",
-              "en": "Complete, but shows no trade-offs; and the features are tied too closely to the user’s data to write cleanly."
+              "zh": "完整，但只看得到功能，看不到設計的取捨。",
+              "en": "Complete, but only the features show, not the design trade-offs."
             }
           },
           {
             "name": {
-              "zh": "照四條設計線寫：每條寫當時的選擇、替代方案、現在的代價",
-              "en": "Follow four design lines: for each, the choice then, the alternatives, the cost now"
+              "zh": "照四條設計線寫（每條是解決同一問題的三個模式）：當時的選擇、替代與代價",
+              "en": "Follow four design lines (each three patterns for one problem): choice then, alternatives, cost now"
             },
             "tradeoff": {
-              "zh": "看得到取捨與證據；代價是讀者看不到完整的產品，而且每條線都要承認過度設計的部分。",
-              "en": "Trade-offs and evidence become visible; the cost is that readers never see the whole product, and each line has to admit its over-design."
+              "zh": "看得到取捨與證據；但看不到完整產品，每條線也要承認哪些模式用不著（過度設計）。",
+              "en": "Trade-offs and evidence show, the whole product does not; each line must admit its unneeded patterns (over-design)."
             }
           }
         ],
         "decision": {
-          "zh": "採第二種。六篇：開場、FSM 加事件匯流排、Command 自動化、規則樹、表格元件、總表。每一篇附檔名與 commit 日期當證據，推測標【推測】，沒量的標【待實測】；程式庫私有，不放連結，只連三個從它長出來的公開套件。",
-          "en": "The second. Six episodes: opening, FSM plus event bus, Command automation, rule tree, table widget, summary table. Each cites file names and commit dates as evidence, marks guesses 【inferred】 and unmeasured claims 【to be measured】; the repository is private, so no link, only the three public packages that grew out of it."
+          "zh": "採第二種，六篇：開場、四條線各一篇、總表。四條線：FSM（有限狀態機）加事件匯流排，畫面四個區塊各用狀態機決定顯示什麼、互相廣播通知；Command 自動化，用一份 JSON 腳本重跑畫面操作；規則樹，把比對規則組成一棵樹；表格元件，幾萬列也捲得順。證據是檔名與 commit 日期，推測標【推測】、沒量的標【待實測】；不放程式庫連結，只連三個從它抽出的公開套件。",
+          "en": "The second: six episodes, an opening, one per line, a summary. The lines: FSM (finite-state machine) plus event bus: each of four screen sections picks what to show with a state machine and broadcasts changes; Command automation: a JSON script replays screen operations; the rule tree: matching rules assembled into a tree; the table widget: smooth over tens of thousands of rows. Evidence: file names and commit dates; guesses marked 【inferred】, unmeasured claims 【to be measured】; links only to the three public packages extracted from it."
         },
         "consequences": {
-          "zh": "好處：每個模式的選擇都有一個可以回答是或否的分界線問題。代價：數字只有行數與 commit 數這類可數的，效能的說法沒有量測；「當時為什麼」只能靠註解與 commit 訊息，回憶的部分都標成推測。",
-          "en": "Gain: every pattern choice comes with a yes-or-no dividing-line question. Cost: the only numbers are countable ones such as lines and commits, performance claims are unmeasured; \"why then\" rests on comments and commit messages, and recollection is marked as a guess."
+          "zh": "好處：\n・每條線都收斂成一個是非題：這組模式是需求逼出來的，還是我想用用看。\n代價與已知限制：\n・只有行數、commit 數這類可數的數字，效能沒量。\n・當時為什麼這樣選，只能靠註解與 commit 訊息，憑回憶的標【推測】。",
+          "en": "Gains:\n・Each line comes down to a yes-or-no question: forced by requirements, or did I just want to try it?\nCosts and known limits:\n・Only countable numbers (lines, commits); performance unmeasured.\n・Why it was chosen rests on comments and commit messages; memory is marked 【inferred】."
         },
         "evidence": [
           {
             "label": {
               "zh": "私有程式庫：dev 分支，707 個 commit，2025-06-17 到 2026-10-13",
-              "en": "Private repository: dev 分支，707 個 commit，2025-06-17 到 2026-10-13"
+              "en": "Private repository: dev branch, 707 commits, 2025-06-17 to 2026-10-13"
             },
             "url": null
           },
@@ -2835,8 +2838,8 @@
           },
           {
             "label": {
-              "zh": "Node、Strategy 與規則樹的公開版本：ChouYangEn/MegaStringComparingToolKit（legacy/EntireCompareTree）",
-              "en": "Public version of Node, Strategy and the rule tree: ChouYangEn/MegaStringComparingToolKit (legacy/EntireCompareTree)"
+              "zh": "規則樹的公開版本：ChouYangEn/MegaStringComparingToolKit（legacy/）",
+              "en": "Public rule tree: ChouYangEn/MegaStringComparingToolKit (legacy/)"
             },
             "url": "https://github.com/ChouYangEn/MegaStringComparingToolKit"
           },

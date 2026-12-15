@@ -2,16 +2,20 @@
 // summary card (context, options, decision, consequences, evidence) before the text, for an episode of a column series (data/columns.json) a
 // series bar (the series, back to column.html#<id>, "Ep. n of m", previous and next episode), a line when the text is in the other language, the body
 // (core/markdown.js through site.postBody, no innerHTML; its pictures open in the viewer of layout/lightbox.js), then related work and posts. A planned post says it is planned;
-// a missing body says the text is not up yet; an unknown id says there is no such post.
+// a missing body says the text is not up yet; an unknown id says there is no such post; a post that exists but a visitor cannot see yet (not reviewed)
+// gets the friendly "still being reviewed" tile (layout/pending.js) without its title, summary, series or any other detail.
 import { loadSite } from '../core/site.js';
 import { loadColumns, episodeOf, seriesHref } from '../core/columns.js';
 import { mountLightbox } from './lightbox.js';
+import { pendingTile } from './pending.js';
 import { devHiddenNotice, copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, footerStage, LOAD, badge, devBadge, kindOf, topicName, postRow, postHref, extra, iconBox, keepTheme, adrCard, markVisited } from './chapters.js';
 
 const site = await loadSite(LOAD);
-const post = site.post(new URLSearchParams(location.search).get('id') ?? '');
+const key = new URLSearchParams(location.search).get('id') ?? '';
+const post = site.post(key);
+const access = post ? { status: 'open' } : site.postAccess(key);   // not shown to this viewer: reviewing (exists, not reviewed yet) or really missing
 const episode = post?.series ? episodeOf(await loadColumns(site), post) : null;
-mountChrome(site, { pageId: episode ? 'column' : 'writing' });   // an episode of a column series belongs to the column page
+mountChrome(site, { pageId: episode ? 'column' : access.place === 'column' ? 'column' : 'writing' });   // an episode of a column series belongs to the column page
 mountElevator(site, []);
 const main = document.getElementById('main');
 let drawn = 0;   // a newer render (language switch) wins over an older body still loading
@@ -20,6 +24,10 @@ async function render() {
   const t = (k, v) => site.t(k, v);
   const run = ++drawn;
   const back = el('a', { class: 'pill pill-line pill-sm', href: 'writing.html' }, t(copy.backWriting));
+  if (!post && access.status === 'pending') {   // still being reviewed: no title, no summary, no series — only that it is on its way (layout/pending.js)
+    const column = access.place === 'column';
+    return paint([pendingTile(site, { what: 'post', back: { href: column ? 'column.html' : 'writing.html', label: t(column ? copy.pendingBackColumn : copy.backWriting) } })]);
+  }
   if (!post) {
     document.title = `${site.name} — ${t(copy.postNotFound)}`;
     return paint([el('div', { class: 't c4 notfound' }, el('h1', { class: 'h-page' }, t(copy.postNotFound)), el('p', {}, back))]);

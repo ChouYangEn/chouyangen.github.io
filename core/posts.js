@@ -98,6 +98,28 @@ export const isWritingPost = post => !isColumnPost(post) && (post.kind !== 'rese
 export const postsFor = (posts, viewer) => viewer === 'developer' ? posts : posts.filter(isPublicPost);
 
 /**
+ * 一篇文章「存在、但還沒審」（2026-12-15）：不是範例、不是規劃中、而且 reviewed 不是 true。訪客點到這種文章的連結時，畫面講「作者還在趕工審核」，
+ * 而不是「沒有這篇文章」。規劃中（還沒寫）與範例都不算：那兩種跟審核無關，照舊當作沒有這篇。
+ */
+export const isPendingPost = post => !post.sample && !post.planned && post.reviewed !== true;
+
+/**
+ * 文章頁（post.html?id=…）要畫哪一種：posts 是**沒有依身分過濾**的整份清單（core/site.js 在過濾前留一份），key 是代號或 7 碼 hash。
+ * - { status: 'open' }：這個身分看得到（公開，或 developer）→ 照舊畫整篇。
+ * - { status: 'pending', place }：存在、但 visitor 還看不到（isPendingPost）→ 畫「審核中」。place 是 'column'（專欄系列的單集）或 'writing'，
+ *   只給「回到哪裡」的按鈕用；**絕不回傳標題、摘要、系列代號、集數**，呼叫的人拿不到就不可能洩漏。
+ * - { status: 'missing', place: null }：沒有這個 key、或是 sample／規劃中的看不到的文章 → 照舊「沒有這篇文章」。
+ * developer 身分永遠是 open 或 missing（看得到全部，沒有「審核中」這回事）。
+ */
+export function postAccess(posts, key, viewer) {
+  const k = typeof key === 'string' ? key : '';
+  const post = k ? (posts ?? []).find(p => p.id === k || (p.hash && p.hash === k)) : undefined;
+  if (!post) return { status: 'missing', place: null };
+  if (viewer === 'developer' || isPublicPost(post)) return { status: 'open', place: null };
+  return isPendingPost(post) ? { status: 'pending', place: isColumnPost(post) ? 'column' : 'writing' } : { status: 'missing', place: null };
+}
+
+/**
  * 研究文章的 ADR 摘要：{ context, options: [{ name, tradeoff }], decision, consequences, evidence: [{ label, url }] }，文字都是 { zh, en }。
  * 背景、決定、後果缺一個，或一個選項都沒有，就當作沒有（null），畫面不畫半張卡；格式錯的選項與證據跳過。
  */

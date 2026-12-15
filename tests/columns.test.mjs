@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildColumns, episodeOf, epLabel, columnsFor, isPublicSeries, readOpen, withOpen, readProgress, readIds, withExpand, allSeriesHref, columnView, seriesHref } from '../core/columns.js';
+import { buildColumns, episodeOf, epLabel, columnsFor, isPublicSeries, readOpen, withOpen, readProgress, readIds, withExpand, allSeriesHref, columnView, seriesHref, pendingSeriesIds } from '../core/columns.js';
 import { buildPosts } from '../core/posts.js';
 import { read, format, validate, validateColumns, FILES } from '../tools/content.mjs';
 
@@ -113,4 +113,40 @@ test('a ?open= link that names a series this reader can see is the focus view; a
   const href = seriesHref({ id: 'b', place: 'column' });
   const [search, hash] = href.slice('column.html'.length).split('#');
   assert.equal(columnView(search, hash, ids).mode, 'focus');
+});
+
+test('a link to a series that exists but is still being reviewed is the pending view (no series name, nothing else); everything else is as before', () => {
+  const ids = ['a', 'b'], waiting = ['p', 'q'];
+  assert.deepEqual(columnView('?open=p', '', ids, waiting), { mode: 'pending', open: [], scrollTo: null, missing: false, pending: ['p'] });
+  assert.deepEqual(columnView('?open=zz,q,p', '', ids, waiting).pending, ['q', 'p']);   // the asked order, unknown ids dropped
+  assert.deepEqual(columnView('', '#p', ids, waiting), { mode: 'pending', open: [], scrollTo: null, missing: false, pending: ['p'] });   // an anchor alone
+  assert.equal(columnView('?open=p', '#p', ids, waiting).pending.length, 1);   // the same id twice counts once
+  assert.equal(columnView('?open=p,b', '', ids, waiting).mode, 'focus');   // something to show wins: the reviewing one is dropped quietly
+  assert.equal(columnView('?open=zz', '', ids, waiting).mode, 'menu');   // really missing: the old note
+  assert.equal(columnView('?open=zz', '', ids, waiting).missing, true);
+  assert.equal(columnView('?open=p', '', ids).mode, 'menu');   // no list given: same as before
+  assert.equal(columnView('?expand=p', '', ids, waiting).mode, 'menu');   // ?expand= is the reader's own menu, not a link to one series
+  assert.equal(columnView('?open=p', '', ids, []).missing, true);
+});
+
+test('pendingSeriesIds: column series that exist but a visitor cannot see yet; never a writing series, a sample, a plan or a developer', () => {
+  const raw = { series: [
+    { id: 'open', title: { zh: 'o' }, episodes: ['pub', 'wait'] },        // has a public episode: visible, not pending
+    { id: 'wait', title: { zh: 'w' }, episodes: ['wait', 'wait2'] },      // only unreviewed episodes: pending
+    { id: 'off', title: { zh: 'f' }, episodes: ['pub'], reviewed: false },  // the series itself is switched off: pending
+    { id: 'writ', title: { zh: 'x' }, place: 'writing', episodes: ['wait'] },   // a writing series has no place on column.html
+    { id: 'smp', title: { zh: 's' }, episodes: ['smp'] },                  // only a sample: counts as not there
+    { id: 'plan', title: { zh: 'p' }, episodes: ['plan'] },                // only a planned one: not "being reviewed"
+    { id: 'none', title: { zh: 'n' }, episodes: ['nope'] },               // no episode found at all
+  ] };
+  const posts = buildPosts({ posts: [
+    { id: 'pub', kind: 'article', status: 'published', title: { zh: 'pub' }, reviewed: true },
+    { id: 'wait', kind: 'article', status: 'published', title: { zh: 'wait' } },
+    { id: 'wait2', kind: 'article', status: 'published', title: { zh: 'wait2' }, reviewed: false },
+    { id: 'smp', kind: 'article', status: 'published', title: { zh: 'smp' }, sample: true },
+    { id: 'plan', kind: 'article', status: 'planned', title: { zh: 'plan' } }] });
+  assert.deepEqual(pendingSeriesIds(raw, posts, 'visitor'), ['wait', 'off']);
+  assert.deepEqual(pendingSeriesIds(raw, posts, 'developer'), []);
+  assert.deepEqual(pendingSeriesIds(null, posts, 'visitor'), []);
+  assert.ok(pendingSeriesIds(raw, posts, 'visitor').every(id => typeof id === 'string'), 'ids only, no titles or episodes');
 });

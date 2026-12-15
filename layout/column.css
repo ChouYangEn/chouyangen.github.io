@@ -63,3 +63,56 @@ a.ep-row:hover .ep-title { color: var(--acc-t); }
 a.series-step:hover b { color: var(--acc-t); }
 .series-step.is-planned { opacity: .55; }
 @media (max-width: 600px) { .series-steps { grid-template-columns: 1fr; } .series-step.next { grid-column: auto; } }
+
+/* "still being reviewed" (layout/pending.js): a post or series the author has not reviewed yet. The drawing only uses the theme's colour tokens
+   (so all eight themes, day and night, look right); the hard hat is the one fixed warm colour, and the cheeks a soft coral. */
+.pending { flex-direction: row; align-items: center; gap: 36px; padding: 36px 40px; min-height: 300px; }
+.pending-pic { flex: 0 0 min(44%, 380px); min-width: 0; }
+.pending-text { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.pending-kicker { align-self: flex-start; padding: 3px 12px; border-radius: 999px; background: var(--soft); color: var(--ink); }
+.pending-text .h-page { margin: 0; font-size: clamp(26px, 2.7vw, 34px); text-wrap: balance; }
+.pending-text .lead { margin: 0; max-width: 34em; }
+.pending-actions { flex-wrap: wrap; margin-top: 6px; }
+.pending-art { display: block; width: 100%; height: auto; overflow: visible; color: var(--ink); }
+.pending-art .pa-blob { fill: var(--soft); }
+.pending-art .pa-spark { fill: var(--acc); opacity: .55; }
+.pending-art .pa-fur, .pending-art .pa-paper, .pending-art .pa-clip, .pending-art .pa-top, .pending-art .pa-track { fill: var(--tile); }
+.pending-art .pa-fur, .pending-art .pa-ear, .pending-art .pa-hat, .pending-art .pa-hat-rib, .pending-art .pa-top, .pending-art .pa-front, .pending-art .pa-paper, .pending-art .pa-clip,
+.pending-art .pa-clip-top, .pending-art .pa-track, .pending-art .pa-paw, .pending-art .pa-stamp-handle, .pending-art .pa-stamp-base, .pending-art .pa-tag rect, .pending-art .pa-drawer {
+  stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; }
+.pending-art .pa-ear { fill: #f2b8b0; opacity: .75; stroke: none; }
+.pending-art .pa-eye { fill: var(--ink); transform-box: fill-box; transform-origin: center; }
+.pending-art .pa-shine { fill: var(--tile); }
+.pending-art .pa-cheek { fill: #f08f86; opacity: .5; }
+.pending-art .pa-nose { fill: #f08f86; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.pending-art .pa-line { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.pending-art .pa-thin { stroke-width: 2; opacity: .45; }
+.pending-art .pa-whisker { stroke-width: 2; opacity: .7; }
+.pending-art .pa-hat { fill: #f6c445; }
+.pending-art .pa-hat-rib { fill: #fbd978; }
+.pending-art .pa-hat-shine { fill: none; stroke: #fff; stroke-opacity: .7; stroke-width: 3; stroke-linecap: round; }
+.pending-art .pa-front { fill: var(--soft); }
+.pending-art .pa-drawer { fill: var(--tile); stroke-width: 2; }
+.pending-art .pa-clip-top { fill: var(--acc); }
+.pending-art .pa-bar { fill: var(--acc); }
+.pending-art .pa-mark { fill: none; stroke: var(--acc); stroke-width: 2; stroke-dasharray: 3 2.4; opacity: .85; }
+.pending-art .pa-paw { fill: var(--tile); }
+.pending-art .pa-arm { fill: none; stroke: var(--ink); stroke-width: 22; stroke-linecap: round; }
+.pending-art .pa-arm-in { fill: none; stroke: var(--tile); stroke-width: 17.4; stroke-linecap: round; }
+.pending-art .pa-stamp-handle { fill: var(--acc); }
+.pending-art .pa-stamp-base { fill: var(--inv); }
+.pending-art .pa-tag rect { fill: var(--tile); stroke: var(--acc); stroke-width: 2.4; stroke-dasharray: 5 3; }
+.pending-art .pa-tag text { fill: var(--acc-t); font: 800 13px var(--sans); letter-spacing: .04em; }
+@media (prefers-reduced-motion: no-preference) {
+  .pending-art .pa-eye { animation: pa-blink 5.2s ease-in-out infinite; }
+  .pending-art .pa-stamping { animation: pa-stamp 4.4s ease-in-out infinite; }
+}
+@keyframes pa-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.12); } }
+@keyframes pa-stamp { 0%, 52%, 100% { transform: translateY(-5px); } 62%, 72% { transform: translateY(5px); } 84% { transform: translateY(-5px); } }
+@media (max-width: 760px) {
+  .pending { flex-direction: column; text-align: center; gap: 22px; padding: 28px 22px 32px; min-height: 0; }
+  .pending-pic { flex: none; width: min(100%, 340px); }
+  .pending-text { align-items: center; }
+  .pending-kicker { align-self: center; }
+  .pending-actions { justify-content: center; }
+}

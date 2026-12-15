@@ -3,7 +3,8 @@ import { defaults, readState, writeState, query, tagsOf, readView, withView, scr
 import { sortJourney, groupJourney, period, journeyImages } from './journey.js';
 import { clipRange, pastEnd, decide, frugal } from './preview.js';
 import { buildActivity } from './activity.js';
-import { buildPosts, filterPosts, bodyFile, yearsOf, postsFor, isPublicPost, withSeriesOrder } from './posts.js';
+import { buildPosts, filterPosts, bodyFile, yearsOf, postsFor, isPublicPost, postAccess, withSeriesOrder } from './posts.js';
+import { pendingSeriesIds } from './columns.js';
 import { getViewer, onViewerChange } from './dev-mode.js';
 import { buildLog, buildCategories } from './log.js';
 import { buildTopics } from './topics.js';
@@ -105,7 +106,9 @@ export async function loadSite({ activity: withActivity = false, posts: withPost
   // 一篇系列文是「專欄」還是「寫作」，看它的系列在 data/columns.json 的 place（core/posts.js isColumnPost／isWritingPost）
   const writingSeries = new Set((columnsRaw?.series ?? []).filter(s => s?.place === 'writing').map(s => s.id));
   // series.order 沒寫的文章由 columns.json 的 episodes 位置補上（core/posts.js withSeriesOrder：系列順序只有 episodes 一個來源）
-  const posts = postsFor(withSeriesOrder(buildPosts(postsRaw), columnsRaw).map(p => p.series ? { ...p, inColumn: !writingSeries.has(p.series.id) } : p), viewer);
+  // 過濾前的整份清單只留在這裡（不掛在 site 上）：給「這篇存在、只是還沒審」的判斷用，見 postAccess／pendingSeriesIds；畫面拿不到標題
+  const everyPost = withSeriesOrder(buildPosts(postsRaw), columnsRaw).map(p => p.series ? { ...p, inColumn: !writingSeries.has(p.series.id) } : p);
+  const posts = postsFor(everyPost, viewer);
   onViewerChange(v => { if (v !== viewer) location.reload(); });
   addEventListener('pageshow', e => { if (e.persisted && getViewer() !== viewer) location.reload(); });
   const log = buildLog({ raw: logRaw, activity: withLog ? activity : null, weeks: info.activity?.weeks,
@@ -145,6 +148,10 @@ export async function loadSite({ activity: withActivity = false, posts: withPost
     /** 文章（published 與 planned，已排好，已依身分濾好）；loadSite({ posts: true }) 才有。 */
     posts,
     post: key => posts.find(p => p.id === key || (p.hash && p.hash === key)),   // 代號或 7 碼 hash 都找得到同一篇
+    /** 一個 key（代號或 7 碼 hash）在這個身分下是哪一種：{ status: 'open'|'pending'|'missing', place }（core/posts.js postAccess）；不回傳標題。 */
+    postAccess: key => postAccess(everyPost, key, viewer),
+    /** 存在、但這個身分還看不到（審核中）的專欄系列代號（core/columns.js pendingSeriesIds）；developer 是空的。 */
+    pendingSeries: pendingSeriesIds(columnsRaw, everyPost, viewer),
     /** 篩選文章：{ topic, kind, status, year, sample }。 */
     postsBy: query => filterPosts(posts, query),
     postYears: () => yearsOf(posts),
