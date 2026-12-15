@@ -1515,8 +1515,8 @@
         "en": "Human steps are nodes too: a workflow engine that hands off files only"
       },
       "summary": {
-        "zh": "接手時十幾支報表腳本各在同事電腦上跑，產線大半是人：18 條流程、411 個步驟，程式自己跑的只占 27%。我沒有引進排程框架，只定一條規則：節點之間只用檔案交接；續跑、單點重跑、人工換檔都從它推出來，代價是單機、一次只跑一個節點。",
-        "en": "When I took over, a dozen-odd report scripts ran on colleagues' own computers, and most of each line was people: of 18 flows and 411 steps, programs run only 27%. I brought in no scheduling framework and set one rule: nodes exchange files only. Resume, single-step rerun and manual file replacement follow from it; the cost is one machine and one node at a time."
+        "zh": "接手時，十幾支報表腳本散在同事電腦上，產線大半靠人，程式自己跑的步驟只有 27%。我把功能收進自建的平台，引擎自己寫，不引進 Airflow 這類外部排程服務。規則只有一條：節點之間只用檔案交接，續跑、重跑、換檔都從它來；每次推進一個節點，檢查過才往下。",
+        "en": "When I took over, a dozen-odd report scripts ran on colleagues' computers and people did most of each line: programs ran 27% of the steps. I brought the features into a platform I built and wrote its engine myself, with no external scheduler like Airflow. One rule: nodes exchange files only. Resume, rerun and file swaps follow from it; a run advances one node at a time, only after checks pass."
       },
       "date": "2026-09-16",
       "updated": "2026-12-14",
@@ -1563,12 +1563,12 @@
           }
         ],
         "decision": {
-          "zh": "採第三個做法。節點分功能、外部程式、人工、確認、參數設定五種；引擎是冪等的 tick()，由 job 結束的回呼與服務啟動時的重新排入來推進；背景工作用標準函式庫的進程池，每個 job 一份只附加的 events.jsonl，網頁以 SSE 讀檔尾，不裝訊息佇列。",
-          "en": "Take the third approach. Nodes come in five kinds: feature, external, manual, flag and setup; the engine is an idempotent tick(), driven by a callback when a job ends and by re-queuing at service start; background jobs run in a standard-library process pool, each with an append-only events.jsonl that the web side tails over SSE, with no message queue."
+          "zh": "採第三個做法。節點分功能、外部程式、人工、確認、參數設定五種。引擎是一個重複呼叫也不會出事的函式 tick()：每個 job 結束時叫它一次，服務重開時把沒跑完的執行再排進去。背景工作用標準函式庫的進程池，每個 job 的事件一行一行寫進自己的 events.jsonl，網頁用 SSE 讀檔尾即時更新（事件本來就寫在檔案裡，畫面直接讀檔，不必另外架一套訊息佇列服務來維護）。",
+          "en": "Take the third approach. Nodes come in five kinds: feature, external, manual, flag and setup. The engine is a function, tick(), that is safe to call again and again: each job calls it once when it ends, and on restart the service re-queues every unfinished run. Background jobs run in a standard-library process pool, and each job appends its events line by line to its own events.jsonl, which the web page tails over SSE for live updates (the events already live in a file, so the page just reads it, with no separate message-queue service to run and maintain)."
         },
         "consequences": {
-          "zh": "好處：續跑、單點重跑、人工換檔不必另寫引擎；自動化比例可以直接從流程宣告數出來；每個動作留在該次執行的紀錄。代價與已知限制：並行上限是 1；多個網頁服務進程不安全；服務重啟時工作流層把正在跑的節點標成失敗、要手動重跑，舊 worker 卻仍會把那個 job 跑完，兩層還沒接起來；取消是協作式、不能強制終止；外部程式節點不會真的執行外部程式；沒有 CI。",
-          "en": "Gains: resume, single-step rerun and manual replacement need no engine of their own; the automation ratio can be counted straight from the flow declaration; every action stays in that run's log. Costs and known limits: concurrency is 1; several web service processes would be unsafe; on a restart the workflow layer marks the running node failed and it must be rerun by hand, while the old worker still finishes that job, so the two layers are not yet joined up; cancellation is cooperative and cannot force termination; an external node does not actually run the external program; there is no CI."
+          "zh": "好處：\n・續跑、單點重跑、人工換檔都不必另外寫一套引擎。\n・人做的步驟也是節點，自動化比例直接從流程宣告數得出來。\n・每個動作都記在那次執行的紀錄裡，事後查得到。\n代價與已知限制：\n・同一次執行裡，工作流一次只推進一個節點，檢查過了才往下；互不相干的分支也不會同時跑（平台上其他工作照常並行）。\n・網頁服務要維持單一進程，開多個會不安全。\n・服務重開時，工作流把正在跑的節點標成失敗、要人手動重跑，舊的 job 卻仍會跑完，兩邊的狀態還沒對起來。\n・取消只是送出請求，要功能自己檢查到才會停，不能強制中止。\n・「外部程式」節點只等人交回產出檔，不會真的去執行那支程式。\n・還沒有 CI 流水線，驗證靠手動跑 validate、跟基準線比。",
+          "en": "Gains:\n・Resume, single-step rerun and manual file replacement need no engine of their own.\n・Human steps are nodes too, so the automation ratio can be counted straight from the flow declarations.\n・Every action is recorded in that run's log and can be looked up later.\nCosts and known limits:\n・Within one run, the workflow advances one node at a time and moves on only after the checks pass; unrelated branches never run at the same time (other work on the platform still runs in parallel).\n・The web service must stay a single process; several would be unsafe.\n・On a restart, the workflow marks the running node failed and it must be rerun by hand, while the old job still finishes; the two sides' states are not yet reconciled.\n・Cancelling only sends a request; the feature stops when it checks for it, and nothing can force a stop.\n・An \"external program\" node only waits for a person to hand back the output file; it does not run that program.\n・No CI pipeline yet; verification means running validate by hand against a baseline."
         },
         "evidence": [
           {
