@@ -1688,7 +1688,7 @@
       "series": { "id": "research-data-platform", "order": 3 },
       "adr": {
         "context": {
-          "zh": "兩位同事各自維護報表與查詢程式，相依與 Python 環境跟平台不同。他們要能在自己的電腦上先跑、先驗；平台不能因為別人的一次 push 壞掉；演算法的擁有者要留在原作者。這裡的外掛是平台自己的機制，不是 Claude Code 的 plugin。",
+          "zh": "兩位同事各自維護報表、查詢、報表數據生成程式，相依與 Python 環境跟平台不同。他們要能在自己的電腦上先跑、先驗；平台自然不能因為別人的一次更新壞掉；演算法的擁有者要留在原作者。希望可以讓未來工程師透過編寫外掛程式，並在平台端掛載的機制，來完成功能擴充與任務切分。",
           "en": "Two colleagues each maintain reporting and query programs whose dependencies and Python environments differ from the platform's. They need to run and verify on their own machines first; the platform must not break on someone else's push; ownership of the algorithms should stay with their authors. \"Plugin\" here is the platform's own mechanism, not a Claude Code plugin."
         },
         "options": [
@@ -1721,7 +1721,7 @@
           }
         ],
         "decision": {
-          "zh": "同事的 repo 採子進程模式。對外只有一個零第三方相依的 SDK（13 種表單欄位建構式、契約、本機工具 init／check／describe／web／run_local），本機與平台共用同一個生命週期函式。換版要過三關（在對方環境跑 check、describe 與代號撞號、手寫前端簽章），沒過就退回舊 commit 並寫單。協助整合時不改對方的演算法：先以複本上的示範 commit 傳遞規則，再把小 PR 開在對方的 repo、不代合。",
+          "zh": "其實這邊前期為了應付太匆忙的交付日期，加上 SDK 尚未開發出來。我的 trade off 是先接受`由我先 copy 進同事repo並透過 claude 改寫成平台版本`先達到串起來，並在所有報表交付完成90%以後，我重新提取 SDK 做到 健康的 plugin 平台移植。而我當初期許最終的結果就是，思考如何透過 SDK 掛載同事的 repo 以子進程模式執行(runtime隔離、python版本與dependency不受影響、C# legacy 也可以運作接上去)。對外只有一個零第三方相依的 SDK（13 種表單欄位建構式、契約、本機工具 init／check／describe／web／run_local），直接由本機平台實作抽取出來的抽象。原本打算讓平台可以直接傳遞 instance 來給 plugin 使用，但後來發現者樣會讓複雜度提高之後，改成由我前面補充的 runtime隔離、只認資料與gate，做到真正的環境版本與運行解耦。",
           "en": "Colleagues' repos use subprocess mode. The only outward surface is an SDK with zero third-party dependencies (13 form-field constructors, contracts, and the local tools init / check / describe / web / run_local); local runs and the platform share one lifecycle function. A version change must pass three checks (check in their environment, describe plus id collision, hand-written front-end signature) or be reverted to the old commit with a ticket. Onboarding never edits their algorithms: rules are first passed on as demonstration commits on copies, then as small PRs opened in their repos and not merged on their behalf."
         },
         "consequences": {
