@@ -1,8 +1,8 @@
 {
   "schema": "activity/1",
-  "generated": "2026-12-14",
+  "generated": "2026-12-15",
   "source": "actions",
-  "window": { "from": "2026-09-15", "to": "2026-12-14" },
+  "window": { "from": "2026-09-16", "to": "2026-12-15" },
   "calendar": {
     "from": "graphql",
     "private": false,
@@ -61,7 +61,8 @@
       { "date": "2026-12-08", "count": 4 },
       { "date": "2026-12-09", "count": 4 },
       { "date": "2026-12-11", "count": 10 },
-      { "date": "2026-12-14", "count": 2 }
+      { "date": "2026-12-14", "count": 37 },
+      { "date": "2026-12-15", "count": 18 }
     ]
   },
   "days": [
@@ -328,10 +329,43 @@
       ]
     },
     { "date": "2026-12-10", "commits": 49, "releases": 0, "repos": ["ChouYangEn/MuSheefacT"] },
-    { "date": "2026-12-11", "commits": 29, "releases": 3, "repos": ["ChouYangEn/KaraStrum", "ChouYangEn/MuSheefacT"] },
-    { "date": "2026-12-14", "commits": 7, "releases": 1, "repos": ["ChouYangEn/MuSheefacT"] }
+    { "date": "2026-12-11", "commits": 29, "releases": 2, "repos": ["ChouYangEn/KaraStrum", "ChouYangEn/MuSheefacT"] },
+    { "date": "2026-12-14", "commits": 8, "releases": 1, "repos": ["ChouYangEn/MuSheefacT"] },
+    { "date": "2026-12-15", "commits": 28, "releases": 2, "repos": ["ChouYangEn/KaraStrum", "ChouYangEn/MuSheefacT"] }
   ],
   "items": [
+    {
+      "id": "release:ChouYangEn/KaraStrum:v0.4.0",
+      "type": "release",
+      "repo": "ChouYangEn/KaraStrum",
+      "tag": "v0.4.0",
+      "url": "https://github.com/ChouYangEn/KaraStrum/releases/tag/v0.4.0",
+      "date": "2026-12-15"
+    },
+    {
+      "id": "release:ChouYangEn/KaraStrum:v0.2.0",
+      "type": "release",
+      "repo": "ChouYangEn/KaraStrum",
+      "tag": "v0.2.0",
+      "url": "https://github.com/ChouYangEn/KaraStrum/releases/tag/v0.2.0",
+      "date": "2026-12-15"
+    },
+    {
+      "id": "commits:ChouYangEn/KaraStrum:2026-12-15",
+      "type": "commits",
+      "repo": "ChouYangEn/KaraStrum",
+      "count": 24,
+      "url": "https://github.com/ChouYangEn/KaraStrum/commits",
+      "date": "2026-12-15"
+    },
+    {
+      "id": "commits:ChouYangEn/MuSheefacT:2026-12-15",
+      "type": "commits",
+      "repo": "ChouYangEn/MuSheefacT",
+      "count": 4,
+      "url": "https://github.com/ChouYangEn/MuSheefacT/commits",
+      "date": "2026-12-15"
+    },
     {
       "id": "release:ChouYangEn/MuSheefacT:v0.3.3",
       "type": "release",
@@ -344,17 +378,9 @@
       "id": "commits:ChouYangEn/MuSheefacT:2026-12-14",
       "type": "commits",
       "repo": "ChouYangEn/MuSheefacT",
-      "count": 7,
+      "count": 8,
       "url": "https://github.com/ChouYangEn/MuSheefacT/commits",
       "date": "2026-12-14"
-    },
-    {
-      "id": "release:ChouYangEn/KaraStrum:v0.3.0",
-      "type": "release",
-      "repo": "ChouYangEn/KaraStrum",
-      "tag": "v0.3.0",
-      "url": "https://github.com/ChouYangEn/KaraStrum/releases/tag/v0.3.0",
-      "date": "2026-12-11"
     },
     {
       "id": "release:ChouYangEn/MuSheefacT:v0.3.2",
@@ -547,30 +573,6 @@
       "count": 11,
       "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
       "date": "2026-12-04"
-    },
-    {
-      "id": "commits:ChouYangEn/KaraStrum:2026-12-03",
-      "type": "commits",
-      "repo": "ChouYangEn/KaraStrum",
-      "count": 3,
-      "url": "https://github.com/ChouYangEn/KaraStrum/commits",
-      "date": "2026-12-03"
-    },
-    {
-      "id": "commits:ChouYangEn/LocalLLMOutsiderProvider:2026-12-03",
-      "type": "commits",
-      "repo": "ChouYangEn/LocalLLMOutsiderProvider",
-      "count": 11,
-      "url": "https://github.com/ChouYangEn/LocalLLMOutsiderProvider/commits",
-      "date": "2026-12-03"
-    },
-    {
-      "id": "commits:ChouYangEn/SYNOX:2026-12-03",
-      "type": "commits",
-      "repo": "ChouYangEn/SYNOX",
-      "count": 4,
-      "url": "https://github.com/ChouYangEn/SYNOX/commits",
-      "date": "2026-12-03"
     }
   ],
   "repos": {
@@ -689,12 +691,12 @@
     "ChouYangEn/KaraStrum": {
       "url": "https://github.com/ChouYangEn/KaraStrum",
       "stars": 0,
-      "pushedAt": "2026-12-14",
+      "pushedAt": "2026-12-15",
       "archived": false,
       "release": {
-        "tag": "v0.3.0",
-        "url": "https://github.com/ChouYangEn/KaraStrum/releases/tag/v0.3.0",
-        "date": "2026-12-11"
+        "tag": "v0.4.0",
+        "url": "https://github.com/ChouYangEn/KaraStrum/releases/tag/v0.4.0",
+        "date": "2026-12-15"
       }
     },
     "ChouYangEn/LocalLLMOutsiderProvider": {
@@ -721,7 +723,7 @@
     "ChouYangEn/MuSheefacT": {
       "url": "https://github.com/ChouYangEn/MuSheefacT",
       "stars": 0,
-      "pushedAt": "2026-12-14",
+      "pushedAt": "2026-12-15",
       "archived": false,
       "release": {
         "tag": "v0.3.3",
@@ -737,6 +739,6 @@
       "release": null
     }
   },
-  "totals": { "commits30": 1871, "releases90": 28, "activeRepos30": 13, "repos": 18, "partial": false },
+  "totals": { "commits30": 1882, "releases90": 29, "activeRepos30": 13, "repos": 18, "partial": false },
   "errors": 0
 }
