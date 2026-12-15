@@ -1586,7 +1586,8 @@
             "url": null
           }
         ]
-      }
+      },
+      "reviewed": true
     },
     {
       "id": "col-dp-2-contract-gate",
