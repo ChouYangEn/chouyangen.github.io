@@ -12,21 +12,23 @@ export const C = {
   snow: [0.96, 0.98, 1.0], cactus: [0.40, 0.74, 0.46],
 };
 
-export const carMesh = (() => {
+// the toy car; the garage's paints rebuild it with another body and roof colour
+export function carMeshFor(body, roof) {
   const g = new Geo();
-  g.box(-0.5, 0.2, -0.82, 0.5, 0.56, 0.82, C.body);
-  g.box(-0.46, 0.56, -0.78, 0.46, 0.6, 0.8, C.body);
+  g.box(-0.5, 0.2, -0.82, 0.5, 0.56, 0.82, body);
+  g.box(-0.46, 0.56, -0.78, 0.46, 0.6, 0.8, body);
   g.box(-0.53, 0.17, 0.76, 0.53, 0.33, 0.92, C.bumper); g.box(-0.53, 0.17, -0.92, 0.53, 0.33, -0.76, C.bumper);
-  g.box(-0.42, 0.6, -0.58, 0.42, 0.66, 0.34, C.roof);
+  g.box(-0.42, 0.6, -0.58, 0.42, 0.66, 0.34, roof);
   g.box(-0.40, 0.66, -0.54, 0.40, 0.9, 0.30, C.glass);
-  g.box(-0.45, 0.9, -0.6, 0.45, 1.0, 0.36, C.body);
-  g.box(-0.12, 1.0, -0.6, 0.12, 1.02, 0.36, C.roof);
-  g.box(-0.13, 0.56, 0.2, 0.13, 0.62, 0.82, C.roof);
+  g.box(-0.45, 0.9, -0.6, 0.45, 1.0, 0.36, body);
+  g.box(-0.12, 1.0, -0.6, 0.12, 1.02, 0.36, roof);
+  g.box(-0.13, 0.56, 0.2, 0.13, 0.62, 0.82, roof);
   g.box(-0.40, 0.38, 0.81, -0.18, 0.52, 0.86, C.lamp); g.box(0.18, 0.38, 0.81, 0.40, 0.52, 0.86, C.lamp);
   g.box(-0.43, 0.38, -0.86, -0.26, 0.48, -0.81, C.tail); g.box(0.26, 0.38, -0.86, 0.43, 0.48, -0.81, C.tail);
   g.box(0.26, 1.0, -0.46, 0.3, 1.36, -0.42, C.steel); g.ico(0.28, 1.42, -0.44, 0.08, 0.08, 0.08, C.gold);
   return g.mesh();
-})();
+}
+export const carMesh = carMeshFor(C.body, C.roof);
 export const wheelMesh = new Geo().wheel(0.3, 0.24, 8, C.tire, C.hub).mesh();
 // boat hull that pops out under the car on water
 export const hullMesh = (() => {

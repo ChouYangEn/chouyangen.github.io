@@ -495,6 +495,9 @@ function placeObjects(c) {
       if (d.bx >= x0 && d.bx < x0 + CS) {
         const o = addObj(c, makeObj(O.STATION, d.bx, 0, d.bz, 1, d.yaw)); o.ax = d.padX; o.az = d.padZ; o.k = k; mark(d.bx, d.bz); mark(d.padX, d.padZ);
       }
+      // the checkpoint arch over the road beside each workshop (looks only: no posts to hit)
+      const gx = roadX(zz + 0.5);
+      if (gx >= x0 && gx < x0 + CS) addObj(c, makeObj(O.GATE, gx, 0, zz + 0.5, 1.4, roadDir(zz + 0.5)));
     }
   }
   const rxm = roadX(z0 + 8);
