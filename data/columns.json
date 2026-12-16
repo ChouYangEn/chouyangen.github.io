@@ -191,6 +191,26 @@
       ]
     },
     {
+      "id": "quant-two-roads",
+      "place": "column",
+      "title": { "zh": "一個人的量化工作台：一套系統，兩條路", "en": "A one-person quant workbench: one system, two roads" },
+      "dek": {
+        "zh": "我先建了一個每天替我整理資料的終端機介面，接著走了兩條路想讓電腦替我交易：一條是自己設計策略、讓電腦檢查，一條是不給規則、讓強化學習模型自己學。兩條路最後得到同一個答案：用公開的價量資料和散戶的成本，要贏過買進持有，比想像中難很多。這個系列講的是我怎麼一步步確認這件事，以及過程中留下的工具和規矩。不寫任何策略的規則、參數或標的。",
+        "en": "I first built a terminal interface that tidied my data every day, then walked two roads trying to get the computer to trade for me: one where I designed strategies and the computer checked them, and one where I gave no rules and let a reinforcement-learning model learn. Both ended with the same answer: with public price data and retail costs, beating buy-and-hold is much harder than it looks. This series is about how I confirmed that step by step, and the tools and rules left behind. No strategy rules, parameters or instruments."
+      },
+      "intro": null,
+      "status": "done",
+      "episodes": [
+        "qtr-1-workbench",
+        "qtr-2-strategy-lab",
+        "qtr-3-beta-record",
+        "qtr-4-principles",
+        "qtr-5-next",
+        "qtr-6-drl-setup",
+        "qtr-7-drl-results"
+      ]
+    },
+    {
       "id": "infinity-treeview",
       "title": { "zh": "Infinity Treeview：一個 Tkinter 虛擬表格", "en": "Infinity Treeview: a virtual table for Tkinter" },
       "dek": {

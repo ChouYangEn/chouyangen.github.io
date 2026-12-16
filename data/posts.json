@@ -4934,6 +4934,487 @@
           }
         ]
       }
+    },
+    {
+      "id": "qtr-1-workbench",
+      "hash": "97b1c9f",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "系統建立：我做了一個終端機介面，讓每個功能每天替我做事",
+        "en": "Building the system: a terminal interface that makes every feature work for me each day"
+      },
+      "summary": {
+        "zh": "系列入口。2026 年 4 月我開了一個新專案，兩天後就有一個在終端機裡跑的介面：下載、每日更新、健康檢查、快訊、畫圖、練習都在同一個地方。這篇講為什麼選終端機介面、它怎麼讓功能替我做雜事、幾個讓它撐得住的決定，最後給一張地圖：從這套系統出發，我走了兩條路。",
+        "en": "Series entry. In April 2026 I started a new project, and two days later had an interface running in the terminal: download, daily update, health check, briefing, charts and practice in one place. This post covers why a terminal interface, how it does the chores for me, the decisions that kept it standing, and a map: from this system I walked two roads."
+      },
+      "date": "2026-12-16",
+      "updated": "2026-12-16",
+      "topics": ["trading", "code"],
+      "tags": ["TUI", "Textual", "Python", "data pipeline", "ADR"],
+      "langs": ["zh", "en"],
+      "refs": {
+        "projects": [],
+        "posts": [
+          "col-sim-1-snapshot-protocol",
+          "qtr-2-strategy-lab",
+          "qtr-3-beta-record",
+          "qtr-4-principles",
+          "qtr-5-next",
+          "qtr-6-drl-setup",
+          "qtr-7-drl-results",
+          "col-qv-0-exec-modes"
+        ]
+      },
+      "series": { "id": "quant-two-roads", "order": 1 },
+      "adr": {
+        "context": {
+          "zh": "股價下載、畫圖、指標、練習原本是分開的工具，各有各的資料夾和格式。每次想回答一個小問題，都要先找資料、確認是不是最新。需要一個每天打開就知道資料是新的、工具都在的地方。",
+          "en": "Downloading prices, charting, indicators and practice were separate tools with their own folders and formats. Every small question started with finding the data and checking whether it was current. I needed one place that, opened each day, guaranteed fresh data and all the tools."
+        },
+        "options": [
+          {
+            "name": {
+              "zh": "繼續用一堆分開的腳本，需要什麼就跑什麼，不做統一的入口",
+              "en": "Keep a pile of separate scripts, running whatever is needed, with no single entry point"
+            },
+            "tradeoff": {
+              "zh": "好處：最省事，不用另外寫介面。\n代價：每天的例行工作全靠記憶，資料是不是最新也沒有人檢查。",
+              "en": "Upside: It takes the least effort, with no interface to write.\nDownside: The daily routine depends on memory, and nobody checks whether the data is current."
+            }
+          },
+          {
+            "name": {
+              "zh": "直接做一個完整的桌面程式，一開始就把所有畫面設計好",
+              "en": "Build a full desktop application up front, designing every screen from the start"
+            },
+            "tradeoff": {
+              "zh": "好處：畫面最完整、最好看。\n代價：功能還沒想清楚就把版面定死，之後每加一個功能都要大改。",
+              "en": "Upside: The screens are the most complete and the best-looking.\nDownside: The layout is fixed before the features are clear, so every new feature means a major rewrite."
+            }
+          },
+          {
+            "name": {
+              "zh": "做一個終端機介面當中央入口，重的工作交給獨立視窗或背景程式，後端和介面分開（我選這個）",
+              "en": "Build a terminal interface as the central entry point, hand heavy work to separate windows or background processes, and keep the backend separate from the interface (my choice)"
+            },
+            "tradeoff": {
+              "zh": "好處：寫得快、改得快、啟動也快，同一套後端可以給終端機、桌面和命令列共用。\n代價：終端機裡不能直接畫細緻的圖，要另開視窗；畫面上能做的互動也有限。",
+              "en": "Upside: It is quick to write, change and start, and one backend serves the terminal, the desktop and the command line.\nDownside: Detailed charts cannot be drawn inside the terminal, so they open in their own windows, and interaction on screen is limited."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "選第三種：用 Textual 做終端機介面當中央入口；後端不准碰介面；慢的工作放背景；資料根目錄必須明講，沒設定就拒絕啟動。",
+          "en": "Chose the third: a Textual terminal interface as the central entry point; the backend may not touch the interface; slow work goes to the background; the data root must be stated explicitly, or the program refuses to start."
+        },
+        "consequences": {
+          "zh": "好處：每天的更新、健康檢查、快訊都有固定的地方跑；同一件事不會有三種寫法；兩台機器不會默默讀到不同的資料。\n代價與已知限制：早期為了快，很多功能是開分支試出來的，到六月出現同一件事好幾種做法，要花一次大整理收回來；測試幾乎只有冒煙測試；多市場資料能下載但沒進每日排程。",
+          "en": "Benefits: The daily update, health check and briefing each have a fixed place to run; one task never gets three implementations; two machines cannot silently read different data.\nCosts and known limits: Early speed came from trying features on branches, so by June the same task had several implementations and needed a major cleanup; tests are mostly smoke tests; multi-market data can be downloaded but is not in the daily schedule."
+        }
+      }
+    },
+    {
+      "id": "qtr-2-strategy-lab",
+      "hash": "81caa35",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "策略開發 UI：把「我覺得會漲」變成可以檢查的東西",
+        "en": "The strategy lab UI: turning \"I think it will go up\" into something checkable"
+      },
+      "summary": {
+        "zh": "第一條路的第一站。2026 年 4 月底到 5 月底，我把交易想法寫成一種簡單的條件檔，做了一個桌面工具：條件評估、單檔回測、全市場批次、策略設計、交易評分、每日監控。5 月 11 日發現回測讓收盤才有的訊號在當天就成交，改成隔天開盤成交。這套工具讓想法變得可檢查，但它沒有告訴我好成績裡有多少只是大盤在漲。不寫任何自己的策略內容。",
+        "en": "Road A, first stop. From late April to late May 2026 I wrote trading ideas as simple condition files and built a desktop tool: condition evaluation, single-asset backtest, batch runs, strategy design, trade scoring, daily monitoring. On 11 May I found the backtest filled close-of-day signals the same day and changed it to fill at the next open. The tool made ideas checkable, but never said how much of a good result was just the market rising. None of my own strategy content."
+      },
+      "date": "2026-12-16",
+      "updated": "2026-12-16",
+      "topics": ["trading"],
+      "tags": ["backtesting", "strategy tooling", "look-ahead bias", "ADR"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["col-qv-0-exec-modes", "qtr-3-beta-record"] },
+      "series": { "id": "quant-two-roads", "order": 2 },
+      "adr": {
+        "context": {
+          "zh": "腦中的交易想法是一句句模糊的話，電腦聽不懂，我也說不出它對不對。需要一個方式把想法寫成固定格式，並且一步步評估。",
+          "en": "Trading ideas in my head were vague sentences the computer could not understand, and I could not say whether they were true. I needed a way to write ideas in a fixed form and evaluate them step by step."
+        },
+        "options": [
+          {
+            "name": {
+              "zh": "每有一個想法，就直接用 Python 為它寫一支專屬的回測程式",
+              "en": "For each idea, write a dedicated backtest program for it directly in Python"
+            },
+            "tradeoff": {
+              "zh": "好處：最有彈性，什麼都寫得出來。\n代價：每支程式寫法不同，結果無法互相比較，也沒辦法一次跑一百支。",
+              "en": "Upside: It is the most flexible; anything can be written.\nDownside: Every program is written differently, so results cannot be compared and a hundred cannot be run at once."
+            }
+          },
+          {
+            "name": {
+              "zh": "用一種簡單的條件語言把策略存成檔案，再配一個分成好幾個畫面的評估工具（我選這個）",
+              "en": "Store strategies as files in a simple condition language, with an evaluation tool split across several screens (my choice)"
+            },
+            "tradeoff": {
+              "zh": "好處：一個策略就是一份檔案，可以複製、比較、批次執行，每一筆交易都看得到。\n代價：「看起來很有力」這類判斷很難寫成條件；而且工具本身的回測規則如果錯了，所有策略會一起錯。",
+              "en": "Upside: A strategy is a file that can be copied, compared and run in batch, and every trade is visible.\nDownside: Judgements like \"looks strong\" are hard to write as conditions, and if the tool's own backtest rules are wrong, every strategy is wrong together."
+            }
+          },
+          {
+            "name": {
+              "zh": "不自己寫引擎，改用現成的回測平台",
+              "en": "Write no engine of my own and use an off-the-shelf backtesting platform"
+            },
+            "tradeoff": {
+              "zh": "好處：不用自己寫回測引擎。\n代價：要配合平台的資料格式和規則，很難接上我自己的資料和練習工具。",
+              "en": "Upside: There is no backtest engine to write.\nDownside: Everything must fit the platform's data formats and rules, which makes it hard to connect my own data and practice tools."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "選第二種：條件語言＋評估工具（條件評估器、單檔回測、全市場批次、策略設計器、交易評分、每日監控）；發現前視偏誤後，成交時點綁定訊號時點、預設隔天開盤成交，舊模式保留標成有偏誤只做對照。",
+          "en": "Chose the second: a condition language plus an evaluation tool (condition evaluator, single-asset backtest, batch run, strategy designer, trade scoring, daily monitor); after finding look-ahead bias, fills were tied to signal time with next-open as the default, and the old mode kept and labelled biased, for comparison only."
+        },
+        "consequences": {
+          "zh": "好處：想法有固定形狀，能批次跑全市場；每一筆交易可追；成績單看得到報酬是否集中在少數幾筆。\n代價與已知限制：當時的回測引擎只扣可選的滑價，沒有手續費和交易稅；排行榜只比策略之間，沒有跟買進持有和隨機進場比，所以看不出好成績裡有多少是 beta。",
+          "en": "Benefits: Ideas have a fixed shape and can run across the whole market; every trade can be traced; the report card shows whether returns depend on a few trades.\nCosts and known limits: The backtest engine then charged only optional slippage, no fees or transaction tax; the leaderboard compared strategies only with each other, never with buy-and-hold or random entry, so it could not show how much of a good result was beta."
+        }
+      }
+    },
+    {
+      "id": "qtr-3-beta-record",
+      "hash": "c50dc1b",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "歷史成績：常見策略的好成績，扣掉大盤之後剩下多少",
+        "en": "The historical record: how much of a common strategy's good result is left after removing the market"
+      },
+      "summary": {
+        "zh": "好成績可能是策略的，也可能只是大盤在漲（beta）。先用 200 個沒有可預測性的模擬市場示範：策略報酬幾乎等於在場比例乘上大盤報酬。再看研究室留下的真實數字：台灣 50 ETF 上的擇時，回撤變小、報酬也變小、Sharpe 打平；25 個商品、28 支教科書策略，打贏買進持有的比例很低，而且主要由商品本身漲不漲決定。結論：常見策略的好成績大多是 beta。",
+        "en": "A good result may belong to the strategy, or just be the market rising (beta). First, 200 simulated markets with no predictability show that a strategy's return is almost exactly time in market times the market's return. Then the labs' real numbers: timing the Taiwan 50 ETF cut drawdown and return together with Sharpe unchanged; across 25 instruments and 28 textbook strategies, few beat buy-and-hold, and which ones did depended mainly on whether the instrument itself rose. Conclusion: common strategies' good results were mostly beta."
+      },
+      "date": "2026-12-16",
+      "updated": "2026-12-16",
+      "topics": ["trading"],
+      "tags": ["backtesting", "buy-and-hold", "beta", "alpha", "negative results", "ADR"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["col-qv-8-old-lab-negatives", "qtr-4-principles"] },
+      "series": { "id": "quant-two-roads", "order": 3 },
+      "adr": {
+        "context": {
+          "zh": "策略排行榜上很多策略勝率高、報酬好看，但排行榜只比策略之間。需要決定用什麼方式判斷這些好成績是不是真的。",
+          "en": "Many strategies on the leaderboard had high win rates and good returns, but the leaderboard only compared strategies with each other. I had to decide how to judge whether those results were real."
+        },
+        "options": [
+          {
+            "name": {
+              "zh": "繼續讓策略和策略互相比，挑排行榜上的前幾名",
+              "en": "Keep comparing strategies with each other and pick the top few on the leaderboard"
+            },
+            "tradeoff": {
+              "zh": "好處：簡單直接。\n代價：在一段大多頭裡，任何大部分時間都在場內的策略都會好看，分不出是判斷力還是大盤給的。",
+              "en": "Upside: It is simple and direct.\nDownside: In a long bull market, any strategy that is mostly in the market looks good, so judgement cannot be told apart from the market."
+            }
+          },
+          {
+            "name": {
+              "zh": "每個策略都跟同一個標的的買進持有比，把報酬拆成 beta 和 alpha，並先在沒有可預測性的模擬市場上確認這把尺長什麼樣子（我選這個）",
+              "en": "Compare every strategy with buy-and-hold of the same instrument, split returns into beta and alpha, and first check what this ruler looks like on simulated markets with no predictability (my choice)"
+            },
+            "tradeoff": {
+              "zh": "好處：看得出好成績是大盤給的，還是策略自己賺的。\n代價：結論多半是負的，而且需要乾淨的長期資料。",
+              "en": "Upside: It shows whether a good result came from the market or from the strategy itself.\nDownside: The conclusions are mostly negative, and it needs clean long-term data."
+            }
+          },
+          {
+            "name": {
+              "zh": "只看 Sharpe 這類風險調整後的指標高低",
+              "en": "Look only at how high risk-adjusted measures such as Sharpe are"
+            },
+            "tradeoff": {
+              "zh": "好處：比只看報酬好一點。\n代價：擇時降低曝險時，Sharpe 可能打平，還是回答不了「有沒有比買進持有好」。",
+              "en": "Upside: It is a little better than looking at return alone.\nDownside: When timing lowers exposure, Sharpe may stay level, which still does not say whether it beat buy-and-hold."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "選第二種：以買進持有為基準、拆 beta 與 alpha，並以模擬市場示意；真實數字沿用研究室已落地的結論檔，不重新挑資料。",
+          "en": "Chose the second: buy-and-hold as the benchmark, split into beta and alpha, illustrated with simulated markets; real numbers taken from the labs' existing findings files, with no new selection of data."
+        },
+        "consequences": {
+          "zh": "好處：看清楚擇時是用報酬換平靜、打贏率由商品本身漲跌決定、高勝率濾網其實在挑大盤好的日子。\n代價與已知限制：真實數字出自後來被稽核出成本算法有缺陷的舊回測程式，只能當方向；期間從 2009 或 2016 年起，不是 2000 年；台股資料沒有下市公司，結果偏樂觀；2000 年起的重跑程式已寫好但缺資料。",
+          "en": "Benefits: It became clear that timing trades return for calm, that beat rates follow the instrument's own rise and fall, and that high-win-rate filters were really picking the market's good days.\nCosts and known limits: The real numbers come from old backtest code later found to mis-charge costs, so they are direction only; periods start in 2009 or 2016, not 2000; Taiwan data lacks delisted companies, so results lean optimistic; a rerun from 2000 is coded but lacks data."
+        }
+      }
+    },
+    {
+      "id": "qtr-4-principles",
+      "hash": "afd4e2a",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "指導原則：幾個研究室否決一輪想法之後，留下了哪些規矩",
+        "en": "Working principles: the rules left after several labs rejected a round of ideas"
+      },
+      "summary": {
+        "zh": "7 月一個研究室幾天內就列出好幾個「可以部署」的優勢，後來都不被當成證據：只做過一次訓練／測試切分，評估方式本身會製造贏家。9 月我把幾個研究室的結論交叉核對，整理成四組規矩：先問跟什麼比、成本由交易次數決定、數字好看先懷疑、先懷疑資料和量尺；再收斂成七道關卡。107 個變體，62 個在第一關失敗，走完七關的只有 1 個，裁決「勉強活著」。",
+        "en": "In July a lab listed several \"deployable\" edges within days; none was later accepted as evidence, because each had only one train/test split and the evaluation itself manufactured winners. In September I cross-checked the labs' conclusions into four groups of rules: ask compared with what, costs follow trade count, doubt good numbers, doubt the data and the ruler; then condensed them into seven gates. Of 107 variants, 62 failed the first gate and 1 passed all seven, ruled \"barely alive\"."
+      },
+      "date": "2026-12-16",
+      "updated": "2026-12-16",
+      "topics": ["trading"],
+      "tags": ["validation", "multiple testing", "negative results", "lessons", "ADR"],
+      "langs": ["zh", "en"],
+      "refs": {
+        "projects": [],
+        "posts": [
+          "col-qv-2-autopsy",
+          "col-qv-1-ladder",
+          "col-qv-3-research-ledger",
+          "col-qv-4-change-requests",
+          "qtr-5-next"
+        ]
+      },
+      "series": { "id": "quant-two-roads", "order": 4 },
+      "adr": {
+        "context": {
+          "zh": "第一輪研究的好結果一再被推翻：有的是大盤、有的是成本、有的是偷看未來、有的是壞資料。需要決定之後怎麼評估任何想法，才不會被下一個好看的數字騙。",
+          "en": "Good results from the first round kept being overturned: some were the market, some were costs, some were peeking at the future, some were bad data. I had to decide how to evaluate any idea from now on so the next good-looking number would not fool me."
+        },
+        "options": [
+          {
+            "name": {
+              "zh": "繼續找下去：換更複雜的指標、加更多濾網、調更細的參數，靠研究者自己自律",
+              "en": "Keep searching with more complex indicators, more filters and finer parameters, relying on the researcher's own discipline"
+            },
+            "tradeoff": {
+              "zh": "好處：最快看到「好結果」。\n代價：試得越多，就越一定會出現贏家；自律也沒辦法用程式檢查。",
+              "en": "Upside: \"Good results\" appear fastest.\nDownside: The more you try, the more certain a winner appears, and discipline cannot be checked by a program."
+            }
+          },
+          {
+            "name": {
+              "zh": "每個結果只做一次訓練期和測試期的切分",
+              "en": "Give each result a single split into a training period and a test period"
+            },
+            "tradeoff": {
+              "zh": "好處：比完全不驗好，流程也簡單。\n代價：測試期只要被拿來挑選過一次，就不再是沒看過的資料，擋不住反覆嘗試。",
+              "en": "Upside: It is better than no validation, and the process is simple.\nDownside: Once the test period has been used to choose even once, it is no longer unseen data, and repeated trying is not stopped."
+            }
+          },
+          {
+            "name": {
+              "zh": "把跨研究室重現過的規矩寫成通則，再排成七道關卡：門檻事先寫死、每次挑選都計入試驗、封存資料只考一次（我選這個）",
+              "en": "Write the rules reproduced across labs down as general principles, then arrange seven gates: thresholds fixed in advance, every selection counted as a trial, and sealed data sat only once (my choice)"
+            },
+            "tradeoff": {
+              "zh": "好處：好看的數字要過了基準、隨機進場、穩健、全史樣本外和封存考才算數，試過幾次也賴不掉。\n代價：標準嚴，窄的優勢可能被誤殺；流程重，需要記帳與分工的規則。",
+              "en": "Upside: A good number counts only after passing the benchmark, random entry, robustness, full-history out-of-sample and the sealed exam, and the number of tries cannot be denied.\nDownside: The standard is strict, so narrow edges may be killed, and the process is heavy, needing bookkeeping and division-of-labour rules."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "選第三種：四組規矩（跟什麼比、成本與頻率、數字好看先懷疑、先懷疑資料和量尺）加七道關卡的驗證階梯。",
+          "en": "Chose the third: four groups of rules (compared with what, costs and frequency, doubt good numbers, doubt the data and ruler) plus a seven-gate validation ladder."
+        },
+        "consequences": {
+          "zh": "好處：否決壞主意變得便宜；改了三個大版本的核心重算六十多個變體，判決不翻轉；負結果寫進帳，同樣的點子不必再花一次預算。\n代價與已知限制：從 7 月到 11 月沒有一個願意說「有效」的結果；走完七關的那一個只是「勉強活著」；規矩是在特定期間、特定市場的資料上歸納出來的，未必適用於所有市場。",
+          "en": "Benefits: Rejecting bad ideas became cheap; after three major versions of the core, sixty-odd variants were recomputed with no verdict flipped; negative results go into the ledger so the same idea need not be paid for twice.\nCosts and known limits: From July to November there was no result I was willing to call \"working\"; the one variant through all seven gates is only \"barely alive\"; the rules were drawn from particular periods and markets and may not hold everywhere."
+        }
+      }
+    },
+    {
+      "id": "qtr-5-next",
+      "hash": "b4deb82",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "未來方案：不再找聖杯，把研究程式改當驗證自己想法的工具",
+        "en": "What comes next: stop hunting for the holy grail and use the research code to check my own ideas"
+      },
+      "summary": {
+        "zh": "11 月讀完三輪研究的總結，面前有三個選擇：繼續擴張、全部停掉、縮小範圍。總結報告建議縮小範圍。這篇講理由與六件事：新想法先過半天前提檢驗、用練習工具的交易日誌檢驗自己的判斷、換到籌碼與基本面資料層、唯一活下來的那個只做紙上觀察、重新面對基準、用新量尺重跑教科書策略；並給研究本身設三個月的停損點。",
+        "en": "In November, after the summary of three research rounds, there were three choices: keep expanding, stop everything, or narrow the scope. The report recommended narrowing. This post covers why and six next steps: a half-day premise check for new ideas, testing my own judgement with a practice-trade journal, moving to flow and fundamental data, paper-only observation of the single survivor, facing the benchmark, rerunning textbook strategies on the new ruler; plus a three-month stop-loss for the research itself."
+      },
+      "date": "2026-12-16",
+      "updated": "2026-12-16",
+      "topics": ["trading"],
+      "tags": ["research planning", "stop rules", "trading journal", "ADR"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["col-sim-1-snapshot-protocol", "qtr-6-drl-setup"] },
+      "series": { "id": "quant-two-roads", "order": 5 },
+      "adr": {
+        "context": {
+          "zh": "三輪研究在散戶成本下沒有任何研究線確定贏過買進持有；同時手上有一台能便宜否決想法的驗證機器。需要決定研究接下來的方向與界線。",
+          "en": "Across three research rounds, no line was confirmed to beat buy-and-hold at retail costs; meanwhile I had a validation machine that rejects ideas cheaply. I had to decide the research's next direction and limits."
+        },
+        "options": [
+          {
+            "name": {
+              "zh": "繼續擴張：開新的研究路線、換新的市場、試更高的槓桿",
+              "en": "Keep expanding: open new research routes, move to new markets and try higher leverage"
+            },
+            "tradeoff": {
+              "zh": "好處：仍然有機會碰到還沒測過的東西。\n代價：結果和之前每個研究室同一個方向，翻案機會低；額度與注意力會持續流失。",
+              "en": "Upside: There is still a chance of hitting something untested.\nDownside: The results point the same way as every earlier lab, so overturning them is unlikely, and budget and attention keep draining."
+            }
+          },
+          {
+            "name": {
+              "zh": "全部停掉：資金放進大盤 ETF，研究程式封存",
+              "en": "Stop everything: put the money into the market ETF and archive the research code"
+            },
+            "tradeoff": {
+              "zh": "好處：不再花任何預算。\n代價：放棄從沒被認真測過、而且我手上真的有的方向（自己的判斷、籌碼、基本面），也浪費了已經建好的驗證機器。",
+              "en": "Upside: No further budget is spent.\nDownside: It gives up directions that were never seriously tested and that I actually have (my own judgement, flows, fundamentals), and wastes the validation machine already built."
+            }
+          },
+          {
+            "name": {
+              "zh": "縮小範圍：不開新的大路線，把驗證機器改用來檢查自己的想法，每一項都附成功和停止條件，整體再設一個三個月的停損點（我選這個）",
+              "en": "Narrow the scope: open no new large routes, use the validation machine to check my own ideas, give each item success and stop conditions, and put a three-month stop-loss on the whole effort (my choice)"
+            },
+            "tradeoff": {
+              "zh": "好處：花費可以控制，測的是最有可能有差異的東西。\n代價：基準、券商這些問題要我親自回答；三個月後也可能還是什麼都沒有。",
+              "en": "Upside: Spending stays under control, and what gets tested is what is most likely to make a difference.\nDownside: I must personally answer questions such as the benchmark and the broker, and after three months there may still be nothing."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "照總結報告建議走第三種（待作者確認是否已採用）：新想法先過半天前提檢驗；檢驗自己的判斷；換資料層；唯一倖存者只做紙上觀察；重新面對基準；用新量尺重跑教科書策略；三個月停損與每月預算上限。",
+          "en": "Follow the summary report's recommendation of the third (author to confirm whether it was adopted): half-day premise checks for new ideas; test my own judgement; change data layer; paper-only observation of the single survivor; face the benchmark; rerun textbook strategies on the new ruler; a three-month stop-loss and monthly budget cap."
+        },
+        "consequences": {
+          "zh": "好處：每個新點子有便宜的第一道關；研究有明確的停止條件，不會無限追加。\n代價與已知限制：交易日誌要累積 100 筆才有結論；基本面要先建「當時公布版本」的資料；同時最多開兩到三條研究線，進度變慢；這些都是計畫，還沒有結果。",
+          "en": "Benefits: Every new idea has a cheap first gate; the research has a clear stop condition and cannot keep topping itself up.\nCosts and known limits: The trade journal needs 100 trades before any conclusion; fundamentals need as-published data built first; running at most two or three lines at once slows progress; all of this is a plan, with no results yet."
+        }
+      }
+    },
+    {
+      "id": "qtr-6-drl-setup",
+      "hash": "4843c20",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "讓模型自己學交易：DRL 實驗的環境、獎勵與訓練工具",
+        "en": "Letting a model learn to trade: the DRL experiment's environment, reward and training tool"
+      },
+      "summary": {
+        "zh": "第二條路的起點。2026 年 4 月底，我想試試不給規則、讓強化學習模型自己學會買賣。這篇講環境怎麼照台股規則撮合（整張、手續費、交易稅、只看得到今天以前）、獎勵怎麼算、資料怎麼前處理、時間怎麼切、為什麼動作只有三個；讓模型看到我策略庫的訊號；DQN（off-policy）和 PPO（on-policy）的差別，以及我把「不給訊號」標成 OFF 而自己搞混的那一次；最後是能排程、接續、換股評估的訓練工具。",
+        "en": "Road B begins. In late April 2026 I wanted to try giving no rules and letting a reinforcement-learning model learn to buy and sell. This post covers an environment that matches orders under Taiwan rules (whole lots, fees, tax, no view past today), the reward, preprocessing, the date split, why only three actions; showing the model my strategy library's signals; the difference between DQN (off-policy) and PPO (on-policy), including the time I labelled \"no signals\" as OFF and confused myself; and a training tool with a queue, resume and per-stock evaluation."
+      },
+      "date": "2026-12-16",
+      "updated": "2026-12-16",
+      "topics": ["trading", "code"],
+      "tags": ["reinforcement learning", "DRL", "PPO", "DQN", "ADR"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["qtr-7-drl-results"] },
+      "series": { "id": "quant-two-roads", "order": 6 },
+      "adr": {
+        "context": {
+          "zh": "自己寫規則的回測結果不理想，想知道如果不給規則，模型能不能從歷史行情裡自己學會交易。需要決定實驗怎麼搭。",
+          "en": "Backtests of rules I wrote myself were disappointing; I wanted to know whether, given no rules, a model could learn to trade from historical prices by itself. I had to decide how to set up the experiment."
+        },
+        "options": [
+          {
+            "name": {
+              "zh": "用監督學習預測明天會漲還是跌，再用固定的規則下單",
+              "en": "Use supervised learning to predict whether tomorrow goes up or down, then place orders by fixed rules"
+            },
+            "tradeoff": {
+              "zh": "好處：訓練目標清楚，容易評估。\n代價：預測準不等於交易賺錢，成本和部位管理都不在模型裡。",
+              "en": "Upside: The training target is clear and easy to evaluate.\nDownside: An accurate prediction is not a profitable trade, and costs and position handling sit outside the model."
+            }
+          },
+          {
+            "name": {
+              "zh": "用強化學習，在照真實規則撮合的環境裡讓模型直接學買賣，可以選擇讓它看到策略訊號，DQN 和 PPO 兩種演算法並存（我選這個）",
+              "en": "Use reinforcement learning in an environment that matches orders by real rules so the model learns to buy and sell directly, optionally showing it strategy signals, with both DQN and PPO kept (my choice)"
+            },
+            "tradeoff": {
+              "zh": "好處：模型直接對「賺多少」負責，成本、整張買賣這些規則都在環境裡。\n代價：訓練不穩定、對亂數敏感、容易把歷史背下來，評估要很小心。",
+              "en": "Upside: The model is directly accountable for how much it makes, with costs and whole-lot trading built into the environment.\nDownside: Training is unstable, sensitive to randomness and prone to memorising history, so evaluation needs great care."
+            }
+          },
+          {
+            "name": {
+              "zh": "讓模型直接決定部位大小（連續動作）",
+              "en": "Let the model choose the position size directly (continuous actions)"
+            },
+            "tradeoff": {
+              "zh": "好處：更接近真實交易。\n代價：要學的東西更多；在還不知道它能不能學會進出場之前，做這一步太早。",
+              "en": "Upside: It is closer to real trading.\nDownside: There is more to learn, and it is too early before knowing whether the model can learn entries and exits."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "選第二種：三個動作（持有、全力買進、全部賣出）、獎勵是資產的對數變化、三種前處理、2000–2024 訓練 / 2025 測試 / 2026 起保留；訊號引導是獨立開關；做一個能排程、接續、評估的訓練工具。",
+          "en": "Chose the second: three actions (hold, buy all, sell all), reward as the log change in account value, three preprocessing modes, 2000–2024 train / 2025 test / 2026 onward held back; signal guidance as an independent switch; a training tool with queue, resume and evaluation."
+        },
+        "consequences": {
+          "zh": "好處：環境盡量真實，模型不能靠免手續費或偷看明天取巧；四格比較圖讓模型怎麼賺一眼可見。\n代價與已知限制：後悔懲罰在訓練時用到未來價格（只進獎勵不進狀態），會把模型往「不要早賣」推；評估只比傳統策略、沒比買進持有與隨機代理人；交易品質觀測與 Transformer 預訓練做了但沒有留下成效紀錄。",
+          "en": "Benefits: The environment is as realistic as possible, so the model cannot profit from free trading or peeking at tomorrow; the four-panel chart shows at a glance how the model made money.\nCosts and known limits: The regret penalty uses future prices during training (reward only, not state) and pushes the model toward \"don't sell early\"; evaluation compared only with a traditional strategy, not buy-and-hold or a random agent; trade-quality observations and Transformer pre-training were built, but no record of their effect was kept."
+        }
+      }
+    },
+    {
+      "id": "qtr-7-drl-results",
+      "hash": "44c7062",
+      "kind": "research",
+      "status": "published",
+      "title": {
+        "zh": "DRL 的結果：on-policy 與 off-policy、換一檔沒看過的股票，以及結論",
+        "en": "DRL results: on-policy versus off-policy, a stock never seen, and the verdict"
+      },
+      "summary": {
+        "zh": "11 個訓練工作、37 次「一檔股票、一年」的測試：模型贏過對照策略 9 次、報酬為正 11 次。DQN 只練約 50 回合、還有七成時間在亂選，無法比較；PPO 在訓練期報酬大到不合理，到 2025 年中位數為負。換到一檔沒看過的大型股，四個模型兩個賠錢、兩個整年不買。結論：強化學習沒辦法從沒有訊號的資料裡變出訊號；下一步先在植入答案的模擬市場上測，再走驗證階梯。",
+        "en": "11 training jobs, 37 \"one stock, one year\" tests: the model beat the reference strategy 9 times and made money 11 times. DQN trained only about 50 episodes and still chose at random 70% of the time, so no comparison is possible; PPO's training returns were unreasonably large and its 2025 median was negative. On an unseen large stock, two of four models lost and two never bought. Verdict: reinforcement learning cannot conjure a signal from data that has none; next, test on a simulated market with a planted answer, then the validation ladder."
+      },
+      "date": "2026-12-16",
+      "updated": "2026-12-16",
+      "topics": ["trading"],
+      "tags": ["reinforcement learning", "DRL", "overfitting", "negative results", "ADR"],
+      "langs": ["zh", "en"],
+      "refs": { "projects": [], "posts": ["qtr-1-workbench", "qtr-2-strategy-lab"] },
+      "series": { "id": "quant-two-roads", "order": 7 },
+      "adr": {
+        "context": {
+          "zh": "DRL 實驗跑完，需要決定怎麼解讀結果、這條路要不要繼續、怎麼繼續。",
+          "en": "With the DRL experiment run, I had to decide how to read the results, and whether and how to continue this road."
+        },
+        "options": [
+          {
+            "name": { "zh": "挑表現最好的幾個模型繼續訓練，再加特徵", "en": "Keep training the best-performing models and add features" },
+            "tradeoff": {
+              "zh": "好處：有機會把好的那幾個練得更好。\n代價：在同一份歷史上挑贏家，正是第 4 章否決的做法；而且好的那幾個多半只是那一年那檔股票剛好大漲。",
+              "en": "Upside: There is a chance to make the good ones better.\nDownside: Picking winners on the same history is exactly what chapter 4 rejected, and the good ones mostly reflect a stock that happened to rally that year."
+            }
+          },
+          {
+            "name": { "zh": "宣布 DRL 沒有用，整條路收掉", "en": "Declare DRL useless and close the whole road" },
+            "tradeoff": {
+              "zh": "好處：不再花資源。\n代價：這次的實驗設計缺口太多（DQN 沒練完、沒跟買進持有比、只跑一次、測試只有一年），連「無效」的結論都下不穩。",
+              "en": "Upside: No more resources are spent.\nDownside: The experiment had too many design gaps (DQN not fully trained, no comparison with buy-and-hold, single runs, a one-year test) for even a negative verdict to be solid."
+            }
+          },
+          {
+            "name": {
+              "zh": "照實記下「沒有學到可以搬移的能力」，承認設計上的缺口，先擱置；之後先用植入答案的模擬市場測學習能力，再讓 DRL 走同一條驗證階梯，並改問部位與風險、不問方向（我選這個）",
+              "en": "Record honestly that no transferable ability was learned and admit the design gaps; set the road aside, and later first test learning ability on a simulated market with a planted answer, then put DRL through the same validation ladder, asking about position size and risk rather than direction (my choice)"
+            },
+            "tradeoff": {
+              "zh": "好處：結論誠實，下一步有一道便宜的第一關。\n代價：短期內不會有任何 DRL 的正結果，還需要另外建模擬與評估的流程。",
+              "en": "Upside: The conclusion is honest, and the next step has a cheap first gate.\nDownside: There will be no positive DRL result in the short term, and a separate simulation and evaluation process must be built."
+            }
+          }
+        ],
+        "decision": { "zh": "選第三種。", "en": "Chose the third." },
+        "consequences": {
+          "zh": "好處：把這條路和第一條路接起來：兩條路撞上同一堵牆，避免在沒有訊號的資料上繼續堆模型。\n代價與已知限制：樣本很小（37 次、一年、換股測試只有一檔）；訓練期異常報酬究竟是過度擬合還是資料壞點，沒有分辨；「全域測試」目前只做到四個模型在一檔股票上的換股評估。",
+          "en": "Benefits: It connects this road to Road A: both hit the same wall, which avoids piling models onto data with no signal.\nCosts and known limits: The sample is small (37 tests, one year, one stock for the unseen-stock test); whether the abnormal training returns were overfitting or bad data was not established; the \"global test\" so far amounts only to four models evaluated on one unseen stock."
+        }
+      }
     }
   ]
 }
