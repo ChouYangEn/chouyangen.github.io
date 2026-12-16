@@ -36,7 +36,7 @@ return give_up(messages)
 
 ### 回覆一定要長什麼樣子
 
-迴圈要靠解析模型的回覆才能往下走：哪個工具、什麼參數、是不是最後答案。OpenAI 的 Structured Outputs（[公告](https://openai.com/index/introducing-structured-outputs-in-the-api/)）在 strict 模式下保證輸出符合 JSON Schema，但只支援 JSON Schema 的子集。這消掉了一整類解析失敗，卻不保證內容正確：回覆可以完全符合 schema，卻選錯工具、寫錯檔案。Simon Willison（[文章](https://simonwillison.net/2024/Aug/6/openai-structured-outputs/)）的觀察是，這種保證可能讓失敗變少，但失敗時更嚴重。所以 schema 檢查是第一道閘門，不是唯一一道。
+迴圈要靠解析模型的回覆才能往下走：哪個工具、什麼參數、是不是最後答案。OpenAI 的 Structured Outputs（[公告](https://openai.com/index/introducing-structured-outputs-in-the-api/)）在 strict 模式下保證輸出符合 JSON Schema，但只支援 JSON Schema 的子集，而且有例外，例如模型拒答，或輸出太長被截斷。這消掉了一整類解析失敗，卻不保證內容正確：回覆可以完全符合 schema，卻選錯工具、寫錯檔案。OpenAI 的 Ted Sanders 也提醒過（Simon Willison 的[文章](https://simonwillison.net/2024/Aug/6/openai-structured-outputs/)轉引），這種做法失敗比較少，但一失敗就比較慘：模型可能一直輸出格式合法的內容，直到撞上長度上限，又慢又花錢。所以 schema 檢查是第一道閘門，不是唯一一道。
 
 ### 讓模型想多久
 

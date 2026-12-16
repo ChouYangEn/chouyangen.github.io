@@ -10,7 +10,7 @@
   - 主 session 開的**子 agent**：每個一個 git worktree、一條 `feat/<月日>-<主題>` 分支，例如 `feat/1207-tradeoff`。
   - 另外開的**雲端 session**：各自 clone 一份 repo，在 `claude/<session 名稱>` 上做；同一場 session 再接新的工作就加後綴，例如 `claude/magical-mendel-cj2uyj-scores`。
 
-規矩只有一條：一個執行者一條分支，只 commit、只推自己的分支，不合併 main。
+規矩只有一條：一個執行者一條分支，不合併 main。子 agent 只 commit；雲端 session 要把成果交回來，所以另外推自己的分支。
 
 ## 數字
 
@@ -53,13 +53,15 @@
 
 子 agent 用 `feat/<月日>-<主題>`，雲端 session 用 Claude Code 自動給的 `claude/<session 名稱>`，再加後綴分出不同工作；修 bug 用 `fix/`、雜事用 `chore/`、文件用 `docs/`。翻歷史的時候，光看合併訊息就知道哪一塊是哪個執行者做的。
 
-開分支一律從當下 main 的最新一個 commit 開：那三個子 agent 是同一個起點，雲端 session 那三條短分支的父節點也都是當下 main 的最新一個。基底舊了，衝突就留到合併時才爆。
+開分支一律從「要合回去的那條線」的最新 commit 開：雲端 session 要合進 main，那三條短分支的父節點就是當下 main 的最新一個；子 agent 要合回主 session，那三個就從主 session 分支上的同一個 commit 開。基底舊了，衝突就留到合併時才爆。
 
-### 2. 小分支，一律 `--no-ff`
+### 2. 分支要小，一律 `--no-ff`
 
-84 次分支合併裡，35 次只帶進 1 個 commit，中位數是 2 個。分支小，審得完，要撤也撤得乾淨。commit 訊息寫為什麼，不只寫改了什麼，例如 `Unlink the foundation-SDK log entry from the LLM SDK episode; they are different projects`。
+84 次分支合併裡，35 次只帶進 1 個 commit，中位數是 2 個。我本來以為這樣就叫小，換一把尺量才發現不是：每次合併改動的行數，中位數是 451 行，有 24 次超過 1,000 行（用 `git diff --numstat` 算，中英文文章和資料檔都算在內）。commit 少不等於改動小，這一條我還沒做好。
 
-雲端 session 的分支常常就是在 main 最新的 commit 上多一個 commit，本來可以快轉，我還是留合併 commit。所以 main 的第一父線 92 個裡 78 個是合併；每個執行者的工作在歷史裡是一整塊，要撤就 `git revert -m 1` 撤一整塊。
+commit 訊息寫為什麼，不只寫改了什麼，例如 `Unlink the foundation-SDK log entry from the LLM SDK episode; they are different projects`。
+
+雲端 session 的分支常常就是在 main 最新的 commit 上多一個 commit，本來可以快轉，我還是留合併 commit。所以 main 的第一父線 92 個裡 78 個是合併；每個執行者的工作在歷史裡是一整塊，要撤可以用 `git revert -m 1` 撤一整塊。這個 repo 到目前還沒有真的撤過；真的要撤時要記得，同一條分支之後不能直接再合，原因寫在[一個 worktree 一個 agent](post:one-worktree-per-agent)。
 
 ### 3. 合併前先把 main 併回來
 
@@ -69,7 +71,7 @@
 
 這一條是出過事才定的。12-07 21:52 同一分鐘，兩條線各自往 main 合併：一邊合了 `feat/works-real-shots`，另一邊合了主 session 的分支。三分鐘後只好多一個 `Merge origin/main` 把兩份 main 對起來，還得在三個檔案上手動解衝突。
 
-所以規則是：子 agent 和雲端 session 只推自己的分支；合併到 main 只在一個地方做，也就是主 session（或我自己），而且要等我看過驗收結果。git 看不出是誰合併的，因為 commit 用的都是同一個 noreply 身分，所以這條要靠派工單寫死，不能只靠習慣。
+所以規則是：子 agent 和雲端 session 都只動自己的分支；合併到 main 只在一個地方做，也就是主 session（或我自己），而且要等我看過驗收結果。git 看不出是誰合併的，因為 commit 用的都是同一個 noreply 身分，所以這條要靠派工單寫死，不能只靠習慣。
 
 ### 5. 不讓兩個 agent 改同一個檔；避不開的清單取聯集
 
@@ -79,7 +81,7 @@
 
 ### 6. 每個執行者一份自給自足的派工單，合併前驗證
 
-子 agent 和雲端 session 看不到我和主 session 的對話。這個 repo 的 [`docs/handoff/`](https://github.com/ChouYangEn/chouyangen.github.io/tree/main/docs/handoff) 留著 8 份派工單，段落都一樣：狀態與基底分支、前情提要、任務（含不要做的事）、從空白 clone 開始的安裝步驟、驗證清單、要交回什麼。分支名稱寫在單子裡，每一份也都寫明不要自己合併。
+子 agent 和雲端 session 看不到我和主 session 的對話。這個 repo 的 [`docs/handoff/`](https://github.com/ChouYangEn/chouyangen.github.io/tree/158e05f/docs/handoff) 到那時留著 8 份派工單，段落都一樣：狀態與基底分支、前情提要、任務（含不要做的事）、從空白 clone 開始的安裝步驟、驗證清單、要交回什麼。分支名稱寫在單子裡，每一份也都寫明不要自己合併。
 
 驗證清單照抄進每一份派工單：開工前先記測試基準；做完 `node --test` 要 fail 0、不能比基準多壞；`node tools/check-site.mjs` 要印出 `ok:`；用無頭瀏覽器截圖看過；diff 和 commit 訊息裡搜不到個人路徑和信箱；人才能做的檢查寫進 `HumanTestList.md`。任何一項沒過，不准合併。主 session 驗收時會自己再跑一次，不只看執行者的回報。
 

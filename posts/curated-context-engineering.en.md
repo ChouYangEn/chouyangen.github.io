@@ -34,7 +34,7 @@ Instead of loading everything up front, an agent can keep lightweight references
 
 For work longer than one context window, the article describes compaction (summarising and restarting), structured notes the agent writes outside the context and reads back later, and sub-agents that work in clean contexts and return short summaries.
 
-**How I apply it:** this is exactly what a handoff file is. It is external memory, the same idea MemGPT ([arXiv 2310.08560](https://arxiv.org/abs/2310.08560)) borrowed from operating systems. Each sub-agent gets a clean worktree and returns a short report, not its whole transcript.
+**How I apply it:** this is exactly what a handoff file is. It is external memory, in the same direction as the idea MemGPT ([arXiv 2310.08560](https://arxiv.org/abs/2310.08560)) borrowed from operating systems; the difference is that a person sets the format of my handoff files and they are read back whole. Each sub-agent gets a clean worktree and returns a short report, not its whole transcript.
 
 ## My take
 
@@ -42,6 +42,6 @@ I agree with almost all of it, and the part I find most useful is the framing: c
 
 Where I am less sure: just-in-time loading assumes the agent knows what it is missing. In my experience agents sometimes do not realise a convention exists and never go looking. So I keep a few non-negotiable rules up front (what not to touch, which checks must pass) and leave the rest to be loaded when needed.
 
-The article gives a direction and no numbers for how much is too much. I judge the cut by the results.
+The article mostly gives a direction; apart from noting that sub-agent summaries are often 1,000 to 2,000 tokens, it has no numbers for how much is too much. I judge the cut by the results.
 
 Related: [One Worktree per Agent](post:one-worktree-per-agent), where the same idea shows up as self-contained briefs.

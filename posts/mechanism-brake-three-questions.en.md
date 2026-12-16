@@ -35,7 +35,7 @@ Four supporting rules, each derived backwards from the three pieces of evidence 
 - **Exceptions must be written down.** "No deadline in this period" or "the business needs it now" can be exceptions, but you must write which period, which report, who asked. "I think it is better to change it now" is not an exception; it is another way of saying question 3 has no answer.
 - **No mechanism that routes around a fact.** If a mechanism routes around a fact that has not happened yet (nobody has run A, so add a switch that skips A), it is never built, whatever the score; the way to fill the hole is to make that thing happen once. This maps directly onto evidence three.
 - **Ratio.** When mechanism commits exceed a third of a week's commits, the next week adds no mechanisms: only features and fixes. It is measured with `git log --name-only`, counting files by area. This maps onto evidence one.
-- **Not by willpower.** My Claude Code setup has a personal skill: drop in what I want to build and it grills me on the three questions until I can answer or admit I cannot, then gives the verdict. A session that wants to add a mechanism runs it first. Every new decision record after that must have a "why" section that maps onto the three questions.
+- **Not by willpower.** My Claude Code settings repo has a personal skill: drop in what I want to build and it grills me on the three questions until I can answer or admit I cannot, then gives the verdict. A session that wants to add a mechanism runs it first. Every new decision record after that must have a "why" section that maps onto the three questions.
 
 The rule governs "whether a platform-level mechanism is built now": checkers, node types, switches, reserved slots, new SDK declarations, screen features, refactors. It does not govern how a business feature computes its result, bug fixes, or documents.
 
@@ -51,7 +51,7 @@ The negative results belong here too. **The rule itself sat on a branch for two 
 
 Having written it, I went back and compared. What it corresponds to is not new; the difference is what it targets:
 
-- **YAGNI** (extreme programming) reaches the same conclusion, but it is a slogan with no procedure for deciding. The three questions turn YAGNI into an operable table where every cell is a noun.
+- **YAGNI** (extreme programming) reaches the same conclusion, and others have written full cost analyses for it. What I lacked was a form that decides on the spot, where I can see at once that I have no answer. The three questions turn YAGNI into an operable table where every cell is a noun.
 - **The rule of three** (the one Fowler cites in Refactoring) I had already kept for code for two months; the three questions fill the gap on the mechanism side.
 - **Speculative generality** (one of the smells in the refactoring book) corresponds to "no mechanism that routes around a fact".
 - **WIP limits** (kanban) correspond to the ratio rule, except that I limit the proportion of a category, not the number of items in progress.

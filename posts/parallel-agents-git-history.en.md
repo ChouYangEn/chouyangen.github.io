@@ -10,7 +10,7 @@ The evidence is this site's own git history. I chose it because the repository i
   - **Sub-agents** started by the supervising session: each gets a git worktree and a `feat/<month-day>-<topic>` branch, for example `feat/1207-tradeoff`.
   - Separately started **cloud sessions**: each clones the repository and works on `claude/<session name>`; when the same session takes on another task it adds a suffix, for example `claude/magical-mendel-cj2uyj-scores`.
 
-There is one rule: one worker, one branch. Workers commit and push their own branch only; they never merge into main.
+There is one rule: one worker, one branch, and workers never merge into main. Sub-agents only commit; a cloud session also pushes its own branch, because that is how its work gets back.
 
 ## The numbers
 
@@ -53,13 +53,15 @@ Seven rules, each with what it looks like in the history.
 
 Sub-agents use `feat/<month-day>-<topic>`; cloud sessions use the `claude/<session name>` that Claude Code assigns, with a suffix per task; bug fixes use `fix/`, chores `chore/`, documents `docs/`. Reading the history later, the merge messages alone tell you which worker did which piece.
 
-Every branch starts from the then-current tip of main: the three sub-agents share one starting point, and the parent of each of the cloud session's three short branches is also the then-current tip of main. An old base just postpones the conflict to merge time.
+Every branch starts from the latest commit of the line it will merge back into: the cloud session's three short branches go into main, so the parent of each is the then-current tip of main; the three sub-agents go back into the supervising session, so they all start from the same commit on its branch. An old base just postpones the conflict to merge time.
 
-### 2. Small branches, always `--no-ff`
+### 2. Keep branches small, always `--no-ff`
 
-Of the 84 branch merges, 35 brought in a single commit; the median is 2. A small branch can be reviewed completely and reverted cleanly. Commit messages say why, not only what, for example `Unlink the foundation-SDK log entry from the LLM SDK episode; they are different projects`.
+Of the 84 branch merges, 35 brought in a single commit; the median is 2. I took that to mean small, until I measured with another ruler: the median merge changed 451 lines, and 24 of them changed more than 1,000 (counted with `git diff --numstat`, including the Chinese and English posts and the data files). Few commits does not mean a small change, and this is a rule I have not met yet.
 
-A cloud-session branch is often just one commit on top of the current main and could be fast-forwarded; I keep a merge commit anyway. So 78 of the 92 commits on main's first-parent line are merges; each worker's contribution is one block in the history, and `git revert -m 1` takes the whole block out.
+Commit messages say why, not only what, for example `Unlink the foundation-SDK log entry from the LLM SDK episode; they are different projects`.
+
+A cloud-session branch is often just one commit on top of the current main and could be fast-forwarded; I keep a merge commit anyway. So 78 of the 92 commits on main's first-parent line are merges; each worker's contribution is one block in the history, and `git revert -m 1` can take the whole block out. This repository has not actually reverted one so far; if it comes to that, remember that the same branch cannot simply be merged again afterwards, for the reason given in [One Worktree per Agent](post:one-worktree-per-agent).
 
 ### 3. Merge main back in before merging
 
@@ -69,7 +71,7 @@ There were 7 times in this repository when main was merged into a feature branch
 
 This rule came from an incident. At 21:52 on 12-07, in the same minute, two lines each merged into main: one merged `feat/works-real-shots`, the other merged the supervising session's branch. Three minutes later an extra `Merge origin/main` had to reconcile the two copies of main, with conflicts resolved by hand in three files.
 
-So the rule is: sub-agents and cloud sessions push only their own branches; merging into main happens in one place, the supervising session (or me), and only after I have seen the results of the checks. Git cannot show who merged, because every commit uses the same noreply identity, so this rule has to be written into the briefs rather than left to habit.
+So the rule is: sub-agents and cloud sessions touch only their own branches; merging into main happens in one place, the supervising session (or me), and only after I have seen the results of the checks. Git cannot show who merged, because every commit uses the same noreply identity, so this rule has to be written into the briefs rather than left to habit.
 
 ### 5. Don't let two agents edit the same file; union the lists you cannot avoid
 
@@ -79,7 +81,7 @@ What cannot be avoided are the registry lists, such as the post list `data/posts
 
 ### 6. A self-contained brief for every worker, and verification before merging
 
-Sub-agents and cloud sessions cannot see my conversation with the supervising session. This repository keeps 8 briefs in [`docs/handoff/`](https://github.com/ChouYangEn/chouyangen.github.io/tree/main/docs/handoff), all with the same sections: status and base branch, background, the task (including what not to do), setup starting from a blank clone, a verification checklist, and what to hand back. The branch name is in the brief, and every brief says not to merge on your own.
+Sub-agents and cloud sessions cannot see my conversation with the supervising session. At that commit this repository kept 8 briefs in [`docs/handoff/`](https://github.com/ChouYangEn/chouyangen.github.io/tree/158e05f/docs/handoff), all with the same sections: status and base branch, background, the task (including what not to do), setup starting from a blank clone, a verification checklist, and what to hand back. The branch name is in the brief, and every brief says not to merge on your own.
 
 The checklist is copied into every brief: record a test baseline before starting; afterwards `node --test` must show fail 0 and nothing worse than the baseline; `node tools/check-site.mjs` must print `ok:`; take headless-browser screenshots and look at them; search the diff and commit messages for personal paths and email addresses; write any check only a human can do into `HumanTestList.md`. If any item fails, do not merge. When the supervising session accepts the work it runs the checks again itself instead of trusting the worker's report.
 
