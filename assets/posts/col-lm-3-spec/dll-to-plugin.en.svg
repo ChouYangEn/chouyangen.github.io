@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 838" width="720" height="838" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Colleague A's program: from a DLL to a plugin</title>
+<desc id="d">The left column is how the program itself changed: a C# main program on a shared base, a Python main flow loading DLLs, all Python with the DLLs gone, then forms declared with the SDK in its own repo. The right column is how the platform connected to it: a verbatim copy with DLLs in version control, a second copy, the two merged into one, the demonstration copy named pristopy, a subprocess plugin, original and copied workflows side by side, and on 15 December six workflows switched with the old ones only marked, not deleted. Each stop carries a line on how it was verified.</desc>
+<defs><marker id="a-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#566173"/></marker></defs>
+<rect x="1" y="1" width="718" height="836" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="360.0" y="40" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">Colleague A's program: from a DLL to a plugin</text>
+<text x="226.0" y="74" font-size="11.5" text-anchor="middle" fill="#3d4756" font-weight="700">Colleague A's side: the program</text>
+<text x="521.0" y="74" font-size="11.5" text-anchor="middle" fill="#3d4756" font-weight="700">The platform's side: how it connects</text>
+<path d="M86,92 L86,800" stroke="#566173" stroke-width="2"/>
+<circle cx="86" cy="131.0" r="5" fill="#566173"/>
+<text x="76" y="135.0" font-size="10" text-anchor="end" fill="#1c2430" font-weight="700">Aug</text>
+<rect x="106" y="92" width="240" height="78" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="118" y="114" font-size="12" text-anchor="start" fill="#1c2430" font-weight="700">Python takes the main flow</text>
+<text x="118" y="132" font-size="9.8" text-anchor="start" fill="#3d4756">The shared base is still loaded as DLLs</text>
+<text x="118" y="147" font-size="9.8" text-anchor="start" fill="#3d4756">(start: a C# main program + shared base)</text>
+<circle cx="86" cy="221.0" r="5" fill="#566173"/>
+<text x="76" y="225.0" font-size="10" text-anchor="end" fill="#1c2430" font-weight="700">Sep</text>
+<rect x="360" y="182" width="322" height="78" rx="10" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+<text x="372" y="204" font-size="12" text-anchor="start" fill="#1c2430" font-weight="700">Copied into the platform as is</text>
+<text x="372" y="222" font-size="9.8" text-anchor="start" fill="#3d4756">3 of 27 files changed; DLLs versioned too</text>
+<text x="372" y="237" font-size="9.8" text-anchor="start" fill="#3d4756">A second copy (WOS) at month end</text>
+<text x="372" y="253" font-size="9.8" text-anchor="start" fill="#15803d" font-weight="700">✓ Platform copy vs original: 0 cells differ</text>
+<circle cx="86" cy="311.0" r="5" fill="#566173"/>
+<text x="76" y="315.0" font-size="10" text-anchor="end" fill="#1c2430" font-weight="700">Oct</text>
+<rect x="360" y="272" width="322" height="78" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="372" y="294" font-size="12" text-anchor="start" fill="#1c2430" font-weight="700">Delivery month: no switching</text>
+<text x="372" y="312" font-size="9.8" text-anchor="start" fill="#3d4756">The better design is written as a plan</text>
+<text x="372" y="327" font-size="9.8" text-anchor="start" fill="#3d4756">Reports go out on the existing path</text>
+<text x="372" y="343" font-size="9.8" text-anchor="start" fill="#15803d" font-weight="700">✓ Vs the C# reference: 0 cells at school level</text>
+<circle cx="86" cy="401.0" r="5" fill="#566173"/>
+<text x="76" y="405.0" font-size="10" text-anchor="end" fill="#1c2430" font-weight="700">17 Nov</text>
+<rect x="106" y="362" width="240" height="78" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="118" y="384" font-size="12" text-anchor="start" fill="#1c2430" font-weight="700">New version, no DLLs</text>
+<text x="118" y="402" font-size="9.8" text-anchor="start" fill="#3d4756">Everything is Python now</text>
+<rect x="360" y="362" width="322" height="78" rx="10" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+<text x="372" y="384" font-size="12" text-anchor="start" fill="#1c2430" font-weight="700">Two copies merged into one</text>
+<text x="372" y="402" font-size="9.8" text-anchor="start" fill="#3d4756">Replaced by the DLL-free version</text>
+<text x="372" y="433" font-size="9.8" text-anchor="start" fill="#15803d" font-weight="700">✓ With vs without DLLs: 10 outputs match</text>
+<path d="M346,401.0 L360,401.0" fill="none" stroke="#566173" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="86" cy="491.0" r="5" fill="#566173"/>
+<text x="76" y="495.0" font-size="10" text-anchor="end" fill="#1c2430" font-weight="700">18 Nov</text>
+<rect x="360" y="452" width="322" height="78" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="372" y="474" font-size="12" text-anchor="start" fill="#1c2430" font-weight="700">pristopy: a demonstration copy</text>
+<text x="372" y="492" font-size="9.8" text-anchor="start" fill="#3d4756">10 commits of mine on a copy of his repo</text>
+<text x="372" y="507" font-size="9.8" text-anchor="start" fill="#3d4756">The platform pulls it; its own copy is deleted</text>
+<text x="372" y="523" font-size="9.8" text-anchor="start" fill="#15803d" font-weight="700">✓ Not one line of his algorithm changed</text>
+<circle cx="86" cy="581.0" r="5" fill="#566173"/>
+<text x="76" y="585.0" font-size="10" text-anchor="end" fill="#1c2430" font-weight="700">23 Nov</text>
+<rect x="106" y="542" width="240" height="78" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="118" y="564" font-size="12" text-anchor="start" fill="#1c2430" font-weight="700">Forms declared in his own repo</text>
+<text x="118" y="582" font-size="9.8" text-anchor="start" fill="#3d4756">25–26 Nov: I open the PRs; he merges</text>
+<rect x="360" y="542" width="322" height="78" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="372" y="564" font-size="12" text-anchor="start" fill="#1c2430" font-weight="700">Plugin: a subprocess</text>
+<text x="372" y="582" font-size="9.8" text-anchor="start" fill="#3d4756">Code stays in his repo and environment</text>
+<text x="372" y="597" font-size="9.8" text-anchor="start" fill="#3d4756">The platform copies and rewrites nothing</text>
+<path d="M346,581.0 L360,581.0" fill="none" stroke="#566173" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="86" cy="671.0" r="5" fill="#566173"/>
+<text x="76" y="675.0" font-size="10" text-anchor="end" fill="#1c2430" font-weight="700">24 Nov</text>
+<rect x="360" y="632" width="322" height="78" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="372" y="654" font-size="12" text-anchor="start" fill="#1c2430" font-weight="700">Six originals + six copies</text>
+<text x="372" y="672" font-size="9.8" text-anchor="start" fill="#3d4756">Copy first, rewire second</text>
+<text x="372" y="703" font-size="9.8" text-anchor="start" fill="#15803d" font-weight="700">✓ Both run together: Word, 0 cells differ</text>
+<circle cx="86" cy="761.0" r="5" fill="#566173"/>
+<text x="76" y="765.0" font-size="10" text-anchor="end" fill="#1c2430" font-weight="700">15 Dec</text>
+<rect x="360" y="722" width="322" height="78" rx="10" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+<text x="372" y="744" font-size="12" text-anchor="start" fill="#1c2430" font-weight="700">Six workflows switched</text>
+<text x="372" y="762" font-size="9.8" text-anchor="start" fill="#3d4756">Old code only marked "to be removed"</text>
+<text x="372" y="777" font-size="9.8" text-anchor="start" fill="#3d4756">Three rollback switches kept</text>
+<text x="372" y="793" font-size="9.8" text-anchor="start" fill="#15803d" font-weight="700">✓ Excel and Word, old vs new: 0 cells differ</text>
+</svg>

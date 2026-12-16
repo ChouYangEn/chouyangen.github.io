@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 668" width="720" height="668" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Priority map: which part goes first</title>
+<desc id="d">Ordered by how many people use a part and which month it is due, not by which part is easiest to port. Tier one, the annual reports, goes first; tier two is what feeds them, authority control and data preparation; tier three, the general analysis modules, is frozen as a specification and set aside; tier four, redesigning the database, comes last; a few reports are explicitly left on their current process.</desc>
+<defs><marker id="a-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#566173"/></marker></defs>
+<rect x="1" y="1" width="718" height="666" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="360.0" y="40" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">Priority map: which part goes first</text>
+<text x="38" y="74" font-size="12" text-anchor="start" fill="#3d4756" font-weight="700">Order</text>
+<text x="150" y="74" font-size="12" text-anchor="start" fill="#3d4756" font-weight="700">What this part is</text>
+<text x="440" y="74" font-size="12" text-anchor="start" fill="#3d4756" font-weight="700">Why it sits here</text>
+<rect x="38" y="86" width="644" height="104" rx="10" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+<circle cx="64" cy="120" r="15" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="64" y="125" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">1</text>
+<text x="64" y="158" font-size="11" text-anchor="middle" fill="#1c2430" font-weight="700">First</text>
+<path d="M136,98 L136,178" stroke="#15803d" stroke-width="1" opacity="0.5"/>
+<path d="M426,98 L426,178" stroke="#15803d" stroke-width="1" opacity="0.5"/>
+<text x="150" y="116" font-size="13" text-anchor="start" fill="#1c2430" font-weight="700">The annual reports</text>
+<text x="150" y="142" font-size="10.6" text-anchor="start" fill="#3d4756">Three report lines, onto the platform one by one</text>
+<text x="150" y="162" font-size="10.6" text-anchor="start" fill="#3d4756">Starting from the last stage (compute, print)</text>
+<text x="440" y="132" font-size="10.6" text-anchor="start" fill="#3d4756">Used every period, with fixed due months</text>
+<text x="440" y="154" font-size="10.6" text-anchor="start" fill="#3d4756">If it breaks, that period is not delivered</text>
+<path d="M64,191 L64,203" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="38" y="206" width="644" height="104" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<circle cx="64" cy="240" r="15" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="64" y="245" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">2</text>
+<text x="64" y="278" font-size="11" text-anchor="middle" fill="#1c2430" font-weight="700">Next</text>
+<path d="M136,218 L136,298" stroke="#1d4ed8" stroke-width="1" opacity="0.5"/>
+<path d="M426,218 L426,298" stroke="#1d4ed8" stroke-width="1" opacity="0.5"/>
+<text x="150" y="236" font-size="13" text-anchor="start" fill="#1c2430" font-weight="700">Upstream: authority control, data prep</text>
+<text x="150" y="262" font-size="10.6" text-anchor="start" fill="#3d4756">Mapping institution addresses to standard codes</text>
+<text x="150" y="282" font-size="10.6" text-anchor="start" fill="#3d4756">The old system keeps running as the answer key</text>
+<text x="440" y="252" font-size="10.6" text-anchor="start" fill="#3d4756">The numbers in the reports come from here</text>
+<text x="440" y="274" font-size="10.6" text-anchor="start" fill="#3d4756">New code needs a living old one to check against</text>
+<path d="M64,311 L64,323" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="38" y="326" width="644" height="104" rx="10" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+<circle cx="64" cy="360" r="15" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+<text x="64" y="365" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">3</text>
+<text x="64" y="398" font-size="11" text-anchor="middle" fill="#1c2430" font-weight="700">Set aside</text>
+<path d="M136,338 L136,418" stroke="#b45309" stroke-width="1" opacity="0.5"/>
+<path d="M426,338 L426,418" stroke="#b45309" stroke-width="1" opacity="0.5"/>
+<text x="150" y="356" font-size="13" text-anchor="start" fill="#1c2430" font-weight="700">General analysis modules (42 analyses)</text>
+<text x="150" y="382" font-size="10.6" text-anchor="start" fill="#3d4756">Spec frozen: 278 options folded into 9 operations</text>
+<text x="150" y="402" font-size="10.6" text-anchor="start" fill="#3d4756">The verification method from July lives on</text>
+<text x="440" y="372" font-size="10.6" text-anchor="start" fill="#3d4756">For assistants who cannot write SQL; rarely used</text>
+<text x="440" y="394" font-size="10.6" text-anchor="start" fill="#3d4756">Easiest to port, but not what most people need</text>
+<path d="M64,431 L64,443" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="38" y="446" width="644" height="104" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<circle cx="64" cy="480" r="15" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="64" y="485" font-size="15" text-anchor="middle" fill="#1c2430" font-weight="700">4</text>
+<text x="64" y="518" font-size="11" text-anchor="middle" fill="#1c2430" font-weight="700">Last</text>
+<path d="M136,458 L136,538" stroke="#8a94a3" stroke-width="1" opacity="0.5"/>
+<path d="M426,458 L426,538" stroke="#8a94a3" stroke-width="1" opacity="0.5"/>
+<text x="150" y="476" font-size="13" text-anchor="start" fill="#1c2430" font-weight="700">Redesigning the database</text>
+<text x="150" y="502" font-size="10.6" text-anchor="start" fill="#3d4756">Direction and conditions written; no work started</text>
+<text x="150" y="522" font-size="10.6" text-anchor="start" fill="#3d4756">Waits for old and new to run a full period in parallel</text>
+<text x="440" y="492" font-size="10.6" text-anchor="start" fill="#3d4756">Every program and manual flow reads it</text>
+<text x="440" y="514" font-size="10.6" text-anchor="start" fill="#3d4756">A change breaks reports, found on the due date</text>
+<rect x="38" y="568" width="644" height="50" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="64" y="598" font-size="11" text-anchor="middle" fill="#1c2430" font-weight="700">Left out</text>
+<text x="120" y="598" font-size="10.2" text-anchor="start" fill="#3d4756">A few reports are marked "keep the current process"; of my desktop tool's 55 features, 16 are marked "not ported"</text>
+<text x="360.0" y="644" font-size="12.5" text-anchor="middle" fill="#3d4756">What is not on the list was not forgotten: it is a written decision.</text>
+</svg>

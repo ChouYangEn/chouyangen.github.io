@@ -1,85 +1,129 @@
-This legacy bibliometrics system computes a university's paper and patent statistics: how many were published, how often they are cited, which institution each author belongs to. That last one is called authority control: one university can be written dozens of ways in the address field of a paper (full name, abbreviation, former name, a department tacked on), and authority control maps them all to one standard code. The authority table is older than the code: more than 2,000 institutions, maintained by hand by librarians for twenty years; part of the data behind the university's statistical reports also comes out of this system's flows. The program itself is a C# and VB desktop application built up by several people since 2019, about 165,000 lines with almost no tests or documents, and nobody dared touch it.
+In July 2026, in a lab at National Taiwan University, I took over a legacy system nobody dared touch. It computes the university's paper and patent statistics; a dozen or so reports come out of its process every year, and the people who read them are the university president and senior leadership. Soon after I took over, my supervisor wanted me to resolve all of it, ten years of accumulated legacy, within one year. My answer was: that is not possible.
 
-This series covers the two stretches of work after I took it over. The first, in July and August 2026, was the analysis modules: an inventory, a tool that checks answers automatically, and nearly three hundred analysis options folded into one specification; that part was later handed to a colleague, and the migration is not finished. The second, in October and November of the same year, was authority control: I ported its rule engine verbatim into Python, and over a full period of 815,111 addresses old and new differ in only 46, each with a traceable cause; then the full period went from 48 minutes to 15 seconds with not one result changed. The last post is about which version goes in first, which is unlisted and which is frozen while old and new coexist.
+This series is about what came after "not possible". I did not treat it as one rewrite to be finished in one go. I treated it as three questions, answered one at a time:
 
-Two more things appear in the text. The desktop matching tool is an authority-control desktop program I wrote in Python the year before (the [ACA series](post:col-aca-1-why) is about it); it has a tree route for authority control. The research data platform is an internal platform I started at the same time as the first stretch, turning report scripts relayed by hand into resumable workflows ([a separate series](post:col-dp-1-workflow) is about it). During the second stretch the platform began taking in programs from the desktop tool and the old system, authority control among them; "the new platform" anywhere in this series means this one. My position is research assistant in a university lab: what to do, in what order and how to accept it were mine; much of the code and documentation was implemented with AI coding agents (16 of my 17 commits in the old main program's repository carry an AI co-author trailer).
+1. **Which part goes first?** This chapter. There was too much, so how did I order it, and how did I turn "not doing this" into a written decision as well?
+2. **How do the reports stay correct while things are being replaced?** [Chapter two](post:col-lm-2-oracle). How the old flow was frozen, where reference answers came from, and why nothing switches during delivery week.
+3. **How does the old code actually retire?** [Chapter three](post:col-lm-3-spec). How one colleague's program went from loading the old system's DLLs to being a plugin on the platform, step by step, until six report workflows were switched over with not one cell different between old and new.
 
-This post is the first step of the first stretch. Halfway through the inventory I found that the newest project files pointed at source files that were not in version control; they existed only in the working directory of one computer. So before touching any analysis code I did five things: assign IDs, map dependencies, rescue the only copies, remove the noise, sequence the replacement.
+The three chapters are enough to know how the whole thing was done. For the technical detail there are two deep dives: [how eighty thousand rules were ported verbatim into Python](post:col-lm-4-rule-core), and [why unlisting, freezing and deleting are three different things](post:col-lm-6-strangler-order).
 
-## The problem
+Three things before I start. First, I am a research assistant; what gets done on this line, in what order, and how it is accepted are my decisions, and much of the code and documentation was implemented with AI coding agents. Second, I do not name colleagues: they are colleague A, colleague B and so on; host and database names are left out too. Third, I keep only the few numbers that matter most, and they come from the slide decks, decision records and commits of the time.
 
-| Item | Number | How it was counted |
-|:--|--:|:--|
-| Source | about 165,000 lines, 1,069 files | a read-only script over C# and VB, excluding build outputs, restored packages, backups and a sibling system |
-| Projects | close to 30 | project files |
-| Analyses mounted on screens | 42 (21 patent, 15 paper, 6 others) | registration calls, not classes in a folder |
+## 1. What I took over
 
-The hard part was three things stacked up: no tests to tell me whether a change broke something, no documents to tell me who depends on whom, and doubt whether a fresh checkout could even be built.
+First, how big it was, because every later decision was forced by that size.
 
-## What was mine to decide
+The main character is a legacy bibliometrics system: a desktop program in C# and VB, about 165,000 lines in a little over a thousand files and close to 30 projects, with 42 analyses on its screens. Its oldest piece is a rule parser handwritten in 2007, and its database structure was designed in 2016. It has almost no tests and no documentation.
 
-| Approach | Cost |
-|:--|:--|
-| Start rewriting right away, one analysis at a time | no idea which piece is the foundation; without reference answers a port cannot be proven correct |
-| Clean the repository first: rewrite history, remove build outputs for good (about forty percent of tracked files) | every existing branch and remote stops matching, and this system still has to serve as the comparison baseline |
-| Inventory and rescue first, changing no analysis code | slow, and at first there is no feature to hand over |
+It does not stand alone. Around it there were:
 
-I took the third. During a handover I put preservation and reversibility first; repository size was a price I was willing to pay.
+- An authority dictionary that librarians have maintained by hand for twenty years. Authority control means this: one university appears in paper address fields in dozens of spellings, and all of them must map to one standard code; attributing every paper to the right institution in a report depends on this dictionary.
+- A desktop matching tool I had written in Python the year before, a little over forty thousand lines ([another series](post:col-aca-1-why) is about it).
+- A web-based data management system, also in C#.
+- A report production line: 15 reports a year, and between fetching the data and printing the Word document there are 45 points where a person has to act, downloading files, importing into a database, correcting records one by one.
 
-Not mine to decide this time: the old analysis logic was written by my predecessors, I changed none of it, and problems I found were only marked; version unification went into the plan and was not carried out; in early August the patent and paper modules were handed to the colleague taking over, and the order after that was out of my hands.
+And people? A team of five, on four main lines. Mine is the platform: in the same month I took over, I started building an internal research data platform (we call it pyDMS; [another series](post:col-dp-1-workflow) is about it) that turns these hand-relayed report flows into workflows on a web page, where progress is visible and a run can be resumed. "The platform" below always means this one; when legacy code moves, this is where it moves to.
 
-## What I did
+The hard part was not the size. It was three things stacked together: **no tests** to tell me whether I had broken something; **no documentation** to tell me what depends on what; and computations that only run on one particular machine, operated by one particular person, and that drop and rebuild whole tables while they run. Nobody dares touch something like that.
 
-### One: everything gets an ID, read along two lines
+## 2. "All of it within a year", and why I said no
 
-[![Five steps from taking over to a replacement order](assets/posts/col-lm-1-inventory/steps.en.svg)](assets/posts/col-lm-1-inventory/steps.en.svg)
+Soon after I took over, my supervisor wanted all ten years of legacy dealt with within one year. I kept no record of that conversation and can only give the gist from memory: I said it was not possible, and that even if we tried, we would have to start with what mattered most.
 
-Packages, modes, analyses, interfaces, metrics and databases each got a numbering scheme, written into four documents that reference one another: a component register, a dependency map, the data flow, and structure and entry points. From then on, a migration discussion could point at an ID and say which piece to replace.
+Saying no was not bargaining. This is how the sums looked in my head at the time:
 
-Reading ran along two lines. One follows the main flow from the entry point: start-up, choosing a mode, registering analyses, submitting, running, output; about 7 files give the skeleton. The other reads no logic: it parses project files and package configurations to count who is depended on by the most projects, then scans every SQL reference to list which databases each mode needs at run time. The first shows how the system moves; the second shows where not to touch.
+- **Volume.** The main program alone is well over a hundred thousand lines, with three more systems beside it and a production line of 45 manual steps.
+- **Nothing to check against.** Without tests, nothing could tell me that the new code computes the same thing as the old. A wrong bibliometric number raises no error; the report still prints, with numbers that are quietly wrong.
+- **The reports will not wait.** Fifteen a year, each with a fixed due month. During the year of my rewrite, the old flow would still have to deliver every month.
+- **People.** Five people were already fully booked; nobody could put their reports down to accompany a rewrite.
 
-![Layered dependency map: analysis bodies on top, services in the middle, shared libraries at the bottom, import relations only](assets/posts/col-lm-1-inventory/dep-graph.webp)
+So what I offered was not "no" but another way of doing it: **all of it gets done, but in different time slots.** Start with what most people use and what can least afford to break; make every step deliver something, so my supervisor can see we really are moving towards the new; and if any step goes wrong, stepping back still leaves a working system.
 
-*The dependency map from the first week's deck, drawing only "who imports whom". The most-depended-on shared library at bottom right was named after a person; here it carries a role name.*
+The same question came back once more in another form, and this time there is a record. In September my supervisor asked for the database tied to the old system to be "redone entirely". I began by admitting his reasons hold: the structure was designed ten years ago for C#, the same paper identifier has two different types in two tables, and every query has to pad zeros to make them match; keeping it means paying interest forever. But the reasons against redoing it in one go hold as well: those databases are read at the same time by the old system, by reports already in production, and by colleagues' Excel flows. Change the structure and what breaks is not a program but a report, and nobody finds out until the due date.
 
-The most glaring cell in the map: that shared library is referenced by 13 of the 17 package configuration files, yet pinned to 5 different versions; so the first migration step, as I wrote it, is "unify the versions".
+In the decision record of the time I wrote this sentence:
 
-The documents were produced with AI, so every item was checked against the source: the list of analyses follows the registration calls, and each inheritance chain was confirmed by opening the files. The checking found problems that were in no document: analyses built but never mounted on a screen; the paper-author analysis inheriting the type of a patent inventor list; duplicate files with the same name. I did not fix them; they went into the documents marked "ask before rewriting".
+> Changing the database structure before that proof exists is betting this year's reports for the president.
 
-### Two: rescue the only copies, then remove the noise
+"That proof" means a way to show that old and new compute the same thing. At the time there was none. So I split the database redesign into five steps: read only first, then move the computation out and check it against the old answers, then write back by inserting only, then run old and new in parallel for one full period, and only then stop the old. Every step is a place where we can stop and still have something to hand over.
 
-I compared the compile items listed in the project files with the files that actually exist in version control: 7 source files and 3 resource files existed only in a local working directory. Separately, the in-house packages could not be found on any public source and existed on one machine only. Both went into version control in two commits (the package commit adds 30 files), followed by git tags for the handover.
+Looking back, both times I gave the same answer: not "we won't", but "we won't gamble".
 
-Cleaning came after the rescue. Build outputs are files generated at compile time that should never be in version control; new ignore rules took 1,426 mistakenly tracked build outputs out of the index; tracked files went from 3,558 to 2,132. The files stay on disk, history is untouched, and DLLs with the same name but different content were kept.
+## 3. Before doing anything: knowing what I had
 
-The replacement order follows blast radius: a single analysis is the smallest unit, so those move first; the shared library the most projects depend on is the foundation, so it moves last. This is strangler-style piecewise replacement (the old system keeps running while new pieces take over one at a time), with "which piece drags the least with it" measured first.
+Before ordering anything I had to know what was actually in my hands. For the first two weeks I changed no analysis code at all. I only took inventory.
 
-### Three: sequence diagrams, and a find that rewrote the plan
+I read along two lines at once. One followed the main flow from the program's entry point: start, pick a mode, submit, run, output; about seven files gave me the skeleton. The other read no logic at all: it parsed the project settings and counted who is depended on by the most projects. The first line told me how the system moves, the second where I must not move carelessly.
 
-![A UML sequence diagram of one use case: the order of calls between user, screens, Web API and database](assets/posts/col-lm-1-inventory/sequence.webp)
+[![A layered dependency graph: analysis programs on top, services in the middle, shared libraries at the bottom, with lines showing only who references whom; the shared library at the bottom right, depended on by the most projects, is the foundation of the whole system](assets/posts/col-lm-1-inventory/dep-graph.webp)](assets/posts/col-lm-1-inventory/dep-graph.webp)
 
-*One of the six sequence diagrams. Table names are masked.*
+*The dependency graph from the first week of inventory. The shared library at the bottom right, depended on by the most projects, was originally named after a person; here it has a role name.*
 
-Each of the six major use cases got a sequence diagram. The dependency map gives static structure; the sequence diagrams give who calls whom at run time; together they show which path is the main flow and which analyses nobody reaches.
+The most glaring cell in that picture is the shared library everyone stands on: 13 of 17 settings files reference it, pinned to 5 different versions.
 
-While drawing them I found an old Web API / command-line interface still in place, with Swagger. It rewrote the development plan, from "rewrite from the screens down" to three tasks — first turn the old system into a command-line tool, then write the Python version, then verify three ways (screen export, C# command line and Python command line compared against one another).
+Halfway through, I found something more urgent. The newest project files pointed at several source files that were not in version control; they existed only in the working directory of one computer, 7 source files and 3 resource files in all. The in-house packages were the same: on one machine only. The day that computer failed, this system could never be built again.
 
-![The development plan of three tasks by four domains: C# command line, Python command line, three-way verification](assets/posts/col-lm-1-inventory/three-tasks.webp)
+So my first real action was not writing code. It was **rescuing the only copies**: committing those files to version control and tagging the state for handover. Only then did I clear the noise: over fourteen hundred files that the compiler generates automatically had been committed by mistake, and I stopped tracking them while leaving the files on disk and the history untouched.
 
-*The development plan from the deck two weeks later.*
+Why not rewrite the history and make the repository clean? Because every existing branch and remote would stop matching, and this old system was about to serve as the "reference answer": I would be using its output to check whether the new code is right. Being able to go back mattered more than a small repository.
 
-## How far it is verified
+The inventory documents were produced with AI assistance, so I checked them item by item against the source: the number of analyses is the number actually registered on a screen, not the number of files in a folder. The checking turned up problems beyond the documents, such as an analysis that had been written but never put on a screen. I changed none of them; I only wrote them down. The old analysis logic was written by my predecessors, and until I had a way to prove "still correct after the change", I was not going to touch it.
 
-- Every list in the documents follows something countable in the source (registration calls, project-file references, package configurations) and was checked item by item; what is written down matches, but this method cannot show whether anything was left out.
-- That the ignore rules cover every removed path: checked.
-- Not verified: "a fresh checkout would not build" is an inference from compile lists pointing at files absent from version control; I never cloned and built. The dependency map and the database matrix come from static parsing, so dependencies decided at run time are invisible. The line count excludes the sibling system (about 190,000 with it). Whether the work continued in this order after the handover cannot be seen from the repositories I hold.
+## 4. How to order it: who uses it, and which month is it due
 
-## Costs and what is not done
+With the inventory done, my first ordering was an engineer's ordering: **start with the most independent, cheapest part.** A single analysis touches the least, so it moves first; the foundation everything depends on moves last.
 
-- The repository did not get smaller: the build outputs are no longer tracked, but they are still in history.
-- The documents are a snapshot of one day; once the source changes they must be rescanned.
-- No feature was delivered; what was delivered is four documents, the only copies in version control, and a replacement order.
+Following that order, I did two things in July.
 
-## Next
+The first was getting the old system to emit its own reference answers. While tracing the main flow I found an ancient command-line interface still alive inside the old system, and it rewrote the plan: instead of rewriting everything from the screens down, first make the old system run without its screens, take its output as the answer, then write a Python version and check it. This later became the verification backbone of the whole series; [chapter two](post:col-lm-2-oracle) goes into it.
 
-With an order, I know which analysis to port first; to prove a port correct I still need reference answers. The [next post](post:col-lm-2-oracle) is about making a legacy system with no tests emit its own.
+The second was counting what there was to port. The screens of the three analysis modules offer about 278 tickable options, each written on its own. Copying 278 items would mean writing the old system's repetition all over again. I went back to the source and split every option into three things: how it fetches, how it computes, and which table it reads. Split that way, they turned out to be just 9 parameterised operations (count, list, proportion, rank, average and so on), plus a list of exceptions that did not fit. I had first built a taxonomy, layered too finely, and removed it myself two days later.
+
+[![About 278 on-screen options, each split into how it fetches, how it computes and which table it reads, converge into 9 parameterised operations; graph analyses are listed as exceptions, and below is the implementation status of the time: only the computation modules and one verified slice exist as code](assets/posts/col-lm-3-spec/nine-ops.en.svg)](assets/posts/col-lm-3-spec/nine-ops.en.svg)
+
+*278 options folded into 9 operations. It is a specification, not code.*
+
+In the deck at the end of July my verdict on myself was: the inventory is still incomplete, but within limited time, move quickly in small modules and make reasonable progress. Reading it now, there is already some unease in that sentence: I was working carefully, without being sure it was the part most worth working on.
+
+Then, in early August, I drew a different picture, and it overturned that ordering.
+
+That picture was not about code. It was about **people**: for each part, how many people actually use it. The result was plain. The 42 analyses I had spent a month preparing the ground for are there for assistants who cannot write SQL, and they are rarely used; what somebody uses every month, each with a due date, is the reports.
+
+The engineer's ordering asks "which part is easiest to port". But what my supervisor wants, and what the university wants, is for the reports not to stop. So I replaced the whole order:
+
+[![Priority map: tier one, the annual reports, goes first because the most people use them and the due months are fixed; tier two is authority control and data preparation upstream of the reports; tier three, the general analysis modules, is rarely used, so its specification is frozen and set aside; tier four, redesigning the database, comes last and only once its conditions are met; a few reports are explicitly left on their current process](assets/posts/col-lm-1-inventory/priority-map.en.svg)](assets/posts/col-lm-1-inventory/priority-map.en.svg)
+
+*The ordering I ended up using: by "how many people use it and which month it is due", not by "which part is easiest to port".*
+
+The new order puts three report lines first: the ESI reports, the WOS reports (both are university reports due in fixed months every year), then the institution-name authority table used for NTU Ranking. Only after those three come the analysis modules. In the plan I noted explicitly that this order **conflicts with the technical dependency order, and deliberately so**. Technically the bottom layer should come first; by need, the report due soonest comes first.
+
+I own the cost too. Of what I did in July, the reference-answer tool got only its first slice through, and not one of the 9 operations in the specification became code. The analysis modules were marked "being handed over, specification frozen" and then set aside. That month was not wasted: the whole verification method survived. But had I drawn the usage picture a month earlier, the order would have been better. That was my first lesson here: **ask who uses it before asking how to move it.**
+
+## 5. Writing down "not doing this" as a decision
+
+The hardest part of ordering is not deciding what goes first. It is daring to write down "not now". What is not written down does not go away; it becomes the part everyone privately assumes "somebody must be handling".
+
+So I gave every "not doing this" its own black and white:
+
+- Of the 15 reports, a few groups are explicitly marked "no rush to bring onto the platform; keep the current process".
+- My own desktop matching tool was inventoried item by item into 55 features, 16 of them marked "not ported".
+- The database redesign was written up as a decision record that "states the direction and conditions only; no work starts under this record".
+
+I also fitted myself with a brake. The platform is mine, and I can easily enjoy building it too much: in early October I looked back and admitted that I really do drift sometimes, building mechanisms for a later stage while the current stage only asks for "each feature usable on its own". Since then, before adding any mechanism I ask myself a few questions, the most important being: **if I don't build it, will one of the 15 reports fail to come out?** If I cannot answer, it waits.
+
+By December this idea had become a rule on the platform: a feature counts as "in use" only if the handover slide decks mention it, and everything else is first marked "to be removed". Under that rule sixty-odd features and five workflows were marked at once. A mark is only a mark: nothing is hidden, nothing is blocked, not a line of code is deleted. Its use is to let "things nobody uses" surface on their own, and to give anyone still using one the chance to speak up.
+
+## 6. Looking back: a year really was not enough
+
+This chapter started with "not possible", and I can answer it with what actually happened.
+
+First, the part the order got right. After the switch to reports first, the two ESI reports ran to completion on the platform in mid-September and the colleague responsible for acceptance confirmed the figures; October was a delivery month, six report features on the platform were promoted to released, and that period's reports went out as usual.
+
+Then, time. The last stage of the report line alone (computing the figures and printing the reports), from the first time a colleague's program was taken into the platform to all six workflows being switched, took three months; that is the story of [chapter three](post:col-lm-3-spec). The first two stages of those same workflows have, as I write, not yet been run by anyone on the new path. Of the five steps of the database redesign, the fourth has not started. At the early-October count, 8 of the 15 reports had not been started.
+
+So "all of it within a year" still looks impossible today. I do not count that as failure. In November I wrote in another decision record that in industry, too, nobody really fixes all of the legacy. What can be done is to get the most important lines standing firmly first, and to give everything else a status, an order, and someone who knows where it is.
+
+One limit I should state plainly: my only evidence that the order was right is that every period's reports went out as usual, plus the comparison results in the next two chapters. Whether following the technical order would in fact have been faster, I have no way to run as a controlled experiment.
+
+The order was set. The next question is more practical: what I am replacing is a system that is producing reports right now, so while I replace it, how do I know the numbers in those reports have not quietly changed? [The next chapter](post:col-lm-2-oracle) is about that.

@@ -1,60 +1,143 @@
-On the screens of the old bibliometrics system, three analysis modules together offer about 278 tickable items, each written on its own. The most direct way to rewrite them in Python is to copy the 278 items, which writes the old system's repetition all over again.
+The first two chapters were about rules: [order first](post:col-lm-1-inventory), and [reports must not break while things are replaced](post:col-lm-2-oracle). However well written, rules are only words on paper until they have actually replaced a piece of old code. This chapter follows one real report line from August to 15 December 2026: how colleague A's program went from "loading the old system's DLLs" to "a plugin on the platform", step by step, until six report workflows were switched over, the cell-by-cell comparison of old and new showed not one cell different, and not a line of the old code was deleted.
 
-This post is about another road: going back to the source, breaking each option into fixed components, and converging them into 9 parameterised operations. To be clear up front: this is a specification, not code, and the query-engine layer that would fetch the data has not been started. Its use is that the work can be divided: whoever takes over faces 9 signatures, a parameter table and an exception list, not several hundred options each written on its own.
+Three words that keep coming up.
 
-Background for those who have not read the rest. What this system is and what my role was are at the start of the series, in "[IDs first, rescue the only copies, then talk about rewriting](post:col-lm-1-inventory)"; the inventory (which produced a replacement order) and the reference answers (which made a port verifiable cell by cell) were already done. The three modules handle patents, Web of Science paper details, and the aggregate indicators of ESI (Essential Science Indicators). This was late July 2026; much of the code and documentation was produced with AI coding agents, and the decomposition and acceptance were mine.
+- **DLL**: a compiled program component on Windows. The old system is written in C#, and its shared functions are packaged as DLLs.
+- **Plugin**: the platform does not move someone else's code in; it fetches the other person's repo (the repository holding the code and its change history) with git and runs it as a feature on the platform.
+- **The strangler approach** (after the strangler fig): no single rewrite. The new grows along the old and takes over piece by piece; each piece first coexists and is compared, and the old is removed only at the end. The name comes from a fig that grows up along an old tree and eventually replaces it.
 
-## The problem
+The main character on this line is a program we all call pristopy: colleague A's Python rewrite of the part of the old system that "computes the report figures". The numbers in the Excel files of each year's ESI and WOS reports (two kinds of university report due in fixed months) are computed by it.
 
-If the unit of the rewrite is "one option at a time", the workload is several hundred items, and each one has to be checked against reference answers separately. The question to answer: among those hundreds of options, how many are really different.
+[![The path of colleague A's program from DLLs to a plugin: on the left is the colleague's side, from C# to Python plus DLLs, then all Python, then forms declared in his own repo; on the right is the platform's side, from a verbatim copy, two copies, one merged copy, the demonstration copy pristopy, a subprocess plugin, old and new workflows side by side, to six workflows switched on 15 December; beside each stop is how it was verified at the time](assets/posts/col-lm-3-spec/dll-to-plugin.en.svg)](assets/posts/col-lm-3-spec/dll-to-plugin.en.svg)
 
-## What was mine to decide
+*A map of the whole path. The left column is how the program itself changed, the right column how the platform connected to it; every stop has a line on "how I knew it was not broken".*
 
-| Approach | Cost |
-|:--|:--|
-| Copy item by item | carries the repetition over; a new dataset later still means changing every item |
-| Build a taxonomy first and sort the options into layers | where I started: the first version was divided too finely and was removed two days later (commit message "remove the over-layered taxonomy") |
-| Go back to the source and break each option into a few fixed components | slow, file by file; but the components that come out really exist in the code |
+## 1. The start: colleague A had already taken half a step
 
-I took the third. Not mine to decide: the ESI column was to stay as it was, not rewritten; in early August this part was handed to a colleague, and whether it was implemented to the specification is out of my hands; so is who starts the query-engine layer, and when.
+In August, once reports had moved to the front of the queue, the team split the work like this: colleague A would inventory the part of the old system that generates report figures and rewrite it in Python; colleague B owned the program that lays those figures out as Word reports; I built the platform.
 
-## What I did
+Colleague A's part turned out larger than expected, and the schedule slipped. The approach he then proposed in a deck struck me as very practical: **let Python take over the main flow first, leave the old system's shared layer alone for now, and keep using it by loading the DLLs.** His reasoning: changing the shared components at the same time would be too much at once and hard to debug when something broke; so convert the main program first and the shared components later.
 
-### One: each option split into three things, converging into 9
+That is the strangler approach, even though he did not call it that: the new Python main flow wraps around the outside while the old DLLs keep working inside. For Python to load .NET DLLs it relies on a package called pythonnet, a detail that came back to bite me later.
 
-[![About 278 options split into three components and converging into 9 operations; exceptions listed apart, current implementation status below](assets/posts/col-lm-3-spec/nine-ops.en.svg)](assets/posts/col-lm-3-spec/nine-ops.en.svg)
+## 2. First stop: taken into the platform as is, DLLs included
 
-1. The unit is an option actually visible on a screen, checked against the source file by file.
-2. Each option is split into three things: how the data is fetched (the fetch shape), how it is computed (the computation module), and which table it joins (the configuration).
-3. Fetch shapes fall into 7 kinds; three of them (single table, joined to a dimension table, with an added condition) are one query with different optional parameters.
-4. Options with the same shape and the same computation module merge into one class, converging into 9 operations with fixed signatures: counting, listing, share, ranking, average, citation relations, weighted counting, change over time, field score. A different dataset means different parameters only.
-5. Reconcile tab by tab: how many tickable items each mounted tab has, counted in the source and assigned one by one to one of the 9.
+In September the due date for the ESI reports was close. I made a decision I knew at the time was not pretty: **copy colleague A's program into the platform as it was.**
 
-What does not fit is not forced in: graph-theoretic analyses such as main-path analysis and the co-inventor network are listed explicitly as exceptions needing individual implementation. The reconciliation also corrected a few outputs overlooked earlier.
+"As it was" is meant literally. Of 27 files I changed 3: two to remove database credentials hard-coded in the program, one to add a header to the readme. Not a character of the rest moved; I only wrote a layer of wiring around it so that the platform's forms and run screens could connect. The rule was my own: I do not change his algorithm; when I find a problem I write it down and ask him to fix it himself.
 
-### Two: the commonality matrix of the three modules
+How did I know the copying had not broken anything? The usual way from the previous chapter: the same parameters, one run of the version inside the platform and one of his original, compared cell by cell. The difference was 0.
 
-![Commonality matrix of nine responsibilities × three data sources (patents, WoS, ESI)](assets/posts/col-lm-3-spec/matrix.webp)
+On the DLLs I changed my mind once. Compiled binaries normally should not go into version control, and that is how I first set it up. A day later I reversed it: these are components the old system left behind, and the server has to be able to run the program straight after pulling it, so the DLLs went into version control with a note: "to be reduced step by step". It was a debt I could see and intended to repay.
 
-*The commonality matrix from the deck: rows are the nine responsibilities, columns the three data sources, marking what is shared and what is unique. The deck calls them "nine responsibilities" and the specification document "9 operations"; I treat them as the same thing.*
+Almost every pit I fell into at this stop had to do with the DLLs. Once the program simply would not load a component and the error message gave no hint why; it finally turned out that those DLL files carried the Windows "downloaded from the internet" mark and .NET was silently refusing them. In October I hit a dependency conflict: the pythonnet version his program pinned differed from the platform's, and the installer gave up on the whole batch.
 
-Breaking things down showed one more thing: 5 groups of operations can be shared by all three modules; and every operation that both the patent module and the ESI aggregate module have, the paper-detail module has too. So the common template is the paper-detail module, not patents, and the other two are checked against it.
+But the reports went out. In mid-September the two ESI reports ran to completion on the platform, and colleague D, who is responsible for acceptance, confirmed the figures were correct. At the end of September I took in a second copy the same way (a merged version, for the WOS reports); in early October I compared its output cell by cell with the reference reports produced earlier with C#, and at school level 0 cells differed.
 
-The output is two tables and a report layered from coarse to fine: the big table maps every option to "fetch shape × computation module × the source of truth for its configuration"; the small table says which operations are shared three ways among the modules, which two ways, which are unique, and what has to be injected when the mode changes. It is layered because its readers differ: managers read the overview at the top, engineers look things up column by column in the big table.
+Then came the decision from the previous chapter: October is a delivery month, so the better way to connect was written up as a plan and not started.
 
-## How far it is verified
+## 3. Two snapshots, and the day the DLLs went away
 
-- The evidence for "9 is enough" is a completeness reconciliation: each of the about 278 items is assigned to one of the 9 or placed on the exception list. That proves nothing is missing; it does not prove the 9 signatures are comfortable to implement, which will be known only when the query engine is written and has passed the two-way comparison.
-- The three numbers 278, 7 and 5 are the reconciliation in my specification document at the time; while writing this I confirmed the table is still there and did not count again. 278 is approximate (about 130, about 69, plus 79) and covers these three analysis modules only.
-- Not verified: whether it was implemented to this specification after the handover cannot be seen from the repositories I hold; nor do I have a record I can cite on whether the new platform uses this package.
+The cost of copying surfaced in November. Taking stock, I discovered the platform was holding **two snapshots of colleague A's program from two different points in time**: the one taken in September and the one taken at the end of September, with 18 of 27 files different. Nobody could say which one was right. That is the nature of copy and paste: from the moment of pasting, the two copies start ageing separately.
 
-## Costs and what is not done
+A week later colleague A delivered a new version: the database connection used a new package, ESI and WOS were merged into one, and **the DLLs were gone entirely**. The "shared components later" he had said in August, he finished himself three months on.
 
-- Not one of the 9 operations is written as code. What exists as code is 13 computation modules (post-processing such as share, rank and h-index) and the one slice verified while building the reference answers; those 13 modules are not wired into an analysis and have not passed the two-way comparison.
-- Graph-theoretic analyses are outside the 9 and still have to be written one by one.
-- Version unification (the first migration step in the inventory post) was not carried out; no legacy workflow has been retired.
-- Whether this is the right cut has to be tested by implementation, and that step is not in my hands.
+I merged the two copies inside the platform into one and replaced it with the new version. Before the replacement, the usual comparison: the old version with DLLs and the new one without, one run each with the same parameters. Four ESI outputs and six school-level WOS outputs had the same numbers; the only visible differences were of the kind where the last digit of a floating-point number differs (the two languages keep different numbers of digits).
 
-## Next
+One part I did not manage to verify, and I should say so: for the 5 department-level WOS outputs, the old version with DLLs kept disconnecting halfway that day, so they were not compared.
 
-The inventory, the reference answers and this specification all laid the road on the same legacy system's analysis modules: where to move first, whether a port is correct, how many things there are to port; that part was later handed to a colleague. The [next post](post:col-lm-4-rule-core) jumps to October: the research data platform I was building began taking in the old system's programs, and the subject moves to another block of it, the authority-control rule engine, eighty thousand authority terms ported verbatim into Python.
+The DLLs left, and a new pit took their place at once: the new connection package cannot reach the database from a folder path containing Chinese characters, and again the error message gives no sign that the path is the problem. The pits of old things are learnt slowly over time; the pits of new things have to be fallen into afresh. That is the tuition for changing anything.
+
+## 4. I wrote his repo patch: 10 demonstration commits
+
+Something else happened that same week. To deliver the new version, colleague A opened a branch on the platform's repo: he copied his program in, changed the platform's outer code along the way, and hard-coded credentials into it.
+
+I did not merge that branch. The platform's outer layer is my responsibility, and the rule I gave is: other people's changes may touch only the places I allow. But I also knew that saying "no" does nothing by itself. He did not do it on purpose; he simply did not know what the platform's rules look like, and because I had quietly fixed things for him every time, he had never had the chance to find out.
+
+What I thought at the time was: I do not want to keep doing this for him every time; so let me **change it once, where he can see it**.
+
+I made a copy of his repo and rewrote the copy to follow the platform's rules. One rule per commit (one change with its own explanation), 10 in all, each leaving a comment in the code saying why: add a declaration file the platform recognises, remove the credentials, raise a clear error when the database cannot be reached instead of carrying on, do nothing sneaky when a module is imported, and so on. Those 10 commits touch only "how it connects"; not a line of his algorithm changed. I was very clear with the agents: what follows my lead is the architecture; the logic is his, and what he delivers is the newest and most correct.
+
+Then the platform was changed to take the program directly from this demonstration copy, registered as a "library-type" external project, named simply pristopy. The copy that used to live inside the platform was deleted.
+
+Looking back, this step was the turning point of the whole path. Before it, his program was "something I had moved in"; after it, it was "something that lives outside the platform, which the platform goes and gets". The copy was still on my computer, one step short of the goal, but the direction was right.
+
+## 5. A new way of working together: a plugin, living in the colleague's own repo
+
+Five days later I changed something more fundamental: the way we work together.
+
+Only at this point in the stocktaking did I see it clearly: I had been maintaining, on behalf of two colleagues, a rewritten version that existed only on my computer. They changed theirs, I changed mine, and every version change and reconciliation had to be done by my own hands. I was chasing "every program on the platform tidied to perfection", and that standard was wearing me down.
+
+I wrote in the decision record: my architecture no longer takes "flawless" as its baseline, only "good enough to use". In industry, too, nobody really fixes all of the legacy.
+
+In practice this is the final shape of the plugin: **the colleague's program stays in the colleague's own repo and runs in their own Python environment; the platform starts a separate, independent process (a subprocess) to run it, copying nothing and rewriting nothing.** The platform guards three things only: the calling interface matches, the output can be collected, and environment variables are supplied centrally by the platform.
+
+The decision has a cost, written in the same record: I gave up any guarantee about how their programs behave. For example, between the two colleagues' programs a file name differs in letter case, so that chaining the originals directly fails to find the file; I used to pad over that quietly inside the platform, and now it is something the author is asked to fix.
+
+Over the next few days the forms moved house as well: the colleagues describe their own forms with the platform's SDK (a toolkit that lets them declare, in their own repo, "these are the inputs my feature needs"), and the platform draws them accordingly. I prepared these changes for them, but as PRs (proposed changes the other side reviews before merging): 18 across four repos, which I only opened and never merged; the authors pressed merge themselves, and by the next day all were in their main branches. Whoever owns a program is the one who accepts changes to it. How this part is designed from the platform's point of view is in [another series](post:col-dp-3-plugin-sdk).
+
+## 6. Before rewiring, make a copy
+
+The new way of connecting worked; next the report workflows had to be rewired from the old features to the new ones. Here I nearly broke my own rule.
+
+In the first version, an agent rewired the six workflows directly. When I saw it I had it changed back: **the originals stay; make a separate copy wired to the new features.** So the platform had twelve: six originals still wired to the old features, six copies wired to the colleagues' repos.
+
+The reason is the sentence from chapter two: old and new computing the same thing can only be verified while the old is still alive. Rewire directly and the old is gone; what would I compare against?
+
+The copies are not a second declaration written out again, either; two such copies would sooner or later be edited separately. They come from the same piece of code with one switch of difference, so apart from "which feature is wired in" they are guaranteed identical. Once both existed, the same period's data ran through both at once: five WOS Word reports and one ESI Word report, compared cell by cell, 0 cells different.
+
+## 7. Retirement: three paths side by side, then six workflows switched
+
+In mid-December I started wrapping up. I took stock first, and the result was a little funny: for the same report figures, the platform had **three paths** that could compute them.
+
+1. The old path: platform features relying on pristopy (the demonstration copy I rewrote).
+2. The transitional version: the program is the colleagues', but the forms and checks were written for them by the platform.
+3. The target: the feature the colleagues declare in their own repos, with the platform doing nothing but the wiring.
+
+When all three run, it is time to close up. But I did not jump straight to the third. Verification showed that wiring directly to the colleagues' own declared version would drop the checks on the October workflow from over a hundred to forty-odd: the checks the platform used to write on their behalf were not in their version.
+
+That forced a question: should the platform cover for other people's programs at all? My decision was no covering, but the mechanisms have to be added. I went through the covering code in the platform row by row and sorted it into three kinds: what should have been the author's responsibility all along goes back to the author; what only the workflow knows (for instance, "are the schools in this delivered file the ones the settings asked for") stays on the platform; the rest can go. Checks the colleagues declare themselves are attached automatically by the platform to the gates in the workflow. Once that was in, the same workflow had a few more checks than the transitional version.
+
+On 15 December the switch happened in three steps: first to the transitional version, then the figures step to the version colleague A declares himself, and last the Word step to colleague B's own declared version. After each step there was a real run in the isolated test environment and a cell-by-cell comparison of old and new.
+
+The result: **the last stage of all six report workflows was switched; comparing Excel and Word cell by cell between old and new, 0 cells differ.** The round of 14 December alone compared more than seventeen thousand cells across four Excel files. I also fed in a few deliberately broken files; all were stopped, with a message saying who was missing and who was extra.
+
+And the old code? Not a line deleted.
+
+[![The platform's search screen: marked features carry a small "to be removed" badge next to them and can still be found and opened; under one feature is the list of workflows it is used in, with the original and the colleague-repo version side by side](assets/posts/col-lm-6-strangler-order/ctrlk.webp)](assets/posts/col-lm-6-strangler-order/ctrlk.webp)
+
+*What retirement looks like: an old feature only gains a small "to be removed" badge; it can still be found and still runs.*
+
+- The four old report-figure features, the transitional version, the copy of colleague B's program inside the platform, and the six copied workflows are all only marked "to be removed".
+- The workflows keep three rollback switches; turn any one off and you are back on the previous way of connecting.
+- The versions of the three colleague repos are pinned to the commit that was verified, so they cannot move forward on their own.
+- pristopy is still registered, because the old features still rely on it; its last version is also kept on a backup branch.
+
+When to really delete, I have not decided. I lean towards waiting until the colleagues have merged the last few PRs and the new features have been in steady use for a while. The old code is the only way back right now, and a way back should not be dismantled too early.
+
+## 8. What I mean by "two-sided"
+
+I am in the habit of calling this whole thing a "two-sided strangler". Once I started writing, I found "two-sided" can be said in two ways, and both are right.
+
+**The first: both ends of the same line are being replaced.** At colleague A's end what changes is the program itself: C# → Python plus DLLs → all Python → forms declared in his own repo. At my end what changes is how the platform connects to it: verbatim copy → demonstration copy (pristopy) → plugin. Each end moves at its own pace, held together by one agreement: at every step, old and new are compared cell by cell before it counts. So on the day he dropped the DLLs the platform did not have to be rewritten with him; on the day I changed the connection his algorithm did not have to move.
+
+**The second: two fronts are being replaced at the same time.** This chapter is about the report line. At the same time there was another line: authority control and data preparation. What was replaced there is the old system's rule engine, with exactly the same approach: the old system keeps running as the answer, the new is ported verbatim and placed alongside, compared cell by cell, and the old version is unlisted but not deleted. That line is written up in the two deep dives: [eighty thousand rules ported verbatim](post:col-lm-4-rule-core) and [unlisting is not deleting](post:col-lm-6-strangler-order).
+
+Under both readings lies the same set of moves: **coexist, compare cell by cell, mark without deleting, keep a way back.** And both lines cut from the tail: the report line replaced its last stage first, data preparation replaced authority control and matching first, and the database build and import at the very top are still left to the old system. The reason is the same too: only while the old is alive is there an answer to check against.
+
+## 9. Where things stand, and what is still missing
+
+As of 15 December, "back on track" on this line looks like this: the October reports were produced for real on the platform and delivered as usual; the last stage of six workflows runs on programs the colleagues maintain themselves, and the platform no longer keeps a copy of anyone's program; every switch has a cell-by-cell comparison on record.
+
+What is still missing, I list just as clearly:
+
+- The first two stages of these six workflows (fetching data; building the database and authority control) have not been run by anyone on the new path.
+- The database redesign has not started.
+- One report line (highly cited) has not been rewired, because a subprocess cannot yet "stop halfway and wait for a person to confirm".
+- The step that really writes to the database has not yet really written on the new path.
+- The last three PRs for the colleagues are open and still waiting for them to merge.
+- Two small known discrepancies: the row order at department level may differ from run to run (same content; it becomes fixed once the colleague's fix is merged); and the default "data updated on" date in the report differs from before.
+
+This line took a little over three months from start to finish, and what it replaced was only the last stage of six workflows. Writing this, I look back at the "not possible" of chapter one and find it stands firmer than it did then. But I am also more confident than I was: this thing can be replaced, as long as it is one piece at a time, and every piece keeps a way back.
+
+That is the three chapters. For the technical detail, read the two deep dives next: [Eighty thousand Boolean expressions ported verbatim](post:col-lm-4-rule-core) on how the old system's rule engine was ported into Python, proven identical, and taken from 48 minutes to 15 seconds; and [Unlisting is not deleting, a freeze needs written conditions](post:col-lm-6-strangler-order) on who goes first when three implementations of the same thing coexist.

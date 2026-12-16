@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 838" width="720" height="838" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">同事A 的程式：從 DLL 走到 plugin</title>
+<desc id="d">左欄是程式本身怎麼變：C# 主程式加共用地基、Python 主流程加 DLL、全 Python 去掉 DLL、在自己的 repo 用 SDK 宣告表單。右欄是平台怎麼接它：原樣複本連 DLL 進版控、第二份複本、兩份合成一份、示範複本 pristopy、子進程 plugin、原版與副本工作流並存、十二月十五日六條工作流換線而舊的只標不刪。每一站附一句當時怎麼驗證沒壞。</desc>
+<defs><marker id="a-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#566173"/></marker></defs>
+<rect x="1" y="1" width="718" height="836" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="360.0" y="40" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">同事A 的程式：從 DLL 走到 plugin</text>
+<text x="226.0" y="74" font-size="12.5" text-anchor="middle" fill="#3d4756" font-weight="700">同事A 那一端：程式本身</text>
+<text x="521.0" y="74" font-size="12.5" text-anchor="middle" fill="#3d4756" font-weight="700">平台這一端：怎麼接它</text>
+<path d="M86,92 L86,800" stroke="#566173" stroke-width="2"/>
+<circle cx="86" cy="131.0" r="5" fill="#566173"/>
+<text x="76" y="135.0" font-size="11.5" text-anchor="end" fill="#1c2430" font-weight="700">8 月</text>
+<rect x="106" y="92" width="240" height="78" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="118" y="114" font-size="13.5" text-anchor="start" fill="#1c2430" font-weight="700">Python 接手主流程</text>
+<text x="118" y="132" font-size="11.2" text-anchor="start" fill="#3d4756">共用地基先用 DLL 載入</text>
+<text x="118" y="147" font-size="11.2" text-anchor="start" fill="#3d4756">（起點是 C# 主程式＋共用地基）</text>
+<circle cx="86" cy="221.0" r="5" fill="#566173"/>
+<text x="76" y="225.0" font-size="11.5" text-anchor="end" fill="#1c2430" font-weight="700">9 月</text>
+<rect x="360" y="182" width="322" height="78" rx="10" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+<text x="372" y="204" font-size="13.5" text-anchor="start" fill="#1c2430" font-weight="700">原樣複製進平台</text>
+<text x="372" y="222" font-size="11.2" text-anchor="start" fill="#3d4756">27 個檔只改 3 個；DLL 一起進版控</text>
+<text x="372" y="237" font-size="11.2" text-anchor="start" fill="#3d4756">月底再收第二份複本（WOS）</text>
+<text x="372" y="253" font-size="11.2" text-anchor="start" fill="#15803d" font-weight="700">✓ 平台版對原版：逐格 0 差異</text>
+<circle cx="86" cy="311.0" r="5" fill="#566173"/>
+<text x="76" y="315.0" font-size="11.5" text-anchor="end" fill="#1c2430" font-weight="700">10 月</text>
+<rect x="360" y="272" width="322" height="78" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="372" y="294" font-size="13.5" text-anchor="start" fill="#1c2430" font-weight="700">交件月：不換路</text>
+<text x="372" y="312" font-size="11.2" text-anchor="start" fill="#3d4756">更好的接法先寫成計畫</text>
+<text x="372" y="327" font-size="11.2" text-anchor="start" fill="#3d4756">報表用現有的路正式產出</text>
+<text x="372" y="343" font-size="11.2" text-anchor="start" fill="#15803d" font-weight="700">✓ 對 C# 參考報表：學校層級 0 格不同</text>
+<circle cx="86" cy="401.0" r="5" fill="#566173"/>
+<text x="76" y="405.0" font-size="11.5" text-anchor="end" fill="#1c2430" font-weight="700">11-17</text>
+<rect x="106" y="362" width="240" height="78" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="118" y="384" font-size="13.5" text-anchor="start" fill="#1c2430" font-weight="700">新版去掉 DLL</text>
+<text x="118" y="402" font-size="11.2" text-anchor="start" fill="#3d4756">全部改成 Python</text>
+<rect x="360" y="362" width="322" height="78" rx="10" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+<text x="372" y="384" font-size="13.5" text-anchor="start" fill="#1c2430" font-weight="700">兩份複本合成一份</text>
+<text x="372" y="402" font-size="11.2" text-anchor="start" fill="#3d4756">換上去掉 DLL 的新版</text>
+<text x="372" y="433" font-size="11.2" text-anchor="start" fill="#15803d" font-weight="700">✓ 帶 DLL 對不帶 DLL：10 份數字相同</text>
+<path d="M346,401.0 L360,401.0" fill="none" stroke="#566173" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="86" cy="491.0" r="5" fill="#566173"/>
+<text x="76" y="495.0" font-size="11.5" text-anchor="end" fill="#1c2430" font-weight="700">11-18</text>
+<rect x="360" y="452" width="322" height="78" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="372" y="474" font-size="13.5" text-anchor="start" fill="#1c2430" font-weight="700">pristopy：示範複本</text>
+<text x="372" y="492" font-size="11.2" text-anchor="start" fill="#3d4756">我在他 repo 的複本上改 10 個 commit</text>
+<text x="372" y="507" font-size="11.2" text-anchor="start" fill="#3d4756">平台改成從它拿，原本的複本刪掉</text>
+<text x="372" y="523" font-size="11.2" text-anchor="start" fill="#15803d" font-weight="700">✓ 他的演算法一行沒動</text>
+<circle cx="86" cy="581.0" r="5" fill="#566173"/>
+<text x="76" y="585.0" font-size="11.5" text-anchor="end" fill="#1c2430" font-weight="700">11-23</text>
+<rect x="106" y="542" width="240" height="78" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="118" y="564" font-size="13.5" text-anchor="start" fill="#1c2430" font-weight="700">自己的 repo 宣告表單</text>
+<text x="118" y="582" font-size="11.2" text-anchor="start" fill="#3d4756">11-25～26：我開 PR，由他自己合併</text>
+<rect x="360" y="542" width="322" height="78" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="372" y="564" font-size="13.5" text-anchor="start" fill="#1c2430" font-weight="700">plugin：子進程</text>
+<text x="372" y="582" font-size="11.2" text-anchor="start" fill="#3d4756">程式留在同事的 repo 與環境</text>
+<text x="372" y="597" font-size="11.2" text-anchor="start" fill="#3d4756">平台不複製、不改寫</text>
+<path d="M346,581.0 L360,581.0" fill="none" stroke="#566173" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="86" cy="671.0" r="5" fill="#566173"/>
+<text x="76" y="675.0" font-size="11.5" text-anchor="end" fill="#1c2430" font-weight="700">11-24</text>
+<rect x="360" y="632" width="322" height="78" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="372" y="654" font-size="13.5" text-anchor="start" fill="#1c2430" font-weight="700">原版六條＋副本六條並存</text>
+<text x="372" y="672" font-size="11.2" text-anchor="start" fill="#3d4756">改接之前先複製一份</text>
+<text x="372" y="703" font-size="11.2" text-anchor="start" fill="#15803d" font-weight="700">✓ 兩邊同時跑：Word 0 格不同</text>
+<circle cx="86" cy="761.0" r="5" fill="#566173"/>
+<text x="76" y="765.0" font-size="11.5" text-anchor="end" fill="#1c2430" font-weight="700">12-15</text>
+<rect x="360" y="722" width="322" height="78" rx="10" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+<text x="372" y="744" font-size="13.5" text-anchor="start" fill="#1c2430" font-weight="700">六條工作流換線</text>
+<text x="372" y="762" font-size="11.2" text-anchor="start" fill="#3d4756">舊的只標「即將移除」，一行不刪</text>
+<text x="372" y="777" font-size="11.2" text-anchor="start" fill="#3d4756">留三個退回開關</text>
+<text x="372" y="793" font-size="11.2" text-anchor="start" fill="#15803d" font-weight="700">✓ Excel 與 Word 新舊逐格：0 格不同</text>
+</svg>

@@ -1533,32 +1533,32 @@
         "options": [
           {
             "name": {
-              "zh": "現成的工作流框架（Airflow、Prefect、n8n）",
-              "en": "An existing workflow framework (Airflow, Prefect, n8n)"
+              "zh": "用現成的工作流框架（Airflow、Prefect、n8n 這類專門串接步驟的軟體）來跑整條產線",
+              "en": "Run the whole line on an existing workflow framework (software built to chain steps, such as Airflow, Prefect or n8n)"
             },
             "tradeoff": {
-              "zh": "排程、重試、圖都現成；但要多維運一整套服務，而且「等人把檔案放進來」在我的情境是主要情況，不是例外。",
-              "en": "Scheduling, retries and a graph come ready-made; but it is a whole extra service to operate, and \"wait for a person to put a file here\" is the main case for me, not an exception."
+              "zh": "好處：排程、失敗重試和流程圖這些功能，框架都已經做好了，不必自己寫。\n代價：平台得多架設、多維護一整套服務；而且這類框架把「等人把檔案放進來」當成例外，偏偏這在我的產線裡是最常見的情況。",
+              "en": "Upside: Scheduling, retries on failure and the flow diagram already exist in the framework, so I would not have to write them.\nDownside: The platform would have to host and maintain a whole extra service, and these frameworks treat \"wait for a person to put a file here\" as an exception, while in my line it is the most common case."
             }
           },
           {
             "name": {
-              "zh": "訊息佇列加 worker（Redis、Celery、RQ 一類）",
-              "en": "A message queue with workers (Redis, Celery, RQ and the like)"
+              "zh": "架一個訊息佇列加背景工作程式（Redis、Celery、RQ 這類），把每一步交給它們跑",
+              "en": "Set up a message queue with background workers (Redis, Celery, RQ and the like) and hand every step to them"
             },
             "tradeoff": {
-              "zh": "背景工作的標準做法；在單機、低寫入量的平台上，多一個常駐服務換到的是用不到的吞吐量。",
-              "en": "The standard approach to background jobs; on a single machine with low write volume, one more always-on service buys throughput that is not needed."
+              "zh": "好處：這是處理背景工作的標準做法，工作量很大時也能同時消化大量工作。\n代價：平台只跑在一台機器上、寫入量也低，多養一個一直開著的服務，換來的處理量根本用不到。",
+              "en": "Upside: It is the standard way to run background work, and it can absorb a large volume of jobs at once.\nDownside: The platform runs on one machine with little writing, so keeping one more always-on service running buys processing capacity that is never used."
             }
           },
           {
             "name": {
-              "zh": "三條硬規則：節點之間只用檔案交接、一個節點就是一個 job（一次背景執行）、每次執行的狀態只存一份 run.json；進度事件逐行寫進檔案，網頁直接讀檔",
-              "en": "Three hard rules: nodes hand off files only, one node is one job (one background run), each run keeps its state in a single run.json; progress events go line by line into a file the web page reads directly"
+              "zh": "自己寫簡單的引擎：步驟之間只用檔案交接，每次執行的狀態只記在一個檔案裡（我選這個）",
+              "en": "Write a simple engine myself: steps hand over files only, and each run keeps its state in a single file (my choice)"
             },
             "tradeoff": {
-              "zh": "續跑、單點重跑、人工換檔不必另寫引擎，人做的步驟和程式步驟是同一種節點；代價是同一次執行一次只推進一個節點、run.json 的鎖只在單一進程有效。",
-              "en": "Resume, single-step rerun and manual replacement need no engine of their own, and human and program steps are the same kind of node; the cost is that a run advances one node at a time, and the lock on run.json holds within one process only."
+              "zh": "好處：因為每一步的進出都是檔案，中斷後續跑、只重跑某一步、由人換掉某個檔都不必另寫一套引擎，人做的步驟和程式做的步驟也能當成同一種步驟來管。\n代價：同一次執行一次只能往前推進一個步驟，而且狀態檔案（run.json）上的鎖只在單一進程裡有效，所以網頁服務只能開一個進程。",
+              "en": "Upside: Because every step takes in and gives out files, resuming after an interruption, rerunning one step or letting a person replace a file needs no engine of its own, and steps done by people and by programs can be managed as the same kind of step.\nDownside: A run can advance only one step at a time, and the lock on the state file (run.json) holds only within one process, so the web service can run as a single process only."
             }
           }
         ],
@@ -1617,32 +1617,32 @@
         "options": [
           {
             "name": {
-              "zh": "在功能程式裡寫 assert（條件不成立就讓程式中斷）",
-              "en": "Asserts in the feature's code (stop the program when a condition fails)"
+              "zh": "在每支功能的程式裡寫 assert，交進來的檔案不對就讓程式當場中斷",
+              "en": "Write asserts inside each feature's code, so the program stops on the spot when a handed-in file is wrong"
             },
             "tradeoff": {
-              "zh": "最省事；但要把功能跑起來才檢查得到檔，分不出輕重、不能由人放行，而且一次只報第一個錯。",
-              "en": "The least effort; but a file can only be checked by running the feature, there is no telling serious from minor, no human waiver, and only the first error is reported."
+              "zh": "好處：這是最省事的寫法，不用另外設計任何東西。\n代價：要把功能真的跑起來才檢查得到檔案；嚴重和輕微的問題一律中斷，也不能由人判斷後放行；而且一次只會報出第一個錯，修完一個才看得到下一個。",
+              "en": "Upside: It is the least effort and needs nothing else designed.\nDownside: A file can be checked only by actually running the feature; serious and minor problems both stop it, with no way for a person to judge and let it through; and only the first error is reported, so the next one appears only after that one is fixed."
             }
           },
           {
             "name": {
-              "zh": "讓檢查懂業務，預測這一期該有幾筆",
-              "en": "A check that knows the business and predicts how many rows this period should have"
+              "zh": "讓檢查程式懂業務，先預測這一期資料應該有幾筆，再拿交進來的檔案去比",
+              "en": "Make the check understand the business: predict how many rows this period should have, then compare the handed-in file against it"
             },
             "tradeoff": {
-              "zh": "看起來最聰明；但業務數字本來就會變，預測一錯就把正常的檔擋下。",
-              "en": "Looks the smartest; but business numbers do change, and one wrong prediction blocks a normal file."
+              "zh": "好處：這種檢查看起來最聰明，因為它像懂業務的人一樣，知道這一期的資料大概該長什麼樣子。\n代價：業務上的筆數本來就會合理地變動，只要預測錯一次，就會把完全正常的檔案擋下來。",
+              "en": "Upside: It looks the smartest, because like someone who knows the business it has an idea of what this period's data should look like.\nDownside: Business row counts do change for good reasons, so a single wrong prediction blocks a perfectly normal file."
             }
           },
           {
             "name": {
-              "zh": "每個節點的輸入口一把鎖，鎖裡一條條檢查規則（條款）各自標擋不擋與理由；功能作者寫的檢查自動接上",
-              "en": "A lock at each node's input, holding check rules (clauses) that each state whether they block and why; feature authors' own checks attached automatically"
+              "zh": "在每一步的入口放一道檢查關卡，裡面每條規則各自寫明擋不擋、為什麼要擋（我選這個）",
+              "en": "Put a checkpoint at the entrance of every step, where each rule states whether it blocks and why (my choice)"
             },
             "tradeoff": {
-              "zh": "不必跑功能就能重新檢查，分得出輕重，可由人放行並留紀錄；代價是規則要有人寫、要維護，而且只在工作流裡有效。",
-              "en": "Re-checkable without running the feature, graded, waivable with a record; the cost is rules someone must write and maintain, and they only apply inside a workflow."
+              "zh": "好處：不必把功能跑起來就能重新檢查檔案，問題分得出輕重，必要時可以由人放行並留下紀錄，功能作者自己寫的檢查也會自動接進關卡。\n代價：這些規則要有人寫、有人持續維護，而且關卡只存在工作流裡，功能單獨執行時用不到。",
+              "en": "Upside: Files can be re-checked without running the feature, problems are graded by severity, a person can let a file through with a record kept, and the checks feature authors write themselves are attached to the checkpoint automatically.\nDownside: Someone has to write and keep maintaining the rules, and the checkpoint exists only inside a workflow, so a feature run on its own does not get it."
             }
           }
         ],
@@ -1699,30 +1699,33 @@
         },
         "options": [
           {
-            "name": { "zh": "把程式複製進平台的 repo", "en": "Copy the code into the platform's repo" },
+            "name": {
+              "zh": "把同事的程式整份複製一份，放進平台自己的 repo 裡",
+              "en": "Copy a colleague's code in full into the platform's own repo"
+            },
             "tradeoff": {
-              "zh": "最快上線；從此有兩份，同事改他的、我改我的，沒有人知道哪一份才對。",
-              "en": "The fastest way to go live; from then on there are two copies, each edited separately, and nobody knows which is right."
+              "zh": "好處：不用設計任何接法，複製過來就能最快上線。\n代價：從此同一支程式有兩份，同事改他那份、我改我這份，久了沒有人知道哪一份才是對的。",
+              "en": "Upside: No way of connecting has to be designed; once copied, it goes live fastest.\nDownside: From then on the same program exists twice, the colleague edits his copy and I edit mine, and before long nobody knows which one is right."
             }
           },
           {
             "name": {
-              "zh": "進程內外掛：平台讀對方 repo 的宣告檔後直接 import",
-              "en": "In-process plugin: the platform reads the repo's declaration file and imports it directly"
+              "zh": "讓平台讀同事 repo 裡的宣告檔，直接把同事的程式載入平台自己的進程（進程內外掛）",
+              "en": "Have the platform read the declaration file in a colleague's repo and load the colleague's code straight into its own process (in-process plugin)"
             },
             "tradeoff": {
-              "zh": "不必複製貼上；但對方的相依要裝進平台的環境，程式跑在平台的進程裡，兩邊綁在一起。",
-              "en": "No copy-paste; but their dependencies go into the platform's environment and their code runs inside the platform's process, tying the two together."
+              "zh": "好處：不用複製貼上，同事的程式仍然放在他自己的 repo 裡。\n代價：同事的程式需要的套件都得裝進平台的環境，程式也跑在平台的進程裡，兩邊的環境因此綁在一起。",
+              "en": "Upside: Nothing is copied and pasted; the colleague's code stays in his own repo.\nDownside: Every package the colleague's code needs has to be installed in the platform's environment and the code runs inside the platform's process, so the two environments end up tied together."
             }
           },
           {
             "name": {
-              "zh": "子進程外掛：對方的程式在自己的虛擬環境裡另開進程跑，跨進程只交換 JSON、標準輸出、環境變數與檔案",
-              "en": "Subprocess plugin: their code runs as a separate process in its own virtual environment; only JSON, stdout, environment variables and files cross the boundary"
+              "zh": "讓同事的程式在他自己的 Python 環境裡另開進程執行，跟平台只交換資料（子進程外掛，我最後選這個）",
+              "en": "Run a colleague's code as a separate process in his own Python environment, exchanging only data with the platform (subprocess plugin, my final choice)"
             },
             "tradeoff": {
-              "zh": "兩邊環境互不相干；代價是多一層協定、多開進程，而且不支援中途等人審核與平台的 SQL 介面。",
-              "en": "The two environments do not affect each other; the cost is one more protocol and more processes, and no support for pausing for human review or for the platform's SQL interface."
+              "zh": "好處：兩邊的 Python 版本和套件互不影響，同事更新他的程式也動不到平台的環境。\n代價：兩邊只能透過 JSON、標準輸出、環境變數和檔案溝通，等於多一層協定要維護、每次多開一個進程；而且這種跑法不能中途停下來等人審核，也用不到平台的 SQL 介面。",
+              "en": "Upside: Python versions and packages on the two sides do not affect each other, and a colleague updating his code cannot touch the platform's environment.\nDownside: The two sides can talk only through JSON, standard output, environment variables and files, which is one more protocol to maintain and one more process per run; and this mode cannot pause midway for human review or use the platform's SQL interface."
             }
           }
         ],
@@ -1966,68 +1969,94 @@
       "kind": "research",
       "status": "published",
       "title": {
-        "zh": "先編號、先救唯一副本，再談重寫：盤點一套 16 萬行的舊系統",
-        "en": "IDs first, rescue the only copies, then talk about rewriting: an inventory of a 165,000-line legacy system"
+        "zh": "十年的舊系統，一年做不完：我先排出哪些要先做",
+        "en": "Ten years of legacy cannot be done in one: working out what goes first"
       },
       "summary": {
-        "zh": "系列入口。一套約 16.5 萬行、幾乎沒有測試的舊版計量系統，算學校的論文與專利統計。不改任何分析程式：先編號、畫相依，把只存在一台機器上的原始碼救進版控，移出 1,426 個誤追蹤的建置產物，再照影響範圍排替換順序。後半段的權控整期 81 萬條只差 46 條。",
-        "en": "The series entry. A legacy bibliometrics system of about 165,000 lines with almost no tests computes a university's paper and patent statistics. No analysis code is changed: assign IDs, map dependencies, rescue source that existed on one machine only, untrack 1,426 build outputs, then sequence the replacement by blast radius. Later, authority control over a full period of 810,000 addresses differs in only 46."
+        "zh": "系列第一章，也是入口。我接手一套約 16.5 萬行、幾乎沒有測試的舊計量系統，主管希望一年內全部解決，我說不可能。這一章講我怎麼回答「那先做什麼」：先盤點、把只存在一台電腦上的原始碼救進版控；原本照「哪一塊最好搬」排，後來畫出誰在用，才改成「報表先做」；並且把「現在不做」也寫成白紙黑字的決定。",
+        "en": "Chapter one and the way into the series. I took over a legacy bibliometrics system of about 165,000 lines with almost no tests; my supervisor wanted all of it resolved within a year, and I said that was not possible. This chapter is how I answered \"then what goes first\": take inventory and rescue source code that existed on one computer only; order first by \"which part is easiest to port\", then, after drawing who actually uses what, switch to \"reports first\"; and write down \"not now\" as a decision in black and white."
       },
       "date": "2026-07-13",
-      "updated": "2026-12-14",
+      "updated": "2026-12-16",
       "topics": ["code"],
-      "tags": ["legacy", ".NET", "migration", "git", "ADR"],
+      "tags": ["legacy", "prioritisation", "migration", ".NET", "ADR"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["col-lm-2-oracle", "col-aca-1-why", "col-dp-1-workflow"] },
+      "refs": {
+        "projects": [],
+        "posts": [
+          "col-lm-2-oracle",
+          "col-lm-3-spec",
+          "col-lm-4-rule-core",
+          "col-lm-6-strangler-order",
+          "col-aca-1-why",
+          "col-dp-1-workflow"
+        ]
+      },
       "series": { "id": "legacy-modernization", "order": 1 },
       "adr": {
         "context": {
-          "zh": "接手一套 2019 年起多人累積的 C#／.NET 舊版計量系統，要替 Python 重製鋪路：約 16.5 萬行、近 30 個專案、42 個分析，幾乎沒有測試與架構文件。最新版的專案檔還參考了沒進版控的原始碼，自製套件只存在一台機器上。",
-          "en": "A legacy C#/.NET bibliometrics system built up by several people since 2019 had to be prepared for a Python rewrite: about 165,000 lines, close to 30 projects, 42 analyses, and almost no tests or architecture documents. The newest project files even referenced source that was not in version control, and the in-house packages existed on one machine only."
+          "zh": "我在大學實驗室接手一套舊的計量系統（算學校論文與專利統計的程式）：約 16.5 萬行 C# 與 VB，幾乎沒有測試與文件。旁邊還有三套相關的系統，和一條一年要交 15 份報表、中間有 45 個人工步驟的產線。主管希望我一年內把這些累積了十年的舊東西全部解決；團隊只有五個人，而且每一期的報表都要照常交。",
+          "en": "In a university lab I took over a legacy bibliometrics system (the program that computes the university's paper and patent statistics): about 165,000 lines of C# and VB with almost no tests or documentation. Beside it were three related systems and a production line that delivers 15 reports a year through 45 manual steps. My supervisor wanted all ten years of this legacy resolved within one year; the team had five people, and every period's reports still had to go out as usual."
         },
         "options": [
           {
-            "name": { "zh": "直接開始重寫，一個分析一個分析搬", "en": "Start rewriting right away, one analysis at a time" },
+            "name": {
+              "zh": "照主管的期望，一年內把所有舊系統一次全部重寫成新的",
+              "en": "Do as my supervisor hoped and rewrite every old system into a new one within the year"
+            },
             "tradeoff": {
-              "zh": "最快看到成果；但不知道相依關係、沒有標準答案，搬完無從證明搬對。",
-              "en": "Fastest to show results; but without the dependencies or reference answers there is no way to prove a port correct."
+              "zh": "好處：如果真的做得完，一年後就只剩一套新系統，不必長期同時維護新舊兩邊。\n代價：舊系統沒有測試，所以重寫完之後沒有辦法證明新的算得跟舊的一樣；而且重寫的這一年裡，舊的還是得每個月出報表，等於五個人要同時照顧兩套都沒驗證過的東西。",
+              "en": "Upside: If it could really be finished, only one new system would remain after a year, with no long period of maintaining old and new together.\nDownside: The old system has no tests, so after a rewrite nothing could prove the new code computes the same as the old; and during that year the old system would still have to produce reports every month, leaving five people to look after two systems, neither verified."
             }
           },
           {
-            "name": { "zh": "先改寫歷史，把建置產物徹底清掉", "en": "Rewrite history first and remove the build outputs for good" },
+            "name": {
+              "zh": "照技術上的相依順序，從最獨立、最好搬的分析功能開始一個一個搬",
+              "en": "Follow the technical dependency order and port one analysis at a time, starting with the most independent"
+            },
             "tradeoff": {
-              "zh": "儲存庫會變小；但既有分支與遠端全部對不上，而舊系統還要當比對基準。",
-              "en": "The repository shrinks; but every existing branch and remote stops matching, and the old system still has to be the comparison baseline."
+              "zh": "好處：每一塊牽連到的東西最少，所以搬起來最安全，工程上也最順。\n代價：最好搬的那 42 個分析其實很少人在用。我照這個順序做了一個月才發現，最多人在用、而且有交件期限的報表，反而被排在最後面。",
+              "en": "Upside: Each piece touches the least, so porting it is the safest and the engineering flows most smoothly.\nDownside: The 42 analyses that are easiest to port are in fact rarely used. I followed this order for a month before realising that the reports, which the most people use and which have due dates, had ended up last."
             }
           },
           {
-            "name": { "zh": "先盤點與救援，不改任何分析程式", "en": "Inventory and rescue first, changing no analysis code" },
+            "name": {
+              "zh": "先盤點並救回只存在一台電腦上的原始碼，再照「多少人在用、哪個月要交」排順序（我選這個）",
+              "en": "Take inventory and rescue the source code that existed on one computer only, then order the work by \"how many people use it and which month it is due\" (my choice)"
+            },
             "tradeoff": {
-              "zh": "每一步有依據、可回復；一開始交不出功能，文件是某一天的快照。",
-              "en": "Every step has a basis and can be undone; no feature to hand over at first, and the documents are a snapshot of one day."
+              "zh": "好處：最不能壞的報表最先被顧到；每一步都交得出東西；任何一步出事，退回上一步還是能用的系統。\n代價：一開始交不出任何新功能；一年內一定做不完，所以有些東西必須白紙黑字寫成「現在不做」，並且接受它們會擺很久。",
+              "en": "Upside: The reports that can least afford to break are looked after first; every step delivers something; and if any step goes wrong, stepping back still leaves a working system.\nDownside: At first there is no new feature to hand over; it certainly will not be finished within a year, so some things must be written down as \"not now\", accepting that they will sit for a long time."
             }
           }
         ],
         "decision": {
-          "zh": "採第三個：六類代號與四份互相引用的文件；主流程與相依計數兩條線並行讀；AI 協作產出的文件逐項回原始碼驗；未入庫的原始碼與自製套件先存進版控；移出 1,426 個建置產物但不改寫歷史；替換順序照影響範圍排，單一分析先動、被依賴最多的共用庫最後動。",
-          "en": "The third: six ID schemes and four documents that reference one another; two parallel readings, the main flow and the dependency counts; AI-assisted documents checked item by item against the source; uncommitted source and in-house packages committed first; 1,426 build outputs untracked without rewriting history; replacement sequenced by blast radius, single analyses first and the most-depended-on shared library last."
+          "zh": "我選第三個，做法是這樣的：\n・先不改任何舊的分析程式，只盤點：有哪些程式、誰依賴誰。\n・盤點時發現有 7 支原始碼只存在某一台電腦上，先把它們存進版本控制，再談別的。\n・畫出「每一塊有多少人在用」之後，把順序從「哪一塊最好搬」改成「年度報表先做」，並註明這是刻意違反技術上的相依順序。\n・主管要求把資料庫整個重做時，我拆成五步：先只讀、再把運算搬出來對答案、再只新增地寫回、再新舊並行一整期、最後才停掉舊的。\n・不做的事也寫下來：哪幾份報表維持現行做法、哪些功能不搬。",
+          "en": "I chose the third, and did it like this:\n・Change none of the old analysis code at first; only take inventory: what programs exist and who depends on whom.\n・The inventory found 7 source files that existed on one computer only; commit them to version control before anything else.\n・After drawing \"how many people use each part\", change the order from \"which part is easiest to port\" to \"annual reports first\", and note that this deliberately goes against the technical dependency order.\n・When my supervisor asked for the whole database to be redone, split it into five steps: read only, then move the computation out and check it against the old answers, then write back by inserting only, then run old and new in parallel for a full period, and only then stop the old.\n・Write down what is not being done as well: which reports stay on their current process and which features are not ported."
         },
         "consequences": {
-          "zh": "好處：「不敢動」變成可排序的風險清單；唯一副本進了版控，之後的清理都可回復。代價：儲存庫體積沒有變小；文件要隨原始碼重掃；版本統一只規劃、未執行；「重新抓下來建不起來」是由缺檔推論，沒有實測。遷移本身沒有完成，2026 年 8 月已交接。",
-          "en": "Gains: \"nobody dares touch it\" became a sortable list of risks; the only copies are in version control and later clean-up can be undone. Costs: the repository did not shrink; the documents must be rescanned as the source changes; version unification is planned, not done; \"a fresh checkout would not build\" is inferred from missing files, never tested. The migration itself is not finished and was handed over in August 2026."
+          "zh": "好處：\n・每一期的報表都照常交出去，沒有因為換系統而延誤。\n・只存在一台電腦上的原始碼進了版本控制，那台電腦壞掉也不會讓系統再也建不起來。\n・每一塊舊東西都有狀態與順序，「沒有人敢動」變成一張排得出先後的清單。\n代價與已知限制：\n・一年內沒有做完，到現在也還沒有：資料庫重做還沒開工；10 月初盤點時，15 份報表裡還有 8 份沒有啟動。\n・7 月照舊順序做的工作（標準答案工具只打通第一條切片、九個操作的規格沒有寫成程式）後來擱下了。\n・順序排得對不對，我能拿出的證據只有「報表照常交」與後兩章的比對結果，沒有辦法做對照實驗。\n・主管當時的要求與我的回答沒有留下紀錄，文中是照我的記憶寫的大意。",
+          "en": "Gains:\n・Every period's reports went out as usual; none was delayed by the replacement.\n・The source code that existed on one computer only is in version control, so losing that computer no longer means the system can never be built again.\n・Every old part has a status and a place in the order; \"nobody dares touch it\" became a list that can be sequenced.\nCosts and known limits:\n・It was not finished within a year and still is not: the database redesign has not started, and at the early-October count 8 of the 15 reports had not been started.\n・The work done in July under the earlier order (a reference-answer tool with only its first slice through, a nine-operation specification never turned into code) was later set aside.\n・My only evidence that the order was right is \"the reports went out as usual\" and the comparisons in the next two chapters; there is no controlled experiment.\n・My supervisor's request and my answer were not recorded; the post gives the gist from my memory."
         },
         "evidence": [
           {
             "label": {
-              "zh": "私有 repo：四份盤點文件（組件總表、相依地圖、資料流、結構與進入點）",
-              "en": "Private repo: the four inventory documents (component register, dependency map, data flow, structure and entry points)"
+              "zh": "私有 repo：盤點文件（組件總表、相依地圖）與 2026-07 救援未入庫原始碼的 commit",
+              "en": "Private repo: the inventory documents (component register, dependency map) and the July 2026 commits rescuing uncommitted source"
             },
             "url": null
           },
           {
             "label": {
-              "zh": "私有 repo：2026-07-16、07-17 的三筆 commit（救援未入庫原始碼、保存自製套件、移出建置產物）",
-              "en": "Private repo: three commits of 2026-07-16 and 07-17 (rescuing uncommitted source, preserving in-house packages, untracking build outputs)"
+              "zh": "2026-08 的進度簡報與交付計畫：使用率圖、「報表先做」的順序與「刻意違反技術相依」的註記",
+              "en": "The August 2026 progress deck and delivery plan: the usage picture, the \"reports first\" order and the note \"deliberately against technical dependency\""
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "2026-09 的決策紀錄：資料庫不一次重做，分五步",
+              "en": "The September 2026 decision record: no one-shot database redesign, five steps instead"
             },
             "url": null
           }
@@ -2040,71 +2069,100 @@
       "kind": "research",
       "status": "published",
       "title": {
-        "zh": "沒有測試的舊系統，標準答案從哪裡來：無畫面產生器與跨語言逐格比對",
-        "en": "Where reference answers come from when the legacy system has no tests: a headless generator and a cross-language cell-by-cell comparison"
+        "zh": "換掉舊系統的時候，報表不能壞：凍結、標準答案，和交件週不換路",
+        "en": "Reports must not break while the old system is replaced: freezing, reference answers, and no switching in delivery week"
       },
       "summary": {
-        "zh": "不改舊分析程式，新增一支 891 行的無畫面命令列工具，讓舊系統自己吐出標準答案；再用同一份設定跑新舊兩邊、逐格比對，把「還沒做」和「做錯」分成不同的狀態。目前打通的只有第一條切片：4 個指標 × 10 年。",
-        "en": "Without changing the old analyses, an 891-line headless command-line tool makes the old system emit its own reference answers; one configuration then runs on both old and new, compared cell by cell, with \"not done yet\" and \"done wrong\" as separate statuses. Only the first slice is through so far: 4 metrics × 10 years."
+        "zh": "系列第二章。計量的數字算錯不會報錯，所以在換掉任何一塊舊系統之前，我先訂了四條規矩：舊流程凍結但隨時能跑；先找到可以對的標準答案（讓舊系統自己吐出來、資料庫裡每期的輸出、以前交出去的報表）；「新舊一樣」的定義先寫死；交件那一週不換路。最後我把同一把尺拿來量自己寫的東西，結果是把自己的路線凍結。",
+        "en": "Chapter two. A wrongly computed bibliometric number raises no error, so before replacing any part of the old system I set four rules: the old flow is frozen but can run at any time; find reference answers to check against first (make the old system emit them, use each period's output already in the database, use reports delivered in the past); fix the definition of \"old and new are the same\" in advance; and switch nothing during delivery week. In the end I turned the same ruler on something I had written myself, and froze my own route."
       },
       "date": "2026-07-21",
-      "updated": "2026-12-14",
+      "updated": "2026-12-16",
       "topics": ["code"],
-      "tags": ["legacy", "testing", "golden master", "Python", ".NET"],
+      "tags": ["legacy", "testing", "golden master", "strangler pattern", "migration"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["col-lm-1-inventory", "col-lm-3-spec"] },
+      "refs": {
+        "projects": [],
+        "posts": [
+          "col-lm-1-inventory",
+          "col-lm-3-spec",
+          "col-lm-4-rule-core",
+          "col-lm-6-strangler-order",
+          "col-dp-9-parity"
+        ]
+      },
       "series": { "id": "legacy-modernization", "order": 2 },
       "adr": {
         "context": {
-          "zh": "要把舊版計量系統的分析搬到 Python，但舊系統沒有測試與規格，驗證只能靠人點畫面、匯出 Excel 對照。計量數字算錯不會報錯；兩種語言的浮點格式與列序不同會造成假紅，還沒實作的設定被默默忽略會造成假綠。",
-          "en": "The old bibliometrics system's analyses had to move to Python, but it had no tests or specification, and verification meant clicking through screens and comparing Excel exports. A wrong bibliometric number raises no error; differing float formats and row order between two languages cause false reds, and an unimplemented setting that is silently ignored causes a false green."
+          "zh": "我要把一套正在出報表的舊計量系統，一塊一塊換成新平台上的程式。計量的數字算錯時不會報錯，報表照樣印得出來，只是數字悄悄不對，而讀報表的是學校高層。舊系統沒有測試，所以沒有現成的辦法知道「新的算得跟舊的一樣」；報表又有固定的交件月份，不能等。",
+          "en": "I had to replace, piece by piece, a legacy bibliometrics system that was producing reports, with programs on a new platform. A wrongly computed bibliometric number raises no error: the report still prints with numbers that are quietly wrong, and its readers are the university's leadership. The old system has no tests, so there was no ready way to know that \"the new computes the same as the old\"; and the reports have fixed due months and cannot wait."
         },
         "options": [
           {
-            "name": { "zh": "人工點畫面、匯出 Excel 對照", "en": "Click through the screens by hand and compare Excel exports" },
+            "name": {
+              "zh": "新的程式一寫好就直接取代舊的，靠人打開報表用眼睛檢查數字",
+              "en": "Replace the old program as soon as the new one is written, and have people check the numbers in the report by eye"
+            },
             "tradeoff": {
-              "zh": "最接近使用者看到的結果；不能自動重跑。",
-              "en": "Closest to what users see; cannot be re-run automatically."
-            }
-          },
-          {
-            "name": { "zh": "拿既有的 Web API 當標準答案", "en": "Use the existing Web API as the reference" },
-            "tradeoff": {
-              "zh": "現成；但只支援專利、跳過編排、進階篩選回空值，降級為第二意見。",
-              "en": "Already there; but patents only, skips the orchestration and returns empty values for advanced filters, so it was demoted to a second opinion."
+              "zh": "好處：最省事：不必同時維護新舊兩條路，也不必另外做比對的工具。\n代價：人的眼睛看不出悄悄變掉的數字；而且一旦取代，舊的就不能再跑，出了問題沒有退路，往往要到交件那天才會發現。",
+              "en": "Upside: It is the least work: no need to maintain old and new paths together, and no comparison tooling to build.\nDownside: The eye cannot see a number that changed quietly; and once replaced, the old program no longer runs, so when something goes wrong there is no way back, and it is often found only on the due date."
             }
           },
           {
             "name": {
-              "zh": "新增無畫面命令列工具，走和畫面同一個執行進入點",
-              "en": "Add a headless command-line tool that uses the same run entry point as the screens"
+              "zh": "新舊兩條路並存，但不事先規定怎樣才算一樣，比出差異再一件一件討論",
+              "en": "Keep old and new side by side, but without defining \"the same\" in advance; discuss each difference as it turns up"
             },
             "tradeoff": {
-              "zh": "計算是同一條路徑、舊分析零修改；對象與篩選的組裝是鏡像重寫，畫面一改可能漂移。",
-              "en": "Same computation path and zero changes to old analyses; building targets and filters is a mirrored rewrite that can drift when the screens change."
+              "zh": "好處：保留了退路，也不必事先花時間訂規則。\n代價：沒有事先講好的標準，每一個差異都會變成各說各話；搬的時候順手改好的小地方，會讓新舊永遠對不上，最後沒有人敢說可以切換。",
+              "en": "Upside: It keeps a way back and costs no time up front on rules.\nDownside: With no agreed standard, every difference turns into an argument; small things tidied in passing while porting mean old and new never match, and in the end nobody dares say it is safe to switch."
+            }
+          },
+          {
+            "name": {
+              "zh": "舊流程凍結但照常能跑；同一份輸入新舊各跑一次逐格比對，判準先寫死，交件週不換路（我選這個）",
+              "en": "Freeze the old flow but keep it running; run the same input through old and new and compare cell by cell against criteria fixed in advance, with no switching in delivery week (my choice)"
+            },
+            "tradeoff": {
+              "zh": "好處：報表的交付不會被新流程的進度拖累；每一個差異都必須講得出原因；任何一步出事都退得回上一步。\n代價：很慢；新舊並存的期間，同一件事會有兩三個入口；舊系統已知的錯誤也得先照搬；而且逐格相同只能證明新的跟舊的一樣，不能證明舊的本來就算對。",
+              "en": "Upside: Report delivery is never held up by the new flow's progress; every difference must have a stated cause; and any step that goes wrong can be stepped back from.\nDownside: It is slow; while old and new coexist, one job has two or three entry points; the old system's known errors have to be ported first as they are; and matching cell for cell only proves the new equals the old, not that the old was right."
             }
           }
         ],
         "decision": {
-          "zh": "採第三個，再加跨語言雙向比對：兩邊讀同一份 JSON 案例；對齊列序後逐格比，整數精確、小數才給容差、文字精確；結果分 PASS／FAIL／XFAIL／MISSING_GOLDEN／ERROR 五種，未移植的一律明確丟例外；覆蓋率帳本以「雙向打勾」為唯一的完成定義。Python 核心只產生 SQL 與計算，資料來源由呼叫端注入，SQL 先過唯讀檢查。",
-          "en": "The third, plus a cross-language two-way comparison: both sides read the same JSON case; rows are aligned and compared cell by cell, integers exactly, decimals with tolerance, text exactly; results fall into five statuses, PASS / FAIL / XFAIL / MISSING_GOLDEN / ERROR, and anything unported raises explicitly; the coverage ledger has \"two-way ticked\" as its only definition of done. The Python core only builds SQL and computes, the data source is injected by the caller, and SQL passes a read-only check first."
+          "zh": "我選第三個，拆成四條規矩：\n・凍結：舊流程一個字不改，但隨時可以照常出報表；進度表上的日期是「新流程接上」的日期，不是報表交付的日期。\n・標準答案：先讓舊系統不經過畫面也能跑、把輸出存成檔；後來改用資料庫裡每一期現成的輸出，和以前交出去的參考報表。\n・判準先寫死：逐列相同（用工具比）、下游的報表逐頁相同、每一個差異都講得出原因。搬的時候不准順手改好，已知的錯誤照搬、修法做成預設關著的開關。\n・時機：從產線的最後一段開始換（舊的還活著才有答案可對）；交件那一週不換路。\n同一套規矩也用來檢查我自己的設計：比不過舊系統的那條路線，我把它凍結。",
+          "en": "I chose the third, as four rules:\n・Freeze: not a character of the old flow changes, but it can produce reports as usual at any time; the dates on the progress table are when \"the new flow is connected\", not when reports are delivered.\n・Reference answers: first make the old system run without its screens and save the output to files; later use each period's output already in the database, and reference reports delivered in the past.\n・Criteria fixed in advance: identical row by row (compared with a tool), downstream reports identical page by page, and a stated cause for every difference. No tidying in passing while porting; known errors are ported as they are, with the fix as a switch that is off by default.\n・Timing: replace from the last stage of the production line (only a living old system gives answers to check against); nothing switches in delivery week.\nThe same rules were used to check my own design: the route that could not match the old system, I froze."
         },
         "consequences": {
-          "zh": "好處：命令列工具 891 行、舊分析程式 0 修改；114 個測試函式；第一條切片（專利計量 4 個指標 × 2015–2024，共 40 格）雙向逐格一致，這是專案自己的紀錄，沒有重跑。代價與未完成：只有一條切片；13 個已移植的指標模組還沒接進分析，不能打勾；論文計數切片未通過；畫面錨點比對只有設計、沒有紀錄；標準答案跑的是打包版函式庫（版本陷阱未解）；套件 0.0.1 未發布，在未合併的分支上。",
-          "en": "Gains: an 891-line tool with 0 changes to old analysis code; 114 test functions; the first slice (4 patent metrics × 2015–2024, 40 cells) matches cell by cell in both directions, which is the project's own record and was not re-run. Costs and unfinished: one slice only; 13 ported metric modules are not wired into an analysis and cannot be ticked; the paper-count slice did not pass; the screen-anchor comparison is a design with no record; the reference runs a packaged library build (an open version trap); the package is 0.0.1, unpublished, on an unmerged branch."
+          "zh": "好處：\n・10 月的報表用平台上的功能正式產出、照常交付，換路的計畫等交完才動。\n・舊系統的規則引擎搬成 Python 之後，整期 81 萬多條地址新舊只差 46 條，每一條都查得出原因。\n・報表拿去跟以前的參考報表逐格比，學校層級 0 格不同；系所層級的差異逐條追到原因。\n・規矩不看是誰寫的：我自己的比對路線也照同一把尺被凍結。\n代價與已知限制：\n・逐格相同只證明新的跟舊的一樣；舊系統算錯的地方，新的會一起錯。\n・7 月那套「讓舊系統自己吐答案」的工具只打通第一條切片（40 格），之後擱下了。\n・有一類報表數據，沒有同一期、同一組參數的 C# 舊產出可以逐數字比。\n・新舊並存的那段時間，同事問過「到底該點哪一個」。\n・會真的寫進資料庫的那一步，新的路上還沒有真的寫過。",
+          "en": "Gains:\n・The October reports were produced for real with features on the platform and delivered as usual; the plan to switch paths waited until they were out.\n・After the old system's rule engine was ported to Python, old and new differed in only 46 of more than 810,000 addresses in a full period, each with a traceable cause.\n・Compared cell by cell with earlier reference reports, the reports differ in 0 cells at school level; department-level differences were each traced to a cause.\n・The rules do not look at who wrote something: my own matching route was frozen by the same ruler.\nCosts and known limits:\n・Matching cell for cell only proves the new equals the old; where the old system is wrong, the new is wrong with it.\n・The July tool that \"makes the old system emit answers\" got only its first slice through (40 cells) and was then set aside.\n・For one kind of report figure there is no C# output for the same period and parameters to compare number by number.\n・While old and new coexisted, colleagues asked \"which one am I supposed to click?\"\n・The step that really writes to the database has not yet really written on the new path."
         },
         "evidence": [
           {
             "label": {
-              "zh": "私有 repo：無畫面命令列工具（9 個檔、891 行）與它的規格文件",
-              "en": "Private repo: the headless command-line tool (9 files, 891 lines) and its specification document"
+              "zh": "私有 repo：無畫面命令列工具、比對器與覆蓋率帳本（2026-07）",
+              "en": "Private repo: the headless command-line tool, the comparator and the coverage ledger (July 2026)"
             },
             "url": null
           },
           {
             "label": {
-              "zh": "私有 repo：比對器、雙向編排器與覆蓋率帳本",
-              "en": "Private repo: the comparator, the two-way orchestrator and the coverage ledger"
+              "zh": "2026-09 的決策紀錄：「新舊一致」的三條判準與「從尾巴切」的順序",
+              "en": "The September 2026 decision record: the three criteria for \"old and new agree\" and the \"cut from the tail\" order"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "2026-10 的進度簡報：舊流程凍結仍可執行、15 份報表 × 6 階段的狀態表；交件月不換路的計畫",
+              "en": "The October 2026 progress decks: old flow frozen yet runnable, the 15 reports × 6 stages table; the plan not to switch in the delivery month"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "2026-10-27 決策報告：我的樹路線與舊系統規則引擎的對照，以及凍結的決定",
+              "en": "Decision report of 2026-10-27: my tree route compared with the old system's rule engine, and the decision to freeze it"
             },
             "url": null
           }
@@ -2117,71 +2175,93 @@
       "kind": "research",
       "status": "published",
       "title": {
-        "zh": "近三百個分析選項，其實是 9 個操作：一份還沒實作的規格",
-        "en": "Nearly three hundred analysis options are really 9 operations: a specification not yet implemented"
+        "zh": "從 DLL 走到 plugin：一條報表線，我怎麼一段一段把舊的換下來",
+        "en": "From a DLL to a plugin: replacing the old on one report line, a stage at a time"
       },
       "summary": {
-        "zh": "三個分析模組約 278 個畫面選項，逐檔回原始碼拆成「取數形狀 × 計算模組 × 設定」，收斂成 9 個參數化操作，圖論類分析列為例外。它是交接用的規格：查詢引擎還沒開始，數字是規格文件自己的對帳。",
-        "en": "About 278 on-screen options across three analysis modules, checked against the source file by file and split into \"fetch shape × computation module × configuration\", converge into 9 parameterised operations, with graph analyses listed as exceptions. It is a specification for handover: the query engine has not been started, and the numbers are the document's own reconciliation."
+        "zh": "系列第三章，把前兩章的規矩用在一條真的報表線上。同事A 把舊系統算報表數據的那一段改寫成 Python，一開始還要載入舊系統的 DLL。我先把它原樣複製進平台交報表，再在他 repo 的複本上示範改寫（10 個 commit），最後讓程式留在他自己的 repo、當成平台的 plugin 來跑。每一站都新舊並存、逐格比對、只標不刪；12 月 15 日六條報表工作流換線，新舊沒有一格不同。",
+        "en": "Chapter three applies the rules of the first two to one real report line. Colleague A rewrote in Python the part of the old system that computes report figures; at first it still loaded the old system's DLLs. I copied it into the platform as it was to get the reports out, then demonstrated a rewrite on a copy of his repo (10 commits), and finally left the program in his own repo, run as a plugin of the platform. At every stop old and new coexisted, were compared cell by cell, and the old was marked rather than deleted; on 15 December six report workflows were switched with not one cell different."
       },
       "date": "2026-07-30",
-      "updated": "2026-12-14",
+      "updated": "2026-12-16",
       "topics": ["code"],
-      "tags": ["legacy", "specification", "API design", "migration"],
+      "tags": ["legacy", "strangler pattern", "plugin", "migration", "parity"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["col-lm-1-inventory", "col-lm-2-oracle", "col-lm-4-rule-core"] },
+      "refs": {
+        "projects": [],
+        "posts": [
+          "col-lm-1-inventory",
+          "col-lm-2-oracle",
+          "col-lm-4-rule-core",
+          "col-lm-6-strangler-order",
+          "col-dp-3-plugin-sdk"
+        ]
+      },
       "series": { "id": "legacy-modernization", "order": 3 },
       "adr": {
         "context": {
-          "zh": "專利與兩種論文資料共三個分析模組，畫面上約 278 個可勾選的項目各寫各的。用 Python 重製時逐項照抄，等於把重複再寫一遍，每一項還要各自對一次標準答案。",
-          "en": "Three analysis modules, for patents and two kinds of paper data, offer about 278 tickable items on screen, each written on its own. Copying them one by one into Python would write the repetition all over again, and each item would need its own check against reference answers."
+          "zh": "學校報表上的數字，是同事A 把舊系統改寫成 Python 的一支程式算的（我們叫它 pristopy）。它一開始還要載入舊系統的 DLL（Windows 上編譯好的程式元件）才能跑。我要讓它在我做的平台上執行、接進六條報表工作流；條件是報表不能壞，而且這支程式是同事的，之後要由他自己維護，不是由我。",
+          "en": "The numbers in the university's reports are computed by a program colleague A rewrote in Python from the old system (we call it pristopy). At first it could only run by loading the old system's DLLs (compiled program components on Windows). I had to get it running on the platform I built and wired into six report workflows, on two conditions: the reports must not break, and since the program is my colleague's, he, not I, must be the one maintaining it afterwards."
         },
         "options": [
           {
-            "name": { "zh": "逐項照抄", "en": "Copy item by item" },
+            "name": {
+              "zh": "把同事的程式複製進平台，由我這邊改寫成平台的寫法並長期維護",
+              "en": "Copy my colleague's program into the platform, rewrite it in the platform's style on my side, and maintain it there for good"
+            },
             "tradeoff": {
-              "zh": "與舊系統一對一、對帳直觀；重複照搬，換資料集仍要每項各改。",
-              "en": "One to one with the old system and easy to reconcile; carries the repetition over, and a new dataset still means changing every item."
-            }
-          },
-          {
-            "name": { "zh": "先建一套分層的分類體系", "en": "Build a layered taxonomy first" },
-            "tradeoff": {
-              "zh": "第一版做過；commit 訊息記為「過度分層」後移除。",
-              "en": "The first version did this; a commit message records it as \"over-layered\" and removes it."
+              "zh": "好處：最快交得出報表；程式長什麼樣完全由平台決定，所以接起來最整齊。\n代價：從複製的那一刻起就有兩份，同事改他的、我改我的。平台裡後來真的出現兩份不同時間點的版本，沒有人說得出哪一份才對，每次換版都要我親手對帳。",
+              "en": "Upside: It gets reports out fastest; the platform decides entirely what the code looks like, so it connects most neatly.\nDownside: From the moment of copying there are two copies: he changes his and I change mine. The platform really did end up holding two versions from different points in time, nobody could say which was right, and every version change had to be reconciled by my own hands."
             }
           },
           {
             "name": {
-              "zh": "回原始碼，把每個選項拆成取數形狀 × 計算模組 × 設定",
-              "en": "Go back to the source and split each option into fetch shape × computation module × configuration"
+              "zh": "要求同事先把程式改到完全符合平台的規矩，改好之前不讓它上平台",
+              "en": "Require my colleague to bring the program fully in line with the platform's rules first, and keep it off the platform until then"
             },
             "tradeoff": {
-              "zh": "成分是程式裡真的存在的東西；要逐檔讀。",
-              "en": "The components really exist in the code; it means reading file by file."
+              "zh": "好處：平台不必替任何人保管或改寫程式，誰負責什麼從一開始就清楚。\n代價：同事當時還不熟平台的規矩，改完要很久；報表的交件日等不了，這段時間只能回到全人工的舊流程。",
+              "en": "Upside: The platform never has to hold or rewrite anyone's program, and who is responsible for what is clear from the start.\nDownside: He did not yet know the platform's rules, so the changes would take a long time; the report due dates could not wait, and meanwhile everything would fall back to the fully manual old flow."
+            }
+          },
+          {
+            "name": {
+              "zh": "分幾站走：先原樣複製、再示範改寫、最後變成 plugin，每一站都新舊並存並逐格比對（我選這個）",
+              "en": "Go in stops: copy as is, then demonstrate a rewrite, then make it a plugin, with old and new coexisting and compared cell by cell at every stop (my choice)"
+            },
+            "tradeoff": {
+              "zh": "好處：報表每一期都交得出去；每換一站都留下一份逐格比對的紀錄；最後程式回到作者手上，平台只負責接線。\n代價：前後走了三個多月；中間有一段是我刻意欠下的債（複製程式、把 DLL 放進版本控制）；到最後同一份數據有三條路並存，舊程式到現在還沒有刪。",
+              "en": "Upside: Reports go out every period; every stop leaves a cell-by-cell comparison on record; and in the end the program is back in its author's hands, with the platform doing only the wiring.\nDownside: It took a little over three months; part of the way was a debt I took on deliberately (copying the program, putting DLLs in version control); at the end three paths for the same figures coexisted, and the old code has still not been deleted."
             }
           }
         ],
         "decision": {
-          "zh": "採第三個：以畫面實際看得到的選項為單位逐檔核對；取數形狀歸成 7 種；形狀與計算模組相同者併為一類，收斂成 9 支簽章固定的操作；逐頁籤做完整性對帳，圖論類分析（主路徑、共同發明人網路）明列為個別實作的例外；寫成大表、小表與三層報告，交給接手的同事與新平台。",
-          "en": "The third: check file by file with the on-screen option as the unit; group fetch shapes into 7 kinds; merge options sharing a shape and a computation module, converging into 9 fixed-signature operations; reconcile tab by tab for completeness, with graph analyses (main path, co-inventor network) listed explicitly as exceptions to implement individually; write it up as a big table, a small table and a three-layer report for the colleague taking over and the new platform."
+          "zh": "我選第三個，一站一站走：\n・9 月：把同事的程式原樣複製進平台（27 個檔只改 3 個），DLL 一起進版本控制，先把報表交出去。\n・10 月：交件月不換路。\n・11 月中：同事交出去掉 DLL 的新版；平台裡的兩份複本合成一份，新舊同參數比對後才換上。\n・11-18：我在他 repo 的複本上示範改寫，一條規矩一個 commit，共 10 個，只動「怎麼接」、不動他的演算法；平台改成從這份複本取得程式。\n・11-23 起：程式留在同事自己的 repo、用他自己的環境執行，平台另開一個獨立的程式去跑它（plugin）；改動用 PR 交給作者自己合併。\n・改接工作流之前先複製一份：原版六條與副本六條並存，兩邊同時跑、逐格比。\n・12-15：六條工作流換線；舊的只標「即將移除」、留三個退回開關，不刪。",
+          "en": "I chose the third, one stop at a time:\n・September: copy my colleague's program into the platform as it is (3 of 27 files changed), DLLs into version control with it, and get the reports out first.\n・October: no switching in the delivery month.\n・Mid-November: he delivers a new version without DLLs; the two copies in the platform are merged into one and replaced only after old and new are compared with the same parameters.\n・18 November: I demonstrate a rewrite on a copy of his repo, one rule per commit, 10 in all, changing only \"how it connects\" and none of his algorithm; the platform now takes the program from that copy.\n・From 23 November: the program stays in his own repo and runs in his own environment, and the platform starts a separate process to run it (a plugin); changes go to the author as PRs for him to merge.\n・Before rewiring the workflows, copy them: six originals and six copies coexist, both run together and are compared cell by cell.\n・15 December: six workflows switched; the old ones are only marked \"to be removed\", with three rollback switches kept and nothing deleted."
         },
         "consequences": {
-          "zh": "好處：重製範圍從幾百項變成 9 支操作加參數包與一張例外清單；看出應以論文明細模組為共用基準。代價：它是規格，9 支操作沒有一支寫成程式，查詢引擎層還沒開始；已寫成程式的只有 13 個計算模組與一條切片；278／7／5 是規格文件自己的對帳，沒有重新清點；交接後是否照做，從 repo 看不出來。",
-          "en": "Gains: the rewrite's scope went from several hundred items to 9 operations plus a parameter bundle and an exception list; the paper-detail module turned out to be the right common baseline. Costs: it is a specification, none of the 9 operations is code and the query-engine layer has not been started; only 13 computation modules and one slice exist as code; 278 / 7 / 5 are the document's own reconciliation and were not recounted; whether it was followed after handover cannot be seen from the repository."
+          "zh": "好處：\n・六條報表工作流的最後一段全部換線，Excel 與 Word 新舊逐格比對 0 格不同。\n・平台不再保管任何同事程式的複本；同事換版，平台只要取回並檢查。\n・每一次換站都有比對紀錄；舊程式都還在，三個開關任何一個關掉就退回上一種接法。\n・同事A 自己也完成了一次替換：從 Python 加 DLL 走到全 Python。\n代價與已知限制：\n・三個多月，換掉的只是六條工作流的最後一段；前兩段在新的路上還沒有人跑過。\n・去掉 DLL 那一次，院系層級的 5 份沒有比成（舊版當天一直斷線）。\n・放棄了對同事程式行為的保證：兩支程式之間對不上的地方，要請作者自己修。\n・舊程式只標「即將移除」、還沒刪；什麼時候刪還沒決定。\n・最後三個給同事的 PR 還沒合；會真的寫進資料庫的那一步，新的路上還沒寫過。",
+          "en": "Gains:\n・The last stage of all six report workflows is switched, and Excel and Word differ in 0 cells between old and new.\n・The platform no longer holds a copy of any colleague's program; when they release a version, the platform only fetches and checks it.\n・Every stop has a comparison on record; the old code is all still there, and turning off any of three switches goes back to the previous way of connecting.\n・Colleague A completed a replacement of his own as well: from Python plus DLLs to all Python.\nCosts and known limits:\n・A little over three months replaced only the last stage of six workflows; the first two stages have not been run by anyone on the new path.\n・When the DLLs were dropped, the 5 department-level outputs were not compared (the old version kept disconnecting that day).\n・Guarantees about how colleagues' programs behave were given up: where two programs do not fit together, the author is asked to fix it.\n・The old code is only marked \"to be removed\", not deleted; when to delete is undecided.\n・The last three PRs for the colleagues are not merged yet; the step that really writes to the database has not written on the new path."
         },
         "evidence": [
           {
             "label": {
-              "zh": "私有 repo：全模組選項對照大表、三模組比對小表",
-              "en": "Private repo: the big table mapping every option, and the small table comparing the three modules"
+              "zh": "私有 repo：2026-09-10 原樣搬入與交接文件、2026-11-17 去掉 DLL 的新舊比對、2026-11-18 改由外部專案提供的 commit",
+              "en": "Private repo: the verbatim import and handover notes of 2026-09-10, the old-vs-new comparison when the DLLs were dropped on 2026-11-17, and the 2026-11-18 commit switching to an external project"
             },
             "url": null
           },
           {
             "label": {
-              "zh": "私有 repo：三層報告（操作契約與各模組的差異）",
-              "en": "Private repo: the three-layer report (the operation contract and how the modules differ)"
+              "zh": "2026-11-23 的決策紀錄：合作模式改成「可以用就好」，同事的程式用子進程在自己的環境跑",
+              "en": "Decision record of 2026-11-23: the way of working changed to \"good enough to use\", colleagues' programs run as subprocesses in their own environments"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "2026-11-24 新舊工作流並存的說明，與 2026-12-15 退場總報告：六條工作流、逐格 0 格不同、舊的只標不刪",
+              "en": "The note of 2026-11-24 on old and new workflows coexisting, and the retirement report of 2026-12-15: six workflows, 0 cells different, the old only marked"
             },
             "url": null
           }
@@ -2230,29 +2310,32 @@
         "options": [
           {
             "name": {
-              "zh": "訓練模型來分類（LSTM，一種讀文字序列的神經網路）",
-              "en": "Train a model to classify (an LSTM, a neural network for reading text sequences)"
+              "zh": "訓練一個神經網路模型（LSTM，一種讀文字序列的模型）來替機構名稱分類",
+              "en": "Train a neural network model (an LSTM, a kind of model that reads text sequences) to classify institution names"
             },
             "tradeoff": {
-              "zh": "試過一千、五千、一萬五千輪與兩組學習率：教材背得起來，新題亂猜，信心只有 0.14 到 0.27。更根本的是題目設錯了：模型學的是「這是哪一種機構」，要答的是「這兩個寫法是不是同一個」。",
-              "en": "Tried at one thousand, five thousand and fifteen thousand rounds with two learning rates: it memorised the material and guessed on anything new, with confidence between 0.14 and 0.27. More fundamentally the question was wrong: the model learnt \"what kind of institution is this\" when the question was \"are these two spellings the same one\"."
-            }
-          },
-          {
-            "name": { "zh": "一個相似度分數加一個門檻", "en": "One similarity score and one threshold" },
-            "tradeoff": {
-              "zh": "最簡單；但門檻訂高會漏、訂低會錯，一個分數也說不出是哪一段對上，複核的人只能重判一次。",
-              "en": "The simplest; but a high threshold misses and a low one mismatches, and one score cannot say which part lined up, so the reviewer just decides again."
+              "zh": "好處：如果成功，模型訓練好之後就能自動判，不必一條一條寫規則。\n代價：我試過訓練一千、五千、一萬五千輪和兩組學習率，模型只背得起訓練資料，遇到新的寫法就亂猜，信心只有 0.14 到 0.27。更根本的是題目設錯了：模型學的是「這是哪一種機構」，我要回答的卻是「這兩個寫法是不是同一間」。",
+              "en": "Upside: If it worked, the trained model would decide on its own, with no rules to write one by one.\nDownside: I tried one thousand, five thousand and fifteen thousand rounds with two learning rates: the model only memorised its training data and guessed on any new spelling, with confidence between 0.14 and 0.27. More fundamentally, the question was wrong: the model learnt \"what kind of institution is this\", while I needed to answer \"are these two spellings the same one\"."
             }
           },
           {
             "name": {
-              "zh": "程式先判、每一筆帶理由，判不準的交給 AI 或人，人判過的下一輪先用",
-              "en": "The program decides first with a reason on every row, hands what it cannot decide to an AI or a person, and reuses human answers next time"
+              "zh": "每一筆只算一個相似度分數，超過門檻就算配對成功",
+              "en": "Compute a single similarity score per row and count it as a match when it passes a threshold"
             },
             "tradeoff": {
-              "zh": "每一筆看得到理由，人只看剩下的；代價是規則、門檻與流程都要自己設計、自己顧，而且沒有現成的準確率可以報。",
-              "en": "Every row shows its reason and people see only what is left; the cost is that the rules, thresholds and flow are mine to design and maintain, and there is no ready accuracy figure to report."
+              "zh": "好處：做法最簡單，一個分數加一條門檻就能決定。\n代價：門檻訂高會漏掉該配的、訂低會配錯；而且一個分數說不出是名稱的哪一段對上，複核的人只能自己從頭再判一次。",
+              "en": "Upside: It is the simplest method: one score and one threshold decide.\nDownside: A high threshold misses true matches and a low one makes wrong ones; and a single score cannot say which part of the name lined up, so the reviewer has to decide all over again."
+            }
+          },
+          {
+            "name": {
+              "zh": "程式先判、每一筆附上理由，判不準的才交給 AI 或人，人判過的下次直接用（我選這個）",
+              "en": "The program decides first and gives a reason for every row, passes only the uncertain ones to an AI or a person, and reuses human answers next time (my choice)"
+            },
+            "tradeoff": {
+              "zh": "好處：每一筆都看得到判定理由，人只需要看程式和 AI 判不了的那些。\n代價：規則、門檻和整個流程都得自己設計、自己維護，而且手上沒有標準答案，拿不出現成的準確率數字。",
+              "en": "Upside: Every row shows the reason for its decision, and people only need to look at what the program and the AI could not decide.\nDownside: The rules, thresholds and the whole flow are mine to design and maintain, and with no answer key at hand there is no ready accuracy figure to report."
             }
           }
         ],
@@ -2481,34 +2564,43 @@
         },
         "options": [
           {
-            "name": { "zh": "回測好看就往下做", "en": "If the backtest looks good, keep going" },
-            "tradeoff": { "zh": "最快；三個問題全部照單全收。", "en": "Fastest; takes on all three problems as they are." }
-          },
-          {
-            "name": { "zh": "只做 walk-forward 樣本外驗證", "en": "Walk-forward out-of-sample validation only" },
+            "name": {
+              "zh": "只要回測（拿歷史資料模擬交易）的結果好看，就繼續往下做這個策略",
+              "en": "Keep developing a strategy as long as its backtest (simulated trading on historical data) looks good"
+            },
             "tradeoff": {
-              "zh": "能限制參數；限制不了人看了結果之後再試一個變體。",
-              "en": "Constrains parameters; does not stop a person who has seen the results from trying one more variant."
+              "zh": "好處：最快，不用多花任何驗證的功夫。\n代價：背景講的三個陷阱——試得夠多總有好看的、濾網放大的其實是大盤、人看著結果改規則——一個都沒有擋。",
+              "en": "Upside: It is the fastest, with no extra validation work.\nDownside: None of the three traps from the background is blocked: try enough and something looks good, the filter is really amplifying the market, and people change the rules while looking at results."
             }
           },
           {
             "name": {
-              "zh": "分關卡、成敗條件事先寫死，最後留一段只准考一次的封存期",
-              "en": "Gates with conditions fixed beforehand, and a sealed period at the end that may be examined once"
+              "zh": "只做 walk-forward 驗證：逐年往前，用之前的資料調參數、在之後的年份上測",
+              "en": "Do walk-forward validation only: step forward year by year, tuning parameters on earlier data and testing on later years"
             },
             "tradeoff": {
-              "zh": "想法可以被便宜地否決；標準嚴，窄的優勢可能被誤殺，流程也重。",
-              "en": "Ideas can be rejected cheaply; the standard is strict, a narrow edge may be killed by mistake, and the process is heavy."
+              "zh": "好處：參數只能用過去的資料調，所以能擋住參數被調成剛好貼合歷史。\n代價：它擋不住研究者看了結果之後，再換一個變體重試。",
+              "en": "Upside: Parameters can be tuned only on past data, so they cannot be fitted to history after the fact.\nDownside: It cannot stop a researcher who has seen the results from trying one more variant."
+            }
+          },
+          {
+            "name": {
+              "zh": "像臨床試驗一樣分七道關卡、過關條件事先寫死，最後留一段只准考一次的封存資料（我選這個）",
+              "en": "Like a clinical trial, use seven gates with pass conditions fixed in advance, and keep a sealed stretch of data at the end that may be tested only once (my choice)"
+            },
+            "tradeoff": {
+              "zh": "好處：站不住的想法會很早、很便宜地被否決，不必等投入大量時間才發現。\n代價：標準很嚴，真實但幅度很小的優勢可能被誤殺，整套流程也很費工。",
+              "en": "Upside: An idea that does not hold up is rejected early and cheaply, before a lot of time goes into it.\nDownside: The standard is strict, so a real but small edge may be killed by mistake, and the whole process takes a lot of work."
             }
           }
         ],
         "decision": {
-          "zh": "採第三個：七關階梯，沒過就剪、不調參數去救；封存期按血統計次，先標記已使用再執行；每一次挑選都計入試驗數去算 Deflated Sharpe；「看起來有效」的結果還要過隨機進場對照、block bootstrap 信賴區間與 BH-FDR 校正。",
-          "en": "The third: a seven-gate ladder where what fails is cut with no parameter tuning to rescue it; the sealed period is counted per lineage and marked as used before it runs; every act of selection is added to the trial count for the Deflated Sharpe; results that \"look effective\" must also pass a random-entry control, block-bootstrap confidence intervals and a BH-FDR correction."
+          "zh": "採第三個：七關階梯，每一關的過關條件開跑前就寫死，沒過的就淘汰，不靠調參數去救。封存資料以「血統」計次（血統＝一個變體和由它修改出來的子變體），同一個血統只能考一次，而且先在帳上標記「已使用」才開始跑。每做一次挑選都記成一次試驗，用來算 Deflated Sharpe（依試過的次數往下修正的 Sharpe 比率）。「看起來有效」的結果還要再過三道統計檢定：隨機進場對照（只把進場時間換成隨機，看提升是不是大盤造成的）、block bootstrap 信賴區間（把歷史切成連續區塊重抽來估）和 BH-FDR 校正（控制多重檢定裡誤判為顯著的比例）。",
+          "en": "The third: a seven-gate ladder whose pass conditions are fixed before running; whatever fails is cut, with no parameter tuning to rescue it. The sealed data is counted per \"lineage\" (a variant plus the child variants modified from it): each lineage may be tested once, and it is marked \"used\" in the ledger before the test runs. Every act of selection is recorded as a trial and fed into the Deflated Sharpe (a Sharpe ratio adjusted downward for how many things were tried). Results that \"look effective\" must also pass three statistical tests: a random-entry control (only the entry times are randomised, to see whether the gain came from the market), block-bootstrap confidence intervals (estimated by resampling history in continuous blocks) and a BH-FDR correction (controlling the share of false \"significant\" results across many tests)."
         },
         "consequences": {
-          "zh": "從變體帳統計：107 個變體登記（5 條路線、31 支策略），第一個失敗點在基準關 62 個、第 2／3／4 關 11／13／1 個，帳上沒有失敗紀錄 20 個；已裁決的 18 個裡 17 個被判為沒有優勢，走完七關的 1 個，封存考全部只用過 1 次。那 1 個裁決 L1（勉強活著），總結報告只把它列為紙上觀察對象，不代表能獲利；11 月總結的結論是沒有任何研究線在散戶成本下確定贏過買進持有。代價：窄的優勢可能被誤殺；封存期對低頻策略的證據力弱；流程重；第一波路線開得太寬。檢定數字是研究紀錄的轉述，沒有重跑。",
-          "en": "Counted from the variant ledgers: 107 variants registered (5 routes, 31 strategies), first failures at the baseline gate 62 and at gates 2/3/4 11/13/1, with 20 having no failure on record; 17 of the 18 ruled on were judged to have no edge, 1 went through all seven gates, and the sealed exam was used once in all. That 1 was ruled L1 (barely alive) and is listed by the summary report as a paper-watch candidate only, not a claim of profit; the November summary concludes that no research line is confirmed to beat buy-and-hold under retail costs. Costs: a narrow edge may be killed by mistake; the sealed period is weak evidence for low-frequency strategies; the process is heavy; the first wave opened too many routes. The test figures are relayed from research records and were not re-run; the records name only some of the seven gates."
+          "zh": "結果（從變體帳統計）：\n・登記了 107 個變體（5 條路線、31 支策略）。第一次失敗落在基準關的有 62 個，落在第 2、3、4 關的分別是 11、13、1 個，帳上沒有失敗紀錄的 20 個。\n・已裁決的 18 個裡，17 個判為沒有優勢；走完七關的只有 1 個；封存考全部只用過 1 次。\n・走完的那 1 個裁決為 L1（勉強活著），總結報告只把它列為紙上觀察對象，不代表能獲利。11 月總結的結論是：沒有任何一條研究線在散戶成本下確定贏過買進持有。\n代價與已知限制：\n・標準嚴，幅度很小的真實優勢可能被誤殺。\n・低頻策略（交易次數少）在封存期裡的交易不多，封存考能提供的證據力弱。\n・整套流程很重。\n・第一波開的研究路線太多。\n・檢定數字是轉述研究紀錄，我沒有重跑。",
+          "en": "Results (counted from the variant ledgers):\n・107 variants were registered (5 routes, 31 strategies). First failures came at the baseline gate for 62, and at gates 2, 3 and 4 for 11, 13 and 1; 20 have no failure on record.\n・Of the 18 ruled on, 17 were judged to have no edge; only 1 went through all seven gates; the sealed exam was used once in all.\n・That 1 was ruled L1 (barely alive), and the summary report lists it as a paper-watch candidate only, not a claim of profit. The November summary concludes that no research line is confirmed to beat buy-and-hold under retail costs.\nCosts and known limits:\n・The standard is strict, so a small real edge may be killed by mistake.\n・Low-frequency strategies (few trades) trade little within the sealed period, so the sealed exam is weak evidence for them.\n・The process is heavy.\n・The first wave opened too many routes.\n・The test figures are relayed from research records and were not re-run; the records name only some of the seven gates."
         },
         "evidence": [
           {
@@ -2635,40 +2727,43 @@
         },
         "options": [
           {
-            "name": { "zh": "全部插進 ttk.Treeview", "en": "Insert everything into ttk.Treeview" },
+            "name": {
+              "zh": "把所有資料列都插進 Tkinter 內建的表格元件 ttk.Treeview",
+              "en": "Insert every data row into Tkinter's built-in table widget, ttk.Treeview"
+            },
             "tradeoff": {
-              "zh": "原生外觀與樹狀結構都有；成本隨列數線性成長。",
-              "en": "Native look and tree structure included; cost grows linearly with rows."
+              "zh": "好處：外觀是系統原生的樣子，樹狀展開也是現成的。\n代價：每一列都要在元件裡存一份，所以開表時間和記憶體會隨列數一起長，一百萬列要 7 秒多才開好。",
+              "en": "Upside: It has the system's native look, and tree-style expanding comes ready-made.\nDownside: Every row is stored inside the widget, so opening time and memory grow with the number of rows; a million rows take over 7 seconds to open."
             }
           },
           {
             "name": {
-              "zh": "分頁（例如 ttkbootstrap 套件的 Tableview）",
-              "en": "Paginate (e.g. the ttkbootstrap package's Tableview)"
+              "zh": "改成分頁顯示，一次只載入一頁（例如 ttkbootstrap 套件的 Tableview）",
+              "en": "Switch to paged display, loading one page at a time (for example the ttkbootstrap package's Tableview)"
             },
             "tradeoff": {
-              "zh": "改動最小；使用者要翻頁，選取和捲動跨頁就斷。",
-              "en": "Smallest change; users turn pages, and selection and scrolling break across pages."
+              "zh": "好處：要改的程式最少。\n代價：使用者得一頁一頁翻，選取和捲動到了頁與頁的交界就會斷掉。",
+              "en": "Upside: It needs the fewest code changes.\nDownside: Users have to turn page by page, and selection and scrolling break at every page boundary."
             }
           },
           {
             "name": {
-              "zh": "在 Canvas（要自己畫內容的畫布）上只畫看得到的格子（tksheet、pandastable 這兩個表格套件的做法）",
-              "en": "Draw only visible cells on a Canvas, a surface where you draw everything yourself (as the table packages tksheet and pandastable do)"
+              "zh": "在 Canvas（要自己畫內容的畫布）上自己畫表格，只畫看得到的格子（tksheet、pandastable 的做法）",
+              "en": "Draw the table yourself on a Canvas (a surface where you draw everything), drawing only the visible cells (as tksheet and pandastable do)"
             },
             "tradeoff": {
-              "zh": "列和欄都能只建看得到的格子（虛擬捲動）；文字、框線、選取、點擊判定都要自己畫、自己算。",
-              "en": "Both rows and columns build only what is in view (virtual scrolling); text, borders, selection and hit-testing are all drawn and computed by hand."
+              "zh": "好處：列和欄都能做到只建出畫面上看得到的格子，這叫虛擬捲動。\n代價：文字、框線、選取效果，以及「滑鼠點到的是哪一格」的判定，全部都要自己畫、自己算。",
+              "en": "Upside: Both rows and columns can build only the cells visible on screen, which is called virtual scrolling.\nDownside: Text, borders, the selection highlight and working out which cell the mouse clicked all have to be drawn and computed by hand."
             }
           },
           {
             "name": {
-              "zh": "固定數量的 Label（Tk 最簡單的文字元件），捲動時換字",
-              "en": "A fixed pool of Labels (Tk's simplest text widget) whose text changes on scroll"
+              "zh": "畫面上固定擺一批 Label（Tk 最簡單的文字元件），捲動時只換裡面的字（我選這個）",
+              "en": "Place a fixed set of Labels (Tk's simplest text widget) on screen and only change their text when scrolling (my choice)"
             },
             "tradeoff": {
-              "zh": "每格是真的 Tk 元件，點擊、字型、框線都現成；2025 年第一版就這樣畫，抽套件時沿用。只有列做了虛擬捲動，欄沒有：資料有幾欄就建幾欄，每次捲動都要改每一格的文字，欄越多越慢。",
-              "en": "Every cell is a real Tk widget, so clicks, fonts and borders come for free; the 2025 first version drew this way and the extraction kept it. Only rows get virtual scrolling, columns do not: every column is built, and each scroll retexts every cell, so more columns means slower scrolling."
+              "zh": "好處：每一格都是真正的 Tk 元件，點擊、字型、框線都是現成的；2025 年第一版就是這樣畫，抽成套件時直接沿用。\n代價：只有列做了虛擬捲動、欄沒有：資料有幾欄就建幾欄，每次捲動都要改每一格的字，所以欄越多捲得越慢。",
+              "en": "Upside: Every cell is a real Tk widget, so clicks, fonts and borders come for free; the 2025 first version drew the table this way, and the extracted package kept it.\nDownside: Only rows get virtual scrolling, columns do not: every column of the data is built, and each scroll rewrites the text of every cell, so the more columns, the slower the scrolling."
             }
           }
         ],
@@ -2833,22 +2928,22 @@
         "options": [
           {
             "name": {
-              "zh": "照功能逐一介紹各模組（載入、清理、比對、存檔等八個步驟）",
-              "en": "Walk through the features (eight steps: load, clean, match, save, etc.)"
+              "zh": "照工具的操作順序，一個模組一個模組介紹（載入、清理、比對、存檔等八個步驟）",
+              "en": "Introduce the tool module by module in the order it is used (eight steps such as load, clean, match and save)"
             },
             "tradeoff": {
-              "zh": "完整，但只看得到功能，看不到設計的取捨。",
-              "en": "Complete, but only the features show, not the design trade-offs."
+              "zh": "好處：工具的每個功能都會講到，內容最完整。\n代價：讀的人只會看到一份功能清單，看不出我當初為什麼這樣設計、又放棄了哪些做法。",
+              "en": "Upside: Every feature of the tool gets covered, so it is the most complete.\nDownside: Readers see only a list of features and cannot tell why I designed it this way or what I gave up."
             }
           },
           {
             "name": {
-              "zh": "照四條設計線寫（每條是解決同一問題的三個模式）：當時的選擇、替代與代價",
-              "en": "Follow four design lines (each three patterns for one problem): choice then, alternatives, cost now"
+              "zh": "分四條設計線來寫，每條線是我為同一個問題組合起來的三個設計模式（我選這個）",
+              "en": "Write along four design lines, each being three design patterns I combined for one problem (my choice)"
             },
             "tradeoff": {
-              "zh": "看得到取捨與證據；但看不到完整產品，每條線也要承認哪些模式用不著（過度設計）。",
-              "en": "Trade-offs and evidence show, the whole product does not; each line must admit its unneeded patterns (over-design)."
+              "zh": "好處：每條線都講當時怎麼選、有哪些替代做法、現在付出什麼代價，讀的人看得到取捨，也看得到證據。\n代價：讀的人看不到這個工具完整長什麼樣子，而且每條線都得承認其中有些模式根本用不著，是過度設計。",
+              "en": "Upside: Each line covers what I chose then, what the alternatives were and what it costs now, so readers see the trade-offs and the evidence.\nDownside: Readers do not see the whole tool, and each line has to admit that some of its patterns were never needed, which is over-design."
             }
           }
         ],
@@ -3093,32 +3188,32 @@
         "options": [
           {
             "name": {
-              "zh": "一個遞迴函式：規則是巢狀 list 就對子項做 all／any，是 dict 就查策略表算分數",
-              "en": "One recursive function: all/any over a nested list, a strategy-table lookup for a dict"
+              "zh": "只寫一個遞迴函式：巢狀清單就逐層做 all／any，碰到單一條件就查比對方法表算分數",
+              "en": "Write just one recursive function: apply all/any level by level to nested lists, and look up the matching-method table to score each single condition"
             },
             "tradeoff": {
-              "zh": "二十行就寫得完；但少了三樣當時都是需求的東西：每個條件保存結果、畫面元件和條件一一對應、一個能掛約束樹的位置。",
-              "en": "Twenty lines; but it lacks three things that were all requirements: each condition keeping its result, a one-to-one mapping between screen components and conditions, and a place to hang the constraint tree."
+              "zh": "好處：大約二十行就寫得完，是最簡單的做法。\n代價：它少了三樣當時都是需求的東西：每個條件記住自己算出的結果、畫面上的元件和條件一一對應，以及一個能把約束樹（標準詞自帶的那棵條件樹）掛上去的位置。",
+              "en": "Upside: It takes about twenty lines and is the simplest approach.\nDownside: It lacks three things that were all requirements at the time: each condition keeping the result it computed, a one-to-one mapping between screen components and conditions, and a place to hang the constraint tree (the tree of conditions each standard term carries)."
             }
           },
           {
             "name": {
-              "zh": "三個設計模式組成一棵規則樹（EntireCompareTree）：Composite（樹上每個節點 Node 是一個條件或一個邏輯閘，閘底下可以再掛節點）、Strategy（每種比對方法包成可替換的物件）、Context 注入（節點要的資料由外面打包送進去）；走訪交給節點外的執行器；約束樹用 Adapter（一層轉接的殼）整棵包成一片葉",
-              "en": "Three design patterns forming one rule tree (EntireCompareTree): Composite (each tree Node is a condition or a logic gate, and gates hold further nodes), Strategy (each matching method wrapped as a swappable object), Context injection (the data a node needs is packed and handed in from outside); an executor outside the nodes does the traversal; the constraint tree is wrapped whole as one leaf by an Adapter (a thin converting shell)"
+              "zh": "用 Composite、Strategy 等設計模式，把規則組成一棵由物件構成的樹（EntireCompareTree）（我選這個）",
+              "en": "Use design patterns such as Composite and Strategy to build the rules into a tree of objects (EntireCompareTree) (my choice)"
             },
             "tradeoff": {
-              "zh": "每個節點都是可以被畫、被查、被掛東西的物件；代價是每一對資料都要走一遍物件樹。",
-              "en": "Every node is an object that can be drawn, queried and hung onto; the cost is that every pair of rows walks an object tree."
+              "zh": "好處：樹上每個節點是一個條件或一個 AND／OR 邏輯閘，閘底下可以再掛節點（Composite）；每種比對方法包成可替換的物件（Strategy）；節點要的資料由外面打包送進去（Context 注入）；走訪由節點外的執行器負責；約束樹用一層轉接的殼（Adapter）整棵包成一片葉子掛上。所以每個節點都是能畫在畫面上、能查結果、能掛東西上去的物件。\n代價：每一對資料都要把這棵物件樹從頭走一遍，資料的對數越多，這份成本就跟著放大。",
+              "en": "Upside: Each node in the tree is a condition or an AND/OR logic gate, and gates can hold further nodes (Composite); each matching method is wrapped as a swappable object (Strategy); the data a node needs is packed and handed in from outside (Context injection); an executor outside the nodes walks the tree; and the constraint tree is wrapped whole as one leaf by a thin converting shell (Adapter). So every node is an object that can be drawn on screen, queried for its result and hung onto.\nDownside: Every pair of rows has to walk the whole object tree from the top, so the cost grows with the number of pairs."
             }
           },
           {
             "name": {
-              "zh": "編譯成向量運算：每個葉一次算出 N×M 的分數矩陣，邏輯閘變成矩陣的 & 與 |",
-              "en": "Compile to vector operations: one N by M score matrix per leaf at once, logic gates as matrix & and |"
+              "zh": "把規則編譯成向量運算：每個條件一次算出整張分數矩陣，AND／OR 變成矩陣的 & 與 |",
+              "en": "Compile the rules to vector operations: each condition computes a whole score matrix at once, and AND/OR become matrix & and |"
             },
             "tradeoff": {
-              "zh": "快得多；當時我沒想到這條路、還認定字串無法向量化，而且約束樹那片葉子要另外處理。",
-              "en": "Far faster; I did not think of it then and believed strings could not be vectorised, and the constraint-tree leaf needs separate handling."
+              "zh": "好處：一次就算完左表 N 列乘右表 M 列的所有配對，比一對一對走樹快得多。\n代價：當時我根本沒想到這條路，還以為字串沒辦法向量化；而且約束樹那片葉子沒辦法直接變成矩陣，要另外處理。",
+              "en": "Upside: All pairs of the left table's N rows by the right table's M rows are computed in one go, far faster than walking the tree pair by pair.\nDownside: I did not think of this route at the time and believed strings could not be vectorised; and the constraint-tree leaf cannot become a matrix directly and needs separate handling."
             }
           }
         ],

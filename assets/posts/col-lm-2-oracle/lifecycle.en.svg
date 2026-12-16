@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 384" width="720" height="384" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Every old part is replaced in these five steps</title>
+<desc id="d">Step one: the old part is frozen but still runs. Step two: the new part sits beside it. Step three: the same input runs on both sides and the outputs are compared cell by cell. Step four: switch outside delivery week and keep a rollback switch. Step five: the old part is only marked "to be removed", not deleted. Actual deletion is a separate decision. If any step goes wrong, stepping back gives a working system.</desc>
+<defs><marker id="a-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#566173"/></marker></defs>
+<defs><marker id="a-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker></defs>
+<rect x="1" y="1" width="718" height="382" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="360.0" y="40" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">Every old part is replaced in these five steps</text>
+<rect x="38" y="72" width="116" height="104" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<circle cx="58" cy="94" r="11" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="58" y="98.5" font-size="12.5" text-anchor="middle" fill="#1c2430" font-weight="700">1</text>
+<text x="96.0" y="124" font-size="12.5" text-anchor="middle" fill="#1c2430" font-weight="700">Freeze the old</text>
+<text x="96.0" y="145" font-size="10.6" text-anchor="middle" fill="#3d4756">No changes</text>
+<text x="96.0" y="163" font-size="10.6" text-anchor="middle" fill="#3d4756">Still runs any time</text>
+<path d="M154,124.0 L167,124.0" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="170" y="72" width="116" height="104" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<circle cx="190" cy="94" r="11" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="190" y="98.5" font-size="12.5" text-anchor="middle" fill="#1c2430" font-weight="700">2</text>
+<text x="228.0" y="124" font-size="12.5" text-anchor="middle" fill="#1c2430" font-weight="700">New beside it</text>
+<text x="228.0" y="145" font-size="10.6" text-anchor="middle" fill="#3d4756">Placed alongside</text>
+<text x="228.0" y="163" font-size="10.6" text-anchor="middle" fill="#3d4756">Replaces nothing</text>
+<path d="M286,124.0 L299,124.0" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="302" y="72" width="116" height="104" rx="10" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+<circle cx="322" cy="94" r="11" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+<text x="322" y="98.5" font-size="12.5" text-anchor="middle" fill="#1c2430" font-weight="700">3</text>
+<text x="360.0" y="124" font-size="12.5" text-anchor="middle" fill="#1c2430" font-weight="700">Compare cells</text>
+<text x="360.0" y="145" font-size="10.6" text-anchor="middle" fill="#3d4756">Same input</text>
+<text x="360.0" y="163" font-size="10.6" text-anchor="middle" fill="#3d4756">Run on both sides</text>
+<path d="M418,124.0 L431,124.0" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="434" y="72" width="116" height="104" rx="10" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+<circle cx="454" cy="94" r="11" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="454" y="98.5" font-size="12.5" text-anchor="middle" fill="#1c2430" font-weight="700">4</text>
+<text x="492.0" y="124" font-size="12.5" text-anchor="middle" fill="#1c2430" font-weight="700">Switch</text>
+<text x="492.0" y="145" font-size="10.6" text-anchor="middle" fill="#3d4756">Not in delivery week</text>
+<text x="492.0" y="163" font-size="10.6" text-anchor="middle" fill="#3d4756">Keep a rollback</text>
+<path d="M550,124.0 L563,124.0" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="566" y="72" width="116" height="104" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<circle cx="586" cy="94" r="11" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="586" y="98.5" font-size="12.5" text-anchor="middle" fill="#1c2430" font-weight="700">5</text>
+<text x="624.0" y="124" font-size="12.5" text-anchor="middle" fill="#1c2430" font-weight="700">Mark, keep</text>
+<text x="624.0" y="145" font-size="10.6" text-anchor="middle" fill="#3d4756">Tag "to be removed"</text>
+<text x="624.0" y="163" font-size="10.6" text-anchor="middle" fill="#3d4756">It still runs</text>
+<path d="M360.0,176 L360.0,194" stroke="#b45309" stroke-width="1.5"/>
+<rect x="198.0" y="194" width="280" height="52" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="338.0" y="216" font-size="11.2" text-anchor="middle" fill="#1c2430">To pass: 0 cells differ,</text>
+<text x="338.0" y="235" font-size="11.2" text-anchor="middle" fill="#1c2430">or every difference has a stated cause</text>
+<path d="M624.0,176 L624.0,191" fill="none" stroke="#566173" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a-line)"/>
+<rect x="522" y="194" width="160" height="52" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="602.0" y="216" font-size="11.2" text-anchor="middle" fill="#1c2430" font-weight="700">Actual deletion</text>
+<text x="602.0" y="234" font-size="9.2" text-anchor="middle" fill="#3d4756">A separate decision and commit</text>
+<path d="M660,286 L60,286" fill="none" stroke="#b91c1c" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a-back)"/>
+<text x="360.0" y="276" font-size="11.5" text-anchor="middle" fill="#b91c1c" font-weight="700">If any step goes wrong: step back, and that is a working system</text>
+<text x="360.0" y="320" font-size="10.6" text-anchor="middle" fill="#3d4756">Only a living old system gives answers to check against: so start from the last stage, not the first.</text>
+<text x="360.0" y="342" font-size="10.6" text-anchor="middle" fill="#3d4756">No tidying while porting; known bugs are ported too, with the fix as a switch that is off by default.</text>
+</svg>

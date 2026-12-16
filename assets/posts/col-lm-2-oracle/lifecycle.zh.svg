@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 384" width="720" height="384" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">每換一塊舊東西，都走這五步</title>
+<desc id="d">第一步舊的凍結但照常能跑；第二步新的並列在旁邊；第三步同一份輸入兩邊各跑一次、逐格比對；第四步避開交件週切換並留退回開關；第五步舊的只標即將移除、不刪。真的刪除是另一個決定。任何一步出事，退回上一步就是能用的系統。</desc>
+<defs><marker id="a-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#566173"/></marker></defs>
+<defs><marker id="a-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker></defs>
+<rect x="1" y="1" width="718" height="382" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="360.0" y="40" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">每換一塊舊東西，都走這五步</text>
+<rect x="38" y="72" width="116" height="104" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<circle cx="58" cy="94" r="11" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="58" y="98.5" font-size="12.5" text-anchor="middle" fill="#1c2430" font-weight="700">1</text>
+<text x="96.0" y="124" font-size="14.5" text-anchor="middle" fill="#1c2430" font-weight="700">舊的凍結</text>
+<text x="96.0" y="145" font-size="12" text-anchor="middle" fill="#3d4756">不改它</text>
+<text x="96.0" y="163" font-size="12" text-anchor="middle" fill="#3d4756">但隨時能跑</text>
+<path d="M154,124.0 L167,124.0" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="170" y="72" width="116" height="104" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<circle cx="190" cy="94" r="11" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="190" y="98.5" font-size="12.5" text-anchor="middle" fill="#1c2430" font-weight="700">2</text>
+<text x="228.0" y="124" font-size="14.5" text-anchor="middle" fill="#1c2430" font-weight="700">新的並列</text>
+<text x="228.0" y="145" font-size="12" text-anchor="middle" fill="#3d4756">放在旁邊</text>
+<text x="228.0" y="163" font-size="12" text-anchor="middle" fill="#3d4756">不取代舊的</text>
+<path d="M286,124.0 L299,124.0" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="302" y="72" width="116" height="104" rx="10" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+<circle cx="322" cy="94" r="11" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+<text x="322" y="98.5" font-size="12.5" text-anchor="middle" fill="#1c2430" font-weight="700">3</text>
+<text x="360.0" y="124" font-size="14.5" text-anchor="middle" fill="#1c2430" font-weight="700">逐格比對</text>
+<text x="360.0" y="145" font-size="12" text-anchor="middle" fill="#3d4756">同一份輸入</text>
+<text x="360.0" y="163" font-size="12" text-anchor="middle" fill="#3d4756">兩邊各跑一次</text>
+<path d="M418,124.0 L431,124.0" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="434" y="72" width="116" height="104" rx="10" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+<circle cx="454" cy="94" r="11" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="454" y="98.5" font-size="12.5" text-anchor="middle" fill="#1c2430" font-weight="700">4</text>
+<text x="492.0" y="124" font-size="14.5" text-anchor="middle" fill="#1c2430" font-weight="700">切換</text>
+<text x="492.0" y="145" font-size="12" text-anchor="middle" fill="#3d4756">避開交件週</text>
+<text x="492.0" y="163" font-size="12" text-anchor="middle" fill="#3d4756">留退回開關</text>
+<path d="M550,124.0 L563,124.0" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="566" y="72" width="116" height="104" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<circle cx="586" cy="94" r="11" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="586" y="98.5" font-size="12.5" text-anchor="middle" fill="#1c2430" font-weight="700">5</text>
+<text x="624.0" y="124" font-size="14.5" text-anchor="middle" fill="#1c2430" font-weight="700">只標不刪</text>
+<text x="624.0" y="145" font-size="12" text-anchor="middle" fill="#3d4756">貼上「即將移除」</text>
+<text x="624.0" y="163" font-size="12" text-anchor="middle" fill="#3d4756">照樣跑得動</text>
+<path d="M360.0,176 L360.0,194" stroke="#b45309" stroke-width="1.5"/>
+<rect x="198.0" y="194" width="280" height="52" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="338.0" y="216" font-size="12.5" text-anchor="middle" fill="#1c2430">過關條件：0 格不同，</text>
+<text x="338.0" y="235" font-size="12.5" text-anchor="middle" fill="#1c2430">或每一個差異都講得出原因</text>
+<path d="M624.0,176 L624.0,191" fill="none" stroke="#566173" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a-line)"/>
+<rect x="522" y="194" width="160" height="52" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="602.0" y="216" font-size="12.5" text-anchor="middle" fill="#1c2430" font-weight="700">真的刪除</text>
+<text x="602.0" y="234" font-size="11" text-anchor="middle" fill="#3d4756">另一個決定，另一個 commit</text>
+<path d="M660,286 L60,286" fill="none" stroke="#b91c1c" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a-back)"/>
+<text x="360.0" y="276" font-size="12.5" text-anchor="middle" fill="#b91c1c" font-weight="700">任何一步出事：退回上一步，就是一個能用的系統</text>
+<text x="360.0" y="320" font-size="12.5" text-anchor="middle" fill="#3d4756">舊的活著，才有答案可以對：所以從最後一段開始換，不從頭換。</text>
+<text x="360.0" y="342" font-size="12.5" text-anchor="middle" fill="#3d4756">搬的時候不准順手改好；已知的錯誤照搬，修法做成預設關著的開關。</text>
+</svg>
