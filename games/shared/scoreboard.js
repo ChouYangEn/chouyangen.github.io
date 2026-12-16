@@ -18,17 +18,22 @@
 // The "⋯" corner menu (promo.js) gets a "Scores" button that opens the same panel.
 // The side board (.gs-mini) shows the player's name, best, today's best and the last run beside the game; it folds to a pill and remembers
 // that choice (localStorage `gamescores.mini`). The player can type a name in the panel; it is kept on this device and stored with each run.
-// Only this device keeps the scores, and the panel says so. A later online board would be called from record() below, after the local
-// save, through the adapter described at the end of scores.js; there is none now.
+// The end card also gets a "Share" button (share.js: a picture of the run and links to post it).
+// The scores are always kept on this device first. The online board (online.js, the adapter described at the end of scores.js) is OFF
+// until games/shared/leaderboard-config.js is filled in; then a run is also sent after the local save, never before, and the panel gets an
+// "Online" tab. This file itself makes no network request: online.js does, and only when it is switched on.
 import { configOf, modesOf, dailySeed, mulberry32, dayKey, load, record as recordRun, clear, todayOf, bestOf, recentOf, formatScore, importLegacy,
   loadName, saveName, countUnnamed, claimRuns, NAME_MAX } from './scores.js';
 import { addMenuItem, pickLang, ownKey } from './promo.js';
+import { createOnline, words as onlineWords } from './online.js';
+import { openShare, words as shareWords } from './share.js';
 
 export const words = {
   scores: { zh: '計分板', en: 'Scores' },
   today: { zh: '今日', en: 'Today' },
   all: { zh: '歷來', en: 'All-time' },
   device: { zh: '目前只存在這台裝置', en: 'Saved on this device only' },
+  deviceTabs: { zh: '「今日」「歷來」只算這台裝置', en: 'Today and All-time are this device only' },
   utc: { zh: '日期以 UTC 計', en: 'Days follow UTC' },
   emptyToday: { zh: '今天還沒有紀錄，玩一局吧！', en: 'No runs today yet. Play one!' },
   emptyAll: { zh: '還沒有紀錄。', en: 'No runs yet.' },
@@ -67,6 +72,8 @@ export const words = {
   unfold: { zh: '打開計分板', en: 'Show the scores' },
   bestShort: { zh: '最佳', en: 'Best' },
   open: { zh: '看全部', en: 'All scores' },
+  share: shareWords.share,
+  ...onlineWords,
 };
 
 const CSS = `
@@ -137,6 +144,12 @@ const CSS = `
 .gs-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:0;border-radius:999px;background:transparent;color:#fff;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer;
   font-variant-numeric:tabular-nums;touch-action:manipulation}
 .gs-pill span{opacity:.75;font-weight:600}
+.gs-btn.gs-share{background:#ffd166;border-color:#ffd166;color:#14161c;opacity:1}
+.gs-btn[hidden]{display:none}
+.gs-online{margin:0 0 10px;display:grid;gap:8px}
+.gs-online p{margin:0}
+.gs-switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.07)}
+.gs-list li .gs-nick{font-weight:700}
 .gs-btn:focus-visible,.gs-daily:focus-visible,.gs-x:focus-visible,.gs-tab:focus-visible,.gs-clear:focus-visible,.gs-link:focus-visible,.gs-mini-tog:focus-visible,.gs-pill:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
 @media (prefers-reduced-transparency:reduce){.gs-mini{background:rgba(18,20,26,.92)}}
 `;
@@ -186,7 +199,10 @@ function mount() {
     }
   }
 
-  let dailyOn = false, lastRun = null, lastResult = null;
+  let dailyOn = false, lastRun = null, lastResult = null, lastOnline = null;
+  // the online board: null (no request of any kind) until leaderboard-config.js is filled in
+  const online = createOnline({ storage: store() });
+  online?.prepare(slug);
 
   /* ---------- the daily switch ---------- */
   const dailySwitches = [];
@@ -216,22 +232,39 @@ function mount() {
     open.addEventListener('click', () => openPanel('today', open));
     const name = make('button', { type: 'button', class: 'gs-btn', 'aria-haspopup': 'dialog' });
     name.addEventListener('click', () => openPanel('today', name, true));
-    const block = isolate(make('div', { class: 'gs-end' }, line, make('div', { class: 'gs-btns' }, open, name), anyDaily ? dailySwitch() : null));
+    const share = make('button', { type: 'button', class: 'gs-btn gs-share', 'aria-haspopup': 'dialog', hidden: true });
+    share.addEventListener('click', () => shareRun(share));
+    const block = isolate(make('div', { class: 'gs-end' }, line, make('div', { class: 'gs-btns' }, share, open, name), anyDaily ? dailySwitch() : null));
     const row = [...card.children].find(n => n.classList?.contains('gp-row'));   // above the promo links
     card.insertBefore(block, row ?? null);
-    return { line, open, name };
+    return { line, open, name, share };
   });
+  function shareRun(from) {
+    if (!lastResult) return;
+    const r = lastResult, o = lastOnline?.ok ? lastOnline : null;
+    openShare({ slug, entry: r.entry, rankToday: r.rankToday, rankAll: r.rankAll, newBest: r.newBest, onlineRank: o?.rank ?? 0, nickname: o?.nickname ?? online?.nickname ?? null }, lang(), from);
+  }
+  /** The online line under the run's place: sending…, the online rank and nickname, or why it did not go. */
+  function onlineLine() {
+    if (!online || !lastResult || !lastOnline) return '';
+    if (lastOnline.pending) return make('p', { class: 'gs-line' }, t('sending'));
+    if (lastOnline.ok) return make('p', { class: 'gs-line' }, make('b', {}, t('sent', { n: lastOnline.rank ?? '?', name: lastOnline.nickname?.[lang()] ?? '' })));
+    if (lastOnline.reason === 'off' || lastOnline.reason === 'no-token') return '';
+    return make('p', { class: 'gs-line' }, t(lastOnline.reason === 'full' ? 'closed' : 'notSent'));
+  }
   function paintEnd() {
     // the game's own card already shows the score and its best; this line adds where the run landed on the board
     const r = lastResult;
     const who = loadName(store());
-    for (const { line, open, name } of endBlocks) {
+    for (const { line, open, name, share } of endBlocks) {
       const parts = [r?.entry.daily ? t('daily') : '', r?.rankToday ? t('rankToday', { n: r.rankToday }) : '', r?.rankAll ? t('rankAll', { n: r.rankAll }) : ''].filter(Boolean);
       line.replaceChildren(parts.length ? make('p', { class: 'gs-line' }, make('b', {}, parts.join(' · '))) : '',
         r?.entry.n ? make('p', { class: 'gs-line' }, t('savedAs', { name: r.entry.n })) : '',
-        r && !r.saved ? make('p', { class: 'gs-line' }, t('notSaved')) : '');
+        r && !r.saved ? make('p', { class: 'gs-line' }, t('notSaved')) : '', onlineLine());
       open.textContent = t('scores');
       name.textContent = t(who ? 'changeName' : 'setName');
+      share.textContent = t('share');
+      share.hidden = !r;
     }
     if (anyDaily) paintSwitches();
     paintMini();
@@ -366,19 +399,59 @@ function mount() {
       make('span', { class: 'gs-meta' }, who, who ? ' · ' : '', meta.join(' · '), e.daily ? ' ' : null, e.daily ? make('span', { class: 'gs-chip' }, t('dailyChip')) : null,
         me ? ' ' : null, me ? make('span', { class: 'gs-chip' }, t('thisRun')) : null));
   }
+  /* the Online tab: today's best run per device from the Worker, read when the tab opens (cached there for a minute) */
+  let onlineBoard = { slug: '', state: 'idle', data: null };
+  function loadOnline(force = false) {
+    if (!online || (!force && onlineBoard.slug === slug && (onlineBoard.state === 'loading' || onlineBoard.state === 'done'))) return;
+    const want = slug;
+    onlineBoard = { slug: want, state: 'loading', data: null };
+    online.top(want).then(data => {
+      if (onlineBoard.slug !== want) return;
+      onlineBoard = { slug: want, state: data ? 'done' : 'failed', data };
+      if (dialog?.open && tab === 'online') paintPanel();
+    });
+  }
+  function onlinePane() {
+    const k = 'online', nick = lastOnline?.nickname ?? online.nickname, me = lastOnline?.ok ? lastResult?.entry : null;
+    const toggle = make('button', { type: 'button', class: 'gs-link', role: 'switch', 'aria-checked': String(online.uploading) }, t(online.uploading ? 'uploadOn' : 'uploadOff'));
+    toggle.addEventListener('click', () => { online.setUploading(!online.uploading); if (online.uploading) online.prepare(slug, true); paintPanel(); dialog.querySelector('.gs-switch .gs-link')?.focus(); });
+    let body;
+    if (onlineBoard.slug !== slug || onlineBoard.state === 'loading' || onlineBoard.state === 'idle') body = make('p', { class: 'gs-empty' }, t('loading'));
+    else if (onlineBoard.state === 'failed') {
+      const retry = make('button', { type: 'button', class: 'gs-link' }, t('retry'));
+      retry.addEventListener('click', () => { loadOnline(true); paintPanel(); });
+      body = make('div', { class: 'gs-online' }, make('p', { class: 'gs-empty' }, t('failed')), make('div', {}, retry));
+    } else if (!onlineBoard.data.entries.length) body = make('p', { class: 'gs-empty' }, t('emptyOnline'));
+    else body = make('ol', { class: 'gs-list' }, ...onlineBoard.data.entries.map(e => {
+      const mine = !!(me && nick && e.nickname.zh === nick.zh && e.score === me.s);
+      const shown = formatScore(config, { s: e.score, t: e.time }, lang());
+      return make('li', { class: mine ? 'gs-me' : null, 'aria-current': mine ? 'true' : null },
+        make('span', { class: 'gs-rank' }, String(e.rank)), ' ',
+        make('span', { class: 'gs-val' }, shown), ' ',
+        make('span', { class: 'gs-meta' }, make('span', { class: 'gs-nick' }, e.nickname[lang()]), e.daily ? ' ' : null, e.daily ? make('span', { class: 'gs-chip' }, t('dailyChip')) : null));
+    }));
+    return make('div', { role: 'tabpanel', class: 'gs-pane', id: `gs-pane-${k}`, 'aria-labelledby': `gs-tab-${k}`, tabindex: '0', hidden: k !== tab },
+      make('p', { class: 'gs-sub' }, t('onlineToday', { day: onlineBoard.data?.day ?? dayKey() })),
+      make('div', { class: 'gs-online' },
+        make('p', {}, nick ? t('you', { name: nick[lang()] }) : t('youNot')),
+        make('div', { class: 'gs-switch' }, make('span', {}, t('upload')), toggle)),
+      body,
+      make('p', { class: 'gs-note' }, t('privacy')));
+  }
   function paintPanel(said = '') {
     const board = load(store(), slug), best = bestOf(board), today = todayOf(board);
-    const tabs = ['today', 'all'].map(k => {
+    const tabs = (online ? ['today', 'all', 'online'] : ['today', 'all']).map(k => {
       const b = make('button', { type: 'button', role: 'tab', class: 'gs-tab', id: `gs-tab-${k}`, 'aria-controls': `gs-pane-${k}`, 'aria-selected': String(k === tab), tabindex: k === tab ? '0' : '-1' }, t(k));
-      b.addEventListener('click', () => { tab = k; paintPanel(); dialog.querySelector(`#gs-tab-${k}`).focus(); });
+      b.addEventListener('click', () => { tab = k; if (k === 'online') loadOnline(); paintPanel(); dialog.querySelector(`#gs-tab-${k}`).focus(); });
       return b;
     });
     const list = make('div', { role: 'tablist', class: 'gs-tabs', 'aria-label': t('scores') }, ...tabs);
     list.addEventListener('keydown', e => {
-      const keys = { ArrowLeft: -1, ArrowRight: 1, Home: -9, End: 9 };
+      const keys = { ArrowLeft: -1, ArrowRight: 1, Home: -9, End: 9 }, order = online ? ['today', 'all', 'online'] : ['today', 'all'];
       if (!(e.key in keys)) return;
       e.preventDefault();
-      tab = keys[e.key] < 0 ? 'today' : 'all';
+      tab = order[Math.max(0, Math.min(order.length - 1, order.indexOf(tab) + keys[e.key]))];
+      if (tab === 'online') loadOnline();
       paintPanel(); dialog.querySelector(`#gs-tab-${tab}`).focus();
     });
     const pane = (k, entries, empty, sub) => make('div', { role: 'tabpanel', class: 'gs-pane', id: `gs-pane-${k}`, 'aria-labelledby': `gs-tab-${k}`, tabindex: '0', hidden: k !== tab },
@@ -400,7 +473,8 @@ function mount() {
       close, whoBlock(), list,
       pane('today', today, 'emptyToday', `${dayKey()} (UTC)`),
       pane('all', board.all, 'emptyAll', ''),
-      make('p', { class: 'gs-note' }, `${t('device')} · ${t('utc')}`),
+      online ? onlinePane() : null,
+      make('p', { class: 'gs-note' }, `${t(online ? 'deviceTabs' : 'device')} · ${t('utc')}`),
       wipe,
       make('p', { class: 'gs-said', role: 'status' }, said));
   }
@@ -416,6 +490,7 @@ function mount() {
     round() {
       const daily = config.daily && dailyOn, seed = daily ? dailySeed(slug) : null;
       lastRun = { daily };
+      online?.prepare(slug, true);   // a fresh start token for the online board (no request when it is off)
       return { daily, seed, random: daily ? mulberry32(seed) : Math.random };
     },
     /** Once per finished round: { score, time?, combo?, daily? }. Returns the place it took (see scores.js record) or null. */
@@ -423,6 +498,19 @@ function mount() {
       const daily = run?.daily ?? lastRun?.daily ?? false;
       lastResult = recordRun(store(), slug, { ...run, daily: config.daily && daily === true, name: loadName(store()) || undefined });
       lastRun = null;
+      lastOnline = null;
+      // saved on this device first; then, if the online board is on, sent there too (the game never waits for it)
+      if (online && lastResult && online.uploading) {
+        const sent = lastResult, e = sent.entry;
+        lastOnline = { pending: true };
+        online.submit({ game: slug, score: e.s, time: e.t, daily: !!e.daily }).then(res => {
+          if (lastResult !== sent) return;
+          lastOnline = res;
+          if (res.ok && onlineBoard.slug === slug) onlineBoard = { slug: '', state: 'idle', data: null };   // read again next time
+          paintEnd();
+          if (dialog?.open && tab === 'online') { loadOnline(); paintPanel(); }
+        });
+      }
       paintEnd();
       return lastResult;
     },
@@ -430,8 +518,9 @@ function mount() {
     /** A game with modes picks the board in use: its own slug or a GAMES row with `of` pointing at it; label names it in the panel. */
     mode(m, name = '') {
       if (!modes.includes(m)) return slug;
-      if (m !== slug) lastResult = null;
+      if (m !== slug) { lastResult = null; lastOnline = null; }
       slug = m; config = configOf(m); label = name;
+      online?.prepare(slug);
       paintEnd(); if (dialog?.open) paintPanel();
       return slug;
     },
