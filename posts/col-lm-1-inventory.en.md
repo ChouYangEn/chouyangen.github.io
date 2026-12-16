@@ -1,6 +1,6 @@
-In July 2026, in a lab at National Taiwan University, I took over a legacy system nobody dared touch. It computes the university's paper and patent statistics; a dozen or so reports come out of its process every year, and the people who read them are the university president and senior leadership. Soon after I took over, my supervisor wanted me to resolve all of it, ten years of accumulated legacy, within one year. My answer was: that is not possible.
+In July 2026, in a lab at National Taiwan University, I took over a legacy system nobody dared touch. It computes the university's paper and patent statistics; a dozen or so reports come out of its process every year, and the people who read them are the university president and senior leadership. Soon after I took over, my supervisor and I discussed internally whether all of it, ten years of accumulated legacy, could be dealt with within one year. My judgement at the time was that it could not, so I decided to start with what mattered most.
 
-This series is about what came after "not possible". I did not treat it as one rewrite to be finished in one go. I treated it as three questions, answered one at a time:
+This series is about what came after that judgement. I did not treat it as one rewrite to be finished in one go. I treated it as three questions, answered one at a time:
 
 1. **Which part goes first?** This chapter. There was too much, so how did I order it, and how did I turn "not doing this" into a written decision as well?
 2. **How do the reports stay correct while things are being replaced?** [Chapter two](post:col-lm-2-oracle). How the old flow was frozen, where reference answers came from, and why nothing switches during delivery week.
@@ -27,18 +27,18 @@ And people? A team of five, on four main lines. Mine is the platform: in the sam
 
 The hard part was not the size. It was three things stacked together: **no tests** to tell me whether I had broken something; **no documentation** to tell me what depends on what; and computations that only run on one particular machine, operated by one particular person, and that drop and rebuild whole tables while they run. Nobody dares touch something like that.
 
-## 2. "All of it within a year", and why I said no
+## 2. Why I judged a year was not enough
 
-Soon after I took over, my supervisor wanted all ten years of legacy dealt with within one year. I kept no record of that conversation and can only give the gist from memory: I said it was not possible, and that even if we tried, we would have to start with what mattered most.
+Soon after I took over, an internal discussion turned to whether all ten years of legacy could be dealt with within one year. It was a spoken discussion with no written record, so I give only what I remember: my judgement was that it could not be done in a year, so I decided to start with what mattered most. The judgement and the decision were my own.
 
-Saying no was not bargaining. This is how the sums looked in my head at the time:
+That judgement was not bargaining. This is how the sums looked in my head at the time:
 
 - **Volume.** The main program alone is well over a hundred thousand lines, with three more systems beside it and a production line of 45 manual steps.
 - **Nothing to check against.** Without tests, nothing could tell me that the new code computes the same thing as the old. A wrong bibliometric number raises no error; the report still prints, with numbers that are quietly wrong.
 - **The reports will not wait.** Fifteen a year, each with a fixed due month. During the year of my rewrite, the old flow would still have to deliver every month.
 - **People.** Five people were already fully booked; nobody could put their reports down to accompany a rewrite.
 
-So what I offered was not "no" but another way of doing it: **all of it gets done, but in different time slots.** Start with what most people use and what can least afford to break; make every step deliver something, so my supervisor can see we really are moving towards the new; and if any step goes wrong, stepping back still leaves a working system.
+So what I proposed was not "no" but another way of doing it: **all of it gets done, but in different time slots.** Start with what most people use and what can least afford to break; make every step deliver something, so my supervisor can see we really are moving towards the new; and if any step goes wrong, stepping back still leaves a working system.
 
 The same question came back once more in another form, and this time there is a record. In September my supervisor asked for the database tied to the old system to be "redone entirely". I began by admitting his reasons hold: the structure was designed ten years ago for C#, the same paper identifier has two different types in two tables, and every query has to pad zeros to make them match; keeping it means paying interest forever. But the reasons against redoing it in one go hold as well: those databases are read at the same time by the old system, by reports already in production, and by colleagues' Excel flows. Change the structure and what breaks is not a program but a report, and nobody finds out until the due date.
 
@@ -116,13 +116,13 @@ By December this idea had become a rule on the platform: a feature counts as "in
 
 ## 6. Looking back: a year really was not enough
 
-This chapter started with "not possible", and I can answer it with what actually happened.
+This chapter started with the judgement that a year was not enough, and I can check it against what actually happened.
 
 First, the part the order got right. After the switch to reports first, the two ESI reports ran to completion on the platform in mid-September and the colleague responsible for acceptance confirmed the figures; October was a delivery month, six report features on the platform were promoted to released, and that period's reports went out as usual.
 
 Then, time. The last stage of the report line alone (computing the figures and printing the reports), from the first time a colleague's program was taken into the platform to all six workflows being switched, took three months; that is the story of [chapter three](post:col-lm-3-spec). The first two stages of those same workflows have, as I write, not yet been run by anyone on the new path. Of the five steps of the database redesign, the fourth has not started. At the early-October count, 8 of the 15 reports had not been started.
 
-So "all of it within a year" still looks impossible today. I do not count that as failure. In November I wrote in another decision record that in industry, too, nobody really fixes all of the legacy. What can be done is to get the most important lines standing firmly first, and to give everything else a status, an order, and someone who knows where it is.
+So, looking back, all of it within a year really could not be done. I do not count that as failure. In November I wrote in another decision record that in industry, too, nobody really fixes all of the legacy. What can be done is to get the most important lines standing firmly first, and to give everything else a status, an order, and someone who knows where it is.
 
 One limit I should state plainly: my only evidence that the order was right is that every period's reports went out as usual, plus the comparison results in the next two chapters. Whether following the technical order would in fact have been faster, I have no way to run as a controlled experiment.
 

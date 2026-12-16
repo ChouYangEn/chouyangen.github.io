@@ -1973,8 +1973,8 @@
         "en": "Ten years of legacy cannot be done in one: working out what goes first"
       },
       "summary": {
-        "zh": "系列第一章，也是入口。我接手一套約 16.5 萬行、幾乎沒有測試的舊計量系統，主管希望一年內全部解決，我說不可能。這一章講我怎麼回答「那先做什麼」：先盤點、把只存在一台電腦上的原始碼救進版控；原本照「哪一塊最好搬」排，後來畫出誰在用，才改成「報表先做」；並且把「現在不做」也寫成白紙黑字的決定。",
-        "en": "Chapter one and the way into the series. I took over a legacy bibliometrics system of about 165,000 lines with almost no tests; my supervisor wanted all of it resolved within a year, and I said that was not possible. This chapter is how I answered \"then what goes first\": take inventory and rescue source code that existed on one computer only; order first by \"which part is easiest to port\", then, after drawing who actually uses what, switch to \"reports first\"; and write down \"not now\" as a decision in black and white."
+        "zh": "系列第一章，也是入口。我接手一套約 16.5 萬行、幾乎沒有測試的舊計量系統，內部討論時談到能不能一年內全部處理完，我的判斷是做不到。這一章講我怎麼回答「那先做什麼」：先盤點、把只存在一台電腦上的原始碼救進版控；原本照「哪一塊最好搬」排，後來畫出誰在用，才改成「報表先做」；並且把「現在不做」也寫成白紙黑字的決定。",
+        "en": "Chapter one and the way into the series. I took over a legacy bibliometrics system of about 165,000 lines with almost no tests; when an internal discussion turned to whether all of it could be dealt with within a year, my judgement was that it could not. This chapter is how I answered \"then what goes first\": take inventory and rescue source code that existed on one computer only; order first by \"which part is easiest to port\", then, after drawing who actually uses what, switch to \"reports first\"; and write down \"not now\" as a decision in black and white."
       },
       "date": "2026-07-13",
       "updated": "2026-12-16",
@@ -1995,15 +1995,12 @@
       "series": { "id": "legacy-modernization", "order": 1 },
       "adr": {
         "context": {
-          "zh": "我在大學實驗室接手一套舊的計量系統（算學校論文與專利統計的程式）：約 16.5 萬行 C# 與 VB，幾乎沒有測試與文件。旁邊還有三套相關的系統，和一條一年要交 15 份報表、中間有 45 個人工步驟的產線。主管希望我一年內把這些累積了十年的舊東西全部解決；團隊只有五個人，而且每一期的報表都要照常交。",
-          "en": "In a university lab I took over a legacy bibliometrics system (the program that computes the university's paper and patent statistics): about 165,000 lines of C# and VB with almost no tests or documentation. Beside it were three related systems and a production line that delivers 15 reports a year through 45 manual steps. My supervisor wanted all ten years of this legacy resolved within one year; the team had five people, and every period's reports still had to go out as usual."
+          "zh": "我在大學實驗室接手一套舊的計量系統（算學校論文與專利統計的程式）：約 16.5 萬行 C# 與 VB，幾乎沒有測試與文件。旁邊還有三套相關的系統，和一條一年要交 15 份報表、中間有 45 個人工步驟的產線。內部討論時談到能不能一年內把這些累積了十年的舊東西全部處理完，我的判斷是做不到；團隊只有五個人，而且每一期的報表都要照常交。",
+          "en": "In a university lab I took over a legacy bibliometrics system (the program that computes the university's paper and patent statistics): about 165,000 lines of C# and VB with almost no tests or documentation. Beside it were three related systems and a production line that delivers 15 reports a year through 45 manual steps. An internal discussion turned to whether all ten years of this legacy could be dealt with within one year, and my judgement was that it could not; the team had five people, and every period's reports still had to go out as usual."
         },
         "options": [
           {
-            "name": {
-              "zh": "照主管的期望，一年內把所有舊系統一次全部重寫成新的",
-              "en": "Do as my supervisor hoped and rewrite every old system into a new one within the year"
-            },
+            "name": { "zh": "一年內把所有舊系統一次全部重寫成新的", "en": "Rewrite every old system into a new one within the year" },
             "tradeoff": {
               "zh": "好處：如果真的做得完，一年後就只剩一套新系統，不必長期同時維護新舊兩邊。\n代價：舊系統沒有測試，所以重寫完之後沒有辦法證明新的算得跟舊的一樣；而且重寫的這一年裡，舊的還是得每個月出報表，等於五個人要同時照顧兩套都沒驗證過的東西。",
               "en": "Upside: If it could really be finished, only one new system would remain after a year, with no long period of maintaining old and new together.\nDownside: The old system has no tests, so after a rewrite nothing could prove the new code computes the same as the old; and during that year the old system would still have to produce reports every month, leaving five people to look after two systems, neither verified."
@@ -2035,8 +2032,8 @@
           "en": "I chose the third, and did it like this:\n・Change none of the old analysis code at first; only take inventory: what programs exist and who depends on whom.\n・The inventory found 7 source files that existed on one computer only; commit them to version control before anything else.\n・After drawing \"how many people use each part\", change the order from \"which part is easiest to port\" to \"annual reports first\", and note that this deliberately goes against the technical dependency order.\n・When my supervisor asked for the whole database to be redone, split it into five steps: read only, then move the computation out and check it against the old answers, then write back by inserting only, then run old and new in parallel for a full period, and only then stop the old.\n・Write down what is not being done as well: which reports stay on their current process and which features are not ported."
         },
         "consequences": {
-          "zh": "好處：\n・每一期的報表都照常交出去，沒有因為換系統而延誤。\n・只存在一台電腦上的原始碼進了版本控制，那台電腦壞掉也不會讓系統再也建不起來。\n・每一塊舊東西都有狀態與順序，「沒有人敢動」變成一張排得出先後的清單。\n代價與已知限制：\n・一年內沒有做完，到現在也還沒有：資料庫重做還沒開工；10 月初盤點時，15 份報表裡還有 8 份沒有啟動。\n・7 月照舊順序做的工作（標準答案工具只打通第一條切片、九個操作的規格沒有寫成程式）後來擱下了。\n・順序排得對不對，我能拿出的證據只有「報表照常交」與後兩章的比對結果，沒有辦法做對照實驗。\n・主管當時的要求與我的回答沒有留下紀錄，文中是照我的記憶寫的大意。",
-          "en": "Gains:\n・Every period's reports went out as usual; none was delayed by the replacement.\n・The source code that existed on one computer only is in version control, so losing that computer no longer means the system can never be built again.\n・Every old part has a status and a place in the order; \"nobody dares touch it\" became a list that can be sequenced.\nCosts and known limits:\n・It was not finished within a year and still is not: the database redesign has not started, and at the early-October count 8 of the 15 reports had not been started.\n・The work done in July under the earlier order (a reference-answer tool with only its first slice through, a nine-operation specification never turned into code) was later set aside.\n・My only evidence that the order was right is \"the reports went out as usual\" and the comparisons in the next two chapters; there is no controlled experiment.\n・My supervisor's request and my answer were not recorded; the post gives the gist from my memory."
+          "zh": "好處：\n・每一期的報表都照常交出去，沒有因為換系統而延誤。\n・只存在一台電腦上的原始碼進了版本控制，那台電腦壞掉也不會讓系統再也建不起來。\n・每一塊舊東西都有狀態與順序，「沒有人敢動」變成一張排得出先後的清單。\n代價與已知限制：\n・一年內沒有做完，到現在也還沒有：資料庫重做還沒開工；10 月初盤點時，15 份報表裡還有 8 份沒有啟動。\n・7 月照舊順序做的工作（標準答案工具只打通第一條切片、九個操作的規格沒有寫成程式）後來擱下了。\n・順序排得對不對，我能拿出的證據只有「報表照常交」與後兩章的比對結果，沒有辦法做對照實驗。\n・那次內部討論沒有書面紀錄，文中是照我的記憶寫的大意；「一年內做不完」是我自己的判斷與決定。",
+          "en": "Gains:\n・Every period's reports went out as usual; none was delayed by the replacement.\n・The source code that existed on one computer only is in version control, so losing that computer no longer means the system can never be built again.\n・Every old part has a status and a place in the order; \"nobody dares touch it\" became a list that can be sequenced.\nCosts and known limits:\n・It was not finished within a year and still is not: the database redesign has not started, and at the early-October count 8 of the 15 reports had not been started.\n・The work done in July under the earlier order (a reference-answer tool with only its first slice through, a nine-operation specification never turned into code) was later set aside.\n・My only evidence that the order was right is \"the reports went out as usual\" and the comparisons in the next two chapters; there is no controlled experiment.\n・That internal discussion has no written record; the post gives the gist from my memory, and the judgement that a year was not enough was my own."
         },
         "evidence": [
           {

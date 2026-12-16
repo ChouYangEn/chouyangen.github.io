@@ -107,4 +107,4 @@ As the repo stands today, the daily update, health check and briefing are still 
 
 It also has things not done well. Tests are mostly smoke tests (run once and see if anything breaks), not a full test suite; some tools still keep their own copy of indicator code instead of calling the core; multi-market data (US, Hong Kong, global indices) can be downloaded but is not part of the daily schedule. I know about all of these; they simply rank behind the research.
 
-Looking back, the interface's most important contribution was not any button. It was that every day I worked on the same clean data. Every conclusion on the two roads that follow rests on that.
+Looking back, the interface's most important contribution was not any button. It was that every day I worked on the same clean data. The conclusions on the two roads that follow were all reached on that data.

@@ -102,7 +102,7 @@ In early May I added two more things. One was "trade-quality observations": seve
 
 ## With the experiment in place
 
-By early May the experiment was fairly complete: an environment matching orders under Taiwan rules, two algorithms, signals on or off, three transformations, a training tool with a queue and resume, and an evaluation page that could switch stocks and periods. The repo kept the settings, models and evaluation results of 11 training jobs, from ones trained on a single stock for a few dozen episodes to one trained on fourteen stocks for more than thirty thousand episodes in total.
+By early May the experiment had these parts: an environment matching orders under Taiwan rules, two algorithms, signals on or off, three transformations, a training tool with a queue and resume, and an evaluation page that could switch stocks and periods. The repo kept the settings, models and evaluation results of 11 training jobs, from ones trained on a single stock for a few dozen episodes to one trained on fourteen stocks for more than thirty thousand episodes in total.
 
 What remained was the results: what did the model actually learn? Compared with the strategy signals it was shown, which was better? Moved to a stock it had never seen, what would happen?
 
