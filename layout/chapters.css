@@ -800,17 +800,27 @@ a.post-card:hover .post-title { color: var(--acc-t); }
 .src-card .src-title { font-size: 17px; font-weight: 700; }
 .notice { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: var(--r-sm); background: var(--soft); color: var(--ink); font-size: 14.5px; }
 .post-body { padding: 40px 34px 44px; }
-.prose { width: 100%; max-width: 72ch; margin: 0 auto; font-size: 17px; line-height: 1.85; color: var(--ink); overflow-wrap: anywhere; }
-.prose > * + * { margin-top: 1em; }
-.prose h2 { margin-top: 1.8em; font-size: 24px; font-weight: 800; letter-spacing: -.015em; }
-.prose h3 { margin-top: 1.5em; font-size: 20px; font-weight: 800; }
-.prose h4, .prose h5, .prose h6 { margin-top: 1.3em; font-size: 17px; font-weight: 800; }
+/* The text of a post. Rhythm (2026-12-16): every block (paragraph, list, quote, code, table, picture) is one --flow apart, about 1.3 times the
+   type size, so a long text reads as separate paragraphs, not one slab; no first-line indent (on screen the gap marks the paragraph). A heading
+   has more room above than below, so it sits with the text it introduces. Spacing is in em and line height unitless, so it grows with the type,
+   and a reader's own spacing (WCAG 1.4.12: line height 1.5, paragraph spacing 2×, letter and word spacing) never clips or overlaps
+   (checked in tests/post-layout.test.mjs). The body text keeps the browser's own line breaking: no text-wrap balance/pretty, no word-break
+   or line-break here (the owner did not want lines that end short of the right edge). */
+.prose { --flow: 1.3em; width: 100%; max-width: 72ch; margin: 0 auto; font-size: 17px; line-height: 1.85; color: var(--ink); overflow-wrap: anywhere; }
+.prose > * { margin-bottom: 0; }
+.prose > * + * { margin-top: var(--flow); }
+.prose h2 { margin-top: 1.8em; font-size: 24px; font-weight: 800; letter-spacing: -.015em; line-height: 1.35; }
+.prose h3 { margin-top: 1.6em; font-size: 20px; font-weight: 800; line-height: 1.4; }
+.prose h4, .prose h5, .prose h6 { margin-top: 1.5em; font-size: 17px; font-weight: 800; line-height: 1.5; }
+.prose > :is(h2, h3, h4, h5, h6) + * { margin-top: .6em; }
 .prose > :first-child { margin-top: 0; }
 .prose ul, .prose ol { padding-left: 1.4em; }
-.prose li + li { margin-top: .3em; }
-.prose li > ul, .prose li > ol { margin-top: .3em; }
+.prose li + li { margin-top: .45em; }
+.prose li > * + * { margin-top: .5em; }
+.prose li > ul, .prose li > ol { margin-top: .45em; }
 .prose a { color: var(--acc-t); text-decoration: underline; text-underline-offset: 3px; }
-.prose blockquote { margin-left: 0; margin-right: 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--acc); color: var(--mute); }
+.prose blockquote { margin-left: 0; margin-right: 0; padding: .2em 0 .2em 18px; border-left: 3px solid var(--acc); color: var(--mute); }
+.prose blockquote > * + * { margin-top: .9em; }
 .prose code { font-family: var(--mono); font-size: .88em; padding: .12em .4em; border-radius: 6px; background: var(--soft); }
 .prose pre { margin-left: 0; margin-right: 0; padding: 16px 18px; border-radius: var(--r-sm); background: var(--soft); overflow-x: auto; line-height: 1.6; }
 .prose pre code { padding: 0; background: none; font-size: 14px; overflow-wrap: normal; }
@@ -881,16 +891,52 @@ a.post-card:hover .post-title { color: var(--acc-t); }
   .lb-cap { font-size: 13px; padding: 8px 14px 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .zoom-hint { transition: none; } }
-.md-table { overflow-x: auto; }
-.prose table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.6; }
-.prose th, .prose td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-.prose th { color: var(--mute); font-weight: 700; }
+/* a table in a post (core/markdown.js: div.md-table[data-cols] > table, body cells carry data-label = their column's heading). A rounded frame in
+   the card colours, the heading row on the soft fill in small muted type, the first column (the row's name) a little stronger and never
+   squeezed to a few characters a line (at least 8.5em; the other columns share the rest), roomy cells, a fine line between rows and a faint
+   hover. Words and code inside a cell are not cut in the middle (overflow-wrap: break-word, not the text's "anywhere"): a table too wide for
+   the column scrolls sideways inside its frame, and layout/post.js fades the edge that has more (data-more) and lets the keyboard scroll it. */
+.md-table { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--tile); }
+.md-table[data-more="end"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); }
+.md-table[data-more="start"] { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 44px), transparent); }
+.md-table[data-more="both"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
+.md-table:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.65; font-variant-numeric: tabular-nums; }
+.prose th, .prose td { padding: 12px 14px; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.prose thead th { padding-top: 10px; padding-bottom: 10px; background: var(--soft); color: var(--mute); font-size: 13px; font-weight: 700; letter-spacing: .02em; line-height: 1.5; border-bottom: 1px solid var(--line); }
+.prose tbody tr + tr > * { border-top: 1px solid var(--line); }
+.prose tbody tr:hover > * { background: color-mix(in srgb, var(--soft) 55%, transparent); }
+.prose th, .prose td { min-width: 6em; }   /* a column of a wide table keeps about six characters a line; past that the table scrolls */
+.prose th:first-child, .prose td:first-child { min-width: 8.5em; }
+.prose tbody td:first-child { font-weight: 600; }
+.prose td code { overflow-wrap: break-word; }
 .post-foot { font-size: 14px; color: var(--mute); }
 .post-foot a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 600px) { .post-head { padding: 26px; } .post-head .h-page { font-size: 30px; } .post-body { padding: 26px 20px 30px; } .prose { font-size: 16px; } .src-card dl { grid-template-columns: 1fr; gap: 2px; } .src-card dd + dt { margin-top: 8px; } }
+/* a phone: a two-column table becomes one small card per row (the first cell is the card's title, the second its text under the column's
+   heading as a small label), so the text gets the whole width instead of half of 300px; wider tables keep their columns and scroll sideways */
+@media (max-width: 600px) {
+  .md-table:not([data-cols="2"]) :is(th, td) { min-width: 7.5em; }   /* three columns or more: each keeps seven or so characters a line and the table scrolls */
+  .md-table[data-cols="2"] { overflow: visible; border: 0; border-radius: 0; background: none; -webkit-mask-image: none; mask-image: none; }
+  .md-table[data-cols="2"] :is(table, tbody, tr, td) { display: block; width: auto; }
+  .md-table[data-cols="2"] thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* kept for screen readers */
+  .md-table[data-cols="2"] tr { padding: 12px 16px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--tile); }
+  .md-table[data-cols="2"] tr + tr { margin-top: 10px; }
+  .md-table[data-cols="2"] tbody tr + tr > *, .md-table[data-cols="2"] tbody tr:hover > * { border-top: 0; background: none; }
+  .md-table[data-cols="2"] td { min-width: 0; padding: 0; }
+  .md-table[data-cols="2"] td:first-child { font-size: 15.5px; font-weight: 700; color: var(--ink); }
+  .md-table[data-cols="2"] td + td { margin-top: .35em; }
+  .md-table[data-cols="2"] td + td[data-label]::before { content: attr(data-label); display: block; margin-bottom: .1em; font-size: 12.5px; font-weight: 700; letter-spacing: .02em; color: var(--mute); }
+}
 /* the post page is one reading column: every card (head, series bar, source, ADR, body, related) is as wide as the text measure and they share
-   one left edge, so the title card is no wider than the text under it (it was the full 1200 grid over a 72ch column with empty bands) */
-#post-stage .grid { max-width: 768px; margin-inline: auto; }
+   one left edge, so the title card is no wider than the text under it. The measure is the reader's choice (layout/post.js, :root[data-pw],
+   kept in this browser): narrow about 34 characters a line, medium about 40 (the default, also before the script has run), wide about 52, at
+   the 17px of the text: 34/40/52 × 17px of text plus the cards' 2 × 34px padding. Research (WCAG 1.4.8, JLREQ): about 40 Chinese
+   characters a line at most is comfortable; the old widths (768, 960, the whole grid) gave 41, 56 and more. */
+#post-stage { --measure: 680px; }
+:root[data-pw="narrow"] #post-stage { --measure: 578px; }
+:root[data-pw="wide"] #post-stage { --measure: 884px; }
+#post-stage .grid { max-width: calc(var(--measure) + 2 * 34px); margin-inline: auto; }
 #post-stage .post-body .prose { max-width: none; }
 @media (min-width: 601px) { #post-stage .grid > .t { padding-left: 34px; padding-right: 34px; } }
 
@@ -906,19 +952,25 @@ a.post-card:hover .post-title { color: var(--acc-t); }
 .related-work .li b { flex: 1; }
 .related-work .li svg { width: 18px; height: 18px; flex: none; color: var(--mute); }
 .adr-card { gap: 12px; }
-.adr-card dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px 20px; font-size: 14.5px; line-height: 1.65; }
+/* spacing in em (WCAG 1.4.12: grows with the type and with a reader's own spacing): rows of the card 1em apart, paragraphs inside a field .7em,
+   options .7em with a small gap between an option's name and its trade-offs */
+.adr-card dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 1em 20px; font-size: 14.5px; line-height: 1.65; }
 .adr-card dt { color: var(--mute); font-weight: 600; }
 .adr-card dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
-.adr-options, .adr-evidence { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; }
+.adr-options, .adr-evidence { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: .7em; }
+.adr-evidence { gap: .4em; }
 .adr-options li > b { display: block; }
-.adr-decision { display: block; font-weight: 700; padding: 10px 14px; border-radius: var(--r-sm); background: var(--soft); }
+.adr-options li > b + * { margin-top: .2em; }
+/* the decision: the grey card stays, the text is in the normal weight; only its first sentence (one paragraph) or first line ("\n") is a little stronger */
+.adr-decision { display: block; margin: 0; padding: .75em 1em; border-radius: var(--r-sm); background: var(--soft); font-weight: 400; }
+.adr-lead, .adr-decision.adr-lines > .adr-line:first-child { font-weight: 600; }
 .adr-evidence a { color: var(--acc-t); text-decoration: underline; text-underline-offset: 3px; }
-/* an ADR field written with "\n" (core/posts.js adrLines): one paragraph per line, a leading "好處：" / "Costs:" label bold at the start of its line */
-.adr-lines { display: flex; flex-direction: column; gap: 8px; }
+/* an ADR field written with "\n" (core/posts.js adrLines): one paragraph (<p>) per line, a leading "好處：" / "Costs:" label bold at the start of its line */
+.adr-lines { display: flex; flex-direction: column; gap: .7em; }
 .adr-line { margin: 0; }
 .adr-label { display: inline; margin-inline-end: .6em; font-weight: 700; color: var(--ink); }   /* inline: the text runs on after the label to the full width, no early line break */
-.adr-options .adr-lines { gap: 4px; }
-@media (max-width: 600px) { .adr-card dl { grid-template-columns: 1fr; gap: 2px; } .adr-card dd + dt { margin-top: 10px; } .research-card { padding: 18px; } }
+.adr-options .adr-lines { gap: .4em; }
+@media (max-width: 600px) { .adr-card dl { grid-template-columns: 1fr; gap: .15em; } .adr-card dd + dt { margin-top: .8em; } .research-card { padding: 18px; } }
 /* a topic */
 .path-list { list-style: none; margin: 0; padding: 0; counter-reset: step; display: flex; flex-direction: column; }
 .path-list li { counter-increment: step; display: flex; gap: 14px; align-items: flex-start; }
@@ -1030,13 +1082,15 @@ a.log-page:hover { color: var(--ink); }
 .post-hash { font-size: 11px; opacity: .28; user-select: all; transition: opacity .15s; }
 .post-hash:hover { opacity: .75; }
 #post-stage .post-head h1 { text-wrap: balance; }   /* long titles break evenly instead of leaving one character on the second line */
-/* trial: a width switch on the post page (narrow 768 / medium 960 / wide = the whole 1200 grid), so the owner can feel the widths; remove once chosen */
-:root[data-pw="mid"] #post-stage .grid { max-width: 960px; }
-:root[data-pw="wide"] #post-stage .grid { max-width: none; }
-.pw-toggle { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 999px; background: var(--tile); box-shadow: var(--shadow); font-size: 12.5px; }
-.pw-toggle .k { padding: 0 8px 0 6px; color: var(--mute); }
-.pw-toggle button { border: 0; background: none; padding: 6px 11px; border-radius: 999px; color: var(--mute); font: inherit; font-weight: 600; cursor: pointer; }
+/* the reading-width switch on a post (layout/post.js; the widths are #post-stage --measure above): a narrow upright stack in the bottom right
+   corner, so it sits in the margin beside the column rather than over the text; the chosen width is filled in. Hidden at 900px and less,
+   where the screen is narrower than the columns anyway */
+.pw-toggle { position: fixed; right: 14px; bottom: 16px; z-index: 50; display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 6px 5px 5px; border-radius: 16px; background: var(--tile); box-shadow: 0 0 0 1px var(--line), var(--shadow); font-size: 12.5px; line-height: 1.2; text-align: center; }
+.pw-toggle .k { padding: 1px 4px 4px; font-size: 11px; color: var(--mute); }
+.pw-toggle button { min-width: 40px; border: 0; background: none; padding: 7px 8px; border-radius: 10px; color: var(--mute); font: inherit; font-weight: 600; cursor: pointer; }
+.pw-toggle button:hover { background: var(--soft); color: var(--ink); }
 .pw-toggle button[aria-pressed="true"] { background: var(--inv); color: var(--on-inv); }
+.pw-toggle button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 @media (max-width: 900px) { .pw-toggle { display: none; } }
 /* developer mode (mountDevBanner in chapters.js): a small fixed pill, bottom left, on every page while the viewer is a developer */
 .dev-banner { position: fixed; left: 16px; bottom: 16px; z-index: 55; display: flex; align-items: center; gap: 8px; padding: 5px 5px 5px 12px; border-radius: 999px; background: var(--inv); color: var(--on-inv); box-shadow: var(--shadow-up); font: 600 12.5px/1 var(--sans); }

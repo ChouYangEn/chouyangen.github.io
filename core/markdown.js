@@ -235,7 +235,8 @@ export const headings = blocks => blocks.flatMap(b => b.type === 'heading' ? [pl
  * 區塊 → 元素陣列。h 是 core 的 el()；link(url) 回傳 <a> 的屬性（例如 linkAttrs），image(url) 回傳完整網址，
  * post(id) 回傳另一篇文章的網址（正文裡寫 [文字](post:<id>)；沒給就只留文字）。
  * 網址不安全的連結只留文字、不安全的圖片只留說明文字。正文的 # 與 ## 都畫成 <h2>（頁面的 <h1> 是文章標題）。
- * class：.md-table（表格外面一層，窄的時候可以左右捲）、.md-code（<pre>）、程式碼語言在 data-lang；
+ * class：.md-table（表格外面一層，窄的時候可以左右捲；data-cols＝欄數，每個 <td> 的 data-label＝那一欄表頭的純文字）、
+ * .md-code（<pre>）、程式碼語言在 data-lang；
  * 認得的語言（core/highlight.js）程式碼切成 <span class="tok-<kind>">，不上色的部分是純文字。
  */
 export function renderMarkdown(blocks, { h, link = url => ({ href: url }), image = url => url, post = null } = {}) {
@@ -267,8 +268,11 @@ export function renderMarkdown(blocks, { h, link = url => ({ href: url }), image
       case 'quote': return h('blockquote', {}, block(b.children));
       case 'list': return h(b.ordered ? 'ol' : 'ul', { start: b.ordered && b.start !== 1 ? String(b.start) : null }, b.items.map(item => h('li', {}, tight(item))));
       case 'table': {
-        const cell = (tag, k) => (c, i) => h(tag, { style: b.align[i] ? `text-align:${b.align[i]}` : null, scope: tag === 'th' ? 'col' : null }, inline(c));
-        return h('div', { class: 'md-table' }, h('table', {},
+        // data-cols on the wrapper, and on each body cell data-label (its column's heading as plain text), let the layout draw a two-column
+        // table as one small card per row on a phone (.md-table[data-cols="2"] in layout/chapters.css); the markup stays a normal table
+        const label = i => (b.head[i] ? plainText(b.head[i]).trim() : '') || null;
+        const cell = tag => (c, i) => h(tag, { style: b.align[i] ? `text-align:${b.align[i]}` : null, scope: tag === 'th' ? 'col' : null, 'data-label': tag === 'td' ? label(i) : null }, inline(c));
+        return h('div', { class: 'md-table', 'data-cols': String(b.head.length) }, h('table', {},
           h('thead', {}, h('tr', {}, b.head.map(cell('th')))),
           b.rows.length ? h('tbody', {}, b.rows.map(r => h('tr', {}, r.map(cell('td'))))) : null));
       }

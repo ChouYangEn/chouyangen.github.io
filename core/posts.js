@@ -151,6 +151,18 @@ export function adrLines(text) {
 }
 
 /**
+ * ADR「決定」一整段（沒有「\n」）的第一句（2026-12-16）：卡片把第一句稍微強調、其餘照一般字重，不再整段粗體。
+ * 第一句到第一個「。！？」為止（連同緊跟的右引號、右括號；英文是後面接空白的「. ! ?」，所以 0.5 的點不算）；
+ * 回傳 { lead, rest }，rest 含原本句子之間的空白。
+ * 只有一句、第一句超過 80 字（強調一大塊等於沒強調）、或不是字串 → null，整段照一般字重。
+ */
+export function adrLead(text) {
+  if (typeof text !== 'string') return null;
+  const m = text.trim().match(/^(.+?(?:[。！？][」』）"”]*|[.!?]["”)]*(?=\s)))(\s*\S[\s\S]*)$/);
+  return m && m[1].length <= 80 ? { lead: m[1], rest: m[2] } : null;
+}
+
+/**
  * 篩選：{ topic, kind, status: 'published'|'planned', year, sample: false（拿掉範例）, project: 作品代號（refs.projects 有它）}；沒給的條件不篩。
  */
 export function filterPosts(posts, { topic, kind, status, year, sample, project } = {}) {

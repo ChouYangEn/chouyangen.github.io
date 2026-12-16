@@ -2,7 +2,7 @@
 // Pages import these names from layout/chapters.js as before; see docs/handoff/20261214-architecture-refactor.md.
 import { el, linkAttrs } from '../../core/site.js';
 import { epLabel } from '../../core/columns.js';
-import { adrLines } from '../../core/posts.js';
+import { adrLines, adrLead } from '../../core/posts.js';
 import { copy } from './copy.js';
 import { isVisited, seriesColor, extra, icons, iconBox } from './marks.js';
 
@@ -84,6 +84,18 @@ function adrText(site, value, tag = 'span', cls = '') {
     l.label && el('b', { class: 'adr-label' }, l.label), l.text && el('span', {}, l.text))));
 }
 
+/**
+ * The decision, on its grey card: no longer one bold block. Written with "\n" it is one paragraph per line (adrText) and the first line is a
+ * little stronger (.adr-decision > .adr-line:first-child); one paragraph without "\n" gets its first sentence a little stronger
+ * (core/posts.js adrLead) and the rest in the normal weight.
+ */
+function adrDecision(site, value) {
+  const text = site.t(value);
+  if (adrLines(text)) return adrText(site, value, 'span', 'adr-decision');
+  const split = adrLead(text);
+  return el('p', { class: 'adr-decision' }, split ? [el('strong', { class: 'adr-lead' }, split.lead), split.rest] : text);
+}
+
 /** The ADR summary card shown before a research post's text: context, options with their trade-offs, decision, consequences, evidence. */
 export function adrCard(site, adr) {
   const t = k => site.t(k);
@@ -93,7 +105,7 @@ export function adrCard(site, adr) {
     el('dl', {},
       row('adrContext', adrText(site, adr.context)),
       row('adrOptions', el('ol', { class: 'adr-options' }, adr.options.map(o => el('li', {}, el('b', {}, t(o.name)), o.tradeoff && adrText(site, o.tradeoff, 'span', 'p'))))),
-      row('adrDecision', adrText(site, adr.decision, 'span', 'adr-decision')),
+      row('adrDecision', adrDecision(site, adr.decision)),
       row('adrConsequences', adrText(site, adr.consequences)),
       adr.evidence.length ? row('adrEvidence', el('ul', { class: 'adr-evidence' }, adr.evidence.map(x => el('li', {},
         x.url ? el('a', linkAttrs(site, x.url), t(x.label), /^https?:/.test(x.url) && el('span', { class: 'ext-mark' })) : t(x.label))))) : null));
