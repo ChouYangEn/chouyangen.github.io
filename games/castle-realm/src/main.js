@@ -274,7 +274,6 @@ function render(dt, now) {
     else if (f.k === 'dust') decal(f.x + f.vx * f.t, f.y + f.t * 0.8, f.z + f.vz * f.t, f.s * (0.6 + k), 0.98, 0.94, 0.9, (1 - k) * 0.7, 5);
     else if (f.k === 'warn') decal(f.x, 0.07, f.z, f.r, 1, 0.3, 0.36, 0.2 + 0.4 * k, 0);
   }
-  if (boxSel && boxSel.on) { /* drawn with the DOM */ }
   if (dec.n) {
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     gl.useProgram(progDec.p); gl.uniformMatrix4fv(progDec.u.uVP, false, VP); gl.uniform3fv(progDec.u.uR, camS); gl.uniform3fv(progDec.u.uU, camU);
@@ -631,7 +630,7 @@ function command(px, py) {
 // ---------- input: pointer ----------
 let lastPointer = COARSE ? 'touch' : 'mouse';
 const ptrs = new Map();
-let drag = null, pinch = null, boxSel = null, lastTap = { t: 0, x: 0, y: 0 }, mouse = { x: -1, y: -1, in: false };
+let drag = null, pinch = null, lastTap = { t: 0, x: 0, y: 0 }, mouse = { x: -1, y: -1, in: false };
 const boxEl = $('#box');
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('pointerdown', e => {
@@ -861,7 +860,7 @@ function startGame(seed) {
   G = S.newGame(seed); honest = !DEBUG;
   afterLoad();
   lookAtPoint(G.map.start[0] + 0.5, G.map.start[1] + 0.5); cam.x = cam.tx; cam.z = cam.tz; cam.td = cam.d = homeZoom();
-  // the first workers start on the nearest trees, so something is happening right away
+  // the five workers start picked, so the first right-click (or tap) on a tree already does something
   selectUnits(G.units.filter(u => u.kind === 'worker'));
   let seen = false; try { seen = localStorage.getItem('castlerealm.help') === '1'; } catch { }
   if (!seen) openHelp();
