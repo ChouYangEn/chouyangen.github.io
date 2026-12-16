@@ -135,7 +135,7 @@
   .go.ghost { background: #fff; color: var(--ink); box-shadow: 0 5px 0 rgba(71,57,90,.25); }
   .go[disabled] { opacity: .45; cursor: default; }
   .langbtn { position: absolute; right: 14px; top: 14px; }
-  body.menu .gs-mini { display: none !important; }   /* the side scoreboard would sit on the recipe book; the ⋯ menu still opens it */
+  body.menu .gs-mini { display: none !important; }   /* the side scoreboard would sit on the recipe book and the customer's speech bubble; the end card and the ⋯ menu still open it */
   /* recipe book: chapters that open with stars */
   #book .card { max-width: 1010px; text-align: left; padding: 18px 20px 14px; }
   #book .head { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; padding-right: 54px; }
@@ -169,6 +169,7 @@
   .rc.locked svg { filter: grayscale(1) opacity(.3); } .rc.locked b { opacity: .5; } .rc.locked .st { opacity: .5; }
   .rc.course { background: linear-gradient(160deg, #fff8dd, #ffe9a8); }
   .rc .ribbon { position: absolute; right: -4px; top: 5px; background: var(--coral); color: #fff; font-size: 10.5px; font-weight: 900; padding: 2px 7px; border-radius: 8px 0 0 8px; box-shadow: 0 2px 0 rgba(71,57,90,.2); }
+  .rc .need { position: absolute; right: 4px; top: 4px; display: inline-flex; align-items: center; gap: 3px; background: #fff; border-radius: 999px; padding: 2px 7px; font-size: 11px; font-weight: 900; } .rc .need svg { width: 11px; height: 11px; filter: none; }
   .rc .dot { position: absolute; left: 6px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--leaf); box-shadow: 0 0 0 2px #fff; }
   /* recipe card: numbers and icons first, the reasons behind "why?" */
   #detail .card { max-width: 560px; text-align: left; padding: 18px 20px 16px; }
@@ -246,19 +247,22 @@
     #meter { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 76px); }
     .pill { font-size: 13px; padding: 5px 11px; } .rbtn { height: 34px; min-width: 34px; font-size: 13px; padding: 0 9px; }
     #banner { font-size: 12.5px; padding: 5px 12px; top: calc(max(8px, env(safe-area-inset-top)) + 42px); }
-    .logo { font-size: 26px; } #book .card { padding: 10px 14px 8px; } #chapters { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 7px 9px; margin: 7px 0 4px; } .chap { padding: 5px 7px 7px; } .chap h3 { margin-bottom: 4px; }
+    .logo { font-size: 26px; } #book .card { padding: 10px 54px 8px 14px; } #book .head { padding-right: 46px; } #book .langbtn { right: 56px; top: 8px; } #chapters { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 7px 9px; margin: 7px 0 4px; } .chap { padding: 5px 7px 7px; } .chap h3 { margin-bottom: 4px; }
     .rc svg { height: 34px; } .rc b { font-size: 12px; min-height: 1.3em; } .howto { display: none; }
     #detail .card { max-width: 680px; padding: 12px 16px; } .dtop svg { width: 80px; height: 47px; } #detail h2 { font-size: 20px; } .chips { margin: 7px 0 6px; } .strip { grid-template-columns: 1fr 1fr 1fr; } .btnrow { margin-top: 9px; }
     #grade .card { padding: 10px 14px; max-width: 460px; } #gSay { margin: 5px 0; padding: 5px 10px; font-size: 13px; } .stars { font-size: 24px; } #gScore { font-size: 24px; } #gRows { grid-template-columns: 1fr 1fr; gap: 3px 12px; } #gTips { margin-top: 5px; padding: 5px 10px; } #grade .btnrow { margin-top: 6px; }
     .go { font-size: 15px; padding: 10px 18px; }
   }
   @media (max-width: 560px) {
-    #hud .hideS { display: none; } .logo { font-size: 30px; } #book .card { padding: 14px 12px 12px; } .overlay { padding: 8px; } .chap .grid { gap: 6px; }
+    #book .langbtn { right: 56px; } #book .head { padding-right: 96px; }
+    .act { min-width: 66px; height: 62px; padding: 6px 4px 5px; font-size: 11.5px; border-radius: 15px; } .act svg { width: 26px; height: 26px; } #acts { gap: 6px; max-width: calc(100vw - 160px); }
+    #hud .hideS { display: none; } #hud { gap: 5px; left: 8px; right: 8px; } #hud .pill { padding: 6px 10px; font-size: 14px; } #hud.timing #clockPill { display: none; } #ffBtn { padding: 0 8px; }
+    .logo { font-size: 30px; } #book .card { padding: 14px 12px 12px; } .overlay { padding: 8px; } .chap .grid { gap: 6px; }
     #detail .card { padding: 16px 14px 14px; } .strip { grid-template-columns: 1fr; } .dtop svg { width: 92px; height: 54px; } #detail h2 { font-size: 21px; }
     #grade { justify-content: center; } #grade .card { margin: auto; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .act, .rc, .pill.bump, .act.want, #dialBox.want, #arrow svg, .stars .on, .cr .bar i, .act.new { transition: none !important; animation: none !important; }
+    .act, .rc, .pill.bump, .act.want, #dialBox.want, #arrow svg, .stars .on, .cr .bar i, .act.new, .chap.fresh, .starbar .sbar i { transition: none !important; animation: none !important; }
     .float { animation-duration: .01s; }
   }
 </style>
@@ -270,7 +274,7 @@
   <div class="pill" id="clockPill"><small data-i="clock"></small><span id="clock">0:00</span></div>
   <div class="pill" id="timerPill"><small id="timerLbl"></small><span id="timer">0:00</span><small id="timerGoal"></small></div>
   <div class="spacer"></div>
-  <button class="rbtn" id="ffBtn" title="F"></button>
+  <button class="rbtn" id="ffBtn" title="F" aria-label="Fast-forward"></button>
   <button class="rbtn hideS" id="langHud" aria-label="中文 / English">EN</button>
   <button class="rbtn" id="mute" aria-label="Sound on / off" title="M">&#9835;</button>
   <button class="rbtn" id="pauseBtn" aria-label="Pause" title="P">II</button>
@@ -364,7 +368,7 @@
 // is in kitchen.js and dishes-*.js, which node can import and test.
 import { T, L, clamp, sat, lerp, mix3, P, P_BOWL, P_PAN, P_POT, ACT, setFx, newKitchen, browned, yolkOf, yolkCol, waterCol, kindOf, CRACK_OK,
   press as kPress, release as kRelease, tick as kTick, markSteps, curStep as kCurStep, hintOf, gradeOf, courseResult, botStep,
-  CHAPTERS, COURSE_ID, COURSE_DISHES, COURSE_NEED, DISH_IDS, MAX_STARS, needOf, newProgress, cleanProgress, migrateOld, starsOf as pStars, totalStars as pTotal, isOpen, recordResult } from './kitchen.js';
+  CHAPTERS, COURSE_ID, COURSE_DISHES, DISH_IDS, MAX_STARS, needOf, newProgress, cleanProgress, migrateOld, starsOf as pStars, totalStars as pTotal, isOpen, recordResult } from './kitchen.js';
 import { CLASSIC } from './dishes-classic.js';
 import { NEW } from './dishes-new.js';
 import { loadSave, writeSave } from '../shared/save.js';
@@ -382,20 +386,20 @@ if (COARSE) document.body.classList.add('touch');
 // ---------- words (zh / en); recipe text lives with each recipe as { zh, en } pairs ----------
 const WORDS = {
   zh: {
-    logo: '蛋蛋<span>小廚房</span>', sub: '一個有點傻、但真的會教你煮蛋的小遊戲。選一道菜開始吧！',
+    logo: '蛋蛋<span>小廚房</span>',
     keysDesk: '<b>點</b>按鈕或廚房裡的東西 · 長按 = 倒、打、攪 · <b>1–9</b> 動作 · <b>空白鍵</b> 下一步提示的動作 · <b>↑ ↓</b> 火力 · <b>F</b> 快轉 · <b>P</b> 暫停 · <b>M</b> 聲音',
     keysTouch: '點按鈕或廚房裡的東西 · 長按 = 倒、打、攪 · 右下角轉火力 · ⏩ 快轉',
-    clock: '廚房時間', timerEgg: '計時', heat: '火力', senses: '廚師的感覺', ingredients: '材料', method: '做法',
+    clock: '廚房時間', timerEgg: '計時', heat: '火力', senses: '廚師的感覺',
     cookGuided: '開始煮', cookChef: '主廚 ×1.2', chefLocked: '先拿到 1★ 就能用主廚模式（沒有提示，分數 ×1.2）',
     chefNote: '主廚模式：沒有提示和儀表，分數 ×1.2',
     why: '為什麼？', howTo: '怎麼玩？', nextDish: '下一道 →', perfect: '完美！試試主廚模式（×1.2）', perfectChef: '完美！', chefStart: '主廚模式：沒有提示', guidedStart: '跟著發光的按鈕做',
     courseNote: '主廚模式：沒有提示，分數 ×1.2', courseLocked: '三道菜都拿過 ★ 才能用主廚模式', noseNoSteam: '水不滾了，沒有蒸氣',
     guided: '教學', chef: '主廚', paused: '休息一下', resume: '繼續', restart: '重新開始', toBook: '食譜書', again: '再煮一次',
     needStars: '要先拿到 ★ {n}', special: '今日特餐', best: '最佳 {s}',
-    off: '關', low: '小火', mid: '中火', high: '大火', ff: '⏩ 快轉', ffOn: '⏩ ×{n}', recipeBtn: '食譜', stepOf: '步驟 {a}/{b}',
+    off: '關', low: '小火', mid: '中火', high: '大火', ff: '⏩ 快轉', ffOn: '⏩ ×{n}', recipeBtn: '食譜',
     allDone: '全部完成！盛盤上菜吧', judge: '{name} 評分', score: '分', nextTime: '下次', burntOut: '燒焦了！', smokeAlarm: '冒黑煙了！快關火！',
-    crackHold: '按住蓄力，放開敲蛋', crackSoft: '太輕了，再敲一次', crackOk: '漂亮！一刀兩斷', crackHard: '太用力！蛋殼掉進去了',
-    crackMeter: '力道', fishHint: '用大一點的蛋殼去撈，最好撈', shellLeft: '碗裡還有 {n} 片蛋殼',
+    crackSoft: '太輕了，再敲一次', crackOk: '漂亮！一刀兩斷', crackHard: '太用力！蛋殼掉進去了',
+    crackMeter: '力道', fishHint: '用大一點的蛋殼去撈，最好撈',
     pT: '鍋溫', wT: '水溫', under: '底部', whites: '蛋白', yolk: '蛋黃', set: '凝固', egg: '蛋', tomato: '番茄', sauce: '醬汁', honey: '蜂窩風險',
     core: '蛋黃中心', cracks: '裂紋', flavor: '入味', firm: '蛋白硬度', beaten: '打勻',
     noseCold: '鍋子還冷冷的', noseWarm: '鍋子溫溫的', noseShimmer: '油面發亮，可以下鍋了', noseSmoke: '冒煙了！太燙！', noseSizzle: '滋滋滋～好香',
@@ -404,25 +408,24 @@ const WORDS = {
     crit_done: '熟度', crit_colour: '色澤', crit_texture: '口感', crit_season: '調味', crit_clean: '乾淨', crit_method: '步驟', crit_marble: '花紋',
     s3: '{s}太好吃了，再來一盤！', s3b: '這是餐廳等級！我要跟大家說！', s2: '好吃！差一點點就完美了。', s1: '嗯……可以吃。再練習一下吧。',
     s0burnt: '咳咳！這是……木炭嗎？', s0raw: '它……還在抖耶？蛋是生的啦！', s0: '呃，我先喝口水。',
-    newBest: '新紀錄！', unlocked: '解鎖：{r}', points: '{n} 分', chefBonus: '主廚模式 ×1.2',
-    ruinedBurnt: '燒焦了', ruinedRaw: '沒熟',
-    soakQ: '要泡多久？', taste: '試吃中…',
+    newBest: '新紀錄！', unlocked: '解鎖：{r}',
+    taste: '試吃中…',
   },
   en: {
-    logo: 'EGG <span>KITCHEN</span>', sub: 'A slightly silly little game that really teaches you to cook eggs. Pick a dish to start!',
+    logo: 'EGG <span>KITCHEN</span>',
     keysDesk: '<b>Click</b> the buttons or things in the kitchen · hold = pour, beat, stir · <b>1–9</b> actions · <b>Space</b> the hinted action · <b>↑ ↓</b> heat · <b>F</b> fast-forward · <b>P</b> pause · <b>M</b> sound',
     keysTouch: 'Tap the buttons or things in the kitchen · hold = pour, beat, stir · turn the heat at the bottom right · ⏩ fast-forward',
-    clock: 'Kitchen time', timerEgg: 'Timer', heat: 'Heat', senses: 'Cook’s senses', ingredients: 'Ingredients', method: 'Method',
+    clock: 'Kitchen time', timerEgg: 'Timer', heat: 'Heat', senses: 'Cook’s senses',
     cookGuided: 'Cook', cookChef: 'Chef ×1.2', chefLocked: 'Earn 1★ here to open chef mode (no hints, score ×1.2)',
     chefNote: 'Chef mode: no hints, no gauges, score ×1.2',
     why: 'Why?', howTo: 'How to play', nextDish: 'Next dish →', perfect: 'Perfect! Try chef mode (×1.2)', perfectChef: 'Perfect!', chefStart: 'Chef mode: no hints', guidedStart: 'Follow the glowing button',
     courseNote: 'Chef mode: no hints, score ×1.2', courseLocked: 'Chef mode opens once all three dishes have a ★', noseNoSteam: 'The water stopped bubbling: no steam',
     guided: 'guided', chef: 'chef', paused: 'Taking a break', resume: 'Resume', restart: 'Start over', toBook: 'Recipe book', again: 'Cook again',
     needStars: 'needs ★ {n}', special: 'Today’s special', best: 'best {s}',
-    off: 'Off', low: 'Low', mid: 'Medium', high: 'High', ff: '⏩ Fast', ffOn: '⏩ ×{n}', recipeBtn: 'Recipe', stepOf: 'Step {a}/{b}',
+    off: 'Off', low: 'Low', mid: 'Medium', high: 'High', ff: '⏩ Fast', ffOn: '⏩ ×{n}', recipeBtn: 'Recipe',
     allDone: 'All done! Plate it up', judge: '{name} says', score: 'pts', nextTime: 'Next time', burntOut: 'Burnt!', smokeAlarm: 'Black smoke! Heat off, quick!',
-    crackHold: 'Hold to wind up, let go to crack', crackSoft: 'Too gentle, tap again', crackOk: 'Clean crack!', crackHard: 'Too hard! Shell fell in',
-    crackMeter: 'Force', fishHint: 'Scoop with a bigger piece of shell: it slices right through', shellLeft: '{n} bits of shell in the bowl',
+    crackSoft: 'Too gentle, tap again', crackOk: 'Clean crack!', crackHard: 'Too hard! Shell fell in',
+    crackMeter: 'Force', fishHint: 'Scoop with a bigger piece of shell: it slices right through',
     pT: 'Pan', wT: 'Water', under: 'Underside', whites: 'Whites', yolk: 'Yolk', set: 'Set', egg: 'Egg', tomato: 'Tomato', sauce: 'Sauce', honey: 'Honeycomb risk',
     core: 'Yolk core', cracks: 'Cracks', flavor: 'Flavour', firm: 'White firmness', beaten: 'Beaten',
     noseCold: 'The pan is still cold', noseWarm: 'The pan is warming up', noseShimmer: 'The oil shimmers: ready', noseSmoke: 'Smoking! Too hot!', noseSizzle: 'Sizzle sizzle, smells good',
@@ -431,9 +434,8 @@ const WORDS = {
     crit_done: 'Doneness', crit_colour: 'Colour', crit_texture: 'Texture', crit_season: 'Seasoning', crit_clean: 'Clean', crit_method: 'Method', crit_marble: 'Marbling',
     s3: '{s} Delicious, I’d like another!', s3b: 'Restaurant level! I’m telling everyone!', s2: 'Tasty! Just a smidge from perfect.', s1: 'Mm… edible. Let’s practise a bit more.',
     s0burnt: '*cough cough* Is this… charcoal?', s0raw: 'Is it… still wobbling? It’s raw!', s0: 'Er… I’ll just have some water.',
-    newBest: 'New best!', unlocked: 'Unlocked: {r}', points: '{n} pts', chefBonus: 'chef mode ×1.2',
-    ruinedBurnt: 'burnt', ruinedRaw: 'raw',
-    soakQ: 'Soak for how long?', taste: 'Tasting…',
+    newBest: 'New best!', unlocked: 'Unlocked: {r}',
+    taste: 'Tasting…',
   },
 };
 function initialLang() {
@@ -929,12 +931,12 @@ function buildModels() {
   meshes.sesame = new Geo().cyl(0, 0, 0, 0.8, 0.24, 0.24, 10, [0.72, 0.46, 0.18]).cyl(0, 0, 0.8, 1.1, 0.24, 0.08, 10, [0.72, 0.46, 0.18]).cyl(0, 0, 1.1, 1.26, 0.1, 0.1, 8, C.gold).cyl(0, 0, 0.25, 0.55, 0.245, 0.245, 10, [1.0, 0.92, 0.7], 0, false).mesh();
   { const q = new Geo(); seedR = 31;                                                  // a mound of rice: a low dome of grains (slot 0) with bits of egg (slot 1)
     q.ball(0, 0, 0, 1.0, 0.5, 1.0, S0, { hi: true, jit: 0.1, cj: 0.03, ymin: 0 });
-    for (let k = 0; k < 46; k++) { const a = R() * TAU, r = Math.sqrt(R()) * 0.95, h = Math.sqrt(Math.max(0, 1 - r * r)) * 0.5, yaw = R() * TAU, egg = k % 4 === 0;
-      const x = Math.cos(a) * r, z = Math.sin(a) * r, l = egg ? 0.13 : 0.1, w = egg ? 0.1 : 0.035, ca = Math.cos(yaw), sa = Math.sin(yaw);
+    for (let k = 0; k < 110; k++) { const a = R() * TAU, r = Math.sqrt(R()) * 0.95, h = Math.sqrt(Math.max(0, 1 - r * r)) * 0.5, yaw = R() * TAU, egg = k % 6 === 0;
+      const x = Math.cos(a) * r, z = Math.sin(a) * r, l = egg ? 0.1 : 0.075, w = egg ? 0.075 : 0.028, ca = Math.cos(yaw), sa = Math.sin(yaw);
       q.quad([x - ca * l - sa * w, h + 0.03, z - sa * l + ca * w], [x + ca * l - sa * w, h + 0.05, z + sa * l + ca * w], [x + ca * l + sa * w, h + 0.05, z + sa * l - ca * w], [x - ca * l + sa * w, h + 0.03, z - sa * l - ca * w], egg ? S1 : S2); }
     meshes.rice = q.mesh(); }
   { const q = new Geo(); seedR = 41;                                                  // chopped dried radish: a scatter of little dice
-    for (let k = 0; k < 26; k++) { const a = R() * TAU, r = Math.sqrt(R()) * 0.8, x = Math.cos(a) * r, z = Math.sin(a) * r, s = 0.07 + R() * 0.05; q.box(x - s, 0, z - s, x + s, s * 1.3, z + s, k % 3 ? S0 : S1); }
+    for (let k = 0; k < 38; k++) { const a = R() * TAU, r = Math.sqrt(R()) * 0.85, x = Math.cos(a) * r, z = Math.sin(a) * r, s = 0.045 + R() * 0.035; q.box(x - s, 0, z - s, x + s, s * 1.3, z + s, k % 3 ? S0 : S1); }
     meshes.radish = q.mesh(); }
   { const q = new Geo(), N = 24, rw = a => 1.0 + 0.05 * Math.sin(3 * a + 1) + 0.04 * Math.sin(5 * a);   // a thick round omelette: top (slot 0), rim (1), underside (2)
     for (let k = 0; k < N; k++) { const a = k / N * TAU, b = (k + 1) / N * TAU, ra = rw(a), rb = rw(b);
@@ -1134,7 +1136,6 @@ let clock = 0;                      // real seconds, for animation
 const ROOM = 22;
 
 // ---------- how each dish is drawn (its steps, model and grading are in dishes-*.js) ----------
-const above = (p, h = 1.6) => [p[0], p[1] + h, p[2]];
 const VIEWS = {};
 VIEWS.fried = {
   draw(k) {
@@ -1298,7 +1299,8 @@ function drawButter(k) {
   const melt = sat((k.T - 32) / 55), p = P0(), col = browned([1.0, 0.88, 0.42], sat(k.bb) * 1.1);
   draw(meshes.disc, mat(M, p[0], p[1] + 0.045, p[2], 0, 0, 0, 0.25 + melt * 0.8, 1, 0.25 + melt * 0.8), [col], 0, null, 0.75);
   if (melt < 0.97) draw(meshes.butter, mat(M, p[0] + 0.1, p[1] + 0.04, p[2], 0.6, 0, 0, 1 - melt * 0.7, 1 - melt, 1 - melt * 0.7), []);
-  if (k.T > 95 && !RM && Math.random() < 0.25) decal(p[0] + (Math.random() - 0.5) * 1.2, p[1] + 0.07, p[2] + (Math.random() - 0.5) * 1.1, 0.05, 1, 1, 0.9, 0.7, 1, 0.3);
+  // the foam is the cook's thermometer: lively around 100–120 °C, dying down as the water leaves (time for the eggs), gone once it browns
+  if (k.T > 95 && !RM && Math.random() < 0.3 * sat((132 - k.T) / 14)) decal(p[0] + (Math.random() - 0.5) * 1.2, p[1] + 0.07, p[2] + (Math.random() - 0.5) * 1.1, 0.05, 1, 1, 0.9, 0.7, 1, 0.3);
 }
 VIEWS.scramble = {
   draw(k) {
@@ -1348,7 +1350,8 @@ VIEWS.tamago = {
   },
   plateDraw(k, x, y, z) {
     const n = k.sets.length, avgB = n ? k.bs.reduce((a, b) => a + b, 0) / n : 0, rb = Math.max(avgB, k.outerB), col = tamCol(rb, k.soyT), h = 0.5 + 0.17 * n;
-    for (let i = 0; i < 4; i++) draw(meshes.tslice, mat(M, x - 0.78 + i * 0.52, y + 0.1, z + 0.05, 0.5, 0, 0, 1, h, 0.75 + 0.1 * n), [col, mix3(col, [0.78, 0.5, 0.2], 0.55)], 4, [sat(rb * 1.4), 0, 0, 0]);
+    // three slices leaning back, cut faces (with their rings) toward the customer
+    for (let i = 0; i < 3; i++) draw(meshes.tslice, mat(M, x - 0.72 + i * 0.72, y + 0.12, z + 0.25 - Math.abs(i - 1) * 0.12, -Math.PI / 2 + (i - 1) * 0.22, 0, 0.5, 1.15, 0.62 + 0.1 * n, 0.8), [col, mix3(col, [0.72, 0.46, 0.18], 0.6)], 4, [sat(rb * 1.4), 0, 0, 0]);
   },
 };
 function drawPoached(k, x, y, z, s = 1) {
@@ -1436,7 +1439,7 @@ function drawCake(k, x, y, z, rot, s = 1) {
   const up = k.side ? cb(k.b[0]) : raw, down = k.side ? raw : cb(k.b[0]);        // side 0: first side is down; after the flip the browned first side faces up
   const puff = 0.75 + 0.1 * Math.min(3, k.pushes);
   draw(meshes.cake, mat(M, x, y, z, 0.3, rot, 0, s * 1.1, s * puff, s * 1.1), [up, mix3(cb(Math.max(...k.b) * 0.8), raw, 0.3), down], 4, [k.side ? sat(k.b[0] * 1.3) : 0, 0, 0, 0]);
-  draw(meshes.radish, mat(M, x, y + 0.3 * s * puff, z, 0.8, 0, 0, s * 1.05, 0.5, s * 1.05), [[0.78, 0.52, 0.2], [0.9, 0.66, 0.28]]);
+  draw(meshes.radish, mat(M, x, y + 0.27 * s * puff, z, 0.8, rot, 0, s * 1.0, 0.45, s * 1.0), [[0.74, 0.48, 0.18], [0.86, 0.6, 0.24]]);
 }
 VIEWS.caipu = {
   draw(k) {
@@ -1607,7 +1610,8 @@ function renderBook() {
       const r = id === COURSE_ID ? COURSE : BY_ID[id], ok = isOpen(prog, id) || r === special, st = starsOf(id), b = document.createElement('button');
       b.className = 'rc' + (ok ? '' : ' locked') + (id === COURSE_ID ? ' course' : ''); b.type = 'button'; b.dataset.id = id;
       b.innerHTML = `<svg viewBox="0 0 120 70" aria-hidden="true">${dishPic(id)}</svg><b>${L(r.name)}</b>${STAR3(st)}` +
-        (r === special ? `<span class="ribbon">${tr('special')}</span>` : '') + (ok && !prog.best[id] ? '<span class="dot"></span>' : '');
+        (r === special ? `<span class="ribbon">${tr('special')}</span>` : '') + (ok && !prog.best[id] ? '<span class="dot"></span>' : '') +
+        (!ok && open ? `<span class="need">${LOCK} ★ ${needOf(id)}</span>` : '');
       b.setAttribute('aria-label', `${L(r.name)} ${st}/3${ok ? '' : ' · ' + tr('needStars', { n: needOf(id) })}`);
       if (ok) b.addEventListener('click', () => { audio(); sfx.pop(ci); openDetail(r); });
       else b.addEventListener('click', () => { audio(); sfx.sad(); toast(tr('needStars', { n: needOf(id) }), 'bad'); });
@@ -1621,7 +1625,7 @@ function renderBook() {
 }
 let detailR = null;
 function openDetail(r) {
-  detailR = r; state = 'detail'; document.body.classList.add('menu');
+  detailR = r; state = 'detail';
   const isCourse = r === COURSE;
   $('#book').classList.remove('show'); $('#detail').classList.add('show');
   $('#dPic').innerHTML = dishPic(r.id);
@@ -1658,14 +1662,14 @@ function showBook() {
 }
 
 // ---------- cooking UI ----------
-const actsEl = $('#acts');
+const actsEl = $('#acts'), NARROW = matchMedia('(max-width: 560px)');
 let actKey = '', actList = [], lastStep = -1, gaugeT = 0, wantIds = [], heatBand = null, heatBandKey = '', botMem = {};
 function setCookUi(on) {
   for (const id of ['#hud', '#dialBox', '#acts']) $(id).classList.toggle('hide', !on);
   $('#panel').classList.toggle('hide', !on);
   $('#senses').classList.toggle('hide', !on || K?.chef);
   $('#banner').classList.toggle('on', on);
-  document.body.classList.toggle('menu', state === 'book' || state === 'detail');
+  document.body.classList.toggle('menu', !on);       // the side scoreboard only shows while cooking
   if (!on) { $('#meter').classList.remove('show'); $('#arrow').classList.remove('show'); $('#say').style.display = 'none'; document.body.classList.remove('panel'); }
 }
 // the full course: three dishes back to back, one score (their average) at the end
@@ -1736,7 +1740,8 @@ function updateUi(dt) {
       const a = ACT[id], on = r.on[id], b = document.createElement('button');
       b.className = 'act' + (a.main ? ' main' : '') + (old.has(id) ? '' : ' new'); b.type = 'button'; b.dataset.id = id;
       b.innerHTML = `<span class="k">${i + 1}</span>${svg(a.icon)}<span>${L(on.l || a.l)}</span><i class="fill"></i>`;
-      b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); press(id); if (K.held === id) ptrHeld = id; });
+      b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); press(id); if (K.held === id) { ptrHeld = id; ptrId = e.pointerId; } });
+      b.addEventListener('mousedown', e => e.preventDefault());       // a clicked button keeps no focus, so Space still does the glowing action
       for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => release(id));
       b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); e.stopPropagation(); press(id); } });
       b.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); release(id); } });
@@ -1772,6 +1777,7 @@ function updateUi(dt) {
   // the clocks
   $('#clock').textContent = K.t >= 3600 ? `${Math.floor(K.t / 3600)}:${fmt(K.t % 3600).padStart(5, '0')}` : fmt(K.t);
   const tp = $('#timerPill');
+  $('#hud').classList.toggle('timing', K.timer != null && !K.plated);       // a narrow screen shows the dish timer in place of the kitchen clock
   if (K.timer != null && !K.plated) {
     tp.classList.remove('hide');
     const el = (K.timerStop ?? K.t) - K.timer, goal = r.timerGoal(K);
@@ -1783,7 +1789,7 @@ function updateUi(dt) {
     if (goal && !K.chef && !K.dinged?.[goal] && el >= goal) { (K.dinged ||= {})[goal] = 1; sfx.ding(); ripple(P.burner[0], 2); if (K.ff) setFF(false); toast(T('叮！時間到', 'Ding! Time’s up'), 'good'); }
     if (goal && !K.chef && K.ff && el >= goal - 25 && el < goal) setFF(false);
   } else tp.classList.add('hide');
-  $('#ffBtn').textContent = K.ff ? tr('ffOn', { n: r.ff }) : tr('ff');
+  $('#ffBtn').textContent = NARROW.matches ? (K.ff ? `⏩×${r.ff}` : '⏩') : K.ff ? tr('ffOn', { n: r.ff }) : tr('ff');
   $('#ffBtn').classList.toggle('on', K.ff);
   // senses (guided only)
   gaugeT -= dt;
@@ -1843,8 +1849,9 @@ function press(id) {
   if (state === 'cook') updateUi(0);
 }
 // a pointer that started a hold may be lifted after its button was rebuilt: release on any pointerup
-let ptrHeld = null;
-for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { if (ptrHeld) { const id = ptrHeld; ptrHeld = null; release(id); } });
+// (only the finger that started it: a second finger may be turning the heat down meanwhile)
+let ptrHeld = null, ptrId = -1;
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (ptrHeld && e.pointerId === ptrId) { const id = ptrHeld; ptrHeld = null; release(id); } });
 function release(id) {
   if (ptrHeld === id) ptrHeld = null;
   if (!K || K.held !== id) return;
@@ -1864,11 +1871,17 @@ function afterRelease(id, on, res) {
     burst(ca.into[0], ca.into[1] + 0.6, ca.into[2], bits ? 8 : 3, [1, 0.95, 0.85, 1], 1.5, 5, 0.05);
   } else if (on.tool) toolOff(on.tool);
 }
+/** Drop whatever is held (pausing, serving). A wound-up crack is put back unbroken rather than swung at whatever power it had. */
+function letGo() {
+  if (!K?.held) return;
+  if (kindOf(K, K.held) === 'crack') { K.held = null; if (K.ca) { K.ca.phase = 'back'; K.ca.t0 = clock; } ptrHeld = null; canvasHold = null; updateUi(0); }
+  else release(K.held);
+}
 /** One frame of cooking: the held action works, the dish cooks, and the sounds of holding play. */
 function cookTick(dt) {
   const held = K.held, t0 = K.holdT;
   kTick(K, dt);
-  if (held && !K.held) { afterRelease(held, K.r.on[held], { kind: kindOf(K, held) }); if (K.ca?.phase === 'wind') K.ca = null; return; }   // the action left the bar while held
+  if (held && !K.held) { if (kindOf(K, held) === 'crack') K.ca = null; else afterRelease(held, K.r.on[held], { kind: 'hold' }); return; }   // the action left the bar while held
   if (!held) return;
   if (held === 'beat' && Math.floor(K.holdT * 6) !== Math.floor(t0 * 6)) sfx.whisk();
   if ((held === 'stir' || held === 'toss' || held === 'swirl') && Math.floor(K.holdT * 3) !== Math.floor(t0 * 3)) hiss(0.12, 1200, 0.08, 'bandpass', 1.5);
@@ -1883,7 +1896,7 @@ const TOOLS = {
   whisk: { mesh: 'whisk', home: [P.bowl[0] + 1.35, 0.05, P.bowl[2] + 0.8], lie: true }, spatulaS: { mesh: 'spatula', home: [P.burner[0] + 1.9, 0.33, P.burner[2] + 1.3], lie: true, flat: true },
   spoon: { mesh: 'spoon', home: [P.carton[0] + 1.4, 0.06, P.carton[2] + 0.4], lie: true },
   vinegar: { mesh: 'vinegar', home: P.vinegar, tilt: 2.0, liquid: [0.95, 0.97, 0.8] }, sesame: { mesh: 'sesame', home: P.sesame, tilt: 2.1, liquid: [0.8, 0.55, 0.2] },
-  spoonS: { mesh: 'spoon', home: [P.burner[0] + 1.9, 0.36, P.burner[2] + 1.35], lie: true },
+  spoonS: { mesh: 'spoon', home: [P.burner[0] + 2.6, 0.36, P.burner[2] + 1.45], lie: true },
 };
 function toolOn(name, to, dur) { const t = (K.tools[name] ||= { a: 0 }); t.on = true; t.to = to; t.until = clock + dur; }
 function toolOff(name) { const t = K.tools[name]; if (t) t.until = Math.min(t.until, clock + 0.15); }
@@ -1907,7 +1920,7 @@ function drawTools() {
     if (!K || !usesTool(name)) continue;
     const h = d.home;
     if (a < 0.01) {
-      if (d.lie) draw(meshes[d.mesh], mat(M, h[0], h[1], h[2], name === 'spatulaS' ? 0.5 : 0.9, 0, d.flat ? 0 : name === 'whisk' ? Math.PI / 2 : 0, name === 'spoonS' ? 1.5 : 0.9), []);
+      if (d.lie) draw(meshes[d.mesh], mat(M, h[0], h[1], h[2], name === 'spatulaS' ? 0.5 : 0.9, 0, d.flat ? 0 : name === 'whisk' ? Math.PI / 2 : 0, name === 'spoonS' ? 1.2 : 0.9), []);
       else draw(meshes[d.mesh], mat(M, h[0], h[1], h[2], 0, 0, 0), []);
       continue;
     }
@@ -2057,7 +2070,7 @@ function sceneFx(dt) {
   // warnings: smoke alarm and burnt-out end
   if (state === 'cook') {
     if (smoke > 0.6) { K.warn -= dt; if (K.warn <= 0) { K.warn = 2.2; sfx.alarm(); toast(tr('smokeAlarm'), 'bad', 1.6); if (K.ff) setFF(false); } }
-    if (K.burnt && !K.ended) { K.ended = true; toast(tr('burntOut'), 'bad', 2); setTimeout(() => { if (state === 'cook' && K) serve(K); }, 1300); }
+    if (K.burnt && !K.ended) { const k = K; k.ended = true; toast(tr('burntOut'), 'bad', 2); setTimeout(() => { if (state === 'cook' && K === k) serve(k); }, 1300); }
   }
   setLoop('sizzle', state === 'cook' || state === 'serve' ? (snd.sizzle || 0) : 0); setLoop('boil', state === 'cook' ? (snd.boil || 0) : 0); setLoop('steam', state === 'cook' ? (snd.steam || 0) : 0);
 }
@@ -2144,7 +2157,7 @@ function placeSay(dt) {
 let lastGrade = null;
 function serve(k) {
   if (state !== 'cook' || k !== K) return;
-  if (K.held) release(K.held);
+  letGo();
   K.plated = true; K.serveT = clock; K.heat = 0; setHeat(0); setFF(false);
   state = 'serve'; setCookUi(false); stopLoops();
   sfx.clink(); setTimeout(() => sfx.nom(), 700);
@@ -2232,19 +2245,19 @@ function actAt(px, py) {
   }
   return best;
 }
-let canvasHold = null;
+let canvasHold = null, canvasPtr = -1;
 canvas.addEventListener('pointerdown', e => {
   audio();
   const id = actAt(e.clientX, e.clientY);
-  if (id) { canvasHold = id; canvas.setPointerCapture?.(e.pointerId); press(id); }
+  if (id && !canvasHold) { canvasHold = id; canvasPtr = e.pointerId; canvas.setPointerCapture?.(e.pointerId); press(id); }
 });
-for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, () => { if (canvasHold) { release(canvasHold); canvasHold = null; } });
+for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, e => { if (canvasHold && e.pointerId === canvasPtr) { release(canvasHold); canvasHold = null; } });
 canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') canvas.style.cursor = actAt(e.clientX, e.clientY) ? 'pointer' : 'default'; });
 addEventListener('keydown', e => {
   if (e.target.closest?.('.gs-dlg, .gp-panel')) return;
   const k = e.key;
   if (k === 'm' || k === 'M') { toggleMute(); return; }
-  if (state === 'detail' && k === 'Escape') { showBook(); return; }
+  if ((state === 'detail' || state === 'graded') && k === 'Escape') { showBook(); return; }
   if (k === 'p' || k === 'P' || k === 'Escape') { if (state === 'cook') pause(); else if (state === 'paused') resume(); return; }
   if (state !== 'cook' || e.repeat) return;
   if (/^[1-9]$/.test(k)) { const id = actList[+k - 1]; if (id) { keyHeld = [k, id]; press(id); e.preventDefault(); } return; }
@@ -2267,7 +2280,7 @@ addEventListener('keyup', e => { if (keyHeld && e.key === keyHeld[0]) { release(
   $('#heatUp').addEventListener('click', () => { if (state === 'cook') setHeat(K.heat + 1); });
   $('#heatDown').addEventListener('click', () => { if (state === 'cook') setHeat(K.heat - 1); });
 }
-function pause() { if (state !== 'cook') return; if (K.held) release(K.held); state = 'paused'; stopLoops(); $('#pauseStep').textContent = $('#banner').textContent; $('#pause').classList.add('show'); }
+function pause() { if (state !== 'cook') return; letGo(); state = 'paused'; stopLoops(); $('#pauseStep').textContent = $('#banner').textContent; $('#pause').classList.add('show'); }
 function resume() { if (state !== 'paused') return; state = 'cook'; $('#pause').classList.remove('show'); canvas.focus({ preventScroll: true }); }
 $('#cookGuided').addEventListener('click', () => detailR === COURSE ? startCourse(false) : startDish(detailR, false));
 $('#cookChef').addEventListener('click', () => { if ($('#cookChef').disabled) return; if (detailR === COURSE) startCourse(true); else startDish(detailR, true); });
@@ -2347,7 +2360,7 @@ window.__egg = {
     /** Start a dish (or 'course') with every dish open; `o.auto` plays it by the hints at `o.speed` ticks a frame. */
     start(id, o = {}) { auto = o.auto ? { speed: o.speed || 6, o: o.bot || {} } : null; if (id === COURSE_ID) startCourse(!!o.chef); else startDish(BY_ID[id], !!o.chef); },
     detail(id) { showBook(); openDetail(id === COURSE_ID ? COURSE : BY_ID[id]); }, book: showBook, next: againOrNext,
-    press, release, heat: v => setHeat(v), ff: v => setFF(v), get kitchen() { return K; },
+    press, release, heat: v => setHeat(v), ff: v => setFF(v), kitchen: () => K,
     setProgress(p) { prog = cleanProgress(p); saveProg(); if (state === 'book') renderBook(); },
   } : {}),
   get state() { return state; }, get clock() { return clock; }, perf, get recipes() { return RECIPES.map(r => r.id); },

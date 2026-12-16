@@ -215,7 +215,7 @@ NEW.push({
       done: k => k.sugar >= 8 && k.soyT >= 1 && k.beat >= 0.6, past: k => k.layers > 0, acts: k => k.sugar < 8 ? ['sugar'] : k.soyT < 1 ? ['drizzle'] : ['beat'] },
     { s: T('火力 4–5 · 抹油 · 等到 110°C', 'Heat 4–5 · wipe oil · wait for 110 °C'), ic: 'oil', t: T('中小火（4–5）熱方鍋，用紙巾抹一層薄薄的油。', 'Heat the square pan on medium-low (4–5) and wipe it with a thin film of oil.'), why: T('油只要薄薄一層；滴一滴蛋液下去會滋一聲就夠熱了。', 'Only a film of oil; a drop of egg should sizzle softly when the pan is ready.'),
       done: k => k.layers > 0 || (k.oiled && k.T >= 108), acts: k => !k.oiled ? ['wipe'] : [], heat: [4, 5] },
-    ...[1, 2, 3].map(n => ({ s: T(`第 ${n} 層：${n > 1 ? '抹油 → ' : ''}倒 → 八分熟就捲`, `Layer ${n}: ${n > 1 ? 'oil → ' : ''}pour → roll at 80 %`), ic: 'roll',
+    ...[1, 2, 3].map(n => ({ s: T(`第 ${n} 層：${n > 1 ? '抹油 → ' : ''}倒 → 八分熟捲`, `Layer ${n}: ${n > 1 ? 'oil → ' : ''}pour → roll at 80 %`), ic: 'roll',
       t: n === 1 ? T('倒三分之一蛋液鋪滿鍋底，表面還有一點濕（約八分熟）就往自己這邊捲。', 'Pour in a third of the egg to cover the pan. While the top is still slightly wet (about 80 % set), roll it toward you.')
         : T('把蛋捲推回去，再抹油、倒一層蛋液（要流到蛋捲底下），八分熟時接著捲。', 'Push the roll back, wipe on oil again, pour the next layer (let it run under the roll) and roll again at 80 %.'),
       why: n === 1 ? T('表面還濕才捲得黏；全乾了才捲，層與層會分開。', 'A wet top glues the roll together; rolled dry, the layers come apart.') : T('每一層都要先抹油，不然會黏鍋撕破。', 'Oil before every layer or it sticks and tears.'),

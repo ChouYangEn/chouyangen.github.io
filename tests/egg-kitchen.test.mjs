@@ -285,9 +285,9 @@ test('a step the cook went past is skipped, so the hints move on', () => {
 
 // ---------- stars, chapters, the save ----------
 test('progress: unknown dishes and odd numbers are dropped on load', () => {
-  const p = K.cleanProgress({ best: { fried: { s: 950, st: 3 }, soft: { s: 99999, st: 9 }, nope: { s: 5, st: 1 }, tea: { s: 'x', st: 2 }, steam: { s: -4, st: 1 }, rice: null, poach: { s: 500.6, st: 1.2 } }, mute: 'yes', seen: { wok: true, zzz: true } });
+  const p = K.cleanProgress({ best: { fried: { s: 950, st: 3 }, soft: { s: 99999, st: 9 }, nope: { s: 5, st: 1 }, tea: { s: 'x', st: 2 }, steam: { s: -4, st: 1 }, rice: null, poach: { s: 500.6, st: 1.2 } }, mute: 'yes', extra: { wok: true } });
   assert.deepEqual(p.best, { fried: { s: 950, st: 3 }, soft: { s: 1200, st: 3 }, poach: { s: 501, st: 1 } });
-  assert.equal(p.mute, false); assert.deepEqual(p.seen, { wok: true });
+  assert.equal(p.mute, false); assert.deepEqual(Object.keys(p).sort(), ['best', 'mute'], 'nothing unknown is carried along');
   for (const bad of [null, 'x', 7, [], { best: 5 }]) assert.deepEqual(K.cleanProgress(bad), K.newProgress());
 });
 test('progress: the older save moves over, and its dishes stay open', () => {

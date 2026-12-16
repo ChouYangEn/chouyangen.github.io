@@ -205,7 +205,7 @@ export const COURSE_NEED = 24;
 export const DISH_IDS = CHAPTERS.flatMap(c => c.dishes);
 export const chapterOf = id => CHAPTERS.find(c => c.dishes.includes(id));
 export const needOf = id => id === COURSE_ID ? COURSE_NEED : chapterOf(id)?.need ?? 0;
-export const newProgress = () => ({ best: {}, mute: false, seen: {} });
+export const newProgress = () => ({ best: {}, mute: false });
 /** A saved object read back: anything that is not a known dish with a sane score and 0–3 stars is dropped. */
 export function cleanProgress(raw) {
   const p = newProgress();
@@ -217,7 +217,6 @@ export function cleanProgress(raw) {
     p.best[id] = { s: clamp(s, 1, SCORE_CAP), st: clamp(st, 0, 3) };
   }
   p.mute = raw.mute === true;
-  if (raw.seen && typeof raw.seen === 'object') for (const c of CHAPTERS) if (raw.seen[c.id] === true) p.seen[c.id] = true;
   return p;
 }
 /** The older save (`eggkitchen.v1` = { best: { id: { s, st } } }, `eggkitchen.mute` = '1') as a progress object. */
