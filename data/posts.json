@@ -86,7 +86,7 @@
         "en": "A supervising session plus sub-agents and cloud sessions working in parallel, one branch each. The evidence is this site's public git history: 318 commits, 13 of 92 merges needing a hand-resolved conflict, one evening's branch graph, and seven rules as they appear in the history."
       },
       "date": "2026-12-07",
-      "updated": null,
+      "updated": "2026-12-16",
       "topics": ["ai"],
       "tags": ["agents", "git", "workflow"],
       "langs": ["zh", "en"],
@@ -110,7 +110,7 @@
         "en": "What I learned from letting several coding agents work on one project at once: isolation instead of coordination, briefs must stand on their own, and merging stays a human decision."
       },
       "date": "2026-12-07",
-      "updated": "2026-12-14",
+      "updated": "2026-12-16",
       "topics": ["ai"],
       "tags": ["agents", "git", "workflow"],
       "langs": ["zh", "en"],
@@ -128,7 +128,7 @@
         "en": "Five takeaways from Anthropic’s piece on context engineering, each with how I apply it to handoff notes."
       },
       "date": "2026-12-07",
-      "updated": "2026-12-14",
+      "updated": "2026-12-16",
       "topics": ["ai"],
       "tags": ["agents", "context"],
       "langs": ["zh", "en"],
@@ -172,7 +172,7 @@
         "en": "More agents add output, not confidence. A baseline before the work, an acceptance checklist, no merge if anything is redder than the baseline; why pass^k made me stop trusting a check that passed once; and what a gate cannot answer: whether what was built is right."
       },
       "date": "2026-12-07",
-      "updated": "2026-12-14",
+      "updated": "2026-12-16",
       "topics": ["ai"],
       "tags": ["agents", "evals", "workflow"],
       "langs": ["zh", "en"],
@@ -193,7 +193,7 @@
         "en": "The loop itself is short; the decisions inside it are not: when to stop, what to do with errors, what shape a reply must have, and how long the model should think."
       },
       "date": "2026-12-07",
-      "updated": "2026-12-14",
+      "updated": "2026-12-16",
       "topics": ["ai"],
       "tags": ["agents", "structured outputs"],
       "langs": ["zh", "en"],
@@ -1941,7 +1941,7 @@
         "en": "The series entry. In a university lab I turned report scripts into a research data platform used by four colleagues; agents write most of the code, and I set the rules, merges and acceptance. This is the map: worktree isolation, roles, documents as the interface, gates, each linked to its post."
       },
       "date": "2026-12-07",
-      "updated": "2026-12-14",
+      "updated": "2026-12-16",
       "topics": ["ai"],
       "tags": ["agents", "Claude Code", "workflow"],
       "langs": ["zh", "en"],
@@ -3593,7 +3593,7 @@
         "en": "One person with a few coding agents can land a mechanism the day it is thought of; the natural brake of \"can't get to it\" is gone. After 97 commits, 7 flows and 12 checkers in 34 days while the first two segments went unrun, I set myself a rule: three noun questions before any mechanism, and no build if two have no answer. What it stopped, what it did not, negative results included."
       },
       "date": "2026-10-08",
-      "updated": "2026-12-14",
+      "updated": "2026-12-16",
       "topics": ["ai"],
       "tags": ["agents", "ADR", "workflow", "method"],
       "langs": ["zh", "en"],
@@ -3666,11 +3666,11 @@
         "en": "Acceptance is not a green run: what I verify when 97% of commits come from agents"
       },
       "summary": {
-        "zh": "我負責驗收的平台，97% 的 commit 帶 AI 共同作者標記。全綠證明的是等價，不是正確：上線前要先修的 5 支在自己的檢查裡全綠；合併後煙霧測試抓到 60／64 回歸；篩檢 8 支，含一個 parity 抓不到的 SQL 注入。",
-        "en": "On the platform I accept, 97% of commits carry an AI co-author trailer. All green proves equivalence, not correctness: 5 features to fix first were green in their own checks; a post-merge smoke test caught a 60-of-64 regression; a screen of 8 found a SQL injection parity cannot catch."
+        "zh": "我負責驗收的平台，97% 的 commit 帶 AI 共同作者標記。全綠證明的是等價，不是正確：上線前要先修的 5 支在自己的檢查裡全綠；有一次分支全綠，合併後才抓到回歸；篩檢 8 支，含一個 parity 抓不到的 SQL 注入。",
+        "en": "On the platform I accept, 97% of commits carry an AI co-author trailer. All green proves equivalence, not correctness: 5 features to fix first were green in their own checks; one regression showed only after a merge, with the branch all green; a screen of 8 found a SQL injection parity cannot catch."
       },
       "date": "2026-12-09",
-      "updated": "2026-12-14",
+      "updated": "2026-12-16",
       "topics": ["ai"],
       "tags": ["agents", "testing", "acceptance", "workflow"],
       "langs": ["zh", "en"],
