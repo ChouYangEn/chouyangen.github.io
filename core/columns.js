@@ -102,11 +102,11 @@ export function readProgress(series, visited) {
   return { read: out.filter(p => seen.has(p.id)).length, total: out.length };
 }
 
-/** 一篇文章在哪個系列、第幾集：{ series, n（從 1 算）, total, prev, next }（前後集可能是規劃中的）；不在任何系列回傳 null。 */
+/** 一篇文章在哪個系列、第幾集：{ series, n（從 1 算）, total, planned（這個系列還在規劃中的集數）, prev, next }（前後集可能是規劃中的）；不在任何系列回傳 null。 */
 export function episodeOf(columns, post) {
   for (const series of columns ?? []) {
     const i = series.episodes.findIndex(p => p.id === post?.id);
-    if (i >= 0) return { series, n: i + 1, total: series.episodes.length, prev: series.episodes[i - 1] ?? null, next: series.episodes[i + 1] ?? null };
+    if (i >= 0) return { series, n: i + 1, total: series.episodes.length, planned: series.episodes.filter(p => p.planned).length, prev: series.episodes[i - 1] ?? null, next: series.episodes[i + 1] ?? null };
   }
   return null;
 }
