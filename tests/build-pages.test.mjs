@@ -37,7 +37,7 @@ test('a page that drifts from the template fails the check; building puts it bac
     assert.deepEqual(buildPages(root).sort(), ['log.html', 'post.html']);
     assert.deepEqual(checkPages(root), []);
     // CRLF (a Windows checkout) is not a difference
-    writeFileSync(join(root, 'page.html'), readFileSync('page.html', 'utf8').replace(/\n/g, '\r\n'));
+    writeFileSync(join(root, 'page.html'), readFileSync('page.html', 'utf8').replace(/\r?\n/g, '\r\n'));   // the checkout may already be CRLF
     assert.deepEqual(checkPages(root), []);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
