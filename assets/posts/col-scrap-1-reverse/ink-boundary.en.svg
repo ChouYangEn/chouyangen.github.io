@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Converging from both sides: the pits close in on where “reasonable code” lies</title>
+<desc id="d">A horizontal band. The left side is marked “too tight”: abstracting for needs that have not appeared, three layers of Strategy for one if, architecture dictating what happens inside the boundary. The right side is marked “too loose”: the god function, copies that diverge, hidden global state, coupling where everything knows everything, swallowed errors. The middle stretch is reasonable code: architecture stops at the boundary, and inside it you can write freely. Arrows from both sides press toward the middle, labelled “mark enough pits and the line surfaces on its own”.</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b5fd9"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="aks" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f2328"/></marker><marker id="abs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2b5fd9"/></marker></defs>
+<text x="450" y="30" font-size="17" text-anchor="middle" fill="#1f2328" font-weight="700">Converging from both sides: the pits close in on where “reasonable code” lies</text>
+<rect x="20" y="120" width="250" height="170" rx="0" fill="rgba(185,28,28,.07)" stroke="#b91c1c" stroke-width="1.3"/>
+<rect x="630" y="120" width="250" height="170" rx="0" fill="rgba(185,28,28,.07)" stroke="#b91c1c" stroke-width="1.3"/>
+<rect x="270" y="120" width="360" height="170" rx="0" fill="rgba(26,127,55,.08)" stroke="#1a7f37" stroke-width="1.3"/>
+<text x="145" y="100" font-size="13" text-anchor="middle" fill="#b91c1c" font-weight="700">Too tight (the perfection side)</text>
+<text x="755" y="100" font-size="13" text-anchor="middle" fill="#b91c1c" font-weight="700">Too loose (the “later” side)</text>
+<text x="30" y="150" font-size="11.5" text-anchor="start" fill="#1f2328">· Abstracting for needs not yet here</text>
+<text x="30" y="170" font-size="11.5" text-anchor="start" fill="#1f2328">· Three layers of Strategy for one if</text>
+<text x="30" y="190" font-size="11.5" text-anchor="start" fill="#1f2328">· Architecture dictating the inside</text>
+<text x="640" y="150" font-size="11.5" text-anchor="start" fill="#1f2328">① The god function</text>
+<text x="640" y="172" font-size="11.5" text-anchor="start" fill="#1f2328">② Copies that grow apart</text>
+<text x="640" y="194" font-size="11.5" text-anchor="start" fill="#1f2328">③ Invisible global state</text>
+<text x="640" y="216" font-size="11.5" text-anchor="start" fill="#1f2328">④ Coupling that knows everything</text>
+<text x="640" y="238" font-size="11.5" text-anchor="start" fill="#1f2328">⑤ Swallowed errors</text>
+<text x="450" y="170" font-size="15" text-anchor="middle" fill="#1a7f37" font-weight="700">Reasonable code</text>
+<text x="450" y="200" font-size="12" text-anchor="middle" fill="#1f2328">Architecture stops at the edge; write freely inside</text>
+<text x="450" y="255" font-size="12" text-anchor="middle" fill="#57606a">But that does not mean anything goes</text>
+<line x1="80" y1="320" x2="265" y2="320" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#ar)"/>
+<line x1="820" y1="320" x2="635" y2="320" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="450" y="325" font-size="12" text-anchor="middle" fill="#57606a">Mark enough pits and the line surfaces on its own</text>
+<text x="450" y="360" font-size="12" text-anchor="middle" fill="#57606a">A deliberate debt is chosen, written down, and has a time to be repaid;</text>
+<text x="450" y="378" font-size="12" text-anchor="middle" fill="#57606a">with none of the three it is just a mountain of mess that has not collapsed yet</text>
+</svg>
