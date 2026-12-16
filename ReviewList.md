@@ -52,6 +52,17 @@
 - [ ] `f427fec` · 加機制前的三題：一個人帶很多 agent 時，煞車怎麼設計 · `mechanism-brake-three-questions`（新篇 2026-12-14，未審） · 本輪改寫（2026-12-14），需重新審稿
 - [ ] `4861eb6` · 驗收不是跑綠：97% 由 agent 提交之後，我驗的是什麼 · `acceptance-is-not-green`（新篇 2026-12-14，未審） · 本輪改寫（2026-12-14），需重新審稿
 
+## 專欄：指揮 coding agent 的六個疑問：公開研究怎麼說（`agent-questions`）
+
+> 2026-12-16 新增六篇，只有中文。資料蒐集、整理與初稿由 AI 協助，引用的是公開研究與官方文件；都還沒 `reviewed: true`，訪客看不到。逐篇的審核重點在 `_inbox/agent-series-research/06-new-series-review.md`（不進 git）。
+
+- [ ] `61a6ca1` · 什麼時候不該開多個 agent · `col-aq-1-when-not-parallel`（新篇 2026-12-16，未審）
+- [ ] `a37dca4` · 不是自己寫的程式，要讀多少、怎麼驗 · `col-aq-2-how-much-to-read`（新篇 2026-12-16，未審）
+- [ ] `ab0c980` · agent 會怎麼騙過檢查，又該怎麼防 · `col-aq-3-gaming-checks`（新篇 2026-12-16，未審）
+- [ ] `64189bf` · harness 的影響到底多大 · `col-aq-4-harness-effect`（新篇 2026-12-16，未審）
+- [ ] `8b84aaf` · 規矩寫了，為什麼不照做 · `col-aq-5-rules-ignored`（新篇 2026-12-16，未審）
+- [ ] `26251cd` · 怎麼看見 subagent 在做什麼 · `col-aq-6-seeing-subagents`（新篇 2026-12-16，未審）
+
 ## 專欄：讓 AI 更好用：從 SDK 到 harness（`ai-harness`）
 
 - [ ] `2f43d42` · 起點：一個把各家 LLM API 收成一套的 SDK · `col-ai-1-sdk`（2026-12-14 已改寫或補圖，需重審） · 本輪改寫（2026-12-14），需重新審稿
