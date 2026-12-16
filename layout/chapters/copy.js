@@ -16,7 +16,8 @@ export const copy = {
   zhOnly: { zh: '中文', en: 'Chinese only' },
   // the owner's rating (data field `rating`, 1–5): the badge's word, and what the tooltip and screen readers say
   ratingWord: { zh: '推薦', en: 'Pick' },
-  ratingSays: { zh: '站長推薦 {n}/{max}：我自己覺得它多好用', en: 'My pick, {n}/{max}: how good and useful I find it' },
+  ratingTop: { zh: '站長推薦：建議先看這一個', en: 'My pick: start with this one' },
+  ratingGood: { zh: '站長推薦：也值得一看', en: 'My pick: also worth a look' },
   deepDive: { zh: '詳情說明', en: 'Details' }, featuredBadge: { zh: '代表作', en: 'Featured' }, privateBadge: { zh: '私有', en: 'Private' },
   kinds: { article: { zh: '原創', en: 'Article' }, tutorial: { zh: '教學', en: 'Tutorial' }, note: { zh: '精選筆記', en: 'Curated note' }, research: { zh: '研究', en: 'Research' } },
   // home: topics and writing stages

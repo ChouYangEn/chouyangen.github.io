@@ -4,7 +4,7 @@
 // Eight themes (THEMES below, themes.css); day or night per theme, and a toggle opens a circle of the other one from where you clicked.
 import { el, linkAttrs, renderBlocks, reducedMotion } from '../core/site.js';
 import { gamesOf, playTarget, introHref } from '../core/games.js';
-import { ratingOf, RATING_MAX, firstSentence } from '../core/gallery.js';
+import { ratingOf, firstSentence } from '../core/gallery.js';
 import { toggleDevMode, setDevMode, viewerRender } from '../core/dev-mode.js';
 export { el, linkAttrs, reducedMotion };
 import { copy } from './chapters/copy.js';
@@ -409,17 +409,17 @@ export function cardCover(site, project, { cover = project.cover } = {}) {
   return bg;
 }
 
-/* ---------- the owner's rating (data field `rating`, 1–5; docs/design/showcase-card-template.md) ----------
-   A small pill by the project's mark: the word "Pick" and a row of RATING_MAX stars, the first n lit. Stars, not hearts: a lit/unlit row
-   reads as a score at a glance, hearts read as "liked". No rating → null, so nothing is drawn and no number is made up.
+/* ---------- the owner's rating (data field `rating`, 1 or 0.5; docs/design/showcase-card-template.md) ----------
+   A small pill by the project's mark: the word "Pick" and one star, whole (1: see this first) or half lit (0.5: also worth a look).
+   Only good work is marked, so there is no low score to read. No rating → null, so nothing is drawn and no number is made up.
    On a card that is one big link the link's aria-label is what is read, so the cards add ratingNote() to it. */
-export const ratingNote = (site, p) => ratingOf(p) ? site.t(copy.ratingSays, { n: ratingOf(p), max: RATING_MAX }) : '';
+export const ratingNote = (site, p) => ratingOf(p) ? site.t(ratingOf(p) === 1 ? copy.ratingTop : copy.ratingGood) : '';
 export function ratingBadge(site, p) {
   const n = ratingOf(p);
   if (!n) return null;
   return el('span', { class: 'rating', role: 'img', 'aria-label': ratingNote(site, p), title: ratingNote(site, p) },
     el('span', { class: 'rating-word', 'aria-hidden': 'true' }, site.t(copy.ratingWord)),
-    el('span', { class: 'rating-stars', 'aria-hidden': 'true' }, '★'.repeat(n), n < RATING_MAX ? el('span', { class: 'off' }, '★'.repeat(RATING_MAX - n)) : null));
+    el('span', { class: 'rating-stars', 'aria-hidden': 'true' }, n === 1 ? '★' : el('span', { class: 'half' }, '★')));
 }
 /** A link card's aria-label with the rating added when there is one. */
 export const withRating = (site, p, label) => ratingOf(p) ? `${label}（${ratingNote(site, p)}）` : label;

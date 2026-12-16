@@ -185,10 +185,10 @@ export function techTags(project, n = 2) {
 
 // ---- the owner's rating ----
 
-/** 作品或合集成員的「站長推薦」最高幾顆星：`rating` 是 1–5 的整數，我自己覺得它多好、多有用。 */
-export const RATING_MAX = 5;
-/** 一件作品（或合集成員）的推薦星數；沒寫、或不是 1–RATING_MAX 的整數就是 null（卡片上不畫，不會補一個數字）。 */
+/** 作品或合集成員的「站長推薦」`rating` 只有兩級：1（一顆星，最推薦先看）、0.5（半顆星，也值得看）。只標好的，不打低分。 */
+export const RATINGS = [0.5, 1];
+/** 一件作品（或合集成員）的推薦；沒寫、或不是 RATINGS 裡的值就是 null（卡片上不畫，不會補一個數字）。 */
 export function ratingOf(item) {
   const n = item?.rating;
-  return Number.isInteger(n) && n >= 1 && n <= RATING_MAX ? n : null;
+  return RATINGS.includes(n) ? n : null;
 }

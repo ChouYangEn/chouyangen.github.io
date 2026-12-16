@@ -200,11 +200,11 @@ project.live                // { stars, pushedAt, archived, url, release: { tag,
 - **主要作品裡的合集**：`focus: true` 又有 `members` 的作品（SYNOX_Libs）在「別人卡住的問題」那一組佔滿一整排：定位、簡介、難在哪，加上每個成員的標誌與短名，按鈕到它自己的作品頁（列出全部成員）。
   SYNOX_Libs 的成員照 `SYNOX_Libs/packs/*/pack.json` 列：只列公開的（`"publish": false` 的不列），版本、穩定度（`tags`）照 pack.json，連到 `packs/<名字>` 資料夾。工具庫加了新工具就照樣加一筆。
 - **ISDPythonFrameworkSDK 也是合集**（2026-12-08）：`isd-framework-sdk` 的成員是 `src/isd_py_framework_sdk/` 底下的子套件，一個模組一筆，描述照該模組的 README 與程式寫，連到 `tree/master/src/isd_py_framework_sdk/<模組>`；模組沒有各自的版本，所以不寫 `version`。不寫教授姓名、信箱與內部專案名。
-- **站長推薦 `rating`**（2026-12-07）：作品或合集成員都可以寫 `"rating": 1`～`5`（整數），意思是**我自己覺得它多好、多有用**，是個人推薦，不是別人的評分、也不是下載數。
-  畫面上是標誌旁邊一顆小小的金色標籤「推薦 ★★★★☆」（英文 Pick），滑鼠停著或螢幕閱讀器會說「站長推薦 4/5：我自己覺得它多好用」。
-  用星星不用愛心：亮／暗一排星一眼就讀成分數，愛心讀起來像「收藏、喜歡」。
+- **站長推薦 `rating`**（2026-12-07）：作品或合集成員都可以寫 `"rating"`，只有兩級：`1`（一顆星，建議先看）、`0.5`（半顆星，也值得看）。意思是**我自己推薦**，是個人推薦，不是別人的評分、也不是下載數。
+  畫面上是標誌旁邊一顆小小的金色標籤「推薦 ★」（英文 Pick），半顆星是左半邊亮；滑鼠停著或螢幕閱讀器會說「站長推薦：建議先看這一個」或「站長推薦：也值得一看」。
+  2026-12-16 從五顆星改成兩級：只標好的，不會出現低分。
   出現在：合集作品頁的成員卡（滿版卡在版本·標籤那行下面、小卡在標誌旁邊）、作品頁（`gallery.html`）的卡片、首頁的展示卡與小卡、作品頁開頭（標誌那一行）。
-  **沒寫就不畫**，不補數字；`check-site` 擋掉不是 1–5 整數的值（`null` 等於沒寫）。程式：`core/gallery.js` 的 `ratingOf`、`RATING_MAX`，`layout/chapters.js` 的 `ratingBadge`、`markRow`、`withRating`（整張卡是一個連結時，把推薦加進連結的 `aria-label`）。
+  **沒寫就不畫**，不補數字；`check-site` 擋掉 `1`、`0.5` 以外的值（`null` 等於沒寫）。程式：`core/gallery.js` 的 `ratingOf`、`RATINGS`，`layout/chapters.js` 的 `ratingBadge`、`markRow`、`withRating`（整張卡是一個連結時，把推薦加進連結的 `aria-label`）。
 
 ## 作品怎麼打開
 

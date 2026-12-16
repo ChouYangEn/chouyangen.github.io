@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { NOW, inOrder } from '../../core/journey.js';
 import { REPO, ITEM_ID, MAX_FOCUS, weekRange, repoOf } from '../../core/activity.js';
 import { SHOW } from '../../core/topics.js';
-import { RATING_MAX } from '../../core/gallery.js';
+import { RATINGS } from '../../core/gallery.js';
 import { SLUG, BLOCK_TYPES, TYPES, OPEN, IMAGE_EXT, VIDEO_EXT, read, format } from './files.mjs';
 import { both, isRemote, fileOf, safeUrl, isObject, list, extOf, seconds, pairOk, isDate, zhOr, isDay, lowerSet, zhFirst, topicIdsOf } from './shared.mjs';
 import { reserved } from './apps.mjs';
@@ -542,9 +542,9 @@ export function validateIcon(icon, at, errors, local) {
   if (typeof icon.glyph !== 'string' || !icon.glyph.trim() || [...icon.glyph.trim()].length > 2) errors.push(`${at}：標誌的 glyph 要是一到兩個字`);
   for (const k of ['fg', 'bg']) if (icon[k] != null && !COLOR.test(icon[k])) errors.push(`${at}：標誌的 ${k} 要像 #2255D6`);
 }
-/** 站長推薦（rating）：可以不寫或 null（卡片上就沒有推薦標籤）；寫了要是 1 到 RATING_MAX 的整數。作品和合集成員都可以寫。 */
+/** 站長推薦（rating）：可以不寫或 null（卡片上就沒有推薦標籤）；寫了只能是 RATINGS 裡的值：1（一顆星）或 0.5（半顆星）。作品和合集成員都可以寫。 */
 export function validateRating(rating, at, errors) {
-  if (rating != null && !(Number.isInteger(rating) && rating >= 1 && rating <= RATING_MAX)) errors.push(`${at}：推薦（rating）要是 1 到 ${RATING_MAX} 的整數，或整個拿掉`);
+  if (rating != null && !RATINGS.includes(rating)) errors.push(`${at}：推薦（rating）只能是 1（一顆星）或 0.5（半顆星），或整個拿掉`);
 }
 /** 合集（例如 PersonalToolZoo）裡的每一件：代號、中英標題與簡介、連結；icon、image（真的介面截圖）、version、tags、download（發佈頁，https://）、rating（站長推薦 1–5）可選。 */
 export function validateMembers(members, at, errors, local) {
