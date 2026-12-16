@@ -1089,7 +1089,7 @@ let roundFn = null;
 /** index.html hands over the scoreboard's round() (the daily switch) */
 export const onRunStart = f => { roundFn = f; };
 function togglePause() {
-  if (S.menu === 'shop' || car.dead) return;
+  if (S.menu === 'shop' || car.dead || S.ended) return;
   S.paused = !S.paused; S.menu = S.paused ? 'pause' : null;
   if (S.paused) { ui.showPause(S.mode); keys.clear(); } else { ui.hidePause(); canvas.focus(); }
 }
