@@ -43,7 +43,7 @@
 
 ## 專欄：AI 協作的工程方法（`ai-engineering-method`）
 
-- [ ] `c73e351` · 我怎麼指揮 coding agent · `how-i-direct-coding-agents`（2026-12-14 已改寫或補圖，需重審） · 本輪改寫（2026-12-14），需重新審稿
+- [x] `c73e351` · 我怎麼指揮 coding agent · `how-i-direct-coding-agents` · 審過 2026-12-16（逐節改寫，中英文同步）
 - [ ] `d046807` · 一個 worktree 一個 agent：我怎麼讓多 agent 開發不互撞 · `one-worktree-per-agent`（2026-12-14 已改寫或補圖，需重審） · 本輪改寫（2026-12-14），需重新審稿
 - [ ] `e92434b` · 一個主 session 加一群 agent：這個網站的 git 歷史長什麼樣 · `parallel-agents-git-history` · 本輪改寫（2026-12-14），需重新審稿
 - [ ] `450dd6c` · 閘門比 agent 數量重要 · `gates-over-agent-count`（2026-12-14 已改寫或補圖，需重審） · 本輪改寫（2026-12-14），需重新審稿

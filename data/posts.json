@@ -1935,6 +1935,7 @@
       "hash": "c73e351",
       "kind": "article",
       "status": "published",
+      "reviewed": true,
       "title": { "zh": "我怎麼指揮 coding agent", "en": "How I direct coding agents" },
       "summary": {
         "zh": "系列入口。我在臺大的實驗室把報表腳本做成研究資料平台，四位同事在用，程式大多由 agent 寫，規則、合併與驗收由我定。這篇是地圖：worktree 隔離、角色分工、文件當介面、閘門，各連到講深的那一篇。",

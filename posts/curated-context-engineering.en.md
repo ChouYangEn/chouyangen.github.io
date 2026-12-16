@@ -36,6 +36,8 @@ For work longer than one context window, the article describes compaction (summa
 
 **How I apply it:** this is exactly what a handoff file is. It is external memory, in the same direction as the idea MemGPT ([arXiv 2310.08560](https://arxiv.org/abs/2310.08560)) borrowed from operating systems; the difference is that a person sets the format of my handoff files and they are read back whole. Each sub-agent gets a clean worktree and returns a short report, not its whole transcript.
 
+I keep what is for me apart from what is for agents. For reports and stocktaking I ask the agent to make an artifact (a web page that Claude generates), which is easier for me to read; what is worth keeping is then saved as a document in the project, because that is the copy the next session's agent reads.
+
 ## My take
 
 I agree with almost all of it, and the part I find most useful is the framing: context is a resource you spend, so every line in a brief should earn its place. That is also why I stopped writing long briefs "just in case".
