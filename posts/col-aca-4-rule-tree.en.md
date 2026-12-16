@@ -1,14 +1,26 @@
-In plain words a matching rule reads like this: "the institution name in the table to be matched, against the standard name in the authority table, has a letter-LCS similarity of at least 0.97, and the two countries are the same; or, the constraint this standard term carries says it holds." The user must be able to assemble that rule level by level on screen, save it, load it back next time, run it over hundreds of thousands of pairs, and see for every node why it came out true or false.
+In plain words a matching rule reads like this: "the institution name in the table to be matched, against the standard name in the authority table, has a letter-LCS similarity of at least 0.97, and the two countries are the same; or, the constraint this standard term carries says it holds."
 
-The idea itself is simple: arithmetic uses brackets and operators to combine numbers, and I use a tree to combine the real-world mix of "several conditions × several columns × several matching methods" into one rule. This is the hardest part of ACA and the place where I used the most patterns: Composite plus Strategy plus injected Contexts, with an Adapter on top that wraps a second tree. This post is about how I built it, how it runs, the round of performance work I did in August 2025, and, looking back, where it loses on efficiency.
+The user must be able to assemble that rule level by level on screen, save it, load it back next time, run it over hundreds of thousands of pairs, and see for every node why it came out true or false.
 
-Background first. ACA is the Tkinter desktop tool I wrote in the lab in 2025 to map inconsistently written institution names onto standard names (authority control). Every standard term in the authority table carries a set of constraints ("the name must contain this word and must not contain that one"), stored in the existing in-house system as a string whose format was not mine. The rule tree, the executor and the engine are my code; the two base classes `Node` and `Strategy` were extracted in 2026 into the public package [isd_str_sdk](https://github.com/ChouYangEn/MegaStringComparingToolKit), and a copy of the whole tree sits in that repository's `legacy/`, the only publicly readable version.
+The idea itself is simple: arithmetic uses brackets and operators to combine numbers, and I use a tree to combine the real-world mix of "several conditions × several columns × several matching methods" into one rule.
+
+This is the hardest part of ACA and the place where I used the most patterns: Composite plus Strategy plus injected Contexts, with an Adapter on top that wraps a second tree.
+
+This post is about how I built it, how it runs, the round of performance work I did in August 2025, and, looking back, where it loses on efficiency.
+
+Background first. ACA is the Tkinter desktop tool I wrote in the lab in 2025 to map inconsistently written institution names onto standard names (authority control).
+
+Every standard term in the authority table carries a set of constraints ("the name must contain this word and must not contain that one"), stored in the existing in-house system as a string whose format was not mine.
+
+The rule tree, the executor and the engine are my code; the two base classes `Node` and `Strategy` were extracted in 2026 into the public package [isd_str_sdk](https://github.com/ChouYangEn/MegaStringComparingToolKit), and a copy of the whole tree sits in that repository's `legacy/`, the only publicly readable version.
 
 ## The problem
 
 Three requirements: a rule's AND/OR nests to any depth; rules must save to file, load back, and run headless; after every pair is evaluated, why each node came out true or false must be visible. The data is N rows of the table to be matched against M rows of the authority table, all pairs, N×M, hundreds of thousands of them.
 
-The first version I wrote, on 5 August, was a binary tree: one class per level, four levels, each node with only `left` and `right`; at the top of the file I wrote: "too many things I don't know or am unsure of; build a simple structure first." Its problems showed up quickly: an AND of three conditions needs an extra level, and every new kind of rule needs a new class. Two days later I rewrote it from scratch, and at the top of `core.py` I named the three patterns I would use this time: Strategy to encapsulate the computation, Composite to let nodes combine freely, Dependency Injection to pass a Context into a Strategy.
+The first version I wrote, on 5 August, was a binary tree: one class per level, four levels, each node with only `left` and `right`; at the top of the file I wrote: "too many things I don't know or am unsure of; build a simple structure first." Its problems showed up quickly: an AND of three conditions needs an extra level, and every new kind of rule needs a new class.
+
+Two days later I rewrote it from scratch, and at the top of `core.py` I named the three patterns I would use this time: Strategy to encapsulate the computation, Composite to let nodes combine freely, Dependency Injection to pass a Context into a Strategy.
 
 ## What was mine to decide
 
@@ -18,7 +30,9 @@ The first version I wrote, on 5 August, was a binary tree: one class per level, 
 | Compile to vector operations: each leaf rule computes an N×M score matrix at once, logic gates become matrix `&` and `\|` | Far faster. I did not think of it at the time, and was convinced that "strings cannot be vectorised"; the constraint-tree leaf would also need separate handling |
 | Composite plus Strategy plus injected Context | Every node is an object that can be drawn, inspected and hung onto; the cost is walking an object tree once per pair |
 
-I took the third. Of the three requirements, "see why each node is true" weighed most: it was a hard requirement from my supervisor, and it forced nodes to hold state; looking back, most of the efficiency problems below come from there. My compromise was two modes: day to day I run a headless mode that draws nothing and performs better; when I need to debug, I switch on the visual mode and follow the nodes one by one.
+I took the third. Of the three requirements, "see why each node is true" weighed most: it was a hard requirement from my supervisor, and it forced nodes to hold state; looking back, most of the efficiency problems below come from there.
+
+My compromise was two modes: day to day I run a headless mode that draws nothing and performs better; when I need to debug, I switch on the visual mode and follow the nodes one by one.
 
 Not mine: the constraint string format and the token lists in the database belong to the existing in-house system; "every node's result must be visible" was my supervisor's requirement; the logic-gate strategy in package version 0.4.6 read a field that did not exist and 0.4.7 fixed it, with ACA overriding it in between, which is evolution on the package side.
 
@@ -28,9 +42,15 @@ Not mine: the constraint string format and the token lists in the database belon
 
 [![UML class diagram of EntireCompareTree: the abstract Node aggregates zero or more child Nodes, holds one Strategy and a mutable result, and declares run_strategy, node_type and display_value; CompositeNode, LeafNode and a constraint-tree leaf node inherit it; the generic Strategy has evaluate returning StrategyResult and run returning bool, AndStrategy and OrStrategy take a ChildrenValueComparisonContext, string strategies such as LetterLCS take a TwoSeriesComparisonContext, the constraint-tree walking strategy takes a constraint-tree Context; all three Contexts implement IComparisonContext; TreeExecutor builds Contexts from a pair of rows, walks post-order with two stacks and injects by node_type; build_tree creates nodes from STRATEGY_TABLE; ComparisonEngine composes one TreeExecutor and runs N×M on a ProcessPoolExecutor in batches of 5000.](assets/columns/aca/rule-tree-classes.svg)](assets/columns/aca/rule-tree-classes.svg)
 
-The JSON always has an outer `"Rules"` whose value is a list: item 0 is the logical operator, the rest are sub-rules; a sub-rule is a dict that may contain another list; a leaf rule is a dict with `algo` and `standard`. The on-screen rule editor (852 lines) uses four nestable components for those four levels. Upwards, each component's `get_config_data()` collects its children and assembles the whole JSON; downwards, `_parse_config()` rebuilds the components from the JSON by the same rules. The usual way gives the screen its own model and serialises on save; I made the JSON itself the model, with the screen as one view of it, so "save, reload, run headless" do not need three formats.
+The JSON always has an outer `"Rules"` whose value is a list: item 0 is the logical operator, the rest are sub-rules; a sub-rule is a dict that may contain another list; a leaf rule is a dict with `algo` and `standard`.
 
-`build_tree()` turns the JSON into a tree: a list becomes a `CompositeNode` whose strategy is `STRATEGY_TABLE[operator]()`; a dict with `algo` becomes a `LeafNode` whose strategy is `STRATEGY_TABLE[algo](**params)`; a dict marked as a constraint tree becomes the constraint-tree leaf. Parameters are flattened downwards with `{**parent_params, **config_rule}`, so a leaf sees the column names written at a higher level. The three node kinds differ only in the `node_type` string and the Context they accept:
+The on-screen rule editor (852 lines) uses four nestable components for those four levels. Upwards, each component's `get_config_data()` collects its children and assembles the whole JSON; downwards, `_parse_config()` rebuilds the components from the JSON by the same rules.
+
+The usual way gives the screen its own model and serialises on save; I made the JSON itself the model, with the screen as one view of it, so "save, reload, run headless" do not need three formats.
+
+`build_tree()` turns the JSON into a tree: a list becomes a `CompositeNode` whose strategy is `STRATEGY_TABLE[operator]()`; a dict with `algo` becomes a `LeafNode` whose strategy is `STRATEGY_TABLE[algo](**params)`; a dict marked as a constraint tree becomes the constraint-tree leaf.
+
+Parameters are flattened downwards with `{**parent_params, **config_rule}`, so a leaf sees the column names written at a higher level. The three node kinds differ only in the `node_type` string and the Context they accept:
 
 | Node | Context it takes | What the strategy does |
 |:--|:--|:--|
@@ -42,25 +62,47 @@ The JSON always has an outer `"Rules"` whose value is a list: item 0 is the logi
 
 [![A real rule tree with its post-order execution: on the left the JSON config, Rules starting with OR, the first sub-group an AND holding the leaf rules "institution name against authority name LetterLCS at least 0.97" and "country against country EXACT", the second item a constraint-tree leaf; on the right the built tree, OR at the root, an AND with two leaves on the left, a constraint-tree leaf on the right; circled numbers mark the post-order LetterLCS, EXACT, AND, constraint tree, OR; below, which Context each of the three node kinds receives, and that every pair of rows rebuilds the Contexts and walks the whole tree, N×M times.](assets/columns/aca/rule-tree-example.en.svg)](assets/columns/aca/rule-tree-example.en.svg)
 
-`TreeExecutor` does not recurse: a first stack does depth-first and pushes onto a second, and popping the second yields post-order. For each popped node it reads `node_type` to decide which Context to hand over; a logic gate gets its children's finished results. Inside `CompositeNode.run_strategy()` there is still a recursion I commented out, with the note I left beside it: "this logic is to move out to an external visitor, so that Nodes stay equal and traversal is managed from outside." That was my decision to move traversal from the nodes into the executor; the name visitor is borrowed, and in practice the executor branches on a string.
+`TreeExecutor` does not recurse: a first stack does depth-first and pushes onto a second, and popping the second yields post-order. For each popped node it reads `node_type` to decide which Context to hand over; a logic gate gets its children's finished results.
 
-`ComparisonEngine` runs N×M: the outer loop walks each authority row, the inner cuts the table to be matched into batches of 5,000 rows for a `ProcessPoolExecutor`, with no more than twice the CPU count in flight. A child process receives "one authority row, one batch of source rows, the whole tree, the executor class", creates a fresh `TreeExecutor()`, and for every pair builds the Contexts and walks the tree. Only pairs that come out true are written, first to CSV, then read back with pandas and merged with the original table. I also wrote a small program that draws the traversal step by step, with results on the nodes; that is the visual mode I switch on to debug.
+Inside `CompositeNode.run_strategy()` there is still a recursion I commented out, with the note I left beside it: "this logic is to move out to an external visitor, so that Nodes stay equal and traversal is managed from outside."
+
+That was my decision to move traversal from the nodes into the executor; the name visitor is borrowed, and in practice the executor branches on a string.
+
+`ComparisonEngine` runs N×M: the outer loop walks each authority row, the inner cuts the table to be matched into batches of 5,000 rows for a `ProcessPoolExecutor`, with no more than twice the CPU count in flight.
+
+A child process receives "one authority row, one batch of source rows, the whole tree, the executor class", creates a fresh `TreeExecutor()`, and for every pair builds the Contexts and walks the tree. Only pairs that come out true are written, first to CSV, then read back with pandas and merged with the original table.
+
+I also wrote a small program that draws the traversal step by step, with results on the nodes; that is the visual mode I switch on to debug.
 
 ### Three: hanging the other tree in as one leaf
 
 [![Token list and binary tree of an authority term's constraint: the upper half shows nine tokens, TokenPattern, TokenDOP, TokenSOP, TokenLPT, TokenPattern, TokenDOP, TokenPattern, TokenRPT, TokenEnd; the lower half the binary tree built from them, root and, right subtree not above or; on the right, four dates on this road from 2025-07 to 10-31. Institution names are placeholders.](assets/posts/col-aca-4-rule-tree/ink-token-tree.svg)](assets/posts/col-aca-4-rule-tree/ink-token-tree.svg)
 
-The constraint was already a binary tree (`left` the constraint, `right` the term itself), each node with its own strategy and memoised result, `And` evaluating the right side first and short-circuiting when it is false. Before that, I had tried using the existing in-house system's VB/C# toolkit directly (it cuts the constraint string into a token list stored in the database); by July I could already see the drawback: Python, VB, C# and SQL all mixed together would be hard to maintain later. More than three months on, at the end of October, I decided to stop depending on the dll ("try not to use dll in my project"), for exactly that reason. What stayed was the token-list format and the Python-side constraint-tree node.
+The constraint was already a binary tree (`left` the constraint, `right` the term itself), each node with its own strategy and memoised result, `And` evaluating the right side first and short-circuiting when it is false.
 
-In early November I wanted the rule tree to use these constraints, and there were two roads: convert the constraint tree into the rule tree's JSON, or treat the whole constraint tree as one leaf of the rule tree. I took the latter. Honestly, the constraint tree's structure is hard to manage and hard to convert, and I said so plainly in the docstring, "or at least I do not want to right now", so I simply used the whole thing as a container. Three small pieces: a Context holding the source string and the constraint tree's root, a Strategy implementing only `run()` (call `reset_results()`, then walk the constraint tree), and one extra method on the executor to set that Context. Neither side's code changed, only a shell was added; that is the Adapter.
+Before that, I had tried using the existing in-house system's VB/C# toolkit directly (it cuts the constraint string into a token list stored in the database); by July I could already see the drawback: Python, VB, C# and SQL all mixed together would be hard to maintain later.
+
+More than three months on, at the end of October, I decided to stop depending on the dll ("try not to use dll in my project"), for exactly that reason. What stayed was the token-list format and the Python-side constraint-tree node.
+
+In early November I wanted the rule tree to use these constraints, and there were two roads: convert the constraint tree into the rule tree's JSON, or treat the whole constraint tree as one leaf of the rule tree. I took the latter.
+
+Honestly, the constraint tree's structure is hard to manage and hard to convert, and I said so plainly in the docstring, "or at least I do not want to right now", so I simply used the whole thing as a container.
+
+Three small pieces: a Context holding the source string and the constraint tree's root, a Strategy implementing only `run()` (call `reset_results()`, then walk the constraint tree), and one extra method on the executor to set that Context. Neither side's code changed, only a shell was added; that is the Adapter.
 
 ### Four: after the rule tree, module H merges by splitting first
 
 [![Module H merge window: choosing the flag column and value, the lookup columns on both sides and the merge mode, with a result preview below; sample data.](assets/posts/col-aca-4-rule-tree/shot-module-h-merge.webp)](assets/posts/col-aca-4-rule-tree/shot-module-h-merge.webp)
 
-The rule tree emits a flag table: row i of the table to be matched, row j of the authority table, match or not. Module H uses it to join the two sides back together in three modes: merge both tables, refill table one from table two, refill table two from table one. The usual way is `df1.merge(flags).merge(df2)`, three lines, with one quiet error: if one i matches three j, merge multiplies the rows, one paper becomes three, and no error is raised. In authority matching that is the norm; loosen the threshold a little and one-to-many is everywhere.
+The rule tree emits a flag table: row i of the table to be matched, row j of the authority table, match or not. Module H uses it to join the two sides back together in three modes: merge both tables, refill table one from table two, refill table two from table one.
 
-Mine splits first: filter the rows whose flag is true, count how often each i and each j appears, keep those where both counts are 1 as `one_to_one`, and drop the rest into `multi_match`. Only `one_to_one` is merged, and not with `pd.merge`: dictionaries look up and assemble row by row. `multi_match` is labelled one-to-many, many-to-one or many-to-many and goes to Excel on three worksheets for a person to judge. The cost is that everything not one-to-one is pushed to a person, right for authority tables and useless for genuine many-to-many relations; and Python loops assembling rows one by one are slower than `merge`; by how much at tens of thousands of rows, I never measured.
+The usual way is `df1.merge(flags).merge(df2)`, three lines, with one quiet error: if one i matches three j, merge multiplies the rows, one paper becomes three, and no error is raised. In authority matching that is the norm; loosen the threshold a little and one-to-many is everywhere.
+
+Mine splits first: filter the rows whose flag is true, count how often each i and each j appears, keep those where both counts are 1 as `one_to_one`, and drop the rest into `multi_match`.
+
+Only `one_to_one` is merged, and not with `pd.merge`: dictionaries look up and assemble row by row. `multi_match` is labelled one-to-many, many-to-one or many-to-many and goes to Excel on three worksheets for a person to judge.
+
+The cost is that everything not one-to-one is pushed to a person, right for authority tables and useless for genuine many-to-many relations; and Python loops assembling rows one by one are slower than `merge`; by how much at tens of thousands of rows, I never measured.
 
 ## How far it is verified
 
