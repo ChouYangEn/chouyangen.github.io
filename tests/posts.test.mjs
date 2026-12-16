@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPosts, filterPosts, bodyFile, bilingual, yearsOf, buildAdr, isPublicPost, postsFor, adrLines } from '../core/posts.js';
+import { buildPosts, filterPosts, bodyFile, bilingual, yearsOf, buildAdr, isPublicPost, postsFor, adrLines, adrParts, adrLabelKind, adrLead } from '../core/posts.js';
 import { buildLog, ownerEntries, buildCategories, pageWeeks, PAGE_SIZE, foldMonths, collapseCommits } from '../core/log.js';
 import { buildTopics } from '../core/topics.js';
 import { buildActivity } from '../core/activity.js';
@@ -220,4 +220,32 @@ test('ADR text with "\\n": one line each, a short leading label split off; witho
     'a colon deep in a sentence, or in a time, is not a label');
   assert.deepEqual(adrLines('還沒驗證，結論：先不做\nNote, see below: x'), [{ label: null, text: '還沒驗證，結論：先不做' }, { label: null, text: 'Note, see below: x' }],
     'punctuation before the colon means a sentence, not a label');
+});
+
+test('ADR bullet lines: the bullet is dropped and marked, a lead word after it is still split off', () => {
+  assert.deepEqual(adrLines('好處：\n・續跑不必另寫引擎。\n・凍結：舊流程一個字不改\n- Costs: slow\n-5% 不是項目'), [
+    { label: '好處', text: '' }, { label: null, text: '續跑不必另寫引擎。', bullet: true }, { label: '凍結', text: '舊流程一個字不改', bullet: true },
+    { label: 'Costs', text: 'slow', bullet: true }, { label: null, text: '-5% 不是項目' }]);
+});
+
+test('ADR parts: "好處：…。代價：…" in one paragraph is split before each category label; other paragraphs stay one piece', () => {
+  assert.deepEqual(adrParts('好處：不開 port。代價：請求沒有前向保密。'), [{ label: '好處', text: '不開 port。' }, { label: '代價', text: '請求沒有前向保密。' }]);
+  assert.deepEqual(adrParts('Gain: three imports. Cost: transit() only prints.'), [{ label: 'Gain', text: 'three imports.' }, { label: 'Cost', text: 'transit() only prints.' }]);
+  assert.deepEqual(adrParts('對的部分：JSON 是資料。代價：要寫測試。'), [{ label: null, text: '對的部分：JSON 是資料。' }, { label: '代價', text: '要寫測試。' }],
+    'the part before the first category label is kept as written');
+  assert.equal(adrParts('第一版的代價：十一個 bug。'), null, 'a label word inside a sentence is not a label');
+  assert.equal(adrParts('限制很多，所以先不做。'), null);
+  assert.equal(adrParts(null), null);
+  assert.deepEqual(adrParts('好處：a\n代價：b'), adrLines('好處：a\n代價：b'), 'with "\\n" it is adrLines');
+});
+
+test('ADR label kinds and the decision\'s lead sentence', () => {
+  for (const l of ['好處', '優點', 'Upside', 'Gains', 'Gain', 'Benefits']) assert.equal(adrLabelKind(l), 'pro', l);
+  for (const l of ['代價', '代價與已知限制', '壞處', '缺點', '限制', 'Downside', 'Costs', 'Cost', 'Costs and known limits', 'Limits', 'Cons']) assert.equal(adrLabelKind(l), 'con', l);
+  for (const l of ['對的部分', '結果（從變體帳統計）', 'Right', 'Constraints', null]) assert.equal(adrLabelKind(l), null, String(l));
+  assert.deepEqual(adrLead('採第三個做法。節點分五種。'), { lead: '採第三個做法。', rest: '節點分五種。' });
+  assert.deepEqual(adrLead('Take the third. Features inherit one base class.'), { lead: 'Take the third.', rest: ' Features inherit one base class.' });
+  assert.deepEqual(adrLead('0.5 起自己打 HTTP。舊 API 不改。'), { lead: '0.5 起自己打 HTTP。', rest: '舊 API 不改。' }, 'a decimal point is not a sentence end');
+  assert.equal(adrLead('只有一句。'), null, 'one sentence: nothing to set apart');
+  assert.equal(adrLead(`${'很長'.repeat(41)}。後面。`), null, 'a first sentence over 80 characters is not emphasised');
 });

@@ -957,19 +957,35 @@ a.post-card:hover .post-title { color: var(--acc-t); }
 .adr-card dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 1em 20px; font-size: 14.5px; line-height: 1.65; }
 .adr-card dt { color: var(--mute); font-weight: 600; }
 .adr-card dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
-.adr-options, .adr-evidence { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: .7em; }
+.adr-options, .adr-evidence { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 1.1em; }
 .adr-evidence { gap: .4em; }
 .adr-options li > b { display: block; }
-.adr-options li > b + * { margin-top: .2em; }
+/* an option's trade-offs hang under its name as one group: a faint line on the left, the parts close together */
+.adr-options li > b + * { margin-top: .35em; padding-left: .8em; border-left: 2px solid var(--line); }
+.adr-options li > b + :not(.adr-lines) { display: block; }   /* one plain paragraph; parts stay the flex column of .adr-lines */
 /* the decision: the grey card stays, the text is in the normal weight; only its first sentence (one paragraph) or first line ("\n") is a little stronger */
 .adr-decision { display: block; margin: 0; padding: .75em 1em; border-radius: var(--r-sm); background: var(--soft); font-weight: 400; }
 .adr-lead, .adr-decision.adr-lines > .adr-line:first-child { font-weight: 600; }
 .adr-evidence a { color: var(--acc-t); text-decoration: underline; text-underline-offset: 3px; }
-/* an ADR field written with "\n" (core/posts.js adrLines): one paragraph (<p>) per line, a leading "好處：" / "Costs:" label bold at the start of its line */
+/* an ADR field in parts (core/posts.js adrParts: "\n", or "好處：…。代價：…" in one paragraph): one <p> per part. A leading category label is a
+   small tag in the line (.adr-tag), the text running on after it to the full width (no early line break); its tone is only a help, the word
+   is always there: pro (好處, Upside) green, con (代價, Costs) orange, other labels neutral; text on tag ≥ 4.5:1 in both themes (5.7–8.4).
+   A long label that reads as a sentence, and the lead word of a bullet line, stay bold text (.adr-label). */
+.adr-card { --tag-pro-bg: #1d3326; --tag-pro-ink: #8fd9a8; --tag-con-bg: #3b2519; --tag-con-ink: #f5b48c; --tag-note-bg: #2c2d33; --tag-note-ink: #c9cad0; }
+:root[data-theme="light"] .adr-card { --tag-pro-bg: #e3f3e8; --tag-pro-ink: #1d6b3c; --tag-con-bg: #fcebe1; --tag-con-ink: #9a3a10; --tag-note-bg: #ecebe6; --tag-note-ink: #4d4e56; }
 .adr-lines { display: flex; flex-direction: column; gap: .7em; }
 .adr-line { margin: 0; }
 .adr-label { display: inline; margin-inline-end: .6em; font-weight: 700; color: var(--ink); }   /* inline: the text runs on after the label to the full width, no early line break */
-.adr-options .adr-lines { gap: .4em; }
+.adr-tag { display: inline-block; margin-inline-end: .55em; padding: 0 .6em; border-radius: 6px; font-size: .82em; font-weight: 700; line-height: 1.75; letter-spacing: .03em; vertical-align: .08em; white-space: nowrap; }
+.adr-tag-pro { background: var(--tag-pro-bg); color: var(--tag-pro-ink); }
+.adr-tag-con { background: var(--tag-con-bg); color: var(--tag-con-ink); }
+.adr-tag-note { background: var(--tag-note-bg); color: var(--tag-note-ink); }
+.adr-line.is-head + .adr-line { margin-top: -.35em; }   /* a label alone on its line sits close to the lines it heads */
+.adr-line.is-head + .adr-line:not(.is-head) ~ .adr-line.is-head { margin-top: .35em; }   /* and the next heading has room above it */
+.adr-line.is-bullet { position: relative; padding-left: 1.1em; }
+.adr-line.is-bullet + .adr-line.is-bullet { margin-top: -.3em; }   /* items of one list closer than paragraphs */
+.adr-line.is-bullet::before { content: "・"; position: absolute; left: -.15em; color: var(--mute); }
+.adr-options .adr-lines { gap: .45em; }
 @media (max-width: 600px) { .adr-card dl { grid-template-columns: 1fr; gap: .15em; } .adr-card dd + dt { margin-top: .8em; } .research-card { padding: 18px; } }
 /* a topic */
 .path-list { list-style: none; margin: 0; padding: 0; counter-reset: step; display: flex; flex-direction: column; }
