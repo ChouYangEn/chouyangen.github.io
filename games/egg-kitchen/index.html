@@ -1740,7 +1740,7 @@ function updateUi(dt) {
       const a = ACT[id], on = r.on[id], b = document.createElement('button');
       b.className = 'act' + (a.main ? ' main' : '') + (old.has(id) ? '' : ' new'); b.type = 'button'; b.dataset.id = id;
       b.innerHTML = `<span class="k">${i + 1}</span>${svg(a.icon)}<span>${L(on.l || a.l)}</span><i class="fill"></i>`;
-      b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); press(id); if (K.held === id) { ptrHeld = id; ptrId = e.pointerId; } });
+      b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture?.(e.pointerId); } catch { /* the pointer is already gone */ } press(id); if (K.held === id) { ptrHeld = id; ptrId = e.pointerId; } });
       b.addEventListener('mousedown', e => e.preventDefault());       // a clicked button keeps no focus, so Space still does the glowing action
       for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => release(id));
       b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); e.stopPropagation(); press(id); } });
@@ -2249,7 +2249,7 @@ let canvasHold = null, canvasPtr = -1;
 canvas.addEventListener('pointerdown', e => {
   audio();
   const id = actAt(e.clientX, e.clientY);
-  if (id && !canvasHold) { canvasHold = id; canvasPtr = e.pointerId; canvas.setPointerCapture?.(e.pointerId); press(id); }
+  if (id && !canvasHold) { canvasHold = id; canvasPtr = e.pointerId; try { canvas.setPointerCapture?.(e.pointerId); } catch { /* the pointer is already gone */ } press(id); }
 });
 for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, e => { if (canvasHold && e.pointerId === canvasPtr) { release(canvasHold); canvasHold = null; } });
 canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') canvas.style.cursor = actAt(e.clientX, e.clientY) ? 'pointer' : 'default'; });
