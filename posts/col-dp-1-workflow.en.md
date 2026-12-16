@@ -25,7 +25,7 @@ So what I wanted was not just scheduling. I wanted the steps that were not yet a
 
 I took the fourth. The third was my own earlier drawing: the planning deck of that August had a UML diagram in which every step was a "processing unit" interface consuming one event and emitting one. Two weeks later the decision was file hand-off; all that survived of the drawing were five roles, fetch, clean, compute, output and deliver, now small labels next to each node on the flow chart.
 
-[![The event-driven ETL abstraction I drew and then dropped: processor-unit interface, events, generic envelope, set against the three file hand-off rules that replaced it](assets/posts/col-dp-1-workflow/ink-etl-abstraction.en.svg)](assets/posts/col-dp-1-workflow/ink-etl-abstraction.en.svg)
+[![What passes between steps: in the 2026-08 sketch each step was a program object chained by events in memory, with no place for a human step; from 2026-09-04 steps hand over files only, people and programs are both nodes, and resume, single-step rerun and manual replacement need no separate engine; only five role labels survived from the sketch](assets/posts/col-dp-1-workflow/ink-etl-abstraction.en.svg)](assets/posts/col-dp-1-workflow/ink-etl-abstraction.en.svg)
 
 The three hard rules:
 

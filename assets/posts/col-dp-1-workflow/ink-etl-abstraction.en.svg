@@ -1,64 +1,109 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 640" width="920" height="640" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
-<title id="t">The design that was replaced: an event-driven ETL node abstraction</title>
-<desc id="d">The August 2026 node abstraction sketch (IProcessorUnit, TProcessorEvent, Encapsulate) against the file hand-off that landed in September: what stayed, what went, and why</desc>
-<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker></defs>
-<text x="20" y="26" font-size="13" text-anchor="start" fill="#1c2430" font-weight="700">Sketch (2026-08): every node is a runtime object</text>
-<text x="480" y="26" font-size="13" text-anchor="start" fill="#1c2430" font-weight="700">What landed (2026-09-04, ADR-0022): nodes exchange files only</text>
-<rect x="20" y="40" width="300" height="120" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
-<text x="30" y="58" font-size="12" text-anchor="start" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">IProcessorUnit</text>
-<line x1="20" y1="64" x2="320" y2="64" stroke="#1c2430" stroke-width="1"/>
-<text x="30" y="80" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">+ Name, UUID, Type</text>
-<text x="30" y="93" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">- bindedEvents: Dict&lt;Enum, TProcessorEvent&gt;</text>
-<text x="30" y="106" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"># configuration</text>
-<text x="30" y="119" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">+ OnEnterEvent / OnExecute / OnExitEvent</text>
-<text x="30" y="132" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">+ OnCancelEvent / OnErrorEvent</text>
-<text x="30" y="145" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">+ GetResult&lt;T&gt;()</text>
-<rect x="20" y="176" width="300" height="100" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
-<text x="30" y="194" font-size="12" text-anchor="start" fill="#1c2430" font-weight="700">Five interfaces</text>
-<line x1="20" y1="200" x2="320" y2="200" stroke="#1c2430" stroke-width="1"/>
-<text x="30" y="216" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">ICrawler  fetch</text>
-<text x="30" y="229" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">IDataClean  prepare (Entirety / Configuration)</text>
-<text x="30" y="242" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">ICalculate  analyse</text>
-<text x="30" y="255" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">IOutput  produce</text>
-<text x="30" y="268" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">IDelivery  hand over</text>
-<line x1="170" y1="176" x2="170" y2="160" stroke="#8a94a3" stroke-width="1.4" marker-end="url(#ag)" stroke-dasharray="3 3"/>
-<rect x="20" y="292" width="300" height="44" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
-<text x="30" y="310" font-size="12" text-anchor="start" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">TProcessorEvent</text>
-<text x="30" y="326" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">+ Execute&lt;Results, Contexts&gt;(context)</text>
-<line x1="170" y1="292" x2="170" y2="276" stroke="#8a94a3" stroke-width="1.4" marker-end="url(#ag)" stroke-dasharray="3 3"/>
-<rect x="20" y="352" width="300" height="56" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
-<text x="30" y="370" font-size="12" text-anchor="start" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Encapsulate&lt;T&gt;: dataclass</text>
-<text x="30" y="386" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">load_csv / load_excel / load_txt / load_json</text>
-<text x="30" y="399" font-size="10" text-anchor="start" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">from_dict() / to_dict()</text>
-<rect x="20" y="424" width="300" height="44" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
-<text x="30" y="442" font-size="11" text-anchor="start" fill="#1c2430" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">TProcessorEventInfoAdapter&lt;T1, T2&gt;</text>
-<text x="30" y="458" font-size="10" text-anchor="start" fill="#566173">a global table: how to convert between any two contexts / results</text>
-<path d="M340,250 L440,250" stroke="#1c2430" stroke-width="3" marker-end="url(#ak)" fill="none"/>
-<text x="390" y="238" font-size="1" text-anchor="middle" fill="#1c2430">→</text>
-<rect x="480" y="44" width="420" height="40" rx="6" fill="#ffffff" stroke="#8a94a3" stroke-width="1.2"/>
-<text x="492" y="61" font-size="10.5" text-anchor="start" fill="#1c2430">A node is a declaration: kind, input ports, output</text>
-<text x="492" y="76" font-size="10.5" text-anchor="start" fill="#1c2430">ports; no object, no callbacks</text>
-<rect x="480" y="92" width="420" height="40" rx="6" fill="#ffffff" stroke="#8a94a3" stroke-width="1.2"/>
-<text x="492" y="109" font-size="10.5" text-anchor="start" fill="#1c2430">The hand-off is a file: one step writes, the next</text>
-<text x="492" y="124" font-size="10.5" text-anchor="start" fill="#1c2430">reads; Excel was already the language of this line</text>
-<rect x="480" y="140" width="420" height="40" rx="6" fill="#ffffff" stroke="#8a94a3" stroke-width="1.2"/>
-<text x="492" y="157" font-size="10.5" text-anchor="start" fill="#1c2430">One node = one job: the three panels, cancel and</text>
-<text x="492" y="172" font-size="10.5" text-anchor="start" fill="#1c2430">download are reused as they are</text>
-<rect x="480" y="188" width="420" height="40" rx="6" fill="#ffffff" stroke="#8a94a3" stroke-width="1.2"/>
-<text x="492" y="205" font-size="10.5" text-anchor="start" fill="#1c2430">Run state is run.json only; &quot;can run now&quot; is recomputed</text>
-<text x="492" y="220" font-size="10.5" text-anchor="start" fill="#1c2430">every time, never stored</text>
-<rect x="480" y="236" width="420" height="40" rx="6" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.2"/>
-<text x="492" y="253" font-size="10.5" text-anchor="start" fill="#1d4ed8">The lock sits on the input port: contracts are checked</text>
-<text x="492" y="268" font-size="10.5" text-anchor="start" fill="#1d4ed8">at the hand-off, not inside the node</text>
-<rect x="480" y="284" width="420" height="40" rx="6" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.2"/>
-<text x="492" y="301" font-size="10.5" text-anchor="start" fill="#1d4ed8">Human work is a node (manual / external / flag), the</text>
-<text x="492" y="316" font-size="10.5" text-anchor="start" fill="#1d4ed8">same kind of thing as a program</text>
-<text x="480" y="346" font-size="10" text-anchor="start" fill="#566173" font-style="italic">What stayed: the five interfaces became a classification label on a node (plus </text>
-<text x="480" y="360" font-size="10" text-anchor="start" fill="#566173" font-style="italic">ISetup); since 2026-09-17 not even shapes are drawn, only colours for status.</text>
-<line x1="20" y1="490" x2="900" y2="490" stroke="#8a94a3" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="20" y="514" font-size="13" text-anchor="start" fill="#1c2430" font-weight="700">Why it was replaced</text>
-<text x="20" y="538" font-size="11" text-anchor="start" fill="#1c2430">• More than half the nodes are people: OnEnter / OnExit mean nothing to a person</text>
-<text x="20" y="556" font-size="11" text-anchor="start" fill="#1c2430">• Generics are comments in Python; Encapsulate&lt;T&gt; would redo pandas</text>
-<text x="20" y="574" font-size="11" text-anchor="start" fill="#1c2430">• A global adapter table is a second schema to maintain on both sides</text>
-<text x="20" y="592" font-size="11" text-anchor="start" fill="#1c2430">• Files are a hand-off that already exists: resume, single-step rerun and manual replacement come free</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 920" width="720" height="920" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">What passes between steps: objects, then files</title>
+<desc id="d">The same three steps (fetch, manual fixes, compute). In the August 2026 sketch each step was a program object and steps passed events in memory, with no place for a human step; the decision of 2026-09-04 (ADR-0022) was that steps hand over files only, and people and programs are both nodes. Below, the two approaches side by side on human steps, resume, single-step rerun, manual replacement and data format; all that stayed from the sketch were five role labels.</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker></defs>
+<text x="20" y="38" font-size="20" text-anchor="start" fill="#1c2430"><tspan font-weight="700">What passes between steps: objects, then files</tspan></text>
+<rect x="20" y="60" width="680" height="178" rx="12" fill="none" stroke="#8a94a3" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="36" y="90" font-size="17" text-anchor="start" fill="#566173"><tspan font-weight="700">Sketch (2026-08)</tspan></text>
+<text x="193.764" y="90" font-size="15" text-anchor="start" fill="#566173">each step is a program object, chained by events</text>
+<rect x="32" y="112" width="156" height="66" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.6"/>
+<text x="110" y="140" font-size="17" text-anchor="middle" fill="#1c2430"><tspan font-weight="700">Fetch</tspan></text>
+<text x="110" y="163" font-size="15" text-anchor="middle" fill="#566173">program object</text>
+<rect x="282" y="112" width="156" height="66" rx="10" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="360" y="140" font-size="17" text-anchor="middle" fill="#566173"><tspan font-weight="700">Manual fixes</tspan></text>
+<text x="360" y="163" font-size="15" text-anchor="middle" fill="#b91c1c">a person: no fit</text>
+<rect x="532" y="112" width="156" height="66" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.6"/>
+<text x="610" y="140" font-size="17" text-anchor="middle" fill="#1c2430"><tspan font-weight="700">Compute</tspan></text>
+<text x="610" y="163" font-size="15" text-anchor="middle" fill="#566173">program object</text>
+<circle cx="436" cy="114" r="9" fill="#b91c1c"/>
+<path d="M432.2,110.2 l7.6,7.6 M439.8,110.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="192" y1="145" x2="278" y2="145" stroke="#8a94a3" stroke-width="1.8" stroke-dasharray="4 4" marker-end="url(#ag)"/>
+<text x="235" y="136" font-size="15" text-anchor="middle" fill="#566173">event</text>
+<line x1="442" y1="145" x2="528" y2="145" stroke="#8a94a3" stroke-width="1.8" stroke-dasharray="4 4" marker-end="url(#ag)"/>
+<text x="485" y="136" font-size="15" text-anchor="middle" fill="#566173">event</text>
+<text x="36" y="212" font-size="15" text-anchor="start" fill="#566173">What is handed over lives only in program memory</text>
+<line x1="360" y1="240" x2="360" y2="260" stroke="#1c2430" stroke-width="2" marker-end="url(#ak)"/>
+<rect x="20" y="264" width="680" height="196" rx="12" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+<text x="36" y="294" font-size="17" text-anchor="start" fill="#1d4ed8"><tspan font-weight="700">Landed (2026-09-04, ADR-0022)</tspan></text>
+<text x="320.62480000000005" y="294" font-size="15" text-anchor="start" fill="#1c2430">steps hand over files only</text>
+<rect x="32" y="316" width="156" height="66" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="110" y="344" font-size="17" text-anchor="middle" fill="#1c2430"><tspan font-weight="700">Fetch</tspan></text>
+<text x="110" y="367" font-size="15" text-anchor="middle" fill="#566173">program</text>
+<rect x="282" y="316" width="156" height="66" rx="10" fill="#fdf1dc" stroke="#b45309" stroke-width="1.6"/>
+<text x="360" y="344" font-size="17" text-anchor="middle" fill="#1c2430"><tspan font-weight="700">Manual fixes</tspan></text>
+<text x="360" y="367" font-size="15" text-anchor="middle" fill="#566173">a person</text>
+<rect x="532" y="316" width="156" height="66" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="610" y="344" font-size="17" text-anchor="middle" fill="#1c2430"><tspan font-weight="700">Compute</tspan></text>
+<text x="610" y="367" font-size="15" text-anchor="middle" fill="#566173">program</text>
+<line x1="192" y1="349" x2="213" y2="349" stroke="#1d4ed8" stroke-width="2"/>
+<line x1="255" y1="349" x2="278" y2="349" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ab)"/>
+<path d="M219,332 a3,3 0 0 1 3,-3 h17 l12,12 v25 a3,3 0 0 1 -3,3 h-26 a3,3 0 0 1 -3,-3 z" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<path d="M239,329 v12 h12" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<line x1="226" y1="348" x2="244" y2="348" stroke="#1d4ed8" stroke-width="1.6"/>
+<line x1="226" y1="354" x2="244" y2="354" stroke="#1d4ed8" stroke-width="1.6"/>
+<line x1="226" y1="360" x2="244" y2="360" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="235" y="391" font-size="15" text-anchor="middle" fill="#1d4ed8"><tspan font-weight="700">file</tspan></text>
+<line x1="442" y1="349" x2="463" y2="349" stroke="#1d4ed8" stroke-width="2"/>
+<line x1="505" y1="349" x2="528" y2="349" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ab)"/>
+<path d="M469,332 a3,3 0 0 1 3,-3 h17 l12,12 v25 a3,3 0 0 1 -3,3 h-26 a3,3 0 0 1 -3,-3 z" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<path d="M489,329 v12 h12" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<line x1="476" y1="348" x2="494" y2="348" stroke="#1d4ed8" stroke-width="1.6"/>
+<line x1="476" y1="354" x2="494" y2="354" stroke="#1d4ed8" stroke-width="1.6"/>
+<line x1="476" y1="360" x2="494" y2="360" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="485" y="391" font-size="15" text-anchor="middle" fill="#1d4ed8"><tspan font-weight="700">file</tspan></text>
+<text x="36" y="438" font-size="15" text-anchor="start" fill="#1c2430">People and programs are both nodes: one step writes a file, the next reads it</text>
+<text x="182" y="490" font-size="15" text-anchor="start" fill="#566173"><tspan font-weight="700">Sketch: objects + events</tspan></text>
+<text x="418" y="490" font-size="15" text-anchor="start" fill="#1d4ed8"><tspan font-weight="700">Landed: files only</tspan></text>
+<rect x="406" y="502" width="294" height="344" rx="8" fill="#e8effd" stroke="none"/>
+<line x1="20" y1="502" x2="700" y2="502" stroke="#1c2430" stroke-width="1.4"/>
+<text x="24" y="526" font-size="15" text-anchor="start" fill="#1c2430"><tspan font-weight="700">Human steps</tspan></text>
+<text x="24" y="548" font-size="15" text-anchor="start" fill="#1c2430"><tspan font-weight="700">(over half)</tspan></text>
+<circle cx="188" cy="521" r="9" fill="#b91c1c"/>
+<path d="M184.2,517.2 l7.6,7.6 M191.8,517.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+<text x="204" y="526" font-size="15" text-anchor="start" fill="#566173">Enter/exit callbacks mean</text>
+<text x="204" y="548" font-size="15" text-anchor="start" fill="#566173">nothing to a person</text>
+<circle cx="424" cy="521" r="9" fill="#15803d"/>
+<path d="M419.5,521.2 l3.2,3.4 l6,-7" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="440" y="526" font-size="15" text-anchor="start" fill="#1c2430">Just another node: upload a file or</text>
+<text x="440" y="548" font-size="15" text-anchor="start" fill="#1c2430">press “done”</text>
+<line x1="20" y1="562" x2="700" y2="562" stroke="#d5dae3" stroke-width="1"/>
+<text x="24" y="586" font-size="15" text-anchor="start" fill="#1c2430"><tspan font-weight="700">Stopped halfway</tspan></text>
+<circle cx="188" cy="641" r="9" fill="#b91c1c"/>
+<path d="M184.2,637.2 l7.6,7.6 M191.8,637.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+<text x="204" y="646" font-size="15" text-anchor="start" fill="#566173">The hand-off lives in</text>
+<text x="204" y="668" font-size="15" text-anchor="start" fill="#566173">memory; all three need an</text>
+<text x="204" y="690" font-size="15" text-anchor="start" fill="#566173">engine of their own</text>
+<circle cx="424" cy="581" r="9" fill="#15803d"/>
+<path d="M419.5,581.2 l3.2,3.4 l6,-7" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="440" y="586" font-size="15" text-anchor="start" fill="#1c2430"><tspan font-weight="700">Resume</tspan>: the files are still there;</text>
+<text x="440" y="608" font-size="15" text-anchor="start" fill="#1c2430">go on from the step not yet done</text>
+<line x1="20" y1="644" x2="170" y2="644" stroke="#d5dae3" stroke-width="1"/>
+<line x1="406" y1="644" x2="700" y2="644" stroke="#d5dae3" stroke-width="1"/>
+<text x="24" y="668" font-size="15" text-anchor="start" fill="#1c2430"><tspan font-weight="700">Redo one step</tspan></text>
+<circle cx="424" cy="663" r="9" fill="#15803d"/>
+<path d="M419.5,663.2 l3.2,3.4 l6,-7" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="440" y="668" font-size="15" text-anchor="start" fill="#1c2430"><tspan font-weight="700">Single-step rerun</tspan>: throw away</text>
+<text x="440" y="690" font-size="15" text-anchor="start" fill="#1c2430">that step’s output, do it again</text>
+<line x1="20" y1="704" x2="170" y2="704" stroke="#d5dae3" stroke-width="1"/>
+<line x1="406" y1="704" x2="700" y2="704" stroke="#d5dae3" stroke-width="1"/>
+<text x="24" y="728" font-size="15" text-anchor="start" fill="#1c2430"><tspan font-weight="700">Swap in other</tspan></text>
+<text x="24" y="750" font-size="15" text-anchor="start" fill="#1c2430"><tspan font-weight="700">data</tspan></text>
+<circle cx="424" cy="723" r="9" fill="#15803d"/>
+<path d="M419.5,723.2 l3.2,3.4 l6,-7" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="440" y="728" font-size="15" text-anchor="start" fill="#1c2430"><tspan font-weight="700">Manual replacement</tspan>: put a</text>
+<text x="440" y="750" font-size="15" text-anchor="start" fill="#1c2430">different file in that place</text>
+<line x1="20" y1="764" x2="700" y2="764" stroke="#d5dae3" stroke-width="1"/>
+<text x="24" y="788" font-size="15" text-anchor="start" fill="#1c2430"><tspan font-weight="700">Data format</tspan></text>
+<circle cx="188" cy="783" r="9" fill="#b91c1c"/>
+<path d="M184.2,779.2 l7.6,7.6 M191.8,779.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+<text x="204" y="788" font-size="15" text-anchor="start" fill="#566173">Typed wrappers + a global</text>
+<text x="204" y="810" font-size="15" text-anchor="start" fill="#566173">conversion table: pandas</text>
+<text x="204" y="832" font-size="15" text-anchor="start" fill="#566173">again, a second schema</text>
+<circle cx="424" cy="783" r="9" fill="#15803d"/>
+<path d="M419.5,783.2 l3.2,3.4 l6,-7" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="440" y="788" font-size="15" text-anchor="start" fill="#1c2430">Excel files: already the language of</text>
+<text x="440" y="810" font-size="15" text-anchor="start" fill="#1c2430">this line</text>
+<line x1="20" y1="846" x2="700" y2="846" stroke="#1c2430" stroke-width="1.4"/>
+<text x="20" y="880" font-size="15" text-anchor="start" fill="#566173"><tspan font-weight="700">What stayed from the sketch: </tspan>five roles (fetch, clean, compute, output, deliver), now small</text>
+<text x="20" y="902" font-size="15" text-anchor="start" fill="#566173">labels next to each node on the flow chart.</text>
 </svg>
