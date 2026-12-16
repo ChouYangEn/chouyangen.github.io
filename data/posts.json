@@ -1949,8 +1949,8 @@
       "series": { "id": "research-data-platform", "order": 1 },
       "adr": {
         "context": {
-          "zh": "校務研究統計報表的產線是人工、外部程式與平台功能的接力。2026-12-15 直接數平台登記的流程清單：18 條流程、421 個節點（節點：流程上的一個步驟）裡，由程式自己跑的只有 115 個（27%）。沒有人說得出卡在哪一步，上一步交錯要到下一步才爆，中斷後不知道從哪裡接。平台只跑在一台 Windows 機器上。",
-          "en": "The production line for institutional research reports is a relay of manual work, external programs and platform features. Counting the platform's list of registered flows on 2026-12-15: of the 421 nodes (a node is one step on a flow) in 18 flows, programs run only 115 (27%). Nobody could say which step was stuck, a bad hand-off blew up one step later, and after an interruption nobody knew where to resume. The platform runs on one Windows machine."
+          "zh": "校務研究統計報表的產線是人工、外部程式與平台功能的接力。2026-12-15 直接數平台登記的流程清單：18 條流程、421 個節點（節點：流程上的一個步驟）裡，由程式自己跑的只有 115 個（27%）。\n沒有人說得出卡在哪一步，上一步交錯要到下一步才爆，中斷後不知道從哪裡接。平台只跑在一台 Windows 機器上。",
+          "en": "The production line for institutional research reports is a relay of manual work, external programs and platform features. Counting the platform's list of registered flows on 2026-12-15: of the 421 nodes (a node is one step on a flow) in 18 flows, programs run only 115 (27%).\nNobody could say which step was stuck, a bad hand-off blew up one step later, and after an interruption nobody knew where to resume. The platform runs on one Windows machine."
         },
         "options": [
           {
@@ -1985,8 +1985,8 @@
           }
         ],
         "decision": {
-          "zh": "採第三個做法。節點分功能、外部程式、人工、確認、參數設定五種。引擎是一個重複呼叫也不會出事的函式 tick()：每個 job 結束時叫它一次，服務重開時把沒跑完的執行再排進去。背景工作用標準函式庫的進程池，每個 job 的事件一行一行寫進自己的 events.jsonl，網頁用 SSE（瀏覽器開著一條連線，伺服器有新的一行就推過來）讀檔尾即時更新（事件本來就寫在檔案裡，畫面直接讀檔，不必另外架一套訊息佇列服務來維護）。",
-          "en": "Take the third approach. Nodes come in five kinds: feature, external, manual, flag and setup. The engine is a function, tick(), that is safe to call again and again: each job calls it once when it ends, and on restart the service re-queues every unfinished run. Background jobs run in a standard-library process pool, and each job appends its events line by line to its own events.jsonl, which the web page tails over SSE (a connection the browser keeps open so the server can push each new line) for live updates (the events already live in a file, so the page just reads it, with no separate message-queue service to run and maintain)."
+          "zh": "採第三個做法。節點分功能、外部程式、人工、確認、參數設定五種。\n引擎是一個重複呼叫也不會出事的函式 tick()：每個 job 結束時叫它一次，服務重開時把沒跑完的執行再排進去。\n背景工作用標準函式庫的進程池，每個 job 的事件一行一行寫進自己的 events.jsonl，網頁用 SSE（瀏覽器開著一條連線，伺服器有新的一行就推過來）讀檔尾即時更新（事件本來就寫在檔案裡，畫面直接讀檔，不必另外架一套訊息佇列服務來維護）。",
+          "en": "Take the third approach. Nodes come in five kinds: feature, external, manual, flag and setup.\nThe engine is a function, tick(), that is safe to call again and again: each job calls it once when it ends, and on restart the service re-queues every unfinished run.\nBackground jobs run in a standard-library process pool, and each job appends its events line by line to its own events.jsonl, which the web page tails over SSE (a connection the browser keeps open so the server can push each new line) for live updates (the events already live in a file, so the page just reads it, with no separate message-queue service to run and maintain)."
         },
         "consequences": {
           "zh": "好處：\n・續跑、單點重跑、人工換檔都不必另外寫一套引擎。\n・人做的步驟也是節點，自動化比例直接從流程宣告數得出來。\n・每個動作都記在那次執行的紀錄裡，事後查得到。\n代價與已知限制：\n・同一次執行裡，工作流一次只推進一個節點，檢查過了才往下；互不相干的分支也不會同時跑（平台上其他工作照常並行）。\n・網頁服務要維持單一進程，開多個會不安全。\n・服務重開時，工作流把正在跑的節點標成失敗、要人手動重跑，舊的 job 卻仍會跑完，兩邊的狀態還沒對起來。\n・取消只是送出請求，要功能自己檢查到才會停，不能強制中止。\n・「外部程式」節點只等人交回產出檔，不會真的去執行那支程式。\n・還沒有 CI 流水線（推上程式就自動驗證），驗證靠手動跑一支總驗證腳本、跟基準線比。",
