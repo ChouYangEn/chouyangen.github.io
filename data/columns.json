@@ -48,6 +48,7 @@
     },
     {
       "id": "agent-questions",
+      "place": "writing",
       "title": {
         "zh": "指揮 coding agent 的六個疑問：公開研究怎麼說",
         "en": "Six questions about directing coding agents: what the published research says"
