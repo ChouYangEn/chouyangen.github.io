@@ -131,3 +131,22 @@ export function cleanSave(raw) {
     b: bs, u, nodes, fog, cam: Array.isArray(raw.cam) ? [num(raw.cam[0], 0, MAP, MAP / 2), num(raw.cam[1], 0, MAP, MAP / 2), num(raw.cam[2], 8, 80, 30)] : null,
   };
 }
+
+// ---------- a seal against casual edits ----------
+// Not security (the code is public): it only tells a save edited by hand in the browser's storage from one the game wrote, so an
+// edited game still plays but its score is not put on the scoreboard.
+const SALT = 'castle-realm·v1';
+export function hashText(s) {
+  let h = 0x811c9dc5;
+  for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 0x01000193); }
+  h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13;
+  return (h >>> 0).toString(36);
+}
+/** { s: snapshot, h: seal, x: honest flag } ready for storage. `honest` false keeps an already tampered or test game marked. */
+export function seal(snap, honest = true) { const body = JSON.stringify(snap); return { s: snap, h: hashText(SALT + body + (honest ? 1 : 0)), x: honest ? 1 : 0 }; }
+/** The snapshot inside a stored box and whether it is untouched and honest: { snap, honest } or null. */
+export function unseal(box) {
+  if (!box || typeof box !== 'object' || !box.s || typeof box.s !== 'object') return null;
+  const honest = box.x === 1 && box.h === hashText(SALT + JSON.stringify(box.s) + 1);
+  return { snap: box.s, honest };
+}
