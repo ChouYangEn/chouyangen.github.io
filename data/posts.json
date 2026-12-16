@@ -2483,7 +2483,8 @@
             "url": null
           }
         ]
-      }
+      },
+      "reviewed": true
     },
     {
       "id": "col-lm-2-oracle",
@@ -2589,7 +2590,8 @@
             "url": null
           }
         ]
-      }
+      },
+      "reviewed": true
     },
     {
       "id": "col-lm-3-spec",
@@ -2688,7 +2690,8 @@
             "url": null
           }
         ]
-      }
+      },
+      "reviewed": true
     },
     {
       "id": "col-er-1-rules",

@@ -110,7 +110,7 @@ So I gave every "not doing this" its own black and white:
 - My own desktop matching tool was inventoried item by item into 55 features, 16 of them marked "not ported".
 - The database redesign was written up as a decision record that "states the direction and conditions only; no work starts under this record".
 
-I also fitted myself with a brake. The platform is mine, and I can easily enjoy building it too much: in early October I looked back and admitted that I really do drift sometimes, building mechanisms for a later stage while the current stage only asks for "each feature usable on its own". Since then, before adding any mechanism I ask myself a few questions, the most important being: **if I don't build it, will one of the 15 reports fail to come out?** If I cannot answer, it waits.
+I also fitted myself with a brake. In early October I looked back and admitted that I really do drift sometimes, building mechanisms for a later stage while the current stage only asks for "each feature usable on its own". Since then, before adding any mechanism I ask myself a few questions, the most important being: **if I don't build it, will one of the 15 reports fail to come out?** If I cannot answer, it waits.
 
 By December this idea had become a rule on the platform: a feature counts as "in use" only if the handover slide decks mention it, and everything else is first marked "to be removed". Under that rule sixty-odd features and five workflows were marked at once. A mark is only a mark: nothing is hidden, nothing is blocked, not a line of code is deleted. Its use is to let "things nobody uses" surface on their own, and to give anyone still using one the chance to speak up.
 

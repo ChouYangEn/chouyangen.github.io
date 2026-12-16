@@ -32,7 +32,7 @@ On the DLLs I changed my mind once. Compiled binaries normally should not go int
 
 Almost every pit I fell into at this stop had to do with the DLLs. Once the program simply would not load a component and the error message gave no hint why; it finally turned out that those DLL files carried the Windows "downloaded from the internet" mark and .NET was silently refusing them. In October I hit a dependency conflict: the pythonnet version his program pinned differed from the platform's, and the installer gave up on the whole batch.
 
-But the reports went out. In mid-September the two ESI reports ran to completion on the platform, and colleague D, who is responsible for acceptance, confirmed the figures were correct. At the end of September I took in a second copy the same way (a merged version, for the WOS reports); in early October I compared its output cell by cell with the reference reports produced earlier with C#, and at school level 0 cells differed.
+But the reports went out. In mid-September the two ESI reports ran to completion on the platform, and the colleague responsible for acceptance confirmed the figures were correct. At the end of September I took in a second copy the same way (a merged version, for the WOS reports); in early October I compared its output cell by cell with the reference reports produced earlier with C#, and at school level 0 cells differed.
 
 Then came the decision from the previous chapter: October is a delivery month, so the better way to connect was written up as a plan and not started.
 
@@ -52,9 +52,9 @@ The DLLs left, and a new pit took their place at once: the new connection packag
 
 Something else happened that same week. To deliver the new version, colleague A opened a branch on the platform's repo: he copied his program in, changed the platform's outer code along the way, and hard-coded credentials into it.
 
-I did not merge that branch. The platform's outer layer is my responsibility, and the rule I gave is: other people's changes may touch only the places I allow. But I also knew that saying "no" does nothing by itself. He did not do it on purpose; he simply did not know what the platform's rules look like, and because I had quietly fixed things for him every time, he had never had the chance to find out.
+I did not merge that branch. The platform's outer layer is my responsibility, and the rule I gave is: other people's changes may touch only the places I allow. But I also knew that saying "no" does nothing by itself.
 
-What I thought at the time was: I do not want to keep doing this for him every time; so let me **change it once, where he can see it**.
+What I thought at the time was: I do not want to keep fixing things for him every time; so let me **change it once, where he can see it**.
 
 I made a copy of his repo and rewrote the copy to follow the platform's rules. One rule per commit (one change with its own explanation), 10 in all, each leaving a comment in the code saying why: add a declaration file the platform recognises, remove the credentials, raise a clear error when the database cannot be reached instead of carrying on, do nothing sneaky when a module is imported, and so on. Those 10 commits touch only "how it connects"; not a line of his algorithm changed. I was very clear with the agents: what follows my lead is the architecture; the logic is his, and what he delivers is the newest and most correct.
 
