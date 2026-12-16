@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 566" width="720" height="566" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">脈絡地圖：這件事是怎麼一步一步做完的</title>
+<desc id="d">九站照時間連成一條路：問題、先試模型後停掉、改走看得懂的規則、先分桶再比、讓共同作者作證、階梯讓程式與 LLM 與人各管一段、撞到字串答不出來的題、沒有標準答案時怎麼驗證、收成一條產線並回頭餵字典。</desc>
+<defs><marker id="a-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#566173"/></marker></defs>
+<rect x="1" y="1" width="718" height="564" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="360.0" y="40" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">脈絡地圖：這件事是怎麼一步一步做完的</text>
+<path d="M238,120.0 L257,120.0" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<path d="M460,120.0 L479,120.0" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<path d="M582.0,170 L582.0,211" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<path d="M482,264.0 L463,264.0" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<path d="M260,264.0 L241,264.0" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<path d="M138.0,314 L138.0,355" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<path d="M238,408.0 L257,408.0" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<path d="M460,408.0 L479,408.0" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="38" y="70" width="200" height="100" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<circle cx="60" cy="94" r="12" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="60" y="99" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="700">1</text>
+<text x="80" y="99.5" font-size="16" text-anchor="start" fill="#1c2430" font-weight="700">問題</text>
+<text x="52" y="130" font-size="12.5" text-anchor="start" fill="#3d4756">同一所大學有幾十種寫法</text>
+<text x="52" y="150" font-size="12.5" text-anchor="start" fill="#3d4756">人眼一筆一筆對，對不完</text>
+<rect x="260" y="70" width="200" height="100" rx="10" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+<circle cx="282" cy="94" r="12" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+<text x="282" y="99" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="700">2</text>
+<text x="302" y="99.5" font-size="16" text-anchor="start" fill="#1c2430" font-weight="700">先試模型，然後停掉</text>
+<text x="274" y="130" font-size="12.5" text-anchor="start" fill="#3d4756">教材背得起來，新題考不過</text>
+<text x="274" y="150" font-size="12.5" text-anchor="start" fill="#3d4756">原來是題目設錯了</text>
+<rect x="482" y="70" width="200" height="100" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<circle cx="504" cy="94" r="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="504" y="99" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="700">3</text>
+<text x="524" y="99.5" font-size="16" text-anchor="start" fill="#1c2430" font-weight="700">改走看得懂的規則</text>
+<text x="496" y="130" font-size="12.5" text-anchor="start" fill="#3d4756">每一筆判定都帶理由</text>
+<text x="496" y="150" font-size="12.5" text-anchor="start" fill="#3d4756">人判過的，下一年先用</text>
+<rect x="482" y="214" width="200" height="100" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<circle cx="504" cy="238" r="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="504" y="243" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="700">4</text>
+<text x="524" y="243.5" font-size="16" text-anchor="start" fill="#1c2430" font-weight="700">量太大：先分桶再比</text>
+<text x="496" y="274" font-size="12.5" text-anchor="start" fill="#3d4756">一百多億對，單機做不完</text>
+<text x="496" y="294" font-size="12.5" text-anchor="start" fill="#3d4756">像翻字典，先看字首</text>
+<rect x="260" y="214" width="200" height="100" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<circle cx="282" cy="238" r="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="282" y="243" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="700">5</text>
+<text x="302" y="243.5" font-size="16" text-anchor="start" fill="#1c2430" font-weight="700">讓共同作者替你作證</text>
+<text x="274" y="274" font-size="12.5" text-anchor="start" fill="#3d4756">名字像，不等於同一個人</text>
+<text x="274" y="294" font-size="12.5" text-anchor="start" fill="#3d4756">嚴的先跑，認出來就劃掉</text>
+<rect x="38" y="214" width="200" height="100" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<circle cx="60" cy="238" r="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="60" y="243" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="700">6</text>
+<text x="80" y="243.5" font-size="16" text-anchor="start" fill="#1c2430" font-weight="700">階梯：三方各管一段</text>
+<text x="52" y="274" font-size="12.5" text-anchor="start" fill="#3d4756">程式管確定的，LLM 管模糊的</text>
+<text x="52" y="294" font-size="12.5" text-anchor="start" fill="#3d4756">人只看有疑慮的</text>
+<rect x="38" y="358" width="200" height="100" rx="10" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+<circle cx="60" cy="382" r="12" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+<text x="60" y="387" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="700">7</text>
+<text x="80" y="387.5" font-size="16" text-anchor="start" fill="#1c2430" font-weight="700">撞牆：字串答不出來</text>
+<text x="52" y="418" font-size="12.5" text-anchor="start" fill="#3d4756">算得再快也沒用的題</text>
+<text x="52" y="438" font-size="12.5" text-anchor="start" fill="#3d4756">一張表同時管了三件事</text>
+<rect x="260" y="358" width="200" height="100" rx="10" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+<circle cx="282" cy="382" r="12" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="282" y="387" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="700">8</text>
+<text x="302" y="387.5" font-size="16" text-anchor="start" fill="#1c2430" font-weight="700">我怎麼知道它對不對</text>
+<text x="274" y="418" font-size="12.5" text-anchor="start" fill="#3d4756">沒有標準答案</text>
+<text x="274" y="438" font-size="12.5" text-anchor="start" fill="#3d4756">靠對帳、逐格對照、留紀錄</text>
+<rect x="482" y="358" width="200" height="100" rx="10" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+<circle cx="504" cy="382" r="12" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="504" y="387" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="700">9</text>
+<text x="524" y="387.5" font-size="16" text-anchor="start" fill="#1c2430" font-weight="700">收成一條產線</text>
+<text x="496" y="418" font-size="12.5" text-anchor="start" fill="#3d4756">舊答案→規則→階梯→AI→人</text>
+<text x="496" y="438" font-size="12.5" text-anchor="start" fill="#3d4756">最後發現：該餵的是字典</text>
+<rect x="38" y="481" width="14" height="14" rx="3" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="58" y="493" font-size="12" text-anchor="start" fill="#3d4756">起點</text>
+<rect x="108" y="481" width="14" height="14" rx="3" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+<text x="128" y="493" font-size="12" text-anchor="start" fill="#3d4756">走不通、學到東西的地方</text>
+<rect x="308" y="481" width="14" height="14" rx="3" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="328" y="493" font-size="12" text-anchor="start" fill="#3d4756">一步一步長出來的方法</text>
+<rect x="508" y="481" width="14" height="14" rx="3" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+<text x="528" y="493" font-size="12" text-anchor="start" fill="#3d4756">驗證與整合</text>
+<text x="360.0" y="534" font-size="12.5" text-anchor="middle" fill="#3d4756">圖上的數字是本文的章節；每一站的細節文章列在文末。</text>
+</svg>

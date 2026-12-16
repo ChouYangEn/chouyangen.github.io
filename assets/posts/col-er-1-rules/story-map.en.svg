@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 566" width="720" height="566" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">Story map: how this got done, one step at a time</title>
+<desc id="d">Nine stops in the order they happened: the problem, a model tried and stopped, rules a person can read, buckets before comparing, co-authors as witnesses, a ladder where the program, an LLM and people each take a part, questions strings cannot answer, verifying without an answer key, and one pipeline that led back to feeding the dictionary.</desc>
+<defs><marker id="a-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#566173"/></marker></defs>
+<rect x="1" y="1" width="718" height="564" rx="16" fill="#f6f7f9" stroke="#d5dae3" stroke-width="2"/>
+<text x="360.0" y="40" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">Story map: how this got done, one step at a time</text>
+<path d="M238,120.0 L257,120.0" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<path d="M460,120.0 L479,120.0" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<path d="M582.0,170 L582.0,211" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<path d="M482,264.0 L463,264.0" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<path d="M260,264.0 L241,264.0" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<path d="M138.0,314 L138.0,355" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<path d="M238,408.0 L257,408.0" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<path d="M460,408.0 L479,408.0" fill="none" stroke="#566173" stroke-width="2" marker-end="url(#a-line)"/>
+<rect x="38" y="70" width="200" height="100" rx="10" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<circle cx="60" cy="94" r="12" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="60" y="99" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="700">1</text>
+<text x="80" y="99.5" font-size="13.5" text-anchor="start" fill="#1c2430" font-weight="700">The problem</text>
+<text x="52" y="130" font-size="10.8" text-anchor="start" fill="#3d4756">One university, dozens of spellings</text>
+<text x="52" y="150" font-size="10.8" text-anchor="start" fill="#3d4756">Too many to check by eye</text>
+<rect x="260" y="70" width="200" height="100" rx="10" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+<circle cx="282" cy="94" r="12" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+<text x="282" y="99" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="700">2</text>
+<text x="302" y="99.5" font-size="13.5" text-anchor="start" fill="#1c2430" font-weight="700">A model, then a stop</text>
+<text x="274" y="130" font-size="10.8" text-anchor="start" fill="#3d4756">It memorised the material</text>
+<text x="274" y="150" font-size="10.8" text-anchor="start" fill="#3d4756">I had asked the wrong question</text>
+<rect x="482" y="70" width="200" height="100" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<circle cx="504" cy="94" r="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="504" y="99" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="700">3</text>
+<text x="524" y="99.5" font-size="13.5" text-anchor="start" fill="#1c2430" font-weight="700">Rules a person can read</text>
+<text x="496" y="130" font-size="10.8" text-anchor="start" fill="#3d4756">Every decision carries its reason</text>
+<text x="496" y="150" font-size="10.8" text-anchor="start" fill="#3d4756">Human answers reused next year</text>
+<rect x="482" y="214" width="200" height="100" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<circle cx="504" cy="238" r="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="504" y="243" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="700">4</text>
+<text x="524" y="243.5" font-size="13.5" text-anchor="start" fill="#1c2430" font-weight="700">Too many pairs: buckets</text>
+<text x="496" y="274" font-size="10.8" text-anchor="start" fill="#3d4756">Over ten billion pairs</text>
+<text x="496" y="294" font-size="10.8" text-anchor="start" fill="#3d4756">Like a dictionary: first letters first</text>
+<rect x="260" y="214" width="200" height="100" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<circle cx="282" cy="238" r="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="282" y="243" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="700">5</text>
+<text x="302" y="243.5" font-size="13.5" text-anchor="start" fill="#1c2430" font-weight="700">Let co-authors vouch</text>
+<text x="274" y="274" font-size="10.8" text-anchor="start" fill="#3d4756">A similar name ≠ the same person</text>
+<text x="274" y="294" font-size="10.8" text-anchor="start" fill="#3d4756">Strict first; cross off what is found</text>
+<rect x="38" y="214" width="200" height="100" rx="10" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<circle cx="60" cy="238" r="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="60" y="243" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="700">6</text>
+<text x="80" y="243.5" font-size="13.5" text-anchor="start" fill="#1c2430" font-weight="700">The ladder: three parts</text>
+<text x="52" y="274" font-size="10.8" text-anchor="start" fill="#3d4756">Program: certain. LLM: fuzzy.</text>
+<text x="52" y="294" font-size="10.8" text-anchor="start" fill="#3d4756">People: only the doubtful</text>
+<rect x="38" y="358" width="200" height="100" rx="10" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+<circle cx="60" cy="382" r="12" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+<text x="60" y="387" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="700">7</text>
+<text x="80" y="387.5" font-size="13.5" text-anchor="start" fill="#1c2430" font-weight="700">The wall: beyond strings</text>
+<text x="52" y="418" font-size="10.8" text-anchor="start" fill="#3d4756">Speed does not help here</text>
+<text x="52" y="438" font-size="10.8" text-anchor="start" fill="#3d4756">One table was doing three jobs</text>
+<rect x="260" y="358" width="200" height="100" rx="10" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+<circle cx="282" cy="382" r="12" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="282" y="387" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="700">8</text>
+<text x="302" y="387.5" font-size="13.5" text-anchor="start" fill="#1c2430" font-weight="700">How do I know it is right?</text>
+<text x="274" y="418" font-size="10.8" text-anchor="start" fill="#3d4756">No answer key</text>
+<text x="274" y="438" font-size="10.8" text-anchor="start" fill="#3d4756">Reconcile, compare cell by cell, log</text>
+<rect x="482" y="358" width="200" height="100" rx="10" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+<circle cx="504" cy="382" r="12" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="504" y="387" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="700">9</text>
+<text x="524" y="387.5" font-size="13.5" text-anchor="start" fill="#1c2430" font-weight="700">One pipeline</text>
+<text x="496" y="418" font-size="10.8" text-anchor="start" fill="#3d4756">Answers→rules→ladder→AI→people</text>
+<text x="496" y="438" font-size="10.8" text-anchor="start" fill="#3d4756">Then: feed the dictionary</text>
+<rect x="38" y="481" width="14" height="14" rx="3" fill="#eceff3" stroke="#8a94a3" stroke-width="1.5"/>
+<text x="58" y="493" font-size="11" text-anchor="start" fill="#3d4756">Start</text>
+<rect x="108" y="481" width="14" height="14" rx="3" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+<text x="128" y="493" font-size="11" text-anchor="start" fill="#3d4756">Dead ends that taught something</text>
+<rect x="313" y="481" width="14" height="14" rx="3" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="333" y="493" font-size="11" text-anchor="start" fill="#3d4756">Methods, grown step by step</text>
+<rect x="518" y="481" width="14" height="14" rx="3" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+<text x="538" y="493" font-size="11" text-anchor="start" fill="#3d4756">Verification and integration</text>
+<text x="360.0" y="534" font-size="12.5" text-anchor="middle" fill="#3d4756">The numbers are the chapters of this post; the detail posts are listed at the end.</text>
+</svg>

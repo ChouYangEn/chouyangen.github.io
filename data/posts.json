@@ -2194,68 +2194,88 @@
       "kind": "research",
       "status": "published",
       "title": {
-        "zh": "從模型實驗到可解釋的規則：機構名稱比對的起點",
-        "en": "From a model experiment to explainable rules: where institution-name matching started"
+        "zh": "同一所大學，幾十種寫法：我怎麼一步一步教程式認出它們",
+        "en": "One university, dozens of spellings: how I taught programs to recognise them, step by step"
       },
       "summary": {
-        "zh": "同一個機構在論文資料庫裡有很多種寫法，這個系列講怎麼讓程式先判、沒把握的交給 AI 或人。起點是兩個實驗：LSTM 分類過擬合後停掉，改用設定檔驅動的規則與相似度判定外部寫法要不要收進詞表；並用字首分桶加並查集替專利權人名稱分群。每筆判定帶理由交人複核。",
-        "en": "One institution has many spellings in a bibliographic database; this series is about letting programs decide first and handing what they are unsure of to an AI or a person. It starts with two experiments: an LSTM classifier overfitted and was stopped, replaced by configuration-driven rules and similarity deciding whether an external spelling enters the vocabulary, and first-letter bucketing with union-find clustering patent-assignee names. Every decision carries its reason to a human reviewer."
+        "zh": "這是整個系列的故事版入口，只讀這一篇就能知道事情是怎麼做完的。同一所大學在資料庫裡有幾十種寫法，我先試了模型、把它停掉，改走每一筆判定都帶理由的規則；之後一步一步長出分桶、讓共同作者作證、由嚴到鬆的階梯與 LLM 查證。撞到字串答不出來的題之後，我回頭檢查自己怎麼驗證，最後把做法收成一條產線，才發現該餵的是字典。文末有其餘十篇的目錄。",
+        "en": "This is the story version of the whole series and its way in: reading this one post is enough to know how the work got done. One university has dozens of spellings across databases. I tried a model first, stopped it, and turned to rules where every decision carries its reason; from there came buckets, co-authors as witnesses, and a strict-to-loose ladder with an LLM checking the fuzzy part. After hitting questions strings cannot answer, I went back over how I verify, folded the methods into one pipeline, and found that the thing to feed was the dictionary. The other ten posts are listed at the end."
       },
       "date": "2025-04-15",
-      "updated": "2026-12-14",
+      "updated": "2026-12-16",
       "topics": ["code"],
       "tags": ["entity resolution", "string matching", "Python", "union-find"],
       "langs": ["zh", "en"],
-      "refs": { "projects": [], "posts": ["col-er-4-patent-bucketing"] },
+      "refs": {
+        "projects": [],
+        "posts": [
+          "col-er-4-patent-bucketing",
+          "col-er-5-na-refilling",
+          "col-er-2-ladder",
+          "col-er-6-231-billion",
+          "col-er-7-why-authority-is-hard",
+          "col-er-3-library",
+          "col-er-8-what-i-later-learned",
+          "col-er-9-aca-core",
+          "col-er-10-dictionary-gap",
+          "col-er-11-one-stop"
+        ]
+      },
       "series": { "id": "entity-resolution", "order": 1 },
       "adr": {
         "context": {
-          "zh": "研究助理時期的兩件工作都靠人逐筆判讀：外部文獻資料庫的機構寫法要不要收進權威控制詞表、寫法不一的專利權人名稱怎麼分群。量大、缺一致的標準，而且最後都要有人複核。",
-          "en": "Two jobs from my time as a research assistant were both done by people reading record by record: whether an institution spelling from an external bibliographic database should enter the authority-control vocabulary, and how to cluster patent-assignee names spelled in different ways. The volume was large, there was no consistent standard, and a person reviews the result at the end."
+          "zh": "同一個機構在資料庫裡有幾十種寫法，一期論文資料就有幾十萬條地址，每一條都要對到標準名單上的同一個代碼（這件事叫權控）。以前靠人一筆一筆判，量大、沒有一致的標準，而且最後一定有人複核，所以機器交出來的不能只是一個分數，要讓人看得出為什麼。",
+          "en": "One institution has dozens of spellings across databases, and one release of publication data holds hundreds of thousands of addresses, each of which must map to one code on a standard list (this is called authority control). People used to decide row by row: the volume was large, there was no consistent standard, and a person always reviews at the end, so the machine cannot hand over just a score; the reviewer has to see why."
         },
         "options": [
           {
-            "name": { "zh": "訓練分類模型（LSTM）", "en": "Train a classification model (LSTM)" },
+            "name": {
+              "zh": "訓練模型來分類（LSTM，一種讀文字序列的神經網路）",
+              "en": "Train a model to classify (an LSTM, a neural network for reading text sequences)"
+            },
             "tradeoff": {
-              "zh": "2025-04-08 重測過（1,000／5,000／15,000 epoch、兩組學習率）：過擬合、信心 0.14–0.27，八點結論後停掉；根因是題目框錯：模型學的是「這是哪一種機構」，要答的是「這兩個寫法是不是同一個」。",
-              "en": "Retested on 2025-04-08 (1,000 / 5,000 / 15,000 epochs, two learning rates): overfitting, confidence 0.14–0.27, stopped after eight conclusions; the root cause was a mis-framed question: the model learnt \"what kind of institution is this\" when the question was \"are these two spellings the same one\"."
+              "zh": "試過一千、五千、一萬五千輪與兩組學習率：教材背得起來，新題亂猜，信心只有 0.14 到 0.27。更根本的是題目設錯了：模型學的是「這是哪一種機構」，要答的是「這兩個寫法是不是同一個」。",
+              "en": "Tried at one thousand, five thousand and fifteen thousand rounds with two learning rates: it memorised the material and guessed on anything new, with confidence between 0.14 and 0.27. More fundamentally the question was wrong: the model learnt \"what kind of institution is this\" when the question was \"are these two spellings the same one\"."
             }
           },
           {
-            "name": { "zh": "單一相似度加一個門檻", "en": "One similarity measure and one threshold" },
+            "name": { "zh": "一個相似度分數加一個門檻", "en": "One similarity score and one threshold" },
             "tradeoff": {
-              "zh": "最簡單；但名稱長短差很多，一個分數也解釋不了是哪一段配上。",
-              "en": "The simplest; but names vary a lot in length, and one score cannot explain which part matched."
+              "zh": "最簡單；但門檻訂高會漏、訂低會錯，一個分數也說不出是哪一段對上，複核的人只能重判一次。",
+              "en": "The simplest; but a high threshold misses and a low one mismatches, and one score cannot say which part lined up, so the reviewer just decides again."
             }
           },
           {
-            "name": { "zh": "設定檔驅動的多策略規則流程", "en": "A configuration-driven pipeline of several strategies and rules" },
+            "name": {
+              "zh": "程式先判、每一筆帶理由，判不準的交給 AI 或人，人判過的下一輪先用",
+              "en": "The program decides first with a reason on every row, hands what it cannot decide to an AI or a person, and reuses human answers next time"
+            },
             "tradeoff": {
-              "zh": "每筆帶規則標籤與上色的段落，改設定不改程式；規則與門檻要自己調。",
-              "en": "Each record carries a rule label and a coloured span, and behaviour changes by configuration; the rules and thresholds are mine to tune."
+              "zh": "每一筆看得到理由，人只看剩下的；代價是規則、門檻與流程都要自己設計、自己顧，而且沒有現成的準確率可以報。",
+              "en": "Every row shows its reason and people see only what is left; the cost is that the rules, thresholds and flow are mine to design and maintain, and there is no ready accuracy figure to report."
             }
           }
         ],
         "decision": {
-          "zh": "採第三個。收錄判定：強制收錄／排除詞先定案，其餘用 LCS、Jaccard、向量三種策略算分、照門檻判定，匯出上色的 Excel 給人複核。分群：正規化後完全相同的先合併，再以字首分桶取候選、RapidFuzz 97 分以上才合併，遞移關係交給並查集。",
-          "en": "The third. Inclusion: forced include and exclude terms decide first, the rest is scored by three strategies (LCS, Jaccard, vector) and decided by threshold, then exported as a coloured Excel file for human review. Clustering: names identical after normalisation merge first, then candidates come from first-letter buckets and merge only at a RapidFuzz score of 97 or more, with union-find handling transitivity."
+          "zh": "採第三個，而且是一步一步長出來的：\n・先用看得懂的規則與相似度，每一筆標明照哪一條規則、哪一段對上。\n・量太大時先分桶（像翻字典先看字首），只在桶內比。\n・認人的題目讓共同作者作證：同一群人一起發論文，比名字像更可信。\n・一對一的題目用由嚴到鬆的階梯：確定的先配走，模糊的才問 LLM（大型語言模型），兩個模型一致才信，有疑慮的交給人。\n・最後收成一條固定順序的產線：以前的答案 → 規則 → 階梯 → AI → 人。",
+          "en": "The third, and it grew step by step:\n・Start with readable rules and similarity; every row states which rule decided it and which part lined up.\n・When the volume is too large, bucket first (like going to the first letters in a dictionary) and compare only within a bucket.\n・For questions about people, let co-authors vouch: the same group publishing together is more trustworthy than a similar name.\n・For one-to-one questions, use a strict-to-loose ladder: the certain are matched first, only the fuzzy go to an LLM (a large language model), an answer counts only when two models agree, and the doubtful go to a person.\n・Finally fold it into one pipeline in a fixed order: past answers → rules → ladder → AI → people."
         },
         "consequences": {
-          "zh": "好處：每筆判定看得到理由，調整行為只改 YAML。代價與已知缺陷：強制排除詞只檢查最佳匹配，可能不生效；分桶會漏掉首字母拼錯的名稱；多程序版把門檻傳成 0.97（應為 97），結果不可信；帶容錯額度的 LCS 停在研究原型。沒有標註集，所以沒有準確率與效能數字。",
-          "en": "Gains: each decision shows its reason, and behaviour changes by editing YAML only. Costs and known defects: forced exclusion checks only the best match and may not apply; bucketing misses names with a misspelled first letter; the multi-process version passes the threshold as 0.97 (it should be 97), so its results cannot be trusted; the LCS with an error budget stopped as a research prototype. There is no labelled set, hence no accuracy or performance figures."
+          "zh": "好處：\n・每一筆判定都帶理由，複核的人不必重判。\n・人判過的答案下一輪直接用，同一題不問第二次。\n・便宜的先做、貴的只處理剩下的：人只看真正有疑慮的那些。\n・整期跑得快之後，第一次看得到「哪些沒配到」：七成二是字典裡根本沒有那個機構，所以該做的是餵字典，不是把比對放寬。\n代價與已知限制：\n・一直沒有標註集（人工確認過的標準答案），所以沒有準確率；能拿出的證據是跟去年的人工答案對帳、新舊程式逐格對照，和少數小樣本粗估。\n・門檻都是看資料調出來的經驗值。\n・「附設醫院算不算那間大學」這類題在字串上沒有答案，要人填事實；把名單拆成兩張表的提案只做了五所機構。\n・餵字典的工具還沒寫進正式字典，每年一次的那條流程今年的真資料還沒跑完。",
+          "en": "Gains:\n・Every decision carries its reason, so the reviewer does not have to decide again.\n・What a person decided is used directly next time; the same question is not asked twice.\n・The cheap goes first and the expensive handles only what is left: people see only the truly doubtful.\n・Once a whole release ran quickly, the unmatched became visible for the first time: 72% were institutions the dictionary simply did not have, so the thing to do is feed the dictionary, not loosen the match.\nCosts and known limits:\n・There has never been a labelled set (an answer key checked by people), hence no accuracy figure; the evidence is reconciliation with last year's human answers, cell-by-cell comparison of old and new programs, and a few rough estimates on small samples.\n・The thresholds are values tuned by looking at the data.\n・Questions like \"does the affiliated hospital count as that university\" have no answer in the strings and need a person to supply the fact; the proposal to split the list into two tables reached only five institutions.\n・The dictionary-feeding tools have not yet written into the production dictionary, and the yearly flow has not finished on this year's real data."
         },
         "evidence": [
           {
             "label": {
-              "zh": "私有 repo：收錄判定流程、YAML 設定與三種相似度策略",
-              "en": "Private repo: the inclusion pipeline, its YAML configuration and the three similarity strategies"
+              "zh": "系列其餘十篇（文末目錄）：每一站的做法、數字與沒驗的地方",
+              "en": "The other ten posts of the series (listed at the end): the method, numbers and unverified parts of each stop"
             },
             "url": null
           },
           {
             "label": {
-              "zh": "私有 repo：兩階段分群策略、字首分桶與並查集",
-              "en": "Private repo: the two-stage clustering strategy, first-letter bucketing and union-find"
+              "zh": "私有 repo：早期的規則流程與分群、桌面比對工具、平台上的比對產線",
+              "en": "Private repos: the early rule flow and clustering, the desktop matching tool, and the matching pipeline on the platform"
             },
             "url": null
           }
@@ -2598,8 +2618,8 @@
         "en": "A desktop table that stays fast however many rows: Infinity Treeview builds only the cells on screen"
       },
       "summary": {
-        "zh": "桌面程式要捲幾十萬列的表，Tkinter 內建表格一百萬列要 7 秒、多吃近 700 MB。Infinity Treeview 只建畫面上看得到的那幾格、捲動時換字，0.04 秒開好。第一版是我 2025 年寫的，2026 年抽成套件、改用 hook 擴充。代價是欄多就慢；這只是跟內建表格比。",
-        "en": "Scrolling a table of hundreds of thousands of rows: Tkinter's built-in table takes 7 s and almost 700 MB more for a million. Infinity Treeview builds only the visible cells and retexts them on scroll: 0.04 s. I wrote the first version in 2025; in 2026 it became a package extended by hooks. Many columns are slow, and this compares only against the built-in."
+        "zh": "桌面程式要捲幾十萬列的表，Tkinter 內建的表格放一百萬列要 7 秒才開好、多吃近 700 MB。Infinity Treeview 只建畫面上看得到的那幾格，捲動時換字，0.04 秒就開好。第一版是我 2025 年自己寫的；2026 年抽成套件，改成掛函式（hook）就能加功能、不用改原始碼。代價是欄一多就慢，而且這些數字只跟內建表格比。",
+        "en": "Scrolling a table of hundreds of thousands of rows: Tkinter's built-in table takes 7 s and almost 700 MB more to open a million. Infinity Treeview builds only the cells on screen and changes their text on scroll, opening in 0.04 s. I wrote the first version myself in 2025; in 2026 it became a package where you add features by attaching functions (hooks), not by editing its source. Many columns make it slow, and these numbers compare only against the built-in table."
       },
       "date": "2025-07-11",
       "updated": "2026-12-14",
@@ -2610,8 +2630,8 @@
       "series": { "id": "infinity-treeview", "order": 1 },
       "adr": {
         "context": {
-          "zh": "桌面工具 ACA 要在 Tkinter 裡瀏覽幾十萬列起跳的 DataFrame。ttk.Treeview 一列一個項目，實測一百萬列建表 7.15 秒、多用 694 MB、捲一列 62 ms。表格第一版是我 2025 年寫的，功能用 mixin 疊上去，各自計算格線座標，加功能就互相弄亂版面，也無法給別的專案用；2026 年重寫並抽成套件，大部分程式由 AI coding agent 寫。",
-          "en": "The desktop tool ACA had to browse DataFrames of a few hundred thousand rows and up in Tkinter. ttk.Treeview keeps one item per row; measured, a million rows took 7.15 s to build, 694 MB more memory and 62 ms per one-row scroll. I wrote the first version of the table in 2025, stacking features as mixins that each computed grid coordinates, so adding a feature broke the layout and nothing could be reused; in 2026 it was rewritten and extracted as a package, most of the code by an AI coding agent."
+          "zh": "ACA 是我在實驗室寫的 Tkinter 桌面工具，把寫法不一的機構名稱對到標準名稱，使用者要在表格裡瀏覽幾十萬列起跳的資料，並在欄位標題上勾選要比對的欄。Tkinter 內建的表格（ttk.Treeview）每一列都在元件裡存一份，實測一百萬列要 7.15 秒才開好、多用 694 MB、每捲一列 62 毫秒。表格第一版是我 2025 年自己寫的：功能用 mixin（多重繼承疊上去的功能類別）疊加，每個功能各自計算「自己的東西放在第幾格」，彼此不同步就錯位，也沒辦法給別的專案用。2026 年我把它重寫、抽成獨立套件；這一版程式大多由 AI coding agent 寫，要做什麼、架構與邊界由我定。",
+          "en": "ACA is a Tkinter desktop tool I wrote in the lab to map inconsistently written institution names onto standard ones; users browse data of a few hundred thousand rows and up in a table, and tick, in the column headings, which columns to match. Tkinter's built-in table (ttk.Treeview) stores a copy of every row inside the widget; measured, a million rows took 7.15 s to open, 694 MB more memory and 62 ms per one-row scroll. I wrote the first version of the table myself in 2025: features were stacked as mixins (feature classes added by multiple inheritance), each computing on its own which cell its parts go in, so they drifted out of step and misaligned, and nothing could be reused elsewhere. In 2026 I rewrote it and extracted it as a standalone package; most of that version's code was written by an AI coding agent, while what to build, the architecture and the boundaries were mine."
         },
         "options": [
           {
@@ -2622,7 +2642,10 @@
             }
           },
           {
-            "name": { "zh": "分頁（例如 ttkbootstrap Tableview）", "en": "Paginate (e.g. ttkbootstrap Tableview)" },
+            "name": {
+              "zh": "分頁（例如 ttkbootstrap 套件的 Tableview）",
+              "en": "Paginate (e.g. the ttkbootstrap package's Tableview)"
+            },
             "tradeoff": {
               "zh": "改動最小；使用者要翻頁，選取和捲動跨頁就斷。",
               "en": "Smallest change; users turn pages, and selection and scrolling break across pages."
@@ -2630,29 +2653,32 @@
           },
           {
             "name": {
-              "zh": "在 Canvas 上只畫看得到的格子（tksheet、pandastable 的做法）",
-              "en": "Draw only visible cells on a Canvas (as tksheet and pandastable do)"
+              "zh": "在 Canvas（要自己畫內容的畫布）上只畫看得到的格子（tksheet、pandastable 這兩個表格套件的做法）",
+              "en": "Draw only visible cells on a Canvas, a surface where you draw everything yourself (as the table packages tksheet and pandastable do)"
             },
             "tradeoff": {
-              "zh": "列和欄都能虛擬化；文字、框線、選取、點擊判定都要自己畫、自己算。",
-              "en": "Rows and columns both virtualised; text, borders, selection and hit-testing all hand-drawn."
+              "zh": "列和欄都能只建看得到的格子（虛擬捲動）；文字、框線、選取、點擊判定都要自己畫、自己算。",
+              "en": "Both rows and columns build only what is in view (virtual scrolling); text, borders, selection and hit-testing are all drawn and computed by hand."
             }
           },
           {
-            "name": { "zh": "固定數量的 Label，捲動時換字", "en": "A fixed pool of Labels whose text changes on scroll" },
+            "name": {
+              "zh": "固定數量的 Label（Tk 最簡單的文字元件），捲動時換字",
+              "en": "A fixed pool of Labels (Tk's simplest text widget) whose text changes on scroll"
+            },
             "tradeoff": {
-              "zh": "每格是真的 Tk 元件，2025 年第一版就這樣畫，抽套件時沿用；欄沒有虛擬化，每次捲動要對每格呼叫 config。",
-              "en": "Every cell is a real Tk widget; the 2025 first version drew this way and the extraction kept it; columns are not virtualised and each scroll calls config per cell."
+              "zh": "每格是真的 Tk 元件，點擊、字型、框線都現成；2025 年第一版就這樣畫，抽套件時沿用。只有列做了虛擬捲動，欄沒有：資料有幾欄就建幾欄，每次捲動都要改每一格的文字，欄越多越慢。",
+              "en": "Every cell is a real Tk widget, so clicks, fonts and borders come for free; the 2025 first version drew this way and the extraction kept it. Only rows get virtual scrolling, columns do not: every column is built, and each scroll retexts every cell, so more columns means slower scrolling."
             }
           }
         ],
         "decision": {
-          "zh": "固定 visible_rows × 欄數 個 Label，狀態只有 start_index；所有可攔截的動作走同一種 before 管線（None 放行、新值改寫、False 取消），after 只通知；外掛以組合掛上，格線座標只由渲染層計算一次並交給外掛；核心不含 ACA 的知識，ACA 專用的成對欄位合併拆成純函式由 ACA 呼叫。",
-          "en": "A fixed pool of visible_rows × columns Labels with start_index as the only state; every interceptable action goes through the same before pipeline (None passes, a value rewrites, False cancels), after hooks only observe; plugins attach by composition, and grid coordinates are computed once by the renderer and handed to plugins; the core holds no ACA knowledge, and ACA's paired-column merge became a pure function ACA calls."
+          "zh": "畫面上固定建「顯示列數 × 欄數」個 Label，整張表只記一個整數：畫面第一列是資料的第幾列；捲動只改這個整數，再把對應的資料填進格子。要加功能不再繼承表格類別，而是掛 hook（在動作前後被叫到的函式）：動作發生前依序問掛上的函式，回空表示不管、回新值表示替換、回 False 表示取消；動作完成後只通知、不能改。勾選框、匯出這類外掛做成獨立物件交給表格，格子的位置只由負責畫格子的那一層算一次再告訴外掛。表格本體不放 ACA 專用的邏輯，ACA 專用的「把清理後的成對欄位併回表格」改成獨立函式，由 ACA 自己呼叫。勾選框從 2025 年起就能接使用者自己的 callback，表格只負責通知、要做什麼由使用者決定。",
+          "en": "Build a fixed grid of (rows shown × columns) Labels and keep one integer for the whole table: which data row is at the top of the screen; scrolling changes only that integer and refills the cells. Features are no longer added by subclassing the table but by attaching hooks (functions called before or after an action): before an action, the attached functions are asked in turn, and returning nothing means stay out, a new value replaces it, and False cancels; after the action they are only notified and cannot change it. Plugins such as the checkboxes and the exporter are separate objects handed to the table, and cell positions are computed once by the layer that draws the cells and passed to them. The table itself holds no ACA-specific logic: ACA's \"merge cleaned paired columns back into the table\" became a standalone function that ACA calls. Since 2025 the checkboxes have taken a user-supplied callback; the table only notifies, and the user decides what to do."
         },
         "consequences": {
-          "zh": "好處（對照 ttk.Treeview）：一百萬列建表 0.04 秒、捲一列 2.8 ms，記憶體不再隨列數增加；一萬列時內建的捲動仍較快；應用邏輯不必改元件原始碼。代價：欄數 200 時捲一列 113 ms（tksheet 約 4 ms）；沒有編輯、排序、篩選、鍵盤操作；False 不能當改寫值；例外預設被吞；資料重排後選取可能指到別筆。",
-          "en": "Gains (against ttk.Treeview): a million rows built in 0.04 s, 2.8 ms per one-row scroll, memory no longer grows with rows; at ten thousand rows the built-in still scrolls faster; application logic never edits the widget. Costs: 113 ms per scroll at 200 columns (tksheet about 4 ms); no editing, sorting, filtering or keyboard handling; False cannot be a rewrite value; exceptions are swallowed by default; after a reorder the selection may point at other records."
+          "zh": "好處：\n・跟內建表格比，一百萬列 0.04 秒開好、捲一列 2.8 毫秒，記憶體不再隨列數增加（一萬列時內建表格捲動仍較快）。\n・加功能只要掛函式，不必改元件原始碼；表格和使用它的程式靠事件接起來，互不認識。\n代價與已知限制：\n・欄一多就慢：200 欄時捲一列 113 毫秒，同類套件 tksheet 約 4 毫秒。\n・沒有編輯、排序、篩選、鍵盤操作。\n・False 被拿來代表取消，所以沒辦法把值改寫成 False。\n・掛上的函式出錯時預設只記錄、不中斷，容易沒發現。\n・選取記的是第幾列，資料換了順序，同一個列號可能變成別筆資料。",
+          "en": "Gains:\n・Against the built-in table, a million rows open in 0.04 s, one-row scrolls take 2.8 ms, and memory no longer grows with rows (at ten thousand rows the built-in still scrolls faster).\n・Adding features means attaching functions, never editing the widget's source; the table and the program using it are joined only by events and do not know each other.\nCosts and known limits:\n・Many columns are slow: 113 ms per scroll at 200 columns, against about 4 ms for the similar package tksheet.\n・No editing, sorting, filtering or keyboard handling.\n・False is used to mean cancel, so a value cannot be rewritten to False.\n・An attached function that fails is only logged by default, so errors are easy to miss.\n・Selection records row numbers; if the data is reordered, the same number may point at another record."
         },
         "evidence": [
           {
