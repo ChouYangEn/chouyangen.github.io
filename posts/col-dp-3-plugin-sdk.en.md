@@ -32,7 +32,7 @@ These three are the three stops I passed through, in order, over three months: t
 | September to October | Copy the colleagues' code into the platform, with AI coding agents rewriting it in the platform's style | The reports shipped, but the same report engine existed in the platform as two copies from two points in time; every update from the colleague meant I merged it in again |
 | October to mid-November | In-process plugin: the platform fetches the repo with git, reads the declaration file and imports it; external projects share the platform's virtual environment | No more copy-paste, but the dependencies were tied together; what was mounted was still the rewritten copy on my machine |
 | Late November | Subprocess: the colleague's code runs in its own environment, the platform neither copies nor rewrites it; forms hand-written on the platform side for now | The environments were separate, but each form was written twice, and a renamed parameter on their side broke the platform's form |
-| Two days later | The form's home moves into the colleague's repo: they declare it with the SDK and the platform draws it from the declaration | This is how it is now; in December the workflows were rewired to it and the old implementation retired |
+| Two days later | The form's home moves into the colleague's repo: they declare it with the SDK and the platform draws it from the declaration | This is how it is now; in December the workflows were rewired to it and the old implementation marked for removal |
 
 The first stop was my deliberate choice. The SDK was then only a contract layer for the platform's own features, not something I could hand to colleagues, and the report deadlines were right in front of me. I copied first and wired things up first, and set a date for repaying the debt: once the reports were about ninety percent delivered, go back and deal with it.
 
@@ -44,7 +44,7 @@ The SDK's design was overturned once along the way too. I first meant to have th
 
 The platform's outward surface is one SDK. It uses only Python's standard library; its third-party dependency list is empty, and that is a hard rule: a validation script walks every import with an AST (the syntax tree, which lists every import without running the code) and allows only the standard library. The reason is practical. The SDK gets installed into colleagues' environments and must not fight the packages already there, so a clean base matters.
 
-The SDK holds three kinds of thing. First, 13 constructors for declaring forms, from file and text to table. The colleague declares the inputs and the platform draws the form; out of the same declaration grow a pre-check that says before the button is pressed "here is what will happen if you run it this way", and the "⓪ reference" tab. Second, the contracts of [the previous post](post:col-dp-2-contract-gate). Third, local tools for colleagues:
+The SDK holds three kinds of thing. First, constructors for declaring forms, from file and text to table. The colleague declares the inputs and the platform draws the form; out of the same declaration grow a pre-check that says before the button is pressed "here is what will happen if you run it this way", and the "⓪ reference" tab. Second, the contracts of [the previous post](post:col-dp-2-contract-gate). Third, local tools for colleagues:
 
 | Tool | What it does |
 |:--|:--|
@@ -105,13 +105,13 @@ The rules that mattered:
 - Say so before changing a seam: function names, parameter names, output file names, sheet names, form keys, feature ids. A seam table is kept in the README.
 - Real data never enters the repo.
 
-Round two: pushing the SDK. Each repo was split into a few small PRs: rules, the SDK wheel, form declarations, seam documentation, small fixes. The PRs were opened in their repos, I did not merge on their behalf, and when to merge is their decision; 18 in total, whose content all ended up on the main line of the colleagues' repos. The rule sheet for colleagues has 21 rules, each with "what happens if broken, how to fix".
+Round two: pushing the SDK. Each repo was split into a few small PRs: rules, the SDK wheel, form declarations, seam documentation, small fixes. The PRs were opened in their repos, I did not merge on their behalf, and when to merge is their decision; 18 in total, whose content all ended up on the main line of the colleagues' repos; the last 3, opened after those, were still waiting for them to merge as of 15 December. The rule sheet for colleagues gives each rule with "what happens if broken, how to fix".
 
 ### Five: old and new side by side, compared before switching
 
 Connected is not the same as switched over. The old implementation (the copy rewritten inside the platform) had already produced official reports, so I kept old and new side by side for a while: the colleagues' packages mounted alongside, the workflows still on the old implementation. They were compared once when first connected: old and new run with the same parameters, 4 and 6 reports of the two kinds, the numbers identical.
 
-Before the switch in December they were compared again. For the report-producing stage of six report workflows (two nodes: compute the data, produce the Word file), the new path and the old path each ran once with the same parameters, and Excel and Word were compared cell by cell; only at 0 cells different were the nodes rewired to the colleagues' packages. Two known discrepancies remain, both traced to a cause: the row order of one Excel file differs from run to run with identical content; and one date field's default differs from before, for which a reminder was added. After the switch, the old implementation was retired.
+Before the switch in December they were compared again. For the report-producing stage of six report workflows (two nodes: compute the data, produce the Word file), the new path and the old path each ran once with the same parameters, and Excel and Word were compared cell by cell; only at 0 cells different were the nodes rewired to the colleagues' packages. Two known discrepancies remain, both traced to a cause: the row order of one Excel file differs from run to run with identical content; and one date field's default differs from before, for which a reminder was added. After the switch, the old implementation no longer serves any workflow; it is marked for removal, and its code is kept as a fallback.
 
 This step also changed who owns the checks: the checks before and after a run used to be a copy the platform wrote for the colleagues; after the switch they live in the colleagues' own repos, and the platform only wires them onto the workflow's locks.
 
