@@ -250,7 +250,7 @@ function mount() {
     if (lastOnline.pending) return make('p', { class: 'gs-line' }, t('sending'));
     if (lastOnline.ok) return make('p', { class: 'gs-line' }, make('b', {}, t('sent', { n: lastOnline.rank ?? '?', name: lastOnline.nickname?.[lang()] ?? '' })));
     if (lastOnline.reason === 'off' || lastOnline.reason === 'no-token') return '';
-    return make('p', { class: 'gs-line' }, t(lastOnline.reason === 'full' ? 'closed' : 'notSent'));
+    return make('p', { class: 'gs-line' }, t(lastOnline.reason === 'closed' ? 'closed' : 'notSent'));
   }
   function paintEnd() {
     // the game's own card already shows the score and its best; this line adds where the run landed on the board

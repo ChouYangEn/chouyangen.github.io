@@ -162,3 +162,10 @@ test('the scoreboard, share and in-app code build no HTML from strings; only onl
   assert.match(online, /TURNSTILE_SRC = 'https:\/\/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js\?render=explicit'/);
   assert.match(read('games/shared/scoreboard.js'), /const online = createOnline\(/);
 });
+
+test('when the Worker has writes switched off, the player is told the board is paused', async () => {
+  const online = createOnline({ config: ON, origin: SITE, storage: memory(), human: async () => 'x',
+    fetchImpl: async () => new Response(JSON.stringify({ ok: false, error: 'off' }), { status: 503 }) });
+  assert.equal(await online.prepare('paper-boat'), false);
+  assert.deepEqual(await online.submit({ game: 'paper-boat', score: 3 }), { ok: false, reason: 'closed' });
+});

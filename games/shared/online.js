@@ -138,7 +138,7 @@ export function createOnline(deps = {}) {
   const base = config.endpoint.replace(/\/+$/, '');
   const get = k => { try { return storage?.getItem(k) ?? null; } catch { return null; } };
   const set = (k, v) => { try { storage?.setItem(k, v); } catch { /* blocked: this visit only */ } };
-  let token = null, tokenGame = '', asked = 0;
+  let token = null, tokenGame = '', asked = 0, closed = false;   // closed: the Worker said writes are switched off
 
   const call = async (path, init = {}) => {
     const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), TIMEOUT);
@@ -169,6 +169,7 @@ export function createOnline(deps = {}) {
       asked = now(); tokenGame = game; token = null;
       try {
         const { status, body } = await post('/v1/start', { game });
+        closed = status === 503;
         if (status === 200 && typeof body?.token === 'string' && tokenNonce(body.token) && tokenGame === game) token = body.token;
       } catch { /* offline: no token, no online score this round */ }
       return !!token;
@@ -176,7 +177,7 @@ export function createOnline(deps = {}) {
     /** Send one finished run. Resolves to { ok: true, rank, nickname } or { ok: false, reason }; never rejects. */
     async submit({ game, score, time, daily }) {
       if (!api.uploading) return { ok: false, reason: 'off' };
-      if (!token || tokenGame !== game) return { ok: false, reason: 'no-token' };
+      if (!token || tokenGame !== game) return { ok: false, reason: closed ? 'closed' : 'no-token' };
       const used = token;
       token = null;   // one use, whatever happens next
       try {
@@ -190,7 +191,7 @@ export function createOnline(deps = {}) {
           if (nickname) set(NICK_KEY, JSON.stringify(nickname));
           return { ok: true, rank: Number.isInteger(body.rank) ? body.rank : null, nickname };
         }
-        return { ok: false, reason: typeof body?.error === 'string' ? body.error : `http-${status}` };
+        return { ok: false, reason: status === 503 ? 'closed' : typeof body?.error === 'string' ? body.error : `http-${status}` };
       } catch { return { ok: false, reason: 'network' }; }
       finally { api.prepare(game, true); }   // the next round needs its own token
     },
