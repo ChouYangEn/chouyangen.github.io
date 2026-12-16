@@ -734,10 +734,17 @@ studio 的「主題」分頁可以改 `topics` 和作品的主題；文章與日
   遊戲的暫停卡、結算卡加 `data-promo`，同一個連結會加在卡片最下面，卡片出現時角落的鈕會藏起來。打開選單時送一個 blur 事件，失去焦點就會暫停的遊戲會自己暫停。選單裡的按鍵、滑鼠、觸控不會傳到遊戲。
   在網站上（或本機預覽）連結是網站裡的相對網址、開在最上層視窗；放到別的網站（例如遊戲平台）時自動改成 `https://chouyangen.github.io/games/`、開新分頁。
   其他共用層可以用 `addMenuItem({ label, onSelect })` 在這個選單加一顆按鈕（計分板加了「計分板」）。
+- **「用瀏覽器開」提醒** `games/shared/inapp.js`（每個遊戲和 playground 透過 promo.js 載入；遊戲總覽 `games/index.html` 自己載）：在 LINE、Messenger、Facebook、Instagram、Threads、Telegram、微信、KakaoTalk、TikTok
+  和沒具名的 Android WebView 裡打開時，上方出現一張卡：拖搖桿可能把整個頁面拉下來甚至關掉，請改用瀏覽器。電腦和一般瀏覽器（Safari、Chrome、Samsung、Firefox）不會出現；按「知道了」記在 `games.inapp.dismissed`，30 天內不再出現。
+  出口依 App 不同：LINE 加 `?openExternalBrowser=1`（LINE 自己開預設瀏覽器）、KakaoTalk 用 `kakaotalk://web/openExternal`、其他 Android 用 `intent://…;package=com.android.chrome` 開 Chrome、
+  其他 iOS 試 `x-safari-https://`（App 可能擋，所以同時列出「⋯ → 在瀏覽器開啟」），一律有「複製連結」。偵測只看 user agent 加 Telegram 的 `window.TelegramWebviewProxy`；
+  已知限制：iOS 的 Telegram 預設用 Safari 的視窗開（就是 Safari，不需要提醒也偵測不到）；假裝成一般瀏覽器的 App 認不出來。遊戲在總覽的小視窗裡時交給總覽那層顯示，不會出現兩張。
+  判斷都是純函式，`tests/inapp.test.mjs` 用各 App 的 UA 格式測。
 
 ### 計分板（`games/shared/scores.js`、`games/shared/scoreboard.js`）
 
-有分數的小遊戲（現在是天空跳躍、小小開車、小紙船、點心小火車、接住小星星、芽芽小隊、城堡大作戰、蛋蛋小廚房、逃出蟻穴）都有一個**只存在這台裝置**的計分板。沒有後端、不連網、沒有帳號、沒有任何鑰匙；線上排行榜等擁有者開好帳號再做（下面「之後的線上榜」）。
+有分數的小遊戲（現在是天空跳躍、小小開車、小紙船、點心小火車、接住小星星、芽芽小隊、城堡大作戰、蛋蛋小廚房、逃出蟻穴）都有一個**存在這台裝置**的計分板，紀錄永遠先存在這裡。
+線上排行榜的程式已經寫好（下面「線上榜」），但**預設關著**：`games/shared/leaderboard-config.js` 沒填之前不連網、不載任何外部程式，跟以前一樣只有這台裝置。結算卡另有「分享成績」（下面「分享」）。
 
 - **存什麼**：每個遊戲一個 localStorage 鍵 `gamescores.v1.<代號>`：「歷來」前 10 名、「今日」前 10 名、最近 5 局（`{ v: 1, u: 單位, all: [...], day: { key: 'YYYY-MM-DD', list: [...] }, recent: [...] }`），每筆是分數、時間戳、UTC 日期，可選的用時（同分比快）、連擊、是不是每日關卡、玩家名字 `n`。`all[0]` 就是個人最佳。
   沒有「本週」榜：只有「今日」（UTC）和「歷來」。`recent` 是後來加的，舊的紀錄沒有它，`recentOf()` 就從前 10 名裡有日期的那幾筆補。
@@ -772,8 +779,19 @@ window.GameScores?.record({ score, time, combo, daily: round?.daily });   // 每
   `data-lang="doc"`：遊戲自己有中英切換（跟著 `<html lang>`）；`data-legacy`：遊戲以前自己存的最佳（數字或 `{ s, t }`），第一次會搬進計分板。結算卡加 `data-scores`；有每日關卡的在標題卡放一個 `<div data-daily></div>`。
 - **一個遊戲有好幾種模式**（像天空跳躍的「圈圈競速」和「天空巡邏」）：每個模式一個計分板。`GAMES` 多加一行 `'<代號>-<模式>': { …, of: '<代號>' }`（`of` 指回遊戲本身；遊戲本身那行就是第一個模式），遊戲在換模式時呼叫 `window.GameScores?.mode?.('<代號>-<模式>', '模式名稱')`，之後的 `round`／`record`／面板／小計分板都用那個模式的板子（標題後面加模式名稱）。這幾行都要寫 `mode: { zh, en }`，總覽和首頁才分得出是哪個模式。`modesOf(代號)` 列出一個遊戲的所有板子。
 - **換了計分單位**（小小開車從最佳時間改成分數、芽芽小隊從種子改成分數）：`GAMES` 那行加 `was: '<舊單位>'`。存檔會記下單位 `u`；沒有 `u` 的舊存檔當成 `was` 的單位，單位跟現在不同的板子讀成空的（舊的時間不會被當成分數排名），下一局存檔時蓋掉。
-- **之後的線上榜**：`scores.js` 最後寫了介面（`submitScore`、`fetchBoard`）和研究裡的安全要求（只有兩個具名 POST、伺服器產生暱稱、Turnstile、限流、每日總量、開關、不收文字、不存 IP），細節見 `docs/research/20261207-game-scoreboard.md`。現在沒有任何實作；本機的紀錄永遠先存，線上只是加在旁邊。
-- **要看到別人的紀錄（共用排行榜）就一定要有伺服器**：研究建議的是 Cloudflare Workers + D1 + Turnstile（暱稱由伺服器產生），見上面的介面和研究文件。
+- **分享**（`games/shared/share.js`）：計分板在每張結算卡（`data-scores`）放一顆黃色的「分享成績」（玩完一局才出現），各遊戲不用改。按下去是一個面板：
+  canvas 畫的 1080×1350 成績卡（遊戲名中英、模式、分數、「新紀錄！」、今日／歷來名次並註明「這台裝置」、線上名次、玩家名字或線上暱稱、遊戲網址、UTC 日期），
+  手機的「分享…」用 `navigator.share` 直接帶圖片（`canShare({ files })` 不行時只分享文字和連結），另有 LINE、X、Facebook、Threads、Telegram 的分享連結、「複製文字和連結」、「儲存圖片」。
+  分享網址是遊戲公開頁加 `?ref=share`（`GAME_INFO` 的路徑；`tests/online-share.test.mjs` 檢查名稱和路徑跟 `data/lab-projects.json` 一致），不帶任何玩家資料；網站沒有統計工具，所以 `ref` 目前只是記號。
+- **線上榜**（2026-12-16 寫好，預設關）：後端 `cloud/leaderboard/`（Cloudflare Worker：`leaderboard.js` 邏輯、`worker.js` 入口、`schema.sql`、`wrangler.toml.example`），
+  網頁這側 `games/shared/online.js` 和設定 `games/shared/leaderboard-config.js`（`endpoint`、`turnstileSiteKey` 兩個公開值；`origins` 只允許 `https://chouyangen.github.io`）。架設步驟、Google 方案比較、作弊擋不住什麼：`docs/guides/cloud-leaderboard-setup.md`。
+  - 開著時：頁面載入、`round()`、每次送出後各拿一張開局權杖（`POST /v1/start`，伺服器 HMAC 簽、不寫資料庫）；`record()` 先存本機，再跑 Turnstile（綁權杖的 nonce、action `score`）並 `POST /v1/score`；結算卡多一行「線上今日第 n 名 · 暱稱」，
+    計分板多「線上」分頁（`GET /v1/top`，每台裝置只取最好一筆，快取 60 秒，只用 textContent），可以關掉「把我的分數送到線上榜」（`gamescores.online`）。
+    裝置用隨機 id（`gamescores.device`），伺服器只存它的 HMAC，所以同一台裝置暱稱固定；暱稱是伺服器從 32 個形容詞 × 32 種動物挑的，玩家打的名字不會上傳。網路出錯只顯示「這局沒有送到線上榜」，Worker 關閉寫入時顯示「線上榜暫停收分數」。
+  - 伺服器端檢查（依序，出錯一律拒收）：Origin、總開關（`WRITES_ENABLED` 與 D1 的 `flags`）、權杖簽章／遊戲／4 小時期限、每個遊戲的最短一局 `minSec`、分數上限 `cap`（或時間賽的範圍、不能比經過時間長）、
+    封鎖名單、每日總量、同一來源限流（key 是 HMAC(每日鹽, IP)，不存 IP）、Turnstile siteverify（hostname、action、cdata）、nonce 一次性 INSERT。Cron 每天刪 30 天前的紀錄。
+  - 加一個有分數的遊戲時，`cloud/leaderboard/leaderboard.js` 的 `GAMES` 也要加一行（`tests/leaderboard-worker.test.mjs` 會擋兩邊不一致），`share.js` 的 `GAME_INFO` 也要加。
+- **要看到別人的紀錄（共用排行榜）就一定要有伺服器**：就是上面的線上榜（Cloudflare Workers + D1 + Turnstile，暱稱由伺服器產生）；擁有者照教學開好帳號才會有。
   若改成讓玩家自己打名字上榜，要再加：名字的長度與字元規則、髒話／冒名過濾、檢舉與刪除、限流與每日總量。現在都沒有做。
 - 測試：`tests/scores.test.mjs`（每日種子固定、前 10 名排序、壞資料、大小上限、名字清理、最近幾局、補名字、跨遊戲的活動、多久以前、每個模式一個板子、換了單位的舊紀錄不讀、名字與單位一起存、每個有分數的遊戲都接好、沒有 innerHTML 和網路）。
 
