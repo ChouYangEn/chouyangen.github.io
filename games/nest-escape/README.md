@@ -88,7 +88,8 @@ n" and how many chambers this device has cleared.
 - All the rules live in one plain object stepped at a fixed 120 Hz, separate from drawing, so a run can be copied and
   replayed. They sit between `// ---------- levels` and `// @rules-end` in the page: `tests/nest-escape-rules.mjs` loads exactly that
   part into Node. `?debug=1` exposes `window.__nest.dbg` (snapshot, restore, step, place) for automated play-testing.
-- **Audit** (`tests/nest-escape-audit.mjs`, run with `NEST_AUDIT=1 node --test tests/nest-escape.test.mjs`, a few minutes): a search over
+- **Audit** (`tests/nest-escape-audit.mjs`, run with `NEST_AUDIT=solo` or `duo` or `1` and optionally `NEST_AUDIT_LV=n` before
+  `node --test tests/nest-escape.test.mjs`; solo takes about five minutes, all two-player chambers over an hour): a search over
   the real rules with macro moves (walks, jumps of several lengths, tricks, seeds, waiting) from every reachable state, enemies taken
   out. For every chamber × ingredient, and every two-player chamber × pair, it checks the exit is reachable and that there is no state
   from which neither the exit nor a death can be reached (a soft-lock). What it found and what was fixed (2026-12-16):
