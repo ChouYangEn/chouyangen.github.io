@@ -117,7 +117,7 @@
   body.duo #chips2 .chip[aria-checked="true"] { box-shadow: 0 0 0 3px #48b6d6, 0 6px 0 rgba(52,30,36,.25); }
   .chip.taken { opacity: .35; }
   .duokeys, .duotkeys { display: none; }
-  body.duo .deskkeys, body.duo .touchkeys { display: none; }
+  body.duo .deskkeys, body.duo.touch .touchkeys { display: none; }
   body.duo:not(.touch) .duokeys { display: block; }
   body.duo.touch .duotkeys { display: block; }
   #progress { margin: 8px 0 0; font-size: 12.5px; font-weight: 800; color: #8b5a3c; }
@@ -2566,11 +2566,12 @@ addEventListener('keyup', e => { if (keyHeld.delete(e.code)) syncHeld(); });
 addEventListener('blur', e => { if (document.body.classList.contains('touch') && e.isTrusted) return; clearKeys(); if (mode === 'play') pause(); });
 // touch: a move pad reads which half the finger is on; the round buttons are held while pressed. With two players the left
 // set belongs to P1 and the right set (only shown then) to P2, so two people can share one phone held sideways.
+const capture = (el, e) => { try { el.setPointerCapture?.(e.pointerId); } catch { /* a pointer that is already gone */ } };
 function bindPad(pad, k) {
   let pid = -1;
   const at = e => { const r = pad.getBoundingClientRect(); touchMove[k] = e.clientX < r.left + r.width / 2 ? -1 : 1;
     for (const s of pad.querySelectorAll('span')) s.classList.toggle('on', +s.dataset.d === touchMove[k]); syncHeld(); };
-  pad.addEventListener('pointerdown', e => { e.preventDefault(); document.body.classList.add('touch'); pid = e.pointerId; pad.setPointerCapture?.(e.pointerId); audio(); at(e); });
+  pad.addEventListener('pointerdown', e => { e.preventDefault(); document.body.classList.add('touch'); pid = e.pointerId; capture(pad, e); audio(); at(e); });
   pad.addEventListener('pointermove', e => { if (e.pointerId === pid) at(e); });
   const up = e => { if (e.pointerId !== pid) return; pid = -1; touchMove[k] = 0; for (const s of pad.querySelectorAll('span')) s.classList.remove('on'); syncHeld(); };
   pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up); pad.addEventListener('lostpointercapture', up);
@@ -2578,7 +2579,7 @@ function bindPad(pad, k) {
 bindPad($('#tMove'), 0); bindPad($('#tMove2'), 1);
 for (const [id, k, key] of [['#tJump', 0, 'jump'], ['#tSeed', 0, 'toss'], ['#tDown', 0, 'down'], ['#tJump2', 1, 'jump'], ['#tSeed2', 1, 'toss'], ['#tDown2', 1, 'down']]) {
   const b = $(id);
-  b.addEventListener('pointerdown', e => { e.preventDefault(); document.body.classList.add('touch'); audio(); b.classList.add('on'); touchHeld[k][key] = true; if (key in latch[k]) latch[k][key] = true; b.setPointerCapture?.(e.pointerId); syncHeld(); });
+  b.addEventListener('pointerdown', e => { e.preventDefault(); document.body.classList.add('touch'); audio(); b.classList.add('on'); touchHeld[k][key] = true; if (key in latch[k]) latch[k][key] = true; capture(b, e); syncHeld(); });
   const up = () => { b.classList.remove('on'); touchHeld[k][key] = false; syncHeld(); };
   b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
   b.addEventListener('contextmenu', e => e.preventDefault());
