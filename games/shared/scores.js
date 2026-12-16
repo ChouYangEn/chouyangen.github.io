@@ -50,7 +50,8 @@ export const GAMES = {
   'sky-hop-patrol': { order: 'high', unit: 'points', daily: true, of: 'sky-hop', mode: { zh: '天空巡邏', en: 'Sky Patrol' } },
   'castle-clash': { order: 'high', unit: 'points', daily: true },
   'egg-kitchen': { order: 'high', unit: 'points', daily: true },
-  'nest-escape': { order: 'high', unit: 'points', daily: false },
+  'nest-escape': { order: 'high', unit: 'points', daily: false, mode: { zh: '單人', en: 'Solo' } },
+  'nest-escape-duo': { order: 'high', unit: 'points', daily: false, of: 'nest-escape', mode: { zh: '雙人', en: 'Duo' } },
   'castle-realm': { order: 'high', unit: 'points', daily: false },
 };
 export const configOf = slug => (Object.hasOwn(GAMES, slug) ? GAMES[slug] : null);
