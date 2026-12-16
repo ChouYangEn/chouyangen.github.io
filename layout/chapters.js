@@ -5,6 +5,7 @@
 import { el, linkAttrs, renderBlocks, reducedMotion } from '../core/site.js';
 import { gamesOf, playTarget, introHref } from '../core/games.js';
 import { ratingOf, firstSentence } from '../core/gallery.js';
+import { medal } from './chapters/medal.js';
 import { toggleDevMode, setDevMode, viewerRender } from '../core/dev-mode.js';
 export { el, linkAttrs, reducedMotion };
 import { copy } from './chapters/copy.js';
@@ -421,6 +422,8 @@ export function ratingBadge(site, p) {
     el('span', { class: 'rating-word', 'aria-hidden': 'true' }, site.t(copy.ratingWord)),
     el('span', { class: 'rating-stars', 'aria-hidden': 'true' }, n === 1 ? '★' : el('span', { class: 'half' }, '★')));
 }
+/** The works card's version of the rating: a medal on the card's edge, and nothing without a rating. */
+const medalOf = p => ratingOf(p) ? medal(ratingOf(p)) : null;
 /** A link card's aria-label with the rating added when there is one. */
 export const withRating = (site, p, label) => ratingOf(p) ? `${label}（${ratingNote(site, p)}）` : label;
 
@@ -598,14 +601,15 @@ export function workCard(site, p) {
   const many = p.members?.length ? p.members : null;
   const link = many ? { href: `project.html?id=${p.slug}` } : linkAttrs(site, p);
   const label = withRating(site, p, many ? `${t(cardWords.seeMembers, { n: many.length, noun: t(p.memberNoun) })}：${title}` : `${open}：${title}`);
-  const a = el('a', { class: `t item${p.focus || many ? ' c2' : ''}${p.cover ? ' has-shot' : ''}${many ? ' collection' : ''}`, ...link, 'data-peek': title, 'aria-label': label },
+  const a = el('a', { class: `t item${p.focus || many ? ' c2' : ''}${p.cover ? ' has-shot' : ''}${many ? ' collection' : ''}${ratingOf(p) ? ' rated' : ''}`, ...link, 'data-peek': title, 'aria-label': label },
     cardCover(site, p),
-    el('span', { class: 'top' }, markRow(site, p), statusPill(site, p)),
+    el('span', { class: 'top' }, iconBox(site, p), statusPill(site, p)),
     el('span', { class: 'item-body' },
       el('span', { class: 'kind' }, kindLine(site, p, categoryOf(site, p))),
       el('b', { class: 'name' }, shortName(site, p)),
       el('span', { class: 'desc' }, t(p.summary)),
-      many && membersOf(site, p)));
+      many && membersOf(site, p)),
+    medalOf(p));
   a.__peek = () => peekCard(site, p, cardFacts(site, p));
   a.__project = p;
   return a;
@@ -623,10 +627,10 @@ export function workCardWide(site, p, { wide = false } = {}) {
   const href = `project.html?id=${p.slug}`;
   const link = many ? { href } : linkAttrs(site, p);
   const go = many ? t(cardWords.seeMembers, { n: many.length, noun: t(p.memberNoun) }) : p.type === 'game' ? t(copy.play) : t(copy.openIt);
-  return el('article', { class: `t ${wide ? 'c4' : 'c2'} item hard${p.cover ? ' has-shot' : ''}${many ? ' collection' : ''}`, 'aria-labelledby': id },
+  return el('article', { class: `t ${wide ? 'c4' : 'c2'} item hard${p.cover ? ' has-shot' : ''}${many ? ' collection' : ''}${ratingOf(p) ? ' rated' : ''}`, 'aria-labelledby': id },
     cardCover(site, p),
     el('a', { class: 'cover-link', ...link, 'aria-label': withRating(site, p, `${go}：${title}`) }),
-    el('div', { class: 'top' }, markRow(site, p), statusPill(site, p)),
+    el('div', { class: 'top' }, iconBox(site, p), statusPill(site, p)),
     el('div', { class: 'item-body' },
       el('span', { class: 'kind' }, kindLine(site, p, p.positioning ? t(p.positioning) : categoryOf(site, p))),
       el('h3', { class: 'name', id }, shortName(site, p)),
@@ -635,7 +639,8 @@ export function workCardWide(site, p, { wide = false } = {}) {
       many && membersOf(site, p),
       el('div', { class: 'actions' },
         el('span', { class: 'pill pill-sm card-go', 'aria-hidden': 'true' }, go, many ? ' →' : p.external && el('span', { class: 'ext-mark' })),
-        p.deep && el('a', { class: 'quiet-link', href: `${href}#deep` }, t(copy.deepDive), ' →'))));
+        p.deep && el('a', { class: 'quiet-link', href: `${href}#deep` }, t(copy.deepDive), ' →'))),
+    medalOf(p));
 }
 /** A page's custom blocks (data/site.json pages[].blocks); a projects block lists works cards. */
 export const blocksFor = (site, page) => {
@@ -685,7 +690,7 @@ export function goalStage(site, n = 6) {
       el('div', { class: 'row', style: 'flex-wrap:wrap;margin-top:6px' },
         el('a', { class: 'pill pill-dark pill-lg', ...linkAttrs(site, site.github) }, icons.github(), t(copy.onGitHub), el('span', { class: 'ext-mark' })),
         mail && el('a', { class: 'pill pill-soft pill-lg mono', href: `mailto:${mail}` }, mail),
-        mail && el('button', { class: 'pill pill-line pill-lg', type: 'button', onclick(e) { navigator.clipboard?.writeText(mail).then(() => { e.currentTarget.textContent = t(copy.copied); }).catch(() => { location.href = `mailto:${mail}`; }); } }, t(copy.copyMail)),
+        mail && el('button', { class: 'pill pill-line pill-lg', type: 'button', onclick(e) { const b = e.currentTarget; navigator.clipboard?.writeText(mail).then(() => { b.textContent = t(copy.copied); }).catch(() => { location.href = `mailto:${mail}`; }); } }, t(copy.copyMail)),
         ...(Array.isArray(x.contact?.links) ? x.contact.links.filter(l => l?.url && l?.label).map(l => el('a', { class: 'pill pill-line pill-lg', ...linkAttrs(site, l.url) }, t(l.label), el('span', { class: 'ext-mark' }))) : []))),
     scene);
   const credits = el('div', { class: 'lv-credits' },

@@ -681,6 +681,23 @@ html.vt-still .header-inner > .logo, html.vt-still .site-header .navp, html.vt-s
 .badge.soft { background: var(--soft); color: var(--mute); }
 .badge.dashed { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--mute); }
 .h-hero .badge, .h-page .badge, .tt .badge { margin-left: 10px; position: relative; top: -.2em; }
+/* the owner's pick on a works card (chapters/medal.js): a medal half over the right edge. Only a rated card stops clipping, so its picture and
+   its text shade round their own corners. The grid gap is 16px: the medal may not stick out further than that. */
+.medal-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.item.rated { overflow: visible; }
+.item.rated > .item-bg { border-radius: inherit; }
+.item.rated:not(.c2):not(.c4):not(.stretch) > .item-body { border-radius: inherit; }
+.medal { --m-size: 46px; --m-out: 14px; --m-y: 50%; position: absolute; z-index: 4; top: var(--m-y); right: calc(var(--m-out) * -1); width: var(--m-size); height: var(--m-size);
+  transform: translateY(-50%); pointer-events: none; filter: drop-shadow(0 3px 6px rgb(0 0 0 / .4)); }
+.item.c2 > .medal, .item.c4 > .medal, .item.stretch > .medal { --m-size: 58px; --m-out: 16px; }
+.item.c2.rated > .item-body, .item.c4.rated > .item-body, .item.stretch.rated > .item-body { max-width: min(520px, calc(100% - 72px)); }
+.medal > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.medal-shine { position: absolute; inset: 4.7% 6.25% 7.8%; border-radius: 50%; overflow: hidden; }
+.medal-shine::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / .5) 50%, transparent 62%); transform: translateX(-110%); }
+.item:hover .medal-shine::before { transform: translateX(110%); transition: transform .7s ease; }
+@media (prefers-reduced-motion: reduce) { .medal-shine { display: none; } }
+@media (max-width: 600px) { .medal { --m-size: 36px; --m-out: 8px; --m-y: 34%; } .item.c2 > .medal, .item.c4 > .medal, .item.stretch > .medal { --m-size: 46px; --m-out: 8px; --m-y: 30%; }
+  .item.c2.rated > .item-body, .item.c4.rated > .item-body, .item.stretch.rated > .item-body { max-width: calc(100% - 32px); } }
 /* the owner's rating (ratingBadge in chapters.js): a small gold pill, "Pick" + one star, whole or half lit. Night colours by default,
    day colours on light themes; the full-bleed card is always dark, so it keeps the night colours in every theme. */
 .rating { --r-star: #fbbf24; --r-bg: rgb(251 191 36 / .13); --r-ring: rgb(251 191 36 / .42); --r-ink: var(--ink);
