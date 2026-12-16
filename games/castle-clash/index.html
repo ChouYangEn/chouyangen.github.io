@@ -78,6 +78,7 @@
   #keyhint { position: fixed; left: 50%; bottom: max(6px, env(safe-area-inset-bottom)); transform: translateX(-50%); font-size: 12px; font-weight: 700;
     color: rgba(63,58,92,.7); white-space: nowrap; pointer-events: none; }
   body.touch #keyhint { display: none; }
+  body:not(.touch) #prompt { pointer-events: auto; cursor: pointer; bottom: max(24px, calc(env(safe-area-inset-bottom) + 18px)); }
   body.touch #prompt { bottom: auto; top: calc(max(8px, env(safe-area-inset-top)) + 94px); }
   /* touch controls */
   #touch { position: fixed; inset: auto 0 0 0; height: 200px; display: none; pointer-events: none; }
@@ -103,6 +104,9 @@
   /* desktop soldier bar (touch has its own buttons) */
   #acts { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: none; gap: 7px; align-items: end; }
   body.playing:not(.touch) #acts { display: flex; }
+  body.camp #acts, body.camp #touch, body.camp .gs-mini, body.camp #prompt, body.camp #hint { display: none !important; }
+  @media (max-height: 480px) { #clear .rows { columns: 2; column-gap: 26px; max-width: 560px; } #clear .rows div { break-inside: avoid; } #clear .rows div.tot { column-span: all; }
+    #clear .logo.sm { font-size: 26px; } #clear .stagemap { margin-bottom: 4px; } #clear .goal { margin: 4px 0 6px; } }   /* the card between stages has the screen to itself */
   #acts .sq { align-self: center; font-weight: 800; font-size: 13px; background: rgba(255,247,236,.92); border-radius: 999px; padding: 5px 11px; box-shadow: 0 3px 0 var(--shadow); white-space: nowrap; }
   .act { position: relative; border: 0; min-width: 76px; padding: 7px 10px 6px; border-radius: 16px; background: rgba(255,247,236,.95); box-shadow: 0 4px 0 var(--shadow);
     display: grid; justify-items: center; gap: 1px; cursor: pointer; font-weight: 800; overflow: hidden; }
@@ -294,7 +298,7 @@ document.body.classList.toggle('touch', TOUCH);
 const WORDS = {
   zh: {
     logo: '城堡<span>大作戰</span>', sub: '小勇者守城、攻城，一路打到壞蛋大王的城堡',
-    k1: '<b>W A S D</b>／<b>方向鍵</b> 移動', k2: '<b>J</b>／<b>空白鍵</b> 揮劍（按住集氣，放開迴旋重擊）', k3: '<b>K</b>／<b>Shift</b> 衝刺閃避 · <b>E</b> 蓋箭塔、修城門', k4: '<b>Q</b> 派騎士 · <b>R</b> 派弓兵 · <b>F</b> 換陣形（跟隨／守線／衝鋒）', k5: '右下角的按鈕也能點 · <b>P</b> 暫停 · <b>M</b> 聲音',
+    k1: '<b>W A S D</b>／<b>方向鍵</b> 移動', k2: '<b>J</b>／<b>空白鍵</b> 揮劍（按住集氣，放開迴旋重擊）', k3: '<b>K</b>／<b>Shift</b> 衝刺閃避 · <b>E</b> 蓋箭塔、修城門', k4: '<b>Q</b> 騎士 · <b>R</b> 弓兵 · <b>F</b> 陣形：跟隨／守線／衝鋒', k5: '右下角的按鈕也能點 · <b>P</b> 暫停 · <b>M</b> 聲音',
     t1: '左邊 <b>搖桿</b> 移動', t2: '<b>攻擊</b> 揮劍，按住集氣放開重擊；<b>衝刺</b> 閃避', t3: '站上金色地磚按 <b>建造</b>；<b>騎士</b>、<b>弓兵</b> 派兵，<b>陣形</b> 換跟隨／守線／衝鋒',
     goal: '10 關：守住自己的城堡，攻下對方的城堡。城堡被打垮，或你的愛心用完，這一局就結束。',
     go: '出征！', paused: '休息一下', resume: '繼續', again: '再戰一次', pickOne: '選一個強化帶到下一關',
@@ -903,14 +907,14 @@ const THEMES = {
 const STAGES = [
   { mode: 'defend', theme: 'day', waves: ['g3', 'g5', 'g4 g4'], pads: [[9, 3], [9, 11]], obst: 6 },
   { mode: 'attack', theme: 'day2', keep: 240, gate: 110, guards: 'g3 s1', trickle: ['g2', 'g1 s1', 'g3'], every: 10, pads: [[9, 3], [9, 11]], obst: 6, par: 100, tip: 'tipShield' },
-  { mode: 'defend', theme: 'day', river: true, waves: ['g4 a2', 'g5 s2 a2', 'g5 s3 a3 g2'], pads: [[9, 4], [9, 10], [12, 7]], walls: [[15, 2], [15, 3], [15, 11], [15, 12]], obst: 3, tip: 'tipArcher' },
-  { mode: 'attack', theme: 'day2', keep: 320, gate: 150, towers: [[23, 3], [23, 11]], guards: 's2 a2 g2', trickle: ['g2 a1', 's1 g2', 'a2 g1'], every: 10, pads: [[9, 3], [9, 11]], obst: 6, par: 120, tip: 'tipTower' },
-  { mode: 'defend', theme: 'sunset', waves: ['g4 r1', 'g5 s2 a2 r1', 'g6 s3 a3 r2'], pads: [[9, 3], [9, 11], [12, 5], [12, 9]], obst: 6, tip: 'tipRam' },
-  { mode: 'attack', theme: 'day', keep: 360, gate: 170, towers: [[23, 7]], guards: 'f3 g3 s1', trickle: ['f2 g1', 'g2 s1', 'f3 a1'], every: 9, pads: [[9, 3], [9, 11]], obst: 6, par: 120, tip: 'tipFlyer' },
-  { mode: 'defend', theme: 'autumn', river: true, waves: ['g5 a2 f2', 'b1 g4 s1', 'b1 s3 a3 r1', 'b2 g5 f3'], pads: [[9, 4], [9, 10], [12, 7], [13, 3], [13, 11]], walls: [[15, 2], [15, 3], [15, 11], [15, 12]], obst: 3, tip: 'tipBrute' },
-  { mode: 'attack', theme: 'sunset', keep: 460, gate: 220, towers: [[23, 3], [23, 11], [21, 7]], guards: 'b1 s2 a2', trickle: ['g2 a1 f1', 's2 r1', 'b1 g2', 'f3 a2'], every: 9, pads: [[9, 3], [9, 11], [12, 7]], obst: 5, par: 150 },
-  { mode: 'defend', theme: 'night', waves: ['g6 a3', 's4 f4 r1', 'b1 g5 a3 r1', 'b2 s3 f4', 'b2 g6 s3 a3 r2'], pads: [[9, 3], [9, 11], [12, 5], [12, 9], [15, 7]], obst: 5 },
-  { mode: 'boss', theme: 'boss', keep: 520, gate: 240, towers: [[23, 3], [23, 11]], guards: 'B1 s2', trickle: ['g2 a1', 's1 f2', 'g3 r1', 'b1 a2'], every: 11, pads: [[9, 3], [9, 11], [12, 7]], obst: 4, par: 200, tip: 'tipBoss' },
+  { mode: 'defend', theme: 'day', river: true, waves: ['g4 a2', 'g5 s2 a2', 'g6 s3 a3 g2'], pads: [[9, 4], [9, 10], [12, 7]], walls: [[15, 2], [15, 3], [15, 11], [15, 12]], obst: 3, tip: 'tipArcher' },
+  { mode: 'attack', theme: 'day2', keep: 320, gate: 150, towers: [[23, 3], [23, 11]], guards: 's2 a2 g3', trickle: ['g2 a1', 's1 g2', 'a2 g1'], every: 10, pads: [[9, 3], [9, 11]], obst: 6, par: 120, tip: 'tipTower' },
+  { mode: 'defend', theme: 'sunset', waves: ['g4 r1', 'g5 s2 a2 r1', 'g7 s3 a3 r2'], pads: [[9, 3], [9, 11], [12, 5], [12, 9]], obst: 6, tip: 'tipRam' },
+  { mode: 'attack', theme: 'day', keep: 360, gate: 170, towers: [[23, 7]], guards: 'f3 g4 s1', trickle: ['f2 g1', 'g2 s1', 'f3 a1'], every: 9, pads: [[9, 3], [9, 11]], obst: 6, par: 120, tip: 'tipFlyer' },
+  { mode: 'defend', theme: 'autumn', river: true, waves: ['g5 a2 f2', 'b1 g4 s1', 'b1 s3 a3 r1', 'b2 g6 f3 a2'], pads: [[9, 4], [9, 10], [12, 7], [13, 3], [13, 11]], walls: [[15, 2], [15, 3], [15, 11], [15, 12]], obst: 3, tip: 'tipBrute' },
+  { mode: 'attack', theme: 'sunset', keep: 460, gate: 220, towers: [[23, 3], [23, 11], [21, 7]], guards: 'b1 s2 a3', trickle: ['g2 a1 f1', 's2 r1', 'b1 g2', 'f3 a2'], every: 9, pads: [[9, 3], [9, 11], [12, 7]], obst: 5, par: 150 },
+  { mode: 'defend', theme: 'night', waves: ['g6 a3', 's4 f4 r1', 'b1 g5 a3 r1', 'b2 s3 f4 a2', 'b2 g6 s3 a4 r2 f2'], pads: [[9, 3], [9, 11], [12, 5], [12, 9], [15, 7]], obst: 5 },
+  { mode: 'boss', theme: 'boss', keep: 520, gate: 240, towers: [[23, 3], [23, 11]], guards: 'B1 s2 a2', trickle: ['g2 a1', 's1 f2', 'g3 r1', 'b1 a2'], every: 11, pads: [[9, 3], [9, 11], [12, 7]], obst: 4, par: 200, tip: 'tipBoss' },
 ];
 const parseUnits = s => { const out = []; for (const tok of s.trim().split(/\s+/)) { const n = +tok.slice(1) || 1; for (let k = 0; k < n; k++) out.push(tok[0]); } return out; };
 const CODE = { g: 'grunt', s: 'shield', a: 'archer', r: 'ram', f: 'flyer', b: 'brute', B: 'boss' };
@@ -1211,13 +1215,14 @@ function addStruct(kind, team, i0, i1, j0, j1, extra = {}) {
 }
 function distToStruct(x, z, s) { const dx = Math.max(s.x0 - x, 0, x - s.x1), dz = Math.max(s.z0 - z, 0, z - s.z1); return Math.hypot(dx, dz); }
 
+let unitSeq = 0;
 function spawnUnit(type, team, x, z) {
   const D = TYPES[type], n = run.stage;
   const hpMul = team === 1 ? 1 + 0.08 * n : allyHpMul();
   const u = { type, D, team, x, z, y: D.fly ? 1.4 : groundAt(x, z), vx: 0, vz: 0, kx: 0, kz: 0, yaw: team === 1 ? -Math.PI / 2 : Math.PI / 2,
     hp: D.hp * hpMul, max: D.hp * hpMul, dmg: D.dmg * (team === 1 ? 1 + 0.05 * n : allyDmgMul()), cd: rnd(0.2, 0.8), atk: -1, target: null, rt: 0, hitT: -9,
     stun: 0, shieldDown: 0, phase: rnd(6), dead: false, born: clock, wave: st.wave, sq: 0, sqV: 0, lastCell: -1, slamX: 0, slamZ: 0, slot: Math.random(),
-    summonT: 8, leapT: 6, leap: null, r: D.r, isUnit: true, dangerId: 0,
+    summonT: 8, leapT: 6, leap: null, r: D.r, isUnit: true, dangerId: 0, id: ++unitSeq,
     idx: 0, n: 1, dseen: [], dodge: null, retreat: false, stuckX: x, stuckZ: z, stuckT: 0, unstick: 0, unstickDir: 1, lastHitT: -9 };
   units.push(u);
   if (team === 1 && run && !run.seen[type]) {
@@ -1541,7 +1546,7 @@ function heroDown() {
 }
 function stepHero(dt) {
   if (hero.dead) {
-    if (hero.respawn > 0) { hero.respawn -= dt; if (hero.respawn <= 0 && !st.lostWhy) { resetHero(); hero.hp = hero.max; hero.inv = 2; ripple(hero.x, hero.z, 3, 0.3); sfx.respawn(); if (run.lives === 1) toast(tr('lastLife'), 2.5); } }
+    if (hero.respawn > 0) { hero.respawn -= dt; if (hero.respawn <= 0 && !st.lostWhy) { resetHero(); hero.hp = hero.max; hero.inv = st.done ? 99 : 2; ripple(hero.x, hero.z, 3, 0.3); sfx.respawn(); if (run.lives === 1) toast(tr('lastLife'), 2.5); } }
     return;
   }
   hero.inv -= dt; hero.dashCd -= dt; hero.comboT -= dt;
@@ -1606,7 +1611,7 @@ function pickTarget(u) {
     for (const s of structs) if (!s.dead && s.team !== u.team && s.kind === 'tower') { const d = reachOf(u, s); if (d < bd) { bd = d; best = s; } }
     u.target = best; return;
   }
-  let best = null, bd = D.aggro;
+  let best = null, bd = u.hunt ? 99 : D.aggro;
   if (u.team === 1 && !hero.dead) { const d = Math.hypot(hero.x - u.x, hero.z - u.z); if (d < bd) { bd = d; best = hero; } }
   for (const v of units) {
     if (v.dead || v.team === u.team) continue;
@@ -1626,7 +1631,7 @@ function strike(u) {
   if (D.slam) {
     let hit = 0;
     if (!hero.dead && u.team === 1 && Math.hypot(hero.x - u.slamX, hero.z - u.slamZ) < D.slam + hero.r) { hurt(hero, u.dmg, { x: u.slamX, z: u.slamZ }); hit++; }
-    for (const v of units) if (!v.dead && v.team !== u.team && Math.hypot(v.x - u.slamX, v.z - u.slamZ) < D.slam + v.r) hurt(v, u.dmg, { x: u.slamX, z: u.slamZ }, 'slam');
+    for (const v of units) if (!v.dead && v.team !== u.team && Math.hypot(v.x - u.slamX, v.z - u.slamZ) < D.slam + v.r) { if (v.D.ally) st.slamHits = (st.slamHits || 0) + 1; hurt(v, u.dmg, { x: u.slamX, z: u.slamZ }, 'slam'); }
     for (const s of structs) if (!s.dead && s.team !== u.team && distToStruct(u.slamX, u.slamZ, s) < D.slam * 0.7) hurt(s, u.dmg * 0.8, u, 'hit');
     ripple(u.slamX, u.slamZ, D.slam + 2, D.boss ? 0.55 : 0.4, 0.05); shake(D.boss ? 0.5 : 0.3); sfx.boom(D.boss);
     rings.push({ x: u.slamX, z: u.slamZ, r0: 0.3, r1: D.slam, t: 0, dur: 0.35, col: [1, 0.55, 0.55] });
@@ -1842,7 +1847,7 @@ function stepUnit(u, dt) {
     } else if (ally) {
       [mx, mz, spMul] = allyMove(u, t);
       if (!mx && !mz) { const fy = t ? Math.atan2(tx_(t, u) - u.x, tz_(t, u) - u.z) : Math.PI / 2; u.yaw += wrapA(fy - u.yaw) * (1 - Math.exp(-4 * dt)); }
-    } else if (t && (D.fly || (!t.isStruct && Math.hypot(t.x - u.x, t.z - u.z) < D.aggro + 1))) {
+    } else if (t && (D.fly || (!t.isStruct && (u.hunt || Math.hypot(t.x - u.x, t.z - u.z) < D.aggro + 1)))) {
       const dx = tx_(t, u) - u.x, dz = tz_(t, u) - u.z, d = Math.hypot(dx, dz) || 1; mx = dx / d; mz = dz / d;
     } else if (D.fly) {
       const k = structs.find(s => s.kind === 'keep' && s.team !== u.team && !s.dead);
@@ -2042,7 +2047,7 @@ function continueRun() {
   const c = save.cont; if (!c) return;
   audio();
   for (const id of ['#title', '#over', '#pause', '#clear']) $(id).classList.remove('show');
-  document.body.classList.add('playing');
+  document.body.classList.add('playing'); document.body.classList.remove('camp');
   levelRng = Math.random;
   run = { stage: c.stage, score: c.score, kills: c.kills, coins: c.coins, lives: c.lives, up: { ...c.up }, time: c.time, bestCombo: c.bestCombo, combo: 0, lastKillT: -9,
     daily: false, keepMax: c.keepMax, keepHp: c.keepHp, seen: {}, flags: {}, picks: c.picks.slice(), army: { ...c.army }, stance: 'hold', recorded: false,
@@ -2127,8 +2132,10 @@ function stepDirector(dt) {
   if (st.mode === 'defend') {
     if (st.nextT > 0) { st.nextT -= dt; if (st.nextT <= 0) startWave(); }
     else if (!st.queue.length) {
-      if (st.wave < st.waveN - 1) { st.waveClock += dt; if (alive <= 1 || st.waveClock > 30) st.nextT = 5; }
+      st.waveClock += dt;
+      if (st.wave < st.waveN - 1) { if (alive <= 1 || st.waveClock > 30) st.nextT = 5; }
       else if (alive === 0) stageClear();
+      else if (st.waveClock > 60 && alive <= 3) for (const u of units) if (u.team === 1 && !u.dead) u.hunt = true;   // the last few stragglers come to you, so a stage never hangs
     }
   } else {
     st.trickleT -= dt;
@@ -2159,6 +2166,7 @@ function stageClear() {
   banner(tr('victory'), tr('clearT', { n: run.stage + 1 }), 'gold'); sfx.fanfare();
   for (const p of pickups) p.fly = true;
   for (const u of units) if (u.team === 1 && !u.dead) { u.dead = true; burst(u.x, 0.5, u.z, 10, u.D.col, 3); }
+  if (hero.dead && hero.respawn > 0) hero.respawn = 0.01;   // back up at once, so the coins left on the field still reach him
   hero.inv = 99;
 }
 function loseRun(why) {
@@ -2189,7 +2197,7 @@ function showClear() {
 // the card between stages: one perk (1–3), the armory (4–9), then on to the next stage (Enter)
 let campNext = 0, chosen = -1;
 function openCamp(rows, next) {
-  state = 'clear'; campNext = next; chosen = -1;
+  state = 'clear'; campNext = next; chosen = -1; document.body.classList.add('camp');
   $('#clearTitle').textContent = rows ? tr('clearT', { n: next }) : tr('cont', { n: next + 1 });
   const total = document.createElement('div'); total.className = 'tot';
   $('#clearRows').replaceChildren(...(rows || []).map(([a, b]) => { const d = document.createElement('div'); const s1 = document.createElement('span'); s1.textContent = a; const s2 = document.createElement('b'); s2.textContent = b; d.append(s1, s2); return d; }), total);
@@ -2279,7 +2287,7 @@ function leaveCamp() {
     if (k === 'life') run.lives++;
   }
   sfx.pick();
-  $('#clear').classList.remove('show');
+  $('#clear').classList.remove('show'); document.body.classList.remove('camp');
   state = 'play';
   startStage(campNext);
   canvas.focus({ preventScroll: true });
@@ -2578,6 +2586,7 @@ function tbtn(sel, down, upFn) {
 tbtn('#bAtk', () => { touch.atk = true; input.atkEdge = true; }, () => { touch.atk = false; });
 tbtn('#bDash', () => { input.dash = true; });
 tbtn('#bBuild', () => doBuild());
+$('#prompt').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); audio(); if (state === 'play') doBuild(); canvas.focus({ preventScroll: true }); });
 tbtn('#bTroop', () => callSquad('knight'));
 tbtn('#bArch', () => callSquad('bowman'));
 tbtn('#bStance', () => cycleStance());
@@ -2592,7 +2601,7 @@ for (const [sel, fn] of [['#aKnight', () => callSquad('knight')], ['#aBow', () =
 function go() {
   audio();
   for (const id of ['#title', '#over', '#pause', '#clear']) $(id).classList.remove('show');
-  state = 'play'; document.body.classList.add('playing');
+  state = 'play'; document.body.classList.add('playing'); document.body.classList.remove('camp');
   startRun(); canvas.focus({ preventScroll: true });
 }
 function pause() {
@@ -2625,9 +2634,29 @@ function applyLang() {
 }
 function toggleLang() { lang = lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('site-lang', lang); } catch { } applyLang(); }
 
+// a crude player for balance runs (?debug=1 only): fights the nearest enemy, steps out of red tiles, calls squads, breaks gates
+let botT = 0, botSquads = true;
+function botStep(dt) {
+  if (hero.dead) return;
+  botT -= dt;
+  let mx = 0, mz = 0;
+  const d0 = dangers.find(d => Math.hypot(hero.x - d.x, hero.z - d.z) < d.r + 0.6);
+  let t = null, bd = 1e9;
+  for (const u of units) if (!u.dead && u.team === 1) { const d = Math.hypot(u.x - hero.x, u.z - hero.z) + (u.D.fly ? 2 : 0); if (d < bd) { bd = d; t = u; } }
+  if ((!t || bd > 9) && st.mode !== 'defend') { const g = st.foeGate && !st.foeGate.dead ? st.foeGate : st.foeKeep; if (g && !g.shielded) { t = g; bd = distToStruct(hero.x, hero.z, g); } }
+  if (d0) { mx = hero.x - d0.x; mz = hero.z - d0.z; if (botT < 0 && hero.dashCd <= 0) { input.dash = true; botT = 0.3; } }
+  else if (t) {
+    const tx = t.isStruct ? clamp(hero.x, t.x0, t.x1) : t.x, tz = t.isStruct ? clamp(hero.z, t.z0, t.z1) : t.z, d = Math.hypot(tx - hero.x, tz - hero.z);
+    if (d > 1.3) { mx = tx - hero.x; mz = tz - hero.z; } else { hero.yaw = Math.atan2(tx - hero.x, tz - hero.z); if (botT < 0) { input.atkEdge = true; botT = 0.28; } }
+  } else if (st.mode === 'defend') { mx = cx(9) - hero.x; mz = -hero.z; if (Math.hypot(mx, mz) < 0.5) mx = mz = 0; }
+  const l = Math.hypot(mx, mz); if (l > 0.01) { input.mx = mx / l; input.mz = mz / l; }
+  if (botSquads && run.coins >= summonCost('knight') + 10) callSquad(army().bow && Math.random() < 0.4 ? 'bowman' : 'knight');
+}
 // ---------- the world step ----------
+let heroBot = null;   // debug only: a crude stand-in player for balance runs
 function step(dt) {
   readInput();
+  if (heroBot) heroBot(dt);
   refreshFields();
   if (st.done) { st.clearT -= dt; if (st.clearT <= 0 && state === 'play') { showClear(); return; } }
   if (st.lostWhy) { st.lostT -= dt; if (st.lostT <= 0 && state === 'play') { finishRun(false); return; } }
@@ -2987,21 +3016,22 @@ window.__castle = {
   get state() { return state; }, get stage() { return run ? run.stage : -1; }, get score() { return run ? run.score : 0; }, get coins() { return run ? run.coins : 0; },
   get lives() { return run ? run.lives : 0; }, get kills() { return run ? run.kills : 0; }, perf, get dpr() { return dpr; },
   hero: () => ({ x: hero.x, z: hero.z, hp: hero.hp, max: hero.max, dead: hero.dead, yaw: hero.yaw, charge: hero.charge, swing: hero.swing, combo: hero.combo, dash: hero.dash, dashCd: hero.dashCd }),
-  units: () => units.filter(u => !u.dead).map(u => ({ type: u.type, team: u.team, x: u.x, z: u.z, hp: u.hp, max: u.max, retreat: !!u.retreat, dodging: !!u.dodge, target: u.target ? (u.target === hero ? 'hero' : u.target.isStruct ? u.target.kind : u.target.type) : null })),
+  units: () => units.filter(u => !u.dead).map(u => ({ id: u.id, atk: u.atk >= 0 || clock - (u.strikeT ?? -9) < 2.5, type: u.type, team: u.team, x: u.x, z: u.z, hp: u.hp, max: u.max, retreat: !!u.retreat, dodging: !!u.dodge, target: u.target ? (u.target === hero ? 'hero' : u.target.isStruct ? u.target.kind : u.target.type) : null })),
   get stance() { return run ? run.stance : ''; }, get squad() { return st ? st.squadN || 0 : 0; }, get squadMax() { return run ? squadMax() : 0; }, get troopCd() { return st ? st.troopCd : 0; },
-  get army() { return run ? { ...run.army } : {}; }, get dodges() { return st ? st.dodges || 0 : 0; }, get save() { return JSON.parse(JSON.stringify(save)); }, get practice() { return !!(run && run.practice); },
+  get army() { return run ? { ...run.army } : {}; }, get dodges() { return st ? st.dodges || 0 : 0; }, get slamHits() { return st ? st.slamHits || 0 : 0; }, get save() { return JSON.parse(JSON.stringify(save)); }, get practice() { return !!(run && run.practice); },
   structs: () => structs.map(s => ({ kind: s.kind, team: s.team, x: s.x, z: s.z, hp: s.hp, max: s.max, dead: s.dead, level: s.level, shielded: !!s.shielded })),
   pads: () => pads.map(p => ({ x: p.x, z: p.z, type: p.type, built: !!(p.s && !p.s.dead) })),
   get wave() { return st ? st.wave : -1; },
   debug: DEBUG ? {
-    stage: n => { if (!run) go(); run.debug = true; run.over = false; run.lives = Math.max(run.lives, 3); run.keepHp = run.keepMax; for (const id of ['#over', '#pause', '#clear']) $(id).classList.remove('show'); state = 'play'; startStage(n); },
+    stage: n => { if (!run) go(); document.body.classList.remove('camp'); run.debug = true; run.over = false; run.lives = Math.max(run.lives, 3); run.keepHp = run.keepMax; for (const id of ['#over', '#pause', '#clear']) $(id).classList.remove('show'); state = 'play'; startStage(n); },
     coins: n => { run.debug = true; run.coins += n; }, god: on => { run.debug = true; godMode = on; },
     up: k => { run.debug = true; run.up[k]++; },
     dpr: v => { dpr = v; dprLock = true; resize(); },
     army: (k, lv) => { run.debug = true; run.army[k] = lv; },
     clear: () => { run.debug = true; stageClear(); },
+    hero: (x, z) => { run.debug = true; hero.x = x; hero.z = z; hero.vx = hero.vz = 0; },
     // run the simulation without drawing (for balance checks); bot: 'idle' leaves the hero home, 'summon' also calls squads whenever it can
-    sim: (sec, bot = 'idle') => { run.debug = true; const dt = 1 / 30; for (let t = 0; t < sec && state === 'play'; t += dt) { if (bot === 'summon') { callSquad(army().bow && Math.random() < 0.4 ? 'bowman' : 'knight'); } clock += dt; run.time += dt; step(dt); } return { state, stage: run.stage, done: st.done, lost: st.lostWhy, keep: st.keep.hp, gate: st.gate.dead ? 0 : st.gate.hp, foe: st.foeKeep ? st.foeKeep.hp : null, wave: st.wave, t: st.t, squad: st.squadN, dodges: st.dodges, coins: run.coins }; },
+    sim: (sec, bot = 'idle') => { run.debug = true; const dt = 1 / 30; heroBot = bot.startsWith('hero') ? botStep : null; botSquads = bot !== 'hero0'; for (let t = 0; t < sec && state === 'play'; t += dt) { if (bot === 'summon') { callSquad(army().bow && Math.random() < 0.4 ? 'bowman' : 'knight'); } clock += dt; run.time += dt; step(dt); } heroBot = null; return { state, stage: run.stage, hp: Math.round(hero.hp), lives: run.lives, done: st.done, lost: st.lostWhy, keep: st.keep.hp, gate: st.gate.dead ? 0 : st.gate.hp, foe: st.foeKeep ? st.foeKeep.hp : null, wave: st.wave, t: st.t, squad: st.squadN, dodges: st.dodges, slamHits: st.slamHits || 0, coins: run.coins }; },
   } : undefined, get mode() { return st ? st.mode : ''; }, get offers() { return offers.slice(); }, get hint() { return hintCur && hintCur.key; },
 };
 </script>
