@@ -1,0 +1,27 @@
+# Copy to wrangler.toml (same folder) and fill in database_id after `npx wrangler d1 create games-leaderboard`.
+# wrangler.toml holds no secrets, but it is listed in .gitignore anyway so an account's ids stay out of the public repo.
+# Secrets are set with `npx wrangler secret put TOKEN_SECRET` and `npx wrangler secret put TURNSTILE_SECRET`, never written here.
+# Step by step (Traditional Chinese): docs/guides/cloud-leaderboard-setup.md
+
+name = "games-leaderboard"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "games-leaderboard"
+database_id = "PASTE-THE-ID-FROM-wrangler-d1-create"
+
+[triggers]
+crons = ["17 3 * * *"]   # daily clean-up at 03:17 UTC: runs older than 30 days, old nonces and rate counters
+
+[vars]
+WRITES_ENABLED = "true"                          # "false" (or anything else) refuses every new score: the kill switch
+ALLOWED_ORIGINS = "https://chouyangen.github.io" # pages allowed to call /v1/start and /v1/score
+TURNSTILE_HOSTNAMES = "chouyangen.github.io"     # hostnames Turnstile must report back
+# DEV_ORIGIN = "http://127.0.0.1:8000"           # only while testing locally; remove before going live
+DAILY_WRITE_CAP = "2000"                         # accepted runs per UTC day, all games together
+RATE_PER_DAY = "300"                             # runs per day from one address
+RATE_PER_10MIN = "30"                            # runs per 10 minutes from one address
+TOP_N = "20"                                     # rows returned by /v1/top

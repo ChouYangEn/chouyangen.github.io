@@ -5,3 +5,7 @@ node_modules/
 dist/
 .astro/
 /.studio-backup/
+# the online leaderboard's local Cloudflare files (account ids, local secrets, wrangler's cache)
+/cloud/leaderboard/wrangler.toml
+/cloud/leaderboard/.dev.vars
+.wrangler/
