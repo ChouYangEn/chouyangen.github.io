@@ -18,8 +18,8 @@ export const NODE_AMT = [0, 80, 220, 260, 140];
 // vis (sight), r (body radius), pop, cost, time (s to train), from (building), era, pts (score for knocking one out, enemies only).
 export const UNITS = {
   worker:   { side: 0, hp: 32,  sp: 2.5, dmg: 3,  rng: 0.35, cd: 1.2, arm: 0, vis: 6,  r: 0.26, pop: 1, cost: { food: 50 }, time: 9, from: 'hall', era: 1 },
-  soldier:  { side: 0, hp: 85,  sp: 2.35, dmg: 9, rng: 0.35, cd: 1.0, arm: 1, vis: 7,  r: 0.3, pop: 1, cost: { food: 60, gold: 20 }, time: 13, from: 'barracks', era: 1 },
-  archer:   { side: 0, hp: 48,  sp: 2.45, dmg: 7, rng: 5.5,  cd: 1.4, arm: 0, vis: 8,  r: 0.28, pop: 1, cost: { wood: 45, gold: 25 }, time: 13, from: 'range', era: 1, ranged: 'arrow' },
+  soldier:  { side: 0, hp: 85,  sp: 2.35, dmg: 9, rng: 0.35, cd: 1.0, arm: 1, vis: 7,  r: 0.3, pop: 1, cost: { food: 55, wood: 20 }, time: 12, from: 'barracks', era: 1 },
+  archer:   { side: 0, hp: 48,  sp: 2.45, dmg: 7, rng: 5.5,  cd: 1.4, arm: 0, vis: 8,  r: 0.28, pop: 1, cost: { wood: 40, gold: 15 }, time: 12, from: 'range', era: 1, ranged: 'arrow' },
   knight:   { side: 0, hp: 160, sp: 3.6, dmg: 14, rng: 0.4,  cd: 1.1, arm: 2, vis: 8,  r: 0.36, pop: 2, cost: { food: 90, gold: 70 }, time: 18, from: 'stable', era: 2 },
   catapult: { side: 0, hp: 100, sp: 1.5, dmg: 34, rng: 8.5,  cd: 4.2, arm: 1, vis: 9,  r: 0.42, pop: 3, cost: { wood: 160, gold: 100 }, time: 24, from: 'workshop', era: 3, ranged: 'stone', splash: 1.3, vsB: 3 },
   // the enemy
@@ -33,7 +33,7 @@ export const UNITS = {
 export const PLAYER_UNITS = Object.keys(UNITS).filter(k => UNITS[k].side === 0);
 export const ENEMY_UNITS = Object.keys(UNITS).filter(k => UNITS[k].side === 1);
 export const CARRY = 10;            // a worker carries this much before walking back
-export const GATHER_T = 0.85;       // seconds per item
+export const GATHER_T = 0.7;        // seconds per item
 
 // Buildings: s (footprint, s × s cells), hp, cost, time (worker-seconds to build), era, pop (room it adds), vis, drop (resources workers may
 // bring here), trains (units), shoot ({ dmg, rng, cd }), food (food per second it grows), wall (one-cell piece that can be dragged in a line),

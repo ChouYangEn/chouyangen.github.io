@@ -31,6 +31,8 @@ class Heap {
 
 const g = new Float32Array(NN), par = new Int32Array(NN), stamp = new Uint32Array(NN), shut = new Uint32Array(NN);
 let gen = 0;
+/** How many cells the last astar() call looked at (the caller spreads its work over frames with it). */
+export let lastWork = 0;
 const heap = new Heap(4096);
 
 /**
@@ -61,6 +63,7 @@ export function astar(pass, start, goal, tx, tz, budget = 9000) {
       g[e] = ng; stamp[e] = gen; par[e] = c; heap.push(e, ng + h(e) * 1.001);
     }
   }
+  lastWork = work;
   const end = found >= 0 ? found : best;
   if (end === start) return found >= 0 ? [] : null;
   const out = [];
@@ -105,3 +108,13 @@ export function downhill(field, c) {
   return best;
 }
 export { DIRS };
+
+/** True when a straight walk from (x0, z0) to (x1, z1) only crosses cells that pass (sampled every half cell). */
+export function clearLine(pass, x0, z0, x1, z1) {
+  const d = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(d * 2.5);
+  for (let k = 1; k <= n; k++) {
+    const x = x0 + (x1 - x0) * k / n, z = z0 + (z1 - z0) * k / n;
+    if (x < 0 || z < 0 || x >= MAP || z >= MAP || !pass(Math.floor(z) * MAP + Math.floor(x))) return false;
+  }
+  return true;
+}

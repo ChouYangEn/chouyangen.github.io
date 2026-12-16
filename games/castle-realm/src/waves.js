@@ -7,7 +7,7 @@ import { rng } from './util.js';
 const KIND = { grunt: [1, 1], slinger: [1.4, 2], bat: [1.1, 4], brute: [4, 5], ram: [5, 6] };
 
 /** Points a wave spends: grows a little faster than linearly, forever. */
-export const waveBudget = n => Math.round(3 + n * 2.6 + Math.pow(n, 1.55) * 0.55);
+export const waveBudget = n => Math.round(3 + n * 2.2 + Math.pow(n, 1.5) * 0.35);
 
 /**
  * Wave n (1, 2, …): { n, boss, groups: [{ side, at, units: [kind…] }] }. side 0..3 is north, east, south, west; `at` is 0..1 along

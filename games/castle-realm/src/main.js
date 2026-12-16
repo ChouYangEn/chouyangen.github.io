@@ -246,7 +246,7 @@ function render(dt, now) {
     const x = u.x + Math.sin(u.yaw) * lunge, z = u.z + Math.cos(u.yaw) * lunge, y = hop + fly;
     const flash = Math.max(0, 1 - (time - u.hitT) / 0.15) * 0.8;
     const sq = u.wind > 0 ? 1 - 0.15 * Math.sin((0.65 - u.wind) / 0.65 * Math.PI) : 1 + (u.moving && !RM ? Math.sin(u.walk * 2) * 0.03 : 0);
-    put(M[u.kind], x, y, z, u.yaw, d.fly ? 1 : 1, sq, flash, u.side);
+    put(M[u.kind], x, y, z, u.yaw, UNIT_SCALE, sq, flash, u.side);
     if (u.carry && u.carry.n > 0) put(M.carry[u.carry.r], x - Math.sin(u.yaw) * 0.32, y + 0.55, z - Math.cos(u.yaw) * 0.32, u.yaw + Math.PI / 2, 1, 1, 0, 0);
     decal(u.x, 0.04, u.z, d.r * 1.6, 0.25, 0.2, 0.3, d.fly ? 0.16 : 0.3, 2);
     if (u.sel) decal(u.x, 0.06, u.z, d.r + 0.2, ...(u.side ? [1, 0.42, 0.48] : [0.45, 0.95, 0.6]), 0.95, 1, 0.16);
@@ -284,6 +284,7 @@ function render(dt, now) {
   }
   gl.bindVertexArray(null);
 }
+const UNIT_SCALE = 1.15;
 const BUILD_H = { hall: 3.3, house: 1.6, farm: 0.9, lumber: 1.5, mine: 1.4, barracks: 1.9, range: 1.7, tower: 3.0, wall: 1.2, gate: 1.4, smith: 1.8, stable: 1.9, workshop: 2.0, outpost: 1.9, camp: 2.1 };
 /** A wall piece runs along x unless its neighbours are above and below; a post where it meets walls on both axes or none. */
 function wallShape(b) {
@@ -802,9 +803,11 @@ function drawMini(dt) {
     mctx.fillRect(b.i, b.j, b.s, b.s);
   }
   for (const u of G.units) {
-    if (u.side === 1 && !G.vis[cellOfPt(u.x, u.z)]) continue;
+    // the last stragglers of an old wave show through the fog, so a wave never hides forever
+    const straggler = u.wave && G.time - u.born > 75;
+    if (u.side === 1 && !straggler && !G.vis[cellOfPt(u.x, u.z)]) continue;
     mctx.fillStyle = u.side ? '#ff3b5c' : '#ffffff';
-    mctx.fillRect(u.x - 1, u.z - 1, 2, 2);
+    mctx.fillRect(u.x - 1, u.z - 1, straggler ? 3 : 2, straggler ? 3 : 2);
   }
   // the view on the ground
   const pts = [[0, 0], [innerWidth, 0], [innerWidth, innerHeight], [0, innerHeight]].map(([x, y]) => toGround(x, y) || toGround(x, innerHeight * 0.35) || [cam.x, cam.z]);

@@ -5,7 +5,7 @@ import {
   canAfford, pay, refund,
 } from './defs.js';
 import { GameMap } from './map.js';
-import { astar, distField, downhill } from './path.js';
+import { astar, distField, downhill, clearLine, lastWork } from './path.js';
 import { waveDef, edgeCell, campGuards } from './waves.js';
 import { rng, clamp } from './util.js';
 
@@ -42,6 +42,8 @@ export function newGame(seed) {
   for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 + 0.3; addUnit('worker', 0, si + 0.5 + Math.cos(a) * 2.6, sj + 0.5 + Math.sin(a) * 2.6); }
   addUnit('soldier', 0, si + 0.5, sj + 2.9);
   G.map.camps.forEach((cp, k) => spawnCamp(cp, k));
+  // the land around home is known from the start, so the nearby wood, berries, stone and gold show
+  for (let j = sj - 17; j <= sj + 17; j++) for (let i = si - 17; i <= si + 17; i++) if ((i - si) ** 2 + (j - sj) ** 2 <= 17 * 17) G.explored[j * MAP + i] = 1;
   updateFog(true);
   G.ev.push({ t: 'start' });
   return G;
@@ -107,7 +109,7 @@ export function addUnit(kind, side, x, z) {
   const u = {
     id: G.nextId++, kind, side, x, z, hp: d.hp, max: d.hp, yaw: side ? Math.PI : 0, st: 'idle', path: null, pi: 0, fx: x, fz: z,
     tgt: 0, cd: G.R() * 0.5, job: null, carry: null, am: false, gx: x, gz: z, scan: G.R() * 0.4, hitT: -9, atkT: -9, walk: 0, moving: false,
-    camp: 0, wave: 0, stuck: 0, lastX: x, lastZ: z, chase: null, dodge: null, wind: 0, sel: false, pend: false, flyY: d.fly ? 1.4 : 0,
+    camp: 0, wave: 0, born: G.time, stuck: 0, lastX: x, lastZ: z, chase: null, dodge: null, wind: 0, sel: false, pend: false, flyY: d.fly ? 1.4 : 0,
   };
   G.units.push(u); G.byId.set(u.id, u);
   return u;
@@ -367,17 +369,29 @@ function goNear(u, i, j, s) {
   requestPath(u, c => { const a = c % MAP, b = (c / MAP) | 0; return a >= i - 1 && a <= i + s && b >= j - 1 && b <= j + s && !(a >= i && a < i + s && b >= j && b < j + s); }, i + s / 2, j + s / 2);
 }
 function requestPath(u, goal, tx, tz) {
+  if (u.pend) { const q = G.pathQ.find(q => q.u === u); if (q) { q.goal = goal; q.tx = tx; q.tz = tz; u.path = null; return; } }
   u.pend = true; u.path = null;
   G.pathQ.push({ u, goal, tx, tz });
 }
-function runPaths(maxN) {
-  let n = 0;
-  while (G.pathQ.length && n < maxN) {
+/** Close in on a moving target: straight when nothing is in the way, otherwise by a path asked for at most twice a second. */
+function chase(u, t, dt) {
+  const pass = passFor(u.side);
+  if (UNITS[u.kind].fly || clearLine(c => pass(c) || c === cellAt(u.x, u.z), u.x, u.z, t.x, t.z)) { u.path = null; if (u.pend) u.pend = false; if (stepToward(u, t.x, t.z, dt)) return; }
+  const end = u.path && u.path.length ? u.path[u.path.length - 1] : -1;
+  const stale = end >= 0 && Math.hypot(cellX(end) - t.x, cellZ(end) - t.z) > 1.6;
+  if (((!u.path && !u.pend) || stale) && G.time >= (u.repT || 0)) { u.repT = G.time + 0.5 + G.R() * 0.3; goTo(u, t.x, t.z); return; }
+  walk(u, dt);
+}
+function runPaths(maxWork) {
+  let work = 0;
+  while (G.pathQ.length && work < maxWork) {
     const q = G.pathQ.shift(), u = q.u;
     if (u.dead || !u.pend) continue;
-    n++;
     const pass = passFor(u.side), start = cellAt(u.x, u.z);
-    const p = astar(c => pass(c) || c === start, start, q.goal, q.tx, q.tz, 7000);
+    // a near goal gets a small budget: a blocked one is not searched across the whole map
+    const far = Math.hypot(q.tx - u.x, q.tz - u.z);
+    const p = astar(c => pass(c) || c === start, start, q.goal, q.tx, q.tz, Math.min(7000, 400 + far * far * 5));
+    work += lastWork + 20;
     u.pend = false; u.path = p && p.length ? p : null; u.pi = 0; u.stuck = 0;
     if (!p) u.noPath = (u.noPath || 0) + 1; else u.noPath = 0;
   }
@@ -388,7 +402,7 @@ export function step(dt) {
   if (!G || G.over) return;
   G.time += dt;
   rebuildBuckets();
-  runPaths(14);
+  runPaths(12000);
   economy(dt);
   for (const u of G.units) if (!u.dead) unitStep(u, dt);
   for (const b of G.buildings) if (!b.dead) buildingStep(b, dt);
@@ -498,9 +512,23 @@ function sideCell(b) {
   for (let j = b.j - 1; j <= b.j + b.s; j++) for (let i = b.i - 1; i <= b.i + b.s; i++) {
     if (i >= b.i && i < b.i + b.s && j >= b.j && j < b.j + b.s) continue;
     if (i < 0 || j < 0 || i >= MAP || j >= MAP || !passP(j * MAP + i)) continue;
-    const dd = Math.hypot(i + 0.5 - tx, j + 0.5 - tz); if (dd < bd) { bd = dd; best = [i + 0.5, j + 0.5]; }
+    // not into a little pocket walled in by other buildings
+    const dd = Math.hypot(i + 0.5 - tx, j + 0.5 - tz) + (openArea(j * MAP + i, 40) ? 0 : 1000); if (dd < bd) { bd = dd; best = [i + 0.5, j + 0.5]; }
   }
   return best || [b.x, b.z + b.s / 2 + 0.6];
+}
+/** True when at least `n` walkable cells connect to c (a quick flood fill that stops early). */
+function openArea(c, n) {
+  const seen = new Set([c]), q = [c];
+  for (let h = 0; h < q.length && seen.size < n; h++) {
+    const x = q[h] % MAP, z = (q[h] / MAP) | 0;
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const a = x + dx, b = z + dz; if (a < 0 || b < 0 || a >= MAP || b >= MAP) continue;
+      const e = b * MAP + a; if (seen.has(e) || !passP(e)) continue;
+      seen.add(e); q.push(e);
+    }
+  }
+  return seen.size >= n;
 }
 function autoGather(u, near0 = null) {
   const kinds = near0 ? [near0] : [N.TREE, N.BERRY, N.STONE, N.GOLD];
@@ -571,9 +599,10 @@ function workerStep(u, dt) {
       if (!G.map.res[j.node]) { if (!retarget(u)) return; }
       if (!u.path && !u.pend) {
         const i = j.node % MAP, jj = (j.node / MAP) | 0;
-        if (Math.abs(u.x - (i + 0.5)) <= 1.25 && Math.abs(u.z - (jj + 0.5)) <= 1.25) { j.ph = 'work'; j.t = 0; return; }
-        if ((u.noPath || 0) > 2) { u.job = null; u.st = 'idle'; u.noPath = 0; return; }
-        goNear(u, i, jj, 1); return;
+        if (Math.abs(u.x - (i + 0.5)) <= 1.25 && Math.abs(u.z - (jj + 0.5)) <= 1.25) { j.ph = 'work'; j.t = 0; j.asked = 0; return; }
+        // walked as close as the way allows and still not there: that node cannot be reached, try another one
+        if ((u.noPath || 0) > 2 || j.asked >= 2) { u.noPath = 0; j.asked = 0; if (!retarget(u, j.node)) { u.job = null; u.st = 'idle'; } return; }
+        j.asked = (j.asked || 0) + 1; goNear(u, i, jj, 1); return;
       }
       walk(u, dt); return;
     }
@@ -594,7 +623,10 @@ function workerStep(u, dt) {
     if (j.ph === 'back') {
       const drop = nearestDrop(u.x, u.z, j.res);
       if (!drop) { u.st = 'idle'; u.job = null; return; }
-      if (distToB(u.x, u.z, drop) < 0.9) {
+      const gap = distToB(u.x, u.z, drop);
+      // a drop-off hemmed in by other buildings still takes the load from as close as one can get
+      if (gap < 0.9 || (!u.path && !u.pend && (j.asked >= 1 && gap < 2.6 || (u.noPath || 0) > 2 && gap < 4))) {
+        j.asked = 0; u.noPath = 0;
         const n = u.carry ? u.carry.n : 0;
         G.res[j.res] += n; G.stats.got[j.res] += n; u.carry = null;
         if (n) G.ev.push({ t: 'drop', r: j.res, n, x: u.x, z: u.z });
@@ -602,7 +634,7 @@ function workerStep(u, dt) {
         if (!G.map.res[j.node]) retarget(u);
         return;
       }
-      if (!u.path && !u.pend) { goNear(u, drop.i, drop.j, drop.s); return; }
+      if (!u.path && !u.pend) { if ((u.noPath || 0) > 4) { u.noPath = 0; u.job = null; u.st = 'idle'; return; } j.asked = (j.asked || 0) + 1; goNear(u, drop.i, drop.j, drop.s); return; }
       walk(u, dt);
       return;
     }
@@ -610,7 +642,7 @@ function workerStep(u, dt) {
   if (j.type === 'build') {
     const b = G.byId.get(j.b);
     if (!b || b.dead || (b.done && b.hp >= b.max)) { finishBuildJob(u, b); return; }
-    if (distToB(u.x, u.z, b) < 0.95) {
+    if (distToB(u.x, u.z, b) < (j.asked >= 2 && !u.path && !u.pend ? 2.2 : 0.95)) {
       u.moving = false; u.yaw = Math.atan2(b.x - u.x, b.z - u.z);
       if ((j.hit = (j.hit || 0) - dt) <= 0) { j.hit = 0.5; u.atkT = G.time; G.ev.push({ t: 'hammer', x: u.x, z: u.z }); }
       if (!b.done) {
@@ -621,7 +653,7 @@ function workerStep(u, dt) {
       } else b.hp = Math.min(b.max, b.hp + b.max * dt / 40);   // repair
       return;
     }
-    if (!u.path && !u.pend) { if ((u.noPath || 0) > 2) { u.noPath = 0; finishBuildJob(u, null); return; } goNear(u, b.i, b.j, b.s); return; }
+    if (!u.path && !u.pend) { if ((u.noPath || 0) > 2 || j.asked > 3) { u.noPath = 0; finishBuildJob(u, null); return; } j.asked = (j.asked || 0) + 1; goNear(u, b.i, b.j, b.s); return; }
     walk(u, dt);
   }
 }
@@ -643,14 +675,14 @@ function completeBuilding(b) {
   G.stats.built++; G.score += PTS.build;
   G.ev.push({ t: 'built', kind: b.kind, x: b.x, z: b.z, id: b.id });
 }
-function retarget(u) {
+function retarget(u, not = -1) {
   const j = u.job, kind = [null, 'wood', 'stone', 'gold', 'food'].indexOf(j.res);
   let best = -1, bd = 11;
   const i0 = j.node % MAP, j0 = (j.node / MAP) | 0;
   for (let b = j0 - 10; b <= j0 + 10; b++) for (let a = i0 - 10; a <= i0 + 10; a++) {
     if (a < 0 || b < 0 || a >= MAP || b >= MAP) continue;
-    const c = b * MAP + a; if (G.map.res[c] !== kind || !G.explored[c]) continue;
-    const dd = Math.hypot(a - u.x, b - u.z); if (dd < bd) { bd = dd; best = c; }
+    const c = b * MAP + a; if (G.map.res[c] !== kind || !G.explored[c] || c === not) continue;
+    const dd = Math.hypot(a - u.x, b - u.z) + (not >= 0 ? G.R() * 3 : 0); if (dd < bd) { bd = dd; best = c; }
   }
   if (best < 0) { if (u.carry && u.carry.n) { j.ph = 'back'; return false; } u.job = null; u.st = 'idle'; G.ev.push({ t: 'idleW' }); return false; }
   j.node = best; j.ph = u.carry && u.carry.n >= carryMax() ? 'back' : 'to'; u.path = null;
@@ -693,11 +725,8 @@ function fighterStep(u, dt) {
       if (u.cd <= 0) { u.cd = d.cd * (0.92 + G.R() * 0.16); attack(u, t); }
       return;
     }
-    // close in: straight when near, by path when far or blocked
-    if (gap < 2.2 && !isB(t)) { if (!stepToward(u, t.x, t.z, dt)) { if (!u.path && !u.pend) goTo(u, t.x, t.z); else walk(u, dt); } return; }
-    const end = u.path && u.path.length ? u.path[u.path.length - 1] : -1;
-    const stale = end >= 0 && !isB(t) && Math.hypot(cellX(end) - t.x, cellZ(end) - t.z) > 1.6;
-    if ((!u.path && !u.pend) || stale) { if (isB(t)) goNear(u, t.i, t.j, t.s); else goTo(u, t.x, t.z); return; }
+    if (!isB(t)) { chase(u, t, dt); return; }
+    if (!u.path && !u.pend) { if (G.time >= (u.repT || 0)) { u.repT = G.time + 0.6; goNear(u, t.i, t.j, t.s); } else stepToward(u, t.x, t.z, dt); return; }
     walk(u, dt);
     return;
   }
@@ -740,11 +769,10 @@ function enemyStep(u, dt) {
       }
       return;
     }
-    if (d.fly || gap < 2.2 && !isB(t)) { stepToward(u, t.x, t.z, dt); return; }
-    const end = u.path && u.path.length ? u.path[u.path.length - 1] : -1;
-    const stale = end >= 0 && !isB(t) && Math.hypot(cellX(end) - t.x, cellZ(end) - t.z) > 1.6;
-    if ((!u.path && !u.pend) || stale) { if (isB(t)) goNear(u, t.i, t.j, t.s); else goTo(u, t.x, t.z); return; }
-    if (!walk(u, dt) && !u.pend && isB(t)) stepToward(u, t.x, t.z, dt);
+    if (d.fly) { stepToward(u, t.x, t.z, dt); return; }
+    if (!isB(t)) { chase(u, t, dt); return; }
+    if (!u.path && !u.pend) { if (G.time >= (u.repT || 0)) { u.repT = G.time + 0.6; goNear(u, t.i, t.j, t.s); } else stepToward(u, t.x, t.z, dt); return; }
+    if (!walk(u, dt) && !u.pend) stepToward(u, t.x, t.z, dt);
     return;
   }
   u.chase = null;

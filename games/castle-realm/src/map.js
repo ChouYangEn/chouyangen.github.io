@@ -74,7 +74,7 @@ function generate(m) {
   cluster(m, R, si + Math.cos(a0) * 9, sj + Math.sin(a0) * 9, N.TREE, 22, 2.6);
   cluster(m, R, si + Math.cos(a0 + 2.1) * 7.5, sj + Math.sin(a0 + 2.1) * 7.5, N.BERRY, 6, 1.4);
   cluster(m, R, si + Math.cos(a0 + 3.4) * 11, sj + Math.sin(a0 + 3.4) * 11, N.STONE, 7, 1.5);
-  cluster(m, R, si + Math.cos(a0 + 4.6) * 13, sj + Math.sin(a0 + 4.6) * 13, N.GOLD, 6, 1.4);
+  cluster(m, R, si + Math.cos(a0 + 4.6) * 11.5, sj + Math.sin(a0 + 4.6) * 11.5, N.GOLD, 6, 1.4);
   cluster(m, R, si + Math.cos(a0 + 1.0) * 15, sj + Math.sin(a0 + 1.0) * 15, N.TREE, 30, 3.2);
   // deposits across the map: more gold the farther out
   for (let k = 0; k < 70; k++) {
