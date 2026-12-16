@@ -1062,8 +1062,8 @@
       "id": "egg-kitchen",
       "label": { "zh": "蛋蛋小廚房", "en": "Egg Kitchen" },
       "text": {
-        "zh": "一間低多邊形的小廚房，跟著食譜卡學煮蛋：荷包蛋、溏心蛋、番茄炒蛋、蒸蛋和茶葉蛋。自己打蛋、打散、切番茄、調火力、翻面、蓋鍋蓋、看時間，蛋會照溫度慢慢熟，也真的會煎焦或沒熟。每一步附上「為什麼」，上菜後客人給一到三顆星和講評。單一檔案 WebGL2。",
-        "en": "A low-poly little kitchen where recipe cards teach you to cook eggs: fried, jammy, tomato and egg stir-fry, steamed custard and tea eggs. Crack, beat, cut, set the heat, flip, cover and time it yourself; the eggs cook by temperature, so they really can burn or stay raw. Every step says why, and the customer gives one to three stars and a critique. One file of WebGL2."
+        "zh": "一間低多邊形的小廚房，跟著食譜卡學煮十三道蛋料理：從荷包蛋、溏心蛋、滑嫩炒蛋，到歐姆蛋、玉子燒、水波蛋、溫泉蛋、蛋炒飯、菜脯蛋、蛋花湯和茶葉蛋，分五個章節用星星解鎖，最後是三道連做的全餐。自己打蛋、調火力、翻面、捲、蓋鍋蓋、看時間，蛋會照溫度慢慢熟，也真的會煎焦或沒熟。食譜卡只有三個數字和一句重點，想知道原因再按「為什麼？」；上菜後客人給一到三顆星和一句建議。WebGL2，沒有函式庫。",
+        "en": "A low-poly little kitchen where recipe cards teach thirteen egg dishes: from fried, jammy and soft scrambled eggs to French omelette, tamagoyaki, poached and onsen eggs, egg fried rice, radish omelette, egg drop soup and tea eggs, in five chapters that open with stars, ending in a three-dish full course. Crack, set the heat, flip, roll, cover and time it yourself; the eggs cook by temperature, so they really can burn or stay raw. A card is three numbers and one key point, with the reasons behind a \"Why?\" button; the customer gives one to three stars and one tip. WebGL2, no libraries."
       },
       "controls": {
         "zh": "點或按住下方的動作按鈕（或數字鍵），用火力旋鈕或 ↑↓ 調火，F 快轉；手機一樣用點的、按住的。",
