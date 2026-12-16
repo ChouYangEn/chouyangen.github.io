@@ -4,7 +4,7 @@ ACA 就是我為這件事寫的桌面工具，也是我第一次刻意把好幾�
 
 先交代背景。2025 年我在大學一個做書目計量的實驗室工作，同事要把幾十萬條寫法不一的機構名稱對到一份標準名稱表，這件事叫權控（authority control）。ACA 是我用 Python 與 Tkinter 寫的 Windows 桌面程式，`dev` 分支 707 個 commit、`src/` 約 24,000 行，2025 年的程式(再沒有 vibe coding 以前)就完全是我一個人手寫的。程式庫是私有的，不放連結；公開的只有後來從它抽出去的三個套件：事件匯流排 [isd_py_framework_sdk](https://github.com/ChouYangEn/ISDPythonFrameworkSDK)、字串比對與規則樹基底 [isd_str_sdk](https://github.com/ChouYangEn/MegaStringComparingToolKit)、表格元件 [Python-Infinity-Treeview](https://github.com/ChouYangEn/Python-Infinity-Treeview)。文中提到的檔案名稱和 commit，是我翻歷史時對照過的；有些當時的想法我已經記不清，遇到時會直接說這是我現在的推測，沒量過的我也不敢說快了多少。2025 年的 commit 沒有 AI 署名；2026 年起，我把部分分析與重寫交給 coding agent，提到時我會講清楚哪些是我決定的、哪些是它做的。
 
-它用在哪裡、準不準，同站「兩個機構名是不是同一個[連結(目前尚在審核文章)](https://chouyangen.github.io/column.html?open=entity-resolution)」系列寫得比較多，這裡摘三件：排名榜校名逐一對回標準機構清單（給圖書館與校務分析人員用）是在 ACA 裡做的，見[20 段階梯那篇](post:col-er-2-ladder)；一級權控全量重跑（26 萬條地址對 8.7 萬條規則）用的是 ACA 的規則樹，見[231 億對那篇](post:col-er-6-231-billion)；後來的研究資料平台（把單位裡的報表與資料整理腳本收進網頁的內部平台）也搬上了一批 ACA 的比對功能，見[搬運驗證那篇](post:col-dp-9-parity)。那個系列我沒有給準確率數字，因為手上沒有標註集，能拿出來的是對帳與紀錄。
+它用在哪裡、準不準，同站[「兩個機構名是不是同一個」系列](https://chouyangen.github.io/column.html?open=entity-resolution)寫得比較多，這裡摘三件：排名榜校名逐一對回標準機構清單（給圖書館與校務分析人員用）是在 ACA 裡做的，見[20 段階梯那篇](post:col-er-2-ladder)；一級權控全量重跑（26 萬條地址對 8.7 萬條規則）用的是 ACA 的規則樹，見[231 億對那篇](post:col-er-6-231-billion)；後來的研究資料平台（把單位裡的報表與資料整理腳本收進網頁的內部平台）也搬上了一批 ACA 的比對功能，見[搬運驗證那篇](post:col-dp-9-parity)。那個系列我沒有給準確率數字，因為手上沒有標註集，能拿出來的是對帳與紀錄。
 
 ## 問題
 
