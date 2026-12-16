@@ -75,7 +75,7 @@ export function researchCard(site, post) {
 
 /**
  * One ADR text field: as written when it has no line break (older data stays the same); with "\n" one line per paragraph, and a short
- * label at the start of a line ("好處：", "Costs:") drawn bold on its own line above its text (core/posts.js adrLines).
+ * label at the start of a line ("好處：", "Costs:") drawn bold inline, the text running on after it (core/posts.js adrLines).
  */
 function adrText(site, value, tag = 'span', cls = '') {
   const text = site.t(value), lines = adrLines(text);

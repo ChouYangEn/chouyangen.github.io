@@ -906,17 +906,17 @@ a.post-card:hover .post-title { color: var(--acc-t); }
 .related-work .li b { flex: 1; }
 .related-work .li svg { width: 18px; height: 18px; flex: none; color: var(--mute); }
 .adr-card { gap: 12px; }
-.adr-card dl { margin: 0; display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 12px 14px; font-size: 14.5px; line-height: 1.65; }
+.adr-card dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px 20px; font-size: 14.5px; line-height: 1.65; }
 .adr-card dt { color: var(--mute); font-weight: 600; }
 .adr-card dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
 .adr-options, .adr-evidence { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; }
 .adr-options li > b { display: block; }
 .adr-decision { display: block; font-weight: 700; padding: 10px 14px; border-radius: var(--r-sm); background: var(--soft); }
 .adr-evidence a { color: var(--acc-t); text-decoration: underline; text-underline-offset: 3px; }
-/* an ADR field written with "\n" (core/posts.js adrLines): one paragraph per line, a leading "好處：" / "Costs:" label bold on its own line */
+/* an ADR field written with "\n" (core/posts.js adrLines): one paragraph per line, a leading "好處：" / "Costs:" label bold at the start of its line */
 .adr-lines { display: flex; flex-direction: column; gap: 8px; }
 .adr-line { margin: 0; }
-.adr-label { display: block; font-weight: 700; color: var(--ink); }
+.adr-label { display: inline; margin-inline-end: .6em; font-weight: 700; color: var(--ink); }   /* inline: the text runs on after the label to the full width, no early line break */
 .adr-options .adr-lines { gap: 4px; }
 @media (max-width: 600px) { .adr-card dl { grid-template-columns: 1fr; gap: 2px; } .adr-card dd + dt { margin-top: 10px; } .research-card { padding: 18px; } }
 /* a topic */
