@@ -2624,8 +2624,8 @@
       "series": { "id": "legacy-modernization", "order": 3 },
       "adr": {
         "context": {
-          "zh": "學校報表上的數字，是同事A 把舊系統改寫成 Python 的一支程式算的（我們叫它 pristopy）。它一開始還要載入舊系統的 DLL（Windows 上編譯好的程式元件）才能跑。我要讓它在我做的平台上執行、接進六條報表工作流；條件是報表不能壞，而且這支程式是同事的，之後要由他自己維護，不是由我。",
-          "en": "The numbers in the university's reports are computed by a program colleague A rewrote in Python from the old system (we call it pristopy). At first it could only run by loading the old system's DLLs (compiled program components on Windows). I had to get it running on the platform I built and wired into six report workflows, on two conditions: the reports must not break, and since the program is my colleague's, he, not I, must be the one maintaining it afterwards."
+          "zh": "學校報表上的數字，是同事A 把舊系統改寫成 Python 的一支程式算的（我們叫它 pristopy）。它一開始還要載入舊系統的 DLL（Windows 上編譯好的程式元件）才能跑。\n我要讓它在我做的平台上執行、接進六條報表工作流；條件是報表不能壞，而且這支程式是同事的，之後要由他自己維護，不是由我。",
+          "en": "The numbers in the university's reports are computed by a program colleague A rewrote in Python from the old system (we call it pristopy). At first it could only run by loading the old system's DLLs (compiled program components on Windows).\nI had to get it running on the platform I built and wired into six report workflows, on two conditions: the reports must not break, and since the program is my colleague's, he, not I, must be the one maintaining it afterwards."
         },
         "options": [
           {
