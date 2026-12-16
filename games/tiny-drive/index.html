@@ -22,8 +22,9 @@
   /* HUD */
   #hud { position: fixed; top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right));
     display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
-  body[data-mode="title"] #hud .play, body[data-mode="title"] #hud .row2 { display: none; }
-  .row1, .row2 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  body[data-mode="title"] #hud .play, body[data-mode="title"] #hud .row2, body[data-mode="title"] #hud .row3 { display: none; }
+  .row1, .row2, .row3 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  body[data-mode="tutorial"] #hud .row2 { display: none; }
   .pill { background: rgba(255,248,239,.9); border-radius: 999px; padding: 5px 12px; font-weight: 800; font-size: 15px;
     box-shadow: 0 3px 0 rgba(59,51,85,.18); letter-spacing: .02em; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
   .pill svg { width: 15px; height: 15px; flex: none; }
@@ -54,8 +55,55 @@
   .ic.stone { border-radius: 45% 55% 50% 40%; background: radial-gradient(circle at 35% 30%, #e6e4f0, #a8a6bb 70%); }
   .ic.iron { background: linear-gradient(180deg, #e2ecff, #93a6c8); clip-path: polygon(18% 18%, 82% 18%, 100% 85%, 0 85%); }
   .ic.crystal { background: linear-gradient(135deg, #e6fdff, #47e3ff 55%, #20a9d8); clip-path: polygon(50% 0, 88% 40%, 50% 100%, 12% 40%); }
-  .tut, .trip { display: none !important; }
+  .tut, .trip, .run, .free { display: none !important; }
   body[data-mode="tutorial"] .tut, body[data-mode="trip"] .trip, body[data-mode="dead"] .trip { display: inline-flex !important; }
+  body[data-mode="trip"][data-run="run"] .run, body[data-mode="dead"][data-run="run"] .run,
+  body[data-mode="trip"][data-run="free"] .free, body[data-mode="dead"][data-run="free"] .free { display: inline-flex !important; }
+  body[data-mode] #hud .run[hidden] { display: none !important; }
+  #fuelBox { gap: 6px; padding-right: 10px; }
+  #fuelBox .lbl { font-size: 11px; }
+  .fuelbar { width: 96px; height: 12px; border-radius: 999px; background: rgba(59,51,85,.14); overflow: hidden; }
+  #fuelFill { height: 100%; width: 100%; border-radius: 999px; transform-origin: left center; background: linear-gradient(90deg, #ffb347, #ffd166); transition: transform .2s; }
+  #fuelNum { min-width: 1.6em; text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
+  #fuelBox.low { animation: lowhp .6s ease-in-out infinite; }
+  #fuelBox.low #fuelFill { background: linear-gradient(90deg, #ff4f6d, #ff9a8b); }
+  .combo { background: #ffe58a; }
+  .combo.bump { animation: bump .3s ease-out; }
+  #comboNum { font-variant-numeric: tabular-nums; color: #e0457b; }
+  /* missions: always three, at the left under the HUD */
+  #missions { position: fixed; left: max(10px, env(safe-area-inset-left)); top: max(132px, calc(env(safe-area-inset-top) + 122px)); width: 236px; pointer-events: none;
+    background: rgba(255,248,239,.88); border-radius: 16px; padding: 7px 10px 8px; box-shadow: 0 3px 0 rgba(59,51,85,.18); }
+  #missions[hidden], body[data-mode="title"] #missions, body[data-mode="tutorial"] #missions { display: none; }
+  #missions.flash { animation: pop2 .5s ease-out; }
+  @keyframes pop2 { 30% { background: #e5ffef; transform: scale(1.03); } }
+  .mhead { font-size: 11.5px; font-weight: 900; letter-spacing: .06em; opacity: .6; text-transform: uppercase; }
+  #mList { list-style: none; margin: 3px 0 0; padding: 0; display: grid; gap: 5px; }
+  #mList li { display: grid; grid-template-columns: 1fr auto; column-gap: 6px; align-items: baseline; font-size: 13px; font-weight: 800; line-height: 1.2; }
+  #mList li.new { animation: pop2 .5s ease-out; }
+  .mp { font-size: 12px; color: #e0457b; font-variant-numeric: tabular-nums; }
+  .mb { grid-column: 1 / -1; height: 5px; border-radius: 999px; background: rgba(59,51,85,.12); overflow: hidden; margin-top: 2px; }
+  .mb i { display: block; height: 100%; border-radius: 999px; background: var(--mint); transform-origin: left center; transform: scaleX(0); transition: transform .2s; }
+  .runsub { font-size: 13px; font-weight: 700; line-height: 1.4; margin: 0 0 10px; opacity: .8; }
+  .btnrow { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btns .go.alt.mint, .go.alt.mint { background: #3fbf8a; box-shadow: 0 5px 0 #2e9a6d; }
+  [data-daily] { margin-top: 10px; font-size: 13px; }
+  [data-daily] p { margin: 4px 0 0; font-size: 12px; opacity: .7; }
+  #resLine, #resCoins { margin: 0 0 6px; font-size: 13.5px; font-weight: 800; }
+  #resCoins { color: #2e9a6d; }
+  /* garage */
+  #garage { z-index: 5; }
+  #garage .card { max-width: 480px; padding: 18px 18px 16px; }
+  .coinsHave { font-weight: 900; color: #c98a00; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+  .ghead { text-align: left; font-size: 12px; font-weight: 900; letter-spacing: .06em; opacity: .6; margin: 8px 2px 4px; }
+  #paints { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 7px; }
+  .paint { display: flex; flex-direction: column; align-items: center; gap: 3px; border: 0; background: #fff; border-radius: 14px; padding: 8px 4px 7px; font: inherit; color: var(--ink);
+    box-shadow: 0 3px 0 rgba(59,51,85,.12); cursor: pointer; }
+  .paint:disabled { opacity: .45; cursor: default; }
+  .paint.on { box-shadow: 0 0 0 3px var(--mint), 0 3px 0 rgba(59,51,85,.12); }
+  .paint .sw { width: 34px; height: 22px; border-radius: 8px 8px 5px 5px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
+  .paint .pn { font-weight: 800; font-size: 13px; }
+  .paint .pc { font-size: 12px; font-weight: 800; opacity: .7; font-variant-numeric: tabular-nums; }
+  .paint:not(.own) .pc::before { content: "● "; color: #f2a900; }
   .st { color: #f2a900; }
   .lbl { font-size: 12px; opacity: .65; }
   #toast { position: fixed; left: 50%; top: 118px; transform: translateX(-50%); pointer-events: none; text-align: center;
@@ -158,6 +206,12 @@
     .hpbar { width: 86px; } .boost { width: 78px; } .pill { font-size: 13px; padding: 4px 9px; } .res { gap: 7px; } .logo { font-size: 38px; }
     #obj { top: max(100px, calc(env(safe-area-inset-top) + 92px)); } #objText { font-size: 14.5px; } #toast { font-size: 13.5px; top: 150px; }
     .card { padding: 18px 16px 16px; } .urow { padding: 8px; gap: 8px; } .ubuy { min-width: 78px; padding: 9px 8px; font-size: 13px; }
+    /* phones: fuel, score and the next checkpoint in row 2; materials and distance to the right in row 3, clear of the scoreboard's pill */
+    .fuelbar { width: 50px; } #hud .lbl { display: none; } #zonePill { display: none !important; }
+    .row3 { justify-content: flex-end; }
+    #missions { width: 196px; padding: 5px 8px 6px; top: max(140px, calc(env(safe-area-inset-top) + 130px)); }
+    body[data-mode="trip"] #toast { top: 262px; }
+    #mList li { font-size: 11.5px; } .mp { font-size: 11px; } .mhead { font-size: 10.5px; }
   }
   /* phones held sideways: the workshop and the result card go wide instead of tall */
   @media (max-height: 520px) and (min-width: 600px) {
@@ -171,7 +225,13 @@
     #resGrid { grid-template-columns: repeat(6, 1fr); margin: 6px 0; } #resBest { margin: 0 0 8px; }
     #result .btns { flex-direction: row; justify-content: center; gap: 16px; } #result .go2 { margin: 0; }
   }
-  @media (prefers-reduced-motion: reduce) { #hurtfx.on, .res .r.bump, #obj.pop, #hpBox.low, .urow.no { animation: none; } }
+  /* phones held sideways: materials to the right (the scoreboard's pill is at the left), missions at the right above the buttons */
+  @media (max-height: 520px) and (pointer: coarse) {
+    .row3 { justify-content: flex-end; }
+    #missions { left: auto; right: max(10px, env(safe-area-inset-right)); top: max(122px, calc(env(safe-area-inset-top) + 112px)); width: 214px; padding: 5px 8px 6px; }
+    #mList li { font-size: 11.5px; } #mList { gap: 3px; } .mb { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { #hurtfx.on, .res .r.bump, #obj.pop, #hpBox.low, .urow.no, #fuelBox.low, .combo.bump, #missions.flash, #mList li.new { animation: none; } }
 </style>
 </head>
 <body data-mode="title">
@@ -187,6 +247,13 @@
     <button class="rbtn" id="mute" aria-label="Sound on / off" title="M">&#9835;</button>
   </div>
   <div class="row2">
+    <div class="pill run" id="fuelBox"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h6.5v11.5H3z" fill="#ff9a3c"/><path d="M4.3 4h3.9v3H4.3z" fill="#fff8ef"/><path d="M9.5 5l2.6 2v4.6a.9.9 0 0 0 1.8 0V6.2L12.2 4" fill="none" stroke="#3b3355" stroke-width="1.2" stroke-linecap="round"/></svg><span class="lbl" data-i="fuelLbl"></span><div class="fuelbar"><div id="fuelFill"></div></div><span id="fuelNum">60</span></div>
+    <div class="pill run"><span class="lbl" data-i="scoreLbl"></span><span id="scoreNum">0</span></div>
+    <div class="pill run combo" id="comboPill" hidden><span class="lbl" data-i="comboLbl"></span><span id="comboNum"></span></div>
+    <div class="pill run"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13" stroke="#3b3355" stroke-width="1.4" stroke-linecap="round"/><path d="M3.6 2.2h9l-2.2 2.9 2.2 2.9h-9z" fill="#ff6f8e"/></svg><span class="lbl" data-i="cpLbl"></span><span id="cpNum"></span></div>
+    <div class="pill free"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.8 1.5a3.6 3.6 0 0 0-3.4 4.7L1.9 11.7a1.4 1.4 0 0 0 2 2l5.5-5.5a3.6 3.6 0 0 0 4.7-3.4l-2 1.2-1.6-1 .1-1.9z" fill="#3fae7d"/></svg><span id="shopNum"></span></div>
+  </div>
+  <div class="row3">
     <div class="pill res">
       <span class="r" id="res0"><i class="ic wood"></i><b>0</b></span>
       <span class="r" id="res1"><i class="ic stone"></i><b>0</b></span>
@@ -195,11 +262,10 @@
     </div>
     <div class="pill tut"><span class="st">&#9733;</span><span><span id="starNum">0</span>/15</span></div>
     <div class="pill trip"><span id="distNum">0</span> m</div>
-    <div class="pill trip"><span class="lbl" data-i="scoreLbl"></span><span id="scoreNum">0</span></div>
-    <div class="pill trip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.8 1.5a3.6 3.6 0 0 0-3.4 4.7L1.9 11.7a1.4 1.4 0 0 0 2 2l5.5-5.5a3.6 3.6 0 0 0 4.7-3.4l-2 1.2-1.6-1 .1-1.9z" fill="#3fae7d"/></svg><span id="shopNum"></span></div>
     <div class="pill trip" id="zonePill"><span id="zoneNum"></span></div>
   </div>
 </div>
+<div id="missions" hidden><div class="mhead" data-i="mHead"></div><ol id="mList"></ol></div>
 <div id="obj" aria-live="polite">
   <div class="objHead"><span id="objStep"></span><button id="skipBtn" data-i="skip"></button></div>
   <div id="objText"></div>
@@ -228,9 +294,12 @@
       <li data-i="touchB"></li>
       <li data-i="touchC"></li>
     </ul>
+    <p class="runsub" data-i="runSub"></p>
     <div class="btns">
       <button class="go" id="goPrimary"></button>
+      <div class="btnrow"><button class="go alt" id="goFree" data-i="goFree"></button><button class="go alt mint" id="goGarage" data-i="garage"></button></div>
     </div>
+    <div data-daily></div>
     <button class="go2" id="goSecond"></button>
     <p id="bestLine"></p>
   </div>
@@ -258,30 +327,48 @@
 </div>
 <div class="overlay" id="result">
   <div class="card" data-promo data-scores>
-    <div class="logo" style="font-size:34px" data-i="wrecked"></div>
+    <div class="logo" style="font-size:34px" id="resHead"></div>
     <div id="resCause"></div>
     <div class="big" id="resScore">0</div>
     <div id="resNew"></div>
     <div id="resGrid"></div>
+    <p id="resLine"></p>
+    <p id="resCoins"></p>
     <p id="resBest"></p>
     <div class="btns">
       <button class="go" id="again" data-i="again"></button>
+      <button class="go alt mint" id="resGarage" data-i="toGarage"></button>
       <button class="go2" id="resMenu" data-i="toMenu"></button>
     </div>
+  </div>
+</div>
+<div class="overlay" id="garage">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="garageTitle">
+    <div class="logo" style="font-size:30px" id="garageTitle" data-i="garageTitle"></div>
+    <div class="sub" data-i="garageSub" style="margin:6px 0 4px"></div>
+    <div class="coinsHave" id="garageCoins"></div>
+    <div class="ghead" data-i="paintHead"></div>
+    <div id="paints"></div>
+    <div class="ghead" data-i="perkHead"></div>
+    <div id="perks"></div>
+    <div class="shopKeys" data-i="keysGarage"></div>
+    <button class="go" id="garageClose" data-i="close"></button>
   </div>
 </div>
 <div id="fader"></div>
 <div id="fallback"><p>This little game needs WebGL 2. Try a recent Chrome, Edge, Firefox or Safari.<br>這個小遊戲需要 WebGL 2，請換新版的瀏覽器。</p></div>
 <script type="module">
-// Tiny Drive: the game lives in game.js (with engine.js, world.js, meshes.js, audio.js, ui.js). This page only wires the end of a run
-// to the shared local scoreboard (../shared/scoreboard.js): the score is distance + critters + materials + stars + rings.
+// Tiny Drive: the game lives in game.js (with engine.js, world.js, meshes.js, audio.js, ui.js, run.js). This page only wires a road trip run
+// to the shared local scoreboard (../shared/scoreboard.js): the daily switch picks today's world at the start, and the end records the
+// score (distance + checkpoints + missions + style with its combo + materials + new places; see run.js). Free drive records nothing.
 import { gl } from './engine.js';
 if (!gl) {
   document.querySelector('#fallback').style.display = 'flex';
   document.querySelector('#title').classList.remove('show');
 } else {
-  const { onRunEnd } = await import('./game.js');
-  onRunEnd(r => window.GameScores?.record({ score: r.score, time: Math.round(r.time * 10) / 10 }));
+  const { onRunEnd, onRunStart } = await import('./game.js');
+  onRunStart(() => window.GameScores?.round());
+  onRunEnd(r => window.GameScores?.record({ score: r.score, time: Math.round(r.time * 10) / 10, combo: r.bestCombo, daily: r.daily }));
 }
 </script>
 <script type="module" src="../shared/promo.js" data-corner="tr" data-x="92"></script>

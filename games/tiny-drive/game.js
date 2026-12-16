@@ -6,6 +6,8 @@ import { W, K, O, WATER_Y, groundAt, blocked, kindXZ, ripple as tileRipple, skid
   islandDecorMesh, roadX, roadDir, biomeAt, BIOME, isTree, isRock, isProp, stationDesc, STATION_Z0, STATION_DZ, chunkOf } from './world.js';
 import { initAudio, blip, noise, sfx, snd, setMuted, engine as engineSound, suspendAudio, resumeAudio } from './audio.js';
 import * as ui from './ui.js';
+import { Run, FUEL_START, STYLE, RING_FUEL, STAR_FUEL, LOW_FUEL, PAINTS, PERKS, tankFuel, kitRes, cleanSave, fromLegacy, buyItem } from './run.js';
+import { loadSave, writeSave as storeSave } from '../shared/save.js';
 
 const mqRM = matchMedia('(prefers-reduced-motion: reduce)');
 let RM = mqRM.matches;
@@ -15,20 +17,18 @@ if (TOUCH) document.body.classList.add('touch');
 const ripple = (x, z, R, amp, delay) => tileRipple(x, z, R, amp, delay, RM);
 const rand = Math.random;
 
-/* ---------- saved bits (tolerant of anything odd in storage) ---------- */
-const SAVE_KEY = 'tinydrive.v2';
-const save = (() => {
-  const d = { tut: 0, bestDist: 0, bestScore: 0, runs: 0 };
-  try {
-    const j = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-    if (j && typeof j === 'object' && !Array.isArray(j)) {
-      const num = v => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 1e9 ? v : 0);
-      d.tut = j.tut === 1 ? 1 : 0; d.bestDist = num(j.bestDist); d.bestScore = num(j.bestScore); d.runs = Math.floor(num(j.runs));
-    }
-  } catch { }
-  return d;
+/* ---------- saved on this device (games/shared/save.js: gamesave.v1.tiny-drive; run.js cleans it) ---------- */
+// Tutorial done, best score and distance, runs, coins, the garage (paint, perks) and the places ever reached.
+// The older save (tinydrive.v2) is carried over once, so players who finished the tutorial are not sent back to it.
+const SLUG = 'tiny-drive', OLD_KEY = 'tinydrive.v2';
+let save = (() => {
+  const now = loadSave(SLUG);
+  if (now) return cleanSave(now);
+  let old = null;
+  try { old = JSON.parse(localStorage.getItem(OLD_KEY) || 'null'); } catch { }
+  return fromLegacy(old);
 })();
-const writeSave = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch { } };
+const writeSave = () => storeSave(SLUG, save);
 
 /* ---------- upgrades ---------- */
 export const UPG = ['speed', 'handle', 'armor', 'weapon'];
@@ -44,6 +44,7 @@ const S = {
   mode: 'title', paused: false, menu: null, res: [0, 0, 0, 0], lv: [0, 0, 0, 0], seed: 1,
   score: 0, kills: 0, killScore: 0, collected: 0, starsGot: 0, ringScore: 0, maxDist: 0, time: 0, zone: 1, killedBy: '',
   tutStep: 0, tutDist: 0, stepRes: [0, 0, 0, 0], flags: {}, stepT: 0, deadT: 0, spawnT: 3, shopLock: null, hints: {}, islandStars: 0, leaving: false,
+  run: null, kind: 'run', daily: false, nextCp: 0, outT: -1, ended: false, airT: 0, driftReal: 0, placeT: 0, milestone: 500,
 };
 function calcStats() {
   const [sp, hd, ar, wp] = S.lv;
@@ -97,9 +98,13 @@ addEventListener('keydown', e => {
     if (e.code === 'Escape' || e.code === 'Enter' || e.code === 'KeyE') { closeShop(); return; }
     return;
   }
+  if (ui.garageShown()) { if (e.code === 'Escape') ui.hideGarage(); return; }
   if (S.mode === 'title' && ui.titleShown()) {
+    if (e.target instanceof HTMLButtonElement && (e.code === 'Enter' || e.code === 'Space')) return;   // a focused button clicks itself
     if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); startPrimary(); }
     else if (e.code === 'KeyT') startTutorial();
+    else if (e.code === 'KeyF') startTrip(false, 'free');
+    else if (e.code === 'KeyG') ui.showGarage(save);
     return;
   }
   keys.add(e.code);
@@ -137,6 +142,7 @@ function readInput(dt) {
     }
   }
   if (car.fly && input.drift) thr = -1;
+  if (S.outT >= 0 && !car.fly) { thr = Math.min(thr, 0); input.boost = false; }   // out of fuel: coast to a stop
   input.thr = thr;
   car.steer = damp(car.steer, st, st === 0 ? 10 : 7, dt);
   input.any = thr !== 0 || st !== 0 || input.drift || input.boost;
@@ -241,6 +247,7 @@ function hurt(amount, src, fromX, fromZ) {
   if (car.dead || car.invT > 0 || amount <= 0) return;
   amount *= ST.armor;
   car.hp -= amount; car.invT = 0.5; car.hurtT = clock.t;
+  ev('hurt');
   if (S.mode === 'tutorial') { S.flags.hurt = true; car.hp = Math.max(1, car.hp); }
   shake(Math.min(0.12 + amount * 0.012, 0.5)); sfx.hurt(); ui.flash('hurt');
   car.sqV -= 2;
@@ -253,7 +260,7 @@ function stun() {
   if (car.stunCd > 0 || car.dead) return;
   car.stunT = ST.stun; car.stunCd = ST.stun + 1.2; car.stunSpin = (rand() < 0.5 ? -1 : 1) * 7; car.drifting = false;
   sfx.stun(); shake(0.15);
-  if (S.mode === 'tutorial') S.flags.stun = true; else hint('cone');
+  if (S.mode === 'tutorial') S.flags.stun = true; else { hint('cone'); ev('cone'); }
 }
 function stepHealth(dt) {
   car.invT -= dt; car.stunCd -= dt;
@@ -273,6 +280,7 @@ function drop(type, n, x, y, z) {
 }
 function gain(type) {
   S.res[type]++; S.collected++; ui.bumpRes(type); sfx.pick(type);
+  if (S.run && S.mode === 'trip') { S.run.material(); ev(type === 0 ? 'wood' : type === 3 ? 'crystal' : 'stone'); }
   if (type === 3) hint('crystal');
 }
 function stepPickups(dt) {
@@ -324,7 +332,7 @@ function hitRock(o, imp, nx, nz) {
 function breakCrate(o) {
   o.dead = true; o.deadT = clock.t; o.regrow = W.mode === 'island' ? clock.t + 30 : 0;
   burst(o.x, o.y + 0.4, o.z, 14, 4, 0.8, 0.18, M.C.crate, 12);
-  sfx.crumble();
+  sfx.crumble(); style(STYLE.crate); ev('crate');
   if (o.type === O.FCRATE) { drop(2, 1, o.x, o.y, o.z); drop(rand() < 0.45 ? 3 : 1, 1, o.x, o.y, o.z); sfx.splash(); }
   else { drop(0, 1, o.x, o.y, o.z); drop(rand() < 0.6 ? 1 : 2, 1, o.x, o.y, o.z); }
 }
@@ -364,6 +372,7 @@ function stepCar(dt) {
       blip(300, 0.35, 'sawtooth', 0.06, 900); noise(0.4, 0.12, 900, 1, 3000);
       shake(0.12 + car.level * 0.05);
       S.flags.turbo = true;
+      style(STYLE.turbo[car.level]); if (car.level >= 2) ev('turbo2');
     }
     car.drifting = false; car.level = 0;
   }
@@ -414,6 +423,7 @@ function stepCar(dt) {
   const k = kindXZ(car.x, car.z);
   if (!car.air && k === K.BOOST && clock.t - car.padT > 0.8) {
     car.padT = clock.t; car.turbo = Math.max(car.turbo, 1.2); car.meter = Math.min(1, car.meter + 0.15);
+    style(STYLE.pad); ev('pad');
     blip(440, 0.3, 'triangle', 0.12, 1320); noise(0.45, 0.14, 700, 1, 2600); shake(0.15); ripple(car.x, car.z, 3.5, 0.28);
   }
   const speed = Math.hypot(car.vx, car.vz);
@@ -625,7 +635,7 @@ function stepThings(dt) {
           if (S.mode === 'tutorial') {
             S.islandStars++;
             if (S.islandStars === 15) { ui.toast(ui.tr('allStars'), 3); sfx.fanfare(); for (let k = 0; k < 90; k++) { const a = rand() * TAU, v = 2 + rand() * 6; emit(car.x, car.y + 1, car.z, Math.cos(a) * v, 6 + rand() * 6, Math.sin(a) * v, 2.2, 0.16, [[1, 0.5, 0.7], [0.5, 0.85, 1], C_GOLD, [0.6, 0.95, 0.6]][k % 4], 9, 0.8); } }
-          } else S.starsGot++;
+          } else { S.starsGot++; style(STYLE.star); fuel(STAR_FUEL); ev('star'); }
         }
         break;
       }
@@ -646,7 +656,7 @@ function stepSky() {
     const dx = o.x - car.x, dy = o.y - (car.y + 0.5), dz = o.z - car.z;
     if (dx * dx + dy * dy + dz * dz > (o.type === O.RING ? 4.4 : 2.6)) continue;
     o.dead = true; o.gotT = clock.t;
-    if (o.type === O.RING) { car.meter = Math.min(1, car.meter + 0.22); S.ringScore += 25; sfx.ring(); burst(o.x, o.y, o.z, 20, 5, 0.7, 0.14, C_GOLD, 2); }
+    if (o.type === O.RING) { car.meter = Math.min(1, car.meter + 0.22); S.ringScore += 25; sfx.ring(); burst(o.x, o.y, o.z, 20, 5, 0.7, 0.14, C_GOLD, 2); style(STYLE.ring); fuel(RING_FUEL); ev('ring'); }
     else { drop(3, 2, o.x, o.y - 0.5, o.z); sfx.star(); }
   }
 }
@@ -713,7 +723,8 @@ function damageEnemy(e, amount, fromX, fromZ) {
 }
 function killEnemy(e) {
   e.on = false; S.kills++; const d = EDEF[e.type];
-  S.killScore += Math.round(d.score * (1 + diff() * 0.3));
+  const pts = Math.round(d.score * (1 + diff() * 0.3));
+  S.killScore += pts; style(pts); ev('kill');
   sfx.pop(); shake(0.1);
   const col = [[0.62, 0.48, 0.92], [0.64, 0.60, 0.76], [1, 0.62, 0.86], [0.40, 0.48, 0.68], [0.30, 0.28, 0.44], [0.92, 0.92, 0.98]][e.type];
   burst(e.x, e.y + 0.5, e.z, 26, 5, 0.9, 0.18, col, 10); burst(e.x, e.y + 0.5, e.z, 10, 4, 0.7, 0.12, C_GOLD, 6);
@@ -941,7 +952,8 @@ function hint(id) {
 }
 
 /* ---------- tutorial ---------- */
-const TUT = ['drive', 'drift', 'cone', 'wood', 'stone', 'hp', 'spring', 'shop', 'gate'];
+const TUT = ['drive', 'drift', 'cone', 'wood', 'stone', 'hp', 'spring', 'shop', 'goal', 'gate'];
+const GOAL_STARS = 2;
 let island = null;
 function tutTarget(id) {
   let best = null, bd = 1e9;
@@ -950,6 +962,7 @@ function tutTarget(id) {
   else if (id === 'wood') pick(o => o.type === O.TREE || o.type === O.PINE);
   else if (id === 'stone') pick(o => (S.res[2] - S.stepRes[2] < 1 ? o.type === O.ORE : isRock(o.type)));
   else if (id === 'spring') pick(o => o.type === O.SPRING);
+  else if (id === 'goal') pick(o => o.type === O.STAR);
   else if (id === 'shop') return island.station;
   else if (id === 'gate') return island.gate;
   return best;
@@ -960,6 +973,7 @@ function tutProgress(id) {
     case 'drive': return [Math.min(25, S.tutDist) | 0, 25];
     case 'wood': return [Math.min(3, g(0)), 3];
     case 'stone': return [Math.min(2, g(1)) + Math.min(1, g(2)), 3];
+    case 'goal': return [Math.min(GOAL_STARS, S.islandStars - S.flags.stars0), GOAL_STARS];
     default: return null;
   }
 }
@@ -974,6 +988,9 @@ function tutDone(id) {
     case 'hp': return !!S.flags.hurt && car.hp >= ST.maxHp - 0.01 && S.stepT > 1;
     case 'spring': return !!S.flags.spring;
     case 'shop': return !!S.flags.bought && S.menu === null;
+    // the road trip's goal: a fuel clock, topped up by stars and rings, workshops and missions; practised by grabbing stars.
+    // If the island has fewer stars left than that, reading the card for a while is enough.
+    case 'goal': return S.islandStars - S.flags.stars0 >= GOAL_STARS || (S.stepT > 12 && 15 - S.islandStars < GOAL_STARS);
     default: return false;
   }
 }
@@ -985,6 +1002,7 @@ function enterTutStep(n) {
   if (id === 'hp') S.flags.hurt = car.hp < ST.maxHp - 0.5;
   if (id === 'spring') S.flags.spring = false;
   if (id === 'shop') { S.flags.bought = false; S.shopLock = null; }
+  if (id === 'goal') S.flags.stars0 = S.islandStars;
   if (id === 'gate') {
     island.gate.hidden = false; for (const p of island.posts) p.hidden = false;
     ripple(island.gate.x, island.gate.z, 7, 0.45, 0.05); sfx.fanfare();
@@ -1016,7 +1034,7 @@ function finishTutorial(drive) {
   S.leaving = true;
   save.tut = 1; writeSave();
   ui.hideObjective();
-  if (drive) { sfx.fanfare(); transition(() => startTrip(true)); }
+  if (drive) { sfx.fanfare(); transition(() => startTrip(true, 'run')); }
 }
 
 /* ---------- modes ---------- */
@@ -1028,7 +1046,8 @@ function resetRunState(keep) {
   car.dead = false; car.vx = car.vz = car.vy = 0; car.drifting = false; car.turbo = 0; car.air = false; car.fly = false; car.boatOn = false; car.boat = 0; car.wing = 0;
   car.stunT = 0; car.stunCd = 0; car.invT = 0; car.meter = 0.5; car.hurtT = -9; car.tyaw = 0; car.fireCd = 0; car.hop = 0; car.sq = 0;
   ST.maxHp = 0; calcStats(); car.hp = ST.maxHp;
-  ui.setFly(false);
+  S.run = null; S.nextCp = 0; S.outT = -1; S.ended = false; S.airT = 0; S.driftReal = 0; S.placeT = 0; S.milestone = 500;
+  ui.setFly(false); ui.missions(null);
 }
 function startTutorial() {
   initAudio(); resetRunState(false);
@@ -1037,27 +1056,40 @@ function startTutorial() {
   car.x = ISLAND.spawn.x; car.z = ISLAND.spawn.z; car.h = ISLAND.spawn.h; car.y = 0; cam.yaw = car.h;
   ui.hideAll(); ui.setMode('tutorial'); enterTutStep(0); canvas.focus();
 }
-function startTrip(keep) {
+// kind 'run': the road trip run (fuel clock, score on the board); 'free': free drive (no clock, no score, missions pay coins)
+function startTrip(keep, kind = S.kind) {
   initAudio(); resetRunState(keep);
+  S.kind = kind === 'free' ? 'free' : 'run';
+  const timed = S.kind === 'run';
+  const round = timed ? roundFn?.() : null;   // the scoreboard's daily switch: today's world and missions for everyone
+  S.daily = !!round?.daily;
   S.seed = (Date.now() ^ (rand() * 4294967296)) >>> 0;
-  const q = new URLSearchParams(location.search).get('seed'); if (q && /^\d{1,9}$/.test(q)) S.seed = +q;
+  const q = new URLSearchParams(location.search).get('seed');
+  if (S.daily && Number.isFinite(round.seed)) S.seed = round.seed >>> 0;
+  else if (q && /^\d{1,9}$/.test(q)) S.seed = +q;
+  S.run = new Run({ timed, rand: S.daily ? round.random : rand, startFuel: tankFuel(save.perks[0]) });
+  if (!keep) { const kit = kitRes(save.perks[1]); for (let r = 0; r < 4; r++) S.res[r] += kit[r]; }
   buildOpen(S.seed);
   S.mode = 'trip';
   car.x = roadX(0.5) + 0.5; car.z = 0.5; car.h = roadDir(0.5); car.y = groundAt(car.x, car.z); cam.yaw = car.h;
   cam.x = car.x - Math.sin(car.h) * 7; cam.z = car.z - Math.cos(car.h) * 7; cam.y = 4;
   save.runs++; writeSave();
-  ui.hideAll(); ui.hideObjective(); ui.setMode('trip'); canvas.focus();
-  ui.toast(ui.tr('tripGo'), 3.2);
+  ui.hideAll(); ui.hideObjective(); ui.setMode('trip'); ui.setRunKind(S.kind); canvas.focus();
+  ui.missions(S.run);
+  ui.toast(ui.tr(timed ? (save.runs <= 3 ? 'runGoFirst' : 'runGo') : 'freeGo'), timed && save.runs <= 3 ? 6 : 3.2);
 }
-function startPrimary() { if (save.tut) startTrip(false); else startTutorial(); }
+function startPrimary() { if (save.tut) startTrip(false, 'run'); else startTutorial(); }
 function toMenu() {
   S.mode = 'title'; S.paused = false; S.menu = null;
   island = buildIsland(); resetRunState(false);
   car.x = ISLAND.spawn.x; car.z = ISLAND.spawn.z; car.h = ISLAND.spawn.h; car.y = 0;
   ui.hideAll(); ui.hideObjective(); ui.setMode('title'); ui.showTitle(save);
 }
+let roundFn = null;
+/** index.html hands over the scoreboard's round() (the daily switch) */
+export const onRunStart = f => { roundFn = f; };
 function togglePause() {
-  if (S.menu === 'shop' || car.dead) return;
+  if (S.menu === 'shop' || car.dead || S.ended) return;
   S.paused = !S.paused; S.menu = S.paused ? 'pause' : null;
   if (S.paused) { ui.showPause(S.mode); keys.clear(); } else { ui.hidePause(); canvas.focus(); }
 }
@@ -1067,22 +1099,107 @@ function die(src) {
   car.dead = true; car.hp = 0; S.killedBy = src; S.deadT = clock.t; car.fly = false; ui.setFly(false);
   sfx.boom(); shake(0.6);
   ripple(car.x, car.z, 9, 0.5, 0.05);
-  burst(car.x, car.y + 0.6, car.z, 60, 7, 1.4, 0.22, M.C.body, 10); burst(car.x, car.y + 0.6, car.z, 30, 6, 1.2, 0.18, M.C.roof, 10); burst(car.x, car.y + 0.6, car.z, 20, 5, 1, 0.2, [0.4, 0.38, 0.5], 4);
+  const body = PAINTS[save.paint].body;
+  burst(car.x, car.y + 0.6, car.z, 60, 7, 1.4, 0.22, body, 10); burst(car.x, car.y + 0.6, car.z, 30, 6, 1.2, 0.18, M.C.roof, 10); burst(car.x, car.y + 0.6, car.z, 20, 5, 1, 0.2, [0.4, 0.38, 0.5], 4);
   car.vy = 7; car.air = true;
-  const score = calcScore(), dist = Math.round(S.maxDist);
-  const newBest = score > save.bestScore;
-  save.bestScore = Math.max(save.bestScore, score); save.bestDist = Math.max(save.bestDist, dist); writeSave();
-  const result = { score, dist, kills: S.kills, collected: S.collected, stars: S.starsGot, time: S.time, src, newBest, bestScore: save.bestScore, bestDist: save.bestDist, lv: S.lv.slice() };
-  setTimeout(() => { if (S.mode === 'trip' && car.dead) { S.mode = 'dead'; ui.showResult(result); for (const f of runEndFns) f(result); } }, 1700);
+  endRun(src, 1700);
 }
-const calcScore = () => Math.round(S.maxDist) + S.killScore + S.collected * 5 + S.starsGot * 50 + S.ringScore;
+/* ---------- the run: fuel, checkpoints, missions, style ---------- */
+function ev(name, amount = 1) {
+  if (!S.run || S.mode !== 'trip' || S.ended) return;
+  const fin = S.run.event(name, amount);
+  for (const f of fin) missionDone(f);
+}
+function missionDone(f) {
+  sfx.star(); blip(1046, 0.18, 'triangle', 0.08, 1568);
+  const r = f.reward, timed = S.run.timed;
+  ui.toast(ui.tr(timed ? 'mDone' : 'mDoneFree', { m: ui.missionText(f), p: r.pts, f: r.fuel, c: r.coins }), 3);
+  ui.missionFlash();
+  for (let k = 0; k < 24; k++) { const a = k / 24 * TAU; emit(car.x, car.y + 1.4, car.z, Math.cos(a) * 3.5, 3.5, Math.sin(a) * 3.5, 0.8, 0.13, k % 2 ? C_GOLD : M.C.mint, 6, 1.5); }
+}
+function style(pts) { if (S.run && S.mode === 'trip' && !S.ended && pts > 0) S.run.addStyle(pts); }
+function fuel(s) { if (S.run && S.mode === 'trip' && !S.ended) S.run.addFuel(s); }
+// once a frame while on the trip
+function stepRun(dt) {
+  const R = S.run; if (!R || S.ended || car.dead) return;
+  const speed = Math.hypot(car.vx, car.vz);
+  if (S.outT < 0 && R.tick(dt)) outOfFuel();
+  R.setDist(S.maxDist);
+  ev('dist', speed * dt);
+  if (car.drifting) { S.driftReal += dt; ev('drift', S.driftReal); } else S.driftReal = 0;
+  if (car.fly) ev('glide', dt);
+  if (car.boatOn) ev('sail', speed * dt);
+  if (car.air && !car.fly) S.airT += dt;
+  else if (S.airT > 0) { if (S.airT > 0.6) style(Math.round(STYLE.airPerSec * S.airT)); S.airT = 0; }
+  // checkpoints: the workshops on the road, every STATION_DZ m
+  const zs = STATION_Z0 + STATION_DZ * S.nextCp;
+  if (car.z >= zs) {
+    const c = R.checkpoint(S.nextCp); S.nextCp++;
+    sfx.fanfare(); ripple(car.x, car.z, 6, 0.4, 0.05);
+    ui.toast(ui.tr(R.timed ? 'cpTimed' : 'cpFree', { n: S.nextCp, f: c.fuel, p: c.pts }), 2.6);
+    for (const f of c.done) missionDone(f);
+  }
+  // a new kind of place (desert, snow, sea…) the first time this run
+  S.placeT -= dt;
+  if (S.placeT <= 0) {
+    S.placeT = 0.5;
+    const b = car.boatOn ? BIOME.SEA : biomeAt(car.x, car.z);
+    if (R.place(b)) {
+      const first = !(save.places & (1 << b));
+      save.places |= 1 << b;
+      ui.toast(ui.tr(R.timed ? 'placeNew' : 'placeNewFree', { p: ui.tr('pl' + b) }) + (first ? ' ' + ui.tr('placeFirst') : ''), 2.8);
+      sfx.step();
+    }
+  }
+  if (S.maxDist >= S.milestone) { ui.toast(ui.tr('milestone', { n: S.milestone }), 2); S.milestone += 500; }
+  // empty tank: the car rolls to a stop (or glides down), then the run ends
+  if (S.outT >= 0) {
+    S.outT += dt;
+    if ((speed < 0.8 && !car.air && !car.fly) || S.outT > 7) endRun('fuel', 900);
+  }
+}
+function outOfFuel() {
+  S.outT = 0; car.turbo = 0; car.drifting = false;
+  sfx.nope(); ui.toast(ui.tr('outFuel'), 3);
+}
+function endRun(src, delay) {
+  if (S.ended || !S.run || S.mode !== 'trip') return;
+  S.ended = true; S.killedBy = src;
+  const R = S.run, timed = R.timed, score = R.score, dist = Math.round(S.maxDist), coins = R.coins;
+  const newBest = timed && score > save.bestScore;
+  if (timed) { save.bestScore = Math.max(save.bestScore, score); save.bestDist = Math.max(save.bestDist, dist); }
+  save.coins += coins; save.missions += R.done;
+  writeSave();
+  const result = { timed, daily: S.daily, score, dist, kills: S.kills, collected: S.collected, stars: S.starsGot, time: S.time, src, newBest,
+    bestScore: save.bestScore, bestDist: save.bestDist, lv: S.lv.slice(), parts: R.breakdown(), cps: R.cps, missions: R.done, bestCombo: R.bestCombo,
+    coins, coinsTotal: save.coins, places: R.places };
+  setTimeout(() => {
+    if (S.mode !== 'trip' || S.run !== R) return;
+    S.mode = 'dead'; ui.showResult(result);
+    if (timed) for (const f of runEndFns) f(result);
+  }, delay);
+}
+const calcScore = () => S.run ? S.run.score : 0;
 const runEndFns = [];
+/** called once per finished road trip run (not free drive) with the result; index.html records it on the scoreboard */
 export const onRunEnd = f => runEndFns.push(f);
+function garageBuy(kind, i) {
+  const next = buyItem(save, kind, i);
+  if (!next) { sfx.nope(); return false; }
+  const bought = next.coins !== save.coins;
+  save = next; writeSave(); setPaint(save.paint);
+  if (bought) sfx.buy(); else sfx.step();
+  ui.showGarage(save);
+  return true;
+}
 
 ui.init({
-  primary: startPrimary, tutorial: startTutorial, trip: () => startTrip(false), resume: togglePause, restart: () => { S.paused = false; if (S.mode === 'tutorial') startTutorial(); else startTrip(false); },
-  menu: toMenu, buy, closeShop, mute: () => { initAudio(); toggleMute(); }, skipTut: () => { finishTutorial(false); transition(() => startTrip(false)); },
+  primary: startPrimary, tutorial: startTutorial, free: () => startTrip(false, 'free'), resume: togglePause,
+  restart: () => { S.paused = false; if (S.mode === 'tutorial') startTutorial(); else startTrip(false); },
+  menu: toMenu, buy, closeShop, mute: () => { initAudio(); toggleMute(); },
+  skipTut: () => { if (S.mode === 'tutorial') finishTutorial(false); else { save.tut = 1; writeSave(); } transition(() => startTrip(false, 'run')); },
   pause: togglePause, again: () => startTrip(false), info: upgradeInfo, res: () => S.res,
+  garage: () => ui.showGarage(save), garageBuy, save: () => save,
 });
 ui.setMuted(snd.muted);
 
@@ -1204,7 +1321,7 @@ function render() {
     const boatRoll = car.boat * Math.sin(t * 1.9) * 0.05;
     compose(MM, car.x, car.y + hop + bob, car.z, car.h + (car.drifting ? car.driftDir * -0.12 : 0), car.pitch + flyPitch, car.roll + flyRoll + boatRoll, 1 - sq * 0.5, 1 + sq, 1 - sq * 0.35);
     const blink = car.invT > 0 && Math.sin(t * 40) > 0 ? hurtTint : car.stunT > 0 ? stunTint : null;
-    draw(M.carMesh, MM, blink);
+    draw(carMeshNow, MM, blink);
     const ws = 1 - car.boat;
     if (ws > 0.02) for (const [wx, wz, front] of WHEELS) {
       const st = front ? (car.drifting ? car.driftDir * 0.35 : -car.steer * 0.42) : 0;
@@ -1359,6 +1476,11 @@ function render() {
   gl.bindVertexArray(null);
 }
 const hurtTint = new Float32Array([1, 1, 1, 0.7]), stunTint = new Float32Array([1, 0.95, 0.6, 0.25]);
+// the garage's paint: one car mesh per paint, built the first time it is worn
+const paintMeshes = [];
+let carMeshNow = M.carMesh;
+function setPaint(i) { const p = PAINTS[i] || PAINTS[0]; carMeshNow = paintMeshes[i] ||= (i === 0 ? M.carMesh : M.carMeshFor(p.body, p.roof)); }
+setPaint(save.paint);
 
 /* ---------- camera ---------- */
 function stepCamera(dt, boosting) {
@@ -1464,7 +1586,8 @@ function ambient(dt) {
 }
 
 /* ---------- HUD ---------- */
-const hudState = { hp: 0, maxHp: 0, meter: 0, res: S.res, dist: 0, score: 0, stars: 0, mode: '', regen: false, zone: 1, station: 0, stationDir: 0, boostFull: false, vig: 0 };
+const hudState = { hp: 0, maxHp: 0, meter: 0, res: S.res, dist: 0, score: 0, stars: 0, mode: '', regen: false, zone: 1, station: 0, stationDir: 0, boostFull: false, vig: 0,
+  fuel: 0, lowFuel: false, cp: 0, mult: 1, combo: 0, run: null };
 let lastVig = 0;
 function stepHud(dt, boosting) {
   hudState.hp = car.hp; hudState.maxHp = ST.maxHp; hudState.meter = car.meter; hudState.res = S.res; hudState.mode = S.mode; hudState.regen = car.regen;
@@ -1475,6 +1598,11 @@ function stepHud(dt, boosting) {
     hudState.station = Math.max(0, Math.round(Math.hypot(d.padX - car.x, dz)));
     if (hudState.station < 45 && hudState.station > 6) hint('station');
   } else hudState.station = 0;
+  const R = S.run;
+  hudState.run = R;
+  hudState.fuel = R ? R.fuel : 0; hudState.lowFuel = !!R && R.timed && R.fuel < LOW_FUEL;
+  hudState.cp = R ? Math.max(0, Math.ceil(STATION_Z0 + STATION_DZ * S.nextCp - car.z)) : 0;
+  hudState.combo = R && R.comboT > 0 ? R.combo : 0; hudState.mult = R ? R.mult : 1;
   const vt = boosting ? (RM ? 0.3 : 0.7) : 0;
   lastVig += (vt - lastVig) * Math.min(1, dt * 6);
   hudState.vig = lastVig;
@@ -1526,6 +1654,7 @@ function step(dt) {
           const z = 1 + Math.floor(S.maxDist / 250);
           if (z > S.zone) { S.zone = z; ui.toast(ui.tr('zone', { n: z }), 3); sfx.step(); }
         }
+        stepRun(dt);
       }
       carFx(dt, boosting);
     }
@@ -1547,9 +1676,11 @@ cam.lx = car.x; cam.lz = car.z;
 ui.setMode('title'); ui.showTitle(save);
 raf = requestAnimationFrame(frame);
 
-// a small handle for tests and the curious
-window.tinyDrive = {
-  car, S, ST, W, perf, EN, cam, save,
+// a small handle for tests and the curious. The handles that change a run (teleport, give, end it…) only exist with ?debug=1,
+// so a run on the scoreboard was at least not played with them (the board is on this device only; see core/README.md 計分板).
+const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
+const handle = {
+  car, S, ST, W, perf, EN, cam, get save() { return save; },
   get mode() { return S.mode; }, get dpr() { return dpr; }, set dpr(v) { dpr = clamp(+v || 1, 0.5, 2); perf.lock = true; }, get time() { return clock.t; }, get chunks() { return W.list.length; }, get objs() { return W.objs.length; },
   get enemies() { return EN.filter(e => e.on).length; }, get score() { return calcScore(); }, get gens() { return W.gens; },
   startTutorial, startTrip, toMenu, buy, closeShop, spawnEnemy: (type, dx = 0, dz = 8, dy) => spawnEnemy(type, car.x + dx, car.z + dz, dy === undefined ? undefined : car.y + dy),
@@ -1559,4 +1690,9 @@ window.tinyDrive = {
   find: type => W.objs.filter(o => o.type === type && !o.dead && !o.hidden).map(o => ({ x: o.x, y: o.y, z: o.z, ax: o.ax, az: o.az, yaw: o.yaw })),
   kindAt: (x, z) => kindXZ(x, z), biomeAt, roadX, blocked: (i, j, y) => blocked(i, j, y),
   colliders: () => W.objs.filter(o => o.r > 0 && !o.dead && !o.hidden && !isProp(o.type)).map(o => [o.x, o.z, o.r, o.type]),
+  get run() { return S.run; }, endRun: (src = 'fuel') => endRun(src, 300), fuel: v => { if (S.run) S.run.fuel = v; }, ev, style,
+  coins: n => { save.coins += n; writeSave(); },
 };
+const CHEATS = ['run', 'car', 'S', 'ST', 'W', 'EN', 'cam', 'save', 'startTutorial', 'startTrip', 'toMenu', 'buy', 'closeShop', 'spawnEnemy', 'give', 'teleport', 'hurt', 'endRun', 'fuel', 'ev', 'style', 'coins'];
+if (!DEBUG) for (const k of CHEATS) delete handle[k];
+window.tinyDrive = Object.freeze(handle);

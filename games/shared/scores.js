@@ -42,7 +42,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
  */
 export const GAMES = {
   'sky-hop': { order: 'low', unit: 'time', daily: false, mode: { zh: '圈圈競速', en: 'Ring Run' } },
-  'tiny-drive': { order: 'high', unit: 'points', daily: false, was: 'time' },
+  'tiny-drive': { order: 'high', unit: 'points', daily: true, was: 'time' },
   'paper-boat': { order: 'high', unit: 'points', daily: false },
   'snack-train': { order: 'high', unit: 'points', daily: true },
   'catch-star': { order: 'high', unit: 'points', daily: true },
@@ -50,7 +50,9 @@ export const GAMES = {
   'sky-hop-patrol': { order: 'high', unit: 'points', daily: true, of: 'sky-hop', mode: { zh: '天空巡邏', en: 'Sky Patrol' } },
   'castle-clash': { order: 'high', unit: 'points', daily: true },
   'egg-kitchen': { order: 'high', unit: 'points', daily: true },
-  'nest-escape': { order: 'high', unit: 'points', daily: false },
+  'nest-escape': { order: 'high', unit: 'points', daily: false, mode: { zh: '單人', en: 'Solo' } },
+  'nest-escape-duo': { order: 'high', unit: 'points', daily: false, of: 'nest-escape', mode: { zh: '雙人', en: 'Duo' } },
+  'castle-realm': { order: 'high', unit: 'points', daily: false },
 };
 export const configOf = slug => (Object.hasOwn(GAMES, slug) ? GAMES[slug] : null);
 export const keyOf = slug => KEY_PREFIX + slug;
@@ -304,9 +306,10 @@ export function formatScore(config, entry, lang = 'en') {
 }
 
 /*
- * ScoreAdapter — a later online leaderboard (NOT implemented; nothing here talks to a network).
- * The research in docs/research/20261207-game-scoreboard.md picked Cloudflare Workers + D1 + Turnstile for stage 1. When the owner has an
- * account, a separate module may provide an object of this shape and scoreboard.js would call it after the local record, never before:
+ * ScoreAdapter — the online leaderboard (nothing in THIS file talks to a network).
+ * Implemented 2026-12-16 as cloud/leaderboard/ (the Worker) and games/shared/online.js (the page side), OFF until the owner fills in
+ * games/shared/leaderboard-config.js (setup: docs/guides/cloud-leaderboard-setup.md). scoreboard.js calls it after the local record, never
+ * before. The shape it was specified with (online.js names them submit() and top()):
  *
  *   submitScore({ game, score, time?, daily, day, startToken, turnstileToken }) → Promise<{ ok: boolean, rank?: number, nickname?: string }>
  *   fetchBoard({ game, day }) → Promise<{ day, entries: [{ nickname, score, time? }] }>   (read-only, top N, cached)
@@ -323,5 +326,5 @@ export function formatScore(config, entry, lang = 'en') {
  *   - No cookies, no accounts, no raw IP or user agent stored; entries kept 30 days; a short privacy note on the page.
  *   - No secrets in this repository (the Turnstile site key is public by design); secrets live in Worker secrets only.
  *   - Origin checked and CORS limited to the portfolio's own origin.
- * Until then the board is this device only, and the panel says so.
+ * Until the config is filled in the board is this device only, and the panel says so.
  */

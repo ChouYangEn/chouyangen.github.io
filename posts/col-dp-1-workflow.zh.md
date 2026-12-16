@@ -25,7 +25,7 @@
 
 我選第四條。第三條是我自己先畫的：同年 8 月的規劃簡報裡有一張 UML，每個步驟是一個「處理單元」介面，吃一種事件、吐一種事件。兩週後定案的是檔案交接，那張圖只留下抓取、清理、計算、輸出、交付五個角色，變成流程圖上每個節點旁邊的小標籤。
 
-[![自己畫過、後來放棄的事件驅動 ETL 抽象：處理單元介面、事件、泛型封裝，與取代它的檔案交接三條規則的對照](assets/posts/col-dp-1-workflow/ink-etl-abstraction.zh.svg)](assets/posts/col-dp-1-workflow/ink-etl-abstraction.zh.svg)
+[![步驟之間交的是什麼：2026-08 設計稿裡每一步是程式物件，用事件在記憶體裡串起來，人做的步驟放不進去；2026-09-04 定案改成步驟之間只交檔案，人和程式都是節點，續跑、單點重跑、人工換檔都不必另外寫引擎；設計稿只留下五個角色標籤](assets/posts/col-dp-1-workflow/ink-etl-abstraction.zh.svg)](assets/posts/col-dp-1-workflow/ink-etl-abstraction.zh.svg)
 
 定下來的是三條硬規則：
 

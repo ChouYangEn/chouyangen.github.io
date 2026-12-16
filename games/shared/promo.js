@@ -11,9 +11,11 @@
 // Other shared layers can add a button to the panel with addMenuItem (the scoreboard adds "Scores"); importing this file from them gives the
 // same module instance as the page's own <script> tag, so there is still only one corner button.
 // Include it with <script type="module" src="../shared/promo.js"></script> (playground/<name>/ uses ../../games/shared/promo.js).
-// It also brings touch-lock.js, the phone layer that keeps the page from being pulled, scrolled or zoomed while playing.
+// It also brings touch-lock.js, the phone layer that keeps the page from being pulled, scrolled or zoomed while playing, and inapp.js, the
+// notice that asks players inside LINE, Messenger, Instagram and other in-app browsers to open the game in their real browser.
 
 import './touch-lock.js';
+import './inapp.js';
 
 export const HOME = 'https://chouyangen.github.io/';
 const LOCAL = ['127.0.0.1', 'localhost'];

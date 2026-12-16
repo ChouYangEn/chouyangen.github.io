@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Castle Realm · 城堡王國</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M2 15V7l2-1 2 1v2h4V7l2-1 2 1v8z%22 fill=%22%23f6efe2%22 stroke=%22%233f3a5c%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M1.5 7.5L4 3l2.5 4.5M9.5 7.5L12 3l2.5 4.5%22 fill=%22%236b9cff%22/%3E%3Cpath d=%22M7 15v-3a1 1 0 0 1 2 0v3z%22 fill=%22%233f3a5c%22/%3E%3C/svg%3E">
+<meta name="description" content="A cute low-poly real-time kingdom builder: gather, build, train an army, hold back endless waves and take over the camps of a big map. Saved on your device.">
+<style>
+  :root { --ink: #3f3a5c; --cream: #fff7ec; --blue: #5b8cff; --red: #ff6b7a; --gold: #ffbf3c; --leaf: #5bb57a; --shadow: rgba(63,58,92,.2); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #e8dcef; color: var(--ink);
+    font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+  button { font-family: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  svg { display: block; }
+  /* top bar */
+  #hud { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right));
+    display: flex; gap: 6px; align-items: center; pointer-events: none; flex-wrap: wrap; }
+  #resBar { display: flex; gap: 5px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,247,236,.93); border-radius: 999px; padding: 5px 11px 5px 8px;
+    font-weight: 800; font-size: 14.5px; box-shadow: 0 3px 0 var(--shadow); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .pill svg { width: 18px; height: 18px; flex: none; }
+  .pill.res b { min-width: 2.2em; text-align: left; }
+  .pill.pop.full { color: #c8412f; background: #ffe4df; }
+  .pill.bump { animation: bump .35s ease-out; }
+  @keyframes bump { 40% { transform: scale(1.14); } }
+  #wavePill.hot { background: #ffe0e5; color: #b8324a; }
+  #wavePill.hot svg { animation: pulse .9s ease-in-out infinite alternate; }
+  @keyframes pulse { to { transform: scale(1.2); } }
+  .spacer { flex: 1; }
+  .rbtn { pointer-events: auto; border: 0; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 999px; background: rgba(255,247,236,.93);
+    box-shadow: 0 3px 0 var(--shadow); font-weight: 800; font-size: 15px; line-height: 1; cursor: pointer; white-space: nowrap; }
+  .rbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
+  #mute.off { opacity: .5; text-decoration: line-through; }
+  #saveDot { width: 9px; height: 9px; border-radius: 50%; background: var(--leaf); box-shadow: 0 0 0 2px rgba(255,247,236,.9); pointer-events: auto; }
+  #saveDot.bad { background: #e0473a; }
+  #miniBtn { display: none; }
+  /* goal card */
+  #goalBox { position: fixed; left: max(8px, env(safe-area-inset-left)); top: calc(max(8px, env(safe-area-inset-top)) + 46px); width: 270px; text-align: left;
+    background: rgba(255,247,236,.95); border: 0; border-radius: 16px; padding: 9px 12px 10px; box-shadow: 0 4px 0 var(--shadow); font-size: 13px; cursor: pointer; }
+  #goalBox .gh { display: flex; align-items: baseline; gap: 6px; font-weight: 900; font-size: 11.5px; letter-spacing: .04em; color: #8b6fd0; text-transform: uppercase; }
+  #goalT { display: block; font-weight: 900; font-size: 14.5px; margin: 2px 0 4px; line-height: 1.3; }
+  #goalR { display: flex; flex-wrap: wrap; gap: 4px; }
+  body.touch #goalBox { top: calc(max(8px, env(safe-area-inset-top)) + 136px); }
+  #goalH { display: block; margin: 6px 0 0; font-weight: 700; font-size: 12.5px; line-height: 1.45; color: #5d5478; background: #fff; border-radius: 10px; padding: 6px 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 800; background: #fff; border-radius: 999px; padding: 1px 7px 1px 3px; font-variant-numeric: tabular-nums; }
+  .chip svg { width: 14px; height: 14px; }
+  .chip.short { color: #d6453a; background: #ffe7e3; }
+  /* minimap */
+  #miniWrap { position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: max(10px, env(safe-area-inset-bottom)); padding: 6px; border-radius: 16px;
+    background: rgba(255,247,236,.94); box-shadow: 0 4px 0 var(--shadow), 0 12px 26px rgba(63,58,92,.16); }
+  #mini { display: block; width: 176px; height: 176px; border-radius: 11px; cursor: pointer; image-rendering: pixelated; touch-action: none; background: #d6cce2; }
+  /* the selection panel */
+  #panel { position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(660px, calc(100vw - 420px));
+    min-width: 470px; background: rgba(255,247,236,.96); border-radius: 20px; padding: 9px 10px 10px; display: grid; grid-template-columns: auto 1fr; gap: 8px 10px;
+    box-shadow: 0 5px 0 var(--shadow), 0 14px 30px rgba(63,58,92,.18); }
+  #quick { display: flex; flex-direction: column; gap: 5px; grid-row: 1 / 3; }
+  .qb { position: relative; width: 50px; height: 40px; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 2px 0 var(--shadow); cursor: pointer; padding: 0; display: grid; place-items: center; }
+  .qb svg { width: 22px; height: 22px; }
+  .qb b { position: absolute; right: 3px; top: 2px; font-size: 10.5px; font-weight: 900; background: var(--ink); color: #fff; border-radius: 999px; padding: 0 4px; line-height: 14px; }
+  .qb.on { background: var(--ink); } .qb.on svg path, .qb.on svg rect { stroke: #fff; }
+  .qb.touchonly { display: none; } body.touch .qb.touchonly { display: grid; }
+  #selHead { display: grid; grid-template-columns: 40px 1fr; gap: 2px 9px; align-items: center; min-height: 40px; }
+  #selHead .si { grid-row: 1 / 3; width: 40px; height: 40px; border-radius: 12px; background: #fff; display: grid; place-items: center; box-shadow: inset 0 0 0 2px rgba(63,58,92,.08); }
+  #selHead .si svg { width: 28px; height: 28px; }
+  #selHead .row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  #selHead .st { font-weight: 900; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #selHead .ss { font-weight: 700; font-size: 12px; opacity: .72; line-height: 1.3; }
+  .sh { flex: 1; max-width: 190px; height: 12px; border-radius: 999px; background: rgba(63,58,92,.14); position: relative; overflow: hidden; }
+  .sh i { position: absolute; inset: 0; background: linear-gradient(90deg, #5bd08a, #8be0a0); transform-origin: left center; border-radius: 999px; }
+  .sh b { position: absolute; inset: 0; font-size: 9.5px; line-height: 12px; text-align: center; font-weight: 900; color: rgba(40,34,60,.8); }
+  #cmds { display: flex; flex-wrap: wrap; gap: 5px; max-height: 150px; overflow-y: auto; scrollbar-width: thin; }
+  .cmd { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 72px; min-height: 66px; padding: 5px 3px 4px; border: 0; border-radius: 12px;
+    background: #fff; box-shadow: 0 2px 0 var(--shadow); cursor: pointer; font-size: 11px; font-weight: 800; line-height: 1.15; }
+  .cmd:hover { box-shadow: 0 2px 0 var(--shadow), inset 0 0 0 2px var(--gold); }
+  .cmd:active { transform: translateY(2px); box-shadow: 0 0 0 var(--shadow); }
+  .cmd .ci svg { width: 24px; height: 24px; }
+  .cmd .cl { text-align: center; }
+  .cmd .cc { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px 2px; }
+  .cmd .cc .chip { font-size: 10px; padding: 0 4px 0 1px; background: #fff3e2; } .cmd .cc .chip svg { width: 11px; height: 11px; }
+  .cmd .cc .chip.short { background: #ffe1dc; }
+  .cmd .cn { font-size: 9.5px; font-weight: 700; opacity: .65; text-align: center; }
+  .cmd kbd { position: absolute; left: 4px; top: 3px; font: 800 9px/1 inherit; font-family: inherit; opacity: .45; }
+  .cmd.off { opacity: .48; }
+  .cmd.on { background: #ffe0e5; box-shadow: 0 2px 0 var(--shadow), inset 0 0 0 2px #ff6b7a; }
+  .cmd.own { box-shadow: 0 2px 0 var(--shadow), inset 0 0 0 2px var(--leaf); }
+  .cmd.warn .cl { color: #c8412f; }
+  #box { position: fixed; display: none; border: 2px dashed #fff; background: rgba(255,255,255,.16); border-radius: 6px; pointer-events: none; box-shadow: 0 0 0 1px rgba(63,58,92,.35); }
+  #toast { position: fixed; left: 50%; top: calc(max(8px, env(safe-area-inset-top)) + 50px); transform: translateX(-50%); pointer-events: none; text-align: center;
+    background: rgba(63,58,92,.88); color: #fff; padding: 7px 16px; border-radius: 999px; font-weight: 700; font-size: 14px; z-index: 3;
+    opacity: 0; transition: opacity .25s; white-space: nowrap; max-width: 94vw; overflow: hidden; text-overflow: ellipsis; }
+  #toast.show { opacity: 1; }
+  #banner { position: fixed; left: 0; right: 0; top: 26%; text-align: center; pointer-events: none; opacity: 0; z-index: 2; }
+  #banner b { display: block; font-size: clamp(28px, 6vw, 52px); font-weight: 900; color: #fff; -webkit-text-stroke: 1.5px rgba(63,58,92,.55); paint-order: stroke fill;
+    text-shadow: 0 4px 0 rgba(63,58,92,.55), 0 0 24px rgba(63,58,92,.35); }
+  #banner span { display: inline-block; margin-top: 6px; font-weight: 800; font-size: 15px; background: rgba(63,58,92,.8); color: #fff; padding: 5px 14px; border-radius: 999px; max-width: 92vw; }
+  #banner span:empty { display: none; }
+  #banner.show { animation: banner 3s ease-out forwards; }
+  #banner.red b { color: #ffd2d8; } #banner.gold b { color: #ffe39a; }
+  @keyframes banner { 0% { opacity: 0; transform: scale(1.4); } 8% { opacity: 1; transform: scale(.97); } 14% { transform: scale(1); } 82% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+  #placeBar { position: fixed; left: 50%; top: calc(max(8px, env(safe-area-inset-top)) + 50px); transform: translateX(-50%); display: none; align-items: center; gap: 8px; z-index: 3;
+    background: var(--ink); color: #fff; border-radius: 999px; padding: 6px 6px 6px 16px; font-weight: 800; font-size: 13.5px; box-shadow: 0 4px 0 rgba(63,58,92,.3); max-width: calc(100vw - 16px); }
+  #placeBar.show { display: flex; }
+  #placeBar button { border: 0; background: #fff; color: var(--ink); font-weight: 900; border-radius: 999px; padding: 7px 13px; cursor: pointer; }
+  #placeOk { background: var(--leaf) !important; color: #fff !important; }
+  #tip { position: fixed; left: max(8px, env(safe-area-inset-left)); top: calc(max(8px, env(safe-area-inset-top)) + 186px); width: min(270px, calc(100vw - 20px));
+    background: #fff; border-radius: 16px; padding: 10px 12px 10px 14px; font-size: 13px; font-weight: 700; line-height: 1.45; box-shadow: 0 5px 0 var(--shadow), 0 14px 30px rgba(63,58,92,.18);
+    opacity: 0; pointer-events: none; transform: translateY(-8px); transition: opacity .25s, transform .25s; display: flex; gap: 10px; align-items: center; z-index: 2; }
+  #tip.show { opacity: 1; transform: none; pointer-events: auto; }
+  #tipText { flex: 1; }
+  #tipOk { flex: none; border: 0; background: var(--leaf); color: #fff; font-weight: 800; font-size: 12.5px; padding: 6px 11px; border-radius: 999px; cursor: pointer; }
+  #floats { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .float { position: absolute; left: 0; top: 0; font-weight: 900; font-size: 14px; color: #fff; -webkit-text-stroke: 3px rgba(63,58,92,.55); paint-order: stroke fill; }
+  .float.wood { color: #ffd2a8; } .float.stone { color: #eeeaff; } .float.gold { color: #ffe27a; } .float.food { color: #ffc2cf; }
+  /* cards */
+  .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 16px; z-index: 5;
+    background: radial-gradient(ellipse at center, rgba(255,240,246,.3), rgba(63,58,92,.38)); }
+  .overlay.show { display: flex; }
+  .card { position: relative; background: var(--cream); border-radius: 26px; padding: 22px 24px 20px; max-width: 440px; width: 100%; text-align: center; max-height: calc(100% - 8px); overflow: auto;
+    box-shadow: 0 8px 0 rgba(63,58,92,.22), 0 20px 50px rgba(63,58,92,.25); }
+  .logo { font-weight: 900; font-size: 44px; line-height: .98; letter-spacing: .02em; color: var(--blue); text-shadow: 0 4px 0 #cfdcff; }
+  .logo span { display: block; font-size: .5em; color: #b07ae0; text-shadow: 0 3px 0 #eadcff; margin-top: 6px; letter-spacing: .08em; }
+  .sub { margin: 10px 0 14px; font-weight: 700; opacity: .75; font-size: 14px; line-height: 1.5; }
+  .go { border: 0; background: var(--blue); color: #fff; font-weight: 900; font-size: 18px; line-height: 1.1; padding: 13px 32px; border-radius: 999px; box-shadow: 0 5px 0 #3e68d6; cursor: pointer; }
+  .go:active { transform: translateY(3px); box-shadow: 0 2px 0 #3e68d6; }
+  .go2 { display: block; margin: 12px auto 0; border: 0; background: none; color: var(--ink); font-weight: 800; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; opacity: .8; }
+  .go2.warn { color: #c8412f; opacity: 1; }
+  .note { margin: 12px 0 0; font-size: 12px; font-weight: 700; opacity: .6; line-height: 1.45; }
+  .note.bad { opacity: 1; color: #c8412f; }
+  .langbtn { position: absolute; right: 12px; top: 12px; }
+  .help2 { position: absolute; left: 12px; top: 12px; }
+  .big { font-size: 46px; font-weight: 900; margin: 2px 0 4px; color: var(--gold); text-shadow: 0 3px 0 #f7d9a0; font-variant-numeric: tabular-nums; }
+  #doneRows { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin: 8px 0 16px; font-weight: 700; font-size: 14px; text-align: left; }
+  #doneRows div { display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(63,58,92,.18); padding: 3px 0; }
+  #help { z-index: 2147483000; }
+  .helpcard { max-width: 620px; text-align: left; }
+  .helpcard h2 { margin: 0 0 4px; font-size: 24px; color: var(--blue); text-align: center; }
+  .helpcard .steps { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; counter-reset: s; }
+  .helpcard .steps li { counter-increment: s; position: relative; padding: 8px 10px 8px 40px; background: #fff; border-radius: 14px; font-size: 13.5px; font-weight: 700; line-height: 1.45; }
+  .helpcard .steps li::before { content: counter(s); position: absolute; left: 10px; top: 8px; width: 22px; height: 22px; border-radius: 50%; background: var(--gold); color: #fff; font-weight: 900; text-align: center; line-height: 22px; }
+  .helpcard .keys { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; font-weight: 700; margin: 4px 0 14px; }
+  .helpcard .keys b { white-space: nowrap; }
+  .touchkeys { display: none !important; } body.touch .deskkeys { display: none !important; } body.touch .touchkeys { display: grid !important; }
+  #fallback { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 30px; }
+  body:not(.playing) #hud .ingame, body:not(.playing) #panel, body:not(.playing) #goalBox, body:not(.playing) #miniWrap { display: none !important; }
+  /* narrow screens and phones */
+  @media (max-width: 1100px) { #panel { width: calc(100vw - 230px); min-width: 0; left: auto; right: max(10px, env(safe-area-inset-right)); transform: none; } }
+  @media (max-width: 760px), (max-height: 560px) {
+    #hud { gap: 4px; }
+    #resBar { gap: 3px; width: 100%; }
+    .pill { font-size: 12.5px; padding: 4px 8px 4px 5px; gap: 3px; } .pill svg { width: 15px; height: 15px; }
+    #resBar .pill { flex: 1; justify-content: center; }
+    .pill.res b { min-width: 0; }
+    .rbtn { height: 32px; min-width: 32px; font-size: 13px; padding: 0 8px; }
+    #miniBtn { display: inline-block; }
+    #miniWrap { display: none; left: auto; right: max(8px, env(safe-area-inset-right)); bottom: auto; top: calc(max(8px, env(safe-area-inset-top)) + 136px); z-index: 2; }
+    body.miniOpen #miniWrap { display: block; }
+    #mini { width: 150px; height: 150px; }
+    #eraPill, #hud .langbtn { display: none; }
+    #goalBox { top: calc(max(8px, env(safe-area-inset-top)) + 128px); width: auto; max-width: calc(100vw - 16px); padding: 6px 10px; }
+    #goalBox .gh, #goalR, #goalH { display: none; }
+    body.goalOpen #goalBox .gh, body.goalOpen #goalR { display: flex; } body.goalOpen #goalH:not([hidden]) { display: block; }
+    #goalT { font-size: 13px; margin: 0; }
+    body.goalOpen #goalT { margin: 2px 0 4px; }
+    body.miniOpen #goalBox { display: none; }
+    #panel { left: max(6px, env(safe-area-inset-left)); right: max(6px, env(safe-area-inset-right)); width: auto; transform: none; padding: 7px; gap: 6px 7px; border-radius: 16px; }
+    #quick { flex-direction: column; gap: 4px; }
+    .qb { width: 42px; height: 34px; } .qb svg { width: 19px; height: 19px; }
+    #cmds { max-height: 124px; gap: 4px; }
+    .cmd { width: 62px; min-height: 54px; font-size: 10.5px; padding: 4px 2px 3px; }
+    .cmd .ci svg { width: 20px; height: 20px; }
+    #selHead .st { font-size: 13.5px; } #selHead .ss { font-size: 11px; }
+    #tip { top: auto; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 200px); }
+    #placeBar { left: 8px; right: 8px; transform: none; flex-wrap: wrap; justify-content: center; border-radius: 16px; padding: 8px 10px; gap: 6px 8px;
+      top: calc(max(8px, env(safe-area-inset-top)) + 128px); font-size: 13px; text-align: center; }
+    #placeText { width: 100%; }
+    .cmd .cn { font-size: 9px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .logo { font-size: 38px; }
+    #toast { top: calc(max(8px, env(safe-area-inset-top)) + 118px); font-size: 13px; }
+  }
+  @media (max-height: 560px) and (min-width: 600px) { #panel { left: auto; width: min(560px, 62vw); } #cmds { max-height: 96px; } #resBar { width: auto; } #resBar .pill { flex: none; } }
+  @media (prefers-reduced-motion: reduce) { .pill.bump, #wavePill.hot svg { animation: none; } #banner.show { animation: fade 3s forwards; } #tip { transition: none; } }
+  @keyframes fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Castle Realm"></canvas>
+<div id="floats"></div>
+<div id="hud">
+  <div id="resBar" class="ingame"></div>
+  <div class="pill ingame" id="wavePill"><span id="waveV"></span></div>
+  <div class="pill ingame" id="eraPill"><span id="eraV"></span></div>
+  <div class="pill ingame" id="scorePill"><span id="scoreV">0</span></div>
+  <div class="spacer"></div>
+  <span id="saveDot" class="ingame" title=""></span>
+  <button class="rbtn ingame" id="miniBtn" data-i="mapBtn"></button>
+  <button class="rbtn ingame" id="helpBtn" aria-label="?" title="F1">?</button>
+  <button class="rbtn langbtn ingame" style="position:static" aria-label="中文 / English">EN</button>
+  <button class="rbtn" id="mute" aria-label="Sound on / off" title="M">&#9835;</button>
+  <button class="rbtn ingame" id="pauseBtn" aria-label="Pause" title="P">II</button>
+</div>
+<button id="goalBox"><span class="gh"><span data-i="goal"></span><span id="goalN"></span></span><b id="goalT"></b><span id="goalR"></span><span id="goalH" hidden></span></button>
+<div id="miniWrap"><canvas id="mini" width="160" height="160" aria-label="minimap"></canvas></div>
+<div id="panel">
+  <div id="quick">
+    <button class="qb" id="idleBtn" title="Q" data-tip="idle"><svg viewBox="0 0 20 20"><circle cx="10" cy="11" r="5" fill="#ffd9b8"/><path d="M3 8h14l-3-4H6z" fill="#ffd36a"/><path d="M14 15l3 3" stroke="#3f3a5c" stroke-width="1.6"/></svg><b>0</b></button>
+    <button class="qb" id="armyBtn" title="E"><svg viewBox="0 0 20 20"><path d="M4.5 10L10 3l5.5 7z" fill="#dfe3f2" stroke="#3f3a5c" stroke-width=".9"/><circle cx="10" cy="13" r="4.5" fill="#ffd9b8"/><path d="M17 3v15" stroke="#a5694f" stroke-width="1.6"/></svg><b>0</b></button>
+    <button class="qb touchonly" id="boxBtn"><svg viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="13" height="13" rx="2" fill="none" stroke="#3f3a5c" stroke-width="1.8" stroke-dasharray="3 2"/></svg></button>
+    <button class="qb touchonly" id="amBtn"><svg viewBox="0 0 20 20"><path d="M4 16L14 6M10 5h5v5" stroke="#c8412f" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>
+  </div>
+  <div id="selHead"><span class="si"></span><div class="row"><span class="st"></span><span class="sh"><i></i><b></b></span></div><span class="ss"></span></div>
+  <div id="cmds"></div>
+</div>
+<div id="box"></div>
+<div id="toast" role="status"></div>
+<div id="banner"><b></b><span></span></div>
+<div id="placeBar"><span id="placeText"></span><button id="placeOk" hidden data-i="placeOk"></button><button id="placeCancel" data-i="cancel"></button></div>
+<div id="tip" role="status"><span id="tipText"></span><button id="tipOk" data-i="tipOk"></button></div>
+<div class="overlay show" id="title">
+  <div class="card">
+    <button class="rbtn langbtn" aria-label="中文 / English">EN</button>
+    <button class="rbtn help2" id="helpTitle" aria-label="?">?</button>
+    <div class="logo" data-i="logo"></div>
+    <p class="sub" data-i="sub"></p>
+    <button class="go" id="go"></button>
+    <button class="go" id="cont" hidden></button>
+    <button class="go2" id="newg" hidden></button>
+    <p class="note bad" id="saveMsg" hidden></p>
+    <p class="note" id="saveNote"></p>
+  </div>
+</div>
+<div class="overlay" id="pause">
+  <div class="card" data-promo>
+    <div class="logo" style="font-size:32px" data-i="paused"></div>
+    <p class="sub" id="pauseInfo"></p>
+    <button class="go" id="resume" data-i="resume"></button>
+    <button class="go2" id="saveQuit" data-i="saveQuit"></button>
+    <button class="go2" id="retire"></button>
+  </div>
+</div>
+<div class="overlay" id="done">
+  <div class="card" data-promo data-scores>
+    <div class="logo" style="font-size:30px" id="doneTitle"></div>
+    <div class="big" id="doneScore">0</div>
+    <div id="doneRows"></div>
+    <button class="go" id="again" data-i="again"></button>
+    <p class="note" id="doneNote" hidden></p>
+  </div>
+</div>
+<div class="overlay" id="help">
+  <div class="card helpcard">
+    <h2 data-i="helpH"></h2>
+    <ol class="steps"><li data-i="h1"></li><li data-i="h2"></li><li data-i="h3"></li><li data-i="h4"></li><li data-i="h5"></li></ol>
+    <div class="keys deskkeys" data-i="keysDesk"></div>
+    <div class="keys touchkeys" data-i="keysTouch"></div>
+    <div style="text-align:center"><button class="go" id="helpOk" data-i="helpOk"></button></div>
+  </div>
+</div>
+<div id="fallback"><p>This game needs WebGL 2. Try a recent Chrome, Edge, Firefox or Safari.<br>這個遊戲需要支援 WebGL 2 的瀏覽器。</p></div>
+<script type="module">
+// Castle Realm starts here; the game itself is in ./src (plain ES modules, no build step). A reign that ends hands its score to the
+// shared local scoreboard, which adds the board line to the end card.
+import { boot } from './src/main.js';
+boot({ record: run => window.GameScores?.record(run) });
+</script>
+<script type="module" src="../shared/promo.js" data-corner="tr" data-y="88"></script>
+<script type="module" src="../shared/scoreboard.js" data-game="castle-realm" data-board="tr" data-board-y="140" data-board-pill="(pointer: coarse)" data-lang="doc"></script>
+</body>
+</html>
