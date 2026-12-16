@@ -5,7 +5,7 @@
 import { el, linkAttrs, renderBlocks, reducedMotion } from '../core/site.js';
 import { gamesOf, playTarget, introHref } from '../core/games.js';
 import { ratingOf, firstSentence } from '../core/gallery.js';
-import { medal } from './chapters/medal.js';
+import { pickMark } from './chapters/pick.js';
 import { toggleDevMode, setDevMode, viewerRender } from '../core/dev-mode.js';
 export { el, linkAttrs, reducedMotion };
 import { copy } from './chapters/copy.js';
@@ -411,19 +411,12 @@ export function cardCover(site, project, { cover = project.cover } = {}) {
 }
 
 /* ---------- the owner's rating (data field `rating`, 1 or 0.5; docs/design/showcase-card-template.md) ----------
-   A small pill by the project's mark: the word "Pick" and one star, whole (1: see this first) or half lit (0.5: also worth a look).
+   One mark everywhere (chapters/pick.js): a flat square tile with a star, filled (1: see this first) or outlined (0.5: also worth a look).
    Only good work is marked, so there is no low score to read. No rating → null, so nothing is drawn and no number is made up.
-   On a card that is one big link the link's aria-label is what is read, so the cards add ratingNote() to it. */
+   On a card that is one big link the link's aria-label is what is read, so the cards add ratingNote() to it and their mark is decoration. */
 export const ratingNote = (site, p) => ratingOf(p) ? site.t(ratingOf(p) === 1 ? copy.ratingTop : copy.ratingGood) : '';
-export function ratingBadge(site, p) {
-  const n = ratingOf(p);
-  if (!n) return null;
-  return el('span', { class: 'rating', role: 'img', 'aria-label': ratingNote(site, p), title: ratingNote(site, p) },
-    el('span', { class: 'rating-word', 'aria-hidden': 'true' }, site.t(copy.ratingWord)),
-    el('span', { class: 'rating-stars', 'aria-hidden': 'true' }, n === 1 ? '★' : el('span', { class: 'half' }, '★')));
-}
-/** The works card's version of the rating: a medal on the card's edge, and nothing without a rating. */
-const medalOf = p => ratingOf(p) ? medal(ratingOf(p)) : null;
+/** The mark for a project, or null without a rating. said: outside a link (the project page's head, the peek) the mark names itself. */
+export const ratingMark = (site, p, { said = false } = {}) => ratingOf(p) ? pickMark(ratingOf(p), said ? ratingNote(site, p) : '') : null;
 /** A link card's aria-label with the rating added when there is one. */
 export const withRating = (site, p, label) => ratingOf(p) ? `${label}（${ratingNote(site, p)}）` : label;
 
@@ -436,10 +429,11 @@ export function showcaseBleed(site, p, { meta = null } = {}) {
   return el('a', { class: 't c2 shot-tile showcase-bleed', ...linkAttrs(site, p), 'aria-label': withRating(site, p, `${openLabelOf(site, p)}：${t(p.title)}`) },
     p.cover ? el('img', { class: 'shot-img', src: p.cover, alt: '', loading: 'lazy', decoding: 'async' }) : el('span', { class: 'shot-img' }, drawnCover(site, p)),
     el('div', { class: 'col shot-text' },
-      el('span', { class: 'shot-meta' }, el('span', { class: 'k' }, meta ?? categoryOf(site, p)), ratingBadge(site, p)),
+      el('span', { class: 'k' }, meta ?? categoryOf(site, p)),
       el('b', { class: 'name tt' }, t(p.title)),
       el('p', { class: 'p', style: 'font-size:14px' }, t(p.summary)),
-      el('span', { class: 'pill pill-line pill-sm', style: 'margin-top:auto;align-self:flex-start' }, openLabelOf(site, p))));
+      el('span', { class: 'pill pill-line pill-sm', style: 'margin-top:auto;align-self:flex-start' }, openLabelOf(site, p))),
+    ratingMark(site, p));
 }
 
 /* ---------- the works-wall peek: a card beside the tile on hover (desktop), a sheet on touch ---------- */
@@ -527,6 +521,8 @@ export function peekCard(site, project, notes = []) {
     el('div', { class: 'peek-body' },
       el('div', { class: 'peek-head' }, iconBox(site, project, 'sm'), el('div', {}, el('b', {}, title), el('span', { class: 'k' }, project.positioning ? t(project.positioning) : categoryOf(site, project))),
         el('span', { class: 'st' }, el('span', { class: `dot${project.external ? '' : ' live'}` }), project.external ? t(copy.external) : t(copy.hosted))),
+      // the owner's pick sits across the picture's lower edge, as it sits across the card's edge on the wall
+      ratingMark(site, project, { said: true }),
       el('p', { class: 'p' }, t(project.summary)),
       el('div', { class: 'tags' }, project.tags.map(x => el('span', { class: 'tag' }, x))),
       el('div', { class: 'peek-actions' },
@@ -544,8 +540,8 @@ export function peekCard(site, project, notes = []) {
    screenshot, or a cover generated from the mark: cardCover) is the background; on it the mark, a status, the kind, the name and one line.
    workCard is the small card (a collection is wide, with its members' marks); workCardWide is the featured card (a project with focus: true)
    with the panel, "where it got hard" and one button. Both read data only; a page that wants the peek (the closer look on hover) calls mountPeek. */
-/** The top of a card: the project's mark, and its rating pill beside it when it has one. */
-export const markRow = (site, p, size = '') => ratingOf(p) ? el('span', { class: 'mark-row' }, iconBox(site, p, size), ratingBadge(site, p)) : iconBox(site, p, size);
+/** The top of a small card: the project's mark, and the owner's pick at the other end of the row when it has one. */
+export const markRow = (site, p, size = '') => ratingOf(p) ? el('span', { class: 'mark-row' }, iconBox(site, p, size), ratingMark(site, p)) : iconBox(site, p, size);
 const cardWords = {
   hardPart: { zh: '難在哪', en: 'Where it got hard' },
   latest: { zh: '最新 {tag}', en: 'latest {tag}' },
@@ -609,7 +605,7 @@ export function workCard(site, p) {
       el('b', { class: 'name' }, shortName(site, p)),
       el('span', { class: 'desc' }, t(p.summary)),
       many && membersOf(site, p)),
-    medalOf(p));
+    ratingMark(site, p));
   a.__peek = () => peekCard(site, p, cardFacts(site, p));
   a.__project = p;
   return a;
@@ -640,7 +636,7 @@ export function workCardWide(site, p, { wide = false } = {}) {
       el('div', { class: 'actions' },
         el('span', { class: 'pill pill-sm card-go', 'aria-hidden': 'true' }, go, many ? ' →' : p.external && el('span', { class: 'ext-mark' })),
         p.deep && el('a', { class: 'quiet-link', href: `${href}#deep` }, t(copy.deepDive), ' →'))),
-    medalOf(p));
+    ratingMark(site, p));
 }
 /** A page's custom blocks (data/site.json pages[].blocks); a projects block lists works cards. */
 export const blocksFor = (site, page) => {
