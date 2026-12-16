@@ -1,16 +1,22 @@
 我在臺灣大學一個實驗室當研究助理。2026 年 7 月起，我把單位裡一組靠人工接力的報表腳本做成內部的研究資料平台：單機、沒有 CI，四位同事在用，要產出每年固定的 15 份報表，上面有 22 支功能是從舊桌面工具和校內既有系統搬過來的。程式大多是 coding agent 寫的；平台的定位、每一條硬規則、哪些改動可以合進主線、怎樣才算驗收通過，由我決定。
 
-這樣做，寫程式變得很快，難的變成另一件事：這麼多不是我親手打的程式，哪些可以信、憑什麼信。這個系列寫我在這件事上的做法、證據，以及還沒做到的部分。證據只有我自己的專案：研究資料平台，和這個網站本身（它的 repo 公開，數字查得到）。
+透過 vibe coding，寫程式會變得很快，難的變成另一件事：這麼多不是我親手打的程式，哪些可以信、憑什麼信、如何驗證細節code是否正確，變得格外重要。而這個系列寫我在這件事上的做法、證據，以及還沒做到的部分。證據只有我自己的專案：研究資料平台，和這個網站本身。
 
-這一篇是地圖。[一個 worktree 一個 agent](post:one-worktree-per-agent) 講怎麼讓好幾個 agent 同時做而不互相蓋掉；[一個主 session 加一群 agent](post:parallel-agents-git-history) 用這個網站的 git 歷史看實際的分支圖；[閘門比 agent 數量重要](post:gates-over-agent-count) 講合併前一定要過的檢查；[加機制前的三題](post:mechanism-brake-three-questions) 講做得太快時怎麼煞車；[驗收不是跑綠](post:acceptance-is-not-green) 講檢查全過之後還要用真資料驗什麼。另外兩篇是讀和試的筆記：[自己寫 agent 迴圈](post:own-agent-loop) 與 [Context engineering 的五個要點](post:curated-context-engineering)，說明派工說明為什麼這樣寫。
+這一篇是地圖。
+[一個 worktree 一個 agent](post:one-worktree-per-agent) 講怎麼讓好幾個 agent 同時做而不互相蓋掉；
+[一個主 session 加一群 agent](post:parallel-agents-git-history) 用這個網站的 git 歷史看實際的分支圖；
+[閘門比 agent 數量重要](post:gates-over-agent-count) 講合併前一定要過的檢查；
+[加機制前的三題](post:mechanism-brake-three-questions) 講做得太快時怎麼煞車；
+[驗收不是跑綠](post:acceptance-is-not-green) 講檢查全過之後還要用真資料驗什麼。
+另外兩篇是讀和試的筆記：[自己寫 agent 迴圈](post:own-agent-loop) 與 [Context engineering 的五個要點](post:curated-context-engineering)，說明派工說明為什麼這樣寫。
 
-## 我原本以為
+## 過去大家很強調的 prompt engineering
 
-我以為重點是 prompt 寫得好不好，以及同時開幾個 agent。
+過去我跟很多人一樣以為重點是 prompt 寫得好不好，以及同時開幾個 agent，才能讓他完整的做完任務。然而實際上他卻不全然是能夠「妥善利用 Agent」的萬能妙藥，然而我也並非說「好的 prompt」不重要，只是我覺得大部分的人會過度神話這一件事達成的果效。
 
 ## 實際上
 
-決定結果的是 agent 周圍的東西：它在哪裡做、誰能合併、它讀到的規矩是不是原文、它說「做完了」之後由什麼來檢查。下面四項是這個系列一路講下去的。
+決定結果的是 agent 周圍的東西：包含你用哪家的harness、它在哪裡做還有怎麼做、審核與合作機制如何編織、它讀到的規矩是否邊界清晰指令明確、它說「做完了」之後由什麼來檢查。所以接下來，我想要深入剖析進入這個議題的討論。
 
 ### 1. 一個 agent 一個 worktree，合併只有人做
 
