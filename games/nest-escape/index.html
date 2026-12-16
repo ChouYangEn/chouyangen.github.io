@@ -311,7 +311,7 @@ const WORDS = {
     keys2: '<b>1P</b> <b>A D</b> 跑 · <b>W</b> 跳 · <b>S</b> 特技 · <b>F</b> 種子<br><b>2P</b> <b>← →</b> 跑 · <b>↑</b> 跳 · <b>↓</b> 特技 · <b>/</b> 種子 · <b>R</b> 回旗子',
     tkeys2: '手機橫拿：左半邊是 1P，右半邊是 2P，各有移動、跳、↓ 和種子。',
     cont: '從第 {n} 室繼續', progress: '這台裝置上已通過 {n} / {of} 室', practice: '從中間開始的這局是練習，不記入計分板。',
-    soloName: '單人', duoName: '雙人', duoChamber: '雙人第 {n} 室', why_win2: '{a}和{b}一起回到陽光下了！', home: '到了！等夥伴',
+    soloName: '單人', duoName: '雙人', duoChamber: '雙人第 {n} 室', why_win2: '{a}和{b}一起回到陽光下了！', home: '到了！（按 ← 走回去）',
     toFlag: '回到旗子', backToFlag: '回到上一支旗子',
     dv1: '雙鑰匙門', dv2: '葉子升降梯', dv3: '風扇走廊', dv4: '螞蟻巡邏站', dv5: '一起按的大門',
     dPlate: '站上機關板，同顏色的門就會打開', dGate: '一個人守著機關，另一個先過去，再換對方按另一邊', dStack: '跳到夥伴頭上就能到更高的地方', dExit: '兩個人都走進出口才算過關',
@@ -352,7 +352,7 @@ const WORDS = {
     keys2: '<b>P1</b> <b>A D</b> run · <b>W</b> jump · <b>S</b> trick · <b>F</b> seed<br><b>P2</b> <b>← →</b> run · <b>↑</b> jump · <b>↓</b> trick · <b>/</b> seed · <b>R</b> back to flag',
     tkeys2: 'Phone sideways: the left half is P1, the right half P2, each with move, jump, ↓ and seed.',
     cont: 'Continue from chamber {n}', progress: '{n} / {of} chambers cleared on this device', practice: 'This run started part-way in, so it is practice and stays off the scoreboard.',
-    soloName: 'Solo', duoName: 'Duo', duoChamber: 'Duo chamber {n}', why_win2: 'The {a} and the {b} made it out together!', home: 'Made it! Waiting…',
+    soloName: 'Solo', duoName: 'Duo', duoChamber: 'Duo chamber {n}', why_win2: 'The {a} and the {b} made it out together!', home: 'Made it! (← to step back out)',
     toFlag: 'Back to the flag', backToFlag: 'Back to the last flag',
     dv1: 'Two-Key Door', dv2: 'Leaf Lift', dv3: 'Fan Hall', dv4: 'Ant Post', dv5: 'The Two-Plate Gate',
     dPlate: 'Stand on a plate: the gate of its colour opens', dGate: 'One holds the plate, the other goes through and holds the plate on the far side', dStack: 'Jump onto your partner’s head to reach higher', dExit: 'Both of you have to walk into the exit',
@@ -1130,7 +1130,7 @@ const LV_HINTS = [
     [49, 9, 'hPound', 'tofu'], [55, 9, 'hHigh', 'mushroom'], [60, 9, 'hDrop', 'egg'], [71, 13, 'hVent', 'cabbage'], [92, 12, 'hExit']],
 ];
 const DUO_HINTS = [
-  [[6, 9, 'dPlate'], [14, 9, 'dGate'], [31, 9, 'dStack'], [44, 9, 'dExit']],
+  [[7, 11, 'dPlate'], [16, 11, 'dGate'], [39, 9, 'dStack'], [53, 11, 'dExit']],
 ];
 // in two-player chambers the two can be at most this far apart sideways (the camera zooms out up to that), and one left behind
 // for a moment beyond PULL_SEP or far below is brought back beside the other
@@ -1303,7 +1303,7 @@ function respawn(G, p) {
 // the ↺ button: back to the last flag without losing a life (a way out of any spot the chambers did not foresee)
 function restartFromFlag(G) {
   if (G.phase !== 'play') return;
-  for (const p of G.ps) if (!p.dead && !p.home) { const cp = G.cp >= 0 ? G.cps[G.cp] : G.start;
+  for (const p of G.ps) if (!p.dead) { const cp = G.cp >= 0 ? G.cps[G.cp] : G.start;
     const np = newPlayer(cp.x + (G.duo ? (p.id ? .55 : -.55) : 0), cp.y, p.char, p.id); np.inv = 1; G.ps[p.id] = np; if (p.id === 0) G.p = np; fx.respawn(G, np); }
 }
 function daze(G, e, sec) { if (e.daze <= 0) fx.daze(G, e); e.daze = sec; e.state = e.kind === 'spider' ? 'climb' : 'walk'; e.alert = 0; e.hits = 0; }
@@ -1352,8 +1352,9 @@ function updateWiring(G, dt) {
     const open = chanOn(G.gateCh[k]);
     if (open && c === T_GATE) G.grid[k] = T_GATE_OPEN;
     else if (!open && c === T_GATE_OPEN) {   // a gate does not close on someone standing in it
-      const i = k % G.W, j = Math.floor(k / G.W);
-      if (!G.ps.some(p => live(p) && overlap(p.x, p.y, p.hw, pHH(p), i + .5, j + .5, .5, .5))) G.grid[k] = T_GATE;
+      const i = k % G.W, j = Math.floor(k / G.W), ch = G.gateCh[k];
+      let j0 = j, j1 = j; while (G.gateCh[(j0 - 1) * G.W + i] === ch && j0 > 0) j0--; while (G.gateCh[(j1 + 1) * G.W + i] === ch && j1 < G.H - 1) j1++;   // the whole gate
+      if (!G.ps.some(p => live(p) && overlap(p.x, p.y, p.hw, pHH(p), i + .5, (j0 + j1 + 1) / 2, .5, (j1 - j0 + 1) / 2))) G.grid[k] = T_GATE;
     }
   }
   for (const f of G.fans) if (f.ch) { const hold = chanOn(f.ch); if (hold) { f.off = Math.max(f.off, .05); f.held = true; } else f.held = false; }
@@ -1377,7 +1378,8 @@ function updateWiring(G, dt) {
 
 function stepPlayer(G, p, inp, dt) {
   const ch = CHARS[p.char];
-  if (p.home) return;
+  // waiting in the exit: ← steps back out (to help the other one, who may still need a plate held)
+  if (p.home) { if (inp.left && G.exit) { p.home = false; p.x = G.exit.x - 1.05; p.y = G.exit.y + pHH(p) + .002; p.vx = -2; p.vy = 0; p.inv = .5; p.face = -1; fx.respawn(G, p); } p.pj = inp.jump; return; }
   if (p.dead) {
     p.deadT += dt;
     if (p.cause !== 'crack' && p.cause !== 'melt' && p.cause !== 'net') { p.dvy -= 26 * dt; p.y += p.dvy * dt; p.x += p.dvx * dt; }
@@ -2399,7 +2401,7 @@ function setPlayers(two) {
   duo = two; save.players = two ? 2 : 1; keep();
   const lane = two ? save.duo : save.solo;
   if (two) { sel = CHAR_IDS.indexOf(lane.chars[0]); sel2 = CHAR_IDS.indexOf(lane.chars[1]); }
-  updateSelect(); if (ac) sfx.check();
+  updateSelect(); boardMode(); if (ac) sfx.check();
 }
 function updateSelect() {
   document.body.classList.toggle('duo', duo);
@@ -2638,6 +2640,7 @@ document.addEventListener('visibilitychange', () => {
 });
 applyLang();
 goTitle();
+addEventListener('load', boardMode);
 if (!document.hidden) startLoop();
 
 // read-only peek used by automated checks; with ?debug=1 also a way to replay the rules quickly
