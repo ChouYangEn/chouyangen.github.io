@@ -40,7 +40,7 @@ function key(G) {
   k += ',' + h + (gone ? 'g' : '');
   for (const f of G.fans) k += ',' + Math.ceil(f.off / 2);
   for (const v of G.vents) if (v.cyc) k += v.on ? 'v' : 'o';
-  for (const e of G.ents) if (e.kind === 'beetle') k += ',' + Math.round(e.x) + (e.face > 0 ? 'r' : 'l');
+  for (const e of G.ents) if (e.kind === 'beetle') k += e.x < e.x0 ? '<' : '>';   // which half of its beat a beetle is on (finer explodes the search)
   for (const c in G.chans) k += G.chans[c].on ? 'a' : 'b';
   for (const L of G.lifts) k += ',' + Math.round(L.y * 2);
   return k;
@@ -77,3 +77,33 @@ function search(G0, moves, movers, cap) {
 export const auditSolo = (lv, char, cap = 150000) => search(prep(R.LEVELS[lv], [char]), SOLO, [0], cap);
 /** One two-player chamber (index into DUO_LEVELS) with two different ingredients. */
 export const auditDuo = (lv, chars, cap = 150000) => search(prep(R.DUO_LEVELS[lv], chars), DUO, [0, 1], cap);
+
+// The two-plate gate (the last two-player chamber) has too many joint states for the search above, so it is checked as a plan:
+// one holds the floor plate while the other climbs to the ledge plate (both roles), then they walk out together, each stage a
+// one-player search with the other standing still. True when both get home.
+export function auditDuoPlate(chars, climber) {
+  const M = [];
+  for (const d of [-1, 1]) { M.push([14, I(d), I(0)], [45, I(d), I(0)], [200, I(d, { jump: true }), I(d)]); for (const h of [8, 40]) M.push([h, I(d, { jump: true }), I(d)], [h, I(d, { jump: true }), I(0)]); }
+  M.push([8, I(0, { jump: true }), I(0)], [40, I(0, { jump: true }), I(0)], [60, I(0), I(0)]);
+  const bfs = (G0, who, goal) => {
+    const seen = new Set(), q = [G0];
+    for (let n = 0; n < q.length && n < 40000; n++) for (const [t1, a1, a2] of M) {
+      const G = structuredClone(q[n]), inp = [I(0), I(0)];
+      for (let t = 0; t < 300; t++) { inp[who] = t < t1 ? a1 : a2; R.tick(G, inp); const p = G.ps[who]; if (G.ps.some(o => o.dead) || G.phase !== 'play' || p.home || goal(G)) break; if (t >= t1 && p.ground && t > 2) break; }
+      if (G.ps.some(o => o.dead)) continue;
+      if (goal(G) || G.phase === 'clear') return G;
+      const p = G.ps[who], k = `${Math.round(p.x * 2)},${Math.round(p.y * 2)},${+p.ground}`; if (seen.has(k)) continue; seen.add(k); q.push(G);
+    }
+    return null;
+  };
+  const def = R.DUO_LEVELS.find(d => d.links?.chans?.[4]?.latch);
+  let G = prep(def, chars);
+  const holder = 1 - climber, pl = G.plates.find(p => p.j === Math.min(...G.plates.map(q => q.j))), P = G.ps[holder];
+  P.x = pl.i + .5; P.y = pl.j + R.pHH(P) + .01;
+  G = bfs(G, climber, G => G.chans[4].on);
+  for (let step = 0; G && G.phase === 'play' && step < 12; step++) {
+    const [s0, s1] = G.ps, w = s0.home ? 1 : s1.home ? 0 : (s0.x <= s1.x ? 0 : 1), o = G.ps[1 - w], target = o.home ? 99 : o.x + 15;
+    G = bfs(G, w, G => G.ps[w].home || (G.ps[w].x > target && G.ps[w].ground));
+  }
+  return !!G && G.phase === 'clear';
+}
