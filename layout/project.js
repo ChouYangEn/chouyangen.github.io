@@ -6,7 +6,7 @@ import { loadSite, previewMedia } from '../core/site.js';
 import { loadColumns, isPublicSeries, isColumnSeries, seriesHref } from '../core/columns.js';
 import { isColumnPost } from '../core/posts.js';
 import { isPlay } from '../core/gallery.js';
-import { postRow, copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, footerStage, categoryOf, LOAD, badge, keepTheme, researchCard, showcaseBleed, ratingBadge, withRating, markRow } from './chapters.js';
+import { postRow, copy, el, linkAttrs, icons, mountChrome, mountElevator, stage, reveal, drawnCover, iconBox, footerStage, categoryOf, LOAD, badge, keepTheme, researchCard, showcaseBleed, ratingMark, withRating, markRow } from './chapters.js';
 
 const site = await loadSite(LOAD);
 const columns = await loadColumns(site);   // already filtered by viewer (core/columns.js): a visitor gets reviewed series and episodes only
@@ -44,7 +44,7 @@ function render() {
   document.title = `${site.name} — ${title}`;
   const openLabel = p.type === 'game' ? t(copy.play) : t(copy.openIt);
   const head = el('section', { class: 't c4 post-head proj-head', 'aria-labelledby': 'proj-h' },
-    el('div', { class: 'row' }, iconBox(site, p), el('span', { class: 'k' }, categoryOf(site, p), ' · ', p.external ? t(copy.external) : t(copy.hosted), p.added ? ` · ${p.added.slice(0, 4)}` : ''), ratingBadge(site, p)),
+    el('div', { class: 'row' }, iconBox(site, p), el('span', { class: 'k' }, categoryOf(site, p), ' · ', p.external ? t(copy.external) : t(copy.hosted), p.added ? ` · ${p.added.slice(0, 4)}` : ''), ratingMark(site, p, { said: true })),
     p.positioning ? el('span', { class: 'positioning' }, t(p.positioning)) : null,
     el('h1', { class: 'h-page', id: 'proj-h' }, title, p.focus ? badge(site, 'featuredBadge') : null),
     el('p', { class: 'lead' }, t(p.summary)),

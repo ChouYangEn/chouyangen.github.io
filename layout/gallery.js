@@ -22,7 +22,7 @@ const main = document.getElementById('main');
 const page = site.page('gallery');
 /** Words only this page uses. The opening line is a draft in the owner's voice; ui.worksIntro in data/site.json replaces it. */
 const words = {
-  intro: { zh: '我做東西有兩種理由：別人解不開的問題，和我自己想用的東西。', en: 'I build for two reasons: problems others couldn\'t crack, and things I wanted to use myself.' },
+  intro: { zh: '我做東西有兩種理由：別人卡住的問題，和我自己想用的東西。', en: 'I build for two reasons: problems others got stuck on, and things I wanted to use myself.' },
   hardTitle: { zh: '別人卡住的問題', en: 'Problems others got stuck on' },
   freeTitle: { zh: '想做就做', en: 'Made because I wanted it' },
   more: { zh: '更多篩選', en: 'More filters' },

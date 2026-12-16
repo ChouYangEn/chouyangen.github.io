@@ -54,7 +54,7 @@ Success: after costs my judgement beats random entry, and the confidence interva
 
 ### 3. Move to another layer of data: flows and fundamentals
 
-The price layer has hit the wall several times under the most complete checks. Two other layers are available to Taiwan retail investors and have not been tested the right way.
+The price layer has hit the wall several times under these checks. Two other layers are available to Taiwan retail investors and have not been tested the right way.
 
 **Institutional buying and selling data.** The labs showed it has a little predictive power, but that little was eaten by the transaction tax on sales. The earlier tests used it as an entry and exit signal, trading frequently. The next step is a **low-turnover use**: only to decide whether to add to or trim positions already held.
 
