@@ -23,6 +23,7 @@ export const GAME_INFO = {
   'castle-clash': { zh: '城堡大作戰', en: 'Castle Clash', path: 'games/castle-clash/' },
   'egg-kitchen': { zh: '蛋蛋小廚房', en: 'Egg Kitchen', path: 'games/egg-kitchen/' },
   'nest-escape': { zh: '逃出蟻穴', en: 'Nest Escape', path: 'games/nest-escape/' },
+  'castle-realm': { zh: '城堡王國', en: 'Castle Realm', path: 'games/castle-realm/' },
 };
 
 /** The board's game title and mode name: { zh, en, mode: { zh, en } | null }. */

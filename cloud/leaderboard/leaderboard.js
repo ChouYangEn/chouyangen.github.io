@@ -49,6 +49,7 @@ export const GAMES = {
   'castle-clash': { order: 'high', unit: 'points', cap: 5_000_000, perSec: null, minSec: 20, daily: true },
   'egg-kitchen': { order: 'high', unit: 'points', cap: 1_000_000, perSec: null, minSec: 10, daily: true },
   'nest-escape': { order: 'high', unit: 'points', cap: 1_000_000, perSec: null, minSec: 10, daily: false },
+  'castle-realm': { order: 'high', unit: 'points', cap: 5_000_000, perSec: null, minSec: 120, daily: false },   // endless; a reign lasts minutes
 };
 export const gameOf = slug => (typeof slug === 'string' && Object.hasOwn(GAMES, slug) ? GAMES[slug] : null);
 

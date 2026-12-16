@@ -638,8 +638,8 @@
           "games": {
             "value": 3,
             "basis": {
-              "zh": "9 款遊戲都是不用函式庫的 WebGL2 或 Canvas 2D，7 款是單檔、小小開車和芽芽小隊拆成幾個 ES 模組；整座小鎮一次繪製、上千格一次 instanced 繪製；接住小星星每幀約 1 ms。但還沒有詳情說明，各裝置的幀率待補。",
-              "en": "9 games, all plain WebGL2 or Canvas 2D with no libraries, 7 of them one file each and Tiny Drive and Sprout Crew split into a few ES modules; a whole town in one draw call, a thousand tiles in one instanced draw; Catch the Little Star takes about 1 ms a frame. No deep dives yet, and per-device frame rates are still to be added."
+              "zh": "10 款遊戲都是不用函式庫的 WebGL2 或 Canvas 2D，7 款是單檔，小小開車、芽芽小隊和城堡王國拆成幾個 ES 模組；整座小鎮一次繪製、上千格一次 instanced 繪製；接住小星星每幀約 1 ms。但還沒有詳情說明，各裝置的幀率待補。",
+              "en": "10 games, all plain WebGL2 or Canvas 2D with no libraries, 7 of them one file each and Tiny Drive, Sprout Crew and Castle Realm split into a few ES modules; a whole town in one draw call, a thousand tiles in one instanced draw; Catch the Little Star takes about 1 ms a frame. No deep dives yet, and per-device frame rates are still to be added."
             },
             "projects": ["sky-hop", "tiny-drive", "catch-star"]
           },
@@ -720,8 +720,8 @@
           "games": {
             "value": 3,
             "basis": {
-              "zh": "件數多（9 款遊戲加四維切片機共 10 件），但每件都小；這個網站的 repo 不在 activity.json 裡，算不到天數。",
-              "en": "Many pieces (9 games plus the 4D slicer, 10 in all), but each one is small; this site's repo is not in activity.json, so there is no active-day count."
+              "zh": "件數多（10 款遊戲加四維切片機共 11 件），但每件都小；這個網站的 repo 不在 activity.json 裡，算不到天數。",
+              "en": "Many pieces (10 games plus the 4D slicer, 11 in all), but each one is small; this site's repo is not in activity.json, so there is no active-day count."
             },
             "projects": [
               "sky-hop",
@@ -733,6 +733,7 @@
               "castle-clash",
               "egg-kitchen",
               "nest-escape",
+              "castle-realm",
               "4d-slicer"
             ]
           },
@@ -817,8 +818,8 @@
           "games": {
             "value": 5,
             "basis": {
-              "zh": "「好玩的」分類有 9 件，加上「模擬器」3 件，合起來是最多的一類；遊戲卡寫「我喜歡做打開就能玩的小東西」；自我介紹說有些東西是因為「應該很好玩」才開始。",
-              "en": "Play has 9 entries and Simulators 3, together the most of any category; the games card says I like making small things you can play the moment they open; the intro mentions things begun because they sounded fun."
+              "zh": "「好玩的」分類有 10 件，加上「模擬器」3 件，合起來是最多的一類；遊戲卡寫「我喜歡做打開就能玩的小東西」；自我介紹說有些東西是因為「應該很好玩」才開始。",
+              "en": "Play has 10 entries and Simulators 3, together the most of any category; the games card says I like making small things you can play the moment they open; the intro mentions things begun because they sounded fun."
             },
             "projects": ["sky-hop", "tiny-drive", "paper-boat", "snack-train", "sprout-crew", "catch-star"]
           },
@@ -1087,6 +1088,22 @@
       "url": "games/nest-escape/",
       "placeholder": false,
       "icon": "nest",
+      "titleCard": true
+    },
+    {
+      "id": "castle-realm",
+      "label": { "zh": "城堡王國", "en": "Castle Realm" },
+      "text": {
+        "zh": "從一座小城堡開始的即時戰略：派工人採集木頭、石頭、金子和食物，自己決定要蓋房子、農田、伐木場、兵營、射箭場、箭塔還是城牆；訓練士兵、弓箭手，升級時代解鎖騎士和投石車。每隔幾分鐘咕嚕軍從地圖邊緣進攻，一波比一波大；160 × 160 的地圖有霧、有 12 座越遠越強的敵營，攻下來變成前哨站。沒有終點，城堡倒了才結束；進度每 30 秒存在這台裝置。WebGL2，沒有函式庫。",
+        "en": "A real-time kingdom builder that starts with one small castle: send workers for wood, stone, gold and food, and decide for yourself whether to put up houses, farms, lumber camps, barracks, archery ranges, towers or walls; train soldiers and archers, and advance the age for knights and catapults. Every few minutes Grumbles march in from the map edge, more each time; the 160 × 160 map has fog and 12 camps, tougher farther out, that become your outposts when taken. There is no last level: it ends when your castle falls, and it saves on your device every 30 seconds. WebGL2, no libraries."
+      },
+      "controls": {
+        "zh": "左鍵點選或框選，右鍵移動、攻擊、採集、建造；WASD 或滑鼠推邊移動鏡頭、滾輪縮放，下方面板蓋房子和訓練；手機點單位再點地方，一指拖、兩指縮放。",
+        "en": "Left-click or drag a box to pick, right-click to move, attack, gather or build; WASD or the screen edge moves the view, the wheel zooms, the panel below builds and trains; on a phone, tap a unit and then a place, drag to move and pinch to zoom."
+      },
+      "url": "games/castle-realm/",
+      "placeholder": false,
+      "icon": "realm",
       "titleCard": true
     }
   ],
