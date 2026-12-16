@@ -57,7 +57,7 @@ Taken together, whatever state a feature is in (listed in the menu or not, in de
 
 ### Two: the report layer, same order
 
-[![Status matrix of 15 reports × 6 stages; snapshot of 2026-10-20: two ESI reports complete in all six cells, two highly-cited reports skipping the Python port, three WOS reports wired up to the fourth cell, the rest not started](assets/posts/col-lm-6-strangler-order/ink-report-stages.en.svg)](assets/posts/col-lm-6-strangler-order/ink-report-stages.en.svg)
+[![Status matrix of 15 reports × 6 stages; snapshot of 2026-10-20: two ESI reports complete in all six cells, two other ESI reports skipping the Python port, three WOS reports wired up to the fourth cell, the rest not started](assets/posts/col-lm-6-strangler-order/ink-report-stages.en.svg)](assets/posts/col-lm-6-strangler-order/ink-report-stages.en.svg)
 
 I used the same method on the report pipeline, expressed as a table: one row per report (15), one column per stage (understand the flow → connect to the new flow → port to Python → wire into modules → confirm and hand over → confirm the numbers), the owner in the column header.
 

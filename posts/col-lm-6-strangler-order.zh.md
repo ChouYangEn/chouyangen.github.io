@@ -57,7 +57,7 @@
 
 ### 二、報表那一層，同一套順序
 
-[![15 份報表 × 6 個階段的狀態矩陣；2026-10-20 的快照：ESI 兩份六格全完成、高被引兩份跳過轉 Python、WOS 三份接到第四格、其餘未開始](assets/posts/col-lm-6-strangler-order/ink-report-stages.zh.svg)](assets/posts/col-lm-6-strangler-order/ink-report-stages.zh.svg)
+[![15 份報表 × 6 個階段的狀態矩陣；2026-10-20 的快照：ESI 兩份六格全完成、另兩份 ESI 跳過轉 Python、WOS 三份接到第四格、其餘未開始](assets/posts/col-lm-6-strangler-order/ink-report-stages.zh.svg)](assets/posts/col-lm-6-strangler-order/ink-report-stages.zh.svg)
 
 同一個方法我也用在報表產線上，表現成一張表：一列一份報表（15 份），一欄一個階段（理解流程 → 接入新流程 → 轉 Python → 接入模組 → 確認並交接 → 確認數據），欄標寫負責人。
 
