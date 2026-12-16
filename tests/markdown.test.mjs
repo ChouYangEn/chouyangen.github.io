@@ -33,6 +33,11 @@ test('the usual blocks: headings, paragraphs, lists, quote, code, rule, table', 
   assert.equal(find(out, 'th').attrs.style, 'text-align:left');
   assert.equal(find(out, 'td').attrs.style, 'text-align:left');
   assert.equal(all(out).filter(n => n.tag === 'td')[1].attrs.style, 'text-align:right');
+  assert.equal(find(out, 'div').attrs['data-cols'], '2', 'the wrapper says how many columns (a phone draws two as cards)');
+  assert.deepEqual(all(out).filter(n => n.tag === 'td').map(n => n.attrs['data-label']), ['名稱', '數量'], 'each body cell knows its heading');
+  assert.equal(find(out, 'th').attrs['data-label'], undefined);
+  const blank = render('| | **A** |\n|--|--|\n| x | y |\n');
+  assert.deepEqual(all(blank).filter(n => n.tag === 'td').map(n => n.attrs['data-label']), [undefined, 'A'], 'an empty heading gives no label; marks are plain text');
 });
 
 test('inline marks, links, images and code', () => {
