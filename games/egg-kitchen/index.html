@@ -37,20 +37,22 @@
   #panel h2 { margin: 0; padding: 13px 16px 4px; font-size: 18px; line-height: 1.2; }
   #panel .mode { font-size: 11.5px; font-weight: 800; color: #fff; background: var(--leaf); padding: 2px 8px; border-radius: 999px; vertical-align: 2px; margin-left: 4px; }
   #panel .mode.chef { background: var(--ink); }
-  #ingr { margin: 4px 16px 6px; padding: 0; list-style: none; font-size: 12.5px; line-height: 1.45; display: grid; grid-template-columns: 1fr auto; column-gap: 8px; }
-  #ingr li { display: contents; }
-  #ingr span:last-child { font-weight: 800; text-align: right; opacity: .8; }
-  #ingr .done span { opacity: .4; text-decoration: line-through; }
-  #steps { list-style: none; margin: 0; padding: 4px 10px 12px; overflow-y: auto; flex: 1; counter-reset: s; overscroll-behavior: contain; }
-  #steps li { position: relative; padding: 7px 8px 7px 36px; border-radius: 12px; font-size: 13.5px; line-height: 1.4; font-weight: 700; margin-bottom: 2px; counter-increment: s; }
-  #steps li::before { content: counter(s); position: absolute; left: 8px; top: 7px; width: 21px; height: 21px; border-radius: 50%; background: #f1e3d3; font-size: 12px; font-weight: 900; text-align: center; line-height: 21px; }
-  #steps li.done { opacity: .5; }
-  #steps li.done::before { content: "✓"; background: var(--leaf); color: #fff; }
+  #ingr { margin: 3px 16px 6px; font-size: 12px; line-height: 1.4; font-weight: 700; opacity: .65; }
+  #steps { list-style: none; margin: 0; padding: 2px 10px 12px; overflow-y: auto; flex: 1; overscroll-behavior: contain; }
+  #steps li { position: relative; display: grid; grid-template-columns: 24px 1fr 20px; gap: 0 8px; align-items: center; padding: 6px 8px; border-radius: 12px; font-size: 13.5px; line-height: 1.3; font-weight: 800; margin-bottom: 2px; cursor: pointer; }
+  #steps li > svg { width: 24px; height: 24px; }
+  #steps li::after { content: "?"; width: 18px; height: 18px; border-radius: 50%; background: #f1e3d3; font-size: 11.5px; font-weight: 900; text-align: center; line-height: 18px; opacity: .7; }
+  #steps li.open::after { content: "×"; }
+  #steps li.nowhy { cursor: default; } #steps li.nowhy::after { visibility: hidden; }
+  #steps li.done { opacity: .45; }
+  #steps li.done > svg { visibility: hidden; }
+  #steps li.done::before { content: "✓"; position: absolute; left: 9px; top: 50%; margin-top: -11px; width: 22px; height: 22px; border-radius: 50%; background: var(--leaf); color: #fff; font-size: 12px; font-weight: 900; text-align: center; line-height: 22px; }
+  #steps li.open.done::before { top: 17px; }
+  #steps li.missed::before { content: "–"; background: #c9bfd0; }
   #steps li.now { background: #fff; box-shadow: inset 0 0 0 2px var(--coral); }
-  #steps li.now::before { background: var(--coral); color: #fff; }
-  #steps .why { display: none; margin-top: 4px; font-weight: 600; font-size: 12.5px; opacity: .8; }
-  #steps li.now .why, #steps li.open .why { display: block; }
-  #steps .why b { color: var(--coral); }
+  #steps .why { display: none; grid-column: 1 / -1; margin-top: 5px; font-weight: 600; font-size: 12.5px; line-height: 1.45; opacity: .85; }
+  #steps li.open .why { display: block; }
+  #steps .why b { color: var(--coral); display: block; margin-top: 3px; }
   #panelX { display: none; position: absolute; right: 8px; top: 8px; }
   /* ---------- senses (right) ---------- */
   #senses { position: fixed; right: 12px; top: calc(max(10px, env(safe-area-inset-top)) + 96px); width: 220px; z-index: 4;
@@ -133,64 +135,97 @@
   .go.ghost { background: #fff; color: var(--ink); box-shadow: 0 5px 0 rgba(71,57,90,.25); }
   .go[disabled] { opacity: .45; cursor: default; }
   .langbtn { position: absolute; right: 14px; top: 14px; }
-  /* recipe book */
-  #book .card { max-width: 860px; text-align: left; padding: 20px 22px 18px; }
-  #book .head { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; padding-right: 54px; }
-  #book .head .sub { margin: 0 0 4px; }
-  .keys { font-size: 13px; font-weight: 700; opacity: .8; margin: 10px 0 4px; line-height: 1.7; }
+  body.menu .gs-mini { display: none !important; }   /* the side scoreboard would sit on the recipe book; the ⋯ menu still opens it */
+  /* recipe book: chapters that open with stars */
+  #book .card { max-width: 1010px; text-align: left; padding: 18px 20px 14px; }
+  #book .head { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; padding-right: 54px; }
+  .starbar { flex: 1; min-width: 170px; display: flex; align-items: center; gap: 9px; font-weight: 900; font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .starbar .sbar { flex: 1; height: 11px; border-radius: 11px; background: #efe1d1; overflow: hidden; max-width: 280px; }
+  .starbar .sbar i { display: block; height: 100%; background: linear-gradient(90deg, #ffcf6b, var(--gold)); border-radius: 11px; transition: width .5s ease-out; }
+  #chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px 12px; margin: 12px 0 8px; }
+  .chap { background: #fff0df; border-radius: 20px; padding: 8px 9px 9px; min-width: 0; }
+  .chap h3 { margin: 0 2px 7px; font-size: 14px; line-height: 1.2; display: flex; align-items: center; gap: 7px; min-height: 24px; }
+  .chap h3 .num { width: 22px; height: 22px; border-radius: 50%; background: var(--coral); color: #fff; font-size: 12.5px; line-height: 22px; text-align: center; flex: none; }
+  .chap h3 .tag { margin-left: auto; font-size: 12px; font-weight: 900; border-radius: 999px; padding: 3px 9px; display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; background: #fff; }
+  .chap h3 .tag svg { width: 12px; height: 12px; }
+  .chap h3 .tag.ok { background: none; opacity: .6; padding-right: 2px; }
+  .chap.locked { background: #f1e9df; } .chap.locked h3 .num { background: #b9aebd; } .chap.locked h3 > span:nth-child(2) { opacity: .6; }
+  .chap.fresh { animation: fresh 1.2s ease-out 2; }
+  @keyframes fresh { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,185,56,0); } 50% { box-shadow: 0 0 0 4px rgba(255,185,56,.85); } }
+  .chap .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .keys { font-size: 13px; font-weight: 700; opacity: .8; margin: 6px 0 2px; line-height: 1.7; }
   .keys b { display: inline-block; background: #fff; border-radius: 7px; padding: 0 7px; box-shadow: 0 2px 0 rgba(71,57,90,.25); font-size: 12px; line-height: 1.6; }
   .touchkeys { display: none; } body.touch .deskkeys { display: none; } body.touch .touchkeys { display: block; }
-  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 12px 0 6px; }
-  .rc { position: relative; border: 0; border-radius: 18px; background: #fff; padding: 10px 10px 9px; text-align: center; cursor: pointer; box-shadow: 0 4px 0 rgba(71,57,90,.2);
+  .howto { font-size: 13px; } .howto summary { cursor: pointer; font-weight: 900; color: var(--coral); padding: 4px 2px; width: fit-content; list-style: none; } .howto summary::-webkit-details-marker { display: none; }
+  .howto summary::after { content: " ▾"; } .howto[open] summary::after { content: " ▴"; }
+  .rc { position: relative; border: 0; border-radius: 15px; background: #fff; padding: 6px 4px 6px; text-align: center; cursor: pointer; box-shadow: 0 3px 0 rgba(71,57,90,.18); min-width: 0;
     transition: transform .18s cubic-bezier(.3,1.6,.5,1); touch-action: manipulation; }
   .rc:hover, .rc:focus-visible { transform: translateY(-3px) rotate(-1deg); }
-  .rc svg { width: 100%; height: 74px; display: block; }
-  .rc b { display: block; font-size: 15px; margin-top: 4px; }
-  .rc .meta { display: block; font-size: 11.5px; font-weight: 700; opacity: .6; margin-top: 1px; }
-  .rc .st { display: block; color: #e3d3c0; font-size: 17px; letter-spacing: 2px; margin-top: 2px; }
+  .rc svg { width: 100%; height: 54px; display: block; }
+  .rc b { display: block; font-size: 13px; line-height: 1.2; margin-top: 3px; min-height: 2.4em; display: flex; align-items: center; justify-content: center; }
+  .rc .st { display: block; color: #e3d3c0; font-size: 15px; letter-spacing: 1px; line-height: 1.1; }
   .rc .st .on { color: var(--gold); }
-  .rc.locked { cursor: default; background: #f4ebe1; }
-  .rc.locked svg { filter: grayscale(1) opacity(.35); }
-  .rc .lock { position: absolute; left: 0; right: 0; top: 34px; font-size: 12.5px; font-weight: 900; }
-  .rc .ribbon { position: absolute; right: -6px; top: 8px; background: var(--gold); color: #fff; font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 8px 0 0 8px; box-shadow: 0 2px 0 rgba(71,57,90,.2); }
-  #totalStars { font-weight: 900; font-size: 14px; }
-  .bookfoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.5px; font-weight: 700; opacity: .9; }
-  /* recipe detail */
-  #detail .card { max-width: 640px; text-align: left; }
-  #detail h2 { margin: 0 0 2px; font-size: 26px; color: var(--coral); }
-  #detail .intro { margin: 4px 0 10px; font-weight: 700; opacity: .8; font-size: 14px; line-height: 1.45; }
-  .cols { display: grid; grid-template-columns: 200px 1fr; gap: 16px; }
-  .cols h4 { margin: 0 0 5px; font-size: 13px; opacity: .6; }
-  .cols ul, .cols ol { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.5; font-weight: 600; }
-  .cols ol li { margin-bottom: 4px; }
-  .cols ol small { display: block; opacity: .7; font-weight: 600; }
-  .btnrow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+  .rc.locked { cursor: default; background: #f8f1e8; box-shadow: 0 3px 0 rgba(71,57,90,.08); }
+  .rc.locked svg { filter: grayscale(1) opacity(.3); } .rc.locked b { opacity: .5; } .rc.locked .st { opacity: .5; }
+  .rc.course { background: linear-gradient(160deg, #fff8dd, #ffe9a8); }
+  .rc .ribbon { position: absolute; right: -4px; top: 5px; background: var(--coral); color: #fff; font-size: 10.5px; font-weight: 900; padding: 2px 7px; border-radius: 8px 0 0 8px; box-shadow: 0 2px 0 rgba(71,57,90,.2); }
+  .rc .dot { position: absolute; left: 6px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--leaf); box-shadow: 0 0 0 2px #fff; }
+  /* recipe card: numbers and icons first, the reasons behind "why?" */
+  #detail .card { max-width: 560px; text-align: left; padding: 18px 20px 16px; }
+  .dtop { display: flex; gap: 12px; align-items: center; padding-right: 46px; }
+  .dtop svg { width: 112px; height: 66px; flex: none; }
+  #detail h2 { margin: 0; font-size: 24px; color: var(--coral); line-height: 1.15; }
+  .dmeta { font-size: 12.5px; font-weight: 800; margin-top: 4px; display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: center; }
+  .dmeta span { opacity: .65; } .dmeta .st { color: #e3d3c0; letter-spacing: 1px; font-size: 16px; opacity: 1; line-height: 1; } .dmeta .st .on { color: var(--gold); }
+  .chips { display: flex; gap: 7px; flex-wrap: wrap; margin: 12px 0 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; background: #fff; border-radius: 12px; padding: 5px 11px 5px 7px; font-weight: 900; font-size: 14px; box-shadow: 0 2px 0 rgba(71,57,90,.14); white-space: nowrap; }
+  .chip svg { width: 22px; height: 22px; flex: none; }
+  .keyline { margin: 0 0 9px; padding: 8px 12px; background: #fff1c9; border-radius: 12px; font-weight: 800; font-size: 14px; line-height: 1.4; }
+  .strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; counter-reset: s; }
+  .strip li { counter-increment: s; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; line-height: 1.25; background: #fff; border-radius: 11px; padding: 5px 8px 5px 6px; min-width: 0; }
+  .strip li::before { content: counter(s); flex: none; width: 19px; height: 19px; border-radius: 50%; background: #f1e3d3; font-size: 11.5px; font-weight: 900; text-align: center; line-height: 19px; }
+  .strip svg { width: 20px; height: 20px; flex: none; }
+  .strip.course { grid-template-columns: repeat(3, 1fr); } .strip.course li { flex-direction: column; text-align: center; padding: 6px 4px; } .strip.course li::before { display: none; } .strip.course svg { width: 100%; height: 48px; }
+  .ing { font-size: 12.5px; font-weight: 700; opacity: .7; margin: 9px 2px 0; line-height: 1.4; }
+  .whybtn { border: 0; background: none; padding: 7px 2px 3px; font-weight: 900; font-size: 13px; color: var(--coral); cursor: pointer; touch-action: manipulation; }
+  .whybtn::after { content: " ▾"; } .whybtn[aria-expanded="true"]::after { content: " ▴"; }
+  .whybox { font-size: 13px; line-height: 1.5; font-weight: 600; background: #fff; border-radius: 12px; padding: 9px 13px; margin-top: 3px; }
+  .whybox p { margin: 0; } .whybox ol { margin: 6px 0 0; padding-left: 20px; } .whybox li { margin-bottom: 4px; } .whybox small { display: block; opacity: .7; }
+  .whybox ul { margin: 6px 0 0; padding-left: 18px; }
+  .btnrow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
   .btnrow .note { font-size: 12px; font-weight: 700; opacity: .65; flex-basis: 100%; }
   /* grade card */
   #grade { justify-content: flex-end; background: linear-gradient(90deg, rgba(0,0,0,0) 30%, rgba(71,57,90,.3)); }
-  #grade .card { max-width: 430px; margin: auto 2vw auto auto; text-align: left; padding: 18px 20px 16px; }
-  #gTitle { font-size: 13px; font-weight: 800; opacity: .6; }
-  #gDish { font-size: 24px; font-weight: 900; margin: 0; color: var(--coral); }
-  .gtop { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
-  .stars { font-size: 34px; letter-spacing: 4px; color: #e8d9c8; white-space: nowrap; }
+  #grade .card { max-width: 400px; margin: auto 2vw auto auto; text-align: left; padding: 16px 18px 14px; }
+  #gTitle { font-size: 12.5px; font-weight: 800; opacity: .6; }
+  #gDish { font-size: 22px; font-weight: 900; margin: 0; color: var(--coral); line-height: 1.15; }
+  .gtop { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+  .stars { font-size: 32px; letter-spacing: 3px; color: #e8d9c8; white-space: nowrap; line-height: 1.1; }
   .stars span { display: inline-block; }
   .stars .on { color: var(--gold); animation: starpop .5s cubic-bezier(.3,1.8,.5,1) both; }
   @keyframes starpop { 0% { transform: scale(0) rotate(-40deg); } 100% { transform: scale(1) rotate(0); } }
-  #gScore { font-size: 34px; font-weight: 900; color: var(--gold); text-shadow: 0 3px 0 #f7d9a0; font-variant-numeric: tabular-nums; line-height: 1; }
-  #gScore small { font-size: 13px; color: var(--ink); text-shadow: none; opacity: .6; }
-  #gSay { margin: 8px 0 8px; padding: 9px 12px; background: #fff; border-radius: 14px; font-weight: 800; font-size: 14px; line-height: 1.4; }
-  #gRows { display: grid; gap: 5px; }
-  .cr { display: grid; grid-template-columns: 92px 1fr 34px; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; }
+  #gScore { font-size: 32px; font-weight: 900; color: var(--gold); text-shadow: 0 3px 0 #f7d9a0; font-variant-numeric: tabular-nums; line-height: 1; }
+  #gScore small { font-size: 12px; color: var(--ink); text-shadow: none; opacity: .6; }
+  #gSay { margin: 8px 0 8px; padding: 8px 12px; background: #fff; border-radius: 14px; font-weight: 800; font-size: 14px; line-height: 1.35; }
+  #gCourse { display: none; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  #gCourse.on { display: grid; }
+  #gCourse div { background: #fff; border-radius: 12px; padding: 4px 4px 5px; text-align: center; font-size: 11.5px; font-weight: 800; line-height: 1.2; }
+  #gCourse svg { width: 100%; height: 34px; display: block; } #gCourse .st { color: #e3d3c0; font-size: 13px; letter-spacing: 1px; display: block; } #gCourse .st .on { color: var(--gold); }
+  #gCourse .cur { box-shadow: 0 0 0 2px var(--coral); } #gCourse .todo { opacity: .45; }
+  #gRows { display: grid; gap: 4px; }
+  .cr { display: grid; grid-template-columns: 22px 58px 1fr 28px; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; }
+  .cr svg { width: 20px; height: 20px; }
   .cr .bar { height: 10px; border-radius: 10px; background: #efe1d1; overflow: hidden; }
   .cr .bar i { display: block; height: 100%; border-radius: 10px; background: var(--leaf); transform-origin: left; animation: grow .7s ease-out both; }
   .cr .bar i.mid { background: var(--gold); } .cr .bar i.low { background: var(--red); }
   .cr .n { text-align: right; font-variant-numeric: tabular-nums; opacity: .7; }
-  .cr .note { grid-column: 1 / -1; font-size: 12px; font-weight: 600; opacity: .78; margin: -2px 0 3px; }
+  .cr .note { display: none; grid-column: 2 / -1; font-size: 12px; font-weight: 600; opacity: .78; margin: -2px 0 3px; line-height: 1.35; }
+  #grade.why .cr .note { display: block; }
   @keyframes grow { from { transform: scaleX(0); } }
-  #gTips { margin: 10px 0 0; padding: 9px 12px; border-radius: 14px; background: #fff1c9; font-size: 12.5px; font-weight: 700; line-height: 1.45; }
-  #gTips b { display: block; font-size: 12px; opacity: .7; }
-  #gTips p { margin: 3px 0 0; }
-  #grade .btnrow { margin-top: 12px; }
+  #gTips { margin: 9px 0 0; padding: 8px 12px; border-radius: 14px; background: #fff1c9; font-size: 13px; font-weight: 800; line-height: 1.4; }
+  #gTips p { margin: 0; } #gTips p + p { margin-top: 3px; } #gTips .small { font-size: 12px; opacity: .8; }
+  #grade .btnrow { margin-top: 10px; }
+  #grade.mid .gs-end { display: none; }
   #fallback { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 30px; }
   /* ---------- small screens ---------- */
   @media (max-width: 1000px), (max-height: 620px) {
@@ -211,11 +246,15 @@
     #meter { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 76px); }
     .pill { font-size: 13px; padding: 5px 11px; } .rbtn { height: 34px; min-width: 34px; font-size: 13px; padding: 0 9px; }
     #banner { font-size: 12.5px; padding: 5px 12px; top: calc(max(8px, env(safe-area-inset-top)) + 42px); }
-    .logo { font-size: 30px; } #grid { grid-template-columns: repeat(5, 1fr); gap: 8px; } .rc svg { height: 50px; } .rc b { font-size: 13px; } .keys { display: none !important; }
-    #grade .card { padding: 12px 14px; } #gSay { margin: 5px 0; } .stars { font-size: 26px; } #gScore { font-size: 26px; }
+    .logo { font-size: 26px; } #book .card { padding: 10px 14px 8px; } #chapters { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 7px 9px; margin: 7px 0 4px; } .chap { padding: 5px 7px 7px; } .chap h3 { margin-bottom: 4px; }
+    .rc svg { height: 34px; } .rc b { font-size: 12px; min-height: 1.3em; } .howto { display: none; }
+    #detail .card { max-width: 680px; padding: 12px 16px; } .dtop svg { width: 80px; height: 47px; } #detail h2 { font-size: 20px; } .chips { margin: 7px 0 6px; } .strip { grid-template-columns: 1fr 1fr 1fr; } .btnrow { margin-top: 9px; }
+    #grade .card { padding: 10px 14px; max-width: 460px; } #gSay { margin: 5px 0; padding: 5px 10px; font-size: 13px; } .stars { font-size: 24px; } #gScore { font-size: 24px; } #gRows { grid-template-columns: 1fr 1fr; gap: 3px 12px; } #gTips { margin-top: 5px; padding: 5px 10px; } #grade .btnrow { margin-top: 6px; }
+    .go { font-size: 15px; padding: 10px 18px; }
   }
   @media (max-width: 560px) {
-    .cols { grid-template-columns: 1fr; } #hud .hideS { display: none; } .logo { font-size: 32px; }
+    #hud .hideS { display: none; } .logo { font-size: 30px; } #book .card { padding: 14px 12px 12px; } .overlay { padding: 8px; } .chap .grid { gap: 6px; }
+    #detail .card { padding: 16px 14px 14px; } .strip { grid-template-columns: 1fr; } .dtop svg { width: 92px; height: 54px; } #detail h2 { font-size: 21px; }
     #grade { justify-content: center; } #grade .card { margin: auto; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -239,7 +278,7 @@
 <aside id="panel" aria-label="recipe">
   <button class="rbtn" id="panelX" aria-label="close">&times;</button>
   <h2><span id="pName"></span><span class="mode" id="pMode"></span></h2>
-  <ul id="ingr"></ul>
+  <p id="ingr"></p>
   <ol id="steps"></ol>
 </aside>
 <div id="senses"><h3 data-i="senses"></h3><div id="gauges"></div><div id="nose"></div></div>
@@ -263,24 +302,26 @@
     <button class="rbtn langbtn" id="langTitle" aria-label="中文 / English">EN</button>
     <div class="head">
       <div class="logo" data-i="logo"></div>
-      <div class="sub" data-i="sub"></div>
+      <div class="starbar"><span id="totalStars"></span><div class="sbar"><i id="starFill"></i></div></div>
     </div>
-    <div class="keys deskkeys" data-i="keysDesk"></div>
-    <div class="keys touchkeys" data-i="keysTouch"></div>
-    <div id="grid"></div>
-    <div class="bookfoot"><span id="totalStars"></span><span data-i="unlockHint"></span></div>
+    <div id="chapters"></div>
+    <details class="howto"><summary data-i="howTo"></summary>
+      <div class="keys deskkeys" data-i="keysDesk"></div>
+      <div class="keys touchkeys" data-i="keysTouch"></div>
+    </details>
     <div data-daily></div>
   </div>
 </div>
 <div class="overlay" id="detail">
   <div class="card">
     <button class="rbtn langbtn" id="detailX" aria-label="back">&times;</button>
-    <h2 id="dName"></h2>
-    <p class="intro" id="dIntro"></p>
-    <div class="cols">
-      <div><h4 data-i="ingredients"></h4><ul id="dIngr"></ul></div>
-      <div><h4 data-i="method"></h4><ol id="dSteps"></ol></div>
-    </div>
+    <div class="dtop"><svg id="dPic" viewBox="0 0 120 70" aria-hidden="true"></svg><div><h2 id="dName"></h2><div class="dmeta" id="dMeta"></div></div></div>
+    <div class="chips" id="dNums"></div>
+    <p class="keyline" id="dKey"></p>
+    <ol class="strip" id="dStrip"></ol>
+    <p class="ing" id="dIng"></p>
+    <button class="whybtn" id="dWhyBtn" type="button" aria-expanded="false" aria-controls="dWhy"></button>
+    <div class="whybox" id="dWhy" hidden></div>
     <div class="btnrow">
       <button class="go" id="cookGuided" data-i="cookGuided"></button>
       <button class="go alt" id="cookChef" data-i="cookChef"></button>
@@ -305,9 +346,11 @@
       <div><div id="gTitle"></div><h2 id="gDish"></h2></div>
       <div style="text-align:right"><div class="stars" id="gStars"></div><div id="gScore"></div></div>
     </div>
+    <div id="gCourse"></div>
     <div id="gSay"></div>
     <div id="gRows"></div>
     <div id="gTips"></div>
+    <button class="whybtn" id="gWhyBtn" type="button" aria-expanded="false"></button>
     <div class="btnrow">
       <button class="go" id="again" data-i="again"></button>
       <button class="go ghost" id="gBook" data-i="toBook"></button>
@@ -317,7 +360,14 @@
 <div id="fallback"><p>This little game needs WebGL 2. Try a recent Chrome, Edge, Firefox or Safari.<br>這個小遊戲需要支援 WebGL 2 的瀏覽器。</p></div>
 <script type="module">
 // Egg Kitchen: a small, silly cooking game that teaches real egg dishes. Plain WebGL2 and Web Audio, no libraries, no assets.
-'use strict';
+// This file is the page: drawing, sound, buttons, the recipe book. The cooking itself (models, steps, grading, progress rules)
+// is in kitchen.js and dishes-*.js, which node can import and test.
+import { T, L, clamp, sat, lerp, mix3, P, P_BOWL, P_PAN, P_POT, ACT, setFx, newKitchen, browned, yolkOf, yolkCol, waterCol, kindOf, CRACK_OK,
+  press as kPress, release as kRelease, tick as kTick, markSteps, curStep as kCurStep, hintOf, gradeOf, courseResult, botStep,
+  CHAPTERS, COURSE_ID, COURSE_DISHES, COURSE_NEED, DISH_IDS, MAX_STARS, needOf, newProgress, cleanProgress, migrateOld, starsOf as pStars, totalStars as pTotal, isOpen, recordResult } from './kitchen.js';
+import { CLASSIC } from './dishes-classic.js';
+import { NEW } from './dishes-new.js';
+import { loadSave, writeSave } from '../shared/save.js';
 const $ = s => document.querySelector(s);
 const canvas = $('#c');
 const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -333,15 +383,17 @@ if (COARSE) document.body.classList.add('touch');
 const WORDS = {
   zh: {
     logo: '蛋蛋<span>小廚房</span>', sub: '一個有點傻、但真的會教你煮蛋的小遊戲。選一道菜開始吧！',
-    keysDesk: '<b>點</b>按鈕或廚房裡的東西 · 長按 = 倒、打、攪 · <b>1–7</b> 動作 · <b>空白鍵</b> 下一步提示的動作 · <b>↑ ↓</b> 火力 · <b>F</b> 快轉 · <b>P</b> 暫停 · <b>M</b> 聲音',
+    keysDesk: '<b>點</b>按鈕或廚房裡的東西 · 長按 = 倒、打、攪 · <b>1–9</b> 動作 · <b>空白鍵</b> 下一步提示的動作 · <b>↑ ↓</b> 火力 · <b>F</b> 快轉 · <b>P</b> 暫停 · <b>M</b> 聲音',
     keysTouch: '點按鈕或廚房裡的東西 · 長按 = 倒、打、攪 · 右下角轉火力 · ⏩ 快轉',
     clock: '廚房時間', timerEgg: '計時', heat: '火力', senses: '廚師的感覺', ingredients: '材料', method: '做法',
-    cookGuided: '跟著做（有提示）', cookChef: '主廚模式 ×1.2', chefLocked: '先跟著做完一次（拿到 1 顆星）就能用主廚模式：沒有提示、沒有儀表，分數 ×1.2。',
-    chefNote: '主廚模式：不亮提示、不顯示儀表和目標，全靠你自己看、聽、聞。分數 ×1.2。',
+    cookGuided: '開始煮', cookChef: '主廚 ×1.2', chefLocked: '先拿到 1★ 就能用主廚模式（沒有提示，分數 ×1.2）',
+    chefNote: '主廚模式：沒有提示和儀表，分數 ×1.2',
+    why: '為什麼？', howTo: '怎麼玩？', nextDish: '下一道 →', perfect: '完美！試試主廚模式（×1.2）', perfectChef: '完美！', chefStart: '主廚模式：沒有提示', guidedStart: '跟著發光的按鈕做',
+    courseNote: '主廚模式：沒有提示，分數 ×1.2', courseLocked: '三道菜都拿過 ★ 才能用主廚模式', noseNoSteam: '水不滾了，沒有蒸氣',
     guided: '教學', chef: '主廚', paused: '休息一下', resume: '繼續', restart: '重新開始', toBook: '食譜書', again: '再煮一次',
-    unlockHint: '拿星星解鎖新食譜', totalStars: '★ {n} 顆星', needStars: '需要 {n} ★', special: '今日特餐', best: '最佳 {s}',
+    needStars: '要先拿到 ★ {n}', special: '今日特餐', best: '最佳 {s}',
     off: '關', low: '小火', mid: '中火', high: '大火', ff: '⏩ 快轉', ffOn: '⏩ ×{n}', recipeBtn: '食譜', stepOf: '步驟 {a}/{b}',
-    allDone: '全部完成！盛盤上菜吧', judge: '{name} 評分', score: '分', nextTime: '下次可以這樣', burntOut: '燒焦了！', smokeAlarm: '冒黑煙了！快關火！',
+    allDone: '全部完成！盛盤上菜吧', judge: '{name} 評分', score: '分', nextTime: '下次', burntOut: '燒焦了！', smokeAlarm: '冒黑煙了！快關火！',
     crackHold: '按住蓄力，放開敲蛋', crackSoft: '太輕了，再敲一次', crackOk: '漂亮！一刀兩斷', crackHard: '太用力！蛋殼掉進去了',
     crackMeter: '力道', fishHint: '用大一點的蛋殼去撈，最好撈', shellLeft: '碗裡還有 {n} 片蛋殼',
     pT: '鍋溫', wT: '水溫', under: '底部', whites: '蛋白', yolk: '蛋黃', set: '凝固', egg: '蛋', tomato: '番茄', sauce: '醬汁', honey: '蜂窩風險',
@@ -352,19 +404,21 @@ const WORDS = {
     crit_done: '熟度', crit_colour: '色澤', crit_texture: '口感', crit_season: '調味', crit_clean: '乾淨', crit_method: '步驟', crit_marble: '花紋',
     s3: '{s}太好吃了，再來一盤！', s3b: '這是餐廳等級！我要跟大家說！', s2: '好吃！差一點點就完美了。', s1: '嗯……可以吃。再練習一下吧。',
     s0burnt: '咳咳！這是……木炭嗎？', s0raw: '它……還在抖耶？蛋是生的啦！', s0: '呃，我先喝口水。',
-    newBest: '新紀錄！', unlocked: '解鎖新食譜：{r}！', points: '{n} 分', chefBonus: '主廚模式 ×1.2',
+    newBest: '新紀錄！', unlocked: '解鎖：{r}', points: '{n} 分', chefBonus: '主廚模式 ×1.2',
     ruinedBurnt: '燒焦了', ruinedRaw: '沒熟',
     soakQ: '要泡多久？', taste: '試吃中…',
   },
   en: {
     logo: 'EGG <span>KITCHEN</span>', sub: 'A slightly silly little game that really teaches you to cook eggs. Pick a dish to start!',
-    keysDesk: '<b>Click</b> the buttons or things in the kitchen · hold = pour, beat, stir · <b>1–7</b> actions · <b>Space</b> the hinted action · <b>↑ ↓</b> heat · <b>F</b> fast-forward · <b>P</b> pause · <b>M</b> sound',
+    keysDesk: '<b>Click</b> the buttons or things in the kitchen · hold = pour, beat, stir · <b>1–9</b> actions · <b>Space</b> the hinted action · <b>↑ ↓</b> heat · <b>F</b> fast-forward · <b>P</b> pause · <b>M</b> sound',
     keysTouch: 'Tap the buttons or things in the kitchen · hold = pour, beat, stir · turn the heat at the bottom right · ⏩ fast-forward',
     clock: 'Kitchen time', timerEgg: 'Timer', heat: 'Heat', senses: 'Cook’s senses', ingredients: 'Ingredients', method: 'Method',
-    cookGuided: 'Cook it (guided)', cookChef: 'Chef mode ×1.2', chefLocked: 'Finish it once guided (1 star) to unlock chef mode: no hints, no gauges, score ×1.2.',
-    chefNote: 'Chef mode: no highlighted steps, no gauges or targets. Just your eyes, ears and nose. Score ×1.2.',
+    cookGuided: 'Cook', cookChef: 'Chef ×1.2', chefLocked: 'Earn 1★ here to open chef mode (no hints, score ×1.2)',
+    chefNote: 'Chef mode: no hints, no gauges, score ×1.2',
+    why: 'Why?', howTo: 'How to play', nextDish: 'Next dish →', perfect: 'Perfect! Try chef mode (×1.2)', perfectChef: 'Perfect!', chefStart: 'Chef mode: no hints', guidedStart: 'Follow the glowing button',
+    courseNote: 'Chef mode: no hints, score ×1.2', courseLocked: 'Chef mode opens once all three dishes have a ★', noseNoSteam: 'The water stopped bubbling: no steam',
     guided: 'guided', chef: 'chef', paused: 'Taking a break', resume: 'Resume', restart: 'Start over', toBook: 'Recipe book', again: 'Cook again',
-    unlockHint: 'Earn stars to unlock new recipes', totalStars: '★ {n} stars', needStars: 'needs {n} ★', special: 'Today’s special', best: 'best {s}',
+    needStars: 'needs ★ {n}', special: 'Today’s special', best: 'best {s}',
     off: 'Off', low: 'Low', mid: 'Medium', high: 'High', ff: '⏩ Fast', ffOn: '⏩ ×{n}', recipeBtn: 'Recipe', stepOf: 'Step {a}/{b}',
     allDone: 'All done! Plate it up', judge: '{name} says', score: 'pts', nextTime: 'Next time', burntOut: 'Burnt!', smokeAlarm: 'Black smoke! Heat off, quick!',
     crackHold: 'Hold to wind up, let go to crack', crackSoft: 'Too gentle, tap again', crackOk: 'Clean crack!', crackHard: 'Too hard! Shell fell in',
@@ -377,7 +431,7 @@ const WORDS = {
     crit_done: 'Doneness', crit_colour: 'Colour', crit_texture: 'Texture', crit_season: 'Seasoning', crit_clean: 'Clean', crit_method: 'Method', crit_marble: 'Marbling',
     s3: '{s} Delicious, I’d like another!', s3b: 'Restaurant level! I’m telling everyone!', s2: 'Tasty! Just a smidge from perfect.', s1: 'Mm… edible. Let’s practise a bit more.',
     s0burnt: '*cough cough* Is this… charcoal?', s0raw: 'Is it… still wobbling? It’s raw!', s0: 'Er… I’ll just have some water.',
-    newBest: 'New best!', unlocked: 'New recipe unlocked: {r}!', points: '{n} pts', chefBonus: 'chef mode ×1.2',
+    newBest: 'New best!', unlocked: 'Unlocked: {r}', points: '{n} pts', chefBonus: 'chef mode ×1.2',
     ruinedBurnt: 'burnt', ruinedRaw: 'raw',
     soakQ: 'Soak for how long?', taste: 'Tasting…',
   },
@@ -391,15 +445,8 @@ function initialLang() {
 }
 let lang = initialLang();
 const tr = (k, v = {}) => (WORDS[lang][k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
-/** A { zh, en } pair (or a plain string) in the current language, with {placeholders}. */
-const L = (o, v = {}) => (o == null ? '' : typeof o === 'string' ? o : (o[lang] ?? o.en)).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
-const T = (zh, en) => ({ zh, en });
+// (T and L, the { zh, en } pair and its reader, come from kitchen.js; setFx below tells it which language is on)
 
-// ---------- small math ----------
-const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const sat = v => clamp(v, 0, 1);
-const lerp = (a, b, t) => a + (b - a) * t;
-const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 const TAU = Math.PI * 2;
 const damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt);
 const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
@@ -677,13 +724,6 @@ const C = {
 };
 const S0 = [-1, 0, 0], S1 = [-2, 0, 0], S2 = [-3, 0, 0], S3 = [-4, 0, 0];   // live colour slots
 
-// ---------- layout of the kitchen (world units ≈ 10 cm) ----------
-const P = {
-  mascot: [-7.9, 0, 0.9], plate: [-5.5, 0, 1.3], board: [-2.6, 0, 1.0], bowl: [-0.15, 0, 1.25],
-  burner: [3.1, 0.41, 0.45], burner2: [5.8, 0.41, 0.45], ice: [5.8, 0.36, 0.45],
-  carton: [-3.4, 0, -1.9],
-  salt: [-0.2, 0, -2.2], sugar: [0.55, 0, -2.25], oil: [-0.95, 0, -2.3], soy: [6.1, 0, -2.25], tea: [7.0, 0, -2.3], jug: [8.0, 0, -1.0], spice: [4.9, 0, -2.3],
-};
 
 // ---------- models ----------
 const meshes = {};
@@ -867,6 +907,46 @@ function buildModels() {
   // the wall clock: face and two hands
   meshes.clock = new Geo().cyl(0, 0, 0, 0.12, 1.0, 1.0, 20, C.clockRim).cyl(0, 0, 0.12, 0.16, 0.86, 0.86, 20, C.white).rotX().mesh();
   meshes.hand = new Geo().box(-0.045, -0.08, -0.03, 0.045, 0.7, 0.03, C.ink).mesh();
+  // ---- the newer dishes ----
+  meshes.butterDish = new Geo().lathe(0, 0, 0, [[0, 0], [0.55, 0], [0.7, 0.07], [0.55, 0.1], [0, 0.1]], 12, C.plate).mesh();
+  meshes.butter = new Geo().rbox(-0.3, 0, -0.18, 0.3, 0.26, 0.18, 0.04, [1.0, 0.86, 0.42], [1.0, 0.92, 0.55]).mesh();
+  // the square tamagoyaki pan: floor x ±1.2, z ±0.95, the handle toward +x like the round pan
+  meshes.sqpan = new Geo().box(-1.3, 0, -1.05, 1.3, 0.06, 1.05, C.iron, C.iron2)
+    .box(-1.3, 0.06, -1.05, 1.3, 0.34, -0.97, C.iron).box(-1.3, 0.06, 0.97, 1.3, 0.34, 1.05, C.iron).box(-1.3, 0.06, -1.05, -1.22, 0.34, 1.05, C.iron).box(1.22, 0.06, -1.05, 1.3, 0.34, 1.05, C.iron)
+    .box(1.3, 0.14, -0.1, 2.8, 0.26, 0.1, C.iron).rbox(2.3, 0.08, -0.15, 3.7, 0.32, 0.15, 0.04, C.wood2).mesh();
+  meshes.sheet = new Geo().box(-1, 0, -1, 1, 0.05, 1, S0).mesh();
+  meshes.tamago = new Geo().rbox(-0.3, 0, -0.85, 0.3, 0.5, 0.85, 0.09, S0).mesh();
+  { const q = new Geo().rbox(-0.2, 0, -0.42, 0.2, 0.55, 0.42, 0.07, S0);        // one slice: the rings show on the cut face
+    for (const [z0, y0, z1, y1] of [[-0.3, 0.42, 0.3, 0.46], [-0.3, 0.09, 0.3, 0.13], [-0.3, 0.09, -0.26, 0.46], [0.26, 0.2, 0.3, 0.46], [-0.14, 0.2, 0.3, 0.24], [-0.14, 0.2, -0.1, 0.35], [-0.14, 0.31, 0.12, 0.35]])
+      q.box(0.2, y0, z0, 0.212, y1, z1, S1);
+    meshes.tslice = q.mesh(); }
+  meshes.roll = new Geo().ball(0, 0.26, 0, 1.05, 0.27, 0.42, S0, { hi: true, jit: 0.03, cj: 0.02 }).mesh();
+  { const q = new Geo(); seedR = 21;                                                  // a poached egg: a soft, slightly lumpy white
+    q.ball(0, 0.16, 0, 0.62, 0.3, 0.55, S0, { hi: true, jit: 0.12, cj: 0.02, ymin: -0.5 }).ball(0.42, 0.08, 0.2, 0.3, 0.14, 0.26, S0, { jit: 0.2, cj: 0.02 }).ball(-0.4, 0.07, -0.18, 0.28, 0.12, 0.3, S0, { jit: 0.2, cj: 0.02 });
+    meshes.poach = q.mesh(); }
+  meshes.towel = new Geo().box(-0.9, 0, -0.7, 0.9, 0.05, 0.7, [1, 1, 1]).box(-0.9, 0.05, -0.45, 0.9, 0.056, -0.3, [0.72, 0.88, 0.98]).box(-0.9, 0.05, 0.3, 0.9, 0.056, 0.45, [0.72, 0.88, 0.98]).mesh();
+  meshes.vinegar = new Geo().cyl(0, 0, 0, 1.0, 0.28, 0.28, 10, [0.96, 0.97, 0.84]).cyl(0, 0, 1.0, 1.35, 0.28, 0.09, 10, [0.96, 0.97, 0.84]).cyl(0, 0, 1.35, 1.52, 0.11, 0.11, 8, C.saltCap).cyl(0, 0, 0.3, 0.7, 0.285, 0.285, 10, [0.62, 0.84, 1.0], 0, false).mesh();
+  meshes.sesame = new Geo().cyl(0, 0, 0, 0.8, 0.24, 0.24, 10, [0.72, 0.46, 0.18]).cyl(0, 0, 0.8, 1.1, 0.24, 0.08, 10, [0.72, 0.46, 0.18]).cyl(0, 0, 1.1, 1.26, 0.1, 0.1, 8, C.gold).cyl(0, 0, 0.25, 0.55, 0.245, 0.245, 10, [1.0, 0.92, 0.7], 0, false).mesh();
+  { const q = new Geo(); seedR = 31;                                                  // a mound of rice: a low dome of grains (slot 0) with bits of egg (slot 1)
+    q.ball(0, 0, 0, 1.0, 0.5, 1.0, S0, { hi: true, jit: 0.1, cj: 0.03, ymin: 0 });
+    for (let k = 0; k < 46; k++) { const a = R() * TAU, r = Math.sqrt(R()) * 0.95, h = Math.sqrt(Math.max(0, 1 - r * r)) * 0.5, yaw = R() * TAU, egg = k % 4 === 0;
+      const x = Math.cos(a) * r, z = Math.sin(a) * r, l = egg ? 0.13 : 0.1, w = egg ? 0.1 : 0.035, ca = Math.cos(yaw), sa = Math.sin(yaw);
+      q.quad([x - ca * l - sa * w, h + 0.03, z - sa * l + ca * w], [x + ca * l - sa * w, h + 0.05, z + sa * l + ca * w], [x + ca * l + sa * w, h + 0.05, z + sa * l - ca * w], [x - ca * l + sa * w, h + 0.03, z - sa * l - ca * w], egg ? S1 : S2); }
+    meshes.rice = q.mesh(); }
+  { const q = new Geo(); seedR = 41;                                                  // chopped dried radish: a scatter of little dice
+    for (let k = 0; k < 26; k++) { const a = R() * TAU, r = Math.sqrt(R()) * 0.8, x = Math.cos(a) * r, z = Math.sin(a) * r, s = 0.07 + R() * 0.05; q.box(x - s, 0, z - s, x + s, s * 1.3, z + s, k % 3 ? S0 : S1); }
+    meshes.radish = q.mesh(); }
+  { const q = new Geo(), N = 24, rw = a => 1.0 + 0.05 * Math.sin(3 * a + 1) + 0.04 * Math.sin(5 * a);   // a thick round omelette: top (slot 0), rim (1), underside (2)
+    for (let k = 0; k < N; k++) { const a = k / N * TAU, b = (k + 1) / N * TAU, ra = rw(a), rb = rw(b);
+      const P3 = (t, r, y) => [Math.cos(t) * r, y, Math.sin(t) * r];
+      q.tri([0, 0.3, 0], P3(a, ra * 0.86, 0.27), P3(b, rb * 0.86, 0.27), S0); q.quad(P3(a, ra * 0.86, 0.27), P3(a, ra, 0.14), P3(b, rb, 0.14), P3(b, rb * 0.86, 0.27), S1);
+      q.quad(P3(a, ra, 0.14), P3(a, ra * 0.9, 0), P3(b, rb * 0.9, 0), P3(b, rb, 0.14), S1); q.tri([0, 0, 0], P3(b, rb * 0.9, 0), P3(a, ra * 0.9, 0), S2); }
+    meshes.cake = q.mesh(); }
+  { const q = new Geo(); seedR = 51;                                                  // egg ribbons floating on soup: thin wavy strips
+    for (let k = 0; k < 16; k++) { const a0 = R() * TAU, r = 0.25 + R() * 0.7, len = 0.5 + R() * 0.7, w = 0.05 + R() * 0.05;
+      for (let i = 0; i < 5; i++) { const t0 = a0 + len * i / 5, t1 = a0 + len * (i + 1) / 5, r0 = r + Math.sin(i * 1.7 + k) * 0.06, r1 = r + Math.sin((i + 1) * 1.7 + k) * 0.06;
+        q.quad([Math.cos(t0) * (r0 - w), 0, Math.sin(t0) * (r0 - w)], [Math.cos(t0) * (r0 + w), 0.012, Math.sin(t0) * (r0 + w)], [Math.cos(t1) * (r1 + w), 0.012, Math.sin(t1) * (r1 + w)], [Math.cos(t1) * (r1 - w), 0, Math.sin(t1) * (r1 - w)], S0); } }
+    meshes.ribbons = q.mesh(); }
 }
 buildModels();
 
@@ -934,8 +1014,7 @@ function burst(x, y, z, n, col, speed = 2, kind = 4, size = 0.14) {
 
 // ---------- sound (all synthesised) ----------
 let ac = null, master = null, muted = false, noiseBuf = null;
-try { muted = localStorage.getItem('eggkitchen.mute') === '1'; } catch { }
-$('#mute').classList.toggle('off', muted);
+// (the saved sound setting is applied once the progress is loaded, further down)
 const loops = {};
 function audio() {
   if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
@@ -990,7 +1069,7 @@ const sfx = {
 };
 function toggleMute() {
   audio(); muted = !muted; $('#mute').classList.toggle('off', muted);
-  try { localStorage.setItem('eggkitchen.mute', muted ? '1' : '0'); } catch { }
+  prog.mute = muted; saveProg();
   if (master) master.gain.value = muted ? 0 : 0.5;
 }
 
@@ -1029,169 +1108,35 @@ const ICON = {
   plate: '<ellipse cx="12" cy="15" rx="10" ry="5" fill="#fff" stroke="#47395a" stroke-width="1.5"/><ellipse cx="12" cy="14.5" rx="6" ry="2.6" fill="none" stroke="#80bdff" stroke-width="1.4"/><path d="M8 7c1-3 3 1 4-2s3 1 4-2" fill="none" stroke="#ff7a59" stroke-width="1.6" stroke-linecap="round"/>',
   x: '<path d="M6 6l12 12M18 6 6 18" stroke="#47395a" stroke-width="2.6" stroke-linecap="round"/>',
 };
+Object.assign(ICON, {
+  flame: '<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-3 1-6 1-9z" fill="#ff7a59" stroke="#47395a" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 13c2 2 3 3 3 5a3 3 0 0 1-6 0c0-2 2-3 3-5z" fill="#ffd25a"/>',
+  thermo: '<path d="M10 4a2 2 0 0 1 4 0v9a4.5 4.5 0 1 1-4 0z" fill="#fff" stroke="#47395a" stroke-width="1.4"/><circle cx="12" cy="17" r="2.6" fill="#ff7a59"/><path d="M12 8v8" stroke="#ff7a59" stroke-width="2" stroke-linecap="round"/>',
+  butter: '<ellipse cx="12" cy="19" rx="10" ry="2.4" fill="#fff" stroke="#47395a" stroke-width="1.3"/><path d="M4 13l3-5h11l2 5v4H4z" fill="#ffe27d" stroke="#47395a" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 13h16M7 8l1 5" stroke="#47395a" stroke-width="1.2" fill="none"/>',
+  roll: '<ellipse cx="12" cy="13" rx="9.5" ry="5.5" fill="#ffd862" stroke="#47395a" stroke-width="1.4"/><path d="M15.5 13.2a3.4 2.2 0 1 1-3.4-2.2c3 0 5 1.6 5 3.4" fill="none" stroke="#47395a" stroke-width="1.3" stroke-linecap="round"/>',
+  vinegar: '<path d="M10 2h4v4l3 4v11H7V10l3-4z" fill="#f3f7d9" stroke="#47395a" stroke-width="1.4" stroke-linejoin="round"/><rect x="9" y="12" width="6" height="5" rx="1" fill="#9fd6ff"/>',
+  swirl: '<path d="M12 12c0-2.5 4.5-2.5 4.5 1S11 18.5 7.5 15 6 5 12.5 5s9 5 8 9.500" fill="none" stroke="#63c7e8" stroke-width="2.4" stroke-linecap="round"/>',
+  cup: '<path d="M5 7h12l-1.5 11a2 2 0 0 1-2 2H8.500a2 2 0 0 1-2-2z" fill="#fff" stroke="#47395a" stroke-width="1.4"/><path d="M17 9.500c4 0 4 6-.6 6" fill="none" stroke="#47395a" stroke-width="1.5"/><ellipse cx="11" cy="8" rx="5" ry="1.600" fill="#ffd25a"/>',
+  towel: '<rect x="4" y="7" width="16" height="13" rx="2" fill="#fff" stroke="#47395a" stroke-width="1.4"/><path d="M4.700 11h14.600M4.700 15h14.600" stroke="#bfe2f7" stroke-width="2"/><path d="M9 2c0 2 2 2 2 4M14 2c0 2 2 2 2 4" stroke="#63c7e8" stroke-width="1.600" fill="none" stroke-linecap="round"/>',
+  rice: '<path d="M3 12h18a9 8 0 0 1-18 0z" fill="#fff" stroke="#47395a" stroke-width="1.4"/><path d="M5 12c0-5.500 14-5.500 14 0z" fill="#fffdf6" stroke="#47395a" stroke-width="1.4"/><path d="M9 9.500h1.500M12 8.300h1.500M14 10.300h1.500" stroke="#cfc4b2" stroke-width="1.4" stroke-linecap="round"/>',
+  riceHot: '<path d="M3 13h18a9 8 0 0 1-18 0z" fill="#fff" stroke="#47395a" stroke-width="1.4"/><path d="M5 13c0-5.500 14-5.500 14 0z" fill="#fffdf6" stroke="#47395a" stroke-width="1.4"/><path d="M9 2c0 2 2 2 2 4M14 1c0 2 2 2 2 4" stroke="#ff7a59" stroke-width="1.700" fill="none" stroke-linecap="round"/>',
+  radish: '<rect x="4" y="12" width="6.500" height="5.500" rx="1.300" fill="#e8b84f" stroke="#47395a" stroke-width="1.300" transform="rotate(-12 7 14)"/><rect x="11" y="6.500" width="6.500" height="5.500" rx="1.300" fill="#f1cb6a" stroke="#47395a" stroke-width="1.300" transform="rotate(10 14 9)"/><rect x="13" y="14.500" width="6.500" height="5.500" rx="1.300" fill="#d9a441" stroke="#47395a" stroke-width="1.300"/>',
+  stream: '<path d="M2 4h11a5.500 5 0 0 1-11 0z" fill="#fff" stroke="#47395a" stroke-width="1.4" transform="rotate(22 7 5)"/><path d="M14.500 9c2 2-1 4 1 6s-1 3 0 6" fill="none" stroke="#ffb938" stroke-width="2.400" stroke-linecap="round"/>',
+  sesame: '<path d="M10 3h4v3l2 3v12H8V9l2-3z" fill="#b8742a" stroke="#47395a" stroke-width="1.4" stroke-linejoin="round"/><rect x="10" y="12" width="4" height="4.500" rx="1" fill="#ffe6a8"/>',
+  star: '<path d="M12 2.500l2.900 6 6.600.900-4.800 4.600 1.200 6.500L12 17.400 6.100 20.500l1.200-6.500L2.500 9.400l6.600-.900z" fill="#ffb938" stroke="#47395a" stroke-width="1.4" stroke-linejoin="round"/>',
+});
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ''}</svg>`;
-const ACT = {
-  crack: { icon: 'egg', l: T('敲蛋', 'Crack egg'), kind: 'crack' }, fish: { icon: 'shell', l: T('撈蛋殼', 'Fish out shell') },
-  beat: { icon: 'whisk', l: T('打蛋', 'Beat'), kind: 'hold' }, cut: { icon: 'knife', l: T('切一刀', 'Cut') },
-  oil: { icon: 'oil', l: T('倒油', 'Oil'), kind: 'hold' }, salt: { icon: 'salt', l: T('撒鹽', 'Salt') }, sugar: { icon: 'sugar', l: T('加糖', 'Sugar') },
-  water: { icon: 'jug', l: T('加溫水', 'Warm water'), kind: 'hold' }, fill: { icon: 'jug', l: T('裝水', 'Fill pot'), kind: 'hold' },
-  strain: { icon: 'sieve', l: T('過篩', 'Strain') }, cover: { icon: 'plateSm', l: T('蓋盤子', 'Cover bowl') }, lid: { icon: 'lid', l: T('鍋蓋', 'Lid') },
-  slide: { icon: 'pan', l: T('滑入鍋', 'Slide in') }, pour: { icon: 'pan', l: T('倒蛋液', 'Pour eggs') }, flip: { icon: 'flip', l: T('翻面！', 'Flip!') },
-  peek: { icon: 'eye', l: T('偷看底部', 'Peek under'), kind: 'hold' }, stir: { icon: 'spatula', l: T('翻炒', 'Stir'), kind: 'hold' },
-  out: { icon: 'out', l: T('盛起', 'Take out') }, tomato: { icon: 'tomato', l: T('下番茄', 'Tomatoes in') }, back: { icon: 'back', l: T('回鍋', 'Back in') },
-  scallion: { icon: 'scallion', l: T('撒蔥花', 'Scallion') }, lower: { icon: 'spoon', l: T('放蛋（按住）', 'Lower (hold)'), kind: 'hold' },
-  eggs: { icon: 'egg', l: T('放蛋', 'Eggs in') }, ice: { icon: 'ice', l: T('泡冰水', 'Ice bath') }, lift: { icon: 'out', l: T('撈到砧板', 'Lift out') },
-  peel: { icon: 'peel', l: T('剝殼', 'Peel') }, tap: { icon: 'spoon', l: T('敲裂蛋殼', 'Tap shells') }, tea: { icon: 'tea', l: T('茶葉', 'Tea leaves') },
-  soy: { icon: 'soy', l: T('醬油', 'Soy sauce'), kind: 'hold' }, spice: { icon: 'anise', l: T('八角肉桂', 'Spices') }, rock: { icon: 'sugar', l: T('冰糖', 'Rock sugar') },
-  steam: { icon: 'pot', l: T('放進蒸鍋', 'Into steamer') }, jiggle: { icon: 'jiggle', l: T('晃一晃', 'Wobble test') },
-  drizzle: { icon: 'soy', l: T('淋醬油香油', 'Soy & sesame') }, soak: { icon: 'clock', l: T('關火浸泡', 'Heat off, soak') },
-  soakH: { icon: 'clock', l: T('泡 1 小時', '1 hour') }, soakC: { icon: 'counter', l: T('室溫泡一晚', 'Overnight, counter') }, soakF: { icon: 'fridge', l: T('冰箱泡一晚', 'Overnight, fridge') },
-  plate: { icon: 'plate', l: T('盛盤上菜', 'Plate & serve'), main: true },
-};
+// (the actions table, the kitchen layout and the cooking engine are in kitchen.js)
 
 // ---------- the kitchen: one dish at a time ----------
 let K = null;
 let state = 'book';                 // book | detail | cook | paused | serve | graded
 let clock = 0;                      // real seconds, for animation
 const ROOM = 22;
-function newKitchen(r, chef, daily) {
-  const k = { r, chef, daily, t: 0, heat: 0, T: ROOM, boil: 0, ff: false, timer: null, done: new Set(), step: 0, held: null, holdT: 0,
-    crackP: 0, ca: null, shells: 0, shellsIn: 0, cracked: 0, beat: 0, warn: 0, ended: false, cust: 0, mood: 0, moodT: 0, bumpT: {}, plated: false,
-    oil: 0, salt: 0, sugar: 0, soy: 0, water: 0, lid: false, notes: [], tools: {} };
-  r.init(k);
-  return k;
-}
-/** The vessel on the burner: temperature eases to what the dial holds it at, minus what the food soaks up. */
-function panStep(k, dt, load = 0) { k.T += (ROOM + 24 * k.heat - load - k.T) * (1 - Math.exp(-dt / 24)); }
-function potStep(k, dt, ml = 1000) {
-  if (ml < 150) { k.T += (ROOM - k.T) * (1 - Math.exp(-dt / 60)); k.boil = 0; return; }
-  const ss = 20 + 25 * k.heat, tau = 110 * clamp(ml / 1000, 0.5, 1.5);
-  k.T = Math.min(100, k.T + (Math.min(100.5, ss) - k.T) * (1 - Math.exp(-dt / tau)));
-  k.boil = k.T >= 99.5 ? clamp((ss - 100) / 150, 0.03, 1) : 0;
-}
-/** A whole egg in water at env °C: white and yolk temperatures (calibrated: 6 min runny, 6½ jammy, 10 hard). */
-function eggHeat(e, env, dt, k = 1) {
-  e.Tw += (env - e.Tw) * 0.02 * k * dt; e.Ty += (e.Tw - e.Ty) * 0.003 * dt;
-  e.Tymax = Math.max(e.Tymax, e.Ty); e.Twmax = Math.max(e.Twmax, e.Tw); e.wc += Math.max(0, e.Tw - 75) / 25 * dt / 120;
-}
-const yolkOf = e => clamp((e.Tymax - 60) / 22, 0, 1.2);
-const brownRate = T => Math.pow(Math.max(0, T - 105), 1.2) * 4.8e-5;
-/** A score out of 100 for v inside [lo, hi]; falls off by `slope` points per unit outside. */
-const band = (v, lo, hi, slopeLo, slopeHi = slopeLo) => v < lo ? clamp(100 - (lo - v) * slopeLo, 0, 100) : v > hi ? clamp(100 - (v - hi) * slopeHi, 0, 100) : 100;
-const note = (s, n) => ({ s: Math.round(clamp(s, 0, 100)), n });
 
-// ---------- recipes ----------
-const P_BOWL = [P.bowl[0], 0.1, P.bowl[2]], P_PAN = [P.burner[0], P.burner[1] + 0.08, P.burner[2]], P_POT = [P.burner[0], P.burner[1] + 0.1, P.burner[2]];
+// ---------- how each dish is drawn (its steps, model and grading are in dishes-*.js) ----------
 const above = (p, h = 1.6) => [p[0], p[1] + h, p[2]];
-const RECIPES = [];
-
-/* ===== 1. fried egg ===== */
-RECIPES.push({
-  id: 'fried', need: 0, speed: 4, ff: 3, diff: 1, mins: T('約 4 分鐘', 'about 4 min'),
-  name: T('煎荷包蛋', 'Fried egg'),
-  intro: T('最基本的蛋料理：熱鍋熱油、中小火慢煎，看準時機翻面。蛋白要全熟，蛋黃可以留一點流動。', 'The basic one: hot pan, hot oil, gentle heat and a well-timed flip. Whites fully set, yolk still a little soft.'),
-  ingr: [[T('雞蛋', 'Egg'), T('1 顆', '1')], [T('油', 'Oil'), T('1 大匙（15 ml）', '1 tbsp (15 ml)')], [T('鹽', 'Salt'), T('一小撮', 'a pinch')]],
-  steps: [
-    { t: T('先把蛋打進小碗。', 'Crack the egg into a small bowl first.'), why: T('在平的檯面上敲，比敲碗邊不容易碎出殼渣；先打進小碗，有殼掉進去也撈得到。', 'Tap it on the flat counter, not the bowl’s rim: a flat surface makes one clean break and fewer shell shards. Cracking into a bowl first means you can fish out any shell.'),
-      done: k => k.cracked >= 1 && k.shells === 0, acts: k => k.shells ? ['fish'] : ['crack'] },
-    { t: T('中火熱鍋（5–6），倒 1 大匙油，等油面微微發亮（約 150–170°C）。', 'Heat the pan on medium (5–6), add 1 tbsp oil and wait until it shimmers (about 150–170 °C).'),
-      why: T('鍋和油夠熱，蛋白一下鍋就定型，不黏鍋也不會攤得太薄；鍋冷會黏，冒煙就太燙，邊緣會焦黑、蛋白變硬。', 'A hot pan and hot oil set the white the moment it lands, so it neither sticks nor spreads thin. A cold pan makes it stick; smoking oil burns the edges and toughens the white.'),
-      done: k => k.inPan || (k.oil >= 8 && k.T >= 145), acts: k => k.oil < 10 ? ['oil'] : [], heat: [5, 6] },
-    { t: T('把蛋從低處輕輕滑進鍋裡。', 'Slide the egg in gently, from low down.'), why: T('碗口貼近鍋面再滑下去，蛋黃不容易破，油也不會噴。', 'Tip the bowl right at the pan’s surface: the yolk stays whole and the oil doesn’t spit.'),
-      done: k => k.inPan, acts: () => ['slide'] },
-    { t: T('中小火煎約 2 分鐘，蛋白變白、邊緣金黃再翻面。翻之前可以先偷看底部。', 'Fry on medium-low for about 2 minutes, until the white turns opaque and the edges are golden. Peek underneath before you flip.'),
-      why: T('蛋白由下往上熟。蛋白還很稀就翻，蛋黃容易破；底部太久會焦。', 'The white sets from the bottom up. Flip while it’s still runny and the yolk breaks; wait too long and the bottom burns.'),
-      done: k => k.flipped, acts: k => (k.w[k.side] > 0.95 && k.w[1 - k.side] > 0.3 && k.b[k.side] > 0.22) ? ['flip'] : ['peek'], heat: [4, 6] },
-    { t: T('翻面後再煎 20–30 秒，蛋黃是半熟；1 分鐘左右比較熟。', 'After the flip, 20–30 s more for a runny yolk, about a minute for a firmer one.'), why: T('第二面只要把蛋白燙熟就好，底部淡淡金黃即可。', 'The second side only needs to set the last of the white: a pale gold is plenty.'),
-      done: k => k.flipped && k.t - k.flipT >= 20, acts: () => [], heat: [3, 6] },
-    { t: T('起鍋前撒一小撮鹽。', 'Sprinkle a pinch of salt just before it’s done.'), why: T('鹽最後撒在蛋白上。生蛋黃先碰到鹽，會留下白白的小點。', 'Salt goes on at the end, on the white: salt on a raw yolk leaves pale speckles.'),
-      done: k => k.salt > 0, acts: () => ['salt'] },
-    { t: T('盛盤上菜！', 'Plate it and serve!'), done: k => k.plated, acts: () => ['plate'] },
-  ],
-  init(k) { k.inPan = false; k.side = 0; k.b = [0, 0]; k.w = [0, 0]; k.Ty = 8; k.y = 0; k.flipped = false; k.flipT = 0; k.addT = 0; k.Tadd = 0; k.stuck = false; k.broken = false;
-    k.harsh = 0; k.saltYolk = false; k.inDish = 0; k.burnt = false; },
-  acts(k) {
-    const a = [];
-    if (!k.inPan) { if (k.cracked < 1) a.push('crack'); if (k.shells) a.push('fish'); a.push('oil'); if (k.cracked) a.push('slide'); }
-    else { if (!k.flipped) a.push('peek'); a.push('flip', 'lid', 'salt', 'plate'); }
-    return a;
-  },
-  on: {
-    crack: { at: () => P.carton, into: () => P_BOWL, crack(k, bits) { k.cracked = 1; k.shells += bits; } },
-    fish: { at: () => P_BOWL, go(k) { k.shells--; } },
-    oil: { at: () => P.oil, tool: 'oil', to: () => P_PAN, hold(k, dt) { k.oil = Math.min(60, k.oil + 12 * dt); }, meter: k => ({ v: k.oil, max: 40, band: [10, 20], txt: `${Math.round(k.oil)} ml` }) },
-    slide: { at: () => P_BOWL, go(k) { k.inPan = true; k.addT = k.t; k.Tadd = k.T; k.T -= 30; k.inDish = k.shells; k.shells = 0;
-      if (k.oil < 4 || k.Tadd < 115) k.stuck = true; k.timer = k.t; sfx.plop(); if (k.Tadd > 120) sfx.spit(); bumpObj('pan'); } },
-    peek: { at: () => P_PAN, hold(k) { k.peeking = 1; }, up(k) { k.peeking = 0; }, meter: k => ({ v: k.b[k.side], max: 1.4, band: [0.25, 0.65], txt: browningWord(k.b[k.side]), lbl: tr('under') }) },
-    flip: { at: () => P_PAN, go(k) {
-      if (k.w[k.side] < 0.55 || k.w[1 - k.side] < 0.2) k.broken = true;
-      if (!k.flipped && k.salt > 0) k.saltYolk = true;
-      k.side = 1 - k.side; k.flipped = true; k.flipT = k.t; k.flipAnim = clock; sfx.flip(); bumpObj('pan'); } },
-    lid: { at: () => P_PAN, go(k) { k.lid = !k.lid; sfx.clink(); } },
-    salt: { at: () => P.salt, tool: 'salt', to: () => P_PAN, go(k) { k.salt += 0.4; if (!k.flipped) k.saltYolk = true; } },
-    plate: { at: () => P_PAN, go: serve },
-  },
-  sim(k, dt) {
-    panStep(k, dt, k.inPan ? 10 : 0);
-    if (!k.inPan) return;
-    const T = k.T, dry = k.oil < 4 ? 1.5 : 1, d = k.side, u = 1 - d;
-    k.b[d] += brownRate(T) * dry * dt;
-    k.w[d] = Math.min(1, k.w[d] + clamp((T - 65) / 90, 0, 1.5) * 0.03 * dt);
-    k.w[u] = Math.min(1, k.w[u] + (clamp((T - 70) / 120, 0, 1) * 0.006 + (k.lid ? 0.02 * sat((T - 90) / 60) : 0)) * dt);
-    k.Ty += (30 + 0.5 * (T - 30) + (k.lid ? 12 : 0) - k.Ty) * dt / 90; k.y = Math.max(k.y, clamp((k.Ty - 62) / 16, 0, 1.2));
-    if (T > 205) k.harsh += dt;
-    if (Math.max(...k.b) > 1.75) k.burnt = true;
-  },
-  smoke: k => (k.inPan ? sat((Math.max(...k.b) - 0.85) * 2) : 0) + (k.oil > 3 ? sat((k.T - 215) / 40) : 0),
-  sound: k => ({ sizzle: k.inPan ? sat((k.T - 95) / 90) * 0.5 : k.oil > 3 ? sat((k.T - 140) / 80) * 0.25 : 0 }),
-  gauges: k => [
-    { l: tr('pT'), v: k.T / 260, txt: `${Math.round(k.T)}°C`, band: k.inPan ? [130 / 260, 175 / 260] : [150 / 260, 175 / 260], c: '#ff7a59' },
-    k.inPan && { l: tr('under'), v: k.b[k.side] / 1.4, txt: browningWord(k.b[k.side]), band: [0.25 / 1.4, 0.65 / 1.4], c: browningCss(k.b[k.side]) },
-    k.inPan && { l: tr('whites'), v: (k.w[0] + k.w[1]) / 2, txt: `${Math.round((k.w[0] + k.w[1]) * 50)}%`, c: '#c9c1d6' },
-    k.inPan && { l: tr('yolk'), v: k.y / 1.2, txt: yolkWord(k.y * 0.55), band: [0.15 / 1.2, 0.7 / 1.2], c: '#ffb938' },
-  ],
-  nose(k) {
-    if (this.smoke(k) > 0.4) return tr(k.inPan && Math.max(...k.b) > 0.85 ? 'noseBurnt' : 'noseSmoke');
-    if (k.inPan) return k.b[k.side] > 0.6 ? tr('noseToast') : tr('noseSizzle');
-    return k.T < 60 ? tr('noseCold') : k.oil > 3 && k.T >= 145 ? tr('noseShimmer') : tr('noseWarm');
-  },
-  timerGoal: () => null,
-  cam: k => (k.cracked < 1 || k.shells) && !k.inPan ? 'prep' : 'stove',
-  grade(k) {
-    const whites = Math.min(k.w[0], k.w[1]), y = k.y;
-    const ruined = k.burnt || Math.max(...k.b) > 1.3 ? 'burnt' : whites < 0.6 ? 'raw' : null;
-    const wS = whites >= 0.97 ? 100 : whites * 80;
-    const yS = y < 0.15 ? 78 : y <= 0.7 ? 100 : y <= 0.95 ? 84 : 64;
-    const done = note(0.55 * wS + 0.45 * yS, whites < 0.97 ? T('蛋白還有透明、沒熟的地方：多煎一下，或蓋上鍋蓋讓上面也熟。', 'Some of the white is still clear and raw: give it longer, or put the lid on so the top sets too.')
-      : y < 0.15 ? T('蛋白熟了，蛋黃還冰冰生生的；翻面後多等幾秒。', 'Whites set, but the yolk is barely warm; a few more seconds after the flip.')
-        : y <= 0.7 ? T('蛋白全熟、蛋黃還軟軟流動，剛剛好。', 'Whites fully set, yolk still soft and runny. Spot on.')
-          : y <= 0.95 ? T('蛋黃比較熟了，也好吃，但已經不流動。', 'The yolk is on the firm side: nice, but no longer runny.') : T('蛋黃整個熟透變粉粉的：翻面後早一點起鍋。', 'The yolk is chalky and fully cooked: take it off sooner after the flip.'));
-    const first = k.b[k.flipped ? 1 - k.side : k.side], second = k.flipped ? k.b[k.side] : 0;
-    const c1 = band(first, 0.22, 0.65, 160, 150), c2 = k.flipped ? band(second, 0.05, 0.5, 300, 150) : 70;
-    const colour = note(0.65 * c1 + 0.35 * c2, first > 1.0 ? T('底部焦黑了：下次火轉小一點，或早一點翻面。', 'The underside is scorched black: turn the heat down next time, or flip sooner.')
-      : first > 0.65 ? T('底部有點焦：下次火小一點，或早點翻。', 'The underside is a bit too brown: a little less heat, or flip a little sooner.')
-        : first < 0.22 ? T('底部白白的沒上色：鍋再熱一點，煎久一點。', 'Pale underneath: a hotter pan, or a little longer before the flip.')
-          : !k.flipped ? T('忘記翻面了：這道是兩面煎的荷包蛋。', 'You never flipped it: this one is fried on both sides.') : T('金黃漂亮的底部！', 'A lovely golden underside!'));
-    let tx = 100; const tn = [];
-    if (k.stuck) { tx -= 35; tn.push(T('蛋黏鍋了：鍋和油要先熱好再下蛋。', 'It stuck: heat the pan and oil before the egg goes in.')); }
-    if (k.broken) { tx -= 30; tn.push(T('翻太早，蛋黃破了：等蛋白大部分凝固再翻。', 'Flipped too soon and the yolk broke: wait until most of the white has set.')); }
-    if (k.harsh > 25) { tx -= Math.min(30, k.harsh * 0.6); tn.push(T('火太大，蛋白變得又硬又韌。', 'Too much heat made the white tough and rubbery.')); }
-    if (whites < 0.9) { tx -= 50 * (1 - whites); tn.unshift(T('上面的蛋白還滑滑水水的。', 'The top of the white is still slippery and runny.')); }
-    const texture = note(tx, tn[0] || T('蛋白嫩、邊緣微酥。', 'Tender white with just-crisp edges.'));
-    const season = note(k.salt === 0 ? 55 : band(k.salt, 0.2, 1.0, 0, 60) - (k.saltYolk ? 15 : 0), k.salt === 0 ? T('忘了鹽，吃起來淡淡的。', 'No salt: it tastes a bit flat.')
-      : k.salt > 1.5 ? T('太鹹了！一小撮就夠。', 'Too salty! A pinch is plenty.') : k.saltYolk ? T('鹽撒太早，碰到生蛋黃留下白點：最後再撒。', 'Salted too early, so the raw yolk got pale speckles: salt at the end.') : T('鹹淡剛好。', 'Seasoned just right.'));
-    const clean = note(100 - k.inDish * 35, k.inDish ? T(`吃到 ${k.inDish} 片蛋殼，喀滋！先打進小碗才撈得到。`, `Found ${k.inDish} bit${k.inDish > 1 ? 's' : ''} of shell. Crunch! Crack into a bowl so you can fish them out.`) : T('一片蛋殼都沒有。', 'Not a speck of shell.'));
-    let me = 100; const mn = [];
-    if (!k.inPan) me = 0;
-    else {
-      if (k.Tadd < 140) { me -= k.Tadd < 110 ? 45 : 25; mn.push(T(`蛋下鍋時鍋子才 ${Math.round(k.Tadd)}°C：要等油熱。`, `The pan was only ${Math.round(k.Tadd)} °C when the egg went in: wait for the oil to shimmer.`)); }
-      if (k.Tadd > 215) { me -= 20; mn.push(T('油冒煙才下蛋，太燙了。', 'The oil was smoking when the egg went in: too hot.')); }
-      if (k.oil < 8) { me -= 25; mn.push(T('油太少。', 'Too little oil.')); } else if (k.oil > 30) { me -= 15; mn.push(T('油太多，蛋在油裡游泳。', 'Too much oil: the egg was swimming.')); }
-    }
-    if (k.inPan && !k.flipped) { me -= 20; mn.push(T('沒翻面就起鍋了：底部金黃、蛋白大致凝固再翻。', 'It came off without a flip: flip once the underside is golden and the white mostly set.')); }
-    const method = note(me, mn[0] || T('熱鍋熱油、時機抓得好。', 'Hot pan, hot oil, good timing.'));
-    return { ruined, crit: { done, colour, texture, season, clean, method }, w: { done: 0.28, colour: 0.22, texture: 0.15, season: 0.1, clean: 0.1, method: 0.15 } };
-  },
+const VIEWS = {};
+VIEWS.fried = {
   draw(k) {
     drawPan(false);
     drawBowlAt(P_BOWL, k.cracked && !k.inPan ? 'raw1' : null, k.shells);
@@ -1217,80 +1162,8 @@ RECIPES.push({
     draw(meshes.fried, mat(M, x, y + 0.03, z, 0.3, 0, 0, 0.85), [upCol, browned([1, 0.98, 0.94], Math.max(k.b[0], k.b[1]) * 0.9), upCol, yolkCol(k.y, k.broken)], 4, [up >= 0 ? Math.min(1, k.b[up] * 0.6) : 0, 0, 0, 0]);
     draw(meshes.yolk, mat(M, x - 0.05, y + 0.16, z, 0, 0, 0, k.broken ? 1.1 : 0.85, k.broken ? 0.3 : (up >= 0 ? 0.7 : 0.85), k.broken ? 1.05 : 0.85), [0, 0, 0, up >= 0 && !k.broken ? upCol : yolkCol(k.y, k.broken)]);
   },
-});
-
-/* ===== 2. jammy soft-boiled eggs ===== */
-RECIPES.push({
-  id: 'soft', need: 0, speed: 10, ff: 4, diff: 1, mins: T('約 12 分鐘', 'about 12 min'),
-  name: T('溏心蛋', 'Jammy eggs'),
-  intro: T('滾水下蛋、計時 6 分半、馬上冰鎮。蛋白剛好凝固，蛋黃像果醬一樣濃稠。', 'Into boiling water, 6½ minutes on the clock, straight into ice. Just-set whites and a yolk like thick jam.'),
-  ingr: [[T('雞蛋（冷藏）', 'Eggs, fridge-cold'), T('2 顆', '2')], [T('水', 'Water'), T('約 1 公升', 'about 1 L')], [T('冰水', 'Ice water'), T('一碗', 'a bowl')], [T('鹽或醬油', 'Salt or soy sauce'), T('少許', 'a little')]],
-  steps: [
-    { t: T('鍋裡裝水，大火煮到大滾。', 'Fill the pot with water and bring it to a rolling boil on high.'), why: T('水先滾再下蛋，每次的時間才準；冷水下蛋，熟度要用猜的。', 'Eggs into already-boiling water make the timing repeatable; starting cold turns it into a guess.'),
-      done: k => k.inPot || (k.water >= 700 && k.T >= 99), acts: k => k.water < 700 ? ['fill'] : [], heat: [8, 10] },
-    { t: T('用湯匙把蛋輕輕放進水裡（按住到底再放開）。', 'Lower the eggs in gently with a spoon (hold until they reach the bottom).'), why: T('直接丟下去蛋殼會裂，蛋白跑出來變成蛋花。', 'Drop them and the shells crack, and the white leaks out in wisps.'),
-      done: k => k.inPot, acts: () => ['lower'] },
-    { t: T('轉中火保持小滾，計時 6 分 30 秒，時間到馬上泡冰水。', 'Turn down to a gentle boil (medium) and time 6 min 30 s, then straight into ice water.'),
-      why: T('6 分鐘流心、6 分半到 7 分鐘溏心、9–10 分鐘全熟。大滾會讓蛋互相碰撞而裂開。', '6 min is runny, 6½–7 jammy, 9–10 hard. A rolling boil knocks the eggs about and cracks them.'),
-      done: k => k.out, acts: k => k.t - k.timer >= 375 ? ['ice'] : [], heat: [5, 7] },
-    { t: T('在冰水裡泡 3 分鐘。', 'Leave them in the ice water for 3 minutes.'), why: T('冰水讓蛋停止變熟（餘溫還會把蛋黃煮硬），蛋白也會微微收縮，比較好剝。', 'Ice stops the carry-over cooking (left alone, the heat inside keeps firming the yolk), and the white shrinks from the shell, so it peels cleanly.'),
-      done: k => k.peel > 0 || k.iced >= 150, acts: () => [] },
-    { t: T('剝殼。', 'Peel them.'), why: T('從比較寬的那端（有氣室）開始剝；在水裡剝更順。', 'Start at the wide end, where the air pocket is; peeling under water helps.'),
-      done: k => k.peel >= 4, acts: () => ['peel'] },
-    { t: T('撒一點鹽（或淋幾滴醬油），切半上菜！', 'A pinch of salt (or a few drops of soy), cut in half and serve!'), done: k => k.plated, acts: k => k.salt + k.soy > 0 ? ['plate'] : ['salt'] },
-  ],
-  init(k) { k.water = 0; k.inPot = false; k.lowerP = 0; k.e = { Tw: 5, Ty: 5, Tymax: 5, Twmax: 5, wc: 0 }; k.out = false; k.iced = 0; k.peel = 0; k.dropped = false; k.knock = 0; k.cracks = 0;
-    k.Tin = 0; k.outT = 0; k.wait = 0; k.boilAll = 0; k.icedAt = 0; },
-  acts(k) {
-    if (!k.inPot) return [k.water < 1300 && 'fill', k.water >= 150 && 'lower'].filter(Boolean);
-    if (!k.out) return ['ice', 'lift'];
-    return [k.peel < 4 && 'peel', 'salt', 'drizzle', k.peel >= 4 && 'plate'].filter(Boolean);
-  },
-  on: {
-    fill: { at: () => P.jug, tool: 'jug', to: () => P_POT, hold(k, dt) { k.water = Math.min(1700, k.water + 260 * dt); }, meter: k => ({ v: k.water, max: 1600, band: [800, 1300], txt: `${Math.round(k.water)} ml` }) },
-    lower: { at: () => P.carton, tool: 'spoon', to: () => P_POT, hold(k, dt) { k.lowerP += dt * 0.85; }, meter: k => ({ v: k.lowerP, max: 1.2, band: [1, 1.2], txt: k.lowerP >= 1 ? T('放開', 'let go')[lang] : '…' }),
-      up(k) { if (k.lowerP <= 0) return; k.inPot = true; k.Tin = k.T; k.timer = k.t; k.T -= 6; if (k.lowerP < 1) { k.dropped = true; k.cracks++; toast(T('咚！蛋殼撞裂了', 'Clunk! A shell cracked'), 'bad'); } sfx.plop(); k.lowerP = 0; } },
-    ice: { at: () => P_POT, go(k) { k.out = true; k.timerStop = k.t; k.iced = 0.01; k.outT = k.t; k.icedAt = k.t; sfx.plop(); sfx.clink(); } },
-    lift: { at: () => P_POT, go(k) { k.out = true; k.timerStop = k.t; k.outT = k.t; sfx.clink(); } },
-    peel: { at: k => (k.iced ? P.ice : P.board), go(k) { k.peel++; sfx.peel(); } },
-    salt: { at: () => P.salt, tool: 'salt', to: () => P.board, go(k) { k.salt += 0.4; } },
-    drizzle: { l: T('醬油', 'Soy'), at: () => P.soy, tool: 'soy', to: () => P.board, go(k) { k.soy += 3; } },
-    plate: { at: () => P.board, go: serve },
-  },
-  sim(k, dt) {
-    potStep(k, dt, k.water);
-    if (k.inPot && !k.out) { eggHeat(k.e, k.T, dt); if (k.boil > 0.65) { k.knock += dt * (k.boil - 0.65); if (k.knock > 8) { k.knock = 0; k.cracks++; } } if (k.T > 99) k.boilAll += dt; }
-    else if (k.out) { if (k.iced) { k.iced += dt; eggHeat(k.e, 3, dt); } else eggHeat(k.e, 25, dt, 0.15); }
-  },
-  smoke: () => 0,
-  sound: k => ({ boil: k.boil * 0.5 + (k.T > 85 && !k.boil ? 0.06 : 0) }),
-  gauges: k => [
-    { l: tr('wT'), v: k.T / 100, txt: `${Math.round(k.T)}°C`, band: k.inPot ? null : [0.99, 1], c: '#63c7e8' },
-    k.inPot && { l: tr('core'), v: (k.e.Ty - 5) / 85, txt: `${Math.round(k.e.Ty)}°C · ${yolkWord(yolkOf(k.e))}`, band: [(64.8 - 5) / 85, (72 - 5) / 85], c: '#ffb938' },
-  ],
-  nose: k => k.boil > 0.65 ? tr('noseBoil') : k.boil > 0 ? tr('noseSimmer') : k.water > 150 ? tr('noseWarmW') : '',
-  timerGoal: () => 390,
-  cam: k => k.out ? (k.iced && k.peel < 4 ? 'ice' : 'prep') : 'stove',
-  grade(k) {
-    const y = yolkOf(k.e), ws = clamp((k.e.Twmax - 60) / 20, 0, 1);
-    const ruined = !k.inPot || ws < 0.6 ? 'raw' : null;
-    const done = note(ws < 0.9 ? ws * 70 : y < 0.08 ? 55 : y < 0.22 ? 82 : y <= 0.55 ? 100 : y <= 0.8 ? 72 : 48,
-      ws < 0.9 ? T('蛋白還沒凝固：水要先滾，時間要夠。', 'The white hasn’t set: water at a boil first, and give it the full time.')
-        : y < 0.08 ? T('蛋黃還是生的冷冷的。', 'The yolk is still raw and cool.') : y < 0.22 ? T('流心蛋！很好吃，但溏心要再多 30 秒。', 'Runny! Lovely, but jammy needs another 30 seconds.')
-          : y <= 0.55 ? T('完美的溏心，像果醬一樣！', 'Perfectly jammy, just like thick jam!') : y <= 0.8 ? T('偏熟了，蛋黃已經凝固：早一點撈起、馬上冰鎮。', 'On the firm side: lift them out sooner and ice them straight away.')
-            : T('變成全熟蛋了：6 分半就要撈起。', 'That’s hard-boiled: they come out at 6½ minutes.'));
-    const colour = note(100 - (y > 0.98 ? 40 : 0) - k.cracks * 15, y > 0.98 ? T('蛋黃外圈發綠：煮太久了。', 'A green ring round the yolk: cooked too long.') : k.cracks ? T('蛋殼裂了，蛋白跑出來一點。', 'A shell cracked and a little white leaked out.') : T('蛋白光滑漂亮。', 'Smooth, glossy whites.'));
-    const texture = note(ws < 0.95 ? 60 : k.boilAll > 720 ? 65 : 100, ws < 0.95 ? T('蛋白還軟軟像果凍。', 'The white is still jelly-soft.') : k.boilAll > 720 ? T('滾太久，蛋白變得有點韌。', 'Boiled too long: the white turned a bit rubbery.') : T('蛋白嫩、蛋黃綿密。', 'Tender white, creamy yolk.'));
-    const season = note(k.salt + k.soy > 0 ? (k.salt > 1.6 ? 60 : 100) : 80, k.salt + k.soy > 0 ? (k.salt > 1.6 ? T('鹽撒太多了。', 'That’s a lot of salt.') : T('一點鹽讓蛋黃更香。', 'A touch of salt makes the yolk sing.')) : T('沒調味也可以，加一小撮鹽更好吃。', 'Fine plain, but a pinch of salt makes it shine.'));
-    const iceT = k.iced;
-    const clean = note(iceT >= 120 ? 100 : iceT >= 30 ? 75 : 45, iceT >= 120 ? T('冰鎮過，殼一剝就掉。', 'Iced, so the shell slipped right off.') : iceT >= 30 ? T('冰得不夠久，剝殼時帶走一些蛋白。', 'Not iced for long enough: the shell took some white with it.') : T('沒冰鎮，剝得坑坑洞洞：冰水讓殼好剝。', 'No ice bath, so the peel left craters: ice makes eggs easy to peel.'));
-    let me = 100; const mn = [];
-    if (k.Tin < 97) { me -= 40; mn.push(T('水還沒滾就下蛋：計時就不準了。', 'The eggs went in before the water boiled, so the timer means little.')); }
-    if (k.dropped) { me -= 25; mn.push(T('蛋是丟下去的：用湯匙慢慢放。', 'The eggs were dropped in: lower them on a spoon.')); }
-    if (!k.iced) { me -= 25; mn.push(T('沒泡冰水，餘溫繼續把蛋黃煮熟了。', 'No ice bath, so the leftover heat kept cooking the yolk.')); }
-    const method = note(me, mn[0] || T('滾水下蛋、準時、冰鎮：教科書等級。', 'Boiling start, on time, iced: textbook.'));
-    return { ruined, crit: { done, colour, texture, season, clean, method }, w: { done: 0.4, colour: 0.1, texture: 0.1, season: 0.08, clean: 0.17, method: 0.15 } };
-  },
+};
+VIEWS.soft = {
   draw(k) {
     drawPot(k, k.water, waterCol(0));
     const lw = clamp(k.water / 1200, 0, 1.1);
@@ -1318,130 +1191,8 @@ RECIPES.push({
     for (let i = 0; i < 2; i++) draw(meshes.halfEgg, mat(M, x - 0.5 + i * 1.0, y + 0.38, z, 0.2 + i * 0.5, 0, 0, 1.1), [[1, 1, 1], 0, 0, yolkCol(yolkOf(k.e) * 0.6 + 0.12, false, yolkOf(k.e) > 0.98)]);
     if (k.soy) draw(meshes.disc, mat(M, x, y + 0.13, z + 0.45, 0, 0, 0, 0.45, 1, 0.2), [[0.42, 0.22, 0.14]]);
   },
-});
-
-/* ===== 3. tomato and egg stir-fry ===== */
-RECIPES.push({
-  id: 'tomato', need: 1, speed: 3, ff: 3, diff: 2, mins: T('約 8 分鐘', 'about 8 min'),
-  name: T('番茄炒蛋', 'Tomato & egg stir-fry'),
-  intro: T('家常第一名。蛋先炒到七分熟盛起，番茄炒出汁、加糖加鹽，蛋再回鍋。', 'The home-cooking classic. Scramble the eggs only 70% and set them aside, cook the tomatoes into a sauce with a little sugar and salt, then bring them back together.'),
-  ingr: [[T('雞蛋', 'Eggs'), T('3 顆', '3')], [T('番茄', 'Tomatoes'), T('2 顆（約 300 g）', '2 (about 300 g)')], [T('油', 'Oil'), T('2 大匙（分兩次）', '2 tbsp, in two goes')],
-    [T('鹽', 'Salt'), T('½ 小匙（分兩次）', '½ tsp, in two goes')], [T('糖', 'Sugar'), T('1–2 小匙', '1–2 tsp')], [T('蔥', 'Scallion'), T('1 根', '1')]],
-  steps: [
-    { t: T('番茄切成小塊（一顆切 6–8 刀）。', 'Cut the tomatoes into wedges (6–8 cuts).'), why: T('一口大小的塊容易出汁，又留得住一點口感。', 'Bite-sized wedges give up their juice but keep some shape.'), done: k => k.cuts >= 6, acts: () => ['cut'] },
-    { t: T('打 3 顆蛋到碗裡。', 'Crack 3 eggs into the bowl.'), why: T('在平的檯面上敲，殼渣比較少。', 'Tap them on the flat counter for fewer shell shards.'), done: k => k.cracked >= 3 && !k.shells, acts: k => k.shells ? ['fish'] : ['crack'] },
-    { t: T('加 ¼ 小匙鹽，把蛋打勻，看不到一條條的蛋白。', 'Add ¼ tsp salt and beat until smooth, with no streaks of white.'), why: T('先加鹽打勻，蛋炒起來比較嫩、不容易出水。', 'Salting the eggs before cooking keeps them tender and moist.'),
-      done: k => k.saltE > 0 && k.beat >= 0.8, acts: k => k.saltE > 0 ? ['beat'] : ['salt'] },
-    { t: T('大火熱鍋，倒 1½ 大匙油；油熱了（約 180°C）再倒蛋液。', 'Heat the wok on high with 1½ tbsp oil; when it’s hot (about 180 °C), pour in the eggs.'), why: T('油要夠熱，蛋一下鍋就會膨起來，才會蓬鬆。', 'Hot oil puffs the eggs up the moment they hit the pan, which makes them fluffy.'),
-      done: k => k.eggsIn, acts: k => k.oil1 < 15 ? ['oil'] : k.T < 170 ? [] : ['pour'], heat: [8, 10] },
-    { t: T('等幾秒讓蛋膨起，再大塊推動；七分熟、還亮亮的就盛起。', 'Let them puff for a few seconds, then push them into big soft curds. Take them out while still glossy, about 70% set.'),
-      why: T('蛋起鍋後還會繼續熟，等一下還要回鍋；現在炒到全熟，最後會又乾又老。', 'They keep cooking off the heat and go back in later; fully cook them now and they end up dry.'),
-      done: k => k.eggsOut, acts: k => k.D >= 0.55 ? ['out'] : k.t - k.inT > 4 ? ['stir'] : [] },
-    { t: T('補 ½ 大匙油，下番茄，中大火炒到軟、出汁（約 2 分鐘）。', 'Add ½ tbsp oil and the tomatoes; stir-fry on medium-high until soft and juicy (about 2 minutes).'), why: T('要一直翻炒，不然番茄會黏鍋燒焦。', 'Keep stirring or the tomato catches and scorches.'),
-      done: k => k.tomIn && k.S >= 0.6, acts: k => !k.tomIn ? (k.oil2 < 5 ? ['oil'] : ['tomato']) : ['stir'], heat: [6, 9] },
-    { t: T('加 ¼ 小匙鹽、1 小匙糖調味。', 'Season with ¼ tsp salt and 1 tsp sugar.'), why: T('鹽把番茄的汁逼出來變成醬汁；糖平衡酸味，是這道菜的招牌味道。', 'Salt draws the juice out into a sauce; sugar balances the sourness and is the dish’s signature taste.'),
-      done: k => k.saltT > 0 && k.sugar > 0, acts: k => k.saltT > 0 ? ['sugar'] : ['salt'] },
-    { t: T('蛋回鍋，翻炒 20–30 秒，讓蛋裹上醬汁。', 'Put the eggs back and toss for 20–30 s to coat them in the sauce.'), why: T('只是讓蛋吸飽醬汁，炒太久蛋會變老。', 'Just long enough to soak up the sauce; any longer and the eggs toughen.'),
-      done: k => k.back && k.tossT >= 15, acts: k => k.back ? ['stir'] : ['back'] },
-    { t: T('撒蔥花，盛盤！', 'Scatter the scallion and plate up!'), done: k => k.plated, acts: k => k.scallion ? ['plate'] : ['scallion'] },
-  ],
-  init(k) { k.cuts = 0; k.saltE = 0; k.saltT = 0; k.oil1 = 0; k.oil2 = 0; k.eggsIn = false; k.eggsOut = false; k.D = 0; k.Db = 0; k.bE = 0; k.stirT = 0; k.inT = 0; k.Tpour = 0; k.Dout = 0;
-    k.tomIn = false; k.S = 0; k.J = 0; k.scorch = 0; k.back = false; k.tossT = 0; k.scallion = false; k.outT = 0; k.stirring = false; k.eggT = 0; k.saltLate = false; k.burnt = false; k.inDish = 0; },
-  acts(k) {
-    const a = [];
-    if (!k.eggsIn) {
-      if (k.cuts < 14) a.push('cut');
-      if (k.cracked < 3) a.push('crack'); if (k.shells) a.push('fish');
-      if (k.cracked) a.push('salt', 'beat');
-      a.push('oil'); if (k.cracked) a.push('pour');
-    } else if (!k.eggsOut) a.push('stir', 'out');
-    else if (!k.back) { if (!k.tomIn) a.push('oil', 'tomato'); else a.push('stir', 'salt', 'sugar'); a.push('back'); }
-    else a.push('stir', 'salt', 'sugar', 'scallion', 'plate');
-    return a;
-  },
-  on: {
-    cut: { at: () => P.board, go(k) { k.cuts++; k.chopT = clock; sfx.chop(); } },
-    crack: { at: () => P.carton, into: () => P_BOWL, crack(k, bits) { k.cracked++; k.shells += bits; if (k.beat > 0.3) k.beat *= 0.7; } },
-    fish: { at: () => P_BOWL, go(k) { k.shells--; } },
-    salt: { at: () => P.salt, tool: 'salt', to: k => k.eggsIn ? P_PAN : P_BOWL, go(k) { if (!k.eggsIn) { k.saltE += 1.5; if (k.beat > 0.8) k.saltLate = true; } else k.saltT += 1.5; } },
-    beat: { at: () => P_BOWL, tool: 'whisk', to: () => P_BOWL, hold(k, dt) { if (k.cracked) k.beat = Math.min(1.5, k.beat + dt * 0.32 / Math.max(1, k.cracked / 2)); },
-      meter: k => ({ v: k.beat, max: 1.5, band: [0.8, 1.5], txt: `${Math.round(Math.min(1, k.beat) * 100)}%`, lbl: tr('beaten') }) },
-    oil: { at: () => P.oil, tool: 'oil', to: () => P_PAN, hold(k, dt) { if (!k.eggsIn) k.oil1 += 12 * dt; else k.oil2 += 12 * dt; k.oil = k.oil1 + k.oil2; },
-      meter: k => k.eggsIn ? { v: k.oil2, max: 20, band: [5, 10], txt: `${Math.round(k.oil2)} ml` } : { v: k.oil1, max: 40, band: [15, 25], txt: `${Math.round(k.oil1)} ml` } },
-    pour: { at: () => P_BOWL, go(k) { k.eggsIn = true; k.inT = k.t; k.Tpour = k.T; k.T -= 45; k.inDish += k.shells; k.shells = 0; k.timer = k.t; sfx.spit(); sfx.plop(); bumpObj('pan'); } },
-    stir: { at: () => P_PAN, tool: 'spatulaS', to: () => P_PAN, hold(k) { k.stirring = true; }, up(k) { k.stirring = false; } },
-    out: { at: () => P_PAN, go(k) { k.eggsOut = true; k.Dout = k.D; k.outT = k.t; sfx.clink(); } },
-    tomato: { at: () => P.board, go(k) { k.tomIn = true; k.T -= 35; k.tomT = k.t; sfx.spit(); sfx.plop(); bumpObj('pan'); } },
-    sugar: { at: () => P.sugar, tool: 'sugar', to: () => P_PAN, go(k) { k.sugar += 4; } },
-    back: { at: () => P.plate, go(k) { k.back = true; k.backT = k.t; sfx.plop(); bumpObj('pan'); } },
-    scallion: { at: () => P.board, go(k) { k.scallion = true; sfx.shake(); } },
-    plate: { at: () => P_PAN, go: serve },
-  },
-  sim(k, dt) {
-    const eggLoad = k.eggsIn && !k.eggsOut ? 25 * (1 - sat(k.D)) : 0, tomLoad = k.tomIn ? 28 : 0;
-    panStep(k, dt, eggLoad + tomLoad);
-    if (k.tomIn) k.T = Math.min(k.T, 112 + 80 * (1 - sat(0.3 + k.J)));   // wet tomatoes and their juice keep the wok near boiling
-    const T = k.T, rate = clamp((T - 70) / 100, 0, 1.6) * 0.03, br = Math.pow(Math.max(0, T - 130), 1.5) * 1.6e-5;
-    const cooking = (k.eggsIn && !k.eggsOut) || k.back;
-    if (cooking) {
-      const r = k.back ? rate * 0.5 : rate;
-      if (k.stirring) { k.D += r * dt; k.Db = Math.max(k.Db, k.D); k.bE += br * 0.3 * dt; if (!k.back) k.stirT += dt; }
-      else { k.Db += r * 2.0 * dt; k.D += r * 0.65 * dt; k.bE += br * (k.back ? 0.4 : 1) * dt; }
-      if (!k.back) k.eggT += dt;
-      if (k.back && k.stirring) k.tossT += dt;
-    } else if (k.eggsOut && !k.back && k.t - k.outT < 40) k.D += 0.0015 * dt;
-    if (k.tomIn) {
-      k.S += clamp((T - 70) / 90, 0, 1.5) * 0.012 * dt * (k.stirring ? 1.1 : 1);
-      k.J = Math.min(1.2, k.J + (k.S * 0.01 + (k.saltT > 0 ? 0.008 : 0)) * sat(T / 100) * dt);
-      k.J = Math.max(0, k.J - Math.max(0, T - 112) * 0.00008 * dt);
-      if (!k.stirring) k.scorch += Math.pow(Math.max(0, T - 150), 1.2) * 0.00025 * dt * (1 - sat(k.J) * 0.7);
-    }
-    if (k.bE > 1.9 || k.scorch > 1.6) k.burnt = true;
-  },
-  smoke: k => sat((k.bE - 0.9) * 1.5) + sat((k.scorch - 0.6) * 1.5) + (k.oil > 3 && !k.eggsIn ? sat((k.T - 225) / 40) : 0),
-  sound: k => ({ sizzle: (k.eggsIn && !k.eggsOut) || k.tomIn ? sat((k.T - 95) / 90) * 0.55 : k.oil > 3 ? sat((k.T - 140) / 80) * 0.25 : 0 }),
-  gauges: k => [
-    { l: tr('pT'), v: k.T / 260, txt: `${Math.round(k.T)}°C`, band: !k.eggsIn ? [175 / 260, 215 / 260] : null, c: '#ff7a59' },
-    !k.eggsIn && k.cracked > 0 && { l: tr('beaten'), v: Math.min(1, k.beat), txt: `${Math.round(Math.min(1, k.beat) * 100)}%`, band: [0.8, 1], c: '#ffd25a' },
-    k.eggsIn && { l: tr('egg'), v: k.D / 1.3, txt: `${Math.round(k.D * 100)}%`, band: k.eggsOut ? [0.8 / 1.3, 1.05 / 1.3] : [0.55 / 1.3, 0.85 / 1.3], c: '#ffd25a' },
-    k.eggsIn && { l: tr('under'), v: k.bE / 1.4, txt: browningWord(k.bE), c: browningCss(k.bE) },
-    k.tomIn && { l: tr('tomato'), v: k.S / 1.8, txt: `${Math.round(k.S * 100)}%`, band: [0.6 / 1.8, 1.4 / 1.8], c: '#f2554a' },
-    k.tomIn && { l: tr('sauce'), v: k.J / 1.2, txt: `${Math.round(k.J * 100)}%`, band: [0.3 / 1.2, 1], c: '#ff9a6b' },
-  ],
-  nose(k) {
-    if (this.smoke(k) > 0.4) return tr('noseBurnt');
-    if (k.tomIn) return k.sugar ? tr('noseSweet') : tr('noseSizzle');
-    if (k.eggsIn && !k.eggsOut) return tr('noseSizzle');
-    return k.T < 60 ? tr('noseCold') : k.oil > 3 && k.T >= 170 ? tr('noseShimmer') : tr('noseWarm');
-  },
-  timerGoal: () => null,
-  cam: k => !k.eggsIn && (k.cuts < 6 || k.cracked < 3 || k.beat < 0.8 || k.shells) ? 'prep' : 'stove',
-  grade(k) {
-    const D = k.D;
-    const ruined = k.burnt ? 'burnt' : !k.eggsIn || D < 0.45 ? 'raw' : null;
-    const done = note(D < 0.8 ? 100 - (0.8 - D) * 200 : D > 1.08 ? 100 - (D - 1.08) * 220 : 100,
-      D < 0.8 ? T('蛋還有點生、水水的：回鍋後多炒幾秒。', 'The eggs are still a little runny: a few more seconds after they go back in.') : D > 1.2 ? T('蛋炒太老，又乾又硬：第一次要七分熟就盛起。', 'Overcooked, dry eggs: take them out at 70% the first time.') : D > 1.08 ? T('蛋嫩，只是稍微熟過頭一點點。', 'Soft eggs, just a touch past silky.') : T('蛋又嫩又滑！', 'Soft, silky eggs!'));
-    const colour = note(band(k.bE, 0, 0.4, 0, 90) - k.scorch * 55, k.scorch > 0.5 ? T('番茄黏鍋燒焦了：要一直翻炒。', 'The tomato caught and scorched: keep it moving.') : k.scorch > 0.15 ? T('番茄有一點點黏鍋：記得一直翻炒。', 'The tomato caught a little: keep it moving.') : k.bE > 0.4 ? T('蛋炒得太焦黃：蛋下鍋後要推動，火別太久。', 'The eggs browned too much: push them around once they set.') : T('金黃的蛋配紅通通的番茄，好看！', 'Golden egg and glossy red tomato. Pretty!'));
-    const eggShare = k.eggT ? k.stirT / k.eggT : 0;
-    let tx = band(k.S, 0.6, 1.4, 90, 70); let tn = !k.tomIn ? T('番茄呢？這盤只有蛋。', 'Where are the tomatoes? This is just eggs.') : k.S < 0.6 ? T('番茄還硬硬的、沒出汁：多炒一下。', 'The tomatoes are still firm and dry: cook them longer.') : k.S > 1.4 ? T('番茄炒到太爛了。', 'The tomatoes have collapsed into mush.') : null;
-    if (!k.tomIn) tx = 30;
-    else if (k.J < 0.3) { tx -= 15; tn = tn || T('醬汁太少：加鹽讓番茄出汁。', 'Not much sauce: salt pulls the juice out of the tomatoes.'); }
-    if (eggShare > 0.85) { tx -= 15; tn = tn || T('蛋一直炒，變成碎碎的：先讓蛋膨起再大塊推。', 'Stirred nonstop, so the eggs crumbled: let them puff, then push in big curds.'); }
-    const texture = note(tx, tn || T('大塊滑蛋、番茄軟嫩多汁。', 'Big soft curds and juicy tomatoes.'));
-    const salt = k.saltE + k.saltT;
-    let se = band(salt, 2.5, 4.5, 30, 35) * 0.6 + (k.sugar === 0 ? 40 : band(k.sugar, 3, 9, 10, 12)) * 0.4;
-    const season = note(se, salt < 2.5 ? T('有點淡：鹽分兩次加，蛋裡一次、番茄一次。', 'A bit bland: salt goes in twice, once in the eggs, once in the tomatoes.') : salt > 4.5 ? T('太鹹了！', 'Too salty!')
-      : k.sugar === 0 ? T('有點酸：一小匙糖能平衡番茄的酸。', 'A bit sour: a teaspoon of sugar balances the tomato’s acidity.') : k.sugar > 9 ? T('太甜了，像在吃甜點。', 'So sweet it’s nearly dessert.') : T('酸酸甜甜鹹鹹，剛剛好。', 'Sweet, sour and salty in balance.'));
-    const clean = note(100 - k.inDish * 30, k.inDish ? T(`吃到 ${k.inDish} 片蛋殼！`, `${k.inDish} bit${k.inDish > 1 ? 's' : ''} of shell! Crunch.`) : T('乾乾淨淨。', 'Clean as a whistle.'));
-    let me = 100; const mn = [];
-    if (k.Tpour < 165) { me -= 30; mn.push(T(`倒蛋時鍋子只有 ${Math.round(k.Tpour)}°C：油要熱，蛋才會膨。`, `The wok was only ${Math.round(k.Tpour)} °C when the eggs went in: hot oil is what makes them puff.`)); }
-    if (k.eggsOut && (k.Dout > 0.9 || k.Dout < 0.45)) { me -= 25; mn.push(k.Dout > 0.9 ? T('第一次盛起時蛋已經全熟了。', 'The eggs were fully cooked before they came out the first time.') : T('蛋太生就盛起，等一下會出水。', 'The eggs came out too raw and turned watery later.')); }
-    if (!k.eggsOut) { me -= 30; mn.push(T('蛋沒有先盛起：蛋跟番茄一起炒太久會變老。', 'The eggs never came out: cooked all the way with the tomatoes, they toughen.')); }
-    if (k.saltE === 0) { me -= 15; mn.push(T('蛋液裡沒加鹽。', 'No salt in the eggs.')); } else if (k.saltLate) { me -= 5; }
-    if (k.oil1 < 10) { me -= 15; mn.push(T('炒蛋的油太少，蛋會黏。', 'Too little oil for the eggs: they stick.')); }
-    const method = note(me, mn[0] || T('先炒蛋、再炒番茄、最後合體，順序完美。', 'Eggs first, then tomatoes, then together: perfect order.'));
-    return { ruined, crit: { done, colour, texture, season, clean, method }, w: { done: 0.25, colour: 0.15, texture: 0.2, season: 0.15, clean: 0.1, method: 0.15 } };
-  },
+};
+VIEWS.tomato = {
   draw(k) {
     drawPan(true);
     drawBowlAt(P_BOWL, k.eggsIn ? null : k.cracked ? (k.beat > 0.35 ? 'beaten' : 'raw' + Math.min(3, k.cracked)) : null, k.shells, k.beat);
@@ -1473,102 +1224,8 @@ RECIPES.push({
     drawCurds(x + 0.15, y + 0.05, z, k.D, k.bE, false, 0.7);
     if (k.scallion) draw(meshes.scallion, mat(M, x, y + 0.42, z, 0, 0, 0, 1.0), []);
   },
-});
-
-/* ===== 4. silky steamed egg ===== */
-RECIPES.push({
-  id: 'steam', need: 3, speed: 12, ff: 4, diff: 2, mins: T('約 15 分鐘', 'about 15 min'),
-  name: T('蒸蛋', 'Silky steamed egg'),
-  intro: T('蛋液加溫水、過篩、蓋上盤子，用中小火慢慢蒸，表面才會像鏡子一樣光滑。', 'Egg plus warm water, strained, covered, steamed low and slow, for a surface as smooth as a mirror.'),
-  ingr: [[T('雞蛋', 'Eggs'), T('2 顆（約 100 ml）', '2 (about 100 ml)')], [T('溫水', 'Warm water'), T('150–200 ml', '150–200 ml')], [T('鹽', 'Salt'), T('¼ 小匙', '¼ tsp')],
-    [T('醬油、香油', 'Soy sauce, sesame oil'), T('各少許', 'a little each')], [T('蔥花', 'Scallion'), T('少許', 'a little')]],
-  steps: [
-    { t: T('先開火，大火把蒸鍋的水煮滾。', 'Start the steamer first: water in the pot on high heat.'), why: T('水要滾了才能放蛋進去；先開火，備料的時間剛好等水滾。', 'The custard goes in once the water boils; start it now and it boils while you prep.'),
-      done: k => k.heat >= 7 || k.T >= 90, acts: () => [], heat: [8, 10] },
-    { t: T('打 2 顆蛋到碗裡。', 'Crack 2 eggs into the bowl.'), why: T('在平的檯面上敲，殼渣比較少。', 'Tap them on the flat counter for fewer shell shards.'), done: k => k.cracked >= 2 && !k.shells, acts: k => k.shells ? ['fish'] : ['crack'] },
-    { t: T('加 ¼ 小匙鹽，輕輕打散就好，不要打出泡泡。', 'Add ¼ tsp salt and beat gently, just until mixed; don’t whip in air.'), why: T('打太用力會打進空氣，蒸好表面就坑坑洞洞。鹽也幫蛋凝固得更細緻。', 'Whipping traps air, and air becomes pits on the surface. Salt also helps it set more finely.'),
-      done: k => k.saltE > 0 && k.beat >= 0.5, acts: k => k.saltE > 0 ? ['beat'] : ['salt'] },
-    { t: T('倒入溫水，約蛋液的 1.5–2 倍（150–200 ml），攪勻。', 'Pour in warm water, 1.5–2× the egg (150–200 ml), and stir.'), why: T('用溫水（約 40°C），太燙會把蛋燙熟。水越多越嫩，太多就蒸不凝固。', 'Warm (about 40 °C), not hot: hot water starts cooking the egg. More water is silkier; too much and it won’t set.'),
-      done: k => k.water >= 140, acts: () => ['water'] },
-    { t: T('用濾網過篩，濾掉泡泡和繫帶。', 'Strain it through a sieve to remove bubbles and stringy bits.'), why: T('過篩後的蛋液最滑順，表面才會光滑。', 'Straining is the secret to a silky, smooth top.'), done: k => k.strained, acts: () => ['strain'] },
-    { t: T('碗上蓋一個盤子。', 'Cover the bowl with a plate.'), why: T('擋住鍋蓋滴下來的水珠，不然表面會被打出小坑。', 'It stops drips from the lid pitting the surface.'), done: k => k.covered, acts: () => ['cover'] },
-    { t: T('水滾後放進蒸鍋，轉中小火（3–5）蒸 10–12 分鐘，晃一晃中間微微顫動就好。', 'Once the water boils, put it in and steam on medium-low (3–5) for 10–12 minutes, until the middle just wobbles.'),
-      why: T('火太大，蛋液裡面會沸騰，變成一個個蜂窩洞。', 'Too much heat boils the custard from the inside and riddles it with honeycomb holes.'),
-      done: k => k.out, acts: k => !k.inS ? (k.T >= 99 ? ['steam'] : []) : k.S >= 0.95 ? ['out'] : ['jiggle'], heat: [3, 5] },
-    { t: T('淋一點醬油和香油，撒蔥花，上菜。', 'Drizzle with soy and sesame oil, scatter scallion and serve.'), done: k => k.plated, acts: k => k.drizzle ? ['plate'] : ['drizzle'] },
-  ],
-  init(k) { k.saltE = 0; k.bub = 0; k.strained = false; k.covered = false; k.inS = false; k.out = false; k.S = 0; k.H = 0; k.Tc = 30; k.pits = 0; k.drizzle = false; k.Tput = 0; k.inDish = 0; k.scallion = false; k.lid = true; k.jig = 0; },
-  acts(k) {
-    if (!k.inS) {
-      const a = [];
-      if (k.cracked < 2) a.push('crack'); if (k.shells) a.push('fish');
-      if (k.cracked) a.push('salt', 'beat', 'water', 'strain', 'cover', 'steam');
-      return a;
-    }
-    if (!k.out) return ['jiggle', 'out'];
-    return ['drizzle', 'scallion', 'plate'];
-  },
-  on: {
-    crack: { at: () => P.carton, into: () => P_BOWL, crack(k, bits) { k.cracked++; k.shells += bits; } },
-    fish: { at: () => P_BOWL, go(k) { k.shells--; } },
-    salt: { at: () => P.salt, tool: 'salt', to: () => P_BOWL, go(k) { k.saltE += 1.5; } },
-    beat: { at: () => P_BOWL, tool: 'whisk', to: () => P_BOWL, hold(k, dt) { if (!k.cracked) return; k.beat = Math.min(1.5, k.beat + dt * 0.4); k.bub += dt * (k.beat > 0.75 ? 0.5 : 0.06); },
-      meter: k => ({ v: k.beat, max: 1.5, band: [0.5, 0.75], txt: k.beat > 0.75 ? T('起泡了！', 'frothy!')[lang] : `${Math.round(Math.min(1, k.beat) * 100)}%`, lbl: tr('beaten') }) },
-    water: { at: () => P.jug, tool: 'jug', to: () => P_BOWL, hold(k, dt) { if (k.water < 400) { k.water += 45 * dt; k.bub += 0.0015 * 45 * dt; } }, meter: k => ({ v: k.water, max: 320, band: [150, 200], txt: `${Math.round(k.water)} ml` }) },
-    strain: { at: () => P_BOWL, go(k) { k.strained = true; k.bub *= 0.12; k.inDish = 0; k.shellsStrained = k.shells; k.shells = 0; k.strainT = clock; sfx.pour?.(); sfx.clink(); } },
-    cover: { at: () => P_BOWL, go(k) { k.covered = !k.covered; sfx.clink(); } },
-    steam: { at: () => P_BOWL, go(k) { k.inS = true; k.Tput = k.T; k.timer = k.t; k.inDish += k.shells; k.shells = 0; sfx.clink(); bumpObj('pot'); } },
-    jiggle: { at: () => P_POT, go(k) { k.jig = clock; sfx.clink(); toast(k.S < 0.5 ? T('還是液體，晃得像水', 'Still liquid: it sloshes like water') : k.S < 0.95 ? T('邊邊凝固了，中間還會流動', 'Set at the edges, the middle still flows') : T('整個微微顫動：好了！', 'It wobbles as one: done!'), k.S >= 0.95 ? 'good' : ''); } },
-    out: { at: () => P_POT, go(k) { k.out = true; k.timerStop = k.t; sfx.clink(); } },
-    drizzle: { at: () => P.soy, tool: 'soy', to: () => P.board, go(k) { k.drizzle = true; } },
-    scallion: { at: () => P.board, go(k) { k.scallion = true; sfx.shake(); } },
-    plate: { at: () => P.board, go: serve },
-  },
-  sim(k, dt) {
-    potStep(k, dt, 900);
-    if (k.inS && !k.out) {
-      const s = k.boil, boiling = k.T >= 99.5;
-      const kk = boiling ? 0.0016 + 0.0075 * s : 0.0016 * sat((k.T - 40) / 60);
-      // gentle steam keeps the custard below boiling; a hard boil drives it to 100 °C and it puffs into honeycomb
-      k.Tc += ((boiling ? 84 + 16 * s : k.T) - k.Tc) * kk * dt;
-      const r = Math.max(0.3, k.water / 100), f = 1.6 / (0.6 + r);
-      k.S += clamp((k.Tc - 72) / 8, 0, 1.5) * 0.005 * f * dt;
-      k.H += Math.max(0, k.Tc - 87) / 13 * (0.3 + s) * 0.0045 * dt;
-      if (!k.covered && boiling) k.pits += s * 0.0025 * dt;
-    } else if (k.out) k.Tc += (40 - k.Tc) * 0.002 * dt;
-  },
-  smoke: () => 0,
-  sound: k => ({ boil: k.boil * 0.35 + (k.T > 85 && !k.boil ? 0.05 : 0), steam: k.boil * 0.18 }),
-  gauges: k => [
-    { l: tr('wT'), v: k.T / 100, txt: `${Math.round(k.T)}°C`, c: '#63c7e8' },
-    !k.inS && k.cracked > 0 && { l: tr('beaten'), v: Math.min(1, k.beat / 1.5), txt: `${Math.round(Math.min(1, k.beat) * 100)}%`, band: [0.5 / 1.5, 0.75 / 1.5], c: '#ffd25a' },
-    k.inS && { l: tr('set'), v: k.S / 1.6, txt: `${Math.round(Math.min(1, k.S) * 100)}%`, band: [0.95 / 1.6, 1.6 / 1.6], c: '#ffd25a' },
-    k.inS && { l: tr('honey'), v: sat(k.H / 0.6), txt: k.Tc > 87 ? T('沸騰中！', 'boiling inside!')[lang] : `${Math.round(k.Tc)}°C`, c: k.Tc > 87 ? '#e0473a' : '#c9c1d6' },
-  ],
-  nose: k => k.boil > 0.65 ? tr('noseBoil') : k.boil > 0 ? tr('noseSteam') : k.heat > 0 ? tr('noseWarmW') : '',
-  timerGoal: () => 660,
-  cam: k => k.inS && !k.out ? 'stove' : 'prep',
-  grade(k) {
-    const S = k.S;
-    const ruined = !k.inS || S < 0.5 ? 'raw' : null;
-    const done = note(S >= 0.95 ? (S > 2.4 ? 82 : 100) : S >= 0.75 ? 70 : 40, S >= 0.95 ? (S > 2.4 ? T('蒸太久，有點老了。', 'Steamed a bit too long: slightly firm.') : T('剛好凝固，輕輕一碰就顫動。', 'Just set, trembling at a touch.'))
-      : S >= 0.75 ? T('中間還沒凝固：再蒸 1–2 分鐘。', 'The middle hasn’t set: another minute or two.') : T('還是蛋液，要蒸更久。', 'Still liquid: it needs longer.'));
-    const surf = 100 - Math.min(60, k.bub * 120) - Math.min(60, k.pits * 140);
-    const colour = note(surf, k.pits > 0.15 ? T('表面被水珠打出小坑：碗要蓋盤子。', 'Drips pitted the surface: cover the bowl with a plate.') : k.bub > 0.2 ? T('表面有很多小洞：輕輕打、記得過篩。', 'Lots of little holes on top: beat gently and strain it.') : T('表面像鏡子一樣光滑！', 'A surface like a mirror!'));
-    const r = k.water / 100;
-    let tx = 100 - Math.max(0, k.H - 0.1) * 110; let tn = k.H > 0.15 ? T('裡面有蜂窩洞：火太大了，下次用中小火。', 'Honeycomb holes inside: the heat was too high, use medium-low next time.') : null;
-    if (r < 1.2) { tx -= 25; tn = tn || T('水太少，口感偏硬，像煎蛋卷。', 'Too little water: dense, more like an omelette.'); }
-    if (r > 2.4) { tx -= 30; tn = tn || T('水太多，水水的不成形。', 'Too much water: soft and watery.'); }
-    const texture = note(tx, tn || T('嫩得像布丁。', 'Silky as a pudding.'));
-    const season = note((k.saltE === 0 ? 60 : band(k.saltE, 1, 2.5, 0, 30)) - (k.drizzle ? 0 : 15), k.saltE === 0 ? T('蛋液裡忘了加鹽。', 'No salt in the egg.') : k.saltE > 2.5 ? T('有點鹹。', 'A little salty.') : !k.drizzle ? T('淋一點醬油和香油會更香。', 'A drizzle of soy and sesame oil makes it sing.') : T('鹹香剛好。', 'Nicely seasoned.'));
-    const clean = note(100 - k.inDish * 35, k.inDish ? T('碗裡有蛋殼！', 'There’s shell in it!') : T('乾乾淨淨。', 'Clean.'));
-    let me = 100; const mn = [];
-    if (k.Tput < 97) { me -= 25; mn.push(T('水還沒滾就放進去，蒸的時間就不準。', 'It went in before the water boiled, so the timing drifted.')); }
-    if (!k.strained) { me -= 20; mn.push(T('沒有過篩。', 'It wasn’t strained.')); }
-    if (!k.covered) { me -= 20; mn.push(T('碗沒蓋。', 'The bowl wasn’t covered.')); }
-    const method = note(me, mn[0] || T('每個步驟都做到了。', 'Every step, done right.'));
-    return { ruined, crit: { done, colour, texture, season, clean, method }, w: { done: 0.25, colour: 0.2, texture: 0.25, season: 0.1, clean: 0.08, method: 0.12 }, names: { colour: T('表面', 'Surface') } };
-  },
+};
+VIEWS.steam = {
   draw(k) {
     drawPot(k, 900, waterCol(0), k.inS && !k.out);
     const cupAt = k.inS && !k.out ? [P_POT[0], P_POT[1] + 0.55, P_POT[2]] : k.out ? [P.board[0], 0.2, P.board[2]] : P_BOWL;
@@ -1593,120 +1250,8 @@ RECIPES.push({
     if (k.drizzle) draw(meshes.disc, mat(M, x + 0.1, y + lvl + 0.02, z, 0, 0, 0, 0.3, 1, 0.22), [[0.5, 0.28, 0.16]]);
     if (k.scallion) draw(meshes.scallion, mat(M, x, y + lvl + 0.03, z, 0, 0, 0, 0.6), []);
   },
-});
-
-/* ===== 5. tea eggs ===== */
-RECIPES.push({
-  id: 'tea', need: 5, speed: 15, ff: 6, diff: 3, mins: T('約 45 分鐘＋浸泡', 'about 45 min + soaking'),
-  name: T('茶葉蛋', 'Tea eggs'),
-  intro: T('先把蛋煮熟、冰鎮，再把蛋殼敲出滿滿的裂紋，跟茶葉、醬油、香料一起滷。泡越久，花紋越漂亮。', 'Boil the eggs, cool them, tap the shells into a web of cracks, then simmer them with tea, soy and spices. The longer they soak, the prettier the marbling.'),
-  ingr: [[T('雞蛋', 'Eggs'), T('6 顆', '6')], [T('水', 'Water'), T('蓋過蛋（約 1 公升）', 'to cover (about 1 L)')], [T('紅茶葉', 'Black tea leaves'), T('2 大匙', '2 tbsp')], [T('醬油', 'Soy sauce'), T('4 大匙（60 ml）', '4 tbsp (60 ml)')],
-    [T('八角、肉桂', 'Star anise, cinnamon'), T('2 顆、1 根', '2, and 1 stick')], [T('鹽', 'Salt'), T('1 小匙', '1 tsp')], [T('冰糖', 'Rock sugar'), T('1 大匙', '1 tbsp')]],
-  steps: [
-    { t: T('蛋放進鍋裡，加冷水蓋過，大火煮滾。', 'Put the eggs in the pot, cover with cold water and bring to a boil on high.'), why: T('冷水下鍋一起加熱，蛋殼比較不會因為溫差而破。', 'Heating them up with the water means the shells don’t crack from a sudden temperature jump.'),
-      done: k => k.boiled > 0 || (k.eggsIn && k.water >= 700 && k.T >= 99), acts: k => !k.eggsIn ? ['eggs'] : k.water < 700 ? ['fill'] : [], heat: [8, 10] },
-    { t: T('轉中小火，小滾 8 分鐘。', 'Turn down and simmer for 8 minutes.'), why: T('蛋白要先煮硬，等一下敲殼時才不會連蛋白一起敲破。', 'The white must be firm first, so tapping the shell won’t break the white too.'),
-      done: k => k.out, acts: k => k.boiled >= 470 ? ['ice'] : [], heat: [5, 7] },
-    { t: T('撈起來泡冷水降溫。', 'Lift them into cold water to cool.'), why: T('冷卻後蛋白微微收縮，殼比較容易敲出細紋。', 'A cooled white shrinks slightly, so the shell cracks into fine lines.'), done: k => k.cool >= 60, acts: () => [] },
-    { t: T('用湯匙把每顆蛋殼敲出滿滿的裂紋，不要剝掉！', 'Tap each shell all over with a spoon until it’s covered in fine cracks. Don’t peel!'),
-      why: T('茶湯從裂縫滲進去，才會畫出大理石花紋；殼掉了的地方會整片變深色、變硬。', 'The tea seeps in through the cracks and draws the marbling; where shell falls off, the white just goes flat brown and tough.'),
-      done: k => Math.min(...k.cov) >= 0.55, acts: () => ['tap'] },
-    { t: T('蛋放回鍋，加茶葉、醬油、八角、肉桂、鹽和冰糖。', 'Back into the pot with the tea leaves, soy sauce, star anise, cinnamon, salt and rock sugar.'),
-      done: k => k.back && k.tea > 0 && k.soy >= 30 && k.spice && k.saltT > 0 && k.rock > 0,
-      acts: k => !k.back ? ['back'] : !k.tea ? ['tea'] : k.soy < 30 ? ['soy'] : !k.spice ? ['spice'] : !k.saltT ? ['salt'] : ['rock'] },
-    { t: T('蓋上鍋蓋，小火滷 20–30 分鐘。', 'Lid on, and simmer on low for 20–30 minutes.'), why: T('大滾會讓蛋互相碰撞，蛋白也會變老。', 'A hard boil knocks the eggs together and turns the whites rubbery.'),
-      done: k => k.braise >= 1200, acts: k => !k.lid ? ['lid'] : [], heat: [2, 4] },
-    { t: T('關火浸泡：放涼後進冰箱泡一晚，顏色最深最入味。', 'Heat off and let them soak: once cool, overnight in the fridge for the deepest colour.'), why: T('要泡好幾個小時，在室溫放太久不安全，一定要冷藏。', 'Soaking takes hours, and hours at room temperature isn’t safe: refrigerate them.'),
-      done: k => !!k.soak, acts: k => k.choose ? ['soakF'] : ['soak'] },
-    { t: T('剝一顆，欣賞花紋！', 'Peel one and admire the marbling!'), done: k => k.plated, acts: k => k.peeled ? ['plate'] : ['peel'] },
-  ],
-  init(k) { k.water = 0; k.eggsIn = false; k.e = { Tw: 5, Ty: 5, Tymax: 5, Twmax: 5, wc: 0 }; k.boiled = 0; k.out = false; k.cool = 0; k.cov = [0, 0, 0, 0, 0, 0]; k.tears = 0; k.back = false;
-    k.tea = 0; k.spice = false; k.saltT = 0; k.rock = 0; k.braise = 0; k.rough = 0; k.F = 0; k.soak = ''; k.choose = false; k.peeled = false; k.tapAt = -1; k.tapT = 0; k.boilAll = 0; },
-  acts(k) {
-    if (k.choose) return ['soakH', 'soakC', 'soakF'];
-    if (!k.out) return [!k.eggsIn && 'eggs', k.water < 1300 && 'fill', k.eggsIn && 'ice'].filter(Boolean);
-    if (!k.back) return ['tap', 'back'];
-    if (!k.soak) return ['tea', 'soy', 'spice', 'salt', 'rock', 'lid', 'soak'];
-    return [!k.peeled && 'peel', k.peeled && 'plate'].filter(Boolean);
-  },
-  on: {
-    eggs: { at: () => P.carton, go(k) { k.eggsIn = true; k.eggAt = clock; sfx.clink(); bumpObj('pot'); } },
-    fill: { at: () => P.jug, tool: 'jug', to: () => P_POT, hold(k, dt) { k.water = Math.min(1700, k.water + 260 * dt); }, meter: k => ({ v: k.water, max: 1600, band: [800, 1300], txt: `${Math.round(k.water)} ml` }) },
-    ice: { at: () => P_POT, go(k) { k.out = true; k.timerStop = k.t; k.outT = k.t; sfx.plop(); sfx.clink(); } },
-    tap: { at: () => P.ice, go(k) {
-      let i = 0; for (let j = 1; j < 6; j++) if (k.cov[j] < k.cov[i] - 1e-6) i = j;
-      if (k.cov[i] >= 0.95) i = (k.tapAt + 1) % 6;
-      k.cov[i] += 0.26; k.tapAt = i; k.tapT = clock; sfx.tap();
-      if (k.e.wc < 1.2) { k.tears++; if (k.tears === 1) toast(T('蛋白還太軟，敲破了！', 'The white is too soft and tore!'), 'bad'); }
-      if (k.cov[i] > 1.02 && k.cov[i] - 0.26 <= 1.02) toast(T('殼掉了一片', 'A piece of shell came off'), 'bad');
-    } },
-    back: { at: () => P.ice, go(k) { k.back = true; k.backT = k.t; k.T -= 10; k.timer = k.t; k.timerStop = null; sfx.plop(); bumpObj('pot'); } },
-    tea: { at: () => P.tea, tool: 'tea', to: () => P_POT, go(k) { k.tea++; } },
-    soy: { at: () => P.soy, tool: 'soy', to: () => P_POT, hold(k, dt) { k.soy = Math.min(160, k.soy + 22 * dt); }, meter: k => ({ v: k.soy, max: 110, band: [45, 75], txt: `${Math.round(k.soy)} ml` }) },
-    spice: { at: () => P.spice, go(k) { k.spice = true; sfx.plop(); } },
-    salt: { at: () => P.salt, tool: 'salt', to: () => P_POT, go(k) { k.saltT += 6; } },
-    rock: { at: () => P.sugar, tool: 'sugar', to: () => P_POT, go(k) { k.rock++; } },
-    lid: { at: () => P_POT, go(k) { k.lid = !k.lid; sfx.clink(); } },
-    soak: { at: () => P_POT, go(k) { k.choose = true; toast(T('要泡多久？', 'Soak for how long?')); } },
-    soakH: { at: () => P_POT, go: k => soakFor(k, 'hour') }, soakC: { at: () => P_POT, go: k => soakFor(k, 'counter') }, soakF: { at: () => P_POT, go: k => soakFor(k, 'fridge') },
-    peel: { at: () => P.board, go(k) { k.peeled = true; sfx.peel(); burst(P.board[0], 0.8, P.board[2], 10, [0.95, 0.85, 0.7], 2, 5, 0.06); } },
-    plate: { at: () => P.board, go: serve },
-  },
-  sim(k, dt) {
-    potStep(k, dt, k.water);
-    if (k.eggsIn && !k.out) { eggHeat(k.e, k.water > 150 ? k.T : ROOM, dt); if (k.T >= 99) k.boiled += dt; if (k.T > 99) k.boilAll += dt; if (k.boiled > 0 && k.timer == null) k.timer = k.t; }
-    else if (k.out && !k.back) { k.cool += dt; eggHeat(k.e, 6, dt); }
-    else if (k.back && !k.soak) {
-      eggHeat(k.e, k.T, dt);
-      if (k.T >= 85) k.braise += dt * (k.lid ? 1 : 0.8);
-      if (k.boil > 0.6) k.rough += dt;
-      const teaN = Math.min(k.tea / 2, 1.3), soyN = Math.min(k.soy / 60, 1.4);
-      k.F += (teaN * 0.5 + soyN * 0.5) * sat((k.T - 60) / 40) * 0.0003 * dt;
-    }
-  },
-  smoke: () => 0,
-  sound: k => ({ boil: k.boil * 0.5 + (k.T > 85 && !k.boil ? 0.06 : 0) }),
-  gauges: k => [
-    { l: tr('wT'), v: k.T / 100, txt: `${Math.round(k.T)}°C`, c: '#63c7e8' },
-    k.eggsIn && !k.back && { l: tr('firm'), v: sat(k.e.wc / 3), txt: k.e.wc >= 1.2 ? T('夠硬', 'firm')[lang] : T('還軟', 'soft')[lang], band: [1.2 / 3, 1], c: '#c9c1d6' },
-    k.out && !k.back && { l: tr('cracks'), v: sat(k.cov.reduce((a, b) => a + Math.min(b, 1), 0) / 6), txt: `${Math.round(k.cov.reduce((a, b) => a + Math.min(b, 1), 0) / 6 * 100)}%`, band: [0.55, 1], c: '#8a6a52' },
-    k.back && { l: tr('flavor'), v: sat(k.F / 1.2), txt: `${Math.round(k.F * 100)}%`, c: '#8a4d34' },
-  ],
-  nose: k => k.back && k.tea && k.boil > 0 ? tr('noseTea') : k.boil > 0.65 ? tr('noseBoil') : k.boil > 0 ? tr('noseSimmer') : k.water > 150 && k.heat ? tr('noseWarmW') : '',
-  timerGoal: k => k.back ? 1500 : 480,
-  timerLbl: k => k.back ? T('滷', 'Simmer')[lang] : null,
-  cam: k => k.out && !k.back ? 'ice' : k.peeled || k.soak ? 'prep' : 'stove',
-  grade(k) {
-    const covs = k.cov.map(c => Math.min(1, c)), cov = covs.reduce((a, b) => a + b, 0) / 6, bald = k.cov.filter(c => c > 1.02).length;
-    const ruined = !k.out ? 'raw' : null;
-    const depth = sat(k.F / 0.85);
-    const pat = cov * depth;
-    const colour = note(100 * sat(pat / 0.72) - bald * 8, cov < 0.6 ? T('裂紋太少，花紋稀稀落落：多敲幾下。', 'Too few cracks, so the pattern is sparse: tap a bit more.') : depth < 0.6 ? T('花紋顏色太淡：滷久一點、泡久一點。', 'The marbling is pale: simmer and soak longer.')
-      : bald ? T('有幾顆殼掉了，那一塊變成整片咖啡色。', 'Some shell came off, leaving flat brown patches.') : T('漂亮的大理石花紋！', 'Gorgeous marbling!'));
-    let se = 100; const sn = [];
-    if (k.tea < 1) { se -= 25; sn.push(T('沒放茶葉，就不是茶葉蛋了！', 'No tea, no tea egg!')); } else if (k.tea > 3) { se -= 10; sn.push(T('茶葉太多，有點苦。', 'Too much tea: a little bitter.')); }
-    if (k.soy < 30) { se -= 25; sn.push(T('醬油太少，味道和顏色都淡。', 'Too little soy: pale and bland.')); } else if (k.soy > 90) { se -= 20; sn.push(T('醬油太多，太鹹了。', 'Too much soy: very salty.')); }
-    if (!k.spice) { se -= 12; sn.push(T('少了八角和肉桂的香氣。', 'Missing the star anise and cinnamon.')); }
-    if (!k.saltT) se -= 8; if (!k.rock) { se -= 8; sn.push(T('加一點冰糖讓滷汁更圓潤。', 'A little rock sugar rounds out the braise.')); }
-    se -= (1 - depth) * 25;
-    const season = note(se, sn[0] || (depth < 0.7 ? T('不夠入味：泡久一點。', 'Not soaked through: give it longer.') : T('茶香、醬香、八角香，層次豐富。', 'Tea, soy and star anise, layered and deep.')));
-    let tx = 100; const tn = [];
-    if (k.rough > 120) { tx -= Math.min(35, k.rough / 20); tn.push(T('滷的時候大滾，蛋白變老了：用小火。', 'It boiled hard while braising, so the whites toughened: keep it low.')); }
-    if (k.tears) { tx -= Math.min(30, k.tears * 6); tn.push(T('蛋白還軟就敲殼，把蛋白敲破了。', 'Tapped while the white was soft, so the white tore.')); }
-    if (bald) tx -= bald * 5;
-    const texture = note(tx, tn[0] || T('蛋白Q彈、蛋黃綿密。', 'Springy white, creamy yolk.'));
-    const y = yolkOf(k.e);
-    const done = note(y >= 0.85 ? 100 : y >= 0.6 ? 75 : 45, y >= 0.85 ? T('蛋煮得全熟，適合長時間浸泡。', 'Cooked through: right for a long soak.') : T('蛋黃沒煮熟：茶葉蛋要泡好幾個小時，先煮熟比較安全。', 'The yolk is undercooked: tea eggs soak for hours, so cook them through first.'));
-    const clean = note(100 - k.tears * 8 - bald * 6, k.tears || bald ? T('有些蛋白破了、殼掉了。', 'Some whites tore and some shell fell off.') : T('每顆都完整漂亮。', 'Every egg whole and neat.'));
-    let me = 100; const mn = [];
-    if (k.soak === 'counter') { me -= 55; mn.push(T('在室溫泡一整晚不安全！放涼後要冷藏。', 'A whole night on the counter isn’t safe! Refrigerate once cool.')); }
-    else if (k.soak === 'hour') { me -= 15; mn.push(T('只泡 1 小時，顏色還淺：冰箱泡一晚最好。', 'Only an hour: still pale. A night in the fridge is best.')); }
-    if (k.boiled < 360) { me -= 15; mn.push(T('第一次煮的時間太短。', 'The first boil was too short.')); }
-    if (k.cool < 30) { me -= 10; mn.push(T('蛋還很燙就敲，殼不好敲出細紋。', 'Tapped while still hot: the shell doesn’t craze finely.')); }
-    if (k.braise < 900) { me -= 15; mn.push(T('滷的時間太短。', 'Not braised long enough.')); }
-    const method = note(me, mn[0] || T('煮、冰、敲、滷、泡，一步不差。', 'Boil, chill, tap, braise, soak. Not a step missed.'));
-    return { ruined, crit: { done, colour, texture, season, clean, method }, w: { done: 0.12, colour: 0.25, texture: 0.15, season: 0.2, clean: 0.06, method: 0.22 }, names: { colour: T('花紋', 'Marbling') } };
-  },
+};
+VIEWS.tea = {
   draw(k) {
     const tint = sat(k.tea / 2) * 0.5 + sat(k.soy / 60) * 0.5;
     drawPot(k, k.water, waterCol(k.back ? tint : 0));
@@ -1738,15 +1283,215 @@ RECIPES.push({
     draw(meshes.eggPeeled, mat(M, x - 0.45, y + 0.12, z, 0.4, 1.45, 0, 1.0), [[1, 0.97, 0.92]], 2, [k.cov[0], sat(k.F / 0.85), 0, 0]);
     draw(meshes.halfEgg, mat(M, x + 0.55, y + 0.4, z + 0.1, 0.6, 0, 0, 1.05), [mix3([1, 0.97, 0.92], [0.8, 0.6, 0.42], sat(k.F / 0.85) * 0.4), 0, 0, yolkCol(1, false, false)]);
   },
-});
-function soakFor(k, how) {
-  k.soak = how; k.choose = false; k.heat = 0;
-  const add = { hour: 0.12, counter: 0.5, fridge: 0.5 }[how];
-  k.F += add * (0.5 * Math.min(k.tea / 2, 1.3) + 0.5 * Math.min(k.soy / 60, 1.4));
-  k.t += how === 'hour' ? 3600 : 12 * 3600; k.T = how === 'fridge' ? 4 : ROOM; k.boil = 0;
-  toast(how === 'hour' ? T('一小時後…', 'An hour later…') : T('隔天早上…', 'The next morning…'));
-  sfx.ding();
+};
+
+// ---- the newer dishes ----
+const eggWhat = (k, n = 3) => k.cracked ? (k.beat > 0.35 ? 'beaten' : 'raw' + Math.min(n, k.cracked)) : null;
+const P0 = () => [P_PAN[0], P_PAN[1] + 0.02, P_PAN[2]];
+const waterTop = ml => P_POT[1] + clamp(ml / 1200, 0.05, 1.1);
+/** The butter dish on the counter, and the pat melting in the pan before the eggs go in. */
+function drawButter(k) {
+  draw(meshes.butterDish, mat(M, P.butter[0], 0, P.butter[2]), []);
+  draw(meshes.butter, mat(M, P.butter[0], 0.1, P.butter[2], 0.3, 0, 0, 1, Math.max(0.35, 1 - k.butter / 40), 1), []);
+  decal(P.butter[0], 0.012, P.butter[2], 0.7, 0.4, 0.25, 0.3, 0.22, 2);
+  if (!k.butter || k.eggsIn) return;
+  const melt = sat((k.T - 32) / 55), p = P0(), col = browned([1.0, 0.88, 0.42], sat(k.bb) * 1.1);
+  draw(meshes.disc, mat(M, p[0], p[1] + 0.045, p[2], 0, 0, 0, 0.25 + melt * 0.8, 1, 0.25 + melt * 0.8), [col], 0, null, 0.75);
+  if (melt < 0.97) draw(meshes.butter, mat(M, p[0] + 0.1, p[1] + 0.04, p[2], 0.6, 0, 0, 1 - melt * 0.7, 1 - melt, 1 - melt * 0.7), []);
+  if (k.T > 95 && !RM && Math.random() < 0.25) decal(p[0] + (Math.random() - 0.5) * 1.2, p[1] + 0.07, p[2] + (Math.random() - 0.5) * 1.1, 0.05, 1, 1, 0.9, 0.7, 1, 0.3);
 }
+VIEWS.scramble = {
+  draw(k) {
+    drawPan(false); drawButter(k);
+    drawBowlAt(P_BOWL, k.eggsIn ? null : eggWhat(k), k.shells, k.beat);
+    if (k.eggsIn) { const p = P0(); drawCurds(p[0], p[1], p[2], k.D, k.bE, k.stirring, 0.95); for (let i = 0; i < k.inDish; i++) draw(meshes.shard, mat(M, p[0] + 0.4 - i * 0.3, p[1] + 0.3, p[2] + 0.3, i * 2, 0, 0, 0.9), []); }
+  },
+  plateDraw(k, x, y, z) { drawCurds(x, y + 0.06, z, k.D + 0.07, k.bE, false, 0.82); },
+};
+const omCol = k => browned(mix3([1.0, 0.84, 0.36], [1.0, 0.9, 0.52], sat(k.D)), k.b * 0.9);
+VIEWS.omelette = {
+  draw(k) {
+    drawPan(false); drawButter(k);
+    drawBowlAt(P_BOWL, k.eggsIn ? null : eggWhat(k), k.shells, k.beat);
+    if (!k.eggsIn) return;
+    const p = P0();
+    if (!k.rolled) {
+      draw(meshes.disc, mat(M, p[0], p[1] + 0.07, p[2], 0, 0, 0, 1.12, 1, 1.12), [omCol(k)], 4, [sat(k.b * 1.5), 0, 0, 0], 0.55 + 0.45 * sat(k.D * 1.6));
+      if (k.stirring || k.skin < 0.25) drawCurds(p[0], p[1] + 0.02, p[2], Math.max(0.3, k.D), 0, k.stirring, 0.82);
+    } else {
+      const a = RM ? 1 : sat((clock - k.rollAt) / 0.35), sq = k.torn ? 1.25 : 1;
+      draw(meshes.roll, mat(M, p[0] + 0.15, p[1] + 0.04, p[2] + 0.1, 0.25, 0, 0, 0.55 + 0.45 * a, (2 - a) * (k.torn ? 0.7 : 1), sq * (1.9 - 0.9 * a)), [omCol(k)], 4, [sat(k.b * 1.5), 0, 0, 0]);
+      if (k.torn) draw(meshes.disc, mat(M, p[0] - 0.5, p[1] + 0.06, p[2] - 0.3, 0, 0, 0, 0.45, 1, 0.3), [[1.0, 0.82, 0.32]]);
+    }
+  },
+  plateDraw(k, x, y, z) {
+    if (k.rolled) { draw(meshes.roll, mat(M, x, y + 0.08, z, 0.25, 0, 0, 1, k.torn ? 0.7 : 1, k.torn ? 1.25 : 1), [omCol(k)], 4, [sat(k.b * 1.5), 0, 0, 0]); if (k.split) draw(meshes.disc, mat(M, x + 0.1, y + 0.36, z, 0.25, 0, 0, 0.5, 1, 0.06), [[0.95, 0.72, 0.3]]); }
+    else draw(meshes.disc, mat(M, x, y + 0.16, z, 0, 0, 0, 1.05, 1, 1.05), [omCol(k)], 4, [sat(k.b * 1.5), 0, 0, 0]);
+  },
+};
+const tamCol = (b, soy = 0) => browned(mix3([1.0, 0.86, 0.4], [0.96, 0.76, 0.34], sat(soy * 0.25)), b);
+VIEWS.tamago = {
+  draw(k) {
+    const bt = k.bumpT.pan != null ? clock - k.bumpT.pan : 9, s = bump(bt, 0.05), p = P0();
+    draw(meshes.sqpan, mat(M, P_PAN[0], P_PAN[1] - 0.08, P_PAN[2], 0, 0, 0, s, 1 / s, s), []);
+    if (k.oiled) draw(meshes.sheet, mat(M, p[0], p[1] - 0.02, p[2], 0, 0, 0, 1.18, 0.2, 0.93), [[1.05, 0.9, 0.5]], 0, null, 0.3);
+    drawBowlAt(P_BOWL, k.layers >= 3 ? null : eggWhat(k), k.shells, k.beat);
+    if (k.soyT && k.layers < 3 && k.cracked) draw(meshes.disc, mat(M, P_BOWL[0] + 0.2, P_BOWL[1] + 0.47, P_BOWL[2] - 0.1, 0, 0, 0, 0.28, 1, 0.2), [[0.5, 0.28, 0.16]], 0, null, 0.6 * (1 - sat(k.beat)));
+    const avgB = k.bs.length ? k.bs.reduce((a, b) => a + b, 0) / k.bs.length : 0, rb = Math.max(avgB, k.outerB);
+    const x0 = k.rolls ? -0.55 : -1.18;                    // the sheet starts where the roll ends
+    if (k.L) {
+      const la = RM ? 1 : sat((clock - k.layerAt) / 0.3), w = (1.18 - x0) / 2 * la;
+      draw(meshes.sheet, mat(M, p[0] + x0 + w, p[1] + 0.02, p[2], 0, 0, 0, w, 1, 0.93), [tamCol(k.L.b, k.soyT)], 4, [sat(k.L.b * 1.6), 0, 0, 0], 0.6 + 0.4 * sat(k.L.set * 1.5));
+      if (k.L.set < 0.55 && !RM && Math.random() < 0.3) decal(p[0] + x0 + Math.random() * 2 * w, p[1] + 0.1, p[2] + (Math.random() - 0.5) * 1.6, 0.06, 1, 1, 0.9, 0.7, 1, 0.3);
+    }
+    if (k.rolls) { const ra = RM ? 1 : bump(clock - k.rollAt, 0.2); draw(meshes.tamago, mat(M, p[0] - 0.86, p[1] + 0.03, p[2], 0, 0, 0, (0.6 + 0.2 * k.rolls) * ra, 0.45 + 0.2 * k.rolls, 1.05), [tamCol(rb, k.soyT)], 4, [sat(rb * 1.5), 0, 0, 0]); }
+  },
+  plateDraw(k, x, y, z) {
+    const n = k.sets.length, avgB = n ? k.bs.reduce((a, b) => a + b, 0) / n : 0, rb = Math.max(avgB, k.outerB), col = tamCol(rb, k.soyT), h = 0.5 + 0.17 * n;
+    for (let i = 0; i < 4; i++) draw(meshes.tslice, mat(M, x - 0.78 + i * 0.52, y + 0.1, z + 0.05, 0.5, 0, 0, 1, h, 0.75 + 0.1 * n), [col, mix3(col, [0.78, 0.5, 0.2], 0.55)], 4, [sat(rb * 1.4), 0, 0, 0]);
+  },
+};
+function drawPoached(k, x, y, z, s = 1) {
+  const rag = sat(k.rag);
+  draw(meshes.poach, mat(M, x, y, z, 0.6, 0, 0, s * (0.85 + rag * 0.45), s * (1 - rag * 0.35), s * (0.85 + rag * 0.45)), [mix3([0.93, 0.9, 0.86], [1, 1, 1], sat(k.w))], 0, null, 0.6 + 0.4 * sat(k.w));
+  draw(meshes.yolk, mat(M, x - 0.04, y + 0.22 * s * (1 - rag * 0.3), z, 0, 0, 0, 0.72 * s, 0.6 * s, 0.72 * s), [0, 0, 0, mix3(yolkCol(k.y), [1, 1, 1], 0.35 * sat(k.w))]);
+}
+VIEWS.poach = {
+  draw(k) {
+    drawPot(k, k.water, mix3(waterCol(0), [0.86, 0.9, 0.8], sat(k.vin * 0.2)));
+    drawBowlAt(P_BOWL, !k.inW && k.cracked ? 'raw1' : null, k.shells, 0, true);
+    const wy = waterTop(k.water), cx = P_POT[0], cz = P_POT[2];
+    if (k.swirl > 0.04 && k.water > 150 && !RM) for (let i = 0; i < 10; i++) { const a = clock * (3 + k.swirl * 5) + i * 0.63, r = 0.35 + (i % 5) * 0.17; decal(cx + Math.cos(a) * r, wy + 0.03, cz + Math.sin(a) * r, 0.07, 1, 1, 1, 0.5 * sat(k.swirl), 1, 0.4); }
+    if (k.inW && !k.out) {
+      const sa = RM ? 1 : sat((clock - k.slipAt) / 0.4), spin = RM ? 0 : clock * k.swirlIn * 0.6 * Math.exp(-(clock - k.slipAt) * 0.4);
+      drawPoached(k, cx + Math.cos(spin) * 0.08, wy - 0.12 - (1 - sa) * -0.6, cz + Math.sin(spin) * 0.08, 0.95);
+      const n = Math.round(sat(k.rag) * 16);
+      for (let i = 0; i < n; i++) { const a = i * 2.4 + spin, r = 0.7 + (i % 4) * 0.13; decal(cx + Math.cos(a) * r, wy + 0.03, cz + Math.sin(a) * r, 0.1 + (i % 3) * 0.04, 1, 1, 0.97, 0.75, 1, 0.3); }
+    }
+    if (k.out) {
+      const b = P.board, la = RM ? 1 : popIn(clock - k.scoopAt);
+      if (k.drained) draw(meshes.towel, mat(M, b[0], 0.2, b[2], 0.15), []); else draw(meshes.disc, mat(M, b[0], 0.235, b[2], 0, 0, 0, 0.95, 1, 0.8), [[0.7, 0.88, 1.0]], 0, null, 0.5);
+      drawPoached(k, b[0], 0.3 + (1 - la) * 1.2, b[2], 1);
+      if (k.salt) for (let i = 0; i < 8; i++) decal(b[0] + Math.cos(i * 2.4) * 0.35, 0.66, b[2] + Math.sin(i * 2.4) * 0.3, 0.03, 1, 1, 1, 0.9, 5);
+      for (let i = 0; i < k.inDish; i++) draw(meshes.shard, mat(M, b[0] + 0.5 - i * 0.3, 0.5, b[2] + 0.4, i * 2, 0, 0, 0.9), []);
+    }
+  },
+  plateDraw(k, x, y, z) {
+    if (!k.drained) draw(meshes.disc, mat(M, x, y + 0.13, z, 0, 0, 0, 1.0, 1, 0.9), [[0.7, 0.88, 1.0]], 0, null, 0.5);
+    drawPoached(k, x, y + 0.16, z, 1.05);
+  },
+};
+function drawOnsenCup(k, p) {
+  drawBowlAt(p, null, k.shells, 0, true);
+  if (k.cracked < 1) return;
+  const Y = clamp((k.e.Tymax - 60) / 8, 0, 1.6), firm = sat((k.e.Twmax - 62) / 22), lv = p[1] + 0.34;
+  draw(meshes.disc, mat(M, p[0], lv, p[2], 0, 0, 0, 0.62, 1, 0.62), [mix3([0.9, 0.9, 0.84], [1, 1, 1], firm)], 0, null, 0.55 + 0.45 * firm);
+  draw(meshes.yolk, mat(M, p[0] - 0.03, lv + 0.04, p[2], 0, 0, 0, 0.62, 0.35 + 0.35 * sat(Y), 0.62), [0, 0, 0, yolkCol(Y * 0.55)]);
+  if (k.soyT) draw(meshes.disc, mat(M, p[0] + 0.25, lv + 0.012, p[2] + 0.15, 0, 0, 0, 0.16 + 0.08 * k.soyT, 1, 0.14), [[0.42, 0.22, 0.14]]);
+}
+VIEWS.onsen = {
+  draw(k) {
+    drawPot(k, k.water, waterCol(0));
+    if (!k.eggsIn) {
+      const tl = k.tools.spoon?.a || 0;
+      for (let i = 0; i < 2; i++) {
+        const home = [P.carton[0] - 0.4 + i * 0.8, 0.35, P.carton[2]], dst = [P_POT[0] - 0.35 + i * 0.7, P_POT[1] + 1.9 - sat(k.lowerP) * 1.6, P_POT[2]];
+        const p = tl > 0.01 ? [lerp(home[0], dst[0], ease(tl)), lerp(home[1], dst[1], ease(tl)) + Math.sin(tl * Math.PI) * 1.2, lerp(home[2], dst[2], ease(tl))] : home;
+        draw(meshes.egg, mat(M, p[0], p[1] - 0.46, p[2], 0, 0, 0.2), [C.shell]);
+      }
+    } else if (!k.out) for (let i = 0; i < 2; i++) draw(meshes.egg, mat(M, P_POT[0] - 0.4 + i * 0.8, P_POT[1] + 0.12, P_POT[2] + 0.1 * i, i, 1.45, 0.2), [C.shell], 1, [k.dropped ? 0.4 : 0, 0, 0, 0]);
+    else { const left = 2 - k.cracked - (k.ca && k.ca.phase === 'wind' ? 1 : 0); for (let i = 0; i < left; i++) draw(meshes.egg, mat(M, P.ice[0] - 0.35 + i * 0.7, P.ice[1] + 0.45, P.ice[2], i, 1.4, 0.1), [C.shell]); }
+    drawOnsenCup(k, P_BOWL);
+  },
+  plateDraw(k, x, y, z) { drawOnsenCup(k, [x, y + 0.1, z]); },
+};
+const riceCol = k => mix3(mix3([1, 0.99, 0.95], [0.86, 0.68, 0.42], sat(k.soyT * 0.22)), [0.25, 0.18, 0.12], sat(k.scorch * 0.7));
+function drawRice(k, x, y, z, s, flat = 0) {
+  const egg = mix3([1.0, 0.86, 0.38], [0.5, 0.34, 0.16], sat(k.D - 1.2)), col = riceCol(k);
+  draw(meshes.rice, mat(M, x, y, z, k.tossing && !RM ? Math.sin(clock * 9) * 0.25 : 0.4, 0, 0, s * (1 + flat * 0.12), s * (1 - flat * 0.3), s * (1 + flat * 0.12)), [col, k.eggsIn ? egg : col, mix3(col, [1, 1, 1], 0.5)]);
+}
+VIEWS.rice = {
+  draw(k) {
+    drawPan(true);
+    drawBowlAt(P_BOWL, k.eggsIn ? null : eggWhat(k, 2), k.shells, k.beat);
+    const b = P.board, p = P0();
+    if (!k.riceIn) {
+      const la = k.looseAt ? clock - k.looseAt : 9;
+      draw(meshes.cup, mat(M, b[0], 0.2, b[2], 0, 0, 0, 1.25, 0.9, 1.25), []);
+      draw(meshes.rice, mat(M, b[0], 0.6, b[2], 0.4 + k.loose, 0, 0, 0.8 * bump(la, 0.12), (0.9 - k.loose * 0.06) * bump(la, 0.25), 0.8 * bump(la, 0.12)), [[1, 0.99, 0.95], [1, 0.99, 0.95], [0.96, 0.94, 0.88]]);
+      if (k.rice === 'hot' && !RM && Math.random() < 0.2) spawn(3, b[0] + (Math.random() - 0.5) * 0.8, 1.1, b[2], 0, 0.7, 0, 0.28, [1, 1, 1, 0.45], 1.4, -0.1, 0.4);
+    }
+    if (!k.scallion) draw(meshes.scallion, mat(M, b[0] + 1.0, 0.22, b[2] - 0.5, 0, 0, 0, 0.4), []);
+    if (k.eggsIn && !k.riceIn) drawCurds(p[0], p[1], p[2], k.D, k.bE, k.tossing, 0.95);
+    if (k.riceIn) {
+      drawRice(k, p[0], p[1] + 0.04, p[2], 1.05, 1 - sat(k.clump));
+      if (k.tossing && k.T > 170 && !RM && Math.random() < 0.5) spawn(5, p[0] + (Math.random() - 0.5) * 1.6, p[1] + 0.5, p[2] + (Math.random() - 0.5) * 1.4, (Math.random() - 0.5) * 1.5, 2.2 + Math.random() * 1.5, (Math.random() - 0.5) * 1.5, 0.05, [1, 0.98, 0.9, 1], 0.5, 9);
+      if (k.scallion) draw(meshes.scallion, mat(M, p[0], p[1] + 0.5, p[2], 0, 0, 0, 0.95), []);
+    }
+  },
+  plateDraw(k, x, y, z) { drawRice(k, x, y + 0.1, z, 0.95, 0.4); if (k.scallion) draw(meshes.scallion, mat(M, x, y + 0.56, z, 0, 0, 0, 0.8), []); },
+};
+function drawCake(k, x, y, z, rot, s = 1) {
+  const cb = b => browned([1.0, 0.86, 0.4], b), set = sat(k.S), raw = mix3([1.0, 0.82, 0.32], [1.0, 0.88, 0.45], set);
+  const up = k.side ? cb(k.b[0]) : raw, down = k.side ? raw : cb(k.b[0]);        // side 0: first side is down; after the flip the browned first side faces up
+  const puff = 0.75 + 0.1 * Math.min(3, k.pushes);
+  draw(meshes.cake, mat(M, x, y, z, 0.3, rot, 0, s * 1.1, s * puff, s * 1.1), [up, mix3(cb(Math.max(...k.b) * 0.8), raw, 0.3), down], 4, [k.side ? sat(k.b[0] * 1.3) : 0, 0, 0, 0]);
+  draw(meshes.radish, mat(M, x, y + 0.3 * s * puff, z, 0.8, 0, 0, s * 1.05, 0.5, s * 1.05), [[0.78, 0.52, 0.2], [0.9, 0.66, 0.28]]);
+}
+VIEWS.caipu = {
+  draw(k) {
+    drawPan(true);
+    const b = P.board, p = P0();
+    if (!k.radIn) {
+      draw(meshes.cup, mat(M, b[0], 0.2, b[2], 0, 0, 0, 1.15, 0.6, 1.15), []);
+      if (k.held === 'rinse' || k.rinse > 0) draw(meshes.disc, mat(M, b[0], 0.55, b[2], 0, 0, 0, 0.78, 1, 0.78), [[0.72, 0.88, 0.98]], 0, null, k.held === 'rinse' ? 0.7 : 0.25);
+      draw(meshes.radish, mat(M, b[0], 0.5, b[2], k.held === 'rinse' && !RM ? clock * 3 : 0.2, 0, 0, 0.8), [mix3([0.72, 0.5, 0.2], [0.9, 0.72, 0.36], sat(k.rinse / 1.3)), [0.86, 0.64, 0.28]]);
+    } else if (!k.mixed) {
+      const fr = sat(k.fr), sc = sat(k.radScorch);
+      draw(meshes.radish, mat(M, p[0], p[1] + 0.04, p[2], k.tossing && !RM ? Math.sin(clock * 9) * 0.3 : 0.2, 0, 0, 1.15), [mix3(mix3([0.9, 0.72, 0.36], [0.82, 0.55, 0.2], fr), [0.2, 0.14, 0.1], sc), mix3([0.95, 0.76, 0.4], [0.3, 0.2, 0.12], sc)]);
+    }
+    drawBowlAt(P_BOWL, k.eggsIn ? null : eggWhat(k), k.shells, k.beat);
+    if (k.mixed && !k.eggsIn && k.cracked) draw(meshes.radish, mat(M, P_BOWL[0], P_BOWL[1] + 0.46, P_BOWL[2], 0.5, 0, 0, 0.68, 0.5, 0.68), [[0.82, 0.55, 0.2], [0.9, 0.66, 0.28]]);
+    if (k.eggsIn) {
+      const fa = k.flipAnim ? clock - k.flipAnim : 9, fl = sat(fa / 0.55), lift = Math.sin(fl * Math.PI) * 1.5, rot = fl < 1 ? (fl - 1) * Math.PI : 0, pk = k.peekA || 0, pu = k.pushAt ? bump(clock - k.pushAt, 0.08) : 1;
+      if (k.S < 0.45) draw(meshes.disc, mat(M, p[0], p[1] + 0.07, p[2], 0, 0, 0, 1.2, 1, 1.2), [[1.0, 0.82, 0.32]], 0, null, 0.9 - k.S);
+      drawCake(k, p[0], p[1] + 0.03 + lift + pk * 0.25, p[2], rot + pk * 0.3, (0.75 + 0.25 * sat(k.S * 2.5)) * pu);
+      for (let i = 0; i < k.inDish; i++) draw(meshes.shard, mat(M, p[0] + 0.4 - i * 0.3, p[1] + 0.4, p[2] + 0.3, i * 2, 0, 0, 0.9), []);
+    }
+  },
+  plateDraw(k, x, y, z) { drawCake(k, x, y + 0.1, z, 0, 0.92); },
+};
+const soupCol = k => mix3(mix3(waterCol(0), [0.96, 0.9, 0.7], sat(k.slurry * 0.25 + k.saltT * 0.04 + k.poured * 0.3)), [0.98, 0.9, 0.55], sat(k.cloud * 1.2));
+function drawRibbons(k, x, y, z, s) {
+  if (k.poured <= 0) return;
+  const q = sat(k.poured), fine = sat(k.bits + k.foam * 0.8);
+  draw(meshes.ribbons, mat(M, x, y, z, RM ? 0.4 : 0.4 + Math.sin(clock * 0.7) * 0.05, 0, 0, s * (0.5 + 0.5 * q) * (1 - fine * 0.25), 1, s * (0.5 + 0.5 * q) * (1 - fine * 0.25)), [mix3([1.0, 0.9, 0.45], [1.0, 0.82, 0.3], sat(k.tough / 60))], 0, null, 1 - sat(k.cloud) * 0.6);
+  if (fine > 0.2) draw(meshes.ribbons, mat(M, x, y + 0.004, z, 2.1, 0, 0, s * 0.8, 1, s * 0.8), [[1.0, 0.92, 0.6]], 0, null, 0.7);
+  for (let i = 0; i < Math.round(sat(k.foam) * 12); i++) decal(x + Math.cos(i * 2.4) * s * (0.3 + (i % 4) * 0.16), y + 0.03, z + Math.sin(i * 2.4) * s * (0.3 + (i % 4) * 0.16), 0.1, 1, 1, 0.92, 0.8, 1, 0.3);
+}
+VIEWS.soup = {
+  draw(k) {
+    drawPot(k, k.water, soupCol(k));
+    const wy = waterTop(k.water), cx = P_POT[0], cz = P_POT[2];
+    if (k.pouring && k.held === 'stream') {
+      const tip = [cx - 0.3, P_POT[1] + 2.5, cz];
+      draw(meshes.bowl, mat(M, tip[0] - 0.85, tip[1] - 0.3, tip[2], 0, 0, -0.95), []);
+      if (!RM || Math.random() < 0.3) spawn(5, tip[0] + 0.05 + Math.sin(clock * 5) * 0.25, tip[1] - 0.1, tip[2] + Math.cos(clock * 5) * 0.25, 0, -2.6, 0, 0.06, [1.0, 0.82, 0.3, 0.95], 0.4, 9);
+    } else drawBowlAt(P_BOWL, k.left > 0.02 ? eggWhat(k, 2) : null, k.shells, k.beat);
+    draw(meshes.cup, mat(M, P.starch[0], 0, P.starch[2], 0, 0, 0, 0.55), []);
+    if (k.slurry < 3) draw(meshes.disc, mat(M, P.starch[0], 0.26 - k.slurry * 0.05, P.starch[2], 0, 0, 0, 0.36, 1, 0.36), [[1, 1, 1]]);
+    drawRibbons(k, cx, wy + 0.02, cz, 1.2);
+    if (k.sesame) for (let i = 0; i < 7; i++) decal(cx + Math.cos(i * 2.4) * 0.75, wy + 0.03, cz + Math.sin(i * 2.4) * 0.6, 0.09, 1, 0.8, 0.3, 0.7, 2);
+    if (k.scallion) draw(meshes.scallion, mat(M, cx, wy + 0.02, cz, 0.3, 0, 0, 1.0), []); else draw(meshes.scallion, mat(M, P.board[0] + 0.3, 0.22, P.board[2], 0, 0, 0, 0.45), []);
+  },
+  plateDraw(k, x, y, z) {
+    draw(meshes.bowl, mat(M, x, y + 0.08, z, 0, 0, 0, 1.05, 0.95, 1.05), []);
+    draw(meshes.disc, mat(M, x, y + 0.72, z, 0, 0, 0, 0.98, 1, 0.98), [soupCol(k)]);
+    drawRibbons(k, x, y + 0.735, z, 0.85);
+    if (k.scallion) draw(meshes.scallion, mat(M, x, y + 0.74, z, 0.3, 0, 0, 0.7), []);
+  },
+};
+
 
 // ---------- shared drawing helpers ----------
 const M = new Float32Array(16), UC = new Float32Array(12);
@@ -1759,12 +1504,6 @@ function draw(mesh, m, cols = [], pat = 0, pp = null, alpha = 1) {
   gl.bindVertexArray(mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, mesh.n);
   if (alpha < 1) { gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform1f(u.uAlpha, 1); }
 }
-const browned = (base, b) => b < 0.5 ? mix3(base, [0.98, 0.78, 0.40], b / 0.5) : b < 1 ? mix3([0.98, 0.78, 0.40], [0.62, 0.36, 0.16], (b - 0.5) / 0.5) : mix3([0.62, 0.36, 0.16], [0.16, 0.11, 0.09], sat((b - 1) / 0.5));
-const browningCss = b => { const c = browned([1, 0.98, 0.94], b); return `rgb(${c.map(v => Math.round(v * 255)).join(',')})`; };
-const browningWord = b => L(b < 0.12 ? T('白白的', 'pale') : b < 0.25 ? T('淡金', 'light gold') : b < 0.65 ? T('金黃', 'golden') : b < 1 ? T('深褐', 'dark brown') : T('焦黑！', 'burnt!'));
-const yolkWord = y => L(y < 0.12 ? T('生', 'raw') : y < 0.22 ? T('流心', 'runny') : y < 0.55 ? T('溏心', 'jammy') : y < 0.85 ? T('偏熟', 'firm') : T('全熟', 'hard'));
-const yolkCol = (y, broken, green) => green ? [0.86, 0.80, 0.46] : mix3([1.0, 0.62, 0.12], [1.0, 0.86, 0.45], sat(y));
-const waterCol = t => mix3([0.62, 0.84, 0.95], [0.45, 0.24, 0.12], t);
 function bumpObj(name) { K.bumpT[name] = clock; }
 function drawPan(deep) {
   const bt = K.bumpT.pan != null ? clock - K.bumpT.pan : 9, s = bump(bt, 0.06);
@@ -1798,23 +1537,52 @@ function drawCurds(x, y, z, D, bE, stirring, s = 1) {
   if (liquid < 0.98) { const g = (1 - liquid); draw(meshes.curds, mat(M, x, y + 0.04, z, st, 0, 0, s * (0.6 + g * 0.4), g * (1 - sat(D - 1) * 0.3), s * (0.6 + g * 0.4)), [col], 4, [sat(bE * 1.3), 0, 0, 0]); }
 }
 
-// ---------- progress (this device): best per recipe, stars unlock recipes ----------
-const PKEY = 'eggkitchen.v1';
-let prog = { best: {} };
-try { const raw = JSON.parse(localStorage.getItem(PKEY) || 'null'); if (raw && typeof raw.best === 'object') prog = raw; } catch { }
-const saveProg = () => { try { localStorage.setItem(PKEY, JSON.stringify(prog)); } catch { } };
-const starsOf = id => prog.best[id]?.st ?? 0;
-const totalStars = () => RECIPES.reduce((n, r) => n + starsOf(r.id), 0);
+// ---------- the dishes, in chapter order, each with its drawing ----------
+const BY_ID = Object.fromEntries([...CLASSIC, ...NEW].map(r => [r.id, r]));
+const RECIPES = DISH_IDS.filter(id => id !== COURSE_ID).map(id => BY_ID[id]);
+for (const r of RECIPES) Object.assign(r, VIEWS[r.id]);
+const COURSE = { id: COURSE_ID, name: T('蛋蛋全餐', 'The full course'), key: T('三道菜連續做，平均分數算成績；任何一道搞砸就拿不到 2 顆星', 'Three dishes in a row, scored as one meal; ruin any one and two stars are out of reach'),
+  nums: [['plate', T('3 道菜', '3 dishes')], ['clock', T('約 5 分鐘', 'about 5 min')], ['star', T('平均分數', 'average score')]], diff: 3, mins: T('5 分鐘', '5 min') };
+
+// ---------- progress (this device, ../shared/save.js): best score and stars per dish; stars open the chapters ----------
+const SAVE_SLUG = 'egg-kitchen', OLD_KEY = 'eggkitchen.v1', OLD_MUTE = 'eggkitchen.mute';
+let prog = newProgress();
+{
+  const saved = loadSave(SAVE_SLUG);
+  if (saved) prog = cleanProgress(saved);
+  else {
+    // one-time move from the older keys (kept in place, so going back to an old copy of the page still finds them)
+    let old = null, mute = null;
+    try { old = localStorage.getItem(OLD_KEY); mute = localStorage.getItem(OLD_MUTE); } catch { }
+    if (old || mute) { prog = migrateOld(old, mute); writeSave(SAVE_SLUG, prog); }
+  }
+}
+const saveProg = () => writeSave(SAVE_SLUG, prog);
+muted = prog.mute; $('#mute').classList.toggle('off', muted);
+const starsOf = id => pStars(prog, id);
+const totalStars = () => pTotal(prog);
 const CUSTOMERS = [{ id: 'chick', snd: T('啾啾！', 'Cheep cheep!'), name: T('啾啾', 'Piyo'), body: C.chick, belly: [1.0, 0.95, 0.7] }, { id: 'cat', snd: T('呼嚕呼嚕～', 'Purr purr!'), name: T('麻糬', 'Mochi'), body: C.cat, belly: [1, 0.97, 0.92] }, { id: 'bunny', snd: T('嚼嚼嚼！', 'Nom nom nom!'), name: T('桃桃', 'Momo'), body: C.bunny, belly: [1, 0.9, 0.92] }];
 
-// ---------- the recipe book (title card) ----------
+// ---------- the recipe book (title card): chapters, each a row of dishes ----------
 const DISH = {
   fried: '<ellipse cx="60" cy="44" rx="50" ry="20" fill="#fff" stroke="#47395a" stroke-width="2"/><path d="M28 40c-4-12 22-18 36-14 18-6 34 6 28 16 4 10-20 14-34 12-20 4-34-4-30-14z" fill="#fffdf6" stroke="#e8c48a" stroke-width="3"/><circle cx="58" cy="38" r="10" fill="#ffb938"/><circle cx="55" cy="35" r="3" fill="#ffe6a8"/>',
   soft: '<ellipse cx="60" cy="46" rx="50" ry="18" fill="#fff" stroke="#47395a" stroke-width="2"/><ellipse cx="40" cy="38" rx="17" ry="12" fill="#fffdf6" stroke="#e7dccb" stroke-width="2"/><ellipse cx="80" cy="38" rx="17" ry="12" fill="#fffdf6" stroke="#e7dccb" stroke-width="2"/><ellipse cx="40" cy="38" rx="8" ry="6" fill="#ff9d1f"/><ellipse cx="80" cy="38" rx="8" ry="6" fill="#ff9d1f"/><circle cx="38" cy="36" r="2" fill="#ffd38a"/>',
   tomato: '<ellipse cx="60" cy="46" rx="50" ry="18" fill="#fff" stroke="#47395a" stroke-width="2"/><ellipse cx="60" cy="43" rx="36" ry="12" fill="#f5876a"/><path d="M38 40l10-8 6 10zM62 34l12-4 2 12zM70 44l14 0-6 9zM44 46l10 2-8 8z" fill="#e8453a"/><circle cx="50" cy="38" r="7" fill="#ffd862"/><circle cx="66" cy="44" r="8" fill="#ffe27d"/><circle cx="80" cy="37" r="6" fill="#ffd862"/><circle cx="57" cy="47" r="2" fill="#6cc06a"/><circle cx="72" cy="35" r="2" fill="#6cc06a"/>',
   steam: '<path d="M22 32h76l-8 26H30z" fill="#fff" stroke="#47395a" stroke-width="2"/><ellipse cx="60" cy="32" rx="38" ry="9" fill="#ffd86a" stroke="#47395a" stroke-width="2"/><path d="M48 31c6-3 14 2 20-1" stroke="#8a4d34" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="72" cy="30" r="2" fill="#6cc06a"/><circle cx="52" cy="33" r="2" fill="#6cc06a"/><path d="M40 18c0-5 4-5 4-10M58 16c0-5 4-5 4-10M76 18c0-5 4-5 4-10" stroke="#9fd6ff" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
   tea: '<ellipse cx="60" cy="48" rx="50" ry="16" fill="#fff" stroke="#47395a" stroke-width="2"/><ellipse cx="46" cy="36" rx="15" ry="19" fill="#e9c9a3" stroke="#47395a" stroke-width="2"/><path d="M36 28l8 6 6-8 4 10-8 4 4 10M38 44l6-6" stroke="#6b3d22" stroke-width="1.8" fill="none"/><ellipse cx="80" cy="42" rx="15" ry="10" fill="#d9b58c" stroke="#47395a" stroke-width="2"/><ellipse cx="80" cy="42" rx="7" ry="5" fill="#f2c14e"/>',
+  scramble: '<ellipse cx="60" cy="46" rx="50" ry="18" fill="#fff" stroke="#47395a" stroke-width="2"/><path d="M30 43c1-9 13-12 21-8 6-8 22-6 27 2 10 0 13 9 5 13-11 6-39 6-49 0-5-2-5-5-4-7z" fill="#ffe27d" stroke="#f0c14b" stroke-width="2"/><path d="M42 41c4-3 8-1 10 2M60 45c4-4 10-2 12 2M52 35c3-2 7-1 9 1" stroke="#f0b93a" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  omelette: '<ellipse cx="60" cy="46" rx="50" ry="18" fill="#fff" stroke="#47395a" stroke-width="2"/><path d="M22 43c5-13 62-15 76-2 4 6-2 11-10 13-18 4-44 4-58 0-6-2-10-6-8-11z" fill="#ffe27d" stroke="#f0c14b" stroke-width="2.500"/><path d="M34 39c14-6 40-6 52 0" stroke="#fff6cf" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  tamago: '<ellipse cx="60" cy="46" rx="50" ry="18" fill="#fff" stroke="#47395a" stroke-width="2"/><rect x="26" y="25" width="21" height="23" rx="5" fill="#ffd862" stroke="#e0a93a" stroke-width="2"/><path d="M32 37a4.500 4.500 0 1 1 4.500 4.500h-2" stroke="#e0a93a" stroke-width="1.800" fill="none" stroke-linecap="round"/><rect x="50" y="25" width="21" height="23" rx="5" fill="#ffd862" stroke="#e0a93a" stroke-width="2"/><path d="M56 37a4.500 4.500 0 1 1 4.500 4.500h-2" stroke="#e0a93a" stroke-width="1.800" fill="none" stroke-linecap="round"/><rect x="74" y="25" width="21" height="23" rx="5" fill="#ffd862" stroke="#e0a93a" stroke-width="2"/><path d="M80 37a4.500 4.500 0 1 1 4.500 4.500h-2" stroke="#e0a93a" stroke-width="1.800" fill="none" stroke-linecap="round"/>',
+  poach: '<ellipse cx="60" cy="46" rx="50" ry="18" fill="#fff" stroke="#47395a" stroke-width="2"/><path d="M37 45c-2-12 11-20 23-18 12-2 23 7 21 18-2 8-14 10-22 10s-20-2-22-10z" fill="#fffdf6" stroke="#e7dccb" stroke-width="2"/><circle cx="60" cy="39" r="9" fill="#ffc94d"/><circle cx="57" cy="36" r="3" fill="#ffe6a8"/><path d="M66 46c3 4 0 8 4 10" stroke="#ffb938" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  onsen: '<path d="M24 34h72a36 27 0 0 1-72 0z" fill="#fff" stroke="#47395a" stroke-width="2"/><ellipse cx="60" cy="34" rx="36" ry="9" fill="#c99a5e" stroke="#47395a" stroke-width="2"/><ellipse cx="60" cy="33.500" rx="23" ry="6.500" fill="#fffdf6"/><ellipse cx="60" cy="32.500" rx="9" ry="4.500" fill="#ff9d1f"/><path d="M44 17c0-5 4-5 4-10M72 17c0-5 4-5 4-10" stroke="#9fd6ff" stroke-width="2.500" fill="none" stroke-linecap="round"/>',
+  rice: '<ellipse cx="60" cy="46" rx="50" ry="18" fill="#fff" stroke="#47395a" stroke-width="2"/><path d="M27 47c0-20 66-20 66 0 0 7-66 7-66 0z" fill="#fff6dc" stroke="#e7cf9a" stroke-width="2"/><circle cx="44" cy="40" r="4" fill="#ffd862"/><circle cx="62" cy="35" r="4.500" fill="#ffd862"/><circle cx="76" cy="42" r="4" fill="#ffd862"/><circle cx="54" cy="45" r="3" fill="#ffe27d"/><circle cx="52" cy="37" r="2" fill="#6cc06a"/><circle cx="69" cy="45" r="2" fill="#6cc06a"/><circle cx="68" cy="37" r="2" fill="#6cc06a"/>',
+  caipu: '<ellipse cx="60" cy="46" rx="50" ry="18" fill="#fff" stroke="#47395a" stroke-width="2"/><ellipse cx="60" cy="42" rx="37" ry="13.500" fill="#f6c34f" stroke="#c98a2b" stroke-width="2.500"/><path d="M38 40h5M52 35h5M66 44h5M76 38h5M48 46h5M62 38h4" stroke="#a8742a" stroke-width="3" stroke-linecap="round"/><path d="M32 44c8 6 44 7 56 0" stroke="#e0a03a" stroke-width="2" fill="none"/>',
+  soup: '<path d="M22 32h76l-8 26H30z" fill="#fff" stroke="#47395a" stroke-width="2"/><ellipse cx="60" cy="32" rx="38" ry="9" fill="#f6e7bd" stroke="#47395a" stroke-width="2"/><path d="M36 31c6-3 12 2 18-1M58 35c6-2 10 2 16 0M62 28c5-2 10 1 14 0" stroke="#ffc62e" stroke-width="3.200" fill="none" stroke-linecap="round"/><circle cx="48" cy="35" r="2" fill="#6cc06a"/><circle cx="78" cy="32" r="2" fill="#6cc06a"/><path d="M40 18c0-5 4-5 4-10M58 16c0-5 4-5 4-10M76 18c0-5 4-5 4-10" stroke="#9fd6ff" stroke-width="2.500" fill="none" stroke-linecap="round"/>',
+  course: '<ellipse cx="60" cy="56" rx="52" ry="8" fill="#fff" stroke="#47395a" stroke-width="2"/><path d="M18 54a42 38 0 0 1 84 0z" fill="#ffe9a8" stroke="#47395a" stroke-width="2"/><circle cx="60" cy="12" r="5" fill="#ffb938" stroke="#47395a" stroke-width="2"/><path d="M60 26l3.700 7.600 8.300 1.100-6.100 5.800 1.500 8.200L60 44.800l-7.400 3.900 1.500-8.200-6.100-5.800 8.300-1.100z" fill="#ffb938" stroke="#47395a" stroke-width="1.800" stroke-linejoin="round"/><path d="M30 44a32 30 0 0 1 12-20" stroke="#fff6cf" stroke-width="3.500" fill="none" stroke-linecap="round"/>',
 };
+const STAR3 = st => `<span class="st">${[0, 1, 2].map(k => `<span class="${k < st ? 'on' : ''}">★</span>`).join('')}</span>`;
+const LOCK = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="5.2" width="8" height="6" rx="1.5" fill="#47395a"/><path d="M3.8 5.4V3.8a2.2 2.2 0 0 1 4.4 0v1.6" fill="none" stroke="#47395a" stroke-width="1.5"/></svg>';
+const dishPic = id => id === COURSE_ID ? DISH.course : DISH[id];
 let special = null;
 function pickSpecial() {
   special = null;
@@ -1823,100 +1591,137 @@ function pickSpecial() {
   special = RECIPES[Math.floor(rnd() * RECIPES.length)];
 }
 // the scoreboard's daily switch sends no event: the loop repaints the book when it flips (bookDaily)
-let bookDaily = false;
+let bookDaily = false, freshChapters = [];
 function renderBook() {
   pickSpecial(); bookDaily = !!window.GameScores?.daily;
-  const grid = $('#grid'); grid.textContent = '';
+  const box = $('#chapters'); box.textContent = '';
   const total = totalStars();
-  RECIPES.forEach((r, i) => {
-    const open = total >= r.need || r === special, st = starsOf(r.id), b = document.createElement('button');
-    b.className = 'rc' + (open ? '' : ' locked'); b.type = 'button'; b.dataset.id = r.id;
-    b.innerHTML = `<svg viewBox="0 0 120 70" aria-hidden="true">${DISH[r.id]}</svg><b>${L(r.name)}</b><span class="meta">${'●'.repeat(r.diff)}${'○'.repeat(3 - r.diff)} · ${L(r.mins)}</span>` +
-      `<span class="st">${[0, 1, 2].map(k => `<span class="${k < st ? 'on' : ''}">★</span>`).join('')}</span>` +
-      (open ? '' : `<span class="lock">🔒 ${tr('needStars', { n: r.need })}</span>`) + (r === special ? `<span class="ribbon">${tr('special')}</span>` : '') +
-      (prog.best[r.id]?.s ? `<span class="meta">${tr('best', { s: prog.best[r.id].s })}</span>` : '');
-    b.setAttribute('aria-label', `${L(r.name)} ${st}/3`);
-    if (open) b.addEventListener('click', () => { audio(); sfx.pop(i); openDetail(r); });
-    else b.addEventListener('click', () => { sfx.sad?.(); toast(tr('needStars', { n: r.need }), 'bad'); });
-    grid.append(b);
+  CHAPTERS.forEach((ch, ci) => {
+    const open = total >= ch.need, sec = document.createElement('section');
+    sec.className = 'chap' + (open ? '' : ' locked') + (freshChapters.includes(ch.id) ? ' fresh' : '');
+    const got = ch.dishes.reduce((n, id) => n + starsOf(id), 0);
+    const h = document.createElement('h3');
+    h.innerHTML = `<span class="num">${ci + 1}</span><span>${L(ch.name)}</span>` + (open ? `<span class="tag ok">★ ${got}/${ch.dishes.length * 3}</span>` : `<span class="tag">${LOCK} ★ ${ch.need}</span>`);
+    const grid = document.createElement('div'); grid.className = 'grid';
+    for (const id of ch.dishes) {
+      const r = id === COURSE_ID ? COURSE : BY_ID[id], ok = isOpen(prog, id) || r === special, st = starsOf(id), b = document.createElement('button');
+      b.className = 'rc' + (ok ? '' : ' locked') + (id === COURSE_ID ? ' course' : ''); b.type = 'button'; b.dataset.id = id;
+      b.innerHTML = `<svg viewBox="0 0 120 70" aria-hidden="true">${dishPic(id)}</svg><b>${L(r.name)}</b>${STAR3(st)}` +
+        (r === special ? `<span class="ribbon">${tr('special')}</span>` : '') + (ok && !prog.best[id] ? '<span class="dot"></span>' : '');
+      b.setAttribute('aria-label', `${L(r.name)} ${st}/3${ok ? '' : ' · ' + tr('needStars', { n: needOf(id) })}`);
+      if (ok) b.addEventListener('click', () => { audio(); sfx.pop(ci); openDetail(r); });
+      else b.addEventListener('click', () => { audio(); sfx.sad(); toast(tr('needStars', { n: needOf(id) }), 'bad'); });
+      grid.append(b);
+    }
+    sec.append(h, grid); box.append(sec);
   });
-  $('#totalStars').textContent = tr('totalStars', { n: total });
+  freshChapters = [];
+  $('#totalStars').textContent = `★ ${total} / ${MAX_STARS}`;
+  $('#starFill').style.width = `${total / MAX_STARS * 100}%`;
 }
 let detailR = null;
 function openDetail(r) {
-  detailR = r; state = 'detail';
+  detailR = r; state = 'detail'; document.body.classList.add('menu');
+  const isCourse = r === COURSE;
   $('#book').classList.remove('show'); $('#detail').classList.add('show');
-  $('#dName').textContent = L(r.name); $('#dIntro').textContent = L(r.intro);
-  const ul = $('#dIngr'); ul.textContent = '';
-  for (const [a, b] of r.ingr) { const li = document.createElement('li'); li.textContent = `${L(a)}：${L(b)}`.replace('：', lang === 'zh' ? '：' : ': '); ul.append(li); }
-  const ol = $('#dSteps'); ol.textContent = '';
-  for (const s of r.steps) { const li = document.createElement('li'); li.textContent = L(s.t); if (s.why) { const sm = document.createElement('small'); sm.textContent = L(s.why); li.append(sm); } ol.append(li); }
-  const chefOK = starsOf(r.id) >= 1;
+  $('#dPic').innerHTML = dishPic(r.id);
+  $('#dName').textContent = L(r.name);
+  const best = prog.best[r.id];
+  $('#dMeta').innerHTML = `${STAR3(starsOf(r.id))}<span>${'●'.repeat(r.diff)}${'○'.repeat(3 - r.diff)}</span><span>${L(r.mins)}</span>` + (best ? `<span>${tr('best', { s: best.s })}</span>` : '');
+  $('#dNums').innerHTML = r.nums.map(([ic, tx]) => `<span class="chip">${svg(ic)}${L(tx)}</span>`).join('');
+  $('#dKey').textContent = L(r.key);
+  const strip = $('#dStrip'); strip.textContent = ''; strip.className = 'strip' + (isCourse ? ' course' : '');
+  if (isCourse) for (const id of COURSE_DISHES) { const li = document.createElement('li'); li.innerHTML = `<svg viewBox="0 0 120 70" aria-hidden="true">${DISH[id]}</svg><span>${L(BY_ID[id].name)}</span>`; strip.append(li); }
+  else for (const s of r.steps) { const li = document.createElement('li'); li.innerHTML = svg(s.ic); const sp = document.createElement('span'); sp.textContent = L(s.s); li.append(sp); strip.append(li); }
+  $('#dIng').textContent = isCourse ? '' : L(r.ing);
+  // the long version: what the dish is, exact amounts, every step with its reason
+  const why = $('#dWhy'); why.textContent = ''; why.hidden = true;
+  $('#dWhyBtn').textContent = tr('why'); $('#dWhyBtn').setAttribute('aria-expanded', 'false'); $('#dWhyBtn').classList.toggle('hide', isCourse);
+  if (!isCourse) {
+    const p = document.createElement('p'); p.textContent = L(r.intro); why.append(p);
+    const ul = document.createElement('ul');
+    for (const [a, b] of r.ingr) { const li = document.createElement('li'); li.textContent = `${L(a)}${lang === 'zh' ? '：' : ': '}${L(b)}`; ul.append(li); }
+    const ol = document.createElement('ol');
+    for (const s of r.steps) { const li = document.createElement('li'); li.textContent = L(s.t); if (s.why) { const sm = document.createElement('small'); sm.textContent = L(s.why); li.append(sm); } ol.append(li); }
+    why.append(ul, ol);
+  }
+  const chefOK = isCourse ? COURSE_DISHES.every(id => starsOf(id) >= 1) : starsOf(r.id) >= 1;
   $('#cookChef').disabled = !chefOK;
-  $('#dNote').textContent = chefOK ? tr('chefNote') : tr('chefLocked');
+  $('#dNote').textContent = isCourse ? (chefOK ? tr('courseNote') : tr('courseLocked')) : chefOK ? tr('chefNote') : tr('chefLocked');
   $('#cookGuided').focus({ preventScroll: true });
 }
+$('#dWhyBtn').addEventListener('click', () => { const w = $('#dWhy'); w.hidden = !w.hidden; $('#dWhyBtn').setAttribute('aria-expanded', String(!w.hidden)); });
 function showBook() {
-  state = 'book'; K = null; stopLoops();
+  state = 'book'; K = null; course = null; stopLoops();
   for (const id of ['#detail', '#pause', '#grade']) $(id).classList.remove('show');
   $('#book').classList.add('show'); renderBook(); setCookUi(false);
 }
 
 // ---------- cooking UI ----------
 const actsEl = $('#acts');
-let actKey = '', actList = [], lastStep = -1, gaugeT = 0, wantIds = [];
+let actKey = '', actList = [], lastStep = -1, gaugeT = 0, wantIds = [], heatBand = null, heatBandKey = '', botMem = {};
 function setCookUi(on) {
   for (const id of ['#hud', '#dialBox', '#acts']) $(id).classList.toggle('hide', !on);
   $('#panel').classList.toggle('hide', !on);
   $('#senses').classList.toggle('hide', !on || K?.chef);
   $('#banner').classList.toggle('on', on);
+  document.body.classList.toggle('menu', state === 'book' || state === 'detail');
   if (!on) { $('#meter').classList.remove('show'); $('#arrow').classList.remove('show'); $('#say').style.display = 'none'; document.body.classList.remove('panel'); }
 }
-function startDish(r, chef) {
+// the full course: three dishes back to back, one score (their average) at the end
+let course = null;
+function startCourse(chef) {
+  window.GameScores?.round();
+  course = { list: COURSE_DISHES.map(id => BY_ID[id]), i: 0, grades: [], chef };
+  startDish(course.list[0], chef, true);
+}
+function startDish(r, chef, inCourse = false) {
   audio();
-  const round = window.GameScores?.round();
+  if (!inCourse) course = null;
   let daily = false, rnd = Math.random;
-  if (round?.daily) { rnd = round.random; const sp = RECIPES[Math.floor(rnd() * RECIPES.length)]; daily = sp === r; if (!daily) rnd = Math.random; }
-  K = newKitchen(r, chef, daily); K.cust = Math.floor(rnd() * 3) % 3;
-  state = 'cook'; actKey = ''; lastStep = -1;
+  if (!course) {
+    const round = window.GameScores?.round();
+    if (round?.daily) { rnd = round.random; const sp = RECIPES[Math.floor(rnd() * RECIPES.length)]; daily = sp === r; if (!daily) rnd = Math.random; }
+  }
+  K = newKitchen(r, chef, daily); K.cust = course ? course.cust ??= Math.floor(Math.random() * 3) : Math.floor(rnd() * 3) % 3;
+  state = 'cook'; actKey = ''; lastStep = -1; botMem = {};
   for (const id of ['#book', '#detail', '#pause', '#grade']) $(id).classList.remove('show');
   setCookUi(true); buildPanel(); setHeat(0); updateUi(0);
   canvas.focus({ preventScroll: true });
-  toast(chef ? T('主廚模式：靠你自己了！', 'Chef mode: you’re on your own!') : T('跟著左邊的步驟做，發光的按鈕就是下一步', 'Follow the steps; the glowing button is what to do next'), '', 2.6);
+  toast(course ? `${course.i + 1} / ${course.list.length} · ${L(r.name)}` : chef ? tr('chefStart') : tr('guidedStart'), '', 2.2);
 }
 function buildPanel() {
   const r = K.r;
   $('#pName').textContent = L(r.name);
-  $('#pMode').textContent = K.chef ? tr('chef') : tr('guided'); $('#pMode').className = 'mode' + (K.chef ? ' chef' : '');
-  const ul = $('#ingr'); ul.textContent = '';
-  for (const [a, b] of r.ingr) { const li = document.createElement('li'), x = document.createElement('span'), y = document.createElement('span'); x.textContent = L(a); y.textContent = L(b); li.append(x, y); ul.append(li); }
+  $('#pMode').textContent = (course ? `${course.i + 1}/${course.list.length} · ` : '') + (K.chef ? tr('chef') : tr('guided')); $('#pMode').className = 'mode' + (K.chef ? ' chef' : '');
+  $('#ingr').textContent = L(r.ing);
   const ol = $('#steps'); ol.textContent = '';
   r.steps.forEach((s, i) => {
-    const li = document.createElement('li'); li.dataset.i = i;
-    const tx = document.createElement('div'); tx.textContent = L(s.t); li.append(tx);
-    if (s.why) { const w = document.createElement('div'); w.className = 'why'; const b = document.createElement('b'); b.textContent = lang === 'zh' ? '為什麼？' : 'Why? '; w.append(b, L(s.why)); li.append(w); }
+    const li = document.createElement('li'); li.dataset.i = i; li.innerHTML = svg(s.ic);
+    const tx = document.createElement('div'); tx.textContent = L(s.s); li.append(tx);
+    // the full sentence and the reason stay folded until the step is tapped
+    const w = document.createElement('div'); w.className = 'why'; w.textContent = L(s.t);
+    if (s.why) { const b = document.createElement('b'); b.textContent = L(s.why); w.append(b); }
+    li.append(w);
     li.addEventListener('click', () => li.classList.toggle('open'));
     ol.append(li);
   });
   $('#panelBtn').textContent = tr('recipeBtn');
   lastStep = -1;
 }
-function curStep() { const s = K.r.steps; for (let i = 0; i < s.length; i++) if (!K.done.has(i)) return i; return s.length; }
+const curStep = () => kCurStep(K);
 function checkSteps() {
   const s = K.r.steps;
-  for (let i = 0; i < s.length; i++) if (!K.done.has(i) && s[i].done(K)) {
-    K.done.add(i);
-    if (state === 'cook') { sfx.pop(Math.min(i, 6)); popTile(-9 + (i * 2.3) % 17, 1.2); }
-  }
+  for (const i of markSteps(K)) if (state === 'cook') { sfx.pop(Math.min(i, 6)); popTile(-9 + (i * 2.3) % 17, 1.2); }
   const c = curStep();
   if (c !== lastStep) {
     if (lastStep >= 0 && K.ff) setFF(false);
     lastStep = c;
     const lis = $('#steps').children;
-    for (let i = 0; i < lis.length; i++) { lis[i].classList.toggle('done', K.done.has(i)); lis[i].classList.toggle('now', !K.chef && i === c); }
+    for (let i = 0; i < lis.length; i++) { lis[i].classList.toggle('done', K.done.has(i)); lis[i].classList.toggle('missed', K.missed.has(i)); lis[i].classList.toggle('now', !K.chef && i === c); }
     if (!K.chef && lis[c]) lis[c].scrollIntoView?.({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
     const step = s[c];
-    $('#banner').textContent = step ? `${tr('stepOf', { a: c + 1, b: s.length })} · ${L(step.t)}` : tr('allDone');
+    $('#banner').textContent = step ? `${c + 1}/${s.length} · ${L(step.s)}` : tr('allDone');
   }
   return c;
 }
@@ -1939,8 +1744,11 @@ function updateUi(dt) {
     });
   }
   // guided highlights
-  wantIds = !K.chef && step && state === 'cook' ? step.acts(K).filter(id => ids.includes(id)) : [];
-  const heatWant = !K.chef && step?.heat && (K.heat < step.heat[0] || K.heat > step.heat[1]);
+  const hint = state === 'cook' ? hintOf(K) : { acts: [], heat: null };
+  wantIds = K.chef ? [] : hint.acts;
+  const hb = K.chef ? null : hint.heat, hbKey = hb ? hb.join('-') : '';
+  if (hbKey !== heatBandKey) { heatBand = hb; heatBandKey = hbKey; $('#dial').innerHTML = dialSvg(); }
+  const heatWant = hb && (K.heat < hb[0] || K.heat > hb[1]);
   for (const b of actsEl.children) { b.classList.toggle('want', wantIds.includes(b.dataset.id)); b.classList.toggle('held', K.held === b.dataset.id); }
   $('#dialBox').classList.toggle('want', !!heatWant);
   // the hold / power meter
@@ -1948,7 +1756,7 @@ function updateUi(dt) {
   if (K.held) {
     const a = ACT[K.held], on = r.on[K.held];
     let mm;
-    if (a.kind === 'crack') mm = { v: K.crackP, max: 1, band: [0.3, 0.72], txt: '', lbl: tr('crackMeter') };
+    if (a.kind === 'crack') mm = { v: K.crackP, max: 1, band: CRACK_OK, txt: '', lbl: tr('crackMeter') };
     else mm = on.meter?.(K);
     if (mm) {
       m.classList.add('show');
@@ -1958,7 +1766,7 @@ function updateUi(dt) {
       $('#mBand').style.display = band ? 'block' : 'none';
       if (band) { $('#mBand').style.left = `${sat(band[0] / mm.max) * 100}%`; $('#mBand').style.width = `${(sat(band[1] / mm.max) - sat(band[0] / mm.max)) * 100}%`; }
       $('#mMark').style.left = `${sat(mm.v / mm.max) * 100}%`;
-      $('#mFill').style.background = a.kind === 'crack' ? (mm.v < 0.3 ? '#9fd6ff' : mm.v <= 0.72 ? '#5bb57a' : '#e0473a') : '';
+      $('#mFill').style.background = a.kind === 'crack' ? (mm.v < CRACK_OK[0] ? '#9fd6ff' : mm.v <= CRACK_OK[1] ? '#5bb57a' : '#e0473a') : '';
     } else m.classList.remove('show');
   } else m.classList.remove('show');
   // the clocks
@@ -1996,12 +1804,12 @@ function updateUi(dt) {
 // heat dial
 const DIAL_A0 = -135, DIAL_A1 = 135;
 function dialSvg() {
-  const h = K ? K.heat : 0, step = K && !K.chef ? K.r.steps[curStep()] : null, cx = 50, cy = 52, R0 = 40;
+  const h = K ? K.heat : 0, hb = K && !K.chef ? heatBand : null, cx = 50, cy = 52, R0 = 40;
   const ang = v => (DIAL_A0 + (DIAL_A1 - DIAL_A0) * v / 10) * Math.PI / 180;
   const pt = (v, r) => [cx + Math.sin(ang(v)) * r, cy - Math.cos(ang(v)) * r];
   const arc = (a, b, r) => { const [x0, y0] = pt(a, r), [x1, y1] = pt(b, r); return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${(b - a) * 27 > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
   let s = `<svg viewBox="0 0 100 100"><path d="${arc(0, 10, R0)}" stroke="#efe1d1" stroke-width="9" fill="none" stroke-linecap="round"/>`;
-  if (step?.heat) s += `<path d="${arc(step.heat[0], step.heat[1], R0)}" stroke="rgba(91,181,122,.55)" stroke-width="13" fill="none"/>`;
+  if (hb) s += `<path d="${arc(Math.max(0, hb[0] - 0.3), Math.min(10, hb[1] + 0.3), R0)}" stroke="rgba(91,181,122,.6)" stroke-width="13" fill="none"/>`;
   if (h > 0) s += `<path d="${arc(0, h, R0)}" stroke="${h <= 3 ? '#63c7e8' : h <= 6 ? '#ffb938' : '#ff5a3c'}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
   for (let v = 0; v <= 10; v++) { const [x0, y0] = pt(v, R0 - 9), [x1, y1] = pt(v, R0 - 13); s += `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#47395a" stroke-width="${v % 5 ? 1 : 2}" opacity=".5"/>`; }
   const [kx, ky] = pt(h, 20);
@@ -2018,23 +1826,21 @@ function setHeat(v) {
 }
 function setFF(on) { if (!K) return; K.ff = on; }
 
-// pressing and releasing actions (buttons, keys, or clicking the thing in the kitchen)
+// pressing and releasing actions (buttons, keys, or clicking the thing in the kitchen): kitchen.js does the cooking, this adds what you see and hear
 function press(id) {
   if (state !== 'cook' || !K || K.held || !actList.includes(id)) return;
   audio();
-  const a = ACT[id], on = K.r.on[id], kind = a.kind || 'tap';
+  const a = ACT[id], on = K.r.on[id];
   if (K.ff) setFF(false);
+  const kind = kPress(K, id);
+  if (!kind) return;
   if (kind === 'tap') {
-    on.go(K);
-    if (on.tool) toolOn(on.tool, on.to(K), 0.75);
+    if (on.tool && !K.plated) toolOn(on.tool, on.to(K), 0.75);
     if (id === 'salt' || id === 'sugar' || id === 'rock') sfx.shake();
-    floatAt(on.at(K), L(on.l || a.l));
-  } else {
-    K.held = id; K.holdT = 0;
-    if (kind === 'crack') { K.crackP = 0; K.ca = { phase: 'wind', t0: clock, into: on.into(K) }; }
-    else if (on.tool) toolOn(on.tool, on.to(K), 1e9);
-  }
-  updateUi(0);
+    if (state === 'cook') floatAt(on.at(K), L(on.l || a.l));
+  } else if (kind === 'crack') K.ca = { phase: 'wind', t0: clock, into: on.into(K), from: on.from?.(K) || P.carton };
+  else if (on.tool) toolOn(on.tool, on.to(K), 1e9);
+  if (state === 'cook') updateUi(0);
 }
 // a pointer that started a hold may be lifted after its button was rebuilt: release on any pointerup
 let ptrHeld = null;
@@ -2042,31 +1848,33 @@ for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { if (
 function release(id) {
   if (ptrHeld === id) ptrHeld = null;
   if (!K || K.held !== id) return;
-  const a = ACT[id], on = K.r.on[id];
-  K.held = null;
-  if (a.kind === 'crack') {
-    const p = K.crackP, ca = K.ca;
-    if (p < 0.3) { toast(tr('crackSoft')); sfx.tap(); ca.phase = 'back'; ca.t0 = clock; }
-    else {
-      const bits = p <= 0.72 ? 0 : Math.min(3, 1 + Math.floor((p - 0.72) / 0.09));
-      on.crack(K, bits); sfx.crack(bits > 0); ca.phase = 'split'; ca.t0 = clock; ca.bits = bits;
-      if (bits) toast(tr('crackHard'), 'bad', 2.2, tr('fishHint')); else if (!K.chef) toast(tr('crackOk'), 'good', 1);
-      burst(ca.into[0], ca.into[1] + 0.6, ca.into[2], bits ? 8 : 3, [1, 0.95, 0.85, 1], 1.5, 5, 0.05);
-    }
-  } else { on.up?.(K); if (on.tool) toolOff(on.tool); }
-  updateUi(0);
+  const on = K.r.on[id], res = kRelease(K, id);
+  afterRelease(id, on, res);
+  if (state === 'cook') updateUi(0);
 }
-function holdTick(dt) {
-  if (!K.held) return;
-  if (!actList.includes(K.held)) { release(K.held); return; }
-  const a = ACT[K.held], on = K.r.on[K.held];
-  K.holdT += dt;
-  if (a.kind === 'crack') { const x = (K.holdT * 0.75) % 2; K.crackP = 1 - Math.abs(x - 1); return; }
-  on.hold?.(K, dt);
-  if (K.held === 'beat' && Math.floor(K.holdT * 6) !== Math.floor((K.holdT - dt) * 6)) sfx.whisk();
-  if (K.held === 'stir' && Math.floor(K.holdT * 3) !== Math.floor((K.holdT - dt) * 3)) hiss(0.12, 1200, 0.08, 'bandpass', 1.5);
-  const fill = actsEl.querySelector(`[data-id="${K.held}"] .fill`);
-  if (fill) { const mm = on.meter?.(K); fill.style.width = mm ? `${sat(mm.v / mm.max) * 100}%` : '100%'; }
+function afterRelease(id, on, res) {
+  if (!res) return;
+  if (res.kind === 'crack') {
+    const ca = K.ca;
+    if (!ca) return;
+    if (res.soft) { toast(tr('crackSoft')); sfx.tap(); ca.phase = 'back'; ca.t0 = clock; return; }
+    const bits = res.bits;
+    sfx.crack(bits > 0); ca.phase = 'split'; ca.t0 = clock; ca.bits = bits;
+    if (bits) toast(tr('crackHard'), 'bad', 2.2, tr('fishHint')); else if (!K.chef) toast(tr('crackOk'), 'good', 1);
+    burst(ca.into[0], ca.into[1] + 0.6, ca.into[2], bits ? 8 : 3, [1, 0.95, 0.85, 1], 1.5, 5, 0.05);
+  } else if (on.tool) toolOff(on.tool);
+}
+/** One frame of cooking: the held action works, the dish cooks, and the sounds of holding play. */
+function cookTick(dt) {
+  const held = K.held, t0 = K.holdT;
+  kTick(K, dt);
+  if (held && !K.held) { afterRelease(held, K.r.on[held], { kind: kindOf(K, held) }); if (K.ca?.phase === 'wind') K.ca = null; return; }   // the action left the bar while held
+  if (!held) return;
+  if (held === 'beat' && Math.floor(K.holdT * 6) !== Math.floor(t0 * 6)) sfx.whisk();
+  if ((held === 'stir' || held === 'toss' || held === 'swirl') && Math.floor(K.holdT * 3) !== Math.floor(t0 * 3)) hiss(0.12, 1200, 0.08, 'bandpass', 1.5);
+  if (ACT[held].kind === 'crack') return;
+  const fill = actsEl.querySelector(`[data-id="${held}"] .fill`);
+  if (fill) { const mm = K.r.on[held].meter?.(K); fill.style.width = mm ? `${sat(mm.v / mm.max) * 100}%` : '100%'; }
 }
 // tools fly from their spot to the pan or bowl, tilt, and fly back
 const TOOLS = {
@@ -2074,6 +1882,8 @@ const TOOLS = {
   salt: { mesh: 'salt', home: P.salt, tilt: 2.6, grains: [1, 1, 1] }, sugar: { mesh: 'sugar', home: P.sugar, tilt: 2.2, grains: [1, 1, 0.97] }, tea: { mesh: 'tea', home: P.tea, tilt: 2.2, grains: [0.25, 0.3, 0.15] },
   whisk: { mesh: 'whisk', home: [P.bowl[0] + 1.35, 0.05, P.bowl[2] + 0.8], lie: true }, spatulaS: { mesh: 'spatula', home: [P.burner[0] + 1.9, 0.33, P.burner[2] + 1.3], lie: true, flat: true },
   spoon: { mesh: 'spoon', home: [P.carton[0] + 1.4, 0.06, P.carton[2] + 0.4], lie: true },
+  vinegar: { mesh: 'vinegar', home: P.vinegar, tilt: 2.0, liquid: [0.95, 0.97, 0.8] }, sesame: { mesh: 'sesame', home: P.sesame, tilt: 2.1, liquid: [0.8, 0.55, 0.2] },
+  spoonS: { mesh: 'spoon', home: [P.burner[0] + 1.9, 0.36, P.burner[2] + 1.35], lie: true },
 };
 function toolOn(name, to, dur) { const t = (K.tools[name] ||= { a: 0 }); t.on = true; t.to = to; t.until = clock + dur; }
 function toolOff(name) { const t = K.tools[name]; if (t) t.until = Math.min(t.until, clock + 0.15); }
@@ -2097,7 +1907,7 @@ function drawTools() {
     if (!K || !usesTool(name)) continue;
     const h = d.home;
     if (a < 0.01) {
-      if (d.lie) draw(meshes[d.mesh], mat(M, h[0], h[1], h[2], name === 'spatulaS' ? 0.5 : 0.9, 0, d.flat ? 0 : Math.PI / 2, 0.9), []);
+      if (d.lie) draw(meshes[d.mesh], mat(M, h[0], h[1], h[2], name === 'spatulaS' ? 0.5 : 0.9, 0, d.flat ? 0 : name === 'whisk' ? Math.PI / 2 : 0, name === 'spoonS' ? 1.5 : 0.9), []);
       else draw(meshes[d.mesh], mat(M, h[0], h[1], h[2], 0, 0, 0), []);
       continue;
     }
@@ -2106,8 +1916,11 @@ function drawTools() {
       const sp = K.held === 'beat' && !RM ? clock * 11 : 0;
       draw(meshes.whisk, mat(M, lerp(h[0], to[0] + Math.cos(sp) * 0.25, a), lerp(h[1], to[1] + 0.2, a) + Math.sin(a * Math.PI) * 0.8, lerp(h[2], to[2] + Math.sin(sp) * 0.2, a), sp, 0, lerp(Math.PI / 2, 0.35, a), 0.9), []);
     } else if (name === 'spatulaS') {
-      const sp = K.held === 'stir' && !RM ? Math.sin(clock * 9) : 0;
+      const sp = (K.held === 'stir' || K.held === 'toss') && !RM ? Math.sin(clock * 9) : 0;
       draw(meshes.spatula, mat(M, lerp(h[0], to[0] + 0.3 + sp * 0.4, a), lerp(h[1], to[1] + 0.25, a) + Math.sin(a * Math.PI) * 0.7, lerp(h[2], to[2] + 0.2, a), lerp(0.5, -0.6 + sp * 0.3, a), 0, lerp(0, 0.4, a), 0.9), []);
+    } else if (name === 'spoonS') {       // stirring in the pot: round and round at the water line
+      const sp = RM ? 0 : clock * 7;
+      draw(meshes.spoon, mat(M, lerp(h[0], to[0] + Math.cos(sp) * 0.55, a), lerp(h[1], to[1] + 1.25, a) + Math.sin(a * Math.PI) * 0.7, lerp(h[2], to[2] + Math.sin(sp) * 0.5, a), -sp, 0, lerp(0, -1.0, a), 1.5), []);
     } else if (name === 'spoon') {
       const lp = sat(K.lowerP || 0);
       draw(meshes.spoon, mat(M, lerp(h[0], to[0] - 0.9, a), lerp(h[1], to[1] + 1.9 - lp * 1.6, a) + Math.sin(a * Math.PI) * 1.0, lerp(h[2], to[2], a), 0, 0, 0.15, 1.6), []);
@@ -2191,7 +2004,7 @@ function drawKitchen() {
   draw(meshes.board, mat(M, P.board[0], 0, P.board[2]), []);
   if (!K || K.r.on.ice) draw(meshes.iceBowl, mat(M, P.ice[0], P.ice[1], P.ice[2]), []);
   draw(meshes.carton, mat(M, P.carton[0], 0, P.carton[2]), []);
-  const eggsLeft = K ? Math.max(0, (K.r.id === 'tomato' ? 3 : K.r.id === 'steam' ? 2 : K.r.id === 'fried' ? 1 : 0) - K.cracked - (K.ca && K.ca.phase === 'wind' ? 1 : 0)) : 4;
+  const eggsLeft = K ? Math.max(0, (K.r.eggs || 0) - K.cracked - (K.ca && K.ca.phase === 'wind' ? 1 : 0)) : 4;
   for (let i = 0; i < eggsLeft; i++) draw(meshes.egg, mat(M, P.carton[0] - 0.6 + i * 0.4, 0.05, P.carton[2] + (i % 2) * 0.3 - 0.15, i), [C.shell]);
   draw(meshes.plate, mat(M, P.plate[0], 0, P.plate[2], 0, 0, 0, 0.85), []);
   // the wall clock shows kitchen time
@@ -2201,18 +2014,19 @@ function drawKitchen() {
   draw(meshes.hand, mat(M, -6.0, 6.7, -2.95, 0, 0, -(t / 60) % 60 / 60 * TAU, 0.8, 1, 1), []);
   // shadows
   for (const [p, s] of [[P.bowl, 1.1], [P.board, 1.7], [P.plate, 1.4], [P.carton, 1.2], [P.mascot, 1.1]]) decal(p[0], 0.012, p[2], s, 0.4, 0.25, 0.3, 0.22, 2);
-  for (const n of ['oil', 'salt', 'sugar', 'soy', 'tea', 'jug']) { const p = P[n]; decal(p[0], 0.012, p[2], 0.5, 0.4, 0.25, 0.3, 0.25, 2); }
+  for (const n of ['oil', 'salt', 'sugar', 'soy', 'tea', 'jug', 'vinegar', 'sesame']) if (K ? usesTool(n) : n !== 'vinegar' && n !== 'sesame') { const p = P[n]; decal(p[0], 0.012, p[2], 0.5, 0.4, 0.25, 0.3, 0.25, 2); }
 }
 function drawCrack() {
   const ca = K.ca; if (!ca) return;
   const to = ca.into, t = clock - ca.t0, rim = [to[0] + 0.75, to[1] + 0.95, to[2]];
   if (ca.phase === 'wind') {
     const a = ease(Math.min(1, t * 4)), lift = K.crackP * 0.9;
-    const p = [lerp(P.carton[0], rim[0], a), lerp(0.3, rim[1] + lift, a) + Math.sin(a * Math.PI) * 1.2, lerp(P.carton[2], rim[2], a)];
+    const f = ca.from, p = [lerp(f[0], rim[0], a), lerp(0.3 + f[1], rim[1] + lift, a) + Math.sin(a * Math.PI) * 1.2, lerp(f[2], rim[2], a)];
     draw(meshes.egg, mat(M, p[0], p[1] - 0.46, p[2], 0, 0, -0.5 - K.crackP * 0.5), [C.shell]);
   } else if (ca.phase === 'back') {
     const a = ease(Math.min(1, t * 3));
-    if (a < 1) draw(meshes.egg, mat(M, lerp(rim[0], P.carton[0], a), lerp(rim[1], 0.3, a) + Math.sin(a * Math.PI) * 1.0 - 0.46, lerp(rim[2], P.carton[2], a), 0, 0, -0.5), [C.shell]); else K.ca = null;
+    const f = ca.from;
+    if (a < 1) draw(meshes.egg, mat(M, lerp(rim[0], f[0], a), lerp(rim[1], 0.3 + f[1], a) + Math.sin(a * Math.PI) * 1.0 - 0.46, lerp(rim[2], f[2], a), 0, 0, -0.5), [C.shell]); else K.ca = null;
   } else if (ca.phase === 'split') {
     if (t > 1.1) { K.ca = null; return; }
     const s = sat(t / 0.35), fly = sat((t - 0.45) / 0.6);
@@ -2225,7 +2039,7 @@ function drawCrack() {
 function sceneFx(dt) {
   if (!K) return;
   const r = K.r, smoke = r.smoke(K), snd = r.sound(K);
-  const isPot = ['soft', 'steam', 'tea'].includes(r.id);
+  const isPot = r.vessel === 'pot';
   const top = isPot ? [P_POT[0], P_POT[1] + 1.45, P_POT[2]] : [P_PAN[0], P_PAN[1] + 0.3, P_PAN[2]];
   const n = RM ? 0.3 : 1;
   if (isPot && K.T > 70) {
@@ -2337,58 +2151,73 @@ function serve(k) {
   say(tr('taste'), 1.6);
   setTimeout(() => { if (state === 'serve' && K === k) showGrade(); }, RM ? 900 : 2000);
 }
-function gradeOf(k) {
-  const g = k.r.grade(k), order = ['done', 'colour', 'texture', 'season', 'clean', 'method'];
-  let base = 0; for (const c of order) base += g.w[c] * g.crit[c].s;
-  let stars = base >= 85 ? 3 : base >= 65 ? 2 : base >= 40 ? 1 : 0;
-  if (g.ruined) stars = 0;
-  let score = Math.round(base * 10 * (g.ruined ? 0.2 : 1) * (k.chef ? 1.2 : 1));
-  score = Math.max(1, score);
-  return { ...g, base, stars, score, order };
-}
+const CRIT_ICON = { done: 'thermo', colour: 'eye', texture: 'spatula', season: 'salt', clean: 'shell', method: 'clock' };
 function showGrade() {
   const k = K, g = gradeOf(k); lastGrade = g;
   state = 'graded';
   const cu = CUSTOMERS[k.cust];
-  k.mood = g.ruined === 'burnt' ? -1 : g.ruined === 'raw' ? -2 : g.stars >= 3 ? 3 : g.stars === 2 ? 2 : g.stars === 1 ? 1 : -1; k.moodT = clock;
-  const line = g.ruined === 'burnt' ? tr('s0burnt') : g.ruined === 'raw' ? tr('s0raw') : g.stars === 3 ? (g.score % 2 ? tr('s3', { s: L(CUSTOMERS[K.cust].snd) }) : tr('s3b')) : g.stars === 2 ? tr('s2') : g.stars === 1 ? tr('s1') : tr('s0');
+  const mid = !!course && course.i < course.list.length - 1;       // more dishes to come: no score line, no share yet
+  if (course) course.grades[course.i] = g;
+  const meal = course && !mid ? courseResult(course.grades, course.chef) : null;
+  const stars = meal ? meal.stars : g.stars, score = meal ? meal.score : g.score;
+  k.mood = g.ruined === 'burnt' ? -1 : g.ruined === 'raw' ? -2 : stars >= 3 ? 3 : stars === 2 ? 2 : stars === 1 ? 1 : -1; k.moodT = clock;
+  const line = g.ruined === 'burnt' ? tr('s0burnt') : g.ruined === 'raw' ? tr('s0raw') : stars === 3 ? (score % 2 ? tr('s3', { s: L(cu.snd) }) : tr('s3b')) : stars === 2 ? tr('s2') : stars === 1 ? tr('s1') : tr('s0');
   say(line, 3.5);
-  // progress
-  const before = totalStars(), prev = prog.best[k.r.id];
-  const newBest = !prev || g.score > prev.s;
-  prog.best[k.r.id] = { s: Math.max(prev?.s || 0, g.score), st: Math.max(prev?.st || 0, g.stars) };
+  // progress: every dish keeps its own best; the course keeps the meal's; the scoreboard gets one run (the dish, or the whole meal)
+  const res = recordResult(prog, k.r.id, g.score, g.stars), opened = res.opened;
+  let newBest = res.newBest;
+  if (meal) { const r2 = recordResult(prog, COURSE_ID, meal.score, meal.stars); opened.push(...r2.opened); newBest = r2.newBest; }
   saveProg();
-  const after = totalStars(), unlocked = RECIPES.filter(r => r.need > before && r.need <= after);
-  window.GameScores?.record({ score: g.score, daily: k.daily });   // the shared local scoreboard (../shared/scoreboard.js)
+  freshChapters = CHAPTERS.filter(c => c.dishes.some(d => opened.includes(d)) && c.dishes.every(d => opened.includes(d) || d === COURSE_ID)).map(c => c.id);
+  if (!course) window.GameScores?.record({ score: g.score, daily: k.daily });   // the shared scoreboard (../shared/scoreboard.js)
+  else if (meal) window.GameScores?.record({ score: meal.score, daily: false });
   // the card
+  const el = $('#grade'); el.classList.toggle('mid', mid); el.classList.remove('why');
   $('#gTitle').textContent = tr('judge', { name: L(cu.name) });
-  $('#gDish').textContent = `${L(k.r.name)}${k.chef ? ` · ${tr('chef')}` : ''}`;
-  $('#gStars').innerHTML = [0, 1, 2].map(i => `<span class="${i < g.stars ? 'on' : ''}" style="animation-delay:${0.25 + i * 0.3}s">★</span>`).join('');
+  $('#gDish').textContent = meal ? `${L(COURSE.name)}${k.chef ? ` · ${tr('chef')}` : ''}` : `${L(k.r.name)}${k.chef ? ` · ${tr('chef')}` : ''}`;
+  $('#gStars').innerHTML = [0, 1, 2].map(i => `<span class="${i < stars ? 'on' : ''}" style="animation-delay:${0.25 + i * 0.3}s">★</span>`).join('');
   $('#gSay').textContent = `“${line}”`;
+  const cb = $('#gCourse'); cb.classList.toggle('on', !!course); cb.textContent = '';
+  if (course) course.list.forEach((r, i) => {
+    const d = document.createElement('div'), gi = course.grades[i];
+    d.className = i === course.i ? 'cur' : gi ? '' : 'todo';
+    d.innerHTML = `<svg viewBox="0 0 120 70" aria-hidden="true">${DISH[r.id]}</svg>` + (gi ? `${STAR3(gi.stars)}${gi.score}` : `${STAR3(0)}…`);
+    cb.append(d);
+  });
   const rows = $('#gRows'); rows.textContent = '';
   for (const c of g.order) {
-    const cr = g.crit[c], d = document.createElement('div'); d.className = 'cr';
+    const cr = g.crit[c], d = document.createElement('div'); d.className = 'cr'; d.innerHTML = svg(CRIT_ICON[c]);
     const nm = document.createElement('span'); nm.textContent = L(g.names?.[c]) || tr('crit_' + c);
     const bar = document.createElement('span'); bar.className = 'bar'; const i = document.createElement('i'); i.style.width = `${cr.s}%`; i.className = cr.s >= 80 ? '' : cr.s >= 50 ? 'mid' : 'low'; bar.append(i);
     const n = document.createElement('span'); n.className = 'n'; n.textContent = cr.s;
     const nt = document.createElement('span'); nt.className = 'note'; nt.textContent = L(cr.n);
     d.append(nm, bar, n, nt); rows.append(d);
   }
-  const tips = g.order.map(c => g.crit[c]).filter(c => c.s < 90).sort((a, b) => a.s - b.s).slice(0, 2);
+  // one line to take away: the weakest point (everything else is behind "why?")
+  const weak = g.order.map(c => g.crit[c]).filter(c => c.s < 90).sort((a, b) => a.s - b.s)[0];
   const tb = $('#gTips'); tb.textContent = '';
-  const h = document.createElement('b'); h.textContent = tr('nextTime'); tb.append(h);
-  if (tips.length) for (const t of tips) { const p = document.createElement('p'); p.textContent = '• ' + L(t.n); tb.append(p); }
-  else { const p = document.createElement('p'); p.textContent = k.chef ? T('完美！你已經是真正的主廚了。', 'Perfect. You’re a real chef now.')[lang] : T('完美！試試看主廚模式（沒有提示，分數 ×1.2）。', 'Perfect! Try chef mode next: no hints, score ×1.2.')[lang]; tb.append(p); }
-  if (newBest) { const p = document.createElement('p'); p.textContent = '★ ' + tr('newBest'); tb.append(p); }
-  for (const u of unlocked) { const p = document.createElement('p'); p.textContent = '🔓 ' + tr('unlocked', { r: L(u.name) }); tb.append(p); }
+  const p1 = document.createElement('p'); p1.textContent = weak ? `${tr('nextTime')}：${L(weak.n)}`.replace('：', lang === 'zh' ? '：' : ': ') : k.chef || course ? tr('perfectChef') : tr('perfect'); tb.append(p1);
+  const extra = [];
+  if (newBest && !mid) extra.push('★ ' + tr('newBest'));
+  for (const id of opened) extra.push(tr('unlocked', { r: L(id === COURSE_ID ? COURSE.name : BY_ID[id].name) }));
+  if (extra.length) { const p = document.createElement('p'); p.className = 'small'; p.textContent = extra.slice(0, 4).join(' · '); tb.append(p); }
+  $('#gWhyBtn').textContent = tr('why'); $('#gWhyBtn').setAttribute('aria-expanded', 'false');
+  $('#again').textContent = mid ? tr('nextDish') : tr('again');
   // count the score up
   const sEl = $('#gScore'), t0 = performance.now(), dur = RM ? 1 : 900;
-  const tick = () => { const f = sat((performance.now() - t0) / dur); sEl.innerHTML = `${Math.round(g.score * ease(f))} <small>${tr('score')}${k.chef ? ` · ${tr('chefBonus')}` : ''}</small>`; if (f < 1) requestAnimationFrame(tick); };
+  const tick = () => { const f = sat((performance.now() - t0) / dur); sEl.innerHTML = `${Math.round(score * ease(f))} <small>${tr('score')}${k.chef ? ` · ×1.2` : ''}</small>`; if (f < 1) requestAnimationFrame(tick); };
   tick();
-  $('#grade').classList.add('show');
-  if (g.ruined) sfx.sad(); else { for (let i = 0; i < g.stars; i++) setTimeout(() => { sfx.star(i); ripple(P.plate[0], 1.5); }, 250 + i * 300); if (g.stars === 3) setTimeout(() => sfx.win(), 1200); }
-  if (!g.ruined && g.stars) burst(P.plate[0], 1.2, P.plate[2], 10 + g.stars * 8, [1, 0.85, 0.35, 1], 3, 4, 0.18);
+  el.classList.add('show');
+  if (g.ruined) sfx.sad(); else { for (let i = 0; i < stars; i++) setTimeout(() => { sfx.star(i); ripple(P.plate[0], 1.5); }, 250 + i * 300); if (stars === 3) setTimeout(() => sfx.win(), 1200); }
+  if (!g.ruined && stars) burst(P.plate[0], 1.2, P.plate[2], 10 + stars * 8, [1, 0.85, 0.35, 1], 3, 4, 0.18);
   $('#again').focus({ preventScroll: true });
+}
+$('#gWhyBtn').addEventListener('click', () => { const on = $('#grade').classList.toggle('why'); $('#gWhyBtn').setAttribute('aria-expanded', String(on)); });
+/** The big button on the grade card: the next dish of a course, or the same dish (or course) again. */
+function againOrNext() {
+  if (course && course.i < course.list.length - 1) { course.i++; startDish(course.list[course.i], course.chef, true); }
+  else if (course) startCourse(course.chef);
+  else startDish(K.r, K.chef);
 }
 
 // ---------- input ----------
@@ -2440,13 +2269,13 @@ addEventListener('keyup', e => { if (keyHeld && e.key === keyHeld[0]) { release(
 }
 function pause() { if (state !== 'cook') return; if (K.held) release(K.held); state = 'paused'; stopLoops(); $('#pauseStep').textContent = $('#banner').textContent; $('#pause').classList.add('show'); }
 function resume() { if (state !== 'paused') return; state = 'cook'; $('#pause').classList.remove('show'); canvas.focus({ preventScroll: true }); }
-$('#cookGuided').addEventListener('click', () => startDish(detailR, false));
-$('#cookChef').addEventListener('click', () => { if (starsOf(detailR.id) >= 1) startDish(detailR, true); });
+$('#cookGuided').addEventListener('click', () => detailR === COURSE ? startCourse(false) : startDish(detailR, false));
+$('#cookChef').addEventListener('click', () => { if ($('#cookChef').disabled) return; if (detailR === COURSE) startCourse(true); else startDish(detailR, true); });
 $('#detailX').addEventListener('click', showBook);
 $('#resume').addEventListener('click', resume);
-$('#restart').addEventListener('click', () => startDish(K.r, K.chef));
+$('#restart').addEventListener('click', () => { if (course) startCourse(course.chef); else startDish(K.r, K.chef); });
 $('#toBook').addEventListener('click', showBook);
-$('#again').addEventListener('click', () => startDish(K.r, K.chef));
+$('#again').addEventListener('click', againOrNext);
 $('#gBook').addEventListener('click', showBook);
 $('#pauseBtn').addEventListener('click', () => { if (state === 'cook') pause(); else if (state === 'paused') resume(); });
 $('#mute').addEventListener('click', toggleMute);
@@ -2479,10 +2308,11 @@ function frame(now) {
   if (state !== 'paused') clock += dt;
   if (state === 'book' && !!window.GameScores?.daily !== bookDaily) renderBook();
   if (state === 'cook' && K) {
-    holdTick(dt);
-    const kdt = dt * K.r.speed * (K.ff ? K.r.ff : 1), n = Math.max(1, Math.ceil(kdt / 0.25));
-    for (let i = 0; i < n; i++) K.r.sim(K, kdt / n);
-    K.t += kdt;
+    // ?debug=1 autoplay: a cook that follows the hints (kitchen.js botStep), several ticks a frame
+    for (let i = 0, n = auto ? auto.speed : 1; i < n && state === 'cook'; i++) {
+      if (auto) { const h0 = K.heat; botStep(K, botMem, auto.o); if (K.heat !== h0) setHeat(K.heat); if (state !== 'cook') break; }
+      cookTick(dt);
+    }
     if (K.peeking) K.peekA = damp(K.peekA || 0, 1, 10, dt); else if (K.peekA) K.peekA = damp(K.peekA, 0, 10, dt);
   }
   if (K && state !== 'paused') { stepTools(dt); sceneFx(dt); }
@@ -2506,13 +2336,23 @@ document.addEventListener('visibilitychange', () => {
   else startLoop();
 });
 
+setFx({ sfx, toast, bumpObj, burst, serve, tr, lang: () => lang, now: () => clock });
 applyLang(); setCookUi(false); setHeat(0);
 if (!document.hidden) startLoop();
-// read-only peek used by automated checks
+// read-only peek used by automated checks; with ?debug=1 it can also open a dish and let the hint-following cook play it
+const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
+let auto = null;
 window.__egg = {
+  ...(DEBUG ? {
+    /** Start a dish (or 'course') with every dish open; `o.auto` plays it by the hints at `o.speed` ticks a frame. */
+    start(id, o = {}) { auto = o.auto ? { speed: o.speed || 6, o: o.bot || {} } : null; if (id === COURSE_ID) startCourse(!!o.chef); else startDish(BY_ID[id], !!o.chef); },
+    detail(id) { showBook(); openDetail(id === COURSE_ID ? COURSE : BY_ID[id]); }, book: showBook, next: againOrNext,
+    press, release, heat: v => setHeat(v), ff: v => setFF(v), get kitchen() { return K; },
+    setProgress(p) { prog = cleanProgress(p); saveProg(); if (state === 'book') renderBook(); },
+  } : {}),
   get state() { return state; }, get clock() { return clock; }, perf, get recipes() { return RECIPES.map(r => r.id); },
   get acts() { return actList.slice(); }, get want() { return wantIds.slice(); }, get step() { return K ? curStep() : -1; },
-  get k() { if (!K) return null; const o = {}; for (const [a, v] of Object.entries(K)) if (typeof v === 'number' || typeof v === 'boolean' || typeof v === 'string') o[a] = v; o.id = K.r.id; o.b = K.b?.slice(); o.w = K.w?.slice(); o.cov = K.cov?.slice(); o.e = K.e && { ...K.e }; return o; },
+  get k() { if (!K) return null; const o = {}; for (const [a, v] of Object.entries(K)) if (typeof v === 'number' || typeof v === 'boolean' || typeof v === 'string') o[a] = v; o.id = K.r.id; for (const n of ['b', 'w', 'cov', 'sets', 'bs']) if (Array.isArray(K[n])) o[n] = K[n].slice(); o.e = K.e && { ...K.e }; return o; },
   get grade() { return lastGrade && { score: lastGrade.score, stars: lastGrade.stars, ruined: lastGrade.ruined, base: lastGrade.base, crit: Object.fromEntries(lastGrade.order.map(c => [c, lastGrade.crit[c].s])) }; },
   get progress() { return JSON.parse(JSON.stringify(prog)); },
 };
