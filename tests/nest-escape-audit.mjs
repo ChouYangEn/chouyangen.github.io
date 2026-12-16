@@ -31,10 +31,13 @@ function prep(def, chars) {
   return G;
 }
 const pkey = p => p.home ? 'H' : `${Math.round(p.x * 2)},${Math.round(p.y * 2)},${+p.ground},${Math.sign(Math.round(p.vx))},${p.ground ? 0 : Math.round(p.vy / 4)},${+p.roll}`;
+// two players: coarser (a block sideways, landed or not), or the joint search takes hours
+const pkey2 = p => p.home ? 'H' : `${Math.round(p.x)},${Math.round(p.y * 2)},${+p.ground},${+p.roll}`;
 function key(G) {
-  let k = G.ps.map(pkey).join('|'), h = 0;
-  for (const i of G.dyn) if (G.grid[i] === R.T.EMPTY || G.grid[i] === 10) h = (h * 31 + i + G.grid[i]) | 0;   // broken crust, crumbled sugar
-  k += ',' + h;
+  let k = G.ps.map(G.ps.length > 1 ? pkey2 : pkey).join('|'), h = 0;
+  let gone = 0;
+  for (const i of G.dyn) { if (G.grid[i] === R.T.EMPTY) h = (h * 31 + i) | 0; else if (G.grid[i] === 10) gone = 1; }   // broken crust; some sugar crumbled
+  k += ',' + h + (gone ? 'g' : '');
   for (const f of G.fans) k += ',' + Math.ceil(f.off / 2);
   for (const v of G.vents) if (v.cyc) k += v.on ? 'v' : 'o';
   for (const e of G.ents) if (e.kind === 'beetle') k += ',' + Math.round(e.x) + (e.face > 0 ? 'r' : 'l');
