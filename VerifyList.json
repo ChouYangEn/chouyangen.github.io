@@ -521,6 +521,23 @@
       "status": "pass",
       "last_run": "2026-12-17",
       "last_result": "開發分支上用無頭 Chrome 截圖看過：橫幅在標題卡第一行、長系列名換行不破、手機篇數排在系列名下、沒有系列的文章沒有橫幅、最後一篇文末是「看全部 8 篇」；系列未審的徽章沒有資料可看（未目視）；真機仍待 HumanTestList"
+    },
+    {
+      "id": "report-stages-masked",
+      "what": "報表階段圖（中英）只用 rect 色塊遮住報表名稱，原始碼只剩代號與公開名稱；兩張圖仍是自足、有 <title> 的 SVG",
+      "run": [
+        "node",
+        "--test",
+        "tests/column-diagrams.test.mjs"
+      ],
+      "cwd": ".",
+      "env": {},
+      "needs": [],
+      "since": "2026-12-17",
+      "expect": "exit 0；另外用不進 repo 的名稱清單逐一比對兩張 SVG 與四篇文章的替代文字，命中 0 筆（清單不放進 repo，改圖時要重做這一步）",
+      "status": "pass",
+      "last_run": "2026-12-17",
+      "last_result": "column-diagrams 全過；名稱比對 0 筆（同一比對在舊圖上有 90 筆）；無頭 Chrome 截圖看過白天、晚上、手機寬"
     }
   ]
 }
