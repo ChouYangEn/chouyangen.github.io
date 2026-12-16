@@ -78,6 +78,7 @@
   #keyhint { position: fixed; left: 50%; bottom: max(6px, env(safe-area-inset-bottom)); transform: translateX(-50%); font-size: 12px; font-weight: 700;
     color: rgba(63,58,92,.7); white-space: nowrap; pointer-events: none; }
   body.touch #keyhint { display: none; }
+  body:not(.touch) #prompt { pointer-events: auto; cursor: pointer; bottom: max(24px, calc(env(safe-area-inset-bottom) + 18px)); }
   body.touch #prompt { bottom: auto; top: calc(max(8px, env(safe-area-inset-top)) + 94px); }
   /* touch controls */
   #touch { position: fixed; inset: auto 0 0 0; height: 200px; display: none; pointer-events: none; }
@@ -94,6 +95,44 @@
   #bDash { right: max(124px, calc(env(safe-area-inset-right) + 106px)); bottom: max(18px, env(safe-area-inset-bottom)); width: 66px; height: 66px; background: #8f7bff; }
   #bBuild { right: max(118px, calc(env(safe-area-inset-right) + 100px)); bottom: max(98px, calc(env(safe-area-inset-bottom) + 90px)); width: 62px; height: 62px; background: #f0a830; }
   #bTroop { right: max(30px, calc(env(safe-area-inset-right) + 12px)); bottom: max(132px, calc(env(safe-area-inset-bottom) + 124px)); width: 60px; height: 60px; background: var(--blue); }
+  #bArch { right: max(102px, calc(env(safe-area-inset-right) + 84px)); bottom: max(170px, calc(env(safe-area-inset-bottom) + 162px)); width: 54px; height: 54px; background: #3fa866; font-size: 11.5px; }
+  #bStance { right: max(200px, calc(env(safe-area-inset-right) + 182px)); bottom: max(30px, calc(env(safe-area-inset-bottom) + 22px)); width: 56px; height: 56px; background: var(--ink); font-size: 11.5px; }
+  #touch { height: 240px; }
+  .tbtn::after, .act::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: conic-gradient(rgba(63,58,92,.5) calc(var(--cd, 0) * 1turn), transparent 0); }
+  .tbtn.lock, .act.lock { filter: grayscale(.9); opacity: .55; }
+  /* desktop soldier bar (touch has its own buttons) */
+  #acts { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: none; gap: 7px; align-items: end; }
+  body.playing:not(.touch) #acts { display: flex; }
+  body.camp #acts, body.camp #touch, body.camp .gs-mini, body.camp #prompt, body.camp #hint { display: none !important; }
+  @media (max-height: 480px) { #clear .rows { columns: 2; column-gap: 26px; max-width: 560px; } #clear .rows div { break-inside: avoid; } #clear .rows div.tot { column-span: all; }
+    #clear .logo.sm { font-size: 26px; } #clear .stagemap { margin-bottom: 4px; } #clear .goal { margin: 4px 0 6px; } }   /* the card between stages has the screen to itself */
+  #acts .sq { align-self: center; font-weight: 800; font-size: 13px; background: rgba(255,247,236,.92); border-radius: 999px; padding: 5px 11px; box-shadow: 0 3px 0 var(--shadow); white-space: nowrap; }
+  .act { position: relative; border: 0; min-width: 76px; padding: 7px 10px 6px; border-radius: 16px; background: rgba(255,247,236,.95); box-shadow: 0 4px 0 var(--shadow);
+    display: grid; justify-items: center; gap: 1px; cursor: pointer; font-weight: 800; overflow: hidden; }
+  .act:hover { transform: translateY(-2px); } .act:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
+  .act kbd { font: 900 11px/1 inherit; background: var(--ink); color: #fff; border-radius: 6px; padding: 3px 6px; }
+  .act b { font-size: 14px; } .act small { font-size: 11.5px; opacity: .8; white-space: nowrap; }
+  .act.off { opacity: .6; } .act .cost { color: #b07a10; }
+  #aKnight b { color: var(--blue); } #aBow b { color: #2f8a52; }
+  /* between stages: perks and the armory */
+  .pick.chosen { box-shadow: 0 4px 0 rgba(63,58,92,.2), inset 0 0 0 3px var(--leaf); background: #f0fff3; }
+  .armory { margin: 12px 0 10px; padding: 10px; border-radius: 18px; background: rgba(63,58,92,.06); }
+  .armhead { display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 15px; padding: 0 4px; }
+  #armCoins { color: #b07a10; font-variant-numeric: tabular-nums; }
+  .armnote { margin: 2px 0 8px; font-size: 12px; font-weight: 700; opacity: .65; }
+  .arms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .arm { border: 0; background: #fff; border-radius: 14px; padding: 7px 6px 6px; cursor: pointer; display: grid; gap: 2px; justify-items: center; text-align: center;
+    box-shadow: 0 3px 0 rgba(63,58,92,.18); font-weight: 800; }
+  .arm:hover:not(:disabled), .arm:focus-visible { box-shadow: 0 3px 0 rgba(63,58,92,.18), inset 0 0 0 2px var(--gold); outline: none; }
+  .arm:disabled { cursor: default; opacity: .55; }
+  .arm b { font-size: 13px; } .arm span { font-size: 11px; opacity: .72; line-height: 1.3; font-weight: 700; }
+  .arm .pips { letter-spacing: 2px; color: var(--blue); font-size: 11px; } .arm .price { font-size: 12px; color: #b07a10; }
+  .arm kbd { font: 800 10px/1 inherit; opacity: .45; }
+  .gos { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .go.alt { background: var(--blue); box-shadow: 0 5px 0 #3f6ad8; }
+  .go.alt[hidden] { display: none; }
+  .go:disabled { opacity: .5; cursor: default; }
   /* cards */
   .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 14px;
     background: radial-gradient(ellipse at center, rgba(255,240,226,.25), rgba(63,58,92,.36)); }
@@ -147,7 +186,10 @@
     .picks { gap: 7px; } .pick { padding: 8px 6px; } .pick svg { width: 30px; height: 30px; } .pick span { font-size: 11px; }
     #scorePill { display: none; } #hint { font-size: 13px; bottom: auto; top: calc(max(8px, env(safe-area-inset-top)) + 84px); }
     #toast { top: 84px; }
+    .arms { gap: 5px; } .arm { padding: 5px 4px; } .arm span { font-size: 10.5px; } .armory { margin: 8px 0 8px; padding: 7px; }
   }
+  @media (max-width: 1180px) { #keyhint { display: none; } }
+  @media (max-width: 560px) { .arms { grid-template-columns: repeat(2, 1fr); } .act { min-width: 64px; padding: 6px 7px 5px; } }
   @media (max-width: 520px) { #strip { display: none; } #langHud { display: none; } }
   @media (prefers-reduced-motion: reduce) { .pill.bump, .bar.hurt, #combo.pop, .card { animation: none; } #banner.show { animation: bannerRM 2.4s linear forwards; } }
   @keyframes bannerRM { 0% { opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
@@ -184,16 +226,24 @@
   <button class="tbtn" id="bDash" data-i="tDash"></button>
   <button class="tbtn off" id="bBuild" data-i="tBuild"></button>
   <button class="tbtn" id="bTroop"></button>
+  <button class="tbtn" id="bArch"></button>
+  <button class="tbtn" id="bStance"></button>
+</div>
+<div id="acts" aria-label="Soldiers">
+  <span class="sq" id="squadN"></span>
+  <button class="act" id="aKnight" type="button"><kbd>Q</kbd><b data-i="tTroop"></b><small class="cost"></small></button>
+  <button class="act" id="aBow" type="button"><kbd>R</kbd><b data-i="tArch"></b><small class="cost"></small></button>
+  <button class="act" id="aStance" type="button"><kbd>F</kbd><b data-i="tStance"></b><small class="cur"></small></button>
 </div>
 <div class="overlay show" id="title">
   <div class="card">
     <button class="rbtn langbtn" id="langTitle" aria-label="中文 / English">EN</button>
     <div class="logo" data-i="logo"></div>
     <div class="sub" data-i="sub"></div>
-    <ul class="keys deskkeys"><li data-i="k1"></li><li data-i="k2"></li><li data-i="k3"></li><li data-i="k4"></li></ul>
+    <ul class="keys deskkeys"><li data-i="k1"></li><li data-i="k2"></li><li data-i="k3"></li><li data-i="k4"></li><li data-i="k5"></li></ul>
     <ul class="keys touchkeys"><li data-i="t1"></li><li data-i="t2"></li><li data-i="t3"></li></ul>
     <p class="goal" data-i="goal"></p>
-    <button class="go" id="go" data-i="go"></button>
+    <div class="gos"><button class="go" id="go" data-i="go"></button><button class="go alt" id="cont" hidden></button></div>
     <div data-daily></div>
     <div class="best" id="bestTitle"></div>
   </div>
@@ -212,6 +262,12 @@
     <div class="rows" id="clearRows"></div>
     <p class="goal" data-i="pickOne"></p>
     <div class="picks" id="picks"></div>
+    <div class="armory">
+      <div class="armhead"><b data-i="armory"></b><span id="armCoins"></span></div>
+      <p class="armnote" data-i="armoryNote"></p>
+      <div class="arms" id="arms"></div>
+    </div>
+    <button class="go" id="nextBtn" type="button"></button>
   </div>
 </div>
 <div class="overlay" id="over">
@@ -220,13 +276,13 @@
     <div class="sub" id="overWhy"></div>
     <div class="big" id="overScore">0</div>
     <div class="rows" id="overRows"></div>
-    <button class="go" id="again" data-i="again"></button>
+    <div class="gos"><button class="go" id="again" data-i="again"></button><button class="go alt" id="retry" type="button" hidden></button></div>
   </div>
 </div>
 <div id="fallback"><p>This little game needs WebGL 2. Try a recent Chrome, Edge, Firefox or Safari.<br>這個小遊戲需要支援 WebGL 2 的瀏覽器。</p></div>
 <script type="module">
 // Castle Clash: a little hero defends a keep and storms castles over ten stages. Plain WebGL2, no libraries.
-'use strict';
+import { loadSave, writeSave } from '../shared/save.js';
 const $ = s => document.querySelector(s);
 const canvas = $('#c');
 const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -242,12 +298,21 @@ document.body.classList.toggle('touch', TOUCH);
 const WORDS = {
   zh: {
     logo: '城堡<span>大作戰</span>', sub: '小勇者守城、攻城，一路打到壞蛋大王的城堡',
-    k1: '<b>W A S D</b>／<b>方向鍵</b> 移動', k2: '<b>J</b>／<b>空白鍵</b> 揮劍（按住集氣，放開迴旋重擊）', k3: '<b>K</b>／<b>Shift</b> 衝刺閃避 · <b>E</b> 蓋箭塔、修城門', k4: '<b>Q</b> 派騎士出城 · <b>P</b> 暫停 · <b>M</b> 聲音',
-    t1: '左邊 <b>搖桿</b> 移動', t2: '<b>攻擊</b> 揮劍，按住集氣放開重擊；<b>衝刺</b> 閃避', t3: '站上金色地磚按 <b>建造</b>；<b>騎士</b> 派兵出城',
+    k1: '<b>W A S D</b>／<b>方向鍵</b> 移動', k2: '<b>J</b>／<b>空白鍵</b> 揮劍（按住集氣，放開迴旋重擊）', k3: '<b>K</b>／<b>Shift</b> 衝刺閃避 · <b>E</b> 蓋箭塔、修城門', k4: '<b>Q</b> 騎士 · <b>R</b> 弓兵 · <b>F</b> 陣形：跟隨／守線／衝鋒', k5: '右下角的按鈕也能點 · <b>P</b> 暫停 · <b>M</b> 聲音',
+    t1: '左邊 <b>搖桿</b> 移動', t2: '<b>攻擊</b> 揮劍，按住集氣放開重擊；<b>衝刺</b> 閃避', t3: '站上金色地磚按 <b>建造</b>；<b>騎士</b>、<b>弓兵</b> 派兵，<b>陣形</b> 換跟隨／守線／衝鋒',
     goal: '10 關：守住自己的城堡，攻下對方的城堡。城堡被打垮，或你的愛心用完，這一局就結束。',
     go: '出征！', paused: '休息一下', resume: '繼續', again: '再戰一次', pickOne: '選一個強化帶到下一關',
-    tAtk: '攻擊', tDash: '衝刺', tBuild: '建造', tTroop: '騎士',
-    keyhint: 'WASD 移動 · J／空白 揮劍（按住重擊） · K／Shift 衝刺 · E 建造／修理 · Q 騎士 · P 暫停',
+    tAtk: '攻擊', tDash: '衝刺', tBuild: '建造', tTroop: '騎士', tArch: '弓兵', tStance: '陣形',
+    keyhint: 'WASD 移動 · J／空白 揮劍（按住重擊） · K／Shift 衝刺 · E 建造／修理 · P 暫停',
+    st_follow: '士兵：跟著我', st_hold: '士兵：守住這條線', st_charge: '士兵：衝鋒！', sn_follow: '跟隨', sn_hold: '守線', sn_charge: '衝鋒',
+    bowmen: '弓兵出城！', bowLocked: '先在兵營解鎖弓兵（過關後）', squadFull: '隊伍滿了（最多 {n} 人）', squad: '士兵 {a}/{b}', locked: '未解鎖',
+    armory: '兵營', armoryNote: '花金幣替士兵升級，這一局一直有效。剩下的金幣帶到下一關蓋塔。', buy: '升級', maxed: '滿級', armKeys: '按 4–9 升級',
+    a_hp: '厚鎧甲', e_hp: '士兵血量 +25%', a_dmg: '磨利長矛', e_dmg: '士兵傷害 +22%', a_dodge: '閃避訓練', e_dodge: '更快發現紅色地板，比較少失手',
+    a_muster: '集合號', e_muster: '派兵便宜 3 金幣，冷卻少 1 秒', a_squad: '擴編', e_squad: '隊伍上限 +2 人', a_bow: '弓兵營', e_bow: '解鎖弓兵（R）：遠程，也會射城門和塔',
+    nextStage: '前往第 {n} 關 ▶', pickFirst: '先選一個強化', clearCoins: '過關金幣', dodgesR: '士兵閃開攻擊',
+    cont: '繼續：第 {n} 關', far: '最遠到第 {n} 關', contNote: '從這一關開頭繼續', practice: '從第 {n} 關練習', practiceNote: '回到這一關開頭再試；練習不記分',
+    practiceOn: '練習：這一局不記進計分板', practiceR: '練習（不記分）',
+    hStance: '按 <b>F</b> 換士兵的陣形：跟著你、守住你站的這條線、或衝鋒', hStanceT: '按 <b>陣形</b> 換士兵的陣形：跟著你、守線、衝鋒',
     defend: '守城', attack: '攻城', boss: '魔王', stage: '第 {n} 關', wave: '第 {a}／{b} 波', gateUp: '先打破城門', keepUp: '打倒城堡',
     bossUp: '打倒大王', nextWave: '{s} 秒後下一波',
     s1: '草原前哨', s2: '小怪營地', s3: '渡河口', s4: '弓手山丘', s5: '黃昏攻城車', s6: '嗡嗡堡', s7: '秋楓隘口', s8: '雙塔要塞', s9: '月夜死守', s10: '咕嚕大王城',
@@ -262,7 +327,7 @@ const WORDS = {
     hBuild: '撿金幣！站上發光的金色地磚，按 <b>E</b> 蓋箭塔', hBuildT: '撿金幣！站上發光的金色地磚，按 <b>建造</b> 蓋箭塔',
     hSlam: '<b>按住 J</b> 集氣，光圈滿了放開：迴旋重擊打一整圈', hSlamT: '<b>按住攻擊</b> 集氣，光圈滿了放開：迴旋重擊',
     hDash: '<b>K</b> 或 <b>Shift</b> 衝刺，衝刺時不會受傷', hDashT: '<b>衝刺</b> 時不會受傷，用來閃開攻擊',
-    hTroop: '金幣夠了就按 <b>Q</b>，城堡會派三個騎士出去幫忙', hTroopT: '金幣夠了就按 <b>騎士</b>，城堡派三個騎士幫忙',
+    hTroop: '金幣夠了就按 <b>Q</b>（或右下角的騎士鈕），城堡會派三個騎士出去幫忙', hTroopT: '金幣夠了就按 <b>騎士</b>，城堡派三個騎士幫忙',
     hGate: '小怪會打城門。城門受傷時站在旁邊按 <b>E</b> 修理', hGateT: '城門受傷時站在旁邊按 <b>建造</b> 修理',
     tipShield: '盾牌兵：正面擋劍。繞到背後打，或用集氣重擊打破盾牌', tipArcher: '弓箭手：躲在後面射箭，衝刺閃開，跑過去打',
     tipRam: '攻城車：只打城門和城堡，血很厚，快集火！', tipFlyer: '小蝙蝠：飛過城牆直接找你，箭塔會幫忙射',
@@ -276,17 +341,26 @@ const WORDS = {
     combo: '連擊',
     u_sword: '鋒利寶劍', d_sword: '揮劍傷害 +25%', u_heart: '大心臟', d_heart: '血量上限 +25，補滿', u_boots: '疾風靴', d_boots: '跑更快，衝刺冷卻 -25%',
     u_slam: '大地重擊', d_slam: '重擊範圍 +30%，集氣更快', u_keep: '石砌城堡', d_keep: '城堡耐久 +30%，修滿', u_tower: '神射箭塔', d_tower: '箭塔射更快、更遠，蓋塔便宜 20%',
-    u_rally: '集結號角', d_rally: '城堡更常派騎士，騎士更耐打', u_magnet: '吸金磁鐵', d_magnet: '金幣 +50%，撿得更遠', u_life: '再來一命', d_life: '多一顆愛心',
+    u_rally: '集結號角', d_rally: '城堡更常派援軍，士兵更耐打', u_magnet: '吸金磁鐵', d_magnet: '金幣 +50%，撿得更遠', u_life: '再來一命', d_life: '多一顆愛心',
     u_wave: '劍氣', d_wave: '第三下連擊射出劍氣', u_thorn: '尖刺城門', d_thorn: '城門與路障更硬，還會刺傷敵人', u_snack: '愛心點心', d_snack: '敵人更常掉回血愛心',
   },
   en: {
     logo: 'CASTLE<span>CLASH</span>', sub: 'One little hero. Hold your keep, storm theirs, all the way to the Grumble King',
-    k1: '<b>W A S D</b> or <b>arrows</b> move', k2: '<b>J</b> or <b>Space</b> swing (hold to charge a spin slam)', k3: '<b>K</b> or <b>Shift</b> dash · <b>E</b> build towers, fix the gate', k4: '<b>Q</b> send knights · <b>P</b> pause · <b>M</b> sound',
-    t1: 'The <b>stick</b> on the left moves', t2: '<b>ATK</b> swings, hold to charge a slam; <b>DASH</b> dodges', t3: 'Stand on a gold tile and tap <b>BUILD</b>; <b>KNIGHTS</b> sends help',
+    k1: '<b>W A S D</b> or <b>arrows</b> move', k2: '<b>J</b> or <b>Space</b> swing (hold to charge a spin slam)', k3: '<b>K</b> or <b>Shift</b> dash · <b>E</b> build towers, fix the gate', k4: '<b>Q</b> send knights · <b>R</b> send bowmen · <b>F</b> stance (follow / hold / charge)', k5: 'or click the buttons bottom right · <b>P</b> pause · <b>M</b> sound',
+    t1: 'The <b>stick</b> on the left moves', t2: '<b>ATK</b> swings, hold to charge a slam; <b>DASH</b> dodges', t3: 'Stand on a gold tile and tap <b>BUILD</b>; <b>KNIGHTS</b> and <b>BOWMEN</b> send help, <b>STANCE</b> switches follow / hold / charge',
     goal: '10 stages: hold your castle, take theirs. The run ends when your keep falls or your hearts run out.',
     go: 'Charge!', paused: 'Taking a break', resume: 'Resume', again: 'Fight again', pickOne: 'Pick one upgrade for the next stage',
-    tAtk: 'ATK', tDash: 'DASH', tBuild: 'BUILD', tTroop: 'KNIGHTS',
-    keyhint: 'WASD move · J/Space swing (hold to slam) · K/Shift dash · E build/fix · Q knights · P pause',
+    tAtk: 'ATK', tDash: 'DASH', tBuild: 'BUILD', tTroop: 'KNIGHTS', tArch: 'BOWMEN', tStance: 'STANCE',
+    keyhint: 'WASD move · J/Space swing (hold to slam) · K/Shift dash · E build/fix · P pause',
+    st_follow: 'Soldiers: follow me', st_hold: 'Soldiers: hold this line', st_charge: 'Soldiers: charge!', sn_follow: 'Follow', sn_hold: 'Hold', sn_charge: 'Charge',
+    bowmen: 'Bowmen, go!', bowLocked: 'Unlock bowmen at the armory first (after a stage)', squadFull: 'The squad is full ({n} max)', squad: 'Soldiers {a}/{b}', locked: 'Locked',
+    armory: 'Armory', armoryNote: 'Spend coins on your soldiers; it lasts the whole run. Coins you keep go to towers next stage.', buy: 'Upgrade', maxed: 'Max', armKeys: 'Keys 4–9 upgrade',
+    a_hp: 'Thick Armour', e_hp: 'Soldier HP +25%', a_dmg: 'Sharp Spears', e_dmg: 'Soldier damage +22%', a_dodge: 'Dodge Drill', e_dodge: 'Spot red tiles sooner, fumble less',
+    a_muster: 'Muster Horn', e_muster: 'Squads cost 3 less, cooldown 1 s shorter', a_squad: 'Bigger Squad', e_squad: 'Squad limit +2', a_bow: 'Bow Range', e_bow: 'Unlock bowmen (R): ranged, they shoot gates and towers too',
+    nextStage: 'On to stage {n} ▶', pickFirst: 'Pick an upgrade first', clearCoins: 'Clear coins', dodgesR: 'Soldier dodges',
+    cont: 'Continue: stage {n}', far: 'Farthest: stage {n}', contNote: 'Starts that stage from the top', practice: 'Practice stage {n}', practiceNote: 'Back to the start of that stage; practice is not scored',
+    practiceOn: 'Practice: this run is not scored', practiceR: 'Practice (not scored)',
+    hStance: 'Press <b>F</b> to change the soldiers’ stance: follow you, hold the line where you stand, or charge', hStanceT: 'Tap <b>STANCE</b>: follow you, hold a line, or charge',
     defend: 'DEFEND', attack: 'ATTACK', boss: 'BOSS', stage: 'Stage {n}', wave: 'Wave {a}/{b}', gateUp: 'Break the gate', keepUp: 'Topple the keep',
     bossUp: 'Beat the king', nextWave: 'Next wave in {s}',
     s1: 'Meadow Outpost', s2: 'Grumble Camp', s3: 'River Ford', s4: 'Archer Hill', s5: 'Siege at Dusk', s6: 'Buzzing Fort', s7: 'Maple Pass', s8: 'Twin Towers', s9: 'Moonlit Stand', s10: 'Grumble King’s Castle',
@@ -301,7 +375,7 @@ const WORDS = {
     hBuild: 'Grab the coins! Stand on a glowing gold tile and press <b>E</b> to build a tower', hBuildT: 'Grab the coins! Stand on a glowing gold tile and tap <b>BUILD</b>',
     hSlam: '<b>Hold J</b> to charge. When the ring is full, let go: a spin slam hits all around', hSlamT: '<b>Hold ATK</b> to charge, let go when the ring is full: spin slam',
     hDash: '<b>K</b> or <b>Shift</b> dashes. Nothing can hurt you mid-dash', hDashT: 'Nothing can hurt you mid-<b>DASH</b>. Use it to dodge',
-    hTroop: 'With 20 coins, press <b>Q</b>: the keep sends three knights to help', hTroopT: 'With 20 coins, tap <b>KNIGHTS</b>: three knights come to help',
+    hTroop: 'With 20 coins, press <b>Q</b> (or the knight button bottom right): the keep sends three knights to help', hTroopT: 'With 20 coins, tap <b>KNIGHTS</b>: three knights come to help',
     hGate: 'Grumbles hit the gate. Stand next to it and press <b>E</b> to fix it', hGateT: 'Stand next to a damaged gate and tap <b>BUILD</b> to fix it',
     tipShield: 'Shield Grumble: blocks swings from the front. Hit it from behind, or slam to break the shield', tipArcher: 'Archers shoot from the back. Dash past the arrows and get close',
     tipRam: 'Battering ram: only hits gates and keeps, and it is tough. Focus it!', tipFlyer: 'Bats fly over walls straight at you. Towers shoot them too',
@@ -315,7 +389,7 @@ const WORDS = {
     combo: 'combo',
     u_sword: 'Sharp Sword', d_sword: 'Sword damage +25%', u_heart: 'Big Heart', d_heart: 'Max HP +25, heal fully', u_boots: 'Swift Boots', d_boots: 'Run faster, dash cooldown −25%',
     u_slam: 'Mighty Slam', d_slam: 'Slam radius +30%, charges faster', u_keep: 'Stone Keep', d_keep: 'Keep toughness +30%, fully fixed', u_tower: 'Sharpshooters', d_tower: 'Towers shoot faster and further, 20% cheaper',
-    u_rally: 'Rally Horn', d_rally: 'More knights from the keep, and tougher', u_magnet: 'Coin Magnet', d_magnet: 'Coins +50%, picked up from further', u_life: 'Extra Heart', d_life: 'One more life',
+    u_rally: 'Rally Horn', d_rally: 'More reinforcements from the keep, and tougher soldiers', u_magnet: 'Coin Magnet', d_magnet: 'Coins +50%, picked up from further', u_life: 'Extra Heart', d_life: 'One more life',
     u_wave: 'Sword Wave', d_wave: 'The third swing throws a wave', u_thorn: 'Spiky Gates', d_thorn: 'Gates and barricades are tougher and prick attackers', u_snack: 'Heart Snacks', d_snack: 'Grumbles drop healing hearts more often',
   },
 };
@@ -648,6 +722,21 @@ M.knight = (() => {
   g.cylX(0.38, 0.03, 0.27, 0.34, 0.16, 8, C.blue);
   return g.mesh();
 })();
+// a friendly bowman: the knight's round body, a green hood and a little bow (unlocked at the armory)
+M.bowman = (() => {
+  const g = new Geo();
+  feet(g, C.woodD, 0.9);
+  g.ico(0, 0.34, 0, 0.32, 0.29, 0.3, C.leaf2, 0, Math.random, 0.04);
+  g.ico(0, 0.72, 0, 0.29, 0.27, 0.28, C.peach, 0, Math.random, 0.03);
+  eyes(g, 0.72, 0.25, 0.11, 0.75);
+  g.cyl(0, 0, 0.78, 1.16, 0.33, 0, 7, C.leaf); g.box(-0.24, 0.74, 0.22, 0.24, 0.84, 0.3, C.leaf);
+  for (let k = 0; k < 6; k++) { const a = (k / 6 - 0.5) * 2.2, a2 = ((k + 1) / 6 - 0.5) * 2.2;
+    const y0 = 0.42 + Math.sin(a) * 0.36, z0 = 0.22 + Math.cos(a) * 0.2, y1 = 0.42 + Math.sin(a2) * 0.36, z1 = 0.22 + Math.cos(a2) * 0.2;
+    g.quad([-0.42, y0, z0], [-0.36, y0, z0], [-0.36, y1, z1], [-0.42, y1, z1], C.wood); }
+  g.box(-0.395, 0.1, 0.21, -0.385, 0.74, 0.22, C.white);
+  g.box(0.28, 0.36, -0.34, 0.44, 0.78, -0.2, C.woodD);
+  return g.mesh();
+})();
 M.spear = new Geo().box(-0.025, -0.025, -0.3, 0.025, 0.025, 0.75, C.wood).cylZ(0, 0, 0.72, 0.95, 0.07, 0, 4, C.steel).mesh();
 function grumbleBody(g, col, s = 1, hornS = 1) {
   feet(g, mix3(col, C.ink, 0.45), s);
@@ -818,14 +907,14 @@ const THEMES = {
 const STAGES = [
   { mode: 'defend', theme: 'day', waves: ['g3', 'g5', 'g4 g4'], pads: [[9, 3], [9, 11]], obst: 6 },
   { mode: 'attack', theme: 'day2', keep: 240, gate: 110, guards: 'g3 s1', trickle: ['g2', 'g1 s1', 'g3'], every: 10, pads: [[9, 3], [9, 11]], obst: 6, par: 100, tip: 'tipShield' },
-  { mode: 'defend', theme: 'day', river: true, waves: ['g4 a2', 'g5 s2 a2', 'g5 s3 a3 g2'], pads: [[9, 4], [9, 10], [12, 7]], walls: [[15, 2], [15, 3], [15, 11], [15, 12]], obst: 3, tip: 'tipArcher' },
-  { mode: 'attack', theme: 'day2', keep: 320, gate: 150, towers: [[23, 3], [23, 11]], guards: 's2 a2 g2', trickle: ['g2 a1', 's1 g2', 'a2 g1'], every: 10, pads: [[9, 3], [9, 11]], obst: 6, par: 120, tip: 'tipTower' },
-  { mode: 'defend', theme: 'sunset', waves: ['g4 r1', 'g5 s2 a2 r1', 'g6 s3 a3 r2'], pads: [[9, 3], [9, 11], [12, 5], [12, 9]], obst: 6, tip: 'tipRam' },
-  { mode: 'attack', theme: 'day', keep: 360, gate: 170, towers: [[23, 7]], guards: 'f3 g3 s1', trickle: ['f2 g1', 'g2 s1', 'f3 a1'], every: 9, pads: [[9, 3], [9, 11]], obst: 6, par: 120, tip: 'tipFlyer' },
-  { mode: 'defend', theme: 'autumn', river: true, waves: ['g5 a2 f2', 'b1 g4 s1', 'b1 s3 a3 r1', 'b2 g5 f3'], pads: [[9, 4], [9, 10], [12, 7], [13, 3], [13, 11]], walls: [[15, 2], [15, 3], [15, 11], [15, 12]], obst: 3, tip: 'tipBrute' },
-  { mode: 'attack', theme: 'sunset', keep: 460, gate: 220, towers: [[23, 3], [23, 11], [21, 7]], guards: 'b1 s2 a2', trickle: ['g2 a1 f1', 's2 r1', 'b1 g2', 'f3 a2'], every: 9, pads: [[9, 3], [9, 11], [12, 7]], obst: 5, par: 150 },
-  { mode: 'defend', theme: 'night', waves: ['g6 a3', 's4 f4 r1', 'b1 g5 a3 r1', 'b2 s3 f4', 'b2 g6 s3 a3 r2'], pads: [[9, 3], [9, 11], [12, 5], [12, 9], [15, 7]], obst: 5 },
-  { mode: 'boss', theme: 'boss', keep: 520, gate: 240, towers: [[23, 3], [23, 11]], guards: 'B1 s2', trickle: ['g2 a1', 's1 f2', 'g3 r1', 'b1 a2'], every: 11, pads: [[9, 3], [9, 11], [12, 7]], obst: 4, par: 200, tip: 'tipBoss' },
+  { mode: 'defend', theme: 'day', river: true, waves: ['g4 a2', 'g5 s2 a2', 'g6 s3 a3 g2'], pads: [[9, 4], [9, 10], [12, 7]], walls: [[15, 2], [15, 3], [15, 11], [15, 12]], obst: 3, tip: 'tipArcher' },
+  { mode: 'attack', theme: 'day2', keep: 320, gate: 150, towers: [[23, 3], [23, 11]], guards: 's2 a2 g3', trickle: ['g2 a1', 's1 g2', 'a2 g1'], every: 10, pads: [[9, 3], [9, 11]], obst: 6, par: 120, tip: 'tipTower' },
+  { mode: 'defend', theme: 'sunset', waves: ['g4 r1', 'g5 s2 a2 r1', 'g7 s3 a3 r2'], pads: [[9, 3], [9, 11], [12, 5], [12, 9]], obst: 6, tip: 'tipRam' },
+  { mode: 'attack', theme: 'day', keep: 360, gate: 170, towers: [[23, 7]], guards: 'f3 g4 s1', trickle: ['f2 g1', 'g2 s1', 'f3 a1'], every: 9, pads: [[9, 3], [9, 11]], obst: 6, par: 120, tip: 'tipFlyer' },
+  { mode: 'defend', theme: 'autumn', river: true, waves: ['g5 a2 f2', 'b1 g4 s1', 'b1 s3 a3 r1', 'b2 g6 f3 a2'], pads: [[9, 4], [9, 10], [12, 7], [13, 3], [13, 11]], walls: [[15, 2], [15, 3], [15, 11], [15, 12]], obst: 3, tip: 'tipBrute' },
+  { mode: 'attack', theme: 'sunset', keep: 460, gate: 220, towers: [[23, 3], [23, 11], [21, 7]], guards: 'b1 s2 a3', trickle: ['g2 a1 f1', 's2 r1', 'b1 g2', 'f3 a2'], every: 9, pads: [[9, 3], [9, 11], [12, 7]], obst: 5, par: 150 },
+  { mode: 'defend', theme: 'night', waves: ['g6 a3', 's4 f4 r1', 'b1 g5 a3 r1', 'b2 s3 f4 a2', 'b2 g6 s3 a4 r2 f2'], pads: [[9, 3], [9, 11], [12, 5], [12, 9], [15, 7]], obst: 5 },
+  { mode: 'boss', theme: 'boss', keep: 520, gate: 240, towers: [[23, 3], [23, 11]], guards: 'B1 s2 a2', trickle: ['g2 a1', 's1 f2', 'g3 r1', 'b1 a2'], every: 11, pads: [[9, 3], [9, 11], [12, 7]], obst: 4, par: 200, tip: 'tipBoss' },
 ];
 const parseUnits = s => { const out = []; for (const tok of s.trim().split(/\s+/)) { const n = +tok.slice(1) || 1; for (let k = 0; k < n; k++) out.push(tok[0]); } return out; };
 const CODE = { g: 'grunt', s: 'shield', a: 'archer', r: 'ram', f: 'flyer', b: 'brute', B: 'boss' };
@@ -1078,7 +1167,8 @@ let clock = 0, state = 'title', run = null, st = null, hitStop = 0, godMode = fa
 const DEBUG = new URLSearchParams(location.search).has('debug');   // test hooks; a run that uses them is never recorded
 const units = [], structs = [], shots = [], pickups = [], rings = [], pads = [];
 const TYPES = {
-  knight: { hp: 30, r: 0.34, sp: 2.15, dmg: 7, reach: 0.5, cd: 1.0, wind: 0.28, aggro: 4.5, mesh: 'knight', weapon: 'spear', s: 0.85, col: C.lblue, h: 1.0 },
+  knight: { hp: 26, r: 0.34, sp: 2.3, dmg: 6, reach: 0.5, cd: 1.0, wind: 0.28, aggro: 5, mesh: 'knight', weapon: 'spear', s: 0.85, col: C.lblue, h: 1.0, ally: true },
+  bowman: { hp: 16, r: 0.32, sp: 2.2, dmg: 5, reach: 5.2, cd: 1.6, wind: 0.42, aggro: 6.5, mesh: 'bowman', s: 0.85, ranged: true, col: C.leaf2, h: 1.0, ally: true },
   grunt: { hp: 20, r: 0.36, sp: 1.9, dmg: 7, reach: 0.5, cd: 1.1, wind: 0.32, aggro: 4, coins: 3, pts: 10, mesh: 'grunt', weapon: 'club', s: 1, col: C.grumble, h: 1.0 },
   shield: { hp: 32, r: 0.42, sp: 1.55, dmg: 8, reach: 0.55, cd: 1.3, wind: 0.38, aggro: 4, coins: 5, pts: 20, mesh: 'shieldGuy', weapon: 'club', s: 1, shield: true, col: C.shieldB, h: 1.0 },
   archer: { hp: 16, r: 0.34, sp: 1.8, dmg: 7, reach: 5.5, cd: 2.1, wind: 0.6, aggro: 6.5, coins: 4, pts: 15, mesh: 'archer', s: 1, ranged: true, col: C.hood, h: 1.1 },
@@ -1100,6 +1190,20 @@ const chargeTime = () => 0.75 * Math.pow(0.72, up().slam || 0);
 const magnetR = () => 2.4 + 2.6 * Math.min(up().magnet || 0, 2);
 const towerCost = () => Math.round(30 * (up().tower ? 0.8 : 1));
 const upgradeCost = lv => Math.round((lv === 1 ? 45 : 70) * (up().tower ? 0.8 : 1));
+// ---------- the squad: armory levels (bought between stages with the run's coins), stance, dodging ----------
+const ARMY = ['hp', 'dmg', 'dodge', 'muster', 'squad', 'bow'];
+const ARMY_COST = { hp: [30, 50, 80], dmg: [30, 50, 80], dodge: [25, 45, 70], muster: [25, 45, 70], squad: [35, 60, 90], bow: [55] };
+const armyMax = k => ARMY_COST[k].length;
+const army = () => run ? run.army : {};
+const allyHpMul = () => (1 + 0.25 * (army().hp || 0)) * (1 + 0.3 * Math.min(up().rally || 0, 2));
+const allyDmgMul = () => 1 + 0.22 * (army().dmg || 0);
+const summonCost = type => 20 - 3 * (army().muster || 0) + (type === 'bowman' ? 6 : 0);
+const summonCool = () => 6 - (army().muster || 0);
+const squadMax = () => 5 + 2 * (army().squad || 0);
+const squadSize = type => type === 'bowman' ? 2 : 3;
+// how long a soldier takes to notice a red warning, and how often it fumbles the sidestep, by drill level
+const DODGE_REACT = [0.6, 0.42, 0.3, 0.2], DODGE_MISS = [0.5, 0.32, 0.18, 0.08];
+const STANCES = ['follow', 'hold', 'charge'];
 
 function addStruct(kind, team, i0, i1, j0, j1, extra = {}) {
   const s = { isStruct: true, kind, team, x: (cx(i0) + cx(i1)) / 2, z: (cz(j0) + cz(j1)) / 2, x0: cx(i0) - 0.5, x1: cx(i1) + 0.5, z0: cz(j0) - 0.5, z1: cz(j1) + 0.5,
@@ -1111,13 +1215,15 @@ function addStruct(kind, team, i0, i1, j0, j1, extra = {}) {
 }
 function distToStruct(x, z, s) { const dx = Math.max(s.x0 - x, 0, x - s.x1), dz = Math.max(s.z0 - z, 0, z - s.z1); return Math.hypot(dx, dz); }
 
+let unitSeq = 0;
 function spawnUnit(type, team, x, z) {
   const D = TYPES[type], n = run.stage;
-  const hpMul = team === 1 ? 1 + 0.08 * n : 1 + 0.5 * Math.min(up().rally || 0, 2);
+  const hpMul = team === 1 ? 1 + 0.08 * n : allyHpMul();
   const u = { type, D, team, x, z, y: D.fly ? 1.4 : groundAt(x, z), vx: 0, vz: 0, kx: 0, kz: 0, yaw: team === 1 ? -Math.PI / 2 : Math.PI / 2,
-    hp: D.hp * hpMul, max: D.hp * hpMul, dmg: D.dmg * (team === 1 ? 1 + 0.05 * n : 1), cd: rnd(0.2, 0.8), atk: -1, target: null, rt: 0, hitT: -9,
+    hp: D.hp * hpMul, max: D.hp * hpMul, dmg: D.dmg * (team === 1 ? 1 + 0.05 * n : allyDmgMul()), cd: rnd(0.2, 0.8), atk: -1, target: null, rt: 0, hitT: -9,
     stun: 0, shieldDown: 0, phase: rnd(6), dead: false, born: clock, wave: st.wave, sq: 0, sqV: 0, lastCell: -1, slamX: 0, slamZ: 0, slot: Math.random(),
-    summonT: 8, leapT: 6, leap: null, r: D.r * (D.boss ? 1 : 1), isUnit: true };
+    summonT: 8, leapT: 6, leap: null, r: D.r, isUnit: true, dangerId: 0, id: ++unitSeq,
+    idx: 0, n: 1, dseen: [], dodge: null, retreat: false, stuckX: x, stuckZ: z, stuckT: 0, unstick: 0, unstickDir: 1, lastHitT: -9 };
   units.push(u);
   if (team === 1 && run && !run.seen[type]) {
     run.seen[type] = 1;
@@ -1329,6 +1435,11 @@ function stepShots(dt) {
         const c = cellOf(s.x, s.z), o = c >= 0 ? occ[c] : null;
         if (o && !o.dead && o.team === 0 && s.y < 1.5) { hurt(o, s.dmg * 0.5, s.src, 'shot'); s.life = 0; continue; }
       }
+      if (s.kind === 'arrow' && s.team === 0) {   // a bowman's arrow chips the enemy gate, towers and keep it lands on
+        let hitS = null;
+        for (const o of structs) if (!o.dead && o.team === 1 && s.y < (o.kind === 'keep' ? 3 : 2) && distToStruct(s.x, s.z, o) < 0.25) { hitS = o; break; }
+        if (hitS) { hurt(hitS, s.dmg * 0.5, s.src, 'shot'); s.life = 0; continue; }
+      }
       if (s.kind === 'wave') for (const o of structs) if (!o.dead && o.team === 1 && !s.hitSet.has(o) && distToStruct(s.x, s.z, o) < 0.4) { s.hitSet.add(o); hurt(o, s.dmg * 0.6, hero, 'hit'); }
       if (s.y < groundAt(s.x, s.z) + 0.02) { s.life = 0; if (s.kind === 'arrow') { for (let k = 0; k < 3; k++) emit(s.x, 0.05, s.z, rnd(-1, 1), rnd(1, 2), rnd(-1, 1), 0.3, 0.07, theme.path); } }
       if (cellOf(s.x, s.z) >= 0 && block[cellOf(s.x, s.z)] === 1 && s.y < 1.3 && s.kind === 'arrow') s.life = 0;
@@ -1435,7 +1546,7 @@ function heroDown() {
 }
 function stepHero(dt) {
   if (hero.dead) {
-    if (hero.respawn > 0) { hero.respawn -= dt; if (hero.respawn <= 0 && !st.lostWhy) { resetHero(); hero.hp = hero.max; hero.inv = 2; ripple(hero.x, hero.z, 3, 0.3); sfx.respawn(); if (run.lives === 1) toast(tr('lastLife'), 2.5); } }
+    if (hero.respawn > 0) { hero.respawn -= dt; if (hero.respawn <= 0 && !st.lostWhy) { resetHero(); hero.hp = hero.max; hero.inv = st.done ? 99 : 2; ripple(hero.x, hero.z, 3, 0.3); sfx.respawn(); if (run.lives === 1) toast(tr('lastLife'), 2.5); } }
     return;
   }
   hero.inv -= dt; hero.dashCd -= dt; hero.comboT -= dt;
@@ -1500,7 +1611,7 @@ function pickTarget(u) {
     for (const s of structs) if (!s.dead && s.team !== u.team && s.kind === 'tower') { const d = reachOf(u, s); if (d < bd) { bd = d; best = s; } }
     u.target = best; return;
   }
-  let best = null, bd = D.aggro;
+  let best = null, bd = u.hunt ? 99 : D.aggro;
   if (u.team === 1 && !hero.dead) { const d = Math.hypot(hero.x - u.x, hero.z - u.z); if (d < bd) { bd = d; best = hero; } }
   for (const v of units) {
     if (v.dead || v.team === u.team) continue;
@@ -1520,7 +1631,7 @@ function strike(u) {
   if (D.slam) {
     let hit = 0;
     if (!hero.dead && u.team === 1 && Math.hypot(hero.x - u.slamX, hero.z - u.slamZ) < D.slam + hero.r) { hurt(hero, u.dmg, { x: u.slamX, z: u.slamZ }); hit++; }
-    for (const v of units) if (!v.dead && v.team !== u.team && Math.hypot(v.x - u.slamX, v.z - u.slamZ) < D.slam + v.r) hurt(v, u.dmg, { x: u.slamX, z: u.slamZ }, 'slam');
+    for (const v of units) if (!v.dead && v.team !== u.team && Math.hypot(v.x - u.slamX, v.z - u.slamZ) < D.slam + v.r) { if (v.D.ally) st.slamHits = (st.slamHits || 0) + 1; hurt(v, u.dmg, { x: u.slamX, z: u.slamZ }, 'slam'); }
     for (const s of structs) if (!s.dead && s.team !== u.team && distToStruct(u.slamX, u.slamZ, s) < D.slam * 0.7) hurt(s, u.dmg * 0.8, u, 'hit');
     ripple(u.slamX, u.slamZ, D.slam + 2, D.boss ? 0.55 : 0.4, 0.05); shake(D.boss ? 0.5 : 0.3); sfx.boom(D.boss);
     rings.push({ x: u.slamX, z: u.slamZ, r0: 0.3, r1: D.slam, t: 0, dur: 0.35, col: [1, 0.55, 0.55] });
@@ -1541,75 +1652,226 @@ function strike(u) {
   if (u.type === 'ram') { ripple(u.x + Math.sin(u.yaw) * 1.1, u.z + Math.cos(u.yaw) * 1.1, 2.2, 0.3); shake(0.15); }
   else if (t !== hero) sfx.thwack();
 }
-function stepUnit(u, dt) {
+// follow the team's distance field one cell downhill; stepping next to an enemy gate or barricade makes it the target
+function walkField(u) {
+  const c = cellOf(u.x, u.z), f = field[u.team];
+  if (c < 0) return [-u.x / (Math.abs(u.x) + 1), -u.z / (Math.abs(u.z) + 1)];
+  const i = c % GW, j = (c / GW) | 0;
+  let best = -1, bv = f[c] - 0.01;
+  for (const [di, dj] of NB8) {
+    const ni = i + di, nj = j + dj; if (ni < 0 || nj < 0 || ni >= GW || nj >= GD) continue;
+    const n = nj * GW + ni;
+    if (f[n] < bv) {
+      if (di && dj && (solidFor(u.team, j * GW + ni) || solidFor(u.team, nj * GW + i))) continue;
+      bv = f[n]; best = n;
+    }
+  }
+  if (best >= 0) {
+    const s = occ[best];
+    if (f[best] === 0 && block[best]) { u.target = structs.find(o => o.kind === 'keep' && o.team !== u.team) || null; }
+    else if (s && !s.dead && s.team !== u.team && (s.kind === 'gate' || s.kind === 'wall')) { u.target = s; }
+    const tx = cx(best % GW), tz = cz((best / GW) | 0);
+    const dx = tx - u.x, dz = tz - u.z, d = Math.hypot(dx, dz) || 1; return [dx / d, dz / d];
+  }
+  if (f[c] > 1e8) return [u.team === 1 ? -1 : 1, 0];
+  return [0, 0];
+}
+// ---------- friendly soldiers ----------
+// red warnings on the ground this frame: a brute or the king winding up a slam, the king's leap
+const dangers = [];
+let dangerSeq = 0;
+function collectDangers() {
+  dangers.length = 0;
+  for (const u of units) {
+    if (u.dead || u.team !== 1) continue;
+    if (u.atk >= 0 && u.D.slam) dangers.push({ id: u.dangerId, x: u.slamX, z: u.slamZ, r: u.D.slam, left: u.atk });
+    if (u.leap) dangers.push({ id: u.dangerId, x: u.leap.x1, z: u.leap.z1, r: u.D.slam, left: u.leap.dur - u.leap.t });
+  }
+}
+// a soldier standing in a warning notices it after a short, drill-dependent delay, and sometimes fumbles the sidestep
+function watchDangers(u) {
+  if (u.dodge || u.stun > 0) return;
+  const lv = army().dodge || 0;
+  for (const d of dangers) {
+    if (Math.hypot(u.x - d.x, u.z - d.z) > d.r + u.r + 0.1) continue;
+    let e = u.dseen.find(q => q.id === d.id);
+    if (!e) { e = { id: d.id, t: clock + DODGE_REACT[lv] * rnd(0.8, 1.25), ok: Math.random() >= DODGE_MISS[lv] }; u.dseen.push(e); if (u.dseen.length > 6) u.dseen.shift(); }
+    if (e.ok && clock >= e.t && d.left > 0.03) {
+      u.dodge = { x: d.x, z: d.z, r: d.r, until: clock + d.left + 0.35 }; u.atk = -1; u.target = null;
+      st.dodges = (st.dodges || 0) + 1; burst(u.x, 0.15, u.z, 4, [1, 1, 1], 1.5, 0.08, 0.3);
+      return;
+    }
+  }
+}
+function countAllies() { let n = 0; for (const u of units) if (!u.dead && u.D.ally) n++; return n; }
+// number the soldiers (spearmen and bowmen separately) so each has its own place in a line or around the hero
+function updateSquad() {
+  let nm = 0, nr = 0;
+  for (const u of units) if (!u.dead && u.D.ally) u.idx = u.D.ranged ? nr++ : nm++;
+  for (const u of units) if (!u.dead && u.D.ally) u.n = u.D.ranged ? nr : nm;
+  st.squadN = nm + nr;
+}
+// the nearest open cell to a point (so a guard line never asks anyone to stand inside a rock or a wall)
+function freeSpot(x, z) {
+  const c0 = cellOf(x, z);
+  if (c0 >= 0 && !solidFor(0, c0)) return [x, z];
+  const i0 = Math.floor(x + 17), j0 = Math.floor(z + 7.5);
+  for (let r = 1; r <= 3; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) {
+    if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue;
+    const i = i0 + di, j = j0 + dj; if (i < 0 || j < 0 || i >= GW || j >= GD) continue;
+    if (!solidFor(0, j * GW + i)) return [cx(i), cz(j)];
+  }
+  return [x, z];
+}
+function holdHere() {
+  if (hero.dead) return { x: cx(8.6), z: 0 };
+  return { x: clamp(hero.x, -9.6, st.def.mode === 'defend' ? 15 : 9.5), z: clamp(hero.z, -5, 5) };
+}
+// where a soldier stands when nothing needs hitting, and how far it may leave that spot to fight
+function allyAnchor(u) {
+  if (run.stance === 'charge') { u.leash = 99; return; }
+  let x, z;
+  if (run.stance === 'follow' && !hero.dead) {
+    const k = u.idx - (u.n - 1) / 2, a = hero.yaw + Math.PI + k * (u.D.ranged ? 0.42 : 0.55), r = (u.D.ranged ? 2.7 : 1.7) + (u.idx % 2) * 0.45;
+    x = hero.x + Math.sin(a) * r; z = hero.z + Math.cos(a) * r; u.leash = 4.5;
+  } else {   // hold (and follow while the hero is down): a line across the lanes, bowmen a step behind
+    const h = st.hold, span = Math.min(10, 1.5 * u.n), k = u.n > 1 ? u.idx / (u.n - 1) - 0.5 : 0;
+    x = h.x - (u.D.ranged ? 1.7 : 0); z = clamp(h.z + k * span, -6.4, 6.4); u.leash = 3.8;
+  }
+  [u.ax, u.az] = freeSpot(x, z);
+}
+function allyPick(u) {
   const D = u.D;
+  allyAnchor(u);
+  if (u.target && u.target.isStruct && !u.target.dead && reachOf(u, u.target) < D.reach + 0.6) return;
+  const free = u.leash > 90, gate = st.gate, keep = st.keep;
+  let best = null, bs = 1e9;
+  for (const v of units) {
+    if (v.dead || v.team === 0) continue;
+    const d = Math.hypot(v.x - u.x, v.z - u.z);
+    if (free) { if (d > D.aggro + 1.5) continue; }
+    else if (Math.hypot(v.x - u.ax, v.z - u.az) > u.leash + (D.ranged ? D.reach * 0.8 : 0.6) || d > D.aggro + u.leash) continue;
+    let sc = d;
+    if (v.type === 'ram' || (gate && !gate.dead && distToStruct(v.x, v.z, gate) < 3) || distToStruct(v.x, v.z, keep) < 3.5) sc -= 3;   // threats to the gate and keep first
+    if (v.target === hero && !hero.dead && Math.hypot(v.x - hero.x, v.z - hero.z) < 3) sc -= 2;   // then whatever is on the hero
+    if (v === u.target) sc -= 0.8;
+    if (v.D.fly && !D.ranged) sc += 1.5;
+    if (v.D.boss) sc += 2;
+    if (!D.ranged && d > 1.5 && !lineClear(0, u.x, u.z, v.x, v.z)) sc += 4;
+    if (sc < bs) { bs = sc; best = v; }
+  }
+  if (!best) {
+    let bd = D.ranged ? D.reach : 1.8;
+    for (const s of structs) {
+      if (s.dead || s.team !== 1 || (s.kind === 'keep' && st.foeGate && !st.foeGate.dead && !D.ranged)) continue;
+      const d = reachOf(u, s);
+      if (d < bd && (free || distToStruct(u.ax, u.az, s) < u.leash + (D.ranged ? D.reach : 0.5))) { bd = d; best = s; }
+    }
+  }
+  u.target = best;
+}
+function allyMove(u, t) {
+  const D = u.D;
+  let gx, gz, spMul = 1, mx = 0, mz = 0;
+  if (u.retreat) { gx = u.rx; gz = u.rz; spMul = 1.15; }
+  else if (t) {
+    gx = tx_(t, u); gz = tz_(t, u);
+    if (D.ranged && reachOf(u, t) < 1.6 && !t.isStruct) { gx = u.x * 2 - t.x; gz = u.z * 2 - t.z; spMul = 1.1; }   // bowmen step back from a melee threat
+    else if (!D.ranged && !t.isStruct && Math.hypot(t.x - u.x, t.z - u.z) < 2.4) { const a = u.slot * TAU; gx = t.x + Math.cos(a) * (t.r + u.r) * 0.9; gz = t.z + Math.sin(a) * (t.r + u.r) * 0.9; }   // spread around the target
+  } else if (u.leash > 90) {
+    [mx, mz] = walkField(u);
+  } else { gx = u.ax; gz = u.az; }
+  if (gx !== undefined) {
+    const dx = gx - u.x, dz = gz - u.z, l = Math.hypot(dx, dz);
+    if (l > (t || u.retreat ? 0.05 : 0.3)) { const k = t || u.retreat ? 1 : clamp(l / 1.2, 0.35, 1); mx = dx / l * k; mz = dz / l * k; }
+  }
+  // keep a little room between soldiers so they do not clump into one blob
+  for (const v of units) {
+    if (v === u || v.dead || !v.D.ally) continue;
+    const dx = u.x - v.x, dz = u.z - v.z, d2 = dx * dx + dz * dz;
+    if (d2 < 0.85 && d2 > 1e-6) { const d = Math.sqrt(d2), k = (0.92 - d) * 0.9; mx += dx / d * k; mz += dz / d * k; }
+  }
+  const l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; }
+  return [mx, mz, spMul];
+}
+function allyHealth(u, dt) {
+  if (!u.retreat && u.hp < u.max * 0.3) {
+    u.retreat = true; u.target = null; u.atk = -1;
+    if (run.stance === 'follow' && !hero.dead) [u.rx, u.rz] = freeSpot(hero.x - Math.sin(hero.yaw) * 2.6, hero.z - Math.cos(hero.yaw) * 2.6);
+    else if (st.def.mode === 'defend') [u.rx, u.rz] = freeSpot(cx(4.6), cz(7) + (u.idx % 3 - 1) * 1.2);
+    else [u.rx, u.rz] = freeSpot(clamp(u.x - 5, -12.5, 12), u.z * 0.6);
+  }
+  const calm = clock - u.hitT > 1.5;
+  if (u.retreat) {
+    if (calm) u.hp = Math.min(u.max, u.hp + u.max * (u.x < cx(P_WALL) ? 0.16 : 0.08) * dt);
+    if (u.hp > u.max * 0.7) u.retreat = false;
+  } else if (calm && clock - u.hitT > 4 && !u.target) u.hp = Math.min(u.max, u.hp + u.max * 0.03 * dt);
+}
+function stepUnit(u, dt) {
+  const D = u.D, ally = !!D.ally;
   u.kx *= Math.exp(-7 * dt); u.kz *= Math.exp(-7 * dt);
   u.cd -= dt; u.shieldDown -= dt;
-  let mx = 0, mz = 0;
+  let mx = 0, mz = 0, spMul = 1;
+  if (ally) watchDangers(u);
   if (u.stun > 0) { u.stun -= dt; u.atk = -1; }
   else if (u.leap) {   // the king leaps at the hero
     const L = u.leap; L.t += dt; const k = Math.min(1, L.t / L.dur);
     u.x = lerp(L.x0, L.x1, k); u.z = lerp(L.z0, L.z1, k); u.y = Math.sin(k * Math.PI) * 3.2;
     if (k >= 1) { u.leap = null; u.y = 0; u.slamX = u.x; u.slamZ = u.z; strike(u); u.cd = 1.4; }
+  } else if (ally && u.dodge) {   // sidestep out of a red warning
+    const d = u.dodge; let dx = u.x - d.x, dz = u.z - d.z, l = Math.hypot(dx, dz);
+    if (clock > d.until || l > d.r + u.r + 0.4) u.dodge = null;
+    else { if (l < 0.05) { dx = -Math.sin(u.yaw); dz = -Math.cos(u.yaw); l = 1; } mx = dx / l; mz = dz / l; spMul = 1.75; }
   } else {
     u.rt -= dt;
-    if (u.rt <= 0) { u.rt = 0.22 + Math.random() * 0.12; pickTarget(u); }
+    if (u.rt <= 0) { u.rt = 0.22 + Math.random() * 0.12; if (ally) allyPick(u); else pickTarget(u); }
     if (D.boss) bossBrain(u, dt);
+    if (ally) allyHealth(u, dt);
     const t = u.target && !u.target.dead && !(u.target === hero && hero.dead) ? u.target : null;
     if (!t) u.target = null;
     if (u.atk >= 0) {
       u.atk -= dt;
       if (t) u.yaw += wrapA(Math.atan2(tx_(t, u) - u.x, tz_(t, u) - u.z) - u.yaw) * (1 - Math.exp(-8 * dt));
       if (u.atk < 0) { u.strikeT = clock; strike(u); }
-    } else if (t && reachOf(u, t) <= D.reach) {
+    } else if (t && reachOf(u, t) <= D.reach && !(ally && (u.retreat || (D.ranged && !t.isStruct && reachOf(u, t) < 1.2 && u.cd > 0)))) {
       u.yaw += wrapA(Math.atan2(tx_(t, u) - u.x, tz_(t, u) - u.z) - u.yaw) * (1 - Math.exp(-10 * dt));
       if (u.cd <= 0) {
         u.atk = D.wind; u.cd = D.cd * (0.9 + Math.random() * 0.2);
         if (D.slam) {
           const fx = Math.sin(u.yaw), fz = Math.cos(u.yaw), off = D.boss ? 1.4 : 0.9;
-          u.slamX = u.x + fx * off; u.slamZ = u.z + fz * off;
+          u.slamX = u.x + fx * off; u.slamZ = u.z + fz * off; u.dangerId = ++dangerSeq;
           warnTiles(u.slamX, u.slamZ, D.slam, D.wind);
           sfx.windup(D.boss);
         }
       }
-    } else if (t && (D.fly || (!t.isStruct && Math.hypot(t.x - u.x, t.z - u.z) < D.aggro + 1))) {
+    } else if (ally) {
+      [mx, mz, spMul] = allyMove(u, t);
+      if (!mx && !mz) { const fy = t ? Math.atan2(tx_(t, u) - u.x, tz_(t, u) - u.z) : Math.PI / 2; u.yaw += wrapA(fy - u.yaw) * (1 - Math.exp(-4 * dt)); }
+    } else if (t && (D.fly || (!t.isStruct && (u.hunt || Math.hypot(t.x - u.x, t.z - u.z) < D.aggro + 1)))) {
       const dx = tx_(t, u) - u.x, dz = tz_(t, u) - u.z, d = Math.hypot(dx, dz) || 1; mx = dx / d; mz = dz / d;
     } else if (D.fly) {
       const k = structs.find(s => s.kind === 'keep' && s.team !== u.team && !s.dead);
       if (k) { const dx = k.x - u.x, dz = k.z - u.z, d = Math.hypot(dx, dz) || 1; mx = dx / d; mz = dz / d; }
-    } else if (u.team === 0 && st.def.mode === 'defend' && u.x > -7 + u.slot * 1.2) {
-      // knights hold a line in front of the gate on defend stages
-      const hz = -5 + u.slot * 10;
-      if (Math.abs(u.z - hz) > 0.4) mz = Math.sign(hz - u.z) * 0.6;
-    } else {
-      const c = cellOf(u.x, u.z), f = field[u.team];
-      if (c >= 0) {
-        const i = c % GW, j = (c / GW) | 0;
-        let best = -1, bv = f[c] - 0.01;
-        for (const [di, dj] of NB8) {
-          const ni = i + di, nj = j + dj; if (ni < 0 || nj < 0 || ni >= GW || nj >= GD) continue;
-          const n = nj * GW + ni;
-          if (f[n] < bv) {
-            if (di && dj && (solidFor(u.team, j * GW + ni) || solidFor(u.team, nj * GW + i))) continue;
-            bv = f[n]; best = n;
-          }
-        }
-        if (best >= 0) {
-          const s = occ[best];
-          if (f[best] === 0 && block[best]) { u.target = structs.find(o => o.kind === 'keep' && o.team !== u.team) || null; }
-          else if (s && !s.dead && s.team !== u.team && (s.kind === 'gate' || s.kind === 'wall')) { u.target = s; }
-          const tx = cx(best % GW), tz = cz((best / GW) | 0);
-          const dx = tx - u.x, dz = tz - u.z, d = Math.hypot(dx, dz) || 1; mx = dx / d; mz = dz / d;
-        } else if (f[c] > 1e8) { mx = u.team === 1 ? -1 : 1; }
-      } else { mx = -u.x / (Math.abs(u.x) + 1); mz = -u.z / (Math.abs(u.z) + 1); }
-    }
+    } else [mx, mz] = walkField(u);
   }
-  const sp = D.sp * (u.atk >= 0 ? 0 : 1);
+  // a ground unit that keeps pushing without getting anywhere (a rock, a crowd, a corner) slides sideways for a moment
+  if (!D.fly && !u.leap) {
+    if (u.unstick > 0) { u.unstick -= dt; const s = u.unstickDir; [mx, mz] = [mx * 0.3 - mz * s, mz * 0.3 + mx * s]; }
+    if (mx || mz) {
+      u.stuckT += dt;
+      if (u.stuckT > 0.9) {
+        if (Math.hypot(u.x - u.stuckX, u.z - u.stuckZ) < 0.25 && u.atk < 0) { u.unstick = 0.7; u.unstickDir = Math.random() < 0.5 ? -1 : 1; }
+        u.stuckT = 0; u.stuckX = u.x; u.stuckZ = u.z;
+      }
+    } else { u.stuckT = 0; u.stuckX = u.x; u.stuckZ = u.z; }
+  }
+  const sp = D.sp * spMul * (u.atk >= 0 ? 0 : 1);
   u.vx = damp(u.vx, mx * sp, 8, dt); u.vz = damp(u.vz, mz * sp, 8, dt);
   if ((mx || mz) && u.atk < 0) u.yaw += wrapA(Math.atan2(mx, mz) - u.yaw) * (1 - Math.exp(-9 * dt));
   if (!u.leap) { u.x += (u.vx + u.kx) * dt; u.z += (u.vz + u.kz) * dt; }
   if (!D.fly && !u.leap) { collideGrid(u, u.r, u.team); for (const s of structs) if (!s.dead && s.kind === 'keep') pushOutOfBox(u, s, u.r); u.y = groundAt(u.x, u.z); }
   if (D.fly) { u.y = 1.35 + Math.sin(clock * 3 + u.phase) * 0.15 - (u.atk >= 0 ? (1 - u.atk / D.wind) * 0.6 : 0); u.x = clamp(u.x, -17.5, 17.5); u.z = clamp(u.z, -7.8, 7.8); }
+  else { u.x = clamp(u.x, -16.9, 16.9); u.z = clamp(u.z, -7.4, 7.4); }
   const speed = Math.hypot(u.vx, u.vz);
   u.phase += dt * (speed * 3.4 + (D.fly ? 14 : 0));
   const c = cellOf(u.x, u.z);
@@ -1631,7 +1893,7 @@ function bossBrain(u, dt) {
     if (u.leapT <= 0 && Math.hypot(hero.x - u.x, hero.z - u.z) < 11) {
       u.leapT = 6.5;
       const x1 = clamp(hero.x, -15, 15), z1 = clamp(hero.z, -6.5, 6.5);
-      u.leap = { x0: u.x, z0: u.z, x1, z1, t: 0, dur: 1.15 };
+      u.leap = { x0: u.x, z0: u.z, x1, z1, t: 0, dur: 1.15 }; u.dangerId = ++dangerSeq;
       warnTiles(x1, z1, u.D.slam, 1.15); sfx.windup(true);
     }
   }
@@ -1704,16 +1966,99 @@ function doBuild() {
   run.coins -= a.cost; a.go(); sfx.build(); bump('#coinPill');
   ripple(hero.x, hero.z, 3, 0.3); burst(hero.x, 0.5, hero.z, 14, C.gold, 3, 0.12, 0.6);
 }
-function callKnights(free = false) {
-  if (!st || st.done) return;
+// summon a squad from the keep: spearmen (Q) or bowmen (R, once the armory has unlocked them). One shared cooldown.
+function callSquad(type = 'knight', free = false) {
+  if (!st || st.done || st.lostWhy || !run) return false;
+  const room = squadMax() - countAllies();
   if (!free) {
-    if (st.troopCd > 0) { toast(tr('troopsCd'), 1.2); sfx.no(); return; }
-    if (run.coins < 20) { toast(tr('poor'), 1.4); sfx.no(); return; }
-    run.coins -= 20; st.troopCd = 4; run.flags.called = true; toast(tr('troops'), 1.4); bump('#coinPill');
-  }
-  const n = free ? (st.def.mode === 'defend' ? 1 : 2) : 3;
-  for (let k = 0; k < n; k++) { const u = spawnUnit('knight', 0, cx(4.5) + rnd(-0.3, 0.3), cz(7) + (k - (n - 1) / 2) * 0.8); u.slot = (st.knightSlot = ((st.knightSlot || 0) + 0.37) % 1); }
+    if (type === 'bowman' && !army().bow) { toast(tr('bowLocked'), 1.8); sfx.no(); return false; }
+    if (room <= 0) { toast(tr('squadFull', { n: squadMax() }), 1.4); sfx.no(); return false; }
+    if (st.troopCd > 0) { toast(tr('troopsCd'), 1.2); sfx.no(); return false; }
+    const cost = summonCost(type);
+    if (run.coins < cost) { toast(tr('poor'), 1.4); sfx.no(); return false; }
+    run.coins -= cost; st.troopCd = summonCool(); run.flags.called = true; toast(tr(type === 'bowman' ? 'bowmen' : 'troops'), 1.4); bump('#coinPill');
+  } else if (room <= 0) return false;
+  const n = Math.min(free ? 1 : squadSize(type), room);
+  for (let k = 0; k < n; k++) { const u = spawnUnit(type, 0, cx(4.5) + rnd(-0.3, 0.3), cz(7) + (k - (n - 1) / 2) * 0.8); u.slot = (st.knightSlot = ((st.knightSlot || 0) + 0.37) % 1); u.rt = 0; }
+  updateSquad();
   sfx.horn(true);
+  return true;
+}
+// F cycles follow → hold → charge. Hold keeps a line where the hero stands when it is chosen.
+function setStance(s, quiet = false) {
+  if (!run || !st) return;
+  run.stance = s;
+  if (s === 'hold') st.hold = holdHere();
+  for (const u of units) if (!u.dead && u.D.ally) { u.rt = 0; if (u.target && !u.target.isStruct) u.target = null; }
+  if (!quiet) { toast(tr('st_' + s), 1.4); sfx.pick(); run.flags.stance = true; if (s === 'hold' && !hero.dead) rings.push({ x: st.hold.x, z: st.hold.z, r0: 0.3, r1: 2.2, t: 0, dur: 0.5, col: [0.5, 0.7, 1] }); }
+}
+function cycleStance() { if (!run || !st || st.done) return; setStance(STANCES[(STANCES.indexOf(run.stance) + 1) % STANCES.length]); }
+
+// ---------- device save (games/shared/save.js): the farthest stage, and a run to pick up again ----------
+// A run is saved at the start of every stage and on the card between stages. Closing the tab mid-run leaves a "continue";
+// losing leaves a practice retry of that stage, which is never sent to the scoreboard. Daily runs are not saved (their
+// random stream cannot be restored). Everything is checked on load: the save is plain localStorage and can be edited.
+const SAVE_SLUG = 'castle-clash';
+const isInt = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+function cleanSave(d) {
+  const out = { far: 0, cont: null };
+  if (!d || typeof d !== 'object') return out;
+  if (isInt(d.far, 0, STAGES.length)) out.far = d.far;
+  const c = d.cont;
+  if (!c || typeof c !== 'object' || !isInt(c.stage, 1, STAGES.length - 1)) return out;
+  const pending = c.pending === true, done = c.stage - (pending ? 1 : 0);   // one perk per cleared stage
+  const obj = o => o && typeof o === 'object' && !Array.isArray(o);
+  const okUp = obj(c.up) && Object.keys(c.up).every(k => UPS.includes(k)) && UPS.every(k => isInt(c.up[k] ?? 0, 0, UP_MAX[k] ?? 3));
+  const okArmy = obj(c.army) && Object.keys(c.army).every(k => ARMY.includes(k)) && ARMY.every(k => isInt(c.army[k] ?? 0, 0, armyMax(k)));
+  const okPicks = okUp && Array.isArray(c.picks) && c.picks.length === done && c.picks.every(k => UPS.includes(k)) && UPS.every(k => c.picks.filter(p => p === k).length === (c.up[k] ?? 0));
+  if (!okArmy || !okPicks) return out;
+  let keepMax = 300; for (let k = 0; k < (c.up.keep || 0); k++) keepMax = Math.round(keepMax * 1.3);
+  const ok = isInt(c.score, 0, 9000 * c.stage) && isInt(c.kills, 0, 400 * c.stage) && isInt(c.coins, 0, 4000) && isInt(c.lives, 1, 3 + (c.up.life || 0))
+    && c.keepMax === keepMax && isInt(c.keepHp, 1, keepMax) && c.heroMax === 100 + 25 * (c.up.heart || 0) && isInt(c.time, 0, 360000) && isInt(c.bestCombo, 0, 9999)
+    && typeof (c.debug ?? false) === 'boolean' && typeof (c.practice ?? false) === 'boolean';
+  if (ok) out.cont = { stage: c.stage, pending, score: c.score, kills: c.kills, coins: c.coins, lives: c.lives, keepMax, keepHp: c.keepHp, heroMax: c.heroMax, time: c.time,
+    bestCombo: c.bestCombo, up: Object.fromEntries(UPS.map(k => [k, c.up[k] || 0])), army: Object.fromEntries(ARMY.map(k => [k, c.army[k] || 0])), picks: c.picks.slice(),
+    debug: !!c.debug, practice: !!c.practice };
+  return out;
+}
+let save = cleanSave(loadSave(SAVE_SLUG));
+function snapshot(pending) {
+  return { stage: pending ? run.stage + 1 : run.stage, pending, score: run.score, kills: run.kills, coins: run.coins, lives: run.lives, keepMax: run.keepMax,
+    keepHp: clamp(Math.round(run.keepHp), 1, run.keepMax), heroMax: hero.max, time: Math.round(run.time), bestCombo: run.bestCombo, up: { ...run.up }, army: { ...run.army },
+    picks: run.picks.slice(), debug: !!run.debug, practice: !!run.practice };
+}
+function saveProgress(pending) {
+  if (!run) return;
+  if (!run.debug) save.far = Math.max(save.far, Math.min(STAGES.length, run.stage + (pending ? 2 : 1)));
+  if (run.over) save.cont = run.won || !run.snap ? null : { ...run.snap, practice: true };   // after a loss: retry that stage as practice
+  else if (run.daily) save.cont = null;
+  else if (pending || run.stage > 0) { save.cont = snapshot(pending); if (!pending) run.snap = save.cont; }
+  else save.cont = null;
+  writeSave(SAVE_SLUG, save);
+  refreshSaveUi();
+}
+function refreshSaveUi() {
+  const c = save.cont, label = c ? tr(c.practice ? 'practice' : 'cont', { n: c.stage + 1 }) : '';
+  for (const b of [$('#cont'), $('#retry')]) { b.hidden = !c || (b.id === 'retry' && !c.practice); b.textContent = label; b.title = c ? tr(c.practice ? 'practiceNote' : 'contNote') : ''; }
+  let best = 0; try { best = +localStorage.getItem('castleclash.best') || 0; } catch { }
+  $('#bestTitle').textContent = [best ? tr('best', { s: best.toLocaleString('en-US') }) : '', save.far ? tr('far', { n: save.far }) : ''].filter(Boolean).join(' · ');
+}
+function continueRun() {
+  const c = save.cont; if (!c) return;
+  audio();
+  for (const id of ['#title', '#over', '#pause', '#clear']) $(id).classList.remove('show');
+  document.body.classList.add('playing'); document.body.classList.remove('camp');
+  levelRng = Math.random;
+  run = { stage: c.stage, score: c.score, kills: c.kills, coins: c.coins, lives: c.lives, up: { ...c.up }, time: c.time, bestCombo: c.bestCombo, combo: 0, lastKillT: -9,
+    daily: false, keepMax: c.keepMax, keepHp: c.keepHp, seen: {}, flags: {}, picks: c.picks.slice(), army: { ...c.army }, stance: 'hold', recorded: false,
+    debug: c.debug, practice: c.practice };
+  hero.max = c.heroMax; hero.hp = hero.max;
+  hintQ.length = 0; hintCur = null;
+  state = 'play';
+  if (c.pending) { startStage(c.stage, false); openCamp(null, c.stage); }   // the perk for the cleared stage is still to pick
+  else startStage(c.stage);
+  if (run.practice) toast(tr('practiceOn'), 3);
+  canvas.focus({ preventScroll: true });
 }
 
 // ---------- stages ----------
@@ -1721,19 +2066,20 @@ function startRun() {
   const round = window.GameScores?.round();
   levelRng = round?.random ?? Math.random;
   run = { stage: 0, score: 0, kills: 0, coins: 15, lives: 3, up: Object.fromEntries(UPS.map(k => [k, 0])), time: 0, bestCombo: 0, combo: 0, lastKillT: -9,
-    daily: !!round?.daily, keepMax: 300, keepHp: 300, seen: {}, flags: {}, picks: [] };
+    daily: !!round?.daily, keepMax: 300, keepHp: 300, seen: {}, flags: {}, picks: [], army: Object.fromEntries(ARMY.map(k => [k, 0])), stance: 'hold', recorded: false };
   hero.max = 100; hero.hp = 100;
   hintQ.length = 0; hintCur = null;
   startStage(0);
 }
-function startStage(n) {
+function startStage(n, doSave = true) {
   const def = STAGES[n];
   hintQ.length = 0; if (hintCur) { hintCur = null; $('#hint').classList.remove('show'); }
   run.stage = n;
   units.length = 0; shots.length = 0; pickups.length = 0; structs.length = 0; rings.length = 0; pads.length = 0; pN = 0;
   st = { def, mode: def.mode, t: 0, wave: -1, waveN: def.waves ? def.waves.length : 0, queue: [], spawnT: 0, nextT: n === 0 ? 4.5 : 3.5, waveClock: 0,
     trickleT: (def.every || 10) * 0.7, trickleI: 0, knightT: def.mode === 'defend' ? 9 : 5, troopCd: 0, done: false, clearT: -1, lostT: -1, lostWhy: null,
-    deaths: 0, hits: 0, bossDown: false, score0: run.score, kills0: run.kills };
+    deaths: 0, hits: 0, bossDown: false, score0: run.score, kills0: run.kills, hold: { x: cx(8.6), z: 0 }, squadN: 0, dodges: 0 };
+  run.stance = def.mode === 'defend' ? 'hold' : 'follow';
   buildMap(def);
   st.keep = addStruct('keep', 0, P_KEEP.i0, P_KEEP.i1, P_KEEP.j0, P_KEEP.j1, { hp: run.keepHp, max: run.keepMax, yaw: Math.PI / 2 });
   const gateHp = 150 * (1 + 0.5 * (up().thorn ? 1 : 0)) * (1 + 0.06 * n);
@@ -1754,6 +2100,8 @@ function startStage(n) {
   banner(tr('stage', { n: n + 1 }) + ' · ' + tr('s' + (n + 1)), goal);
   sfx.horn();
   if (n === 0) { hintQ.push({ key: 'hMove', until: () => hero.moved > 3, timeout: 12 }); }
+  if (n === 1) hintQ.push({ key: 'hStance', until: () => run.flags.stance, timeout: 12, delay: 6 });
+  if (doSave) saveProgress(false);
   if (def.tip && def.mode !== 'defend') hintQ.push({ key: def.tip, timeout: 7, plainText: true, delay: 3 });
   cam.x = hero.x + 6;
   applyStageHud();
@@ -1784,8 +2132,10 @@ function stepDirector(dt) {
   if (st.mode === 'defend') {
     if (st.nextT > 0) { st.nextT -= dt; if (st.nextT <= 0) startWave(); }
     else if (!st.queue.length) {
-      if (st.wave < st.waveN - 1) { st.waveClock += dt; if (alive <= 1 || st.waveClock > 30) st.nextT = 5; }
+      st.waveClock += dt;
+      if (st.wave < st.waveN - 1) { if (alive <= 1 || st.waveClock > 30) st.nextT = 5; }
       else if (alive === 0) stageClear();
+      else if (st.waveClock > 60 && alive <= 3) for (const u of units) if (u.team === 1 && !u.dead) u.hunt = true;   // the last few stragglers come to you, so a stage never hangs
     }
   } else {
     st.trickleT -= dt;
@@ -1798,8 +2148,8 @@ function stepDirector(dt) {
   }
   st.knightT -= dt;
   if (st.knightT <= 0) {
-    st.knightT = (st.mode === 'defend' ? 16 : 11) / (1 + Math.min(up().rally || 0, 2) * 0.6);
-    if (units.filter(u => u.team === 0 && !u.dead).length < 10) callKnights(true);
+    st.knightT = (st.mode === 'defend' ? 18 : 13) / (1 + Math.min(up().rally || 0, 2) * 0.6);
+    callSquad('knight', true);
   }
   // stage 1 lessons, one at a time
   if (run.stage === 0) {
@@ -1816,6 +2166,7 @@ function stageClear() {
   banner(tr('victory'), tr('clearT', { n: run.stage + 1 }), 'gold'); sfx.fanfare();
   for (const p of pickups) p.fly = true;
   for (const u of units) if (u.team === 1 && !u.dead) { u.dead = true; burst(u.x, 0.5, u.z, 10, u.D.col, 3); }
+  if (hero.dead && hero.respawn > 0) hero.respawn = 0.01;   // back up at once, so the coins left on the field still reach him
   hero.inv = 99;
 }
 function loseRun(why) {
@@ -1835,21 +2186,57 @@ function showClear() {
   rows.push([tr('keepR') + ' ' + Math.round(keepPct * 100) + '%', '+' + keepB]);
   if (def.par) rows.push([tr('timeR'), '+' + timeB]);
   if (noDeath) rows.push([tr('noDeathR'), '+' + noDeath]);
+  if (st.dodges) rows.push([tr('dodgesR'), '×' + st.dodges]);
   run.keepHp = Math.min(run.keepMax, st.keep.hp + run.keepMax * 0.3);
   if (n === STAGES.length - 1) { finishRun(true); return; }
-  state = 'clear';
-  $('#clearTitle').textContent = tr('clearT', { n: n + 1 });
+  const bonus = 15 + 5 * n; run.coins += bonus;
+  rows.push([tr('clearCoins'), '● +' + bonus]);
+  openCamp(rows, n + 1);
+  saveProgress(true);
+}
+// the card between stages: one perk (1–3), the armory (4–9), then on to the next stage (Enter)
+let campNext = 0, chosen = -1;
+function openCamp(rows, next) {
+  state = 'clear'; campNext = next; chosen = -1; document.body.classList.add('camp');
+  $('#clearTitle').textContent = rows ? tr('clearT', { n: next }) : tr('cont', { n: next + 1 });
   const total = document.createElement('div'); total.className = 'tot';
-  $('#clearRows').replaceChildren(...rows.map(([a, b]) => { const d = document.createElement('div'); const s1 = document.createElement('span'); s1.textContent = a; const s2 = document.createElement('b'); s2.textContent = b; d.append(s1, s2); return d; }), total);
+  $('#clearRows').replaceChildren(...(rows || []).map(([a, b]) => { const d = document.createElement('div'); const s1 = document.createElement('span'); s1.textContent = a; const s2 = document.createElement('b'); s2.textContent = b; d.append(s1, s2); return d; }), total);
   total.append(Object.assign(document.createElement('span'), { textContent: tr('nowScore') }), Object.assign(document.createElement('b'), { textContent: run.score.toLocaleString('en-US') }));
-  fillStageMap($('#clearMap'), n + 1);
+  fillStageMap($('#clearMap'), next);
   // three different upgrades, from the run's own random stream (the same picks for everyone on a daily run)
   const pool = UPS.filter(k => run.up[k] < (UP_MAX[k] ?? 3) && !(k === 'life' && run.lives >= 5));
   offers = [];
   while (offers.length < 3 && pool.length) offers.push(pool.splice(Math.floor(levelRng() * pool.length), 1)[0]);
-  fillPicks();
+  fillPicks(); fillArmory();
   $('#clear').classList.add('show');
   setTimeout(() => $('#picks').querySelector('button')?.focus({ preventScroll: true }), 60);
+}
+function fillArmory() {
+  $('#armCoins').textContent = '● ' + run.coins;
+  $('#arms').replaceChildren(...ARMY.map((k, n) => {
+    const lv = run.army[k] || 0, max = armyMax(k), cost = ARMY_COST[k][lv];
+    const b = document.createElement('button'); b.className = 'arm'; b.type = 'button'; b.dataset.k = k;
+    const pips = document.createElement('i'); pips.className = 'pips'; pips.textContent = '●'.repeat(lv) + '○'.repeat(max - lv);
+    const price = document.createElement('small'); price.className = 'price'; price.textContent = lv >= max ? tr('maxed') : '● ' + cost;
+    b.append(Object.assign(document.createElement('b'), { textContent: tr('a_' + k) }), Object.assign(document.createElement('span'), { textContent: tr('e_' + k) }), pips, price);
+    if (!TOUCH) b.append(Object.assign(document.createElement('kbd'), { textContent: String(n + 4) }));
+    b.disabled = lv >= max || run.coins < cost;
+    b.addEventListener('click', e => { e.stopPropagation(); buyArmy(k); });
+    return b;
+  }));
+  const nb = $('#nextBtn');
+  nb.textContent = chosen < 0 && offers.length ? tr('pickFirst') : tr('nextStage', { n: campNext + 1 });
+  nb.disabled = chosen < 0 && offers.length > 0;
+}
+function buyArmy(k) {
+  if (state !== 'clear') return;
+  const lv = run.army[k] || 0, cost = ARMY_COST[k][lv];
+  if (lv >= armyMax(k)) return;
+  if (run.coins < cost) { sfx.no(); return; }
+  run.coins -= cost; run.army[k] = lv + 1; sfx.build();
+  const focusK = document.activeElement?.dataset?.k;
+  fillArmory();
+  if (focusK) $(`#arms [data-k="${focusK}"]`)?.focus({ preventScroll: true });
 }
 function fillStageMap(el, next) {
   el.replaceChildren(...STAGES.map((s, k) => { const i = document.createElement('i'); i.textContent = k + 1; i.className = k < next ? (s.mode === 'defend' ? 'd' : s.mode === 'boss' ? 'b' : 'a') : k === next ? 'next' : ''; return i; }));
@@ -1877,35 +2264,47 @@ function fillPicks() {
     const lv = document.createElement('i'); lv.textContent = tr('lvl', { n: run.up[k] + 1 });
     const kb = document.createElement('kbd'); kb.textContent = String(n + 1);
     b.append(svg, name, desc, lv); if (!TOUCH) b.append(kb);
+    b.classList.toggle('chosen', n === chosen); b.setAttribute('aria-pressed', String(n === chosen));
     b.addEventListener('click', e => { e.stopPropagation(); choose(n); });
     return b;
   }));
 }
 function choose(n) {
   if (state !== 'clear' || !offers[n]) return;
-  const k = offers[n];
-  run.up[k]++; run.picks.push(k);
-  if (k === 'heart') { hero.max += 25; }
-  if (k === 'keep') { run.keepMax = Math.round(run.keepMax * 1.3); run.keepHp = run.keepMax; }
-  if (k === 'life') run.lives++;
+  chosen = n; sfx.pick();
+  $('#picks').querySelectorAll('.pick').forEach((b, i) => { b.classList.toggle('chosen', i === n); b.setAttribute('aria-pressed', String(i === n)); });
+  fillArmory();
+  $('#nextBtn').focus({ preventScroll: true });
+}
+function leaveCamp() {
+  if (state !== 'clear') return;
+  if (chosen < 0 && offers.length) { sfx.no(); $('#picks').querySelector('button')?.focus({ preventScroll: true }); return; }
+  const k = offers[chosen];
+  if (k) {
+    run.up[k]++; run.picks.push(k);
+    if (k === 'heart') { hero.max += 25; }
+    if (k === 'keep') { run.keepMax = Math.round(run.keepMax * 1.3); run.keepHp = run.keepMax; }
+    if (k === 'life') run.lives++;
+  }
   sfx.pick();
-  $('#clear').classList.remove('show');
+  $('#clear').classList.remove('show'); document.body.classList.remove('camp');
   state = 'play';
-  startStage(run.stage + 1);
+  startStage(campNext);
   canvas.focus({ preventScroll: true });
 }
+$('#nextBtn').addEventListener('click', e => { e.stopPropagation(); leaveCamp(); });
 let lastResult = null;
 function finishRun(win) {
-  state = 'over';
+  if (run.over) return;   // a run ends once, and is recorded once
+  state = 'over'; run.over = true; run.won = win;
   if (win) addScore(2000 + 500 * run.lives);
-  const best = window.GameScores ? null : null;
-  if (!run.debug) window.GameScores?.record({ score: run.score, time: Math.round(run.time * 10) / 10, combo: run.bestCombo, daily: run.daily });
-  try { const b = +localStorage.getItem('castleclash.best') || 0; lastResult = { newBest: run.score > b, best: Math.max(b, run.score) }; if (run.score > b && !run.debug) localStorage.setItem('castleclash.best', String(run.score)); } catch { lastResult = null; }
-  run.won = win;
+  const scored = !run.debug && !run.practice;
+  if (scored && !run.recorded) { run.recorded = true; window.GameScores?.record({ score: run.score, time: Math.round(run.time * 10) / 10, combo: run.bestCombo, daily: run.daily }); }
+  try { const b = +localStorage.getItem('castleclash.best') || 0; lastResult = { newBest: scored && run.score > b, best: Math.max(b, run.score) }; if (scored && run.score > b) localStorage.setItem('castleclash.best', String(run.score)); } catch { lastResult = null; }
+  saveProgress(false);
   fillOver();
   setTimeout(() => { if (state === 'over') { $('#over').classList.add('show'); setTimeout(() => $('#again').focus({ preventScroll: true }), 60); } }, win ? 600 : 200);
   if (win) { sfx.fanfare(); for (let k = 0; k < 120; k++) emit(hero.x + rnd(-1, 1), 1, hero.z + rnd(-1, 1), rnd(-5, 5), rnd(6, 12), rnd(-5, 5), 2.2, 0.16, [[1, 0.5, 0.7], [0.5, 0.85, 1], C.gold, [0.6, 0.95, 0.6]][k % 4], 9, 0.8); }
-  return best;
 }
 function fillOver() {
   if (!run) return;
@@ -1915,6 +2314,7 @@ function fillOver() {
   $('#overScore').textContent = run.score.toLocaleString('en-US');
   const rows = [[tr('reached'), `${run.stage + 1} / ${STAGES.length}`], [tr('kills'), run.kills], [tr('bestCombo'), run.bestCombo], [tr('time'), fmtT(run.time)]];
   if (win) rows.push([tr('winBonus'), '+' + (2000 + 500 * run.lives)]);
+  if (run.practice) rows.push([tr('practiceR'), '—']);
   const els = rows.map(([a, b]) => { const d = document.createElement('div'); d.append(Object.assign(document.createElement('span'), { textContent: a }), Object.assign(document.createElement('b'), { textContent: String(b) })); return d; });
   if (lastResult?.newBest) { const d = document.createElement('div'); d.className = 'note'; d.textContent = tr('newBest'); els.unshift(d); }
   $('#overRows').replaceChildren(...els);
@@ -2057,8 +2457,28 @@ function stepHud(dt) {
     } else p.classList.remove('show');
     $('#bBuild').classList.toggle('off', !a);
   }
-  $('#bTroop').classList.toggle('off', run.coins < 20 || st.troopCd > 0);
+  updateSquadHud();
   stripT -= dt; if (stripT <= 0) { stripT = 0.1; drawStrip(); }
+}
+// summon buttons (desktop bar and touch): cost, a cooldown sweep, locked bowmen, squad count, current stance
+function updateSquadHud() {
+  const n = st.squadN || 0, max = squadMax(), cd = clamp(st.troopCd / summonCool(), 0, 1), full = n >= max, bow = !!army().bow;
+  const kc = summonCost('knight'), bc = summonCost('bowman');
+  const key = [lang, TOUCH, n, max, Math.round(cd * 48), kc, bc, bow, run.coins >= kc, run.coins >= bc, run.stance].join();
+  if (key === hud.squadKey) return;
+  hud.squadKey = key;
+  $('#squadN').textContent = tr('squad', { a: n, b: max });
+  for (const [sel, type, cost, label] of [['#aKnight', 'knight', kc], ['#aBow', 'bowman', bc], ['#bTroop', 'knight', kc, 'tTroop'], ['#bArch', 'bowman', bc, 'tArch']]) {
+    const el = $(sel), locked = type === 'bowman' && !bow;
+    el.style.setProperty('--cd', locked ? 0 : cd.toFixed(3));
+    el.classList.toggle('lock', locked);
+    el.classList.toggle('off', !locked && (run.coins < cost || cd > 0 || full));
+    const sub = locked ? tr('locked') : full ? `${n}/${max}` : '● ' + cost;
+    if (label) el.replaceChildren(document.createTextNode(tr(label)), Object.assign(document.createElement('small'), { textContent: sub }));
+    else el.querySelector('small').textContent = sub;
+  }
+  $('#aStance').querySelector('small').textContent = tr('sn_' + run.stance);
+  $('#bStance').replaceChildren(document.createTextNode(tr('tStance')), Object.assign(document.createElement('small'), { textContent: tr('sn_' + run.stance) }));
 }
 const strip = $('#strip'), sctx = strip.getContext('2d');
 function drawStrip() {
@@ -2106,10 +2526,15 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const code = e.code;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) e.preventDefault();
-  if (/^(Key[WASDJKEQ]|Arrow|Space|Shift)/.test(code)) setTouch(false);
-  if (state === 'title') { if (code === 'Enter' || code === 'Space') go(); return; }
+  if (/^(Key[WASDJKEQRF]|Arrow|Space|Shift)/.test(code)) setTouch(false);
+  if (state === 'title') { if (code === 'Enter' || code === 'Space') go(); else if (code === 'KeyC' && save.cont) continueRun(); return; }
   if (state === 'over') { if ((code === 'Enter' || code === 'Space') && $('#over').classList.contains('show')) go(); return; }
-  if (state === 'clear') { const m = /^(?:Digit|Numpad)([1-3])$/.exec(code); if (m) choose(+m[1] - 1); return; }
+  if (state === 'clear') {
+    const m = /^(?:Digit|Numpad)([1-9])$/.exec(code);
+    if (m) { const k = +m[1]; if (k <= 3) choose(k - 1); else if (ARMY[k - 4]) buyArmy(ARMY[k - 4]); }
+    else if (code === 'Enter') leaveCamp();
+    return;
+  }
   if (code === 'KeyM') { toggleMute(); return; }
   if (code === 'KeyP' || code === 'Escape') { if (state === 'play') pause(); else if (state === 'paused') resume(); return; }
   if (state === 'paused') { if (code === 'Enter' || code === 'Space') resume(); return; }
@@ -2121,7 +2546,9 @@ addEventListener('keydown', e => {
   if (code === 'KeyJ' || code === 'Space') input.atkEdge = true;
   if (code === 'KeyK' || code === 'ShiftLeft' || code === 'ShiftRight') input.dash = true;
   if (code === 'KeyE') doBuild();
-  if (code === 'KeyQ') callKnights();
+  if (code === 'KeyQ') callSquad('knight');
+  if (code === 'KeyR') callSquad('bowman');
+  if (code === 'KeyF') cycleStance();
 });
 addEventListener('keyup', e => keys.delete(e.code));
 // A window blur pauses only when it means the player left. On a phone a real (trusted) blur also comes mid-play, again and again,
@@ -2159,13 +2586,22 @@ function tbtn(sel, down, upFn) {
 tbtn('#bAtk', () => { touch.atk = true; input.atkEdge = true; }, () => { touch.atk = false; });
 tbtn('#bDash', () => { input.dash = true; });
 tbtn('#bBuild', () => doBuild());
-tbtn('#bTroop', () => callKnights());
+$('#prompt').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); audio(); if (state === 'play') doBuild(); canvas.focus({ preventScroll: true }); });
+tbtn('#bTroop', () => callSquad('knight'));
+tbtn('#bArch', () => callSquad('bowman'));
+tbtn('#bStance', () => cycleStance());
+// the desktop soldier bar: the same actions by mouse, then the keyboard goes back to the game
+for (const [sel, fn] of [['#aKnight', () => callSquad('knight')], ['#aBow', () => callSquad('bowman')], ['#aStance', () => cycleStance()]]) {
+  const b = $(sel);
+  b.addEventListener('pointerdown', e => { e.stopPropagation(); if (e.pointerType === 'mouse') e.preventDefault(); });
+  b.addEventListener('click', e => { e.stopPropagation(); audio(); if (state === 'play') fn(); canvas.focus({ preventScroll: true }); });
+}
 
 // ---------- flow ----------
 function go() {
   audio();
   for (const id of ['#title', '#over', '#pause', '#clear']) $(id).classList.remove('show');
-  state = 'play'; document.body.classList.add('playing');
+  state = 'play'; document.body.classList.add('playing'); document.body.classList.remove('camp');
   startRun(); canvas.focus({ preventScroll: true });
 }
 function pause() {
@@ -2177,6 +2613,8 @@ function pause() {
 function resume() { if (state !== 'paused') return; state = 'play'; $('#pause').classList.remove('show'); canvas.focus({ preventScroll: true }); audio(); }
 $('#go').addEventListener('click', e => { e.stopPropagation(); go(); });
 $('#again').addEventListener('click', e => { e.stopPropagation(); go(); });
+$('#retry').addEventListener('click', e => { e.stopPropagation(); continueRun(); });
+$('#cont').addEventListener('click', e => { e.stopPropagation(); continueRun(); });
 $('#resume').addEventListener('click', e => { e.stopPropagation(); resume(); });
 $('#mute').addEventListener('click', e => { e.stopPropagation(); toggleMute(); canvas.focus({ preventScroll: true }); });
 $('#pauseBtn').addEventListener('click', e => { e.stopPropagation(); if (state === 'play') pause(); else if (state === 'paused') resume(); });
@@ -2186,26 +2624,45 @@ function applyLang() {
   for (const e of document.querySelectorAll('[data-i]')) e.innerHTML = tr(e.dataset.i);
   for (const b of [$('#langHud'), $('#langTitle')]) b.textContent = lang === 'zh' ? 'EN' : '中';
   $('#keyhint').textContent = tr('keyhint');
-  $('#bTroop').replaceChildren(document.createTextNode(tr('tTroop')), Object.assign(document.createElement('small'), { textContent: '● 20' }));
-  let best = 0; try { best = +localStorage.getItem('castleclash.best') || 0; } catch { }
-  $('#bestTitle').textContent = best ? tr('best', { s: best.toLocaleString('en-US') }) : '';
+  refreshSaveUi();
   promptKey = '';
   if (hintCur) $('#hint').innerHTML = hintHtml(hintCur);
   if (run && st) applyStageHud();
-  if (state === 'clear') { $('#clearTitle').textContent = tr('clearT', { n: run.stage + 1 }); fillPicks(); }
+  if (state === 'clear') { $('#clearTitle').textContent = tr('clearT', { n: campNext }); fillPicks(); fillArmory(); }
   if (state === 'over') fillOver();
   if (state === 'paused') $('#pauseInfo').textContent = tr('pausedInfo', { n: run.stage + 1, m: tr('s' + (run.stage + 1)) });
 }
 function toggleLang() { lang = lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('site-lang', lang); } catch { } applyLang(); }
 
+// a crude player for balance runs (?debug=1 only): fights the nearest enemy, steps out of red tiles, calls squads, breaks gates
+let botT = 0, botSquads = true;
+function botStep(dt) {
+  if (hero.dead) return;
+  botT -= dt;
+  let mx = 0, mz = 0;
+  const d0 = dangers.find(d => Math.hypot(hero.x - d.x, hero.z - d.z) < d.r + 0.6);
+  let t = null, bd = 1e9;
+  for (const u of units) if (!u.dead && u.team === 1) { const d = Math.hypot(u.x - hero.x, u.z - hero.z) + (u.D.fly ? 2 : 0); if (d < bd) { bd = d; t = u; } }
+  if ((!t || bd > 9) && st.mode !== 'defend') { const g = st.foeGate && !st.foeGate.dead ? st.foeGate : st.foeKeep; if (g && !g.shielded) { t = g; bd = distToStruct(hero.x, hero.z, g); } }
+  if (d0) { mx = hero.x - d0.x; mz = hero.z - d0.z; if (botT < 0 && hero.dashCd <= 0) { input.dash = true; botT = 0.3; } }
+  else if (t) {
+    const tx = t.isStruct ? clamp(hero.x, t.x0, t.x1) : t.x, tz = t.isStruct ? clamp(hero.z, t.z0, t.z1) : t.z, d = Math.hypot(tx - hero.x, tz - hero.z);
+    if (d > 1.3) { mx = tx - hero.x; mz = tz - hero.z; } else { hero.yaw = Math.atan2(tx - hero.x, tz - hero.z); if (botT < 0) { input.atkEdge = true; botT = 0.28; } }
+  } else if (st.mode === 'defend') { mx = cx(9) - hero.x; mz = -hero.z; if (Math.hypot(mx, mz) < 0.5) mx = mz = 0; }
+  const l = Math.hypot(mx, mz); if (l > 0.01) { input.mx = mx / l; input.mz = mz / l; }
+  if (botSquads && run.coins >= summonCost('knight') + 10) callSquad(army().bow && Math.random() < 0.4 ? 'bowman' : 'knight');
+}
 // ---------- the world step ----------
+let heroBot = null;   // debug only: a crude stand-in player for balance runs
 function step(dt) {
   readInput();
+  if (heroBot) heroBot(dt);
   refreshFields();
   if (st.done) { st.clearT -= dt; if (st.clearT <= 0 && state === 'play') { showClear(); return; } }
   if (st.lostWhy) { st.lostT -= dt; if (st.lostT <= 0 && state === 'play') { finishRun(false); return; } }
   stepDirector(dt);
   stepHero(dt);
+  updateSquad(); collectDangers();
   for (const u of units) if (!u.dead) stepUnit(u, dt);
   separate();
   stepStructs(dt);
@@ -2322,7 +2779,7 @@ function render() {
   for (const u of units) {
     const g = groundAt(u.x, u.z) + 0.05, r = u.D.r * (u.D.boss ? 2.4 : 1.35) * (u.leap ? 1 - u.y * 0.12 : 1);
     decal(u.x, g, u.z, r, SH, u.D.fly ? 0.18 : 0.32, 0);
-    if (u.team === 0) decal(u.x, g, u.z, 0.42, [0.36, 0.56, 1.0], 0.5, 1);
+    if (u.team === 0) decal(u.x, g, u.z, 0.42, u.retreat ? [1, 0.78, 0.35] : u.D.ranged ? [0.3, 0.78, 0.45] : [0.36, 0.56, 1.0], 0.5, 1);
     if (u.atk >= 0 && u.D.slam) decal(u.slamX, 0.08, u.slamZ, u.D.slam, [1, 0.28, 0.35], 0.25 + 0.35 * (1 - u.atk / u.D.wind), 2);
     if (u.leap) decal(u.leap.x1, 0.08, u.leap.z1, u.D.slam, [1, 0.28, 0.35], 0.3 + 0.4 * (u.leap.t / u.leap.dur), 2);
     if (u.D.shield && u.shieldDown > 0) decal(u.x, g, u.z, 0.6, [1, 0.8, 0.3], 0.4, 1);
@@ -2333,6 +2790,7 @@ function render() {
     decal(hero.x, g + 0.01, hero.z, 0.62, [1, 1, 1], 0.75, 1);
     if (hero.charge > 0) { const R = slamR() * hero.charge, full = hero.charge >= 1; decal(hero.x, g + 0.02, hero.z, Math.max(R, 0.7), full ? [1, 0.85, 0.3] : [1, 1, 1], full ? 0.5 + 0.4 * Math.sin(clock * 20) : 0.5, full ? 3 : 1); }
   }
+  if (run && st && st.hold && run.stance === 'hold' && state === 'play') { const hy = groundAt(st.hold.x, st.hold.z) + 0.06; decal(st.hold.x, hy, st.hold.z, 0.75, [0.4, 0.62, 1], 0.55, 1); decal(st.hold.x, hy, st.hold.z, 0.3, [0.4, 0.62, 1], 0.4, 0); }
   for (const p of pickups) decal(p.x, groundAt(p.x, p.z) + 0.04, p.z, 0.2, SH, 0.25, 0);
   for (const s of shots) if (s.kind !== 'wave') decal(s.x, groundAt(s.x, s.z) + 0.04, s.z, 0.12, SH, 0.2, 0);
   for (const r of rings) { const k = r.t / r.dur; decal(r.x, 0.1, r.z, lerp(r.r0, r.r1, Math.sqrt(k)), r.col, (1 - k) * 0.8, 1); }
@@ -2558,15 +3016,22 @@ window.__castle = {
   get state() { return state; }, get stage() { return run ? run.stage : -1; }, get score() { return run ? run.score : 0; }, get coins() { return run ? run.coins : 0; },
   get lives() { return run ? run.lives : 0; }, get kills() { return run ? run.kills : 0; }, perf, get dpr() { return dpr; },
   hero: () => ({ x: hero.x, z: hero.z, hp: hero.hp, max: hero.max, dead: hero.dead, yaw: hero.yaw, charge: hero.charge, swing: hero.swing, combo: hero.combo, dash: hero.dash, dashCd: hero.dashCd }),
-  units: () => units.filter(u => !u.dead).map(u => ({ type: u.type, team: u.team, x: u.x, z: u.z, hp: u.hp })),
+  units: () => units.filter(u => !u.dead).map(u => ({ id: u.id, atk: u.atk >= 0 || clock - (u.strikeT ?? -9) < 2.5, type: u.type, team: u.team, x: u.x, z: u.z, hp: u.hp, max: u.max, retreat: !!u.retreat, dodging: !!u.dodge, target: u.target ? (u.target === hero ? 'hero' : u.target.isStruct ? u.target.kind : u.target.type) : null })),
+  get stance() { return run ? run.stance : ''; }, get squad() { return st ? st.squadN || 0 : 0; }, get squadMax() { return run ? squadMax() : 0; }, get troopCd() { return st ? st.troopCd : 0; },
+  get army() { return run ? { ...run.army } : {}; }, get dodges() { return st ? st.dodges || 0 : 0; }, get slamHits() { return st ? st.slamHits || 0 : 0; }, get save() { return JSON.parse(JSON.stringify(save)); }, get practice() { return !!(run && run.practice); },
   structs: () => structs.map(s => ({ kind: s.kind, team: s.team, x: s.x, z: s.z, hp: s.hp, max: s.max, dead: s.dead, level: s.level, shielded: !!s.shielded })),
   pads: () => pads.map(p => ({ x: p.x, z: p.z, type: p.type, built: !!(p.s && !p.s.dead) })),
   get wave() { return st ? st.wave : -1; },
   debug: DEBUG ? {
-    stage: n => { if (!run) go(); run.debug = true; for (const id of ['#over', '#pause', '#clear']) $(id).classList.remove('show'); state = 'play'; startStage(n); },
+    stage: n => { if (!run) go(); document.body.classList.remove('camp'); run.debug = true; run.over = false; run.lives = Math.max(run.lives, 3); run.keepHp = run.keepMax; for (const id of ['#over', '#pause', '#clear']) $(id).classList.remove('show'); state = 'play'; startStage(n); },
     coins: n => { run.debug = true; run.coins += n; }, god: on => { run.debug = true; godMode = on; },
     up: k => { run.debug = true; run.up[k]++; },
     dpr: v => { dpr = v; dprLock = true; resize(); },
+    army: (k, lv) => { run.debug = true; run.army[k] = lv; },
+    clear: () => { run.debug = true; stageClear(); },
+    hero: (x, z) => { run.debug = true; hero.x = x; hero.z = z; hero.vx = hero.vz = 0; },
+    // run the simulation without drawing (for balance checks); bot: 'idle' leaves the hero home, 'summon' also calls squads whenever it can
+    sim: (sec, bot = 'idle') => { run.debug = true; const dt = 1 / 30; heroBot = bot.startsWith('hero') ? botStep : null; botSquads = bot !== 'hero0'; for (let t = 0; t < sec && state === 'play'; t += dt) { if (bot === 'summon') { callSquad(army().bow && Math.random() < 0.4 ? 'bowman' : 'knight'); } clock += dt; run.time += dt; step(dt); } heroBot = null; return { state, stage: run.stage, hp: Math.round(hero.hp), lives: run.lives, done: st.done, lost: st.lostWhy, keep: st.keep.hp, gate: st.gate.dead ? 0 : st.gate.hp, foe: st.foeKeep ? st.foeKeep.hp : null, wave: st.wave, t: st.t, squad: st.squadN, dodges: st.dodges, slamHits: st.slamHits || 0, coins: run.coins }; },
   } : undefined, get mode() { return st ? st.mode : ''; }, get offers() { return offers.slice(); }, get hint() { return hintCur && hintCur.key; },
 };
 </script>
