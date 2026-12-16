@@ -185,4 +185,11 @@ export const copy = {
   lbKeys: { zh: '← → 換張・滾輪縮放・拖曳移動・點圖（或點兩下）放大／還原・0 適應視窗・Esc 關閉',
     en: '← → to switch · wheel to zoom · drag to move · click (or double-click) to zoom in or out · 0 to fit · Esc to close' },
   lbPct: { zh: '目前倍率', en: 'Zoom' }, lbPctTitle: { zh: '目前倍率（適應視窗＝100%）；按一下回到適應視窗', en: 'Current zoom (fit = 100%); click to fit the window' },
+  // the reading-width switch on a post (layout/post.js, .pw-toggle in chapters.css)
+  pwLabel: { zh: '版寬', en: 'Width' }, pwGroup: { zh: '文章版寬', en: 'Text width' },
+  pwNarrow: { zh: '窄', en: 'Narrow' }, pwMid: { zh: '中', en: 'Medium' }, pwWide: { zh: '寬', en: 'Wide' },
+  pwNarrowTitle: { zh: '窄：一行約 34 字', en: 'Narrow: about 34 characters a line' },
+  pwMidTitle: { zh: '中（預設）：一行約 40 字', en: 'Medium (default): about 40 characters a line' },
+  pwWideTitle: { zh: '寬：一行約 52 字', en: 'Wide: about 52 characters a line' },
+  tableScroll: { zh: '表格（可左右捲動）', en: 'Table (scrolls sideways)' },
 };

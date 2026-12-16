@@ -139,15 +139,61 @@ export function buildAdr(v) {
  * 沒有「\n」→ 回傳 null，畫面照原樣整段顯示（舊資料不變）。有「\n」→ 一行一筆 { label, text }，空行跳過：
  * 行首到第一個冒號是短標籤（中文全形「：」最多 16 字；英文「: 」最多 40 字、不含句讀）就拆成 label（不含冒號），其餘是 text；
  * 只有標籤的一行（"好處："）text 是空字串，內容在下一行。不像標籤的（句子裡的冒號、時間 12:30）label 是 null。
+ * 項目符號開頭的行（「・」「•」「‧」「·」或「- 」「* 」，2026-12-16）多一個 bullet: true，符號拿掉（畫面自己畫）；
+ * 這種行開頭的「短詞：」仍拆成 label，但它是這一條的開頭詞，不是分類標籤（畫面不畫成小標籤）。
  */
 export function adrLines(text) {
   if (typeof text !== 'string' || !text.includes('\n')) return null;
-  return text.split(/\r?\n/).map(s => s.trim()).filter(Boolean).map(line => {
+  return text.split(/\r?\n/).map(s => s.trim()).filter(Boolean).map(raw => {
+    const b = raw.match(/^(?:[・•‧·]\s*|[-*]\s+)(?=\S)/);
+    const line = b ? raw.slice(b[0].length) : raw;
     const zh = line.match(/^([^：:。，、；！？\s][^：:。，、；！？]{0,15})：\s*(.*)$/);
     const en = !zh && line.match(/^([A-Za-z][A-Za-z0-9 '’()&/-]{0,39}):(?:\s+(.*))?$/);
     const m = zh || en;
-    return m ? { label: m[1].trim(), text: (m[2] ?? '').trim() } : { label: null, text: line };
+    const out = m ? { label: m[1].trim(), text: (m[2] ?? '').trim() } : { label: null, text: line };
+    return b ? { ...out, bullet: true } : out;
   });
+}
+
+// 段落中間的分類標籤（adrParts 用）：「好處：」「代價：」「Gains: 」「Costs: 」…，在段首或句末標點之後
+const LABEL_WORDS = '(?:好處|優點|壞處|缺點|代價與已知限制|代價|限制|Upside|Downside|Gains?|Benefits?|Pros|Cons|Costs and known limits|Costs?|Limits)\\s*[:：]';
+const INLINE_LABEL = new RegExp(`(?:^|(?<=[。；！？;.!?]\\s*))(?=${LABEL_WORDS})`, 'g'), LABEL_FIRST = new RegExp(`^${LABEL_WORDS}`);
+
+/**
+ * 畫 ADR 欄位用的分段（2026-12-16）：有「\n」→ 同 adrLines。沒有「\n」、但段落裡寫了「好處：…。代價：…」這種分類標籤
+ * （段首或句末標點之後的好處／代價／Gains／Costs…加冒號）→ 在每個標籤前切開，一段一筆 { label, text }，標籤照 adrLines 拆；
+ * 標籤之前的開頭一段照原文（label: null，不猜它的冒號）。都沒有 → null，整段照原樣。資料不用改：舊的一段式寫法畫出來也會分段。
+ */
+export function adrParts(text) {
+  const lines = adrLines(text);
+  if (lines || typeof text !== 'string') return lines;
+  const parts = text.trim().split(INLINE_LABEL).map(s => s.trim()).filter(Boolean);
+  if (!parts.some(p => LABEL_FIRST.test(p))) return null;
+  return parts.map(p => LABEL_FIRST.test(p) ? adrLines(`${p}\n`)[0] : { label: null, text: p });
+}
+
+/**
+ * ADR 分類標籤的種類（2026-12-16，畫成小標籤時的色調）：'pro'（好處、優點、Upside、Gains、Benefits…）、'con'（代價、壞處、缺點、限制、風險、
+ * Downside、Costs、Cons、Limits…，含「代價與已知限制」「Costs and known limits」這類以它們開頭的）、其他 null（中性）。顏色只是輔助，標籤字本身就在。
+ */
+export function adrLabelKind(label) {
+  if (typeof label !== 'string') return null;
+  const s = label.trim();
+  if (/^(好處|優點|優勢|益處)/.test(s) || /^(upsides?|gains?|benefits?|pros|advantages?)\b/i.test(s)) return 'pro';
+  if (/^(代價|壞處|缺點|限制|風險|已知限制|成本)/.test(s) || /^(downsides?|costs?|cons|drawbacks?|disadvantages?|limits?|limitations?|risks?)\b/i.test(s)) return 'con';
+  return null;
+}
+
+/**
+ * ADR「決定」一整段（沒有「\n」）的第一句（2026-12-16）：卡片把第一句稍微強調、其餘照一般字重，不再整段粗體。
+ * 第一句到第一個「。！？」為止（連同緊跟的右引號、右括號；英文是後面接空白的「. ! ?」，所以 0.5 的點不算）；
+ * 回傳 { lead, rest }，rest 含原本句子之間的空白。
+ * 只有一句、第一句超過 80 字（強調一大塊等於沒強調）、或不是字串 → null，整段照一般字重。
+ */
+export function adrLead(text) {
+  if (typeof text !== 'string') return null;
+  const m = text.trim().match(/^(.+?(?:[。！？][」』）"”]*|[.!?]["”)]*(?=\s)))(\s*\S[\s\S]*)$/);
+  return m && m[1].length <= 80 ? { lead: m[1], rest: m[2] } : null;
 }
 
 /**

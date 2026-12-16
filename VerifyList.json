@@ -433,6 +433,58 @@
       "status": "pending",
       "last_run": null,
       "last_result": "2026-12-14 仍未做（人工項，見 HumanTestList.md「ACA 專欄六篇」）"
+    },
+    {
+      "id": "post-layout-static",
+      "what": "文章頁閱讀版面的靜態檢查：版寬三檔的數值與 post-width 鍵、所有卡片同一條邊線、段距 1.3em、表格樣式與手機卡片、ADR 決定欄與小標籤、小標籤文字對比 ≥ 4.5:1，以及 WCAG 1.4.12 底線（.prose／.adr-*／.md-table 不用固定高度、不裁切文字、行高無單位、段距用 em、內文不加 text-wrap 與斷行規則）",
+      "run": [
+        "node",
+        "--test",
+        "tests/post-layout.test.mjs"
+      ],
+      "cwd": ".",
+      "env": {},
+      "needs": [],
+      "since": "2026-12-16",
+      "expect": "fail 0",
+      "status": "pass",
+      "last_run": "2026-12-16",
+      "last_result": "8 pass / 0 fail"
+    },
+    {
+      "id": "adr-labels",
+      "what": "ADR 卡片標籤檢查：data/posts.json 全部有 adr 的文章、中英各一次、逐欄用 adrParts 解析，列出每篇的標籤、靠段落中標籤自動分段的欄位、像標籤卻沒被辨認的行（有就結束碼 1）、同一概念的不同用詞與中英對不上",
+      "run": [
+        "node",
+        "tools/adr-labels.mjs"
+      ],
+      "cwd": ".",
+      "env": {},
+      "needs": [],
+      "since": "2026-12-16",
+      "expect": "exit 0（(b) 沒有）；(c) 的用詞差異只列出、不算失敗",
+      "status": "pass",
+      "last_run": "2026-12-16",
+      "last_result": "62 篇、1120 欄；(b) 沒有；46 欄靠段落中標籤自動分段；英文好處類用詞 Upside／Gains／Benefits／Gain 並存（待擁有者決定）"
+    },
+    {
+      "id": "post-layout-browser",
+      "what": "文章頁版寬三檔、段落節奏、表格（電腦與 390px 手機）、ADR 卡日夜中英，在本機 Chrome 無頭模式截圖目視；一行字數：預設約 40 字、窄 34、寬 52、手機 19–20（人工，見 HumanTestList.md 2026-12-16 的文章頁各項）",
+      "run": [
+        "node",
+        "tools/serve.mjs",
+        "0"
+      ],
+      "cwd": ".",
+      "env": {},
+      "needs": [
+        "port"
+      ],
+      "since": "2026-12-16",
+      "expect": "伺服器只綁 127.0.0.1；開 post.html?id=col-dp-1-workflow、col-dpa-6-lookalikes、local-llm-behind-a-tunnel，無 console 錯誤；結束要關掉自己開的 pid",
+      "status": "pass",
+      "last_run": "2026-12-16",
+      "last_result": "開發分支上用無頭 Chrome 截圖量測：中 40 字／窄 34／寬 52／手機 19；五個卡片左緣同一條線；console 0 錯誤；真機仍待 HumanTestList"
     }
   ]
 }

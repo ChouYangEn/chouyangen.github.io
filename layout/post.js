@@ -75,7 +75,26 @@ async function render() {
     post.kind === 'note' && typeof mail === 'string' && mail.includes('@') && el('p', { class: 'post-foot' }, t(copy.takedown), el('a', { href: `mailto:${mail}` }, mail)));
   bodyTile.replaceChildren(prose);
   mountLightbox(site, prose);   // the pictures in the text open large in a viewer (layout/lightbox.js)
+  watchTables(prose);
   keepTheme(bodyTile);
+}
+
+/**
+ * A table wider than the column scrolls sideways in its frame (.md-table in chapters.css). Mark the side that has more (data-more = end,
+ * start or both; the frame fades there) and, only while it scrolls, let the keyboard reach it (tabindex 0, a named region).
+ */
+function watchTables(root) {
+  const sync = box => {
+    const more = box.scrollWidth - box.clientWidth > 1, atStart = box.scrollLeft < 2, atEnd = box.scrollLeft + box.clientWidth >= box.scrollWidth - 2;
+    const side = !more ? null : atStart ? 'end' : atEnd ? 'start' : 'both';
+    if (side) box.dataset.more = side; else delete box.dataset.more;
+    if (more && !box.hasAttribute('tabindex')) { box.tabIndex = 0; box.setAttribute('role', 'region'); box.setAttribute('aria-label', site.t(copy.tableScroll)); }
+    if (!more && box.hasAttribute('tabindex')) { box.removeAttribute('tabindex'); box.removeAttribute('role'); box.removeAttribute('aria-label'); }
+  };
+  const boxes = [...root.querySelectorAll('.md-table')];
+  if (!boxes.length) return;
+  const seen = typeof ResizeObserver === 'function' ? new ResizeObserver(entries => entries.forEach(e => sync(e.target))) : null;
+  for (const box of boxes) { box.addEventListener('scroll', () => sync(box), { passive: true }); seen?.observe(box); sync(box); }
 }
 
 /** The series bar: the series title (a link back to its block on the column page), "Ep. n of m", and the previous and next episodes (planned ones faded, not links). */
@@ -112,13 +131,21 @@ function paint(children) {
 }
 site.onLang(render);
 
-// trial width switch (see .pw-toggle in chapters.css): medium is the default; the choice is kept in this browser only
+// the reading-width switch (see .pw-toggle and :root[data-pw] in chapters.css): the text measure of every card on this page, narrow about
+// 34 characters a line, medium (the default) about 40, wide about 52. The choice is kept in this browser only (localStorage "post-width";
+// the old "post-width-trial" key of the trial is dropped, not read). Hidden on screens of 900px and less, which are narrower than the columns anyway.
 {
-  const KEY = 'post-width-trial', widths = [['narrow', { zh: '窄', en: 'Narrow' }], ['mid', { zh: '中', en: 'Medium' }], ['wide', { zh: '寬', en: 'Wide' }]];
+  const KEY = 'post-width', widths = [['narrow', 'pwNarrow'], ['mid', 'pwMid'], ['wide', 'pwWide']];
   const apply = w => { document.documentElement.dataset.pw = w; bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.w === w))); };
-  const bar = el('div', { class: 'pw-toggle', role: 'group', 'aria-label': 'width' }, el('span', { class: 'k' }, site.t({ zh: '版寬（試用）', en: 'Width (trial)' })),
-    ...widths.map(([w, label]) => el('button', { type: 'button', 'data-w': w, onclick: () => { try { localStorage.setItem(KEY, w); } catch {} apply(w); } }, site.t(label))));
+  const label = el('span', { class: 'k', 'aria-hidden': 'true' });
+  const buttons = widths.map(([w]) => el('button', { type: 'button', 'data-w': w, onclick: () => { try { localStorage.setItem(KEY, w); } catch {} apply(w); } }));
+  const bar = el('div', { class: 'pw-toggle', role: 'group' }, label, ...buttons);
+  site.onLang(() => {   // the words follow the language switch
+    bar.setAttribute('aria-label', site.t(copy.pwGroup));
+    label.textContent = site.t(copy.pwLabel);
+    buttons.forEach((b, i) => { b.textContent = site.t(copy[widths[i][1]]); b.title = site.t(copy[`${widths[i][1]}Title`]); });
+  });
   document.body.append(bar);
-  let saved = 'mid'; try { saved = localStorage.getItem(KEY) || 'mid'; } catch {}
+  let saved = 'mid'; try { localStorage.removeItem('post-width-trial'); saved = localStorage.getItem(KEY) || 'mid'; } catch {}
   apply(widths.some(([w]) => w === saved) ? saved : 'mid');
 }

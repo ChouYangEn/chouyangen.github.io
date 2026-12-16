@@ -213,7 +213,7 @@ test('the counter reads "第 n / 共 m 張" and "n of m"', () => {
 test('the post page wires the viewer to the text only, and every word of it is in both languages', async () => {
   const post = readFileSync(new URL('../layout/post.js', import.meta.url), 'utf8');
   assert.match(post, /import \{ mountLightbox \} from '\.\/lightbox\.js'/);
-  assert.match(post, /bodyTile\.replaceChildren\(prose\);\n\s*mountLightbox\(site, prose\)/, 'only the rendered text, after it is in the page');
+  assert.match(post, /bodyTile\.replaceChildren\(prose\);\r?\n\s*mountLightbox\(site, prose\)/, 'only the rendered text, after it is in the page');
   const viewer = readFileSync(new URL('../layout/lightbox.js', import.meta.url), 'utf8');
   assert.doesNotMatch(viewer, /innerHTML|fetch\(|https?:\/\/(?!www\.w3\.org\/2000\/svg)/, 'no innerHTML and nothing fetched from outside the site');
   assert.match(viewer, /addEventListener\('wheel', [\s\S]*?\{ passive: false \}\)/, 'the wheel listener can stop the page from scrolling');

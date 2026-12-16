@@ -2,7 +2,7 @@
 // Pages import these names from layout/chapters.js as before; see docs/handoff/20261214-architecture-refactor.md.
 import { el, linkAttrs } from '../../core/site.js';
 import { epLabel } from '../../core/columns.js';
-import { adrLines } from '../../core/posts.js';
+import { adrParts, adrLead, adrLabelKind } from '../../core/posts.js';
 import { copy } from './copy.js';
 import { isVisited, seriesColor, extra, icons, iconBox } from './marks.js';
 
@@ -74,14 +74,35 @@ export function researchCard(site, post) {
 }
 
 /**
- * One ADR text field: as written when it has no line break (older data stays the same); with "\n" one line per paragraph, and a short
- * label at the start of a line ("好處：", "Costs:") drawn bold inline, the text running on after it (core/posts.js adrLines).
+ * One ADR text field: as written when it has no labels and no line break; with "\n", or with "好處：…。代價：…" written in one paragraph,
+ * one <p> per part (core/posts.js adrParts). A label at the start of a part ("好處：", "Costs:") is drawn as a small tag (.adr-tag) in the
+ * text's line, the text running on after it to the right edge; its tone says the kind (adrLabelKind: pro, con, or neutral), the word itself
+ * is always there. A long neutral label (more a sentence than a label) and the lead word of a bullet line stay bold text (.adr-label).
+ * A label alone on its line sits close to the lines it heads (.is-head); bullet lines ("・…") hang their bullet (.is-bullet).
  */
+const TAG_MAX = { zh: 10, en: 24 };
+function adrLabel(site, l) {
+  const kind = adrLabelKind(l.label);
+  if (l.bullet || (!kind && l.label.length > TAG_MAX[site.lang === 'en' ? 'en' : 'zh'])) return el('b', { class: 'adr-label' }, l.label);
+  return el('span', { class: `adr-tag adr-tag-${kind ?? 'note'}` }, l.label);
+}
 function adrText(site, value, tag = 'span', cls = '') {
-  const text = site.t(value), lines = adrLines(text);
+  const text = site.t(value), lines = adrParts(text);
   if (!lines) return el(tag, { class: cls || null }, text);
-  return el('div', { class: `adr-lines${cls ? ` ${cls}` : ''}` }, lines.map(l => el('p', { class: 'adr-line' },
-    l.label && el('b', { class: 'adr-label' }, l.label), l.text && el('span', {}, l.text))));
+  return el('div', { class: `adr-lines${cls ? ` ${cls}` : ''}` }, lines.map(l => el('p', { class: ['adr-line', l.bullet && 'is-bullet', l.label && !l.text && 'is-head'].filter(Boolean).join(' ') },
+    l.label && adrLabel(site, l), l.text && el('span', {}, l.text))));
+}
+
+/**
+ * The decision, on its grey card: no longer one bold block. In parts (adrText) the first part is a little stronger
+ * (.adr-decision > .adr-line:first-child); one paragraph gets its first sentence a little stronger (core/posts.js adrLead) and the rest in
+ * the normal weight.
+ */
+function adrDecision(site, value) {
+  const text = site.t(value);
+  if (adrParts(text)) return adrText(site, value, 'span', 'adr-decision');
+  const split = adrLead(text);
+  return el('p', { class: 'adr-decision' }, split ? [el('strong', { class: 'adr-lead' }, split.lead), split.rest] : text);
 }
 
 /** The ADR summary card shown before a research post's text: context, options with their trade-offs, decision, consequences, evidence. */
@@ -93,7 +114,7 @@ export function adrCard(site, adr) {
     el('dl', {},
       row('adrContext', adrText(site, adr.context)),
       row('adrOptions', el('ol', { class: 'adr-options' }, adr.options.map(o => el('li', {}, el('b', {}, t(o.name)), o.tradeoff && adrText(site, o.tradeoff, 'span', 'p'))))),
-      row('adrDecision', adrText(site, adr.decision, 'span', 'adr-decision')),
+      row('adrDecision', adrDecision(site, adr.decision)),
       row('adrConsequences', adrText(site, adr.consequences)),
       adr.evidence.length ? row('adrEvidence', el('ul', { class: 'adr-evidence' }, adr.evidence.map(x => el('li', {},
         x.url ? el('a', linkAttrs(site, x.url), t(x.label), /^https?:/.test(x.url) && el('span', { class: 'ext-mark' })) : t(x.label))))) : null));
