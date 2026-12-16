@@ -93,7 +93,7 @@ By early October I had had enough of one thing: the report programs of two colle
 
 But I marked that plan "written, not started". October is a delivery month, and that period's reports had to be produced for real with the features already on the platform. The risk of switching paths should not be loaded onto delivery week.
 
-So in October I did one thing only: make the existing path solid. The new version's output went into a separate folder while the old flow kept producing and delivering as usual; colleague D, who is responsible for acceptance, compared old and new one by one and switched only after confirming the new version was usable. In that period six report features on the platform were promoted to released. The plan to switch paths was scheduled only after the reports had gone out, and that is chapter three.
+So in October I did one thing only: make the existing path solid. The new version's output went into a separate folder while the old flow kept producing and delivering as usual; the colleague responsible for acceptance compared old and new one by one and switched only after confirming the new version was usable. In that period six report features on the platform were promoted to released. The plan to switch paths was scheduled only after the reports had gone out, and that is chapter three.
 
 The same caution applies to every "first time". Verification always happens in an isolated test environment: a separate service, an identity that can only read the database, data in a temporary area. As for the step that really writes to the database, on the new path it has still never really written. My intention is to verify it on a copied test database first: the first real write on the new path had better not happen in a production period.
 
