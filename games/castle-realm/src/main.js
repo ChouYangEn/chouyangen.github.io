@@ -775,6 +775,10 @@ function stepCamera(dt) {
     }
     if (dx || dz) { const sp = cam.d * 0.9 * dt; panBy(dx * sp, dz * sp); }
   }
+  if (state === 'title' && G && !RM) {   // the title card floats over a slow pan across a sample kingdom
+    const [si, sj] = G.map.start, t = clock * 0.06;
+    cam.tx = si + Math.sin(t) * 10; cam.tz = sj + 4 + Math.sin(t * 0.7) * 6; cam.td = homeZoom() + 4;
+  }
   const k = RM ? 30 : 10;
   cam.x = damp(cam.x, cam.tx, k, dt); cam.z = damp(cam.z, cam.tz, k, dt); cam.d = damp(cam.d, cam.td, k, dt);
   if (shakeT > 0) { shakeT -= dt; cam.x += (Math.random() - 0.5) * shakeT * 0.6; cam.z += (Math.random() - 0.5) * shakeT * 0.6; }
@@ -881,9 +885,20 @@ function afterLoad() {
   G.ev.length = 0; recorded = false; autoT = 30;
   canvas.focus({ preventScroll: true });
 }
+/** Behind the title card: a sample kingdom (never saved, never stepped), so the page opens on the game's own world. */
+function showcase() {
+  G = S.newGame(0x5eed2026);
+  const [si, sj] = G.map.start;
+  const tryP = (k, i, j) => { for (let r = 0; r < 4; r++) for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const x = S.placeProblem(k, i + a, j + b, true); if (!x) { const bb = S.addBuilding(k, 0, i + a, j + b, true); return bb; } } return null; };
+  for (const [k, i, j] of [['house', si + 4, sj - 4], ['house', si - 6, sj - 4], ['barracks', si - 7, sj + 1], ['farm', si + 5, sj + 1], ['tower', si + 3, sj + 5], ['tower', si - 3, sj + 5], ['lumber', si - 3, sj - 7]]) tryP(k, i, j);
+  for (let k = -2; k <= 2; k++) tryP('wall', si + k, sj + 5);
+  S.updateFog(); G.ev.length = 0;
+  buildTerrain(); uploadFog(G.explored, G.vis);
+  lookAtPoint(si, sj + 4); cam.x = cam.tx; cam.z = cam.tz; cam.td = cam.d = homeZoom() + 4;
+}
 let autoT = 30;
 function saveNow() {
-  if (!G || G.over) return false;
+  if (!G || G.over || (state !== 'play' && state !== 'paused')) return false;
   const box = seal(snapshot(G, [cam.tx, cam.tz, cam.td]), honest);
   const ok = writeSave(SLUG, box);
   $('#saveDot').classList.toggle('bad', !ok);
@@ -1006,6 +1021,7 @@ export function boot(opts = {}) {
   for (const r of RES) resEls[r] = $('#r_' + r);
   $('#scorePill').insertAdjacentHTML('afterbegin', ICON.score); $('#wavePill').insertAdjacentHTML('afterbegin', ICON.wave); $('#eraPill').insertAdjacentHTML('afterbegin', ICON.crown);
   applyLang();
+  showcase();
   if (!document.hidden) startLoop();
   // read-only peek used by automated checks; the levers under `dev` only exist with ?debug=1 and such games are never recorded
   window.__realm = {

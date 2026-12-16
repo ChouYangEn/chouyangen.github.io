@@ -367,8 +367,9 @@ M.soldier = (() => {
   return g.model();
 })();
 M.archer = (() => {
-  const g = new Geo(); little(g, C.green);
-  g.cyl(0, 0, 0.74, 1.18, 0.34, 0, 8, B1); g.box(-0.3, 0.84, -0.3, 0.3, 0.9, 0.3, B2);
+  const g = new Geo(); little(g, B1);
+  g.cyl(0, 0, 0.8, 1.22, 0.3, 0, 8, C.green); g.cyl(0, 0, 0.8, 0.86, 0.33, 0.33, 8, [0.36, 0.62, 0.42]); g.cyl(0, -0.02, 1.17, 1.3, 0.04, 0, 4, C.roofR);
+  g.cyl(0, -0.26, 0.45, 0.8, 0.22, 0.12, 6, C.green);
   for (let k = 0; k < 6; k++) { const a = (k / 6 - 0.5) * 2.2, a2 = ((k + 1) / 6 - 0.5) * 2.2;
     const y0 = 0.45 + Math.sin(a) * 0.4, z0 = 0.22 + Math.cos(a) * 0.2, y1 = 0.45 + Math.sin(a2) * 0.4, z1 = 0.22 + Math.cos(a2) * 0.2;
     g.quad([-0.42, y0, z0], [-0.36, y0, z0], [-0.36, y1, z1], [-0.42, y1, z1], C.woodD); }

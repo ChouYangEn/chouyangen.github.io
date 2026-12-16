@@ -8,7 +8,7 @@ import { MAP, T, N, UNITS, BUILDINGS, START_RES, waveGap } from '../games/castle
 import { astar, distField, downhill } from '../games/castle-realm/src/path.js';
 import { waveDef, waveBudget, edgeCell, campGuards } from '../games/castle-realm/src/waves.js';
 import * as S from '../games/castle-realm/src/sim.js';
-import { snapshot, cleanSave, fogPack, fogUnpack } from '../games/castle-realm/src/save.js';
+import { snapshot, cleanSave, fogPack, fogUnpack, seal, unseal } from '../games/castle-realm/src/save.js';
 
 const idx = (i, j) => j * MAP + i;
 const run = (sec, each) => { for (let k = 0; k < sec * 20; k++) { S.step(0.05); if (each) each(k); S.G.ev.length = 0; } };
@@ -203,6 +203,32 @@ test('a long game saves under 64 KB, loads back the same, and junk saves are ref
   assert.deepEqual(c2.research, { blades: true });
   const a = new Uint8Array(MAP * MAP); a.fill(1, 100, 900); a.fill(1, 25000);
   assert.deepEqual(Array.from(fogUnpack(fogPack(a))), Array.from(a));
+});
+
+test('a sealed save tells an untouched game from an edited or test one (the score is only kept for untouched ones)', () => {
+  const G = S.newGame(3);
+  const box = JSON.parse(JSON.stringify(seal(snapshot(G))));
+  assert.equal(unseal(box).honest, true);
+  const edited = JSON.parse(JSON.stringify(box)); edited.s.res[3] = 99999;
+  assert.equal(unseal(edited).honest, false, 'more gold typed into storage');
+  assert.ok(cleanSave(unseal(edited).snap), 'an edited save still loads');
+  assert.equal(unseal(JSON.parse(JSON.stringify(seal(snapshot(G), false)))).honest, false, 'a test game stays marked after saving again');
+  assert.equal(unseal({ s: box.s, h: box.h }).honest, false);
+  assert.equal(unseal(null), null); assert.equal(unseal({ h: 'x' }), null);
+});
+
+test('workers whose castle is boxed in by other buildings still bring their load home', () => {
+  const G = S.newGame(77);
+  const [si, sj] = G.map.start;
+  G.res.wood = 9999;
+  // houses all around the castle, touching it, with no gap
+  for (const [i, j] of [[si - 3, sj - 3], [si - 1, sj - 3], [si + 1, sj - 3], [si + 2, sj - 1], [si + 2, sj + 1], [si - 3, sj - 1], [si - 3, sj + 1], [si - 1, sj + 2], [si + 1, sj + 2]]) {
+    const b = S.addBuilding('house', 0, i, j, true); assert.ok(b);
+  }
+  const ws = G.units.filter(u => u.kind === 'worker');
+  S.cmdGather(ws, nearestNode(G, N.TREE)[0]);
+  run(90);
+  assert.ok(G.stats.got.wood > 20, `wood still came in (${G.stats.got.wood})`);
 });
 
 test('the rules modules stay free of the page and the network', () => {

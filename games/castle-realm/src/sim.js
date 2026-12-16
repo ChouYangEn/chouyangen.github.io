@@ -792,11 +792,20 @@ function enemyStep(u, dt) {
   const here = cellAt(u.x, u.z);
   if (u.path && u.path.length) { if (walk(u, dt)) return; }
   const next = downhill(G.field, here);
-  if (next < 0 || !Number.isFinite(G.field[here])) {   // nowhere to go: head for home
+  if (next < 0 || !Number.isFinite(G.field[here])) {
+    // cut off from every building of ours: after a while it slips out to the nearest open ground (this happens out of sight at the edge)
     u.moving = false;
-    if (!u.path && !u.pend && G.R() < dt) { const [si, sj] = G.map.start; goTo(u, si + 0.5, sj + 0.5); }
+    if ((u.lost = (u.lost || 0) + dt) > 4) {
+      u.lost = 0;
+      const i0 = Math.floor(u.x), j0 = Math.floor(u.z);
+      outer: for (let r = 1; r <= 8; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) {
+        const i = i0 + di, j = j0 + dj; if (i < 0 || j < 0 || i >= MAP || j >= MAP) continue;
+        const c = j * MAP + i; if (passE(c) && Number.isFinite(G.field[c])) { u.x = i + 0.5; u.z = j + 0.5; u.path = null; break outer; }
+      }
+    }
     return;
   }
+  u.lost = 0;
   const bId = G.map.occ[next];
   if (bId) { const b = G.byId.get(bId); if (b && b.side === 0) { u.tgt = b.id; return; } }
   u.path = [next]; u.pi = 0; u.fx = null;
@@ -928,7 +937,10 @@ function waves(dt) {
       sides.push(grp.side);
       grp.units.forEach((kind, k) => {
         const a = k * 2.4, r = 0.5 + Math.sqrt(k) * 0.55;
-        const u = addUnit(kind, 1, cellX(grp.c) + Math.cos(a) * r, cellZ(grp.c) + Math.sin(a) * r);
+        let x = cellX(grp.c) + Math.cos(a) * r, z = cellZ(grp.c) + Math.sin(a) * r;
+        const c = cellAt(x, z);
+        if (!passE(c) || !Number.isFinite(G.field[c])) { x = cellX(grp.c) + (G.R() - 0.5) * 0.6; z = cellZ(grp.c) + (G.R() - 0.5) * 0.6; }
+        const u = addUnit(kind, 1, x, z);
         if (u) { u.wave = n; u.st = 'march'; }
       });
     }
