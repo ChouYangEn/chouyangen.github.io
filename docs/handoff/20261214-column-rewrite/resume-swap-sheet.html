@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>104／1111 履歷換稿單</title>
-<meta name="claude:search" content="一份履歷改稿對照頁：把 104 與 1111 兩份現有履歷逐區塊標出要換、要刪、要新增的地方，每一處都寫明位置、原文與可一鍵複製的新文字，並用綠／黃／紅標出每一項做完沒、要作者做什麼。含履歷連結現況核對（七條連結、第一波 10 篇精華文章、舊新連結對照），後半是求職方向建議、平台寫法差異與個人網站發布前的檢查清單。版面像一份用紅筆校過的履歷。">
+<meta name="claude:search" content="一份履歷換稿單：以 104 與 1111 兩份最新版履歷為底，逐欄列出「現在這段 → 建議改成（可一鍵複製）→ 為什麼改」。這一輪收斂口吻、加速倍數統一為理論約 280 倍／實測約 28 倍、專欄與單篇連結全部先拿掉只留首頁與作品頁，附連結處理表、需作者確認的數字與出處、以及文章公開後可加回的連結對照表。">
 <meta name="artifact-url" content="https://claude.ai/artifact/PKq8eig1PxaafcuqdJRz6c">
-<meta name="artifact-rev" content="2026-12-14.7">
+<meta name="artifact-rev" content="2026-12-16.3">
 <meta name="artifact-lock" content="">
 <!-- artifact-lock format when taken:  session=<session-id>; since=<ISO time>; note=<what is being changed> -->
 <script type="application/json" id="doc-history">[
+{"at":"2026-12-16T10:05:00Z","project":"chouyangen.github.io · claude/final_content_polishment","who":"session cse_01PRCMmxnkeAJcoscv1vJySn（Opus 5.5 subagent：履歷收斂）","what":"以兩份最新版履歷 PDF 為底整份重寫：套用作者五項決定（加速倍數 280／28、專欄與單篇連結全部先拿掉、數字對齊文章、口吻收斂、量化舊連結拿掉）。104 共 18 處、1111 共 6 處；連結處理表、需作者確認的數字 17 項、公開後可加回的連結 10 條。補回 artifact-url／artifact-lock 標頭。rev 2026-12-16.3。"},
+{"at":"2026-12-16","project":"chouyangen.github.io","who":"（未署名的另一個 session）","what":"重寫成三方檢核單（履歷 PDF × 連結 × 網站 main 3b74bb5）。rev 2026-12-16.1；該版少了 artifact-url／artifact-lock 標頭與本 history。"},
 {"at":"2026-12-14T17:41:00Z","project":"chouyangen.github.io · claude/final_content_polishment","who":"整合工程師","what":"第三輪：履歷連結改指向第一波 10 篇精華文章。專案成就 Infinity Treeview、①、③、⑥ 改直連單篇（e2434d1、f61c075、c73e351、31e6d32）；多集系列（研究資料平台、ACA、機構名稱比對、AI 協作）統一用 ?open= 系列頁；專案成就 ④ 預設拿掉連結；台大延伸閱讀縮成 2 條。8 項升到版本 3，標「本輪有改，請重看」。連結檢查表改列第一波 10 篇並加公開狀態；要你決定的事新增 4 條。rev 2026-12-14.7。"},
 {"at":"2026-12-14T17:02:04Z","project":"chouyangen.github.io · claude/final_content_polishment","who":"整合工程師","what":"8 項升版標「本輪有改，請重看」：104 自傳、專長、你們要一週我只要一天、InfiniteScrollingTable、新增 6 張、工作經驗：台大、附件，1111 自傳；原因：專欄頁連結行為與文章內容本輪改寫，請重看連結落點。rev 2026-12-14.6。"},
 {"at":"2026-12-14T16:50:46Z","project":"chouyangen.github.io · claude/laughing-heisenberg-hmihyr","who":"整合工程師","what":"修正 ?open= 與 # 錨點的說明：?open= 現在只單獨顯示該系列（專注模式），# 錨點仍是在全部系列中捲動到該系列。只改文字；artifact 已重發為 rev 2026-12-14.5。"},
@@ -20,105 +22,58 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
-/* VOICE work: a proof-marked resume handed back with every correction spelled out
-   IDEA the editor's markup sheet: each block of the PDF gets a mark (換／刪／新增／改選項) and the clean text to paste
-   PICTURE two miniature resume pages, 104 and 1111, every section stamped with its mark and linked to its card
-   COLOUR the owner's site palette (atlas): paper #efeeea, white tiles, ink, one blue; marks in blue, red, green, amber
-   TYPE Manrope 800 for titles and figures + Noto Sans TC for text
-   LAYOUT title and tally across the top, the two pages side by side beneath; on a phone they stack */
-:root{color-scheme:light dark;--bg:light-dark(#efeeea,#111214);--tile:light-dark(#ffffff,#1b1c20);--soft:light-dark(#f3f2ee,#26272c);--ink:light-dark(#17181b,#f2f2f3);--mute:light-dark(#5d5e66,#a6a7ae);--line:light-dark(#e3e2dc,#2e2f35);--acc:light-dark(#2b5fd9,#7cb0ff);--on-acc:light-dark(#fff,#0f1a2e);--del:light-dark(#c8341f,#ff8a7a);--add:light-dark(#1d7a45,#6fd39a);--pick:light-dark(#9a5b00,#f3c26b);--keep:light-dark(#7a7b84,#8a8b93);--sg:light-dark(#1d7a45,#2f9e5f);--sy:light-dark(#f2b84b,#f3c26b);--sr:light-dark(#c8341f,#d9503c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#efeeea,#111214);--tile:light-dark(#fff,#1b1c20);--soft:light-dark(#f3f2ee,#26272c);--ink:light-dark(#17181b,#f2f2f3);--mute:light-dark(#5d5e66,#a6a7ae);--line:light-dark(#e3e2dc,#2e2f35);--acc:light-dark(#2b5fd9,#7cb0ff);--on-acc:light-dark(#fff,#0f1a2e);--r:light-dark(#c8341f,#ff8a7a);--g:light-dark(#1d7a45,#6fd39a);--y:light-dark(#9a5b00,#f3c26b)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
+html{scroll-padding-top:64px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","Manrope",-apple-system,"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
 a{color:var(--acc);overflow-wrap:anywhere}
 h1,h2,h3{font-family:"Manrope","Noto Sans TC",sans-serif;letter-spacing:-.02em;line-height:1.15;text-wrap:balance;margin:0}
-h1{font-size:clamp(32px,5vw,50px);font-weight:800}
-h2{font-size:clamp(26px,3.4vw,36px);font-weight:800;margin-bottom:10px}
-h3{font-size:19px;font-weight:700}
+h1{font-size:clamp(30px,5vw,46px);font-weight:800}
+h2{font-size:clamp(24px,3.2vw,32px);font-weight:800;margin-bottom:12px}
+h3{font-size:18px;font-weight:700;margin:26px 0 10px}
 p{margin:0 0 12px}
-.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
-.wrap{max-width:1180px;margin:0 auto}
-.lede{font-size:17px;max-width:62ch;color:var(--ink)}
-.tally{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 26px}
-.tally>span{display:inline-flex;align-items:center;gap:8px;background:var(--tile);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14.5px}
-.pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
-.page{background:var(--tile);border-radius:22px;padding:22px 22px 14px;box-shadow:0 6px 0 rgb(0 0 0 / .06)}
-.page h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:6px}
-.page h3 small{font:500 13.5px "Noto Sans TC",sans-serif;color:var(--mute)}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
-.row:hover{background:var(--soft)}
-.row:last-child{border-bottom:0}
-.row b{font-weight:500}
-.row i{font-style:normal;color:var(--mute);font-size:14px;display:block}
-.m{display:inline-block;border-radius:999px;padding:2px 11px;font-size:13.5px;font-weight:700;white-space:nowrap;border:1.5px solid currentColor}
-.m.換{color:var(--acc)}.m.刪{color:var(--del)}.m.新增{color:var(--add)}.m.改選項{color:var(--pick)}.m.保留{color:var(--keep)}
-.card.keep{opacity:.7;padding-top:14px;padding-bottom:14px}.card.keep p{margin:0}.card.keep .note{margin-top:6px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+.lede{font-size:17px;max-width:70ch}
 nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px)}
-nav.toc a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;font-size:14.5px;padding:8px 14px;border-radius:999px;background:var(--tile)}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;padding:7px 13px;border-radius:999px;background:var(--tile)}
 nav.toc a:hover{background:var(--acc);color:var(--on-acc)}
-.how{background:var(--tile);border-radius:18px;padding:16px 20px;margin:12px 0 22px;max-width:820px}
-.card{background:var(--tile);border-radius:22px;padding:22px;margin:0 0 18px;display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:8px 26px}
-.card .meta h3{margin:6px 0 8px}
-.card .meta p{font-size:14.5px;color:var(--mute);margin:0 0 8px}
-.card .meta .num{font:800 14px "Manrope",sans-serif;color:var(--mute)}
-.was{font-size:14.5px;color:var(--mute);border-left:3px solid var(--del);padding:2px 0 2px 12px;margin:0 0 14px}
-.was s{text-decoration-color:var(--del)}
-.f{margin:0 0 14px}
-.fh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
-.fh b{font-size:14.5px}
-.paste{white-space:pre-wrap;background:var(--soft);border-radius:14px;padding:14px 16px;font-size:15.5px;line-height:1.7;overflow-wrap:anywhere}
-.paste.short{padding:10px 14px}
-button.cp{font:700 14px "Noto Sans TC",sans-serif;height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--acc);color:var(--on-acc);cursor:pointer;white-space:nowrap}
-button.cp:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-button.cp.ok{background:var(--add)}
-.note{font-size:14.5px;color:var(--mute);margin:0}
-.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:12px;font-weight:700;font-size:15px;cursor:pointer}
-.chk input,.fchk input{width:22px;height:22px;accent-color:var(--add);cursor:pointer;margin:0}
-.fchk{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-size:14px;color:var(--mute);cursor:pointer;white-space:nowrap}
-.fh .acts{display:flex;align-items:center;gap:12px}
-.card.done{outline:2px solid var(--add)}
-.card.done .meta h3{text-decoration:line-through;text-decoration-color:var(--add)}
-.f.got .paste{opacity:.5}
-.row .tick{display:inline-flex;align-items:center;gap:8px}
-.row .ok{color:var(--add);font-weight:800;font-size:18px;width:1em;text-align:center}
-.row.done b{text-decoration:line-through;text-decoration-color:var(--add)}
-.updb{display:none;align-items:center;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--pick);color:#fff;font-size:12px;font-weight:700;white-space:nowrap;vertical-align:middle}
-.f.upd .fh .updb,.card.upd .card-updb,.row.upd .updb{display:inline-flex}
-.card.upd{outline:2px solid var(--pick)}.card .card-updb{margin:0 0 0 8px}
-.updn{margin:10px 0 0;padding:10px 14px;border-radius:14px;border:2px solid var(--pick);font-weight:700}
-.prog{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:-10px 0 24px}
-.bar{flex:1 1 220px;height:12px;border-radius:6px;background:var(--tile);overflow:hidden}
-.bar span{display:block;height:100%;width:0;background:var(--sg);transition:width .3s}
-.prog b{font:800 15px "Manrope","Noto Sans TC",sans-serif;white-space:nowrap}
-button.reset{font:700 14px "Noto Sans TC",sans-serif;height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink);cursor:pointer}
-@media(prefers-reduced-motion:reduce){.bar span{transition:none}}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.panel{background:var(--tile);border-radius:22px;padding:22px}
-.panel ul,.panel ol{margin:0;padding-left:1.3em}
-.panel li{margin-bottom:8px}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
-th{font-size:14px;color:var(--mute);font-weight:700}
-.fit{display:flex;align-items:center;gap:8px;white-space:nowrap}
-.fit span{display:block;height:10px;border-radius:5px;background:var(--acc)}
-.tblw{background:var(--tile);border-radius:22px;padding:8px 10px;overflow-x:auto}
-.src{font-size:14px;color:var(--mute)}
-footer{padding:28px max(5vw,16px) 48px;color:var(--mute);font-size:14px}
-/* 完成狀態：綠＝做完或不用做，黃＝已貼／已處理但要等網站文章審過，紅＝要你動手 */
-.stat{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13.5px;font-weight:800;white-space:nowrap;color:#fff}
-.stat.ok{background:var(--sg)}.stat.wait{background:var(--sy);color:#2a1c00}.stat.todo{background:var(--sr)}
-.stat.sm{padding:1px 9px;font-size:12.5px}
-.sdo{font-size:14.5px;margin:8px 0 0;font-weight:500}
-.card.s-ok{box-shadow:inset 7px 0 0 var(--sg)}.card.s-wait{box-shadow:inset 7px 0 0 var(--sy)}.card.s-todo{box-shadow:inset 7px 0 0 var(--sr)}
-.stally{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
-.stally .stat{font-size:15px;padding:5px 16px}
-.lnk{font-size:13.5px;margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--soft);color:var(--mute)}
-.lnk b{color:var(--ink)}
-code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:.92em;overflow-wrap:anywhere}
-@media(min-width:761px){.card .meta{position:sticky;top:72px;align-self:start}}
-@media(max-width:760px){.card{grid-template-columns:minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.pages{grid-template-columns:minmax(0,1fr)}table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 4px}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);font-weight:700}}
+.tally{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 8px}
+.tally span{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 16px;font-weight:800;font-size:15px;color:#fff}
+.tally .r{background:var(--r)}.tally .y{background:var(--y)}.tally .g{background:var(--g)}.tally .b{background:var(--acc);color:var(--on-acc)}
+.panel{background:var(--tile);border-radius:20px;padding:20px 22px;margin:0 0 16px}
+.panel ul,.panel ol{margin:0;padding-left:1.3em}.panel li{margin-bottom:6px}
+.tblw{background:var(--tile);border-radius:20px;padding:6px 10px;overflow-x:auto;margin:0 0 16px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13.5px;color:var(--mute);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:.9em;overflow-wrap:anywhere}
+.tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:800;white-space:nowrap;color:#fff}
+.tag.r{background:var(--r)}.tag.y{background:var(--y)}.tag.g{background:var(--g)}.tag.b{background:var(--acc);color:var(--on-acc)}
+.item{background:var(--tile);border-radius:20px;padding:18px 20px;margin:0 0 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 16px;align-items:start;box-shadow:inset 6px 0 0 var(--r)}
+.item.y{box-shadow:inset 6px 0 0 var(--y)}
+.item input{width:22px;height:22px;accent-color:var(--g);margin:4px 0 0;cursor:pointer}
+.item.done{opacity:.55}.item.done .it{text-decoration:line-through}
+.it{font-weight:700;font-size:16px}
+.it .n{font-family:"Manrope",sans-serif;font-weight:800;color:var(--acc);margin-right:6px}
+.where{font-size:13.5px;color:var(--mute);margin:2px 0 6px}
+.lab{font-size:12.5px;font-weight:800;color:var(--mute);margin:10px 0 2px;letter-spacing:.02em}
+.was{font-size:14px;color:var(--mute);border-left:3px solid var(--r);padding:2px 0 2px 10px;margin:4px 0;white-space:pre-wrap}
+.why{font-size:14px;color:var(--mute);margin:8px 0 0}
+.paste{white-space:pre-wrap;background:var(--soft);border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.7;margin:6px 0;border-left:3px solid var(--g)}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 0}
+button.cp{font:700 13.5px "Noto Sans TC",sans-serif;height:36px;padding:0 14px;border-radius:999px;border:0;background:var(--acc);color:var(--on-acc);cursor:pointer;flex:none}
+button.cp.ok{background:var(--g);color:#fff}
+.prog{display:flex;align-items:center;gap:12px;margin:0 0 20px}
+.bar{flex:1;height:10px;border-radius:5px;background:var(--tile);overflow:hidden}.bar span{display:block;height:100%;width:0;background:var(--g);transition:width .3s}
+.prog b{font:800 14px "Manrope","Noto Sans TC",sans-serif;white-space:nowrap}
+button.reset{font:700 13px "Noto Sans TC",sans-serif;height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink);cursor:pointer}
+.note{font-size:14px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.grid2 ol{margin:0;padding-left:1.4em}.grid2 li{margin-bottom:4px}
+footer{padding:24px max(5vw,16px) 48px;color:var(--mute);font-size:13.5px}
+@media(max-width:640px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 4px}.stack td::before{content:attr(data-l);display:block;font-size:12.5px;color:var(--mute);font-weight:700}}
 </style>
 </head>
 <body>
@@ -126,528 +81,476 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:.92em;ov
 <header class="band">
 <div class="wrap">
 <h1>104／1111 履歷換稿單</h1>
-<p class="lede" style="margin-top:14px">兩份都要大換。照下面的卡片，一處一處到 104、1111 的履歷編輯頁改：卡片寫著要去 PDF 上哪個區塊、原本寫什麼、換成什麼，按「複製」貼上就好。數字都來自你的專案紀錄，連結都對照過官網 2026-12-10 的內容。</p>
-<div class="how" style="background:var(--tile);margin-top:0"><b>只看顏色就好：</b><span class="stat ok sm">綠</span> 做完了，或這一處不用做　<span class="stat wait sm">黃</span> 你已經貼了（或不用貼），但連結要等官網文章審過才有內容　<span class="stat todo sm">紅</span> 要你動手。每一張卡片左側都有一句「要做什麼」；勾了「這處改好了」就從紅變黃或綠（內含連結、文章還沒審過的會停在黃）。</div>
-<div class="stally" id="stally"></div>
-<div class="tally" id="tally"></div>
-<div class="prog"><b id="progt">綠色 0 / 0 處</b><div class="bar"><span id="progb"></span></div><button class="reset" type="button" id="reset">全部取消勾選</button></div>
-<p class="updn" id="updn" hidden></p>
-<div class="how" id="r3" style="max-width:none;border:2px solid var(--pick)"><b>本輪更新（2026-12-14，第三次）：履歷連結改指向「第一波 10 篇」精華文章。</b><p style="margin:8px 0 6px">這 8 項升到版本 3，你先前打的勾已自動取消，標「⟲ 本輪有改，請重看」：</p><ul style="margin:0 0 8px;padding-left:1.3em"><li><b>104：</b>自傳、專長、專案成就「你們要一週，我只要一天」（研究資料平台）、專案成就「InfiniteScrollingTable」（Infinity Treeview）、專案成就「新增 6 張」、工作經驗：台大、附件</li><li><b>1111：</b>自傳</li></ul><p style="margin:0 0 6px"><b>為什麼：</b>這 10 篇是你審完才會公開的第一波。只有 1 集公開的系列，在最關鍵的那一處（專案成就卡）改成直連那一篇；公開 2～3 集的系列保留系列頁（網址用 <code>?open=</code>，只顯示該系列）。同一處不放超過 2 條專欄連結。「自架服務控制平面」那張卡原本連到暫緩公開的文章，預設拿掉連結。</p><p style="margin:0"><b>你明天要做：</b>照標記「⟲ 本輪有改，請重看」的項目，一項一項回到 104／1111 履歷編輯頁，把連結換成卡片裡的新連結，貼完再勾一次。沒標記的項目不用動。另外有 4 件事要你決定，見下方「要你決定的事」最前面四條（本輪新增）。審核完成前這些連結對訪客都是空的，這是預期。</p></div><p class="note" style="margin:10px 0 0">每一項各有版本：我改過哪一項，你先前在那一項打的勾就自動取消並標「⟲ 本輪有改，請重看」，重看後再勾一次標記才消失；沒改的項目勾保留。</p>
-<p class="note" style="margin:-14px 0 22px">勾選只存在這台裝置的瀏覽器裡，換電腦或清除瀏覽資料就會消失。狀態更新到 2026-12-14（官網審稿進度為當天核對）。</p>
-<div class="pages" id="pages"></div>
+<p class="lede" style="margin-top:12px"><b>2026-12-16 第二輪：以你剛上傳的兩份最新版履歷為底。</b>你已決定的五件事都已套進建議文字：加速倍數統一成理論約 280 倍、實測約 28 倍；專欄與單篇連結全部先拿掉，只留首頁與作品頁；數字對齊文章；口吻收斂；量化舊連結拿掉。每一處都是「現在這段 → 建議改成 → 為什麼」，建議文字可以直接複製貼上。</p>
+<div class="tally"><span class="b">104：18 處</span><span class="b">1111：6 處</span><span class="r">需你確認的數字：17 項</span><span class="g">公開後可加回的連結：10 條</span></div>
+<div class="prog"><b id="progt">0 / 0</b><div class="bar"><span id="progb"></span></div><button class="reset" type="button" id="reset">全部取消勾選</button></div>
+<p class="note">這一輪整份重寫，<b>每一項都是本輪新改的，請重看</b>；舊版的勾選不沿用。勾選只存在這台裝置的瀏覽器。核對依據：兩份履歷 PDF（2026-12-16）、repo 分支 <code>claude/final_content_polishment</code>（<code>227e165</code>）的 <code>data/posts.json</code>、<code>data/columns.json</code>、<code>posts/*.zh.md</code>、<code>data/lab-projects.json</code>。兩份履歷共用的段落（中文自傳三段、台大工作內容）只寫一次，另一份直接引用同一段文字。</p>
 </div>
 </header>
 
 <nav class="toc">
-<a href="#links">連結現況</a><a href="#r104">104 換稿</a><a href="#r1111">1111 換稿</a><a href="#decide">要你決定的事</a><a href="#advice">求職方向建議</a><a href="#platform">兩個平台怎麼寫</a><a href="#att">舊附件</a><a href="#site">官網發布前</a>
+<a href="#list">⓪ 要改的欄位清單</a><a href="#r104">① 104</a><a href="#r1111">② 1111</a><a href="#links">③ 連結處理表</a><a href="#numbers">④ 需你確認的數字</a><a href="#addback">⑤ 公開後可加回</a>
 </nav>
+
+<section class="band" id="list">
+<div class="wrap">
+<h2>⓪ 要改的欄位清單</h2>
+<div class="grid2">
+<div class="panel"><b>104（18 處）</b>
+<ol>
+<li><a href="#a1">自傳 中文開場</a>（與 1111 同）</li>
+<li><a href="#a2">自傳【台大：從舊系統到平台】第二段</a>（與 1111 同）</li>
+<li><a href="#a3">自傳【怎麼和 AI 一起做事】</a>（與 1111 同）</li>
+<li><a href="#a4">自傳 中文結尾標題</a></li>
+<li><a href="#a5">自傳 英文開場</a></li>
+<li><a href="#a6">自傳 英文 [Adding AI] 末句</a></li>
+<li><a href="#a7">自傳 英文 [What I'm looking for]</a></li>
+<li><a href="#a8">專長「資料工程」</a></li>
+<li><a href="#a9">專長「系統架構規劃與維護」</a></li>
+<li><a href="#a10">專長「Agentflow」</a></li>
+<li><a href="#a11">專案成就「你們要一週，我只要一天」</a></li>
+<li><a href="#a12">專案成就「InfiniteScrollingTable」</a></li>
+<li><a href="#a13">專案成就「&lt;以及更多&gt;」</a></li>
+<li><a href="#a14">專案成就「其他更多專案」</a></li>
+<li><a href="#a15">工作經驗 台大：職稱列欄位</a></li>
+<li><a href="#a16">工作經驗 台大：工作內容</a>（與 1111 同）</li>
+<li><a href="#a17">求職條件「工作內容」第 5 點</a></li>
+<li><a href="#a18">附件</a></li>
+</ol></div>
+<div class="panel"><b>1111（6 處）</b>
+<ol>
+<li><a href="#b1">工作經歷 台大：工作說明</a>（＝104 第 16 處）</li>
+<li><a href="#b2">工作經歷 台大：職務類別、管理人數</a></li>
+<li><a href="#b3">自傳 開場</a>（＝104 第 1 處）</li>
+<li><a href="#b4">自傳【台大】第二段</a>（＝104 第 2 處）</li>
+<li><a href="#b5">自傳【怎麼和 AI 一起做事】</a>（＝104 第 3 處）</li>
+<li><a href="#b6">自傳【個人系統】</a></li>
+</ol>
+<p class="note" style="margin-top:10px">1111 的【我在找的工作】只差交接月份，列在 ④ 第 1 項。</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="r104" style="background:var(--tile)">
+<div class="wrap">
+<h2>① 104</h2>
+
+<h3>自傳（中文）</h3>
+
+<div class="item" id="a1" data-k="a1" style="background:var(--bg)"><input type="checkbox"><div>
+<div class="it"><span class="n">1</span>自傳 中文開場</div>
+<div class="where">104 第 1 頁「自傳」第一段；1111 自傳第一段相同</div>
+<div class="lab">現在這段</div>
+<div class="was">……工作之外，以多個 AI coding agent 平行開發的方式完成 6 個可公開的個人系統。我的作品、設計決策與數字都整理在個人網站 https://chouyangen.github.io/ ，履歷上每一句話都能在那裡找到出處。</div>
+<div class="ph"><div class="lab">建議改成</div><button class="cp" type="button" data-t="p-a1">複製</button></div>
+<div class="paste" id="p-a1">您好，我是周暘恩，後端／平台工程師。過去 20 個月在國立臺灣大學擔任研究助理（開發工程師），獨立負責研究資料平台的架構、開發與交付；工作之外，也用多個 AI coding agent 平行開發的方式做了 6 個個人系統。我的作品與設計決策整理在個人網站 https://chouyangen.github.io/ ，專欄會陸續推出技術整理文件。</div>
+<div class="why">為什麼：專欄目前只公開 1 篇，「每一句話都能找到出處」現在不成立；「可公開」拿掉，是因為作品頁目前只看得到其中 3 個（見 ④ 第 12 項）。數字 6 沒動。</div>
+</div></div>
+
+<div class="item" id="a2" data-k="a2" style="background:var(--bg)"><input type="checkbox"><div>
+<div class="it"><span class="n">2</span>自傳【台大：從舊系統到平台】第二段</div>
+<div class="where">「接著從零設計單機部署的研究資料平台……」整段；1111 相同。第一段（盤點那段）不用改</div>
+<div class="lab">現在這段（只引要改的句子）</div>
+<div class="was">……在輸入埠上設資料契約閘門（15 種檢查器、三級強制）……並寫成 20 章交接書，讓下一個人接得住。平台的設計拆成四篇專欄：https://chouyangen.github.io/column.html#research-data-platform</div>
+<div class="ph"><div class="lab">建議改成（整段）</div><button class="cp" type="button" data-t="p-a2">複製</button></div>
+<div class="paste" id="p-a2">接著從零設計單機部署的研究資料平台（Python／FastAPI／SQLite）：以標準函式庫實作進程隔離的背景工作核心，和「人工步驟也是節點」的檔案交接式工作流引擎，目前註冊 18 條報表流程；在輸入埠上設資料契約閘門（16 種檢查器、三級強制），並以黃金樣本逐格比對（27 套件、32 案例）守住每一次重構。為了讓同事的程式能掛上平台，我寫了零第三方相依的 SDK 與子進程外掛機制，為 2 位同事的 4 個專案開出 18 個接入 PR。期間另將機構名稱比對抽成獨立函式庫（25 種策略、637 項測試），供桌面工具與平台兩個系統共用；大型資料比對流程經重新設計索引與平行化後，由數日縮短至數小時。我也重新規劃了實驗室伺服器的網路與服務架構（單一入口、多層來源圍籬、後端只聽本機），並寫成 20 章交接書（實際重架仍在進行）。平台的設計整理成專欄系列，會陸續公開在個人網站。</div>
+<div class="why">為什麼：檢查器文章寫 16 種（col-dp-2）；不寫篇數；專欄連結先拿掉（審核中）；伺服器那句補「實際重架仍在進行」，跟 1111 工作說明與文章標題「完整重架與還原還沒走」一致。「數日縮短至數小時」文章寫法不同，見 ④ 第 3 項。</div>
+</div></div>
+
+<div class="item" id="a3" data-k="a3" style="background:var(--bg)"><input type="checkbox"><div>
+<div class="it"><span class="n">3</span>自傳【怎麼和 AI 一起做事】</div>
+<div class="where">整段；1111 相同</div>
+<div class="lab">現在這段（只引要改的句子）</div>
+<div class="was">大家都在用 AI，差別在用法。……同時有 59 份 ADR 記錄每一個決定；一次大型重構拆成二十多個工作包、4 條施工線平行，12 天過 6 道關卡。……這套做法與實例整理在專欄：https://chouyangen.github.io/column.html#ai-engineering-method</div>
+<div class="ph"><div class="lab">建議改成（整段）</div><button class="cp" type="button" data-t="p-a3">複製</button></div>
+<div class="paste" id="p-a3">我先寫架構、不變量與驗收條件，再把工作拆成自給自足的工作單，派給在獨立 git worktree 裡的多個 coding agent 平行施工；依任務的資料量與失敗代價選模型與推理深度，把重複的操作寫成 Skill，用 hook 在工具呼叫前 fail-closed 攔下危險動作。合併、標籤與發版只由我做。研究資料平台主分支 1,634 筆提交約 97% 帶 AI 共同作者標記，重要取捨寫成 65 份 ADR；一次大型重構拆成 11 個工作包、4 條施工線平行，12 天過 6 道關卡。我也審查並退回過 AI 產出的不安全模組（唯讀檢查可被繞過、密碼會從錯誤訊息外洩），並修掉結構上永遠不會失敗的測試。</div>
+<div class="why">為什麼：開頭那句是評論、不是事實，拿掉；「記錄每一個決定」改「重要取捨」；ADR 與工作包照文章（col-dp-4 寫 65 份、那一輪 11 份）；專欄連結拿掉（審核中）。「12 天」文章沒有，先照原樣留著，見 ④ 第 7 項；1,634 是文章裡 12 月初的數，要不要換成 1,775 見 ④ 第 8 項。</div>
+</div></div>
+
+<div class="item y" id="a4" data-k="a4" style="background:var(--bg)"><input type="checkbox"><div>
+<div class="it"><span class="n">4</span>自傳 中文結尾標題</div>
+<div class="where">「【我在找的工作】」之後那一行</div>
+<div class="lab">現在這段</div>
+<div class="was">【歡迎透過官網完整知道我作過什麼】
+https://chouyangen.github.io</div>
+<div class="ph"><div class="lab">建議改成</div><button class="cp" type="button" data-t="p-a4">複製</button></div>
+<div class="paste" id="p-a4">【個人網站】
+https://chouyangen.github.io</div>
+<div class="why">為什麼：「作過」是錯字；「完整知道」網站現在做不到（多數文章審核中）。小改，不改也能投。</div>
+</div></div>
+
+<h3>自傳（英文）</h3>
+
+<div class="item" id="a5" data-k="a5" style="background:var(--bg)"><input type="checkbox"><div>
+<div class="it"><span class="n">5</span>自傳 英文開場</div>
+<div class="where">104 第 2 頁「Hello, I'm Chou YangEn……」第一段</div>
+<div class="lab">現在這段</div>
+<div class="was">My work, design decisions and the numbers behind them are on my website, https://chouyangen.github.io/ . Every claim in this resume can be traced there.</div>
+<div class="ph"><div class="lab">建議改成（整段）</div><button class="cp" type="button" data-t="p-a5">複製</button></div>
+<div class="paste" id="p-a5">Hello, I'm Chou YangEn, a backend and platform engineer. For the past 20 months I have been the only developer in a research lab at National Taiwan University, responsible for its internal software from requirements and architecture to testing and handover. My work and design decisions are on my website, https://chouyangen.github.io/ , where I am adding technical write-ups over time.</div>
+<div class="why">為什麼：與中文開場同步，拿掉「每一句都能追到出處」。</div>
+</div></div>
+
+<div class="item" id="a6" data-k="a6" style="background:var(--bg)"><input type="checkbox"><div>
+<div class="it"><span class="n">6</span>自傳 英文 [Adding AI] 末句</div>
+<div class="where">[Adding AI: from 2026] 段落最後一句（三個條列項之前）</div>
+<div class="lab">現在這段</div>
+<div class="was">With this method, one person delivered:</div>
+<div class="ph"><div class="lab">建議改成</div><button class="cp" type="button" data-t="p-a6">複製</button></div>
+<div class="paste" id="p-a6">With this method I have built:</div>
+<div class="why">為什麼：「one person delivered」語氣偏誇；三個條列項內容不動（「162 API endpoints」「after June 2026」兩處見 ④ 第 10、11 項）。</div>
+</div></div>
+
+<div class="item y" id="a7" data-k="a7" style="background:var(--bg)"><input type="checkbox"><div>
+<div class="it"><span class="n">7</span>自傳 英文 [What I'm looking for]</div>
+<div class="where">第 3 頁第一句</div>
+<div class="lab">現在這段</div>
+<div class="was">…legacy modernization, data platforms, and putting AI agents into production safely, automatic deployment, junior architecture.</div>
+<div class="ph"><div class="lab">建議改成</div><button class="cp" type="button" data-t="p-a7">複製</button></div>
+<div class="paste" id="p-a7">I want to join a team that values system design and engineering discipline, and work on problems with real uncertainty: legacy modernization, data platforms, putting AI agents into production safely, deployment automation, and junior architect roles.</div>
+<div class="why">為什麼：文法（並列項目形態不一致）。同段的「hands over in March 2027」與中文「2027/2」不一致，見 ④ 第 1 項。</div>
+</div></div>
+
+<h3>專長</h3>
+
+<div class="item" id="a8" data-k="a8" style="background:var(--bg)"><input type="checkbox"><div>
+<div class="it"><span class="n">8</span>專長「資料工程」</div>
+<div class="where">第 3 頁，1–5 點與「專欄：」那一行</div>
+<div class="lab">現在這段（摘）</div>
+<div class="was">1. ……完成完整 ETL 工程，完成整到 workflow-etl 與 node-system 以應應我們實驗室需求。
+2. ……保留歷史資料的資料庫重用系統）；；
+5. ……將原本C#需要數天的比對縮短到數小時。
+專欄：https://chouyangen.github.io/column.html#entity-resolution</div>
+<div class="ph"><div class="lab">建議改成（取代 1–5 點與專欄那一行）</div><button class="cp" type="button" data-t="p-a8">複製</button></div>
+<div class="paste" id="p-a8">1. 機構名稱比對：把原本靠人工的比對流程搬進我自架的 pyDMS 平台，做成可重跑的 ETL 工作流。
+2. 方法：Entity Resolution（漸進式一對一消去、JSON 規則樹引擎、LLM 查證層與快取、保留歷年判定可重用的資料庫）。
+3. 資料契約閘門：每個節點的輸入輸出都經 interface-checker 檢查，讓檢查是可測試的標準，而不是口頭約定。
+4. 大表與多條件比對：字首分桶（Bucketing）、平行化、自製並查集（Disjoint Set）、樹 DP。
+5. 效能：快取、結果重用、剪枝；大型比對從數天縮短到數小時。</div>
+<div class="why">為什麼：錯字（應應、；；）與語意不通的句子；專欄連結拿掉（審核中）；「原本 C#」拿掉，文章沒寫原本那一版是 C#（見 ④ 第 4 項）。「數天→數小時」見 ④ 第 3 項。</div>
+</div></div>
+
+<div class="item" id="a9" data-k="a9" style="background:var(--bg)"><input type="checkbox"><div>
+<div class="it"><span class="n">9</span>專長「系統架構規劃與維護」</div>
+<div class="where">第 4 頁，1–5 點</div>
+<div class="lab">現在這段（摘）</div>
+<div class="was">1. 對於使用（Python／FastAPI）+ ClaudeCode 打造網頁，已經有極致精熟的經驗；；
+2.–5. 每點結尾「專欄：https://chouyangen.github.io/column.html#aca。」（共 4 次）
+5. 透過 Strangler Pattern 實際做到二次大型系統換版本實戰經歷(一次是 C# legacy --> python data-management-system-platofrm；……)</div>
+<div class="ph"><div class="lab">建議改成（取代 1–5 點）</div><button class="cp" type="button" data-t="p-a9">複製</button></div>
+<div class="paste" id="p-a9">1. 用 Python／FastAPI 搭配 Claude Code 開發網站與內部工具，從需求到上線。
+2. 用進程隔離＋檔案交接式工作流，把資料收集、分析到報表產出串成一條自動化流程。
+3. 寫零相依 SDK，讓同事在自己 repo 寫的程式能以 plugin 形式掛上平台使用。
+4. 資料分析桌面工具：比對規則樹用 Composite＋Strategy；流程切換用狀態機（FSM）＋事件匯流排（event bus），讓畫面、資料、控制三端分開。
+5. 用 Strangler Pattern 逐段替換舊系統：C# 舊系統往 Python 資料平台搬（進行中）；舊的 ETL 報表流程改成平台上的自動化流程。</div>
+<div class="why">為什麼：「極致精熟」改成講做過什麼；4 條 <code>#aca</code> 連結拿掉（審核中）；第 5 點原文說「實際做到」兩次換版，但自傳寫「整體遷移仍在進行」，改成標明進行中；錯字 platofrm。</div>
+</div></div>
+
+<div class="item" id="a10" data-k="a10" style="background:var(--bg)"><input type="checkbox"><div>
+<div class="it"><span class="n">10</span>專長「Agentflow」</div>
+<div class="where">第 4 頁，1–3 點</div>
+<div class="lab">現在這段（摘）</div>
+<div class="was">1. ……曾最高操作114個 agent 同時開工5+專案；；
+2. ……專欄：https://chouyangen.github.io/column.html#ai-engineering-method
+3. 為了更加高效完成任務，寫過 agent loop、嘗試自己編寫 harness 過。</div>
+<div class="ph"><div class="lab">建議改成（取代 1–3 點）</div><button class="cp" type="button" data-t="p-a10">複製</button></div>
+<div class="paste" id="p-a10">1. 用 Claude Code 的 Subagents／Skills／Hooks，讓多個 AI coding agent 在各自的 git worktree 平行開發，合併由我做。
+2. 重要取捨寫成 ADR；用 hook 在工具呼叫前擋下危險操作；把重複的操作寫成 skill，讓 agent 照同一套步驟做事。
+3. 寫過 agent loop，也試著自己寫 harness。作品 SYNOX：https://chouyangen.github.io/gallery.html?theme=atlas&category=product</div>
+<div class="why">為什麼：「114 個 agent／5+ 專案」網站上沒有出處、口吻偏炫，拿掉；專欄連結拿掉（審核中）；作品頁連結現在就能點，保留。標籤「#AI模型訓練」這一欄內容沒有對應，可考慮刪（不刪也行）。</div>
+</div></div>
+
+<h3>專案成就</h3>
+
+<div class="item" id="a11" data-k="a11" style="background:var(--bg)"><input type="checkbox"><div>
+<div class="it"><span class="n">11</span>專案成就「你們要一週，我只要一天」</div>
+<div class="where">第 4 頁，標題、內文、自評</div>
+<div class="lab">現在這段</div>
+<div class="was">@台大實驗室 - 你們要一週，我只要一天
+……
+自評： 原本理論算法預計提升超過 200 倍，但在實際使用中，只提升20幾倍。實際電腦處理速度的上限並非演算法的直接估算，還會牽扯瓶頸IO效能與其他multiprocess資料轉換的問題。第一次理解作業喜統與程式語言的細節限制。</div>
+<div class="ph"><div class="lab">建議改成：標題</div><button class="cp" type="button" data-t="p-a11t">複製</button></div>
+<div class="paste" id="p-a11t">大型資料比對效能優化</div>
+<div class="ph"><div class="lab">建議改成：自評（短版，推薦）</div><button class="cp" type="button" data-t="p-a11a">複製</button></div>
+<div class="paste" id="p-a11a">自評：理論估算約 280 倍，實測約 28 倍；中間差的十倍，原因我沒有再追。</div>
+<div class="ph"><div class="lab">或：自評（帶當時的猜測，文章也這樣寫）</div><button class="cp" type="button" data-t="p-a11b">複製</button></div>
+<div class="paste" id="p-a11b">自評：理論估算約 280 倍，實測約 28 倍。我當時的猜測是桶的大小很不平均、大桶拖住其他核心，但沒有量過，差的十倍我沒有再追。</div>
+<div class="why">為什麼：倍數統一成文章的 280／28（col-er-1、col-er-4、col-aca-4 都是這組）；「IO 效能、multiprocess」是你當時的解釋，文章沒有，改成平實的「沒有再追」；標題容易被讀成貶低別人，換成講做了什麼。內文（Bucketing、平行、Disjoint Set、數日→數小時）不動，數字寫法見 ④ 第 3 項。</div>
+</div></div>
+
+<div class="item" id="a12" data-k="a12" style="background:var(--bg)"><input type="checkbox"><div>
+<div class="it"><span class="n">12</span>專案成就「InfiniteScrollingTable」</div>
+<div class="where">第 5 頁，標題與挑戰／解法／成果／延伸研究</div>
+<div class="lab">現在這段（摘）</div>
+<div class="was">發現tkinter底層cpython對於記憶體的實作過度冗贅，因而自主設計 InfiniteScrollingTable 元件。……• 顯著降低記憶體使用量與 UI 建立成本</div>
+<div class="ph"><div class="lab">建議改成：標題</div><button class="cp" type="button" data-t="p-a12t">複製</button></div>
+<div class="paste" id="p-a12t">Infinity Treeview（虛擬捲動表格）</div>
+<div class="ph"><div class="lab">建議改成：內文</div><button class="cp" type="button" data-t="p-a12">複製</button></div>
+<div class="paste" id="p-a12"># 挑戰
+Tkinter 內建的 Treeview 每一列都建一個項目，資料量大時建表慢、記憶體高，捲動也會卡。
+# 解法
+改用虛擬捲動：畫面上看得到幾格就只建幾格，捲動時把新資料填進同一批格子，再加一層資料映射。
+# 成果
+• 一百萬列建表 0.04 秒（內建 Treeview 7.15 秒）
+• 支援動態上色與條件格式、即時更新與插入欄位、縮放與高頻重繪
+• 用在 ACA 桌面比對工具的資料檢視，之後抽成公開套件：https://github.com/ChouYangEn/Python-Infinity-Treeview
+# 延伸研究
+試過 Cython 與 .pyd 擴充模組，評估能再加速多少。</div>
+<div class="why">為什麼：作品已公開，名字對齊作品頁；「cpython 記憶體實作過度冗贅」是沒驗證的斷言，拿掉；「顯著降低」換成作品頁現有的數字（0.04 秒／7.15 秒，<code>data/lab-projects.json</code>，作品頁看得到）。</div>
+</div></div>
+
+<div class="item" id="a13" data-k="a13" style="background:var(--bg)"><input type="checkbox"><div>
+<div class="it"><span class="n">13</span>專案成就「&lt;以及更多&gt;」</div>
+<div class="where">第 5 頁</div>
+<div class="lab">現在這段（摘）</div>
+<div class="was">在台大期間，認真做事與紀錄，累積大量能力
+- 從技術推薦人員
+……
+**詳情會在面試時將用簡報完整呈現所有細節**</div>
+<div class="ph"><div class="lab">建議改成（或整張刪掉，內容已在工作經驗）</div><button class="cp" type="button" data-t="p-a13">複製</button></div>
+<div class="paste" id="p-a13">在台大負責研究資料系統的需求、架構、測試與交接，常用的做法：
+- 用 TDD 與逐格比對守住重構
+- 用 Strangler Pattern 分段替換舊系統（參考 Microsoft 的做法自學）
+- 先畫流程圖與 UML 再規劃程式
+- 平行運算、樹結構、效能優化、字串處理
+細節可以在面試時用簡報說明。</div>
+<div class="why">為什麼：「累積大量能力」是自評；「從技術推薦人員」意思不清；<code>**</code> 會原樣顯示。標題可改「其他工作方式」。</div>
+</div></div>
+
+<div class="item" id="a14" data-k="a14" style="background:var(--bg)"><input type="checkbox"><div>
+<div class="it"><span class="n">14</span>專案成就「其他更多專案」</div>
+<div class="where">第 5 頁</div>
+<div class="lab">現在這段</div>
+<div class="was">請參考個人官網專欄： https://chouyangen.github.io/column.html?theme=atlas</div>
+<div class="ph"><div class="lab">建議改成</div><button class="cp" type="button" data-t="p-a14">複製</button></div>
+<div class="paste" id="p-a14">請參考個人網站作品頁：https://chouyangen.github.io/gallery.html</div>
+<div class="why">為什麼：專欄頁現在只看得到 1 個系列 1 篇；作品頁是公開的。</div>
+</div></div>
+
+<h3>工作經驗、求職條件、附件</h3>
+
+<div class="item" id="a15" data-k="a15" style="background:var(--bg)"><input type="checkbox"><div>
+<div class="it"><span class="n">15</span>工作經驗 台大：職稱列欄位</div>
+<div class="where">第 6 頁「助理工程師｜管理4人以下｜月薪35,200元｜台北市大安區」</div>
+<div class="ph"><div class="lab">建議改成</div><button class="cp" type="button" data-t="p-a15">複製</button></div>
+<div class="paste" id="p-a15">職務名稱：研究助理（開發工程師）；管理人數：不填；薪資：不公開</div>
+<div class="why">為什麼：自傳與 1111 都寫「實驗室唯一的開發人員」，「管理 4 人」互相矛盾；月薪公開會變成議價起點。</div>
+</div></div>
+
+<div class="item" id="a16" data-k="a16" style="background:var(--bg)"><input type="checkbox"><div>
+<div class="it"><span class="n">16</span>工作經驗 台大：工作內容（1111 工作說明也貼這段）</div>
+<div class="where">104 第 6 頁 1–7 點與【學到的能力小覽】整段；1111 第 2 頁「工作說明」整段</div>
+<div class="lab">現在這段（104，摘要要拿掉的句子）</div>
+<div class="was">vibe coding以前有能力一年內手打超過60000+行中高階水準代碼……目前提出幾乎所有創意方案……也在後續實驗中取得多次重大突破……目前擔任PL帶領4人小團隊……透過這些尚未化架構……讓透過 claude code 的 vibe coding 成為我極致的產出力。曾經極致同時開發 5+ 專案，並行 114 個 subagent，值得一吹……got multiple salary raise and extra bonus [初始薪資公開、實體面試再細說詳情]</div>
+<div class="ph"><div class="lab">建議改成（104、1111 都貼這段）</div><button class="cp" type="button" data-t="p-ntu">複製</button></div>
+<div class="paste" id="p-ntu">我是實驗室唯一的開發人員，負責研究用資料系統的需求分析、架構設計、開發、測試與交接。程式大量由 AI coding agent 協作完成，架構、取捨與驗收由我負責。
+
+【研究資料平台】實驗室的報表原本是一組靠人工接力執行的腳本。我用 Python／FastAPI 把它改成工作流平台：中途失敗可以從斷點續跑，需要人工處理的步驟也排進流程裡；每次改程式，系統都會自動和「標準答案」逐格比對，確認數字沒有跑掉。目前已接上 18 條報表流程。
+
+【讓同事接進平台】做了一套開發套件（SDK）和本機檢查工具，同事在自己電腦上驗證過，就能把自己的分析程式接進平台；新版上線前要先通過檢查，沒過會退回舊版。已為 2 位同事的 4 個 repo 開出 18 個接入 PR，內容都已併入對方的主線。
+
+【接手舊系統】接手一套約 16.5 萬行、幾乎沒有測試的舊 .NET 計量分析系統。先盤點出 42 個分析功能、救回沒進版控的原始碼，再做出能產生「標準答案」的工具與跨語言比對框架，讓新舊兩邊可以逐格比對；第一批試搬的 4 個指標，10 年的結果完全一致。整體遷移仍在進行。
+
+【機構名稱比對】研究資料裡同一個機構常有很多種寫法。我把比對邏輯整理成共用函式庫（25 種比對策略、637 項測試），讓不同工具對同一組名字給出同一個答案，也修掉「兩邊都空白也算完全相符」的誤判。大型資料比對重新設計索引與平行處理後，從數天縮短到數小時。
+
+【用 AI 協作開發】讓多個 AI coding agent 在各自的分支同時重構，合併只由我做，每個重要取捨都寫成架構決策紀錄（ADR）。會審查並退回 AI 寫出的不安全程式，也修掉永遠不會失敗的假測試。
+
+【其他】5 個開發日做出實驗室任務管理網站（含權限與備份）並上線；重新設計實驗室伺服器的服務架構並寫好 20 章交接文件（實際重架仍在進行）；寫了一個虛擬捲動表格元件，之後抽成公開套件 Infinity Treeview。
+
+個人網站：https://chouyangen.github.io/</div>
+<div class="why">為什麼：104 舊文與自傳、1111 互相矛盾（帶 4 人 vs 唯一開發者），且有「極致」「值得一吹」「多次重大突破」等口吻；換成 1111 已貼的版本，兩邊一致。和 1111 現版相比只改兩處：「完成接入，新舊報表比對一致後才切換」改成文章寫的「18 個 PR 都已併入對方主線」（col-dp-3；文章沒寫「切換」），延伸閱讀四條連結改成只留首頁。</div>
+</div></div>
+
+<div class="item y" id="a17" data-k="a17" style="background:var(--bg)"><input type="checkbox"><div>
+<div class="it"><span class="n">17</span>求職條件「工作內容」第 5 點</div>
+<div class="where">第 7 頁</div>
+<div class="lab">現在這段</div>
+<div class="was">5. 量化金融、AI模型訓練(非調參數)、AL-Agent架構研究、自動化，都是最喜歡領域。</div>
+<div class="ph"><div class="lab">建議改成</div><button class="cp" type="button" data-t="p-a17">複製</button></div>
+<div class="paste" id="p-a17">5. 有興趣的領域：量化金融、AI 模型訓練（不只是調參數）、AI Agent 架構研究、自動化。</div>
+<div class="why">為什麼：錯字 AL-Agent。小改。</div>
+</div></div>
+
+<div class="item" id="a18" data-k="a18" style="background:var(--bg)"><input type="checkbox"><div>
+<div class="it"><span class="n">18</span>附件</div>
+<div class="where">第 7 頁三張卡</div>
+<div class="lab">現在這段</div>
+<div class="was">chouyangen.github.io/（個人網站）
+chouyangen.github.io/column.html（專欄目錄）
+chouyangen.github.io/column.html#quant-validation（量化驗證專欄）</div>
+<div class="ph"><div class="lab">建議改成（留第一張，第二張換掉，第三張刪）</div><button class="cp" type="button" data-t="p-a18">複製</button></div>
+<div class="paste" id="p-a18">https://chouyangen.github.io/　個人網站
+https://chouyangen.github.io/gallery.html　作品集</div>
+<div class="why">為什麼：專欄目錄只看得到 1 篇；<code>#quant-validation</code> 是已暫緩的舊系列，新系列 quant-two-roads 公開後再加回（見 ⑤）。</div>
+</div></div>
+
+</div>
+</section>
+
+<section class="band" id="r1111">
+<div class="wrap">
+<h2>② 1111</h2>
+
+<div class="item" id="b1" data-k="b1"><input type="checkbox"><div>
+<div class="it"><span class="n">1</span>工作經歷 台大：工作說明</div>
+<div class="where">第 2 頁「工作說明」整段</div>
+<div class="lab">現在這段（只引要改的句子）</div>
+<div class="was">已為 2 位同事的 4 個專案完成接入，新舊報表用相同參數比對一致後才切換。
+……延伸閱讀：研究資料平台 …column.html#research-data-platform ／舊系統現代化 …#legacy-modernization ／機構名稱比對 …#entity-resolution ／伺服器重架 …post.html?id=lab-server-rebuild</div>
+<div class="ph"><div class="lab">建議改成：貼 104 第 16 處那一段（同一份文字）</div><button class="cp" type="button" data-t="p-ntu">複製</button></div>
+<div class="why">為什麼：「切換」文章沒有寫，改成文章的「18 個 PR 都已併入對方主線」；四條延伸閱讀連結都在審核中，換成首頁。</div>
+</div></div>
+
+<div class="item" id="b2" data-k="b2"><input type="checkbox"><div>
+<div class="it"><span class="n">2</span>工作經歷 台大：職務類別、管理人數</div>
+<div class="where">第 1–2 頁</div>
+<div class="lab">現在這段</div>
+<div class="was">管理人數：10 人以內
+職務類別：軟體工程師 1年／智慧製程工程師 6個月</div>
+<div class="ph"><div class="lab">建議改成</div><button class="cp" type="button" data-t="p-b2">複製</button></div>
+<div class="paste" id="p-b2">管理人數：不填（或「無」）
+職務類別：軟體工程師（刪掉「智慧製程工程師 6個月」）</div>
+<div class="why">為什麼：工作說明第一句是「實驗室唯一的開發人員」；智慧製程工程師和這份工作無關。</div>
+</div></div>
+
+<div class="item" id="b3" data-k="b3"><input type="checkbox"><div>
+<div class="it"><span class="n">3</span>自傳 開場</div>
+<div class="where">第 3 頁自傳第一段</div>
+<div class="ph"><div class="lab">建議改成：與 104 第 1 處同一段</div><button class="cp" type="button" data-t="p-a1">複製</button></div>
+<div class="why">為什麼：同 104 第 1 處。</div>
+</div></div>
+
+<div class="item" id="b4" data-k="b4"><input type="checkbox"><div>
+<div class="it"><span class="n">4</span>自傳【台大：從舊系統到平台】第二段</div>
+<div class="where">第 3 頁</div>
+<div class="ph"><div class="lab">建議改成：與 104 第 2 處同一段</div><button class="cp" type="button" data-t="p-a2">複製</button></div>
+<div class="why">為什麼：同 104 第 2 處（16 種、不寫篇數、拿掉專欄連結）。</div>
+</div></div>
+
+<div class="item" id="b5" data-k="b5"><input type="checkbox"><div>
+<div class="it"><span class="n">5</span>自傳【怎麼和 AI 一起做事】</div>
+<div class="where">第 3 頁</div>
+<div class="ph"><div class="lab">建議改成：與 104 第 3 處同一段</div><button class="cp" type="button" data-t="p-a3">複製</button></div>
+<div class="why">為什麼：同 104 第 3 處。</div>
+</div></div>
+
+<div class="item" id="b6" data-k="b6"><input type="checkbox"><div>
+<div class="it"><span class="n">6</span>自傳【個人系統】</div>
+<div class="where">第 4 頁，三段</div>
+<div class="lab">現在這段（只引要改的句子）</div>
+<div class="was">安全靠結構而非提示詞……用模擬證明字串規則擋不住 37 種危險指令中的 28 種……量測後把「真的需要人決策」的場次釐清為 11%……107 個策略變體只有 1 個過關……全部作品：https://chouyangen.github.io/gallery.html</div>
+<div class="ph"><div class="lab">建議改成（整段，含標題）</div><button class="cp" type="button" data-t="p-b6">複製</button></div>
+<div class="paste" id="p-b6">【個人系統】
+
+SYNOX：可自架的個人 AI Agent 平台（3 個 repo、1,273 筆提交、64 份架構決策紀錄）。安全靠程式結構、不只靠提示詞：單一授權函式、一次性人工核准卡、工具安裝五關與 Ed25519 簽章發佈，並用規則式證據閘門攔下模型「沒做卻說做了」的回覆。
+
+Claude Code 任務編排平台：讓無人值守的 coding agent 在隔離的 worktree 裡一步步做到只差人工 push，約四週實跑 107 場；模擬後發現字串規則擋不住 37 種危險指令中的 28 種，改成 fail-closed 的工具呼叫攔截器；量測後，真正需要人做決定的場次約 11%。
+
+其他：自架服務控制平面（零信任門口、Ed25519 短效身分、1,091 個測試函式）、開源注音輸入法（Lattice＋Viterbi 整句重解，手滑救回率 0→86%）、虛擬捲動表格 Infinity Treeview（100 萬列建表 0.04 秒）、量化回測驗證平台（七關驗證階梯，107 個策略變體只有 1 個走完，並追出一筆資料汙染造成的假陽性）。作品頁：https://chouyangen.github.io/gallery.html</div>
+<div class="why">為什麼：「證明」「釐清為」改成講量到什麼；「過關」改「走完」，文章寫的是「走完七關的只有 1 個」、裁決是「勉強活著」；「全部作品」改「作品頁」，因為任務編排平台、控制平面、量化平台三個不在作品頁。<b>數字一個都沒動</b>，但 SYNOX 三個數、37／28、1,091 在網站上找不到出處，見 ④ 第 13–15 項。量化這段只有通用統計（七關、107 個、1 個、假陽性），沒有策略規則、參數、標的、訊號或代號，符合對外紅線。</div>
+</div></div>
+
+</div>
+</section>
 
 <section class="band" id="links" style="background:var(--tile)">
 <div class="wrap">
-<h2>連結現況：履歷上的網址能不能點</h2>
-<p class="lede"><b>結論：本輪（第三次）履歷連結改指向第一波 10 篇精華文章，格式都對。</b>審核完成前這些連結對訪客都是空的（預期）：專欄頁只顯示已公開的集數，系列至少一集公開才出現，單篇網址在審過前顯示「沒有這篇文章」。要讓它們變綠，只剩一件事：你審過下面那 10 篇並推上 main（把該篇 <code>reviewed</code> 設成 <code>true</code>）。</p>
-<div class="how" style="background:var(--bg);max-width:none"><b>網站端我已經修了：</b>「AI 協作的工程方法」「接手一套不敢動的舊系統」兩個系列原本標成寫作區（<code>place: writing</code>），不在專欄頁，所以 <code>column.html#ai-engineering-method</code>、<code>column.html#legacy-modernization</code> 兩條連結打開什麼也展開不了。我把這個標記拿掉，搬回專欄頁（commit <code>361785c</code>，在分支 <code>claude/laughing-heisenberg-hmihyr</code>，<b>要合併回 main 才會在線上生效</b>）。測試 241 項全過、頁面檢查與靜態頁比對都過；我在本機以訪客開七條連結：頁面都載得進來、沒有主控台錯誤；以開發者身分（<code>?dev=1</code>）看到專欄頁有 10 個系列，兩個系列都在，所以兩個錨點與三個 <code>?open=</code> 參數都對得到系列，只是訪客要等審過才看得到內容。</div>
-<p class="note" style="margin-top:16px">下表是 2026-12-14 上午逐條核對的「舊七條」網址格式有效性（保留作紀錄）；本輪新連結見後面的「舊 → 新連結對照」與「第一波 10 篇」。</p><div class="tblw" style="background:var(--bg);margin:8px 0 22px"><table class="stack"><thead><tr><th>#</th><th>履歷上現在的連結</th><th>對應的項目</th><th>格式</th><th>訪客現在看到</th><th>要等哪一篇審過</th><th>狀態</th></tr></thead><tbody id="linkrows"></tbody></table></div>
-
-<h3 style="margin:26px 0 10px">要改履歷的地方（本輪，第三次）</h3>
-<div class="panel" style="background:var(--bg)"><p><b>要換的連結（位置 → 舊 → 新）：</b></p><ul>
-<li><b>104「專案成就」Infinity Treeview：</b><code>column.html#infinity-treeview</code> → <code>post.html?id=e2434d1</code>（只有 1 集公開，直連）。</li>
-<li><b>104「專案成就」新增 ①（舊 .NET 現代化）：</b><code>column.html#legacy-modernization</code> → <code>post.html?id=f61c075</code>。</li>
-<li><b>104「專案成就」新增 ③（Claude Code 任務編排平台）：</b><code>post.html?id=how-i-direct-coding-agents</code> → <code>post.html?id=c73e351</code>（同一篇，改用標準代號；舊的長 id 也還有效）。</li>
-<li><b>104「專案成就」新增 ⑥（量化回測驗證平台）：</b><code>column.html#quant-validation</code> → <code>post.html?id=31e6d32</code>。</li>
-<li><b>104「專案成就」新增 ④（自架服務控制平面）：</b>預設拿掉連結（原本連到暫緩公開的文章）；你可以改選整張拿掉，見「要你決定的事」。</li>
-<li><b>104「專案成就」研究資料平台、104／1111「自傳」：</b><code>column.html#research-data-platform</code> → <code>column.html?open=research-data-platform</code>（系列頁，公開 3 篇）。自傳的 AI 協作那一句同理：<code>#ai-engineering-method</code> → <code>?open=ai-engineering-method</code>。</li>
-<li><b>104「專長」卡 1／2／3：</b><code>#aca</code>、<code>#entity-resolution</code>、<code>#ai-engineering-method</code> 都改成 <code>?open=</code> 同名系列頁。</li>
-<li><b>104「工作經驗：台大」延伸閱讀：</b>原本 4 條縮成 2 條（研究資料平台、比對桌面工具＝ACA），都是 <code>?open=</code> 系列頁。</li>
-<li><b>104「附件」：</b>「量化驗證專欄」<code>column.html#quant-validation</code> → <code>column.html?open=quant-validation</code>；「專欄目錄」<code>column.html</code> 不變。</li>
-</ul><p class="note" style="margin-top:10px">每一張卡片裡的複製欄位都已經是新連結，直接複製貼上即可；上面這份只是讓你一眼看完。<code>?open=</code> 會單獨顯示該系列（頁面有「← 全部系列」可回去）。</p></div>
-
-<h3 style="margin:26px 0 10px">第一波 10 篇（會陸續設成公開；你審完才公開）</h3>
-<p>審過＝把那一篇 <code>data/posts.json</code> 的 <code>reviewed</code> 改成 <code>true</code> 並推上 main；系列至少一集公開，系列才出現在專欄頁（系列頁只顯示已公開的集數）。審完一篇，下表「公開狀態」與上面對應的黃色就會變綠（我會在重發這一頁時更新）。表底另列暫緩的一篇。</p>
-<div class="tblw" style="background:var(--bg);margin:0 0 18px"><table class="stack"><thead><tr><th>代號</th><th>文章 id（posts/ 底下的檔）</th><th>系列</th><th>履歷哪裡連到它／撐哪一句</th><th>公開狀態</th></tr></thead><tbody id="needrows"></tbody></table></div>
-<p class="note"><b>暫緩：a35d983 lab-server-rebuild</b>（伺服器重架）。正文寫了網路防護的細節與一個還沒補的弱點，公開前要先決定要不要改稿，所以不在第一波；履歷上它的連結本輪預設拿掉。之後建議再審（讓系列不是只有一集）：94d657b、3af22a6（研究資料平台）；4861eb6、450dd6c、d046807（AI 協作方法）；e07bcce、fbba5d0（舊系統）；341b193（ACA）；09278f6、53a1b7c、cb7d36b（機構名稱比對）；cdb9fba（Infinity Treeview）；75be181（量化）。第一波以外的連結（首頁、作品頁、<code>project.html?id=synox</code>、<code>project.html?id=shunda</code>、<code>gallery.html</code>）現在就有效，不用等。</p>
-
-<h3 style="margin:26px 0 10px">舊連結 → 新連結對照（本輪）</h3>
-<div class="tblw" style="background:var(--bg)"><table class="stack"><thead><tr><th>舊（上一版寫的）</th><th>新（本輪）</th><th>備註</th></tr></thead><tbody>
-<tr><td data-l="舊">column.html#research-data-platform（自傳、專案成就、台大延伸閱讀）</td><td data-l="新">column.html?open=research-data-platform</td><td data-l="備註">系列頁，公開 3 篇。主打順序：ef502d1 工作流引擎 → c2fb57d 閘門 → 703592d SDK</td></tr>
-<tr><td data-l="舊">column.html#ai-engineering-method（自傳、專長卡 3）</td><td data-l="新">column.html?open=ai-engineering-method</td><td data-l="備註">目前公開 1 篇（c73e351）；專案成就 ③ 才直連</td></tr>
-<tr><td data-l="舊">column.html#legacy-modernization（專案成就 ①、台大延伸閱讀）</td><td data-l="新">post.html?id=f61c075（專案成就 ①）</td><td data-l="備註">台大延伸閱讀本輪不再放這一條</td></tr>
-<tr><td data-l="舊">column.html#aca（專長卡 1、台大延伸閱讀）</td><td data-l="新">column.html?open=aca</td><td data-l="備註">系列頁，公開 2 篇（deb21d0、59e037c）；不加新連結</td></tr>
-<tr><td data-l="舊">column.html#entity-resolution（專長卡 2、台大延伸閱讀）</td><td data-l="新">column.html?open=entity-resolution（專長卡 2）</td><td data-l="備註">台大延伸閱讀本輪不放；想直連就用 post.html?id=d605ae2，見「要你決定的事」</td></tr>
-<tr><td data-l="舊">column.html#infinity-treeview（專案成就）</td><td data-l="新">post.html?id=e2434d1</td><td data-l="備註">只有 1 集公開，直連</td></tr>
-<tr><td data-l="舊">column.html#quant-validation（專案成就 ⑥、附件）</td><td data-l="新">專案成就 ⑥：post.html?id=31e6d32；附件：column.html?open=quant-validation</td><td data-l="備註">只有 1 集公開；附件保留系列頁</td></tr>
-<tr><td data-l="舊">column.html（附件「專欄目錄」）</td><td data-l="新">不變</td><td data-l="備註">第一波公開前仍是空頁；公開後才有內容</td></tr>
-<tr><td data-l="舊">post.html?id=how-i-direct-coding-agents（專案成就 ③）</td><td data-l="新">post.html?id=c73e351</td><td data-l="備註">同一篇，標準代號；兩種寫法都有效</td></tr>
-<tr><td data-l="舊">post.html?id=lab-server-rebuild（專案成就 ④）</td><td data-l="新">預設拿掉連結</td><td data-l="備註">該篇（a35d983）暫緩；三個選項見「要你決定的事」</td></tr>
-<tr><td data-l="舊">/、gallery.html、project.html?id=synox、project.html?id=shunda</td><td data-l="新">不變（現在就有效）</td><td data-l="備註">—</td></tr>
+<h2>③ 連結處理表</h2>
+<p class="lede">兩份履歷上每一條 <code>chouyangen.github.io</code> 連結，以訪客身分（不加 <code>?dev=1</code>）點下去的結果。公開與否看 <code>data/posts.json</code> 的 <code>reviewed</code>：只有寫 <code>true</code> 才公開。本分支專欄文章只有 <code>col-dp-1-workflow</code>（ef502d1）是 <code>true</code>。</p>
+<div class="tblw" style="background:var(--bg)"><table class="stack"><thead><tr><th>連結</th><th>在哪裡</th><th>分類</th><th>點下去</th><th>處理</th></tr></thead><tbody>
+<tr><td data-l="連結"><code>chouyangen.github.io/</code></td><td data-l="在哪裡">兩份自傳、104 附件、1111 附件</td><td data-l="分類"><span class="tag g">現在就能點</span></td><td data-l="點下去">首頁</td><td data-l="處理">保留</td></tr>
+<tr><td data-l="連結"><code>gallery.html</code></td><td data-l="在哪裡">104 英文自傳、1111【個人系統】</td><td data-l="分類"><span class="tag g">現在就能點</span></td><td data-l="點下去">作品頁（公開，31 件作品）</td><td data-l="處理">保留</td></tr>
+<tr><td data-l="連結"><code>gallery.html?theme=atlas&amp;category=product</code></td><td data-l="在哪裡">104 專長 Agentflow</td><td data-l="分類"><span class="tag g">現在就能點</span></td><td data-l="點下去">作品頁產品類（SYNOX、順打）</td><td data-l="處理">保留</td></tr>
+<tr><td data-l="連結"><code>column.html#research-data-platform</code></td><td data-l="在哪裡">兩份自傳【台大】、1111 延伸閱讀</td><td data-l="分類"><span class="tag y">能點但只有 1 篇</span></td><td data-l="點下去">系列只看得到第 1 篇（ef502d1）</td><td data-l="處理">依決定拿掉（104 第 2 處、1111 第 1、4 處）</td></tr>
+<tr><td data-l="連結"><code>column.html</code>、<code>column.html?theme=atlas</code></td><td data-l="在哪裡">104 附件「專欄目錄」、104「其他更多專案」</td><td data-l="分類"><span class="tag y">能點但只有 1 篇</span></td><td data-l="點下去">專欄頁只有 1 個系列 1 篇</td><td data-l="處理">拿掉（104 第 14、18 處）</td></tr>
+<tr><td data-l="連結"><code>column.html#ai-engineering-method</code></td><td data-l="在哪裡">兩份自傳【AI】、104 Agentflow</td><td data-l="分類"><span class="tag r">審核中</span></td><td data-l="點下去">本分支 8 篇全部未審，顯示「這個系列還在努力審稿中」。註：main 上 c73e351 已公開，但那邊系列放在寫作頁、錨點落空</td><td data-l="處理">拿掉（104 第 3、10 處）</td></tr>
+<tr><td data-l="連結"><code>column.html#entity-resolution</code></td><td data-l="在哪裡">104 專長「資料工程」、1111 延伸閱讀</td><td data-l="分類"><span class="tag r">審核中</span></td><td data-l="點下去">審稿中提示</td><td data-l="處理">拿掉（104 第 8 處、1111 第 1 處）</td></tr>
+<tr><td data-l="連結"><code>column.html#aca</code>（4 次）</td><td data-l="在哪裡">104 專長「系統架構」第 2–5 點</td><td data-l="分類"><span class="tag r">審核中</span></td><td data-l="點下去">審稿中提示</td><td data-l="處理">拿掉（104 第 9 處）</td></tr>
+<tr><td data-l="連結"><code>column.html#legacy-modernization</code></td><td data-l="在哪裡">1111 延伸閱讀</td><td data-l="分類"><span class="tag r">審核中</span></td><td data-l="點下去">審稿中提示</td><td data-l="處理">拿掉（1111 第 1 處）</td></tr>
+<tr><td data-l="連結"><code>post.html?id=lab-server-rebuild</code></td><td data-l="在哪裡">1111 延伸閱讀「伺服器重架」</td><td data-l="分類"><span class="tag r">審核中</span></td><td data-l="點下去">「這篇還在努力審稿中」</td><td data-l="處理">拿掉（1111 第 1 處）</td></tr>
+<tr><td data-l="連結"><code>column.html#quant-validation</code></td><td data-l="在哪裡">104 附件「量化驗證專欄」</td><td data-l="分類"><span class="tag r">審核中（舊系列暫緩）</span></td><td data-l="點下去">審稿中提示</td><td data-l="處理">拿掉（104 第 18 處），新系列公開後換成 <code>?open=quant-two-roads</code></td></tr>
+<tr><td data-l="連結"><code>column.html#ai-engineeringmethod</code></td><td data-l="在哪裡">104 PDF 第 2 頁（換行處少了連字號）</td><td data-l="分類"><span class="tag r">寫錯或換行斷字</span></td><td data-l="點下去">若原文真的少「-」，找不到系列</td><td data-l="處理">整條拿掉，不用另查</td></tr>
+<tr><td data-l="連結"><code>#researchdata-platform</code>、<code>#lega cy-modernization</code>、<code>#entity-resolution</code> 斷行</td><td data-l="在哪裡">1111 PDF 第 2 頁延伸閱讀</td><td data-l="分類"><span class="tag y">PDF 換行斷字</span></td><td data-l="點下去">網頁上的原文應正常</td><td data-l="處理">整段換掉後消失</td></tr>
 </tbody></table></div>
-<p class="note" style="margin-top:10px"><code>?open=&lt;系列&gt;</code>（例如 <code>column.html?open=aca</code>）現在會單獨顯示那個系列、隱藏全部系列清單（專注模式，頁面上有「← 全部系列」可回去）；<code>#&lt;系列&gt;</code> 錨點則仍是在全部系列中捲動到該系列。寫作區的系列兩個都沒用。</p>
+<p class="note">非本站連結：<code>github.com/ChouYangEn</code>（兩份）、<code>Python-Infinity-Treeview</code>（新加，104 第 12 處）保留；104 舊工作經驗裡的 <code>MegaStringComparingToolKit</code> 與 <code>ntu_easy_llm.git</code> 隨第 16 處整段換掉而消失（後者作品頁已標「原 ntu_easy_llm」，repo 改名為 isd_easy_llm_apikey，舊網址靠 GitHub 轉址）。</p>
 </div>
 </section>
 
-<section class="band" id="r104">
+<section class="band" id="numbers">
 <div class="wrap">
-<h2>104：照 PDF 由上往下改</h2>
-<div class="how">104 的履歷編輯頁每個區塊右上都有編輯（鉛筆）按鈕，區塊名稱和 PDF 上的標題一樣。卡片順序就是 PDF 的順序。</div>
-<div id="list104"></div>
-</div>
-</section>
-
-<section class="band" id="r1111" style="background:var(--tile)">
-<div class="wrap">
-<h2>1111：照 PDF 由上往下改</h2>
-<div class="how" style="background:var(--bg)">1111 的 PDF 沒有「專案成就」區，所以作品只能靠自傳和技能欄帶出來；1111 版自傳比 104 版多一段【個人系統】。卡片照 PDF 由上往下排；兩個硬傷剛好在前面：第 1 張「待業中」，和工作經歷裡完全沒有台大這份工作。</div>
-<div id="list1111"></div>
-</div>
-</section>
-
-<section class="band" id="decide">
-<div class="wrap">
-<h2>要你決定的事</h2>
-<p class="lede">我先照下面的預設寫進卡片，你不同意就改那一欄。</p>
-<div class="tblw"><table class="stack"><thead><tr><th>項目</th><th>我先怎麼寫</th><th>為什麼要你確認</th></tr></thead><tbody>
-<tr><td><b>【本輪新增 1】</b>專案成就 ④「自架服務控制平面」的連結怎麼處理</td><td>我先選 (b)：保留這張卡的文字說明與圖，<b>拿掉連結</b>（卡片裡「④ 連結」那一欄已經拿掉）。</td><td>原本連到「伺服器重架」那一篇（a35d983），但那篇暫緩公開：正文寫了網路防護的細節與一個還沒補的弱點，要先決定要不要改稿。三個選項：<br>(a) 整張 ④ 卡拿掉（<b>建議</b>：控制平面的內容已在「工作經驗：台大」帶到，少一張也不缺）。<br>(b) 保留卡片、不放連結（目前預設）。<br>(c) 等伺服器重架改稿公開後再放 <code>post.html?id=a35d983</code>。<br>選 (a) 就不要建 ④ 那張；選 (c) 告訴我，我再把連結補回。</td></tr>
-<tr><td><b>【本輪新增 2】</b>專案成就 ③「Claude Code 任務編排平台」的數字</td><td>先照現在寫：107 場、37 種危險指令繞過 28 種、真正需要人決策只有 11%。</td><td>它連到的是 c73e351（我怎麼指揮 coding agent），正文只講方法，沒有這些數字，所以點進去的人驗不到。三選一：(1) 在文章補上這些數字與出處；(2) 履歷改成只寫文章裡有的內容；(3) 接受文章只撐「方法」，數字留到面試說明（目前預設）。</td></tr>
-<tr><td><b>【本輪新增 3】</b>研究資料平台說明與 703592d 的現況是否一致</td><td>先不動。</td><td>專案成就卡的說明（t-p1）寫的是「為 2 位同事的 4 個專案開出 18 個接入 PR」，和文章一致。但同一份履歷「工作經驗：台大」的【讓同事接進平台】（104 與 1111 都有）寫「已為 2 位同事的 4 個專案完成接入，新舊報表比對一致後才切換」；而 703592d 的正文寫的是：同事 repo 版的工作流以副本跟原版並存、<b>還沒有切換</b>，18 筆 PR 在文件寫成時<b>還沒合</b>。請確認事實：若還沒切換，建議把履歷改成「開出 18 個接入 PR（何時合由對方決定），同事 repo 版的工作流副本與原版並存、尚未切換」；若已經合併、切換了，請先更新文章。另外，履歷寫「官網專欄 4 篇逐一拆解」，第一波公開的研究資料平台只有 3 篇，數字也要對上。</td></tr>
-<tr><td><b>【本輪新增 4】</b>「工作經驗：台大」延伸閱讀的連結怎麼排</td><td>縮成 2 條：研究資料平台、比對桌面工具（ACA），都用 <code>?open=</code> 系列頁。</td><td>規則是同一處不超過 2 條專欄連結，原本有 4 條。機構名稱比對（d605ae2）仍留在專長卡 2（系列頁；我判斷專長卡放系列頁比直連單篇自然），舊系統現代化在專案成就 ①（直連 f61c075）。如果你更想讓「機構名稱比對」直連，把 ACA 那條換成 <code>post.html?id=d605ae2</code> 即可。</td></tr>
-<tr><td>GitHub 連結</td><td>github.com/ChouYangEn</td><td>104 現在寫的是 ChouYangEn0401；官網和公開作品（SYNOX、順打、Infinity Treeview）都在 ChouYangEn。如果 0401 才是你想給人看的，就留 0401。</td></tr>
-<tr><td>可上班日</td><td>兩邊都填 2027/04/02</td><td>沿用你 104 的日期，1111 從「錄取後三個月」改成同一天；自傳最後一句寫「2027/3 完成交接」，日期變了要一起改。</td></tr>
-<tr><td>希望待遇</td><td>月薪 60,000 元以上</td><td>104 現在填 45,000，會被當成議價起點。投遞前用 104 薪資情報查一次同職類、1–3 年的區間再定。</td></tr>
-<tr><td>希望地點「美加地區」</td><td>保留</td><td>只有真的打算投美加或遠端美加職缺才留；台灣 HR 看到可能以為你準備出國。</td></tr>
-<tr><td>1111「可接受派遣」</td><td>建議取消勾選</td><td>勾著會收到很多派遣職缺推薦；你要的是正職的後端／平台工作。</td></tr>
-<tr><td>英文程度</td><td>聽說讀寫改成「中上」</td><td>TOEIC 825 寫「精通」，面試若臨時換英文會被當場驗。</td></tr>
-<tr><td>舊的 Docs 履歷指南</td><td>不動</td><td>這一頁已經包含那份文件要貼的全部文字，刪不刪由你決定。</td></tr>
+<h2>④ 需你確認的數字（17 項）</h2>
+<p class="lede">建議文字裡，<b>只有文章寫得出來的數字才改</b>（15→16、59→65、二十多個→11、200／20 幾→280／28）；其他找不到出處或寫法不同的，原樣留著，列在這裡等你決定。最重要的是前 3 項。</p>
+<div class="tblw"><table class="stack"><thead><tr><th>#</th><th>履歷寫</th><th>在哪</th><th>出處（repo）</th><th>要你決定</th></tr></thead><tbody>
+<tr><td data-l="#">1</td><td data-l="履歷寫">交接時間：中文「2027/2 完成交接」、英文「hands over in March 2027」</td><td data-l="在哪">兩份中文自傳末段、104 英文自傳</td><td data-l="出處">無（不是文章的事）；可上班日兩份都是 2027/04/02</td><td data-l="要你決定">統一成哪個月。若是 3 月，中文改「2027/3 完成交接」</td></tr>
+<tr><td data-l="#">2</td><td data-l="履歷寫">總年資：104「1~2年」、1111「2~3年」</td><td data-l="在哪">104 第 1、5 頁；1111 第 1 頁</td><td data-l="出處">2024/7–12 加 2025/4 起約 26 個月，應是 2~3 年</td><td data-l="要你決定">104 是系統依日期算的，請查台大那筆起訖日期</td></tr>
+<tr><td data-l="#">3</td><td data-l="履歷寫">大型比對「由數日縮短至數小時」</td><td data-l="在哪">兩份自傳、104 專長「資料工程」第 5 點、104 專案成就、1111 工作說明</td><td data-l="出處">col-er-4（53a1b7c）：「單執行緒都不是幾天內能跑完」「兩年的專利資料在一天內跑完」；col-er-1（d605ae2）同。文章沒有「數小時」</td><td data-l="要你決定">留「數日→數小時」（你有別的依據），或改成文章的「原本幾天跑不完，改完一天內跑完」</td></tr>
+<tr><td data-l="#">4</td><td data-l="履歷寫">「原本 C# 需要數天的比對」</td><td data-l="在哪">104 專長「資料工程」第 5 點</td><td data-l="出處">文章沒寫原本那一版是 C#</td><td data-l="要你決定">建議文字已拿掉「C#」；若確定是 C# 可加回</td></tr>
+<tr><td data-l="#">5</td><td data-l="履歷寫">59 份 ADR</td><td data-l="在哪">兩份自傳【AI】</td><td data-l="出處">col-dp-4（94d657b）：「決策紀錄 65 份」</td><td data-l="要你決定">建議文字已改 65；若 59 是你另一個時點的數，可改回並告訴寫文章的人</td></tr>
+<tr><td data-l="#">6</td><td data-l="履歷寫">「二十多個工作包」</td><td data-l="在哪">同上</td><td data-l="出處">col-dp-4：「那一輪共 11 份」</td><td data-l="要你決定">建議文字已改 11</td></tr>
+<tr><td data-l="#">7</td><td data-l="履歷寫">「12 天過 6 道關卡」的 12 天</td><td data-l="在哪">同上</td><td data-l="出處">col-dp-4 有 4 條施工線、關卡 G1–G6，沒有 12 天</td><td data-l="要你決定">保留（文章要補一句）或刪掉「12 天」</td></tr>
+<tr><td data-l="#">8</td><td data-l="履歷寫">1,634 筆提交、約 97%</td><td data-l="在哪">同上</td><td data-l="出處">col-dp-4：12 月初 1,634；到 2026-12-11 是 1,775，比例都約 97%</td><td data-l="要你決定">兩個都有出處；要不要換成較新的 1,775</td></tr>
+<tr><td data-l="#">9</td><td data-l="履歷寫">舊系統「2019 年起累積」</td><td data-l="在哪">兩份自傳【台大】第一段</td><td data-l="出處">col-lm-1（f61c075）只寫「最老的一塊是 2007」，沒有 2019</td><td data-l="要你決定">確認年份</td></tr>
+<tr><td data-l="#">10</td><td data-l="履歷寫">14 筆 AI commit「all of those came after June 2026」</td><td data-l="在哪">104 英文自傳</td><td data-l="出處">col-er-2（09278f6）有 1,078／14，沒寫時間</td><td data-l="要你決定">確認，或刪掉後半句</td></tr>
+<tr><td data-l="#">11</td><td data-l="履歷寫">任務管理網站「162 API endpoints」「5 個開發日」</td><td data-l="在哪">104 英文自傳；1111 工作說明（5 個開發日）</td><td data-l="出處">repo 裡都沒有</td><td data-l="要你決定">保留（之後補作品卡或短文），或刪 162 只留「5 個開發日上線」</td></tr>
+<tr><td data-l="#">12</td><td data-l="履歷寫">6 個（可公開的）個人系統</td><td data-l="在哪">兩份自傳開場</td><td data-l="出處">作品頁有 SYNOX、順打、Infinity Treeview；任務編排平台、控制平面、量化平台不在作品頁</td><td data-l="要你決定">建議文字已拿掉「可公開」、保留 6；之後作品頁要不要補三張卡</td></tr>
+<tr><td data-l="#">13</td><td data-l="履歷寫">SYNOX「3 個 repo、1,273 筆提交、64 份 ADR」</td><td data-l="在哪">1111【個人系統】</td><td data-l="出處">repo 裡沒有；作品頁只寫「核心主線約 93% commit 帶 AI 標記」</td><td data-l="要你決定">保留（作品頁補數字）或刪</td></tr>
+<tr><td data-l="#">14</td><td data-l="履歷寫">「37 種危險指令中的 28 種」擋不住</td><td data-l="在哪">1111【個人系統】</td><td data-l="出處">repo 全文找不到（col-ai-4、col-ai-5、gates-over-agent-count 都沒有）</td><td data-l="要你決定">給出處讓文章補上，或刪這半句</td></tr>
+<tr><td data-l="#">15</td><td data-l="履歷寫">控制平面「1,091 個測試函式」</td><td data-l="在哪">1111【個人系統】</td><td data-l="出處">repo 裡沒有</td><td data-l="要你決定">保留或刪</td></tr>
+<tr><td data-l="#">16</td><td data-l="履歷寫">「第一批 4 個指標，10 年的結果完全一致」</td><td data-l="在哪">1111 工作說明、104 英文自傳</td><td data-l="出處">col-lm-2（e07bcce）：「只打通了第一條切片：4 個指標乘 10 年，一共 40 格」，綠燈的定義是逐格一致</td><td data-l="要你決定">大致吻合，確認「完全一致」這個說法即可</td></tr>
+<tr><td data-l="#">17</td><td data-l="履歷寫">兩個「107」</td><td data-l="在哪">1111【個人系統】</td><td data-l="出處">都有出處、不是誤植：任務編排「107 場」＝col-ai-4（f8dbfe8，11 月初量測，9 場需人決定約 11%）；量化「107 個策略變體、走完 1 個」＝col-qv-1（31e6d32），新系列 qtr-4（afd4e2a）也引用</td><td data-l="要你決定">不用改；只是同一段出現兩次 107 容易被以為打錯，介意的話可把其中一個寫成「一百多」</td></tr>
 </tbody></table></div>
+<p class="note">已對上、不用處理的數字：18 條流程（col-dp-1，另有 421 個節點，履歷沒用）、16 種檢查器（col-dp-2）、27 套件 32 案例（col-dp-4）、18 個 PR 與 2 位同事 4 個 repo（col-dp-3）、16.5 萬行／165,000 行、42 個分析、近 30 個專案（col-lm-1）、25 種策略與 637 項測試（作品頁、col-er-3）、280／28 倍（col-er-1、col-er-4、col-aca-4）、10,000 筆以上判定（col-er-2：10,158）、1,078／14（col-er-2）、20 段階梯（col-er-2）、20 章交接書（lab-server-rebuild）、0→86%、100 萬列 0.04 秒（作品頁）。除作品頁與 ef502d1 外，這些出處目前訪客都看不到。已拿掉、不用再確認：114 個 agent／5+ 專案（隨 104 第 10、16 處消失）、6 萬行、20 萬行（隨第 16 處消失）。</p>
 </div>
 </section>
 
-<section class="band" id="advice" style="background:var(--tile)">
+<section class="band" id="addback" style="background:var(--tile)">
 <div class="wrap">
-<h2>讀完全部內容後的求職建議</h2>
-<p class="lede">你最強的證據集中在三塊：把不敢動的舊系統變成可驗證的遷移、從零做資料平台與 SDK、把 AI agent 管成有閘門的工程流程。最弱的是模型訓練（停在大學）和實盤交易（你自己的驗證結論是沒有一個策略確定贏過買進持有）。所以「AI 工程師」要挑應用／平台型，量化要挑基礎設施型。</p>
-<div class="tblw" style="background:var(--bg);margin:18px 0 22px"><table class="stack"><thead><tr><th>順序</th><th>職稱</th><th>適配</th><th>為什麼</th><th>主打的證據</th><th>要補或注意</th></tr></thead><tbody id="roles"></tbody></table></div>
-<div class="grid2">
-<div class="panel" style="background:var(--bg)"><h3 style="margin-bottom:10px">第一波怎麼投</h3><ol>
-<li>後端／平台工程師與 AI 應用工程師各投 10 家，資料工程師、舊系統現代化各 5 家；Developer Productivity 與量化基礎設施遇到就投。</li>
-<li>兩週後看哪一類回覆多，就把自傳第一句的職稱改成那一類，104 的「希望職稱」第一個也換過去。</li>
-<li>職缺寫「AI 工程師」但內容是訓練模型、調參的，不投；寫「量化交易員」「策略研究員」的，不投。</li>
-<li>大廠與外商的後端職缺多半有白板題，投之前花兩週練 LeetCode 中等題。</li>
-</ol></div>
-<div class="panel" style="background:var(--bg)"><h3 style="margin-bottom:10px">面試一定會被問的五題</h3><ol>
-<li><b>「97% 的 commit 有 AI 署名，那你做什麼？」</b>架構、不變量、閘門、驗收。準備三個你推翻 AI 的例子：退回唯讀檢查可被繞過的模組、修掉永遠不會失敗的測試、把小模型判斷改回規則式。</li>
-<li><b>「這些數字誰驗過？」</b>測試數是靜態計數，不是通過數。投遞前在原機重跑主要專案的測試，把通過數記下來。</li>
-<li><b>「有人在用嗎？」</b>平台與任務網站在實驗室內部上線、2 位同事 4 個專案接入；個人專案是 alpha，沒有使用者規模。不要說「企業級」「零漏洞」。</li>
-<li><b>「為什麼不用 Airflow？」</b>資料平台的面試必問，準備一段「單機部署、人工步驟也是節點」的取捨說明。</li>
-<li><b>「一天 57 個 commit？」</b>那是 AI 協作實作，你定需求與驗收；舉出自己做的設計決策。</li>
-</ol></div>
-</div>
-</div>
-</section>
-
-<section class="band" id="platform">
-<div class="wrap">
-<h2>兩個平台的寫法不一樣</h2>
-<div class="grid2">
-<div class="panel"><h3 style="margin-bottom:10px">104：讓 HR 搜得到，再讓他點進專案</h3><ul>
-<li>HR 用「希望職稱」「希望職類」搜人，這兩欄是曝光的開關。相近職稱多填幾個，但不要寫「不拘」，也不要跨太遠。</li>
-<li>工作內容條列、寫成果不寫過程，每點帶一個數字；經歷旁邊掛技能標籤。</li>
-<li>專案成就是圖文卡：每張放一張圖（架構圖或截圖），說清楚你的角色，最後一行放連結。</li>
-<li>專長的標籤寫具體技術，不寫形容詞。</li>
-</ul></div>
-<div class="panel"><h3 style="margin-bottom:10px">1111：欄位少，自傳要扛起作品</h3><ul>
-<li>沒有專案成就區，所以 1111 版自傳保留【個人系統】一段，並在開頭放官網連結。</li>
-<li>自傳分段加小標題，第一段就要有亮點；檢查錯字、口語（「XD」）與空窗期說明。</li>
-<li>技能證照欄空間小又容易被略過，重要專長在自傳裡再講一次。</li>
-<li>就業狀態、年資、可上班日這幾個欄位會被直接拿來篩選，先改。</li>
-</ul></div>
-</div>
-<p class="src" style="margin-top:16px">依據：<a href="https://blog.104.com.tw/104-resume-conferences">104 職場力〈破解 104 履歷演算法：8 個關鍵區〉</a>、<a href="https://blog.104.com.tw/resume_teach_2022/">104〈個人特色標籤與專案成果寫法〉</a>、<a href="https://blog.104.com.tw/?p=21436">104〈軟體工程師履歷 5 大地雷〉</a>、<a href="https://blog.104.com.tw/autobiography-writing-example-and-analysis">104〈自傳範例與字數〉</a>、<a href="https://www.1111.com.tw/QA/faq_answer?aq=23&amp;qno=658">1111 常見問題：填寫我的履歷</a>、<a href="https://www.1111.com.tw/1000w/fanshome/discussTopic.asp?cat=FANS&amp;id=212824">1111〈制式欄位中凸顯特色〉</a>。</p>
-</div>
-</section>
-
-<section class="band" id="att">
-<div class="wrap">
-<h2>舊附件看完的想法</h2>
-<p class="lede">四份檔案涵蓋 2024 到 2026/5。作品本身很有說服力：它們證明你在 AI 之前就一直在寫，正好撐起「本來就強、加了 AI 更強」。扣分的是包裝：一份封面寫著給特定公司，一份最後有範本廣告頁，台大那份自我評價太滿，截圖裡也有內部資料。</p>
-<div class="tblw"><table class="stack">
-<thead><tr><th>檔案</th><th>104 附件裡是哪張</th><th>建議</th><th>為什麼</th></tr></thead>
-<tbody>
-<tr><td data-l="檔案"><b>給「優式資本」的作品集</b><br>9 頁，個人量化工具</td><td data-l="104 附件">【量化交易作品集】</td><td data-l="建議"><span class="m 刪">刪</span><br>只投金融科技時，改附官網量化驗證專欄</td><td data-l="為什麼">封面寫著「給優式資本股份有限公司」，掛在 104 上每家公司都看得到，像是拿別家的投遞檔重用。內容是早期探索：DQN 在三檔測試集上 +39%、−33%、+11%，再加上「難道訓練泥巴？」「GPT 教我……」這類口吻。官網的量化驗證專欄（107 個變體只有 1 個走完七關，還追出一筆假陽性）成熟很多，直接用那個。</td></tr>
-<tr><td data-l="檔案"><b>學生時期 Python 專案作品總集</b><br>18 頁，2024/4</td><td data-l="104 附件">學生時期python專案作品總集</td><td data-l="建議"><span class="m 換">修了再留</span></td><td data-l="為什麼">這份最能證明「AI 之前我就一直在寫」：八個以上自用 GUI 工具與爬蟲、故障預測專題、ARIMA、GAN，還有 DRL 交易論文（期末 95 分）。要修三處：刪掉最後一頁「优品PPT」的簡體廣告頁；拿掉「www」這類口語；檔名改成「大學時期 Python 專案集（至 2024/4）」。</td></tr>
-<tr><td data-l="檔案"><b>台大簡歷作品集</b><br>15 頁，2025/4–2026/5</td><td data-l="104 附件">台大研究個人成果［僅實體面試時提供］，連結是 NONE</td><td data-l="建議"><span class="m 刪">從 104 拿掉</span><br>改成面試帶去的簡報</td><td data-l="為什麼">這份最有價值：每頁一個日期，從 250408 一路到 260525，剛好就是工作說明裡補上的 2025–2026/3，也看得出你一步步長大。但截圖裡有內部系統名稱、真實機構清單與地址資料，不能公開；自評的句子也太滿（見下）。104 上那張連結本來就是 NONE，留著只會讓人點了失望。</td></tr>
-<tr><td data-l="檔案"><b>獎狀資料夾</b><br>3 個檔</td><td data-l="104 附件">其他殊榮獎狀(略)</td><td data-l="建議"><span class="m 保留">可留，放最後</span></td><td data-l="為什麼">桃園新創之星銀獎、海大「增進社會服務及榮譽」獎狀都是正式證明。U-start 那張是典禮邀請卡，不是入選證明，建議從資料夾拿掉。投後端／平台職缺時，這張附件可有可無。</td></tr>
+<h2>⑤ 公開後可加回的連結</h2>
+<p class="lede">對應的文章在 studio 勾「已審」並推上 main 後，可以把連結加回原位。表裡的「門」是該系列訪客最先看到的那一篇；系列網址用 <code>?open=</code>（只顯示該系列）或 <code>#</code>（在全部系列中捲到它），兩種網站都支援。</p>
+<div class="tblw" style="background:var(--bg)"><table class="stack"><thead><tr><th>連結</th><th>要先公開的文章（代號）</th><th>加回哪裡</th></tr></thead><tbody>
+<tr><td data-l="連結"><code>column.html#research-data-platform</code></td><td data-l="文章">已公開：人做的步驟也是節點（ef502d1）。建議再公開：每個輸入埠一把鎖（c2fb57d）、平台、零相依 SDK，和兩位同事的四個 repo（703592d）、一個人加很多個 agent（94d657b）</td><td data-l="加回">兩份自傳【台大】段尾</td></tr>
+<tr><td data-l="連結"><code>post.html?id=how-i-direct-coding-agents</code> 或 <code>column.html#ai-engineering-method</code></td><td data-l="文章">我怎麼指揮 coding agent（c73e351）；系列另需定案放專欄頁或寫作頁</td><td data-l="加回">兩份自傳【AI】段尾、104 Agentflow 第 2 點</td></tr>
+<tr><td data-l="連結"><code>column.html#entity-resolution</code></td><td data-l="文章">同一所大學，幾十種寫法（d605ae2）；撐 280／28 的是 122 億對做不完（53a1b7c）</td><td data-l="加回">104 專長「資料工程」、1111 工作說明末</td></tr>
+<tr><td data-l="連結"><code>column.html#aca</code></td><td data-l="文章">ACA 是什麼（deb21d0）、規則是一棵樹（59e037c）</td><td data-l="加回">104 專長「系統架構」段尾 1 條就好（不要 4 條）</td></tr>
+<tr><td data-l="連結"><code>column.html#legacy-modernization</code></td><td data-l="文章">十年的舊系統，一年做不完（f61c075）、換掉舊系統的時候，報表不能壞（e07bcce）</td><td data-l="加回">1111 工作說明末、104 專長「系統架構」第 5 點</td></tr>
+<tr><td data-l="連結"><code>post.html?id=lab-server-rebuild</code></td><td data-l="文章">把實驗室伺服器重架成單一入口（a35d983；上一輪標暫緩，要先決定改不改稿）</td><td data-l="加回">1111 工作說明末</td></tr>
+<tr><td data-l="連結"><code>column.html?open=infinity-treeview</code></td><td data-l="文章">列再多也不卡的桌面表格（e2434d1）</td><td data-l="加回">104 專案成就 Infinity Treeview</td></tr>
+<tr><td data-l="連結"><code>column.html?open=ai-harness</code></td><td data-l="文章">少一點機制，夠不夠用（f8dbfe8；107 場、11% 的出處）</td><td data-l="加回">1111【個人系統】任務編排平台那段</td></tr>
+<tr><td data-l="連結"><code>column.html?open=quant-two-roads</code></td><td data-l="文章">新系列 7 章，從 系統建立（97b1c9f）起；你還沒看過。舊系列 <code>#quant-validation</code> 不再加回</td><td data-l="加回">104 附件第三張卡「量化專欄」</td></tr>
+<tr><td data-l="連結"><code>column.html</code>（專欄目錄）</td><td data-l="文章">上面至少 3～4 個系列公開之後</td><td data-l="加回">104 附件、104「其他更多專案」</td></tr>
 </tbody></table></div>
-<div class="grid2" style="margin-top:18px">
-<div class="panel"><h3 style="margin-bottom:10px">台大那份要改的句子</h3><ul>
-<li>「發現很多我提的作法都是相當高水準的技術……能應證我有自主創新研發高深技術的能力」：換成一個數字，例如比對從數天縮短到數小時。</li>
-<li>「極高業務處理能力」「開始具備中高階工程師思維」「五年想尚未做出來的東西」：改寫成做了什麼、結果如何，讓面試官自己下結論。</li>
-<li>「屎山微處理能力」：面試場合改成「大型專案的模組抽取」。</li>
-<li>結尾「由於非本科系……野人獻曝、自曝其短」：刪掉。前面才說自己很強，結尾又道歉，兩個訊號會互相抵消。</li>
-<li>「8 萬行新增（裡面 2 萬多是 jsonl 備份）」：行數不是好指標，括號又在自己扣分；換成 commit 數或完成的功能數。</li>
-</ul></div>
-<div class="panel"><h3 style="margin-bottom:10px">我會怎麼用台大這份</h3><ul>
-<li>改成一份<b>面試用的時間軸簡報</b>：前半是這份的 2025–2026/3（手寫的階段），後半接官網的研究資料平台、舊系統、AI 協作（2026/4 起），一頁一個里程碑。</li>
-<li>每頁固定三行：當時的問題、我做了什麼、結果數字。截圖換成架構圖，內部名稱與真實資料換成假例子。</li>
-<li>面試被問「這是 AI 寫的還是你寫的」，這份就是證據。小提醒：第 11 頁寫著 2025/12 起讓 AI 做不重要的 GUI，所以說「2025 年核心邏輯是手寫，年底開始讓 AI 做介面」最準確。</li>
-<li>要的話，我可以照這個結構幫你做第一版。</li>
-</ul></div>
-</div>
-</div>
-</section>
-
-<section class="band" id="site" style="background:var(--tile)">
-<div class="wrap">
-<h2>官網發布前，從求職角度看</h2>
-<p class="lede">這段是讀官網 repo（main 分支，2026-12-10）得到的，我沒辦法從這裡打開線上頁面，請你在 atlas 主題下自己點一遍確認。</p>
-<div class="grid2">
-<div class="panel" style="background:var(--bg)"><h3 style="margin-bottom:10px">發布前先處理</h3><ul>
-<li>關於頁（journey.html）的學歷／經歷資料還有 19 個「待補」佔位。HR 從履歷點進來，很可能先開這頁；至少補上台大、遊悅、海大三筆，或確認佔位不會顯示。</li>
-<li>主題頁有 3 段介紹還寫著「草稿……待擁有者改寫」。</li>
-<li>能力雷達標著草稿；要嘛改成定稿，要嘛先收起來，免得被當成自評分數追問。</li>
-<li>首頁那句「我把判斷做成會自己跑的系統」很好，但第一屏最好也出現職稱（後端／平台工程師），HR 才不用猜。</li>
-<li>作品頁有十多個小遊戲。它們是加分，但對招募者來說建議預設篩選先顯示工具與函式庫，遊戲放後面。</li>
-</ul></div>
-<div class="panel" style="background:var(--bg)"><h3 style="margin-bottom:10px">履歷有寫、官網還沒專文的</h3><ul>
-<li><b>SYNOX 的安全設計與證據閘門</b>：目前只有產品頁，最能回答「AI 說謊你怎麼辦」。</li>
-<li><b>順打輸入法的技術文章</b>：整句解碼與手滑救回率 0→86%。</li>
-<li><b>自架服務控制平面</b>：現在只在伺服器那篇有一段對照，104 專案的連結暫時指向那篇。</li>
-<li><b>「我退回 AI 的幾次」</b>：面試第一題的現成答案。</li>
-<li>值得補：模型與推理深度分級、任務編排平台的兩次事故、大表比對為什麼理論 200 倍只跑出 20 倍、實驗室任務網站的權限設計。</li>
-<li>已經補上的：ACA 專欄撐住了「設計模式」，Infinity Treeview 專欄撐住了表格元件，所以履歷都改連到它們。</li>
-</ul></div>
-</div>
 </div>
 </section>
 
 <footer>
-<div class="wrap">這一頁是 2026-12-10 的換稿版本，取代 Docs 那份履歷指南裡要貼的文字，2026-12-14 加上完成狀態與連結核對，第三次改版把連結改指向第一波 10 篇精華文章。個人資料（電話、信箱、地址）都不用改，這頁也沒有收錄。</div>
+<div class="wrap">版本：2026-12-10 換稿單 → 2026-12-14 完成狀態與連結核對 → 2026-12-16.1 三方檢核單 → <b>2026-12-16.3 以兩份最新履歷為底的收斂版</b>（套用作者五項決定）。個人資料（電話、信箱、地址）這頁不收錄。</div>
 </footer>
-
-<template id="t-a1">您好，我是周暘恩，後端／平台工程師。過去 20 個月在國立臺灣大學擔任研究助理（開發工程師），獨立負責研究資料平台的架構、開發與交付；工作之外，以多個 AI coding agent 平行開發的方式完成 6 個可公開的個人系統。我的作品、設計決策與數字都整理在個人網站 https://chouyangen.github.io/ ，履歷上每一句話都能在那裡找到出處。
-
-【台大：從舊系統到平台】
-
-2025/4 加入時，單位有一套 2019 年起累積、約 16.5 萬行、幾乎沒有測試與文件的 .NET 書目／專利計量系統，以及十多支各自為政的報表腳本。我先不重寫，而是盤點：為 42 個分析功能、近 30 個專案編號並畫出相依圖，救回未入版控的原始碼，再新增一支不改舊邏輯的命令列工具產出「標準答案」，建立跨語言逐格比對框架，讓之後的重寫有基準可驗。
-
-接著從零設計單機部署的研究資料平台（Python／FastAPI／SQLite）：以標準函式庫實作進程隔離的背景工作核心，和「人工步驟也是節點」的檔案交接式工作流引擎，目前註冊 18 條報表流程；在輸入埠上設資料契約閘門（15 種檢查器、三級強制），並以黃金樣本逐格比對（27 套件、32 案例）守住每一次重構。為了讓同事的程式能掛上平台，我寫了零第三方相依的 SDK 與子進程外掛機制，為 2 位同事的 4 個專案開出 18 個接入 PR。期間另將機構名稱比對抽成獨立函式庫（25 種策略、637 項測試），供桌面工具與平台兩個系統共用；大型資料比對流程經重新設計索引與平行化後，由數日縮短至數小時。我也重新規劃了實驗室伺服器的網路與服務架構（單一入口、多層來源圍籬、後端只聽本機），並寫成 20 章交接書，讓下一個人接得住。平台的設計拆成四篇專欄：https://chouyangen.github.io/column.html?open=research-data-platform
-
-【怎麼和 AI 一起做事】
-
-大家都在用 AI，差別在用法。我先寫架構、不變量與驗收條件，再把工作拆成自給自足的工作單，派給在獨立 git worktree 裡的多個 coding agent 平行施工；依任務的資料量與失敗代價選模型與推理深度，把重複的操作寫成 Skill，用 hook 在工具呼叫前 fail-closed 攔下危險動作。合併、標籤與發版只由我做。研究資料平台主分支 1,634 筆提交約 97% 帶 AI 共同作者標記，同時有 59 份 ADR 記錄每一個決定；一次大型重構拆成二十多個工作包、4 條施工線平行，12 天過 6 道關卡。我也審查並退回過 AI 產出的不安全模組（唯讀檢查可被繞過、密碼會從錯誤訊息外洩），並修掉結構上永遠不會失敗的測試。這套做法與實例整理在專欄：https://chouyangen.github.io/column.html?open=ai-engineering-method</template>
-<template id="t-asys">【個人系統】
-
-SYNOX：可自架的個人 AI Agent 平台（3 個 repo、1,273 筆提交、64 份架構決策紀錄），安全靠結構而非提示詞：單一授權函式、一次性人工核准卡、工具安裝五關與 Ed25519 簽章發佈，並以規則式證據閘門攔下模型「沒做卻說做了」的回覆。
-
-Claude Code 任務編排平台：讓無人值守的 coding agent 在隔離 worktree 中一步步做到只差人工 push，約四週實跑 107 場；用模擬證明字串規則擋不住 37 種危險指令中的 28 種，改做 fail-closed 的工具呼叫攔截器；量測後把「真的需要人決策」的場次釐清為 11%。
-
-其他：自架服務控制平面（零信任門口、Ed25519 短效身分、1,091 個測試函式）、開源注音輸入法（Lattice＋Viterbi 整句重解，手滑救回率 0→86%）、虛擬捲動表格 Infinity Treeview（100 萬列建表 0.04 秒）、量化回測驗證平台（七關驗證階梯，107 個策略變體只有 1 個過關，並追出一筆資料汙染造成的假陽性）。全部作品：https://chouyangen.github.io/gallery.html</template>
-<template id="t-aend">【我在找的工作】
-
-我想加入重視系統設計與工程紀律的團隊，負責有不確定性的問題：舊系統現代化、資料平台、AI agent 的工程化落地與治理。我習慣先量測再動手、每個決定留紀錄、沒做到的事直說。目前專案將於 2027/3 完成交接，可依貴公司時程協調到職。</template>
-<template id="t-share">個人網站（作品、專欄與設計決策）：https://chouyangen.github.io/
-GitHub：https://github.com/ChouYangEn</template>
-<template id="t-sk1">研究資料平台（Python／FastAPI）：用進程隔離＋檔案交接式工作流，串起報表的人工與自動化步驟；寫零相依 SDK 讓同事接上我的程式。比對規則樹用 Composite、流程切換用狀態機＋事件匯流排。專欄：https://chouyangen.github.io/column.html?open=aca</template>
-<template id="t-sk2">機構名稱比對系統：分級規則＋LLM 查證判斷「兩個機構名是不是同一個」；重新設計索引並平行化，大型資料比對從數天縮短到數小時。專欄：https://chouyangen.github.io/column.html?open=entity-resolution</template>
-<template id="t-sk3">用 Claude Code 的 Subagents／Skills／Hooks，讓多個 AI coding agent 在各自 git worktree 平行開發；重要取捨寫成 ADR，用 hook 擋下危險操作防提示注入。串接過 OpenAI、Gemini、Anthropic、Ollama 多家模型。專欄：https://chouyangen.github.io/column.html?open=ai-engineering-method</template>
-<template id="t-sk4">遊悅科技：Unity／C# 手機遊戲開發，用 Addressables 做資源管理與 Play Asset Delivery，Unity Runtime Debugger 抓效能問題，CI／CD 發佈版本。大學另做過 LSTM、CNN、GAN、DRL 交易 agent 等深度學習專題。</template>
-<template id="t-sk5">資安：Ed25519／JWS 簽章、TOTP、AES-256-GCM 加密、Argon2id 雜湊，實際用在專案裡。發佈：GitHub Actions CI、Inno Setup／nssm／nginx、Docker。測試：pytest 參數化＋黃金檔＋架構測試，前端 Playwright／Vitest，也用突變測試驗證測試是否夠嚴格。</template>
-<template id="t-en">Hello, I'm Chou YangEn, a backend and platform engineer. For the past 20 months I have been the only developer in a research lab at National Taiwan University, responsible for its internal software from requirements and architecture to testing and handover. My work, design decisions and the numbers behind them are on my website, https://chouyangen.github.io/ . Every claim in this resume can be traced there.
-
-[Building it by hand: 2025 to early 2026]
-
-In our research data, the same institution is often written in many different ways, and the lab needed to know which names refer to the same organization. I tried an LSTM classifier first, stopped it, and switched to configurable rules in which every match carries a reason a person can review. To cluster patent-holder names, I used prefix bucketing with a disjoint-set (union-find) structure and parallel processing, which cut large matching runs from days to hours.
-
-I then built a desktop matching tool in Python/Tkinter as its main author, from the interface to the back end: a 20-stage one-to-one matching ladder, an LLM verification step for uncertain candidates, and more than 10,000 recorded decisions. To scroll tens of thousands of rows smoothly, I wrote a virtual-scrolling table that later became a public package, Infinity Treeview. Almost all of this was written by hand: of the tool's 1,078 commits, only 14 are marked as AI-assisted, and all of those came after June 2026.
-
-[Adding AI: from 2026]
-
-In 2026 I changed how I work. I write the architecture, the invariants and the acceptance criteria first, split the work into self-contained tasks, and let several AI coding agents implement them in parallel, each in its own git worktree. Merging, tagging and releases stay with me, and every significant trade-off goes into an architecture decision record. I review AI output as strictly as a colleague's: I have rejected unsafe modules and removed tests that could never fail. With this method, one person delivered:
-
-- A research data platform (Python/FastAPI) that turns report scripts relayed by hand into a workflow that resumes after failures and checks every code change against reference outputs, cell by cell. 18 report pipelines run on it, and an SDK lets colleagues plug in their own analysis code (4 projects from 2 colleagues so far).
-- The groundwork for modernizing a 165,000-line legacy .NET analytics system with almost no tests: an inventory of its 42 analyses, a tool that produces reference answers, and a cross-language comparison framework. The first 4 indicators match exactly across 10 years; the full migration is still in progress.
-- A lab task-management website with 162 API endpoints, built and launched in 5 working days.
-
-Outside work I build my own systems the same way, including SYNOX, a self-hosted AI agent platform where risky actions always need human approval, and a Chinese phonetic input method that fixes typing mistakes by re-decoding the whole sentence. All projects: https://chouyangen.github.io/gallery.html
-
-[What I'm looking for]
-
-I want to join a team that values system design and engineering discipline, and work on problems with real uncertainty: legacy modernization, data platforms, and putting AI agents into production safely. I measure before I change things, keep a record of every decision, and say plainly what is not done yet. My current project hands over in March 2027, and I can arrange a start date to suit your schedule.</template>
-<template id="t-ntu1111">2025/4 起在臺大實驗室擔任研究助理，是實驗室唯一的開發人員：負責內部軟體的需求分析、架構設計、前後端開發、測試與交接，至今獨立開發 4 套以上內部軟體、經手 10 個以上專案。2025 年的程式幾乎都是我自己手寫（比對桌面工具 1,078 筆 commit，標示 AI 協作的只有 14 筆，都在 2026 年 6 月之後）；2026 年起改由我定架構、拆工作、做驗收，讓多個 AI coding agent 平行實作，同樣一個人，交付速度大幅提升。
-
-【2025/4–2026/3：自己手寫——機構名稱比對與桌面工具】
-・【機構名稱比對】同一個機構在研究資料裡常有很多種寫法。先試過 LSTM 分類模型後停掉，改用設定檔寫比對規則，每筆判定都附理由、交給人複核；專利權人名稱分群改用字首分桶加並查集（Disjoint Set）與平行處理，大型比對從數天縮短到數小時。
-・【比對桌面工具】主要作者，用 Python／Tkinter 從介面到後端一手完成：由嚴到鬆的 20 段一對一比對，模糊候選先交給 LLM 查證，有疑慮的才給人看，累積超過一萬筆判定。另自寫只建「看得到的格子」的虛擬捲動表格，後來抽成公開套件 Infinity Treeview。
-・【架構與設計模式】第一次刻意組合設計模式：狀態機加事件匯流排同步各區塊、Composite 讓比對規則可任意巢狀，並用 Command 寫了以 JSON 驅動的自動化框架。
-・【團隊支援】寫共用的 Python 套件與 API 讓同事接著開發；管理版控、撰寫技術文件與新技術評估報告，開發前提供需求分析與架構建議。
-
-【2026/4 起：加上 AI 協作——函式庫、資料平台與舊系統】
-・【共用比對函式庫】用 strangler 方式分階段、每步可回退，把比對邏輯抽成共用函式庫（25 個比對策略、637 項測試），讓不同工具對同一組名字給同一個答案，也修掉「兩邊都空白也算完全相符」的誤判。
-・【研究資料平台】實驗室報表原本是一組人工接力執行的腳本。我用 Python／FastAPI 改成工作流平台：失敗可從斷點續跑，人工步驟也排進流程；每次改程式都自動和「標準答案」逐格比對。已接上 18 條報表流程。
-・【讓同事接進平台】做了 SDK 與本機檢查工具，同事驗證過就能把分析程式接進平台，新版沒過檢查會自動退回。已為 2 位同事的 4 個專案完成接入，新舊報表比對一致後才切換。
-・【接手舊系統】約 16.5 萬行、幾乎沒有測試的舊 .NET 計量系統：盤點 42 個分析功能、救回沒進版控的原始碼，做出「標準答案」工具與跨語言逐格比對框架；第一批 4 個指標 10 年結果完全一致，整體遷移進行中。
-・【AI 協作與其他】多個 AI agent 在各自分支同時重構，合併只由我做，12 天推完 6 個階段；取捨寫成 ADR，並退回 AI 寫的不安全程式與假測試。另 5 個開發日做出任務管理網站（162 個 API 端點）並上線；重新設計伺服器服務架構並寫好 20 章交接文件（重架進行中）。</template>
-<template id="t-ntu">2025/4 起在臺大實驗室擔任研究助理，是實驗室唯一的開發人員：負責內部軟體的需求分析、架構設計、前後端開發、測試與交接，至今獨立開發 4 套以上內部軟體、經手 10 個以上專案。2025 年的程式幾乎都是我自己手寫（比對桌面工具 1,078 筆 commit，標示 AI 協作的只有 14 筆，且都在 2026 年 6 月之後）；2026 年起改由我定架構、拆工作、做驗收，讓多個 AI coding agent 平行實作，同樣一個人，交付速度大幅提升。
-
-【2025/4–2026/3：自己手寫的階段——機構名稱比對與桌面工具】
-・【機構名稱比對】研究資料裡同一個機構常有很多種寫法，要判斷是不是同一個。先試過 LSTM 分類模型後停掉，改用設定檔寫比對規則，每一筆判定都附理由、交給人複核；專利權人名稱分群改用字首分桶加並查集（Disjoint Set）與平行處理，大型比對從數天縮短到數小時。
-・【比對桌面工具】我是主要作者，用 Python／Tkinter 從介面到後端一手完成：由嚴到鬆的 20 段一對一比對，模糊的候選先交給 LLM 查證，有疑慮的才給人看，累積超過一萬筆判定。為了讓幾萬列資料捲得順，自己寫了只建「畫面上看得到的格子」的虛擬捲動表格，後來抽成公開套件 Infinity Treeview。
-・【架構與設計模式】在這個工具裡第一次刻意組合設計模式：狀態機加事件匯流排讓各區塊同步更新、Composite 讓比對規則可以任意巢狀組合，並用 Command 寫了一套以 JSON 驅動的自動化框架。
-・【團隊支援】寫共用的 Python 套件與 API，讓同事能在我的成果上繼續開發；同時管理版本控制、撰寫技術文件與新技術評估報告，開發前提供需求分析與架構建議。
-
-【2026/4 起：加上 AI 協作之後——共用函式庫、研究資料平台與舊系統】
-・【共用比對函式庫】用 strangler 方式分階段、每一步都可回退，把桌面工具裡的比對邏輯抽成共用函式庫（25 個比對策略、637 項測試），讓不同工具對同一組名字給出同一個答案，也修掉「兩邊都空白也算完全相符」的誤判。
-・【研究資料平台】實驗室的報表原本是一組靠人工接力執行的腳本。我用 Python／FastAPI 把它改成工作流平台：中途失敗可以從斷點續跑，需要人工處理的步驟也排進流程裡；每次改程式，系統都會自動和「標準答案」逐格比對，確認數字沒有跑掉。目前已接上 18 條報表流程。
-・【讓同事接進平台】做了一套開發套件（SDK）和本機檢查工具，同事在自己電腦上驗證過，就能把自己的分析程式接進平台；新版上線前要先通過檢查，失敗會自動退回舊版。已為 2 位同事的 4 個專案完成接入，新舊報表用相同參數比對一致後才切換。
-・【接手舊系統】接手一套約 16.5 萬行、幾乎沒有測試的舊 .NET 計量分析系統。先盤點出 42 個分析功能、救回沒進版控的原始碼，再做出能產生「標準答案」的工具與跨語言比對框架，讓新舊兩邊可以逐格比對；第一批試搬的 4 個指標，10 年的結果完全一致。整體遷移仍在進行。
-・【AI 協作與其他】讓多個 AI coding agent 在各自的分支同時重構，合併只由我做，12 天內推完 6 個階段；重要取捨寫成架構決策紀錄（ADR），並審查退回 AI 寫出的不安全程式與假測試。另外 5 個開發日做出實驗室任務管理網站（162 個 API 端點、含權限與備份）並上線；重新設計實驗室伺服器的服務架構，寫好 20 章交接文件（實際重架仍在進行）。
-延伸閱讀：研究資料平台 https://chouyangen.github.io/column.html?open=research-data-platform ／比對桌面工具 https://chouyangen.github.io/column.html?open=aca</template>
-<template id="t-koo">遊悅科技：Unity／C# 手機遊戲開發，負責資源管理（Addressables、Play Asset Delivery）、Android／iOS build，用 Unity Runtime Debugger 抓效能與記憶體問題；團隊內 Git 協作、CI／CD 發佈。試用期後第一個任務：用 Addressables 做出 Play Asset Delivery。</template>
-<template id="t-wish">1. 想負責後端／平台工程：舊系統現代化、資料平台、內部工具與 SDK，從需求分析、架構設計到測試與交付。
-2. 想把 AI agent 落地成可治理的系統：tool calling、MCP、多模型整合、權限與驗收閘門，而不是模型訓練。
-3. 資料工程：ETL、資料品質閘門、實體解析、大表比對效能。
-4. 工作方式：先量測再動手；每個決定寫 ADR；用測試與逐格比對守住重構；沒做到的事直說。
-5. 偏好有不確定性與工程挑戰的問題，例如效能、架構與複雜資料流程，而不是單純的 CRUD。
-6. 對金融科技的量化基礎設施（回測引擎、資料完整性驗證）有長期興趣。
-7. 希望加入重視系統設計與工程紀律的團隊。
-作品與設計紀錄：https://chouyangen.github.io/</template>
-<template id="t-p1">2025 年先為大型資料比對做效能優化：Bucketing Indexing、平行運算與自製 Disjoint Set，數日縮短到數小時（理論估 200 倍、實測 20 餘倍，瓶頸在 IO 與跨進程資料轉換）。2026/7 起從零設計單機研究資料平台（Python／FastAPI／SQLite，主分支 1,634 筆提交、59 份 ADR）：檔案交接式工作流引擎（18 條報表流程）、資料契約閘門（15 種檢查器、三級強制）、黃金樣本逐格比對（27 套件、32 案例），以及零相依 SDK 與子進程外掛，為 2 位同事的 4 個專案開出 18 個接入 PR。官網專欄 4 篇逐一拆解。</template>
-<template id="t-p2">約 16.5 萬行、42 個分析、近 30 個專案，幾無測試與文件。統一編號與相依地圖、可重建性救援（移出 1,426 個建置產物、救回 7 支未入庫原始碼）、891 行標準答案 CLI（舊分析零修改）、跨語言逐格比對框架；把約 278 個分析選項收斂成 9 個參數化操作的規格。已交接新成員。</template>
-<template id="t-p3">主導設計並驗收，AI 協作實作。Python，Telegram／Discord／本機網頁三種通道，雲端與本地模型可互換；3 個 repo 共 1,273 筆提交、64 份 ADR、4,753 個測試函式，公開發佈 alpha，另有 25 個公開工具的工具庫。安全模型：單一授權函式＋一次性人工核准卡；工具安裝五關（能力宣告、AST 靜態掃描、SHA-256 鎖定、參數驗證、人工核准）與 Ed25519 簽章發佈；規則式證據閘門攔下模型「沒做卻說做了」（116 則離線樣本標定，並揭露統計上限）。</template>
-<template id="t-p4">工作單進佇列後，在獨立 git worktree 開 headless agent，一步接一步做到只差人工 push；約四週實跑 107 場、約 1,600 個測試函式（靜態計數）。模擬 37 種危險指令寫法，至少 28 種繞過字串規則，因此改做正規化＋分類的 fail-closed PreToolUse hook；記憶體耗盡事故後導入佇列與准入控制；剖析背景迴圈根因，單輪 80–92 秒降到約 1 秒（真資料複本）；量測證實自動走完的場次只有 11% 真正需要人決策。同一套方法用在所有專案：模型與推理深度依失敗代價分級（20 種任務 × 4 級）、30 個專案的 AI 設定收斂成 14 條慣例。</template>
-<template id="t-p5">Tkinter 虛擬捲動表格：畫面只建「可見列 × 欄」個儲存格，捲動只改起始索引，元件數與資料量無關。100 萬列實測：內建 ttk.Treeview 建表 7.15 秒、多用約 694 MB 記憶體、捲一列 62.5 毫秒；Infinity Treeview 建表 0.04 秒、記憶體幾乎不增加、捲一列 2.8 毫秒（單次量測，看數量級）。原本是實驗室桌面工具裡以多重繼承疊出來的表格，2026/6 重寫成獨立套件公開：動作前可攔截的 Hook 管線（8 個可攔截事件）、外掛只實作 attach。另寫一篇文章誠實比較前人實作。</template>
-<template id="t-p6">Python／FastAPI／SQLite，約 3.1 萬行、1,091 個測試函式、50 份 ADR：宣告式服務檔、預設拒絕政策表、15 秒對帳迴圈。零信任門口簽發 60 秒效期的 Ed25519 身分斷言，以熵估算（1.6 vs 19.9 bits）否決原登入構想；將多專案重複的驗證邏輯收斂為單一 SDK，架構測試鎖住依賴方向，試點專案刪除約 450 行自製安全碼。</template>
-<template id="t-p7">Lattice＋Viterbi 每鍵整句重解，中英混打免切換；17,123 行、500 個測試函式，Apache-2.0 開源。將手滑建成雜訊通道模型並自製量測工具：600 句注入測試中聲調打早救回率 0→86%，無錯句不變（專案紀錄）；按鍵回歸語料、400 句黃金檔、安裝後自動打字驗證。</template>
-<template id="t-p8">七關驗證階梯（事先立案、成本壓力、參數高原、逐年樣本外、一次性封存考）：5 條路線 107 個變體，62 個停在基準關，僅 1 個過全關且只列觀察。追出一格看似有效的結果來自報價汙染（3 筆交易高於全部 26,214 筆總和）；旁建事件驅動新核心，2,148 格逐位元對照舊引擎 0 分歧。產出是可重跑的負結果，不是報酬率。</template>
 
 <script>
 {
-const S = 'https://chouyangen.github.io/';
-const tx = id => (document.getElementById(id)?.content.textContent || '').trim();
-const join = ids => ids.map(tx).join('\n\n');
-
-/* f: [label, value]  value is template id(s) or a literal starting with '=' */
-const C104 = [
- { sec:'頁首：希望職稱', act:'改選項', where:'PDF 第 1 頁大頭照右邊那行字，來自「求職條件」的希望職稱。', was:'希望職稱：量化交易工程師、AI工程師', note:'不用另外改，改完下面的「求職條件」就會跟著變。' },
- { sec:'個人資料', act:'保留', where:'PDF 第 1 頁「個人資料」。', note:'不用改，往下。' },
- { sec:'自傳', act:'換', where:'PDF 第 1–2 頁「自傳」整段。全選刪掉原文再貼上。', was:'「您好，我是周暘恩，一名熱衷於解決複雜問題……」到「……為團隊與產品創造實際價值。」', f:[['自傳全文（104 版，約 1,400 字）',['t-a1','t-aend']]], note:'104 版比 1111 版少一段【個人系統】，因為 104 的專案成就區已經放了那些專案。本輪連結：研究資料平台、AI 協作兩句各一條 ?open= 系列頁，同一段不超過 2 條專欄連結。' },
- { sec:'英文自傳', act:'新增', where:'自傳區塊裡的「英文自傳」。PDF 上目前沒有英文自傳。', f:[['英文自傳（兩個平台同一份，約 560 字）','t-en']], note:'內容和中文自傳對應，另外照「先手寫、再加 AI」的順序寫。外商或要英文面試的職缺最有用。104 的自傳編輯區若有中文／英文兩個分頁，貼在英文那頁。' },
- { sec:'自傳下方：其他分享', act:'換', where:'自傳最後的「其他分享」那一行。', was:'其他分享：https://github.com/ChouYangEn'+'0401', f:[['其他分享','t-share']] },
- { sec:'學歷', act:'保留', where:'PDF 第 2 頁「學歷」。', note:'不用改，往下。' },
- { sec:'專長', act:'換', where:'PDF 第 2 頁「專長」三張卡。前三張直接覆蓋，再新增第四、五張。', was:'Python【台大在職中的提升】Design Pattern 爛熟於心……／Unity C# 遊戲開發【在前東家學的】……／Python AI 專案經歷【大學期間】……', f:[['卡 1 名稱','=後端與系統架構'],['卡 1 說明','t-sk1'],['卡 1 標籤','=Python、FastAPI、系統架構、重構、DesignPattern'],['卡 2 名稱','=資料工程與實體解析'],['卡 2 說明','t-sk2'],['卡 2 標籤','=資料工程、ETL、資料品質、SQL'],['卡 3 名稱','=AI 工程化與 agent 治理'],['卡 3 說明','t-sk3'],['卡 3 標籤','=LLM、AIAgent、MCP、ClaudeCode'],['卡 4 名稱','=Unity／C# 遊戲開發'],['卡 4 說明','t-sk4'],['卡 4 標籤','=C#、Unity、遊戲開發、Android、iOS'],['卡 5 名稱（可不加）','=安全、測試與發佈'],['卡 5 說明','t-sk5'],['卡 5 標籤','=資安、CI/CD、測試']], note:'三張卡的連結本輪都改成 ?open= 系列頁：卡 1 連 ACA（公開 2 篇，撐「比對規則樹用 Composite、流程切換用狀態機」那句）、卡 2 連機構名稱比對、卡 3 連 AI 協作。卡 1 的文字講研究資料平台、連結是 ACA，這是刻意的：研究資料平台的連結放在專案成就與自傳。' },
- { sec:'語言能力', act:'改選項', where:'PDF 第 2 頁「語言能力」英文。', was:'聽／精通 說／精通 讀／精通 寫／精通', f:[['聽說讀寫','=中上']], note:'TOEIC 825 在「資格認證」已有，不用動。' },
- { sec:'專案成就：創業競賽', act:'刪', where:'PDF 第 3 頁第一張「@大學 - 創業競賽」。', was:'UStart、桃園新創之星、戰國策、Maker 四段，其中「在 minecraft 裡建立元宇宙商城」重複兩次。', note:'整張刪掉。和現在的方向無關；1111 的校園經歷會留一行。' },
- { sec:'專案成就：磨潤協會', act:'刪', where:'PDF 第 3 頁「@海大 - 2022磨潤協會」。', was:'在周昭昌教授的指導下……獲得了第三名。', note:'刪掉，或保留但移到最後一張。它證明不了軟體能力。' },
- { sec:'專案成就：你們要一週，我只要一天', act:'換', where:'PDF 第 3 頁「@台大實驗室 - 你們要一週，我只要一天」。圖可以留，把標題、期間和內容換掉。', was:'標題「你們要一週，我只要一天」，2025/4~2025/6', f:[['專案名稱','=研究資料平台與大型資料比對（台大）'],['期間','=2025/4 – 至今'],['說明','t-p1'],['連結',`=${S}column.html?open=research-data-platform`]], note:'標題容易被讀成貶低同事，這個效能故事併進研究資料平台。連結是系列頁（目前公開 3 篇）；想在說明或面試時指定先讀哪一篇，順序建議：工作流引擎（post.html?id=ef502d1）→ 資料契約閘門（c2fb57d）→ 零相依 SDK（703592d）。說明裡的「專欄 4 篇」與公開 3 篇不一致，見「要你決定的事」第 3 條。' },
- { sec:'專案成就：InfiniteScrollingTable', act:'換', where:'PDF 第 4 頁「@台大實驗室 - InfiniteScrollingTable」。圖可以留，四段（挑戰、解法、成果、延伸研究）整個換掉。', was:'「顯著降低記憶體使用量」「作為 ACA 大型專案資料檢視核心元件使用」……', f:[['專案名稱','=Infinity Treeview：Tkinter 虛擬捲動表格（已公開）'],['期間','=2025/6 – 2026/6'],['說明','t-p5'],['連結',`=${S}post.html?id=e2434d1`]], note:'它現在是公開套件，還有官網專欄和實測數字，原本沒有數字的「顯著」換成真數字。連結本輪改直連第 1 集（設計）：這個系列目前只公開這一篇。' },
- { sec:'專案成就：以及更多', act:'刪', where:'PDF 第 4 頁「@台大實驗室 - <以及更多>」。', was:'「**詳情會在面試時將用簡報完整呈現所有細節**」', note:'刪掉。清單裡的東西都已經寫進工作經驗和專欄。' },
- { sec:'專案成就：新增 6 張', act:'新增', where:'專案成就區按「新增」，一張一張建。建議順序在下面；如果 104 依日期自動排序就不用管順序。', f:[['① 專案名稱','=舊 .NET 計量平台現代化（台大）'],['① 期間','=2026/7 – 2026/8'],['① 說明','t-p2'],['① 連結',`=${S}post.html?id=f61c075`],['② 專案名稱','=SYNOX：可自架的個人 AI Agent 平台'],['② 期間','=2026/11 – 至今'],['② 說明','t-p3'],['② 連結',`=${S}project.html?id=synox`],['③ 專案名稱','=Claude Code 任務編排平台'],['③ 期間','=2026/10 – 至今'],['③ 說明','t-p4'],['③ 連結',`=${S}post.html?id=c73e351`],['④ 專案名稱','=自架服務控制平面'],['④ 期間','=2026/9 – 至今'],['④ 說明','t-p6'],['⑤ 專案名稱','=順打輸入法：開源智慧注音輸入法（Windows）'],['⑤ 期間','=2026/10 – 2026/11'],['⑤ 說明','t-p7'],['⑤ 連結',`=${S}project.html?id=shunda`],['⑥ 專案名稱','=量化回測驗證平台'],['⑥ 期間','=2026/4 – 至今'],['⑥ 說明','t-p8'],['⑥ 連結',`=${S}post.html?id=31e6d32`]], note:'每張配一張圖：官網專欄裡的架構圖或作品封面，截圖存下來上傳即可。整體順序建議：研究資料平台、舊 .NET、SYNOX、任務編排、Infinity Treeview、控制平面、順打、量化。本輪連結：① 直連 f61c075、③ 直連 c73e351、⑥ 直連 31e6d32（這三個系列目前各只公開 1 篇）；② ⑤ 是作品頁，現在就有效。④ 預設不放連結（原本連到暫緩公開的伺服器重架那篇），要整張拿掉或之後再放，見「要你決定的事」第 1 條。③ 的說明有數字，但 c73e351 正文沒有，見第 2 條。' },
- { sec:'工作經驗：台大', act:'換', where:'PDF 第 4–5 頁「研究助理 (開發工程師)」的工作內容 1–8 點、「學到的能力小覽」和底下標籤。', was:'「最大專案目前為60000+行(手打)」「got multiple salary raise」「目前提出幾乎所有創意方案，都成為可落實可維護的程序」……', f:[['職務類別','=軟體工程師、後端工程師（原本是「助理工程師」）'],['薪資','=設成不公開（原本顯示月薪 35,200 元）'],['工作內容','t-ntu'],['技能標籤','=Python、FastAPI、系統架構、重構、資料工程、AIAgent']], note:'本輪只動「工作內容」最後一行「延伸閱讀」：原本 4 條專欄連結縮成 2 條（研究資料平台、比對桌面工具＝ACA，都是 ?open= 系列頁），原因見「要你決定的事」第 4 條。【讓同事接進平台】那一句與文章現況是否一致，見第 3 條。' },
- { sec:'工作經驗：遊悅科技', act:'換', where:'PDF 第 5 頁「Unity Dev」的工作內容兩行。', was:'根據Designer的設計，與團隊進行討論後，將遊戲開發出來……', f:[['職稱','=Unity 遊戲工程師'],['工作內容','t-koo'],['技能標籤','=C#、Unity、Git、Android、iOS']] },
- { sec:'求職條件', act:'改選項', where:'PDF 第 5 頁「求職條件」。希望性質、上班時段、可上班日、遠端工作不用動。', was:'希望待遇 45,000 以上；希望職稱 量化交易工程師、AI工程師；希望職類 AI工程師；希望產業 軟體及網路相關業、顧問／研發／設計業', f:[['希望待遇','=月薪 60,000 元以上'],['希望職稱','=後端工程師、平台工程師、AI 應用工程師'],['希望職類（能選幾個選幾個，依序）','=軟體工程師、後端工程師、AI工程師、資料工程師、系統分析師'],['希望產業','=軟體及網路相關業、金融相關產業、顧問／研發／設計業'],['工作內容（職涯方向與工作期望）','t-wish']], note:'工作內容原本 10 點裡的「具備中高階工程能力」是自評，HR 會打折，所以整段換成上面 7 點加一個連結。' },
- { sec:'附件', act:'換', where:'PDF 第 6 頁「附件」四張連結卡。', was:'【量化交易作品集】NONE；台大研究個人成果［僅實體面試時提供］', f:[['新增附件：個人網站',`=${S}`],['新增附件：專欄目錄',`=${S}column.html`],['（只投金融科技／量化職缺才加）新增附件：量化驗證專欄',`=${S}column.html?open=quant-validation`]], note:'刪掉「量化交易作品集」（封面寫著給優式資本）和「台大研究個人成果」（連結是 NONE）。「學生時期 python 專案作品總集」先刪掉最後一頁廣告頁再留；「其他殊榮獎狀」可留，放最後，資料夾裡的 U-start 邀請卡拿掉。理由見下方「舊附件看完的想法」。「專欄目錄」與「量化驗證專欄」在第一波文章公開之前點進去是空頁（預期）；量化驗證專欄本輪改用 ?open= 系列頁，目前只公開 1 篇。' },
- { sec:'資格認證', act:'保留', where:'PDF 第 6 頁「資格認證」TOEIC 825。', note:'不用改。104 到這裡改完。' },
-];
-
-const C1111 = [
- { sec:'就業狀態', act:'改選項', where:'PDF 第 1 頁姓名下方「26歲｜男 (待業中)」，在基本資料裡改。', was:'待業中', f:[['就業狀態','=在職中']], note:'最先改。「待業中」會讓 HR 以為你 2024/12 之後就沒工作。' },
- { sec:'基本資料', act:'保留', where:'PDF 第 1 頁「基本資料」其他欄位。', note:'除了上一張的就業狀態，其他不用改。' },
- { sec:'教育程度', act:'保留', where:'PDF 第 1 頁「教育程度」。', note:'不用改，往下。' },
- { sec:'求職偏好', act:'改選項', where:'PDF 第 1 頁「求職偏好」。期待地點、上班時段、休假制度、面試方式不用動。', was:'期待職稱 ai工程師；期待職類含資料科學、機器學習、演算法開發；期待產業 數位內容相關；期望薪資 面議；可上班日 錄取後 三個月', f:[['期待性質','=全職（取消「可接受派遣」）'],['期待職稱','=後端工程師、平台工程師、AI 應用工程師'],['期待職類','=軟體工程師、資料工程師、AI工程師（選單有後端工程師、系統分析師也勾；拿掉資料科學、機器學習、演算法開發）'],['期待產業','=電腦軟體相關、金融相關（拿掉數位內容相關）'],['期望薪資','=月薪 60,000 元以上'],['可上班日','=指定日期 2027/04/02']] },
- { sec:'工作經歷：累計年資', act:'改選項', where:'PDF 第 1 頁「工作經歷」的累計年資。', was:'0~1年工作經驗', f:[['累計年資','=1~2年工作經驗']] },
- { sec:'工作經歷：新增台大', act:'新增', where:'工作經歷按「新增」。1111 目前完全沒有這份工作；存檔後它是較新的工作，會排在遊悅科技上面。欄位照 1111 顯示的順序排。', f:[['公司名稱','=國立臺灣大學'],['職稱','=研究助理（開發工程師）'],['地點','=台北市大安區'],['期間','=2025/4 – 在職中'],['公司規模','=30人以下'],['工作說明（1111 精簡版，約 1,280 字）','t-ntu1111'],['職務類別','=軟體工程師']], note:'1111 工作說明上限 1,500 字，所以這裡是精簡版：內容和 104 版相同，只拿掉延伸閱讀連結、句子縮短。' },
- { sec:'工作經歷：遊悅科技', act:'換', where:'PDF 第 1–2 頁遊悅科技的「工作說明」。', was:'根據Designer的設計，與團隊進行討論後，將遊戲開發出來……', f:[['工作說明（和 104 相同）','t-koo']] },
- { sec:'語言能力', act:'改選項', where:'PDF 第 2 頁「語言能力」英文。', was:'聽說讀寫 精通；TOEIC多益 (Blue730-855分)', f:[['聽說讀寫','=中上'],['證照','=TOEIC 825（能填分數就填 825，只能選級距就維持藍色證書）']] },
- { sec:'自傳', act:'換', where:'PDF 第 2 頁「自傳」整段，從【AI科技的奮進者】到「期待與您進一步交流。」全部刪掉再貼上。', was:'【AI科技的奮進者】……也是很棒的球友。XD……個人研究能力尚可……速度可能慢一些……', f:[['自傳全文（1111 版，約 1,800 字）',['t-a1','t-asys','t-aend']]], note:'比 104 版多一段【個人系統】（自傳裡新加的段落見下方複製內容），因為 1111 沒有專案成就區。本輪連結：研究資料平台、AI 協作兩句各一條 ?open= 系列頁；另有首頁與作品頁連結，不算專欄連結。' },
- { sec:'英文自傳', act:'新增', where:'自傳下方的「英文自傳」。PDF 上目前沒有英文自傳。', f:[['英文自傳（和 104 同一份）','t-en']], note:'如果 1111 的編輯頁找不到英文自傳欄位，這張可以跳過。' },
- { sec:'技能證照', act:'換', where:'1111 編輯頁「技能證照」，由上往下五欄：電腦相關、其他電腦專長、中文打字、英文打字、專業證照。', was:'電腦相關有 Visual basic(VB)、Matlab、SOLIDWORKS、Arduino；其他電腦專長只寫「精通 Python, C#, Git-Commands／略懂 java, C++, SQL」；專業證照 實體設計SolidWorks 2009', f:[['電腦相關：按 X 刪掉這些標籤','=Visual basic(VB)、Matlab、SOLIDWORKS、Arduino'],['電腦相關：按「新增/修改」補上（選單裡有才加）','=TypeScript、SQLite、MS SQL Server、Docker、Git、FastAPI'],['其他電腦專長（整格換掉，上限 500 字）','=精通：Python；熟練：C#、Git；中等：TypeScript、SQL；略懂：C++、Java\n框架與工具：FastAPI、pandas、pytest、Playwright、Unity、GitHub Actions、Docker\nAI 開發工具：Claude Code（Subagents、Skills、Hooks）、MCP、git worktree 多 agent 平行開發'],['中文打字','=不用改（每分鐘 60 字，注音）'],['英文打字','=不用改（每分鐘 50 字）'],['專業證照：按 X 刪掉','=實體設計SolidWorks 2009']], note:'電腦相關是從選單挑的標籤，沒辦法貼文字：照上面兩欄刪和加就好。LINUX、Windows 11、C／C++、JAVA、C#.NET、Python、MySQL/MariaDB、Unity、GitHub 留著；Mac OS X、Vmware 有在用就留，沒在用就刪。' },
- { sec:'校園經歷', act:'保留', where:'PDF 第 3 頁「校園經歷」：創客社、桌球隊。', note:'不用改。1111 的校園經歷只能填社團（社團名稱／擔任職務／任職期間），競賽放不進來，所以不加。' },
- { sec:'個人網站／社群連結', act:'新增', where:'PDF 上沒有這一區，放最後。1111 的常見問題說履歷可以加社群連結；編輯頁若有這一欄就貼，沒有就靠自傳第一段那個網址。', f:[['個人網站','=' + S],['GitHub','=https://github.com/ChouYangEn']] }
-];
-
-const roles = [
- ['1','後端工程師（Python）／平台工程師',5,'FastAPI、工作流引擎、SDK、控制平面、權限閘門，全是後端的語言','研究資料平台、控制平面、任務網站','投產品公司與 SaaS；大廠要補演算法題'],
- ['2','AI 應用／LLM 平台工程師',5,'tool calling、MCP、多模型 adapter、備援路由、提示注入防禦，是現在缺人的實作經驗','SYNOX、任務編排平台、LLM SDK','只投應用與平台型，訓練模型的不投'],
- ['3','資料工程師',4,'契約閘門、ETL、實體解析、黃金樣本回歸、大表比對效能','研究資料平台、機構名稱比對函式庫','補 Spark／Airflow 基本概念，準備「為什麼沒用 Airflow」'],
- ['4','舊系統現代化／初階軟體架構師',4,'16.5 萬行 .NET 盤點、Strangler、標準答案 CLI、ADR 治理','舊 .NET 現代化、ACA 專欄','金融、製造、政府標案廠商常有，競爭者少'],
- ['5','Developer Productivity／AI 工具鏈工程師',4,'多 agent 平行開發、hook 治理、合併閘門、模型分級，你有實跑數據','任務編排平台、AI 協作工程方法專欄','職缺少，多在外商與 AI 新創'],
- ['6','量化基礎設施工程師（Quant Dev）',3,'回測引擎、驗證階梯、資料完整性、封存考，是量化團隊的工程端','量化回測驗證平台','不投交易員或策略研究員']
-];
-
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const val = v => Array.isArray(v) ? join(v) : (v.startsWith('=') ? v.slice(1) : tx(v));
-const ACTS = ['換','刪','新增','改選項'];
-const KEEP = c => c.act === '保留';
-
-/* ---------- 連結與審稿狀態（2026-12-14 核對；審過一篇就把它的 7 碼代號加進 REVIEWED） ---------- */
-const REVIEWED = new Set([]);
-const SERIES_ANY = { 'research-data-platform':['ef502d1','c2fb57d','703592d'], 'aca':['deb21d0','59e037c'] };
-const NEED = { 'research-data-platform':'ef502d1', 'ai-engineering-method':'c73e351', 'legacy-modernization':'f61c075', 'aca':'deb21d0', 'entity-resolution':'d605ae2', 'infinity-treeview':'e2434d1', 'quant-validation':'31e6d32', 'how-i-direct-coding-agents':'c73e351', 'lab-server-rebuild':'a35d983' };
-function needsOf(url){
- let x; try { x = new URL(url); } catch (err) { return null; }
- if (x.hostname !== 'chouyangen.github.io') return null;
- const post = /post\.html$/.test(x.pathname), col = /column\.html$/.test(x.pathname);
- const key = x.searchParams.get('open') || x.hash.slice(1) || (post ? x.searchParams.get('id') : '') || '';
- if (key && NEED[key]) return SERIES_ANY[key] ? { hash: NEED[key], any: SERIES_ANY[key] } : { hash: NEED[key] };
- if (post && key) return { hash: key };
- if (col) return { hash: 'ANY' };
- return null;
-}
-const isRev = n => n.hash === 'ANY' ? REVIEWED.size > 0 : n.any ? n.any.some(h => REVIEWED.has(h)) : REVIEWED.has(n.hash);
-function cardNeeds(c){
- const urls = new Set();
- for (const f of c.f || []) for (const m of val(f[1]).matchAll(/https?:\/\/[^\s，、）／。]+/g)) urls.add(m[0]);
- const out = []; for (const u of urls) { const n = needsOf(u); if (n) out.push(n); }
- return out;
-}
-const ACTDO = { '換':'到 {p} 複製右邊的文字，貼上取代原本的，貼完勾「這處改好了」。', '刪':'到 {p} 把這一處刪掉，刪完勾「這處改好了」。', '新增':'到 {p} 新增這一處並貼上右邊的內容，貼完勾「這處改好了」。', '改選項':'到 {p} 把選項改成右邊的值，改完勾「這處改好了」。' };
-const META = {};
-/* 項目版本：本輪（2026-12-14）有改的項目 rev=1，舊勾自動取消。含官網網址的項目、其他分享、個人網站／社群連結、附件。以後再改某項就把它的 rev 加 1 */
-const REVNOTE = '2026-12-14';
-const REVX = new Set(['自傳下方：其他分享', '個人網站／社群連結', '附件']);
-/* 第二輪（2026-12-14）：專欄頁連結行為與文章內容本輪改寫，下面 8 項升到 rev 2，舊勾（rev 1 以下）自動失效。key 是「平台:項目名」，因為 104 與 1111 都有「自傳」 */
-const REV2 = new Set(['104:自傳', '104:專長', '104:專案成就：你們要一週，我只要一天', '104:專案成就：InfiniteScrollingTable', '104:專案成就：新增 6 張', '104:工作經驗：台大', '104:附件', '1111:自傳']);
-const REV2NOTE = '專欄頁連結行為與文章內容本輪改寫，請重看連結落點';
-/* 第三輪（2026-12-14）：履歷連結改指向第一波 10 篇精華文章，下面 8 項升到 rev 3，舊勾（rev 2 以下）自動失效 */
-const REV3 = new Set(['104:自傳', '104:專長', '104:專案成就：你們要一週，我只要一天', '104:專案成就：InfiniteScrollingTable', '104:專案成就：新增 6 張', '104:工作經驗：台大', '104:附件', '1111:自傳']);
-const REV3NOTE = '連結改指向第一波 10 篇精華文章';
-const revOf = (c, plat) => { const k = plat + ':' + c.sec; return REV3.has(k) ? 3 : REV2.has(k) ? 2 : (REVX.has(c.sec) || cardNeeds(c).length) ? 1 : 0; };
-const revNote = rv => rv >= 3 ? '：' + REV3NOTE : rv >= 2 ? '：' + REV2NOTE : '';
-
-function cards(list, plat){
- return list.map((c, i) => {
-  const id = `c${plat}-${i+1}`; const key = `${plat}:${c.sec}`;
-  META[key] = { c, plat, keep: KEEP(c), needs: cardNeeds(c) };
-  const fields = (c.f || []).map((f, j) => {
-   const t = val(f[1]); const long = t.length > 60 || t.includes('\n');
-   return `<div class="f" data-fk="${esc(key + '|' + f[0])}"><div class="fh"><b>${esc(f[0])}<span class="updb">已更新</span></b><span class="acts"><label class="fchk"><input type="checkbox" data-k="${esc(key + '|' + f[0])}"> 已貼</label><button class="cp" type="button" data-t="${id}-${j}">複製</button></span></div><div class="paste${long?'':' short'}" id="${id}-${j}">${esc(t)}</div></div>`;
-  }).join('');
-  const sb = `<div style="margin:6px 0 0"><span class="stat" data-stk="${esc(key)}"></span></div><p class="sdo" data-sd="${esc(key)}"></p>`;
-  if (KEEP(c)) return `<article class="card keep" id="${id}" data-sk="${esc(key)}"><div class="meta"><span class="num">${plat} · ${i+1}</span><h3>${esc(c.sec)}</h3><span class="m ${c.act}">${c.act}</span>${sb}</div><div><p>${esc(c.where)}</p>${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}</div></article>`;
-  return `<article class="card" id="${id}" data-sk="${esc(key)}"><div class="meta"><span class="num">${plat} · ${i+1}</span><h3>${esc(c.sec)}</h3><span class="m ${c.act}">${c.act}</span><span class="updb card-updb">${revOf(c, plat) ? '⟲ 本輪有改，請重看（' + REVNOTE + '）' + revNote(revOf(c, plat)) : '內容已更新，請重貼'}</span>${sb}<p style="margin-top:10px">${esc(c.where)}</p><label class="chk"><input type="checkbox" data-k="${esc(key)}" data-card="${id}"> 這處改好了</label></div><div>${c.was ? `<p class="was">原本：<s>${esc(c.was)}</s></p>` : ''}${fields}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}</div></article>`;
- }).join('');
-}
-document.getElementById('list104').innerHTML = cards(C104, '104');
-document.getElementById('list1111').innerHTML = cards(C1111, '1111');
-
-const page = (list, plat, sub) => `<div class="page"><h3><span>${plat}</span><small>${sub}</small></h3>${list.map((c, i) => `<a class="row" href="#c${plat}-${i+1}"><span><b>${esc(c.sec)}</b>${c.f ? `<i>${c.f.length} 欄要貼</i>` : `<i>${c.act === '刪' ? '只刪，不用貼' : KEEP(c) ? '不用改，往下' : '改完求職條件會跟著變'}</i>`}</span><span class="tick">${KEEP(c) ? '' : `<span class="updb">已更新</span><span class="ok" data-ok="${esc(plat + ':' + c.sec)}"></span>`}<span class="stat sm" data-stk="${esc(plat + ':' + c.sec)}" data-sm="1"></span><span class="m ${c.act}">${c.act}</span></span></a>`).join('')}</div>`;
-document.getElementById('pages').innerHTML = page(C104, '104', `6 頁 PDF，${C104.filter(c => !KEEP(c)).length} 處要改`) + page(C1111, '1111', `3 頁 PDF，${C1111.filter(c => !KEEP(c)).length} 處要改`);
-
-const all = [...C104, ...C1111];
-const nPaste = all.reduce((n, c) => n + (c.f ? c.f.length : 0), 0);
-document.getElementById('tally').innerHTML = ACTS.map(a => `<span><span class="m ${a}">${a}</span> ${all.filter(c => c.act === a).length} 處</span>`).join('') + `<span>可複製的欄位 ${nPaste} 個</span>`;
-
-document.getElementById('roles').innerHTML = roles.map(r => `<tr><td data-l="順序">${r[0]}</td><td data-l="職稱"><b>${esc(r[1])}</b></td><td data-l="適配"><span class="fit"><span style="width:${r[2]*14}px"></span>${r[2]}/5</span></td><td data-l="為什麼">${esc(r[3])}</td><td data-l="主打的證據">${esc(r[4])}</td><td data-l="要補或注意">${esc(r[5])}</td></tr>`).join('');
-
-/* 連結現況表：七條履歷上現在用的連結 */
-const LINKS = [
- ['https://chouyangen.github.io/column.html?theme=atlas','附件「專欄目錄」','✅','專欄頁是空的，只寫「第一個系列正在寫」（頁面能載入、無主控台錯誤）','任一系列有一集審過（先審下表 8 篇）'],
- ['https://chouyangen.github.io/post.html?id=lab-server-rebuild','專案成就 ④ 自架服務控制平面（本輪預設拿掉連結，a35d983 暫緩）','✅ id 有效（＝ a35d983）','「沒有這篇文章。」（頁面能載入、無主控台錯誤）','a35d983'],
- ['https://chouyangen.github.io/column.html?open=entity-resolution','專長卡 2；台大延伸閱讀（那裡寫 #entity-resolution，是在全部系列中捲動到該系列，不是單獨顯示；要單獨顯示用 ?open=）','✅','專欄頁空白；開發者模式看得到該系列','d605ae2'],
- ['https://chouyangen.github.io/column.html#legacy-modernization','專案成就 ①；台大延伸閱讀','✅ 已修（原本 ❌，併回 main 才生效）','專欄頁空白；開發者模式看得到該系列','f61c075'],
- ['https://chouyangen.github.io/column.html?open=research-data-platform','自傳；專案成就「研究資料平台與大型資料比對」；台大延伸閱讀','✅','專欄頁空白；開發者模式看得到該系列','ef502d1'],
- ['https://chouyangen.github.io/column.html#ai-engineering-method','自傳；專長卡 3','✅ 已修（原本 ❌，併回 main 才生效）','專欄頁空白；開發者模式看得到該系列','c73e351'],
- ['https://chouyangen.github.io/column.html?open=aca','專長卡 1；台大延伸閱讀','✅','專欄頁空白；開發者模式看得到該系列','deb21d0']
-];
-document.getElementById('linkrows').innerHTML = LINKS.map((r, i) => {
- const ok = isRev(needsOf(r[0]));
- return `<tr><td data-l="#">${i+1}</td><td data-l="履歷上的連結"><code>${esc(r[0].replace('https://chouyangen.github.io/',''))}</code></td><td data-l="對應的項目">${esc(r[1])}</td><td data-l="格式">${esc(r[2])}</td><td data-l="訪客現在看到">${esc(r[3])}</td><td data-l="要等哪一篇審過">${esc(r[4])}</td><td data-l="狀態"><span class="stat ${ok ? 'ok' : 'wait'} sm">${ok ? '綠・可看' : '黃・等審過'}</span></td></tr>`;
-}).join('');
-const POSTS10 = [
- ['ef502d1','col-dp-1-workflow','研究資料平台（第 1 集）','專案成就「研究資料平台與大型資料比對」、自傳、台大延伸閱讀 → <code>?open=research-data-platform</code>；撐「檔案交接式工作流引擎、18 條報表流程」（主打順序①）'],
- ['c2fb57d','col-dp-2-contract-gate','研究資料平台（第 2 集）','同上系列頁；撐「資料契約閘門：15 種檢查器、三級強制」（主打順序②）'],
- ['703592d','col-dp-3-plugin-sdk','研究資料平台（第 3 集）','同上系列頁；撐「零相依 SDK、為 2 位同事的 4 個專案開出 18 個接入 PR」（主打順序③；正文寫 PR 還沒合、工作流副本還沒切換，見要你決定第 3 條）'],
- ['deb21d0','col-aca-1-why','ACA（第 1 集）','專長卡 1、台大延伸閱讀 → <code>?open=aca</code>；撐「比對桌面工具、第一次把多個 pattern 組在一起」'],
- ['59e037c','col-aca-4-rule-tree','ACA（第 4 集）','同上系列頁；撐「比對規則樹用 Composite、流程切換用狀態機」'],
- ['e2434d1','col-itv-1-design','Infinity Treeview','專案成就 Infinity Treeview 直連；撐「虛擬捲動表格、100 萬列實測」'],
- ['d605ae2','col-er-1-rules','機構名稱比對','專長卡 2 → <code>?open=entity-resolution</code>；撐「分級規則＋LLM 查證、數天縮短到數小時」'],
- ['f61c075','col-lm-1-inventory','接手舊系統（舊 .NET 現代化）','專案成就 ① 直連；撐「16.5 萬行 .NET 盤點、42 個分析功能」'],
- ['c73e351','how-i-direct-coding-agents','AI 協作的工程方法','專案成就 ③ 直連；自傳、專長卡 3 → <code>?open=ai-engineering-method</code>；只撐「方法」，數字見要你決定第 2 條'],
- ['31e6d32','col-qv-1-ladder','量化回測驗證（第 2 集）','專案成就 ⑥ 直連；附件「量化驗證專欄」→ <code>?open=quant-validation</code>；撐「七關驗證階梯」'],
- ['a35d983','lab-server-rebuild','伺服器與服務（暫緩）','暫緩：本輪履歷已拿掉對它的連結（專案成就 ④ 預設拿掉連結）；公開前要先決定改稿','hold']
-];
-const PUBSTATE = { review:['wait','審核中，尚未公開'], hold:['todo','暫緩'], pub:['ok','已公開'] };
-document.getElementById('needrows').innerHTML = POSTS10.map(r => { const st = REVIEWED.has(r[0]) ? PUBSTATE.pub : PUBSTATE[r[4] || 'review']; return `<tr><td data-l="代號"><b>${r[0]}</b></td><td data-l="文章 id"><code>posts/${r[1]}.zh.md</code></td><td data-l="系列">${esc(r[2])}</td><td data-l="履歷哪裡連到它／撐哪一句">${r[3]}</td><td data-l="公開狀態"><span class="stat ${st[0]} sm">${st[1]}</span></td></tr>`; }).join('');
-
-const KEY = 'resume-swap-checks-v1';
+const KEY = 'resume-swap-v3';
 let done = {};
-try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (err) { done = {}; }
-const UKEY = 'resume-swap-updated-v1';
-let upd = {};
-try { upd = JSON.parse(localStorage.getItem(UKEY) || '{}') || {}; } catch (err) { upd = {}; }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); localStorage.setItem(UKEY, JSON.stringify(upd)); } catch (err) {} };
-// 每個勾記下打勾當下的內容指紋；內容之後被改過，勾就自動取消並標「已更新」
-const hash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
-const cur = {}, REV = {};
-for (const [plat, list] of [['104', C104], ['1111', C1111]]) for (const c of list) {
- const k = `${plat}:${c.sec}`;
- const rv = revOf(c, plat); REV[k] = rv; const rs = rv ? '\u0003' + rv : '';
- const parts = (c.f || []).map(f => { const t = val(f[1]); cur[k + '|' + f[0]] = hash(t + rs); return f[0] + '\u0000' + t; });
- cur[k] = hash(c.sec + '\u0001' + parts.join('\u0002') + rs);
-}
-// 舊版勾勾只有時間：在這些時間之前勾的，內容後來被改過
-const LEGACY = {
- '104:工作經驗：台大': '2026-12-10T14:27:26Z', '104:工作經驗：台大|工作內容': '2026-12-10T14:27:26Z',
- '1111:工作經歷：新增台大': '2026-12-10T14:36:00Z', '1111:工作經歷：新增台大|工作說明（和 104 相同）': '2026-12-10T14:27:26Z',
- '1111:技能證照': '2026-12-10T14:29:47Z'
-};
-// 改過名字的欄位：舊名字上的勾或「已更新」搬到新名字，標成已更新
-const RENAMED = { '1111:工作經歷：新增台大|工作說明（和 104 相同）': '1111:工作經歷：新增台大|工作說明（1111 精簡版，約 1,280 字）' };
-(function reconcile(){
- let changed = false;
- for (const [o, n] of Object.entries(RENAMED)) if (done[o] || upd[o]) { delete done[o]; delete upd[o]; upd[n] = 1; changed = true; }
- for (const k of Object.keys(done)) {
-  if (!(k in cur)) continue;
-  const e = done[k]; let stale;
-  if (typeof e === 'number') { stale = REV[k.split('|')[0]] ? true : LEGACY[k] ? e < Date.parse(LEGACY[k]) : false; if (!stale) { done[k] = { t: e, h: cur[k] }; changed = true; } }
-  else stale = !e || e.h !== cur[k];
-  if (stale) { delete done[k]; upd[k] = 1; changed = true; }
- }
- if (changed) save();
-})();
-const updOf = key => Object.keys(upd).some(k => (k === key || k.startsWith(key + '|')) && k in cur);
-/* 每一項的完成狀態：綠＝做完或不用做；黃＝已貼但連結要等文章審過；紅＝要你動手 */
-function status(key){
- const m = META[key];
- if (m.keep) return { s:'ok', t:'不用做', d:'不用做，往下。' };
- const p = m.plat === '104' ? '104' : '1111';
- if (!done[key]) return { s:'todo', t:'要你做', d:'要做：' + ACTDO[m.c.act].replace('{p}', p) + (m.needs.length ? '（貼完後連結還要等文章審過）' : '') };
- const pend = [...new Set(m.needs.filter(n => !isRev(n)).map(n => n.hash === 'ANY' ? '任一集' : n.any ? n.any.join('／') : n.hash))];
- if (pend.length) return { s:'wait', t:'已貼・等審', d:'你已貼上。內含連結要等這幾篇審過才有內容：' + pend.join('、') + '（見「連結現況」）。' };
- return { s:'ok', t:'完成', d:'完成，不用再做。' };
-}
-const KEYS = Object.keys(META);
+try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { done = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} };
+const items = [...document.querySelectorAll('.item[data-k]')];
 function paint(){
- for (const box of document.querySelectorAll('input[data-k]')) box.checked = !!done[box.dataset.k];
- for (const box of document.querySelectorAll('input[data-card]')) document.getElementById(box.dataset.card).classList.toggle('done', box.checked);
- for (const f of document.querySelectorAll('.f[data-fk]')) f.classList.toggle('got', !!done[f.dataset.fk]);
- for (const o of document.querySelectorAll('[data-ok]')) { const on = !!done[o.dataset.ok]; o.textContent = on ? '✓' : ''; o.closest('.row').classList.toggle('done', on); o.closest('.row').classList.toggle('upd', updOf(o.dataset.ok)); }
- for (const f of document.querySelectorAll('.f[data-fk]')) f.classList.toggle('upd', !!upd[f.dataset.fk]);
- for (const box of document.querySelectorAll('input[data-card]')) document.getElementById(box.dataset.card).classList.toggle('upd', !!upd[box.dataset.k]);
- const nu = Object.keys(upd).filter(k => k in cur && !k.includes('|')).length, un = document.getElementById('updn');
- un.hidden = !nu; un.textContent = nu ? `有 ${nu} 個項目在你打勾之後被我改過，已自動取消勾選，標成橘色「已更新」。重貼後再勾一次，標記就會消失。` : '';
- const cnt = { ok:0, wait:0, todo:0 }; const sts = {};
- for (const k of KEYS) { sts[k] = status(k); cnt[sts[k].s]++; }
- for (const e of document.querySelectorAll('[data-sk]')) { e.classList.remove('s-ok', 's-wait', 's-todo'); e.classList.add('s-' + sts[e.dataset.sk].s); }
- for (const e of document.querySelectorAll('[data-stk]')) { const st = sts[e.dataset.stk]; e.className = 'stat ' + st.s + (e.dataset.sm ? ' sm' : ''); e.textContent = st.t; }
- for (const e of document.querySelectorAll('[data-sd]')) e.textContent = sts[e.dataset.sd].d;
- document.getElementById('stally').innerHTML = `<span class="stat ok">綠 ${cnt.ok}</span><span class="stat wait">黃 ${cnt.wait}</span><span class="stat todo">紅 ${cnt.todo}</span>`;
- document.getElementById('progt').textContent = `綠色 ${cnt.ok} / ${KEYS.length} 處`;
- document.getElementById('progb').style.width = (KEYS.length ? cnt.ok / KEYS.length * 100 : 0) + '%';
+  let n = 0;
+  for (const it of items) { const on = !!done[it.dataset.k]; it.classList.toggle('done', on); it.querySelector('input[type=checkbox]').checked = on; if (on) n++; }
+  document.getElementById('progt').textContent = `${n} / ${items.length} 處改好`;
+  document.getElementById('progb').style.width = (items.length ? n / items.length * 100 : 0) + '%';
 }
 document.addEventListener('change', e => {
- const box = e.target.closest('input[data-k]'); if (!box) return;
- if (box.checked) { done[box.dataset.k] = { t: Date.now(), h: cur[box.dataset.k] }; delete upd[box.dataset.k]; } else delete done[box.dataset.k];
- save(); paint();
+  const box = e.target.closest('.item[data-k] input[type=checkbox]'); if (!box) return;
+  const k = box.closest('.item').dataset.k; if (box.checked) done[k] = Date.now(); else delete done[k]; save(); paint();
 });
-document.getElementById('reset').addEventListener('click', () => { done = {}; upd = {}; save(); paint(); });
+document.getElementById('reset').addEventListener('click', () => { done = {}; save(); paint(); });
 paint();
-
 document.addEventListener('click', e => {
- const b = e.target.closest('button.cp'); if (!b) return;
- const box = document.getElementById(b.dataset.t); const text = box.textContent;
- const done = msg => { b.textContent = msg; b.classList.add('ok'); setTimeout(() => { b.textContent = '複製'; b.classList.remove('ok'); }, 1800); };
- const pick = () => { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done('已選取，按 Ctrl+C'); };
- try { navigator.clipboard.writeText(text).then(() => done('已複製'), pick); } catch (err) { pick(); }
+  const b = e.target.closest('button.cp'); if (!b) return;
+  const box = document.getElementById(b.dataset.t); const text = box.textContent;
+  const ok = msg => { b.textContent = msg; b.classList.add('ok'); setTimeout(() => { b.textContent = '複製'; b.classList.remove('ok'); }, 1800); };
+  const pick = () => { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); ok('已選取，按 Ctrl+C'); };
+  try { navigator.clipboard.writeText(text).then(() => ok('已複製'), pick); } catch (err) { pick(); }
 });
 }
 </script>
