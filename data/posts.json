@@ -2420,8 +2420,8 @@
       "series": { "id": "legacy-modernization", "order": 1 },
       "adr": {
         "context": {
-          "zh": "我在大學實驗室接手一套舊的計量系統（算學校論文與專利統計的程式）：約 16.5 萬行 C# 與 VB，幾乎沒有測試與文件。旁邊還有三套相關的系統，和一條一年要交 15 份報表、中間有 45 個人工步驟的產線。內部討論時談到能不能一年內把這些累積了十年的舊東西全部處理完，我的判斷是做不到；團隊只有五個人，而且每一期的報表都要照常交。",
-          "en": "In a university lab I took over a legacy bibliometrics system (the program that computes the university's paper and patent statistics): about 165,000 lines of C# and VB with almost no tests or documentation. Beside it were three related systems and a production line that delivers 15 reports a year through 45 manual steps. An internal discussion turned to whether all ten years of this legacy could be dealt with within one year, and my judgement was that it could not; the team had five people, and every period's reports still had to go out as usual."
+          "zh": "我在大學實驗室接手一套舊的計量系統（算學校論文與專利統計的程式）：約 16.5 萬行 C# 與 VB，幾乎沒有測試與文件。旁邊還有三套相關的系統，和一條一年要交 15 份報表、中間有 45 個人工步驟的產線。\n內部討論時談到能不能一年內把這些累積了十年的舊東西全部處理完，我的判斷是做不到；團隊只有五個人，而且每一期的報表都要照常交。",
+          "en": "In a university lab I took over a legacy bibliometrics system (the program that computes the university's paper and patent statistics): about 165,000 lines of C# and VB with almost no tests or documentation. Beside it were three related systems and a production line that delivers 15 reports a year through 45 manual steps.\nAn internal discussion turned to whether all ten years of this legacy could be dealt with within one year, and my judgement was that it could not; the team had five people, and every period's reports still had to go out as usual."
         },
         "options": [
           {
