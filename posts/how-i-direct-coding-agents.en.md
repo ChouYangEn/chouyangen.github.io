@@ -19,23 +19,17 @@ A good prompt does matter. Spell out the need, the boundaries and the acceptance
 
 I ran into this myself. In one task the agent needed to run a command, the permission rules blocked it, it stopped to ask me, and I approved. A little later it stopped to ask me about the same command again. It was blocked five times, I approved it five times, and not one approval helped.
 
-The cause was how the permission rules compare: they look at the text of a command, not at what the command does. Take a command that runs tests, as an illustration:
+The cause was how the permission rules compare: they look at the text of a command, not at what the command does. The command in question looked like this (path omitted):
 
 ```sh
-# the spelling I approved
-python -m pytest tests/
-
-# how the agent wrote it afterwards, doing the same thing
-PYTHONUTF8=1 python -m pytest tests/        # an environment variable in front
-$PY -m pytest tests/                        # a variable in place of the program's name
-python -m pytest tests/ > result.txt        # output saved to a file
+export PYTHONIOENCODING=utf-8; PY=…/python.exe; $PY -X utf8 tests/test_agent_progress.py > .mvp-tmp-progress.log 2>&1
 ```
 
-To a person, all four lines mean "run the tests". To the rules, different text is a new command they have never seen, so every new spelling asked me again, and what I had approved was always the previous one.
+To a person, this just runs a test. But it does several things in one line: it sets an environment variable, stores the program's path in a variable, runs the test through that variable, and saves the output to a file. I approved it, yet the rule the system recorded did not match the whole line; the agent ran it again as it was, and it was blocked again as a command nobody had approved.
 
-Writing a better prompt does not solve this. What did help was a piece of checking code that runs before every tool call: it first reduces the different spellings to the same command, then decides whether to allow it, ask me, or deny it. The full story is in [Is less machinery enough?](post:col-ai-4-mvp).
+Writing a better prompt does not solve this. What did help was a piece of checking code that runs before every tool call: it first takes the command apart to see what it will actually do, then decides whether to allow it, ask me, or deny it. The full story is in [Is less machinery enough?](post:col-ai-4-mvp).
 
-This made me notice something: the same intent, written another way, can turn out differently when it actually runs. A prompt can tell an agent what I want, but it cannot control how the agent will write things each time. So the finer the control I want over an agent, the more it has to be paired with clear rules, and even checks by a program before anything runs become indispensable.
+This made me notice something: I look at the meaning while the rules look at the text, so we can judge the very same command completely differently. A prompt can tell an agent what I want, but it cannot control how the agent will write things each time. So the finer the control I want over an agent, the more it has to be paired with clear rules, and even checks by a program before anything runs become indispensable.
 
 There are plenty of videos online about writing better prompts, as if the right wording were enough to make the AI comply. Those techniques help, but I came to see that what I was missing more often was something else: when it does not do as told, what is there to stop it?
 
@@ -122,7 +116,7 @@ The four sections above are about ways of working. Some of them need more than a
 
 ### The permission boundary is in a hook, not in text rules
 
-Section 3 said that what must never be broken should be blocked by a hook. That is what I do in the harness: each time the agent is about to run a command, the hook first reduces the different spellings to the same command, then decides whether to allow it, ask me, or deny it. That is how the "approved five times, and not one helped" problem at the start was solved.
+Section 3 said that what must never be broken should be blocked by a hook. That is what I do in the harness: each time the agent is about to run a command, the hook first takes the command apart to see what it will actually do, then decides whether to allow it, ask me, or deny it. That is how the "approved five times, and not one helped" problem at the start was solved.
 
 Hooks do have two weaknesses, though:
 
@@ -137,18 +131,32 @@ Normally I am the one operating the harness: I open its web page, start new work
 
 *This image was prepared specially for the screenshot; the question and the cost in it are fake data.*
 
-That screen is made for people. If I want an agent to operate the harness in my place, having it look at the screen and guess at buttons goes wrong easily. So for every button I also made a matching command, which returns data in a fixed format when it runs. Using the picture above as an illustration (fields simplified):
+That screen is made for people to click. I wanted programs and other agents to be able to operate it as well, so for nearly every action that changes something I also made a matching command, which returns data in a fixed format when it runs. Looked up by command, the picture above comes back like this (some fields omitted):
 
 ```json
 {
-  "done": false,
-  "code": "waiting_for_decision",
-  "needs": { "choice": ["A", "B", "C"] },
-  "next": "answer"
+  "ok": true,
+  "code": "ok",
+  "data": {
+    "kind": "decide",
+    "decision": {
+      "question": "Deleting a todo: hard delete or soft delete?",
+      "recommended": "A",
+      "options": [
+        { "code": "A", "label": "Soft delete" },
+        { "code": "B", "label": "Hard delete" },
+        { "code": "C", "label": "No answer needed (carry on)" }
+      ]
+    }
+  },
+  "next": { "verb": "choose", "args": { "choice": "A" } },
+  "needs": []
 }
 ```
 
-This says: the work is not finished, it is waiting for a decision, the choices are A, B or C, and the next command to use is `answer`. The agent only has to follow the codes and does not need to interpret the words on the screen; if those words change one day, it will not choose wrongly because of it.
+This says: the command succeeded, the work is waiting for a decision, the choices are A, B or C and A is recommended; to answer, the next command to use is `choose`. If something was left out, `needs` lists what is missing and what the choices are.
+
+The agent only has to follow the codes and does not need to interpret the words on the screen; if those words change one day, it will not choose wrongly because of it. Note that `next` comes filled in with the recommended option, so which questions an agent may answer for me has to be settled beforehand.
 
 The last piece is a set of operating instructions that teaches an agent which commands exist and when to use them. In Claude Code, instructions written for an agent like this are called a Skill. It is the same idea as section 3: whatever can be written down clearly should not be left for the agent to guess.
 
