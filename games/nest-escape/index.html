@@ -2444,7 +2444,7 @@ function loadLevel(n) {
   G = buildState(def, run);
   setTheme(th); buildVisuals(G, th);
   mode = 'play'; acc = 0; overlay(null); clearKeys();
-  const lane = run.duo ? save.duo : save.solo; if (n > 0 && lane.cleared.includes(n - 1) || n === 0) { lane.reached = n; keep(); }
+  const lane = run.duo ? save.duo : save.solo; if (n > lane.reached && lane.cleared.includes(n - 1)) { lane.reached = n; keep(); }   // the furthest chamber got to
   hudDirty = true; updateHud(true); fillLvlPill();
   camLX = 0; updateCamera(0, true);
   setupHints(n);
@@ -2460,7 +2460,7 @@ function onClear() {
   clearInfo = { lv: G.lv, crumbs: G.lvCrumbs, stars: G.lvStars, total: G.starTotal, t: G.t, bonus, clr };
   const lane = run.duo ? save.duo : save.solo;
   if (!lane.cleared.includes(G.lv)) { lane.cleared.push(G.lv); lane.cleared.sort((a, b) => a - b); }
-  lane.reached = G.lv + 1 < levelList().length ? G.lv + 1 : 0; keep();
+  lane.reached = Math.max(lane.reached, Math.min(G.lv + 1, levelList().length - 1)); keep();
   if (G.lv >= levelList().length - 1) { setTimeout(() => finish(true), 900); return; }
   fillClear(); overlay('#clear'); setTimeout(() => $('#next').focus({ preventScroll: true }), 60);
 }
