@@ -3345,8 +3345,8 @@
       "refs": { "projects": [], "posts": ["col-aca-2-fsm-bus", "col-dpa-1-map", "col-dpp-1-three-levels"] },
       "adr": {
         "context": {
-          "zh": "ACA 是我 2025 年在大學實驗室寫給同事用的桌面工具，把寫法不一的機構名稱對到一份標準名稱表。它也是我第一次刻意組合多個設計模式（解決常見設計問題的慣用程式結構）。系列回顧這些組合值不值得，不談功能。程式庫屬單位、不公開。",
-          "en": "ACA is a desktop tool I wrote for colleagues in a university lab in 2025, to map inconsistently written institution names onto a table of standard names. It was also my first deliberate combination of design patterns (standard structures for recurring design problems). The series asks whether they were worth it, not what the tool does. The repository is the unit's, not public."
+          "zh": "ACA 是我 2025 年在大學實驗室寫給同事用的桌面工具，把寫法不一的機構名稱對到一份標準名稱表。它也是我第一次刻意組合多個設計模式（解決常見設計問題的慣用程式結構）。\n系列回顧這些組合值不值得，不談功能。程式庫屬單位、不公開。",
+          "en": "ACA is a desktop tool I wrote for colleagues in a university lab in 2025, to map inconsistently written institution names onto a table of standard names. It was also my first deliberate combination of design patterns (standard structures for recurring design problems).\nThe series asks whether they were worth it, not what the tool does. The repository is the unit's, not public."
         },
         "options": [
           {
@@ -3606,8 +3606,8 @@
       },
       "adr": {
         "context": {
-          "zh": "ACA 是我 2025 年在實驗室寫的桌面工具，把寫法不一的機構名稱對到標準名稱（權控）。一條比對規則像四則運算：把多個條件、多個欄位、多種比對方法用 AND／OR 組起來，例如「名稱相似度至少 0.97，而且國家相同」。使用者要在畫面上一層一層組出這種規則、存檔、載回，跑在幾十萬對資料上；主管還要求看得到每一個條件為什麼成立。權控表裡每個標準詞自帶的約束條件，本身已經是另一棵樹。",
-          "en": "ACA is a desktop tool I wrote in a lab in 2025 to map inconsistently written institution names onto standard names (authority control). A matching rule works like arithmetic: AND/OR combine several conditions, columns and matching methods, for example \"name similarity at least 0.97, and the same country\". The user must assemble such rules level by level on screen, save and reload them, and run them over hundreds of thousands of pairs; my supervisor also required that why each condition holds be visible. The constraints every standard term in the authority table carries are already a separate tree."
+          "zh": "ACA 是我 2025 年在實驗室寫的桌面工具，把寫法不一的機構名稱對到標準名稱（權控）。一條比對規則像四則運算：把多個條件、多個欄位、多種比對方法用 AND／OR 組起來，例如「名稱相似度至少 0.97，而且國家相同」。\n使用者要在畫面上一層一層組出這種規則、存檔、載回，跑在幾十萬對資料上；主管還要求看得到每一個條件為什麼成立。權控表裡每個標準詞自帶的約束條件，本身已經是另一棵樹。",
+          "en": "ACA is a desktop tool I wrote in a lab in 2025 to map inconsistently written institution names onto standard names (authority control). A matching rule works like arithmetic: AND/OR combine several conditions, columns and matching methods, for example \"name similarity at least 0.97, and the same country\".\nThe user must assemble such rules level by level on screen, save and reload them, and run them over hundreds of thousands of pairs; my supervisor also required that why each condition holds be visible. The constraints every standard term in the authority table carries are already a separate tree."
         },
         "options": [
           {
