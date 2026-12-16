@@ -9,7 +9,7 @@
 
 export const FUEL_START = 60, FUEL_MAX = 99, LOW_FUEL = 10;
 /** fuel (seconds) for passing checkpoint k (0 is the first workshop) */
-export const checkpointFuel = k => Math.max(16, 34 - 2 * k);
+export const checkpointFuel = k => Math.max(12, 32 - 2 * k);
 /** points for passing checkpoint k */
 export const checkpointPts = k => 100 + 25 * k;
 export const PLACE_PTS = 150, MATERIAL_PTS = 5;

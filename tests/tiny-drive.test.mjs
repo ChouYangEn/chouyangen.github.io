@@ -24,11 +24,11 @@ test('the fuel clock runs down while timed and ends the run once; free drive has
   f.setDist(900); assert.equal(f.score, 0, 'free drive scores nothing');
 });
 
-test('checkpoints add less fuel each time (never under 16 s), and the tank has a cap', () => {
-  assert.deepEqual([0, 1, 5, 9, 30].map(checkpointFuel), [34, 32, 24, 16, 16]);
+test('checkpoints add less fuel each time (never under 12 s), and the tank has a cap', () => {
+  assert.deepEqual([0, 1, 5, 10, 30].map(checkpointFuel), [32, 30, 22, 12, 12]);
   const r = new Run({ startFuel: 90 });
   const c = r.checkpoint(0);
-  assert.equal(c.fuel, 34); assert.equal(c.pts, checkpointPts(0));
+  assert.equal(c.fuel, 32); assert.equal(c.pts, checkpointPts(0));
   assert.equal(r.fuel, FUEL_MAX);
   assert.equal(r.cps, 1);
 });
