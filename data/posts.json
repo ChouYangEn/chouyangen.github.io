@@ -2517,8 +2517,8 @@
       "series": { "id": "legacy-modernization", "order": 2 },
       "adr": {
         "context": {
-          "zh": "我要把一套正在出報表的舊計量系統，一塊一塊換成新平台上的程式。計量的數字算錯時不會報錯，報表照樣印得出來，只是數字悄悄不對，而讀報表的是學校高層。舊系統沒有測試，所以沒有現成的辦法知道「新的算得跟舊的一樣」；報表又有固定的交件月份，不能等。",
-          "en": "I had to replace, piece by piece, a legacy bibliometrics system that was producing reports, with programs on a new platform. A wrongly computed bibliometric number raises no error: the report still prints with numbers that are quietly wrong, and its readers are the university's leadership. The old system has no tests, so there was no ready way to know that \"the new computes the same as the old\"; and the reports have fixed due months and cannot wait."
+          "zh": "我要把一套正在出報表的舊計量系統，一塊一塊換成新平台上的程式。計量的數字算錯時不會報錯，報表照樣印得出來，只是數字悄悄不對，而讀報表的是學校高層。\n舊系統沒有測試，所以沒有現成的辦法知道「新的算得跟舊的一樣」；報表又有固定的交件月份，不能等。",
+          "en": "I had to replace, piece by piece, a legacy bibliometrics system that was producing reports, with programs on a new platform. A wrongly computed bibliometric number raises no error: the report still prints with numbers that are quietly wrong, and its readers are the university's leadership.\nThe old system has no tests, so there was no ready way to know that \"the new computes the same as the old\"; and the reports have fixed due months and cannot wait."
         },
         "options": [
           {
