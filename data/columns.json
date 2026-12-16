@@ -25,6 +25,7 @@
     },
     {
       "id": "ai-engineering-method",
+      "place": "writing",
       "title": { "zh": "AI 協作的工程方法", "en": "Engineering with AI agents" },
       "dek": {
         "zh": "每個人都在用 AI，有差別的是怎麼用：隔離、閘門、自己寫一次迴圈、把交接寫成 agent 讀得懂的文件。",
