@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 430" width="940" height="430" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">同一個條款函式，四個地方呼叫</title>
+<desc id="d">作者的 pytest、本機 run_local、平台單獨執行、工作流的鎖都呼叫同一個函式；判定相同，沒過的後果依呼叫者不同</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker></defs>
+<rect x="300" y="150" width="340" height="118" rx="8" fill="#e7f5ec" stroke="#15803d" stroke-width="1.8"/>
+<text x="470" y="176" font-size="13.5" text-anchor="middle" fill="#15803d" font-weight="700">作者寫的條款函式</text>
+<text x="470" y="202" font-size="12" text-anchor="middle" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">def 條款(path, params, expect):</text>
+<text x="470" y="222" font-size="12" text-anchor="middle" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">assert …  或  expect.close(…)</text>
+<text x="470" y="250" font-size="11" text-anchor="middle" fill="#566173">綁定另外寫：requires(埠, 條款)</text>
+<rect x="20" y="20" width="300" height="100" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="36" y="48" font-size="13" text-anchor="start" fill="#1c2430" font-weight="700">作者自己的 pytest</text>
+<text x="36" y="74" font-size="11" text-anchor="start" fill="#1c2430">assert_clause(條款, 範例檔)</text>
+<text x="36" y="96" font-size="11" text-anchor="start" fill="#566173">沒過＝AssertionError</text>
+<rect x="620" y="20" width="300" height="100" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="636" y="48" font-size="13" text-anchor="start" fill="#1c2430" font-weight="700">本機 run_local()</text>
+<text x="636" y="74" font-size="11" text-anchor="start" fill="#1c2430">開跑前驗 requires、跑完驗 ensures</text>
+<text x="636" y="96" font-size="11" text-anchor="start" fill="#566173">block raise；warn 印出來</text>
+<rect x="20" y="310" width="300" height="100" rx="8" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="36" y="338" font-size="13" text-anchor="start" fill="#1d4ed8" font-weight="700">平台單獨執行</text>
+<text x="36" y="364" font-size="11" text-anchor="start" fill="#1c2430">跟 run_local 是同一組 SDK 函式</text>
+<text x="36" y="386" font-size="11" text-anchor="start" fill="#566173">block 沒過＝job 失敗，紅字是條款的話</text>
+<rect x="620" y="310" width="300" height="100" rx="8" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="636" y="338" font-size="13" text-anchor="start" fill="#1d4ed8" font-weight="700">工作流的鎖</text>
+<text x="636" y="364" font-size="11" text-anchor="start" fill="#1c2430">上游 ensures＋下游 requires 自動接上</text>
+<text x="636" y="386" font-size="11" text-anchor="start" fill="#566173">照等級擋或標黃；可寫原因放行</text>
+<line x1="320" y1="120" x2="380" y2="148" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<line x1="620" y1="120" x2="560" y2="148" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<line x1="320" y1="310" x2="380" y2="270" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<line x1="620" y1="310" x2="560" y2="270" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<text x="470" y="300" font-size="11" text-anchor="middle" fill="#566173">工作流起的那一格，worker 端只驗不擋：</text>
+<text x="470" y="318" font-size="11" text-anchor="middle" fill="#566173">入口的鎖已經判過，人工放行才不會失效</text>
+</svg>

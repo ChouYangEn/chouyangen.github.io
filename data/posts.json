@@ -1,6 +1,428 @@
 {
   "posts": [
     {
+      "id": "col-dpi-1-feature-shape",
+      "hash": "00314f1",
+      "kind": "research",
+      "status": "published",
+      "title": { "zh": "一支功能長什麼樣：只宣告、換 ctx 不換程式、依賴只往下", "en": null },
+      "summary": {
+        "zh": "一支功能在平台上只做宣告：表單、預檢、狀態由平台長出來；本機與平台只換 ctx，程式一字不改，明確否決 if is_local()；SDK 只准用標準函式庫；功能分函式庫、母體、衍生版，依賴只往下。最早三支舊工具還沒遷進來。",
+        "en": null
+      },
+      "date": "2026-08-28",
+      "updated": null,
+      "topics": ["platforms", "automation"],
+      "tags": ["plugin architecture", "SDK", "dependency injection", "Python", "ADR"],
+      "langs": ["zh"],
+      "refs": { "projects": [], "posts": ["col-dp-3-plugin-sdk", "col-dp-5-job-platform", "col-dpi-2-derived-state"] },
+      "series": { "id": "data-platform-internals" },
+      "adr": {
+        "context": {
+          "zh": "平台要讓同事把自己的程式交上來，但當時的契約只有輸入那一側，功能執行時拿到的 ctx 只存在平台裡。原本「clone 整個平台去改、再 merge」的協作，人一多就壞：平台一改，別人的就壞；上萬行的既有程式要整個改寫；想測自己的運算，得先架起整個平台。",
+          "en": "The platform had to let colleagues hand in their own code, but the contract then covered only the input side, and the ctx a feature receives at run time existed only inside the platform. The original way of collaborating, cloning the whole platform, editing it and merging back, broke as soon as more people joined: a platform change broke everyone else's code, programs of ten thousand lines had to be rewritten wholesale, and testing one's own computation meant standing up the entire platform."
+        },
+        "options": [
+          {
+            "name": { "zh": "每支功能自己寫頁面與執行入口", "en": "Every feature writes its own page and entry point" },
+            "tradeoff": {
+              "zh": "好處：最自由，作者照自己的習慣寫。\n代價：一致性靠自律，平台一改各自壞；表單、進度、取消每支各寫一次。",
+              "en": "Upside: Most freedom; authors write in their own habits.\nDownside: Consistency rests on discipline, so each one breaks when the platform changes, and forms, progress and cancellation are written again in every feature."
+            }
+          },
+          {
+            "name": {
+              "zh": "平台偵測執行環境，功能裡寫 if is_local()",
+              "en": "The platform detects where it runs, and features branch on if is_local()"
+            },
+            "tradeoff": {
+              "zh": "好處：功能在本機也跑得起來，改動最小。\n代價：永遠有兩條路徑，沒在本機跑過的那一條，就是上伺服器會壞的那一條。",
+              "en": "Upside: Features run locally too, with the smallest change.\nDownside: There are always two paths, and the one never run locally is the one that breaks on the server."
+            }
+          },
+          {
+            "name": {
+              "zh": "功能只宣告，執行環境由外面注入（我選這個）",
+              "en": "Features only declare; the runtime environment is injected from outside (my choice)"
+            },
+            "tradeoff": {
+              "zh": "好處：表單、預檢、狀態由平台照宣告長出來；本機與平台換的只有 ctx，功能程式一字不改。\n代價：宣告能力要一直補；畫不出來的畫面要另開出口；取消要功能自己配合。",
+              "en": "Upside: Forms, prechecks and status grow out of the declaration; local and platform runs differ only in the ctx, and the feature code does not change by a character.\nDownside: The declaration vocabulary keeps needing additions, screens it cannot draw need a separate escape hatch, and cancellation still needs the feature's cooperation."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "採第三個，並明確否決第二個。功能繼承同一個基底類別，宣告輸入、預檢、狀態與契約條款；狀態沒宣告不給註冊，宣稱可用的要指出最後驗過的 commit。本機注入 LocalContext、平台注入 JobContext，ctx 的介面寫成 Protocol；SDK 只准 import 標準函式庫，由 AST 檢查擋著。功能層分函式庫、母體、衍生版三種角色，依賴只往下，平輩不互相 import。",
+          "en": "Take the third and explicitly reject the second. Features inherit one base class and declare their inputs, precheck, status and contract clauses; without a declared status the platform refuses registration, and anything claimed usable must name the last verified commit. Local runs inject LocalContext and the platform injects JobContext, with the ctx interface written as a Protocol; the SDK may import only the standard library, enforced by an AST check. The feature layer has three roles, library, parent and derived, with dependencies pointing only downward and no imports between peers."
+        },
+        "consequences": {
+          "zh": "好處：\n・同事在自己的電腦上用 run_local() 跑，跟平台走同一組生命週期函式。\n・驗收變成一筆資料：平台用 git 算出驗過之後又改了幾次。\n代價與已知限制：\n・最早的三支舊工具還沒遷進這個模型（0／3）。\n・23 對平輩 import 以白名單凍結，還沒修完。\n・三種角色寫成的決策紀錄仍是草稿。",
+          "en": "Gains:\n・Colleagues run features on their own machines with run_local(), through the same lifecycle functions as the platform.\n・Acceptance becomes data: the platform uses git to count how many changes came after the verified commit.\nCosts and known limits:\n・The three oldest tools have not moved to this model (0 of 3).\n・Twenty-three peer imports are frozen on an allowlist and not yet fixed.\n・The decision record for the three roles is still a draft."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "repo 內（私有）：SDK 邊界的決策紀錄（換 ctx 不換程式、否決 is_local）",
+              "en": "In the repo (private): the SDK boundary decision record (swap the ctx, not the code; is_local rejected)"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "repo 內（私有）：三種角色與單一對外表面的決策紀錄（草稿）",
+              "en": "In the repo (private): the decision record on three roles and a single outward surface (draft)"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "repo 內（私有）：依賴方向驗證腳本（16 條規則）與 SDK 安裝檢查（22 項）",
+              "en": "In the repo (private): the dependency-direction validator (16 rules) and the SDK install check (22 items)"
+            },
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "col-dpi-2-derived-state",
+      "hash": "1a1e8ca",
+      "kind": "research",
+      "status": "published",
+      "title": { "zh": "工作流的狀態不存，用算的：注入、部分失敗與舊參數", "en": null },
+      "summary": {
+        "zh": "工作流第二版：「要不要跑」不存，每次從要交的東西往回算；人只能從轉接點注入、原因必填，上游自動標成不使用；失敗只影響下游封閉集，平台算出不受影響的格、人按了才繼續；改了參數，列出用舊值跑的格，由人決定。",
+        "en": null
+      },
+      "date": "2026-09-15",
+      "updated": null,
+      "topics": ["platforms", "automation"],
+      "tags": ["workflow", "state machine", "failure handling", "Python", "ADR"],
+      "langs": ["zh"],
+      "refs": { "projects": [], "posts": ["col-dp-1-workflow", "col-dpi-1-feature-shape", "col-dpi-3-gate-trust"] },
+      "series": { "id": "data-platform-internals" },
+      "adr": {
+        "context": {
+          "zh": "工作流第一版在真的報表線上跑過之後，暴露四個問題：推進靠開著的網頁、節點上能直接換檔卻看不出誰換的、換檔之後上游不會關掉所以執行永遠不會完成、參數在建立時就定死。另外，任何一格失敗就停住整條線，跟舊的匯入程式一筆錯整批拒絕是同一個病。",
+          "en": "After the first version of the workflow ran on real report lines, four problems surfaced: progress depended on an open web page, a node let anyone swap its file with no record of who did it, swapping a file never closed the upstream so a run could never finish, and parameters were fixed at creation. On top of that, any failed node stopped the whole line, the same disease as the old importer that rejected an entire batch over one bad row."
+        },
+        "options": [
+          {
+            "name": {
+              "zh": "每格存一個「要不要跑」的旗標，注入時去改它",
+              "en": "Store a 'should run' flag per node and change it on injection"
+            },
+            "tradeoff": {
+              "zh": "好處：讀狀態快，也最直覺。\n代價：同一件事有兩份事實，其中一份一定會過期。",
+              "en": "Upside: Fast to read and the most intuitive.\nDownside: The same fact lives in two places, and one of them will go stale."
+            }
+          },
+          {
+            "name": { "zh": "失敗時 rollback", "en": "Roll back on failure" },
+            "tradeoff": {
+              "zh": "好處：看起來最乾淨。\n代價：節點做的事多半不可逆，例如寫進資料庫、放進共享資料夾；假的 rollback 會讓人以為東西被復原了。",
+              "en": "Upside: Looks the cleanest.\nDownside: Most of what nodes do cannot be undone, such as writing to a database or a shared folder, and a fake rollback makes people believe things were restored."
+            }
+          },
+          {
+            "name": {
+              "zh": "狀態從要交的東西往回算，平台算影響、人做決定（我選這個）",
+              "en": "Derive state backward from what must be delivered; the platform computes the impact and people decide (my choice)"
+            },
+            "tradeoff": {
+              "zh": "好處：注入、失敗、改參數三件事用同一套推算；人看得到影響範圍才做決定。\n代價：每次推進都要重算；人要多做幾個決定；確認節點讓自動化比例變低。",
+              "en": "Upside: Injection, failure and parameter changes share one derivation, and people decide after seeing the scope of the impact.\nDownside: Every step recomputes, people make more decisions, and confirmation nodes lower the automation ratio."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "採第三個。人只能從轉接點注入檔案，原因必填、記下是誰；上游跑過的標「不使用」、結果留著，沒跑過的標「不需要」，標記不存進 run.json。一格失敗只影響它與遞移下游；平台停下來、算出有幾格不受影響，人按了才跳過，錯誤按訊息第一行分組。參數晚綁定；改了之後列出用舊值跑的格，由人選重跑或維持。沒做完一律叫「等待人處理」，原因寫在旁邊。",
+          "en": "Take the third. People can inject a file only at an adapter, with a mandatory reason and a record of who did it; upstream nodes that already ran are marked 'not used' with their results kept, those that never ran are marked 'not needed', and none of these marks is stored in run.json. A failure affects only that node and its transitive downstream; the platform stops, computes how many nodes are unaffected, and skips ahead only when a person presses the button, grouping errors by the first line of the message. Parameters bind late; after a change, the platform lists the nodes that ran with old values and a person chooses to rerun or keep them. Anything unfinished is called 'waiting for a person', with the reason beside it."
+        },
+        "consequences": {
+          "zh": "好處：\n・關掉網頁、服務重啟，執行都會跑到底或跑到要人處理為止。\n・人介入只有一個入口，留下誰、何時、為什麼。\n代價與已知限制：\n・注入的當下若上游正在跑，那個 job 會被取消。\n・「不受影響」只在節點只用檔案交接時成立。\n・一次執行沒有綁定流程宣告的快照。\n・推進改成背景觸發之後，併發邊界要重驗。",
+          "en": "Gains:\n・Closing the page or restarting the service no longer matters; a run goes to the end or to the point where it needs a person.\n・Human intervention has one entrance and records who, when and why.\nCosts and known limits:\n・If the upstream is running at the moment of injection, that job is cancelled.\n・'Unaffected' holds only while nodes hand over through files alone.\n・A run is not bound to a snapshot of the flow declaration.\n・With progress now triggered in the background, the concurrency boundary needs re-verifying."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "repo 內（私有）：工作流第二版的決策紀錄（十二條）",
+              "en": "In the repo (private): the decision record for the workflow's second version (twelve decisions)"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "repo 內（私有）：部分失敗的決策紀錄",
+              "en": "In the repo (private): the partial-failure decision record"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "repo 內（私有）：工作流驗證腳本（往回推算、下游封閉集、按原因分組）",
+              "en": "In the repo (private): the workflow validator (backward derivation, downstream closure, grouping by cause)"
+            },
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "col-dpi-3-gate-trust",
+      "hash": "32519d4",
+      "kind": "research",
+      "status": "published",
+      "title": { "zh": "閘門的信用：只檢查下游真的會讀的東西，作者的測試就是鎖", "en": null },
+      "summary": {
+        "zh": "閘門擋錯一次就沒人信。所以它只檢查下游真的會讀的東西：一把鎖多條款、擋不擋寫在使用端、block 一定要指得出下游哪一行會壞；期望值可取自表單或問功能的預檢；作者寫在 pytest 裡的函式，平台拿來當鎖。",
+        "en": null
+      },
+      "date": "2026-10-02",
+      "updated": null,
+      "topics": ["platforms", "automation"],
+      "tags": ["data contracts", "workflow", "testing", "Python", "ADR"],
+      "langs": ["zh"],
+      "refs": { "projects": [], "posts": ["col-dp-2-contract-gate", "col-dpi-2-derived-state", "col-dpi-4-ai-node"] },
+      "series": { "id": "data-platform-internals" },
+      "adr": {
+        "context": {
+          "zh": "同一條檔案規格寫在運算程式、參考頁、工作流閘門、交接文件四個地方，只有第一份會出錯，其餘三份會安靜地變成謊話。平台替同事寫的檢查都在引用同事程式的某一行，作者一改版就要我回來改。閘門擋錯一次，之後就沒有人再相信它。",
+          "en": "The same file specification lived in four places, the computation code, the reference page, the workflow gate and the handover notes, and only the first could fail; the other three quietly turned into lies. The checks the platform wrote for colleagues each quoted a line of the colleague's code, so every new version meant I had to come back and edit the platform. A gate that blocks wrongly once is never trusted again."
+        },
+        "options": [
+          {
+            "name": { "zh": "自訂一套檢查語言", "en": "Invent a checking language" },
+            "tradeoff": {
+              "zh": "好處：可以設計得很好讀。\n代價：現成的檢查器已經有畫面與錯誤訊息，再發明一套等於寫兩次。",
+              "en": "Upside: It can be designed to read well.\nDownside: The existing checkers already have screens and error messages, so a second language means writing everything twice."
+            }
+          },
+          {
+            "name": { "zh": "在功能程式中間寫 server_assert()", "en": "Put server_assert() in the middle of the feature code" },
+            "tradeoff": {
+              "zh": "好處：作者保留 assert 的手感。\n代價：不跑程式就驗不了一份檔；只有「炸」一種等級；停在第一個錯。",
+              "en": "Upside: Authors keep the feel of assert.\nDownside: A file cannot be checked without running the program, there is only one level, 'crash', and it stops at the first error."
+            }
+          },
+          {
+            "name": {
+              "zh": "條款是普通檢查函式，綁定另外寫，等級歸使用端（我選這個）",
+              "en": "Clauses are plain check functions, bound separately, with the level set by the consumer (my choice)"
+            },
+            "tradeoff": {
+              "zh": "好處：同一個函式用在作者的 pytest、本機、平台與工作流的鎖，判定一樣。\n代價：作者要學綁定的寫法；會擋的條款一定要寫理由；條款要有人維護。",
+              "en": "Upside: One function serves the author's pytest, local runs, the platform and the workflow lock, with the same verdict everywhere.\nDownside: Authors must learn the binding syntax, blocking clauses must give a reason, and someone has to maintain the clauses."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "採第三個。一把鎖是一份介面契約，可以有多條條款；條款只說「可以被檢查」，block、warn、info 由使用端決定；block 一定要寫理由，要指得出下游哪一行會壞，指不出來就只能是 warn。期望值可以取自表單（只換值、不運算），或問某支功能自己的預檢；永久鎖不能放行。上游的 ensures 與下游的 requires 註冊時自動接上同一把鎖；人工節點沒有比較寬鬆的路；條款原始碼的指紋進快取鍵；宣告寫錯不給註冊；工作流起的格在 worker 端只驗不擋。",
+          "en": "Take the third. A lock is one interface contract with any number of clauses; a clause says only that something can be checked, and whether it is block, warn or info is the consumer's call. A block clause must give a reason that points to the downstream line that would break, or it can only be a warn. Expected values may come from the form (substitution only, no computation) or from asking a feature's own precheck; a permanent lock cannot be waived. Upstream ensures and downstream requires attach to the same lock at registration; a human node gets no looser path; the clause's source fingerprint is part of the cache key; a wrong declaration is refused at registration; and inside a workflow the worker only checks, without blocking."
+        },
+        "consequences": {
+          "zh": "好處：\n・作者改了「怎麼算才對」，工作流一個字都不用改。\n・一道閘門同時是關卡與儀表板。\n代價與已知限制：\n・真實執行中擋下與誤擋的次數沒有統計。\n・取自表單的期望值還在試做，用到的地方很少。\n・跨好幾格的檢查暫緩。\n・接同事條款的鎖每次多開一個子進程，這部分的決策紀錄還是草稿。",
+          "en": "Gains:\n・When authors change what 'correct' means, the workflow needs no edits.\n・One gate is both a checkpoint and a dashboard.\nCosts and known limits:\n・There is no count of real blocks or wrong blocks.\n・Expected values taken from the form are still a trial, used in few places.\n・Checks spanning several nodes are deferred.\n・Locks that call colleagues' clauses start one subprocess per check, and that decision record is still a draft."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "repo 內（私有）：介面契約的決策紀錄（四份同一件事、等級歸使用端）",
+              "en": "In the repo (private): the interface-contract decision record (one fact in four places; level belongs to the consumer)"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "repo 內（私有）：功能契約條款的決策紀錄（否決 server_assert）",
+              "en": "In the repo (private): the feature contract clause decision record (server_assert rejected)"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "repo 內（私有）：檢查器註冊表（16 個類別）",
+              "en": "In the repo (private): the checker registry (16 classes)"
+            },
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "col-dpi-4-ai-node",
+      "hash": "cc16698",
+      "kind": "research",
+      "status": "published",
+      "title": { "zh": "AI 是產線上的一個階段：題型綁死、人判優先、不確定不進歷史", "en": null },
+      "summary": {
+        "zh": "AI 在比對產線上只是一個階段：只問配不定的那一段；題型把問法與讀法綁死，改一個字驗證就紅；判定表人判優先，人判「否」在各階段都算數；AI 的「不確定」不進歷史。另外寫不做 embedding 的理由與重新考慮的條件。",
+        "en": null
+      },
+      "date": "2026-12-01",
+      "updated": null,
+      "topics": ["platforms", "automation", "ai"],
+      "tags": ["LLM", "entity resolution", "human in the loop", "Python", "ADR"],
+      "langs": ["zh"],
+      "refs": {
+        "projects": [],
+        "posts": ["col-er-2-ladder", "col-er-9-aca-core", "col-dpi-3-gate-trust", "col-dpi-5-debts"]
+      },
+      "series": { "id": "data-platform-internals" },
+      "adr": {
+        "context": {
+          "zh": "AI 判過的機構名配對會存進判定表，跨年、跨功能重用。要先回答三件事：誰的答案優先、沒判出來的算不算答案、問法與讀法怎麼保證對得上。問 AI 的那層共用零件被五支功能共用，改一行五支都要重驗。",
+          "en": "Institution-name matches judged by AI are stored in a verdict table and reused across years and features. Three questions came first: whose answer wins, whether 'not decided' counts as an answer, and how to guarantee that the way a question is asked matches the way its answer is read. The shared layer that asks the AI serves five features, so one changed line means re-verifying all five."
+        },
+        "options": [
+          {
+            "name": { "zh": "AI 直接判、直接寫成答案", "en": "Let the AI decide and write the answer directly" },
+            "tradeoff": {
+              "zh": "好處：人工量最少。\n代價：判錯沒有人接；人判過的答案會被 AI 的歷史蓋掉。",
+              "en": "Upside: The least manual work.\nDownside: Nobody catches a wrong call, and human answers get overwritten by the AI's history."
+            }
+          },
+          {
+            "name": { "zh": "加 embedding 相似度當一種比法", "en": "Add embedding similarity as a matching method" },
+            "tradeoff": {
+              "zh": "好處：可能抓到縮寫與全名。\n代價：每個 worker 各載一份模型會吃光機器；通用 embedding 分不出只差一個詞、代碼卻不同的專有名詞。",
+              "en": "Upside: It might catch abbreviations against full names.\nDownside: One model per worker would exhaust the machine, and general embeddings cannot tell apart proper names that differ by one word yet carry different codes."
+            }
+          },
+          {
+            "name": {
+              "zh": "AI 只當產線中段的一個階段，答案進判定表、人排最前面（我選這個）",
+              "en": "Make the AI one stage in the middle of the pipeline, with answers in the verdict table and people first (my choice)"
+            },
+            "tradeoff": {
+              "zh": "好處：AI 的每一次問答看得到、答案追溯得到來源、人可以否決。\n代價：沒判出來的每年要再問一次；人工確認的量不會歸零。",
+              "en": "Upside: Every AI exchange is visible, every answer traceable, and people can veto.\nDownside: Undecided pairs are asked again every year, and human review never drops to zero."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "採第三個。比對產線五個階段：以前的答案、規則、相似度階梯、AI、人工；AI 只問階梯配不定的那一段，用是非題或選擇題。題型把格式指示、組 prompt、parser、答案換成票四件綁死，五段格式指示凍成雜湊。判定表優先序是人判、AI 判、舊答案，同一層取最新；人判「否」的一組在各階段都拿掉；AI 判的「不確定」不寫進歷史，人判的照寫。不做 embedding，重新考慮的條件寫在決策紀錄裡。",
+          "en": "Take the third. The matching pipeline has five stages: previous answers, rules, the similarity ladder, AI and people; the AI is asked only about pairs the ladder cannot settle, as yes-no or multiple-choice questions. A question type binds four things together, the format instruction, the prompt builder, the parser and the answer-to-vote rule, and the five format instructions are frozen as hashes. The verdict table ranks human over AI over legacy answers, newest first within a tier; a pair a person marked 'no' is removed at every stage; an AI 'uncertain' is never written into history, while a human one is. No embeddings; the conditions for reconsidering are in the decision record."
+        },
+        "consequences": {
+          "zh": "好處：\n・換了模型之後，不會讀回舊模型的「不確定」。\n・改問法一定會被驗證擋下來，逼人重驗。\n代價與已知限制：\n・不確定的那幾組每年都再花一次 AI 額度。\n・劇本 AI 只測接線，測不到 prompt 的品質。\n・「不確定不進歷史」還沒在正式資料庫寫過一次；排名權控有幾支功能只用合成資料與劇本 AI 驗過。",
+          "en": "Gains:\n・After a model change, the old model's 'uncertain' is never read back.\n・Any change to how a question is asked is stopped by the validator and forces re-verification.\nCosts and known limits:\n・Undecided pairs cost AI quota again every year.\n・The scripted AI tests the wiring, not the quality of the prompt.\n・'Uncertain stays out of history' has not yet been written to the production database once, and several ranking features have been verified only with synthetic data and a scripted AI."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "repo 內（私有）：不做 embedding 的決策紀錄（含重新考慮的條件）",
+              "en": "In the repo (private): the no-embedding decision record (with the conditions for reconsidering)"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "repo 內（私有）：AI 判「不確定」不進歷史的決策紀錄",
+              "en": "In the repo (private): the decision record keeping AI 'uncertain' out of history"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "repo 內（私有）：問 AI 共用零件的驗證腳本（146 項，不打 API）",
+              "en": "In the repo (private): the validator for the shared AI layer (146 items, no API calls)"
+            },
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "col-dpi-5-debts",
+      "hash": "f1b4b89",
+      "kind": "research",
+      "status": "published",
+      "title": { "zh": "還欠的帳：決策與實作的落差、四種驗證、替自己踩煞車", "en": null },
+      "summary": {
+        "zh": "架構總覽自己列著十條決策沒做到的落差，資料存取閘道端到端不通。這篇講落差只記一處、四種驗證各證明什麼（101 支腳本，32 個 parity 案例只有 9 個忠實）、刪除永遠不開放，以及改成「可以用就好」與加機制前的三題。",
+        "en": null
+      },
+      "date": "2026-10-08",
+      "updated": null,
+      "topics": ["platforms", "automation"],
+      "tags": ["architecture decision records", "verification", "technical debt", "ADR"],
+      "langs": ["zh"],
+      "refs": {
+        "projects": [],
+        "posts": [
+          "col-dp-9-parity",
+          "col-dp-8-human-check",
+          "mechanism-brake-three-questions",
+          "col-dpi-1-feature-shape"
+        ]
+      },
+      "series": { "id": "data-platform-internals" },
+      "adr": {
+        "context": {
+          "zh": "67 份決策紀錄的內容不可修改，程式走岔時，讀紀錄的人看不出來。一個人帶幾個 coding agent，機制長得比使用快：工作流開工後 34 天長出 97 個 commit、7 條流程、當時 12 種檢查器，同一段時間有一條報表線最前面兩段沒有人跑過。平台沒有 CI。",
+          "en": "The 67 decision records cannot be edited, so when the code drifts, a reader of the records cannot tell. One person with several coding agents grew mechanisms faster than they were used: in the 34 days after the workflow work began came 97 commits, 7 flows and what were then 12 checkers, while the first two stages of one report line were never run by anyone. The platform has no CI."
+        },
+        "options": [
+          {
+            "name": { "zh": "直接改決策紀錄，讓它跟程式一致", "en": "Edit the decision records to match the code" },
+            "tradeoff": {
+              "zh": "好處：文件跟程式永遠一致。\n代價：當時為什麼那樣決定的紀錄就沒了。",
+              "en": "Upside: Documents always match the code.\nDownside: The record of why it was decided that way is lost."
+            }
+          },
+          {
+            "name": { "zh": "落差散記在各套件的文件裡", "en": "Note the drift in each package's own documents" },
+            "tradeoff": {
+              "zh": "好處：記在離程式最近的地方。\n代價：沒有人看得到全貌。",
+              "en": "Upside: The note sits closest to the code.\nDownside: Nobody sees the whole picture."
+            }
+          },
+          {
+            "name": {
+              "zh": "紀錄不改、落差只有一個落點、驗證分層、加機制前先答三題（我選這個）",
+              "en": "Keep records immutable, put all drift in one place, layer the verification, and answer three questions before adding a mechanism (my choice)"
+            },
+            "tradeoff": {
+              "zh": "好處：看得到哪些決策沒做到；每一種驗證說得出證明了什麼。\n代價：那張表要有人維護；煞車是文件裡的規則，沒有程式強制。",
+              "en": "Upside: It shows which decisions are not yet implemented, and each kind of verification can say what it proves.\nDownside: Someone must maintain that table, and the brake is a written rule with no code enforcing it."
+            }
+          }
+        ],
+        "decision": {
+          "zh": "採第三個。落差只記在架構總覽的一張表，補完就從表上移除。驗證分成四種：驗證腳本（101 支）、連真環境的探針、golden parity（32 個案例，忠實 9、回歸 23）、無頭瀏覽器（28 支），總入口的通過項數不能比基準線少；資料層的刪除對所有角色關閉。加機制前先答三題，兩題答得出來只做最小版並設到期日；抽象等第三次案例。",
+          "en": "Take the third. Drift is recorded only in one table of the architecture overview and removed once fixed. Verification has four kinds: validators (101 scripts), probes against the real environment, golden parity (32 cases, 9 faithful and 23 regression) and a headless browser (28 scripts); the runner's pass count may never drop below the baseline, and deletion at the data layer is closed to every role. Before adding a mechanism, answer three questions; with only two answers, build a minimal version with an expiry date; abstractions wait for a third case."
+        },
+        "consequences": {
+          "zh": "好處：\n・資料存取閘道不通、憑證保管庫沒接這類事寫在同一處。\n・「全綠」可以拆成證明了什麼、沒證明什麼。\n代價與已知限制：\n・沒有 CI，所有驗證都由人觸發。\n・基準線檔不進版控，換機器就沒有歷史。\n・擋破壞性 SQL 的正則黑名單有兩個已知漏洞。",
+          "en": "Gains:\n・Facts like 'the data-access gateway does not work end to end' and 'the credential vault is not connected' are written in one place.\n・'All green' can be split into what it proves and what it does not.\nCosts and known limits:\n・There is no CI, and every check is triggered by a person.\n・The baseline file is not under version control, so a new machine starts without history.\n・The regex blocklist against destructive SQL has two known gaps."
+        },
+        "evidence": [
+          {
+            "label": {
+              "zh": "repo 內（私有）：架構總覽的「決策與實作的偏差」表",
+              "en": "In the repo (private): the 'decisions versus implementation' table in the architecture overview"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "repo 內（私有）：加機制前煞車的決策紀錄",
+              "en": "In the repo (private): the mechanism-brake decision record"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "repo 內（私有）：golden parity 的決策紀錄與 27 份案例檔",
+              "en": "In the repo (private): the golden parity decision record and its 27 case files"
+            },
+            "url": null
+          }
+        ]
+      }
+    },
+    {
       "id": "local-llm-behind-a-tunnel",
       "hash": "bec8212",
       "kind": "research",
