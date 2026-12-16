@@ -50,7 +50,11 @@ export const copy = {
   closeSeries: { zh: '收起這個系列', en: 'Close this series' },
   noSeries: { zh: '第一個系列正在寫。', en: 'The first series is being written.' },
   seriesNotFound: { zh: '這個連結指定的系列找不到，或還沒公開；下面是專欄的全部系列。', en: 'The series this link points to was not found or is not public yet; here is the whole column instead.' },
-  epOf: { zh: '第 {n} 篇，共 {m} 篇', en: 'Ep. {n} of {m}' }, prevEp: { zh: '上一篇', en: 'Previous' }, nextEp: { zh: '下一篇', en: 'Next' },
+  epOf: { zh: '第 {n} 篇，共 {m} 篇', en: 'Ep. {n} of {m}' }, epOnly: { zh: '目前只有這一篇', en: 'The only episode so far' }, epOnlyDone: { zh: '只有這一篇', en: 'The only episode' },
+  epPlanned: { zh: '（{k} 篇規劃中）', en: ' ({k} planned)' },
+  seriesLink: { zh: '系列：{title}（看這個系列的全部文章）', en: 'Series: {title} (all episodes)' }, seriesNavLabel: { zh: '系列「{title}」的上一篇與下一篇', en: 'Previous and next in the series “{title}”' },
+  seriesAll: { zh: '這個系列', en: 'This series' }, seriesAllEps: { zh: '看全部 {m} 篇', en: 'All {m} episodes' },
+  prevEp: { zh: '上一篇', en: 'Previous' }, nextEp: { zh: '下一篇', en: 'Next' },
   kindLabel: { zh: '類型', en: 'Kind' }, topicLabel: { zh: '主題', en: 'Topic' }, yearLabel: { zh: '年份', en: 'Year' }, allYears: { zh: '全部年份', en: 'All years' },
   noPosts: { zh: '這個條件下還沒有文章。', en: 'No posts match yet.' },
   // the developer-mode banner (mountDevBanner)

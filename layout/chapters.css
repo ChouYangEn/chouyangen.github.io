@@ -928,7 +928,7 @@ a.post-card:hover .post-title { color: var(--acc-t); }
   .md-table[data-cols="2"] td + td { margin-top: .35em; }
   .md-table[data-cols="2"] td + td[data-label]::before { content: attr(data-label); display: block; margin-bottom: .1em; font-size: 12.5px; font-weight: 700; letter-spacing: .02em; color: var(--mute); }
 }
-/* the post page is one reading column: every card (head, series bar, source, ADR, body, related) is as wide as the text measure and they share
+/* the post page is one reading column: every card (head with its series banner, source, ADR, body, previous/next episode, related) is as wide as the text measure and they share
    one left edge, so the title card is no wider than the text under it. The measure is the reader's choice (layout/post.js, :root[data-pw],
    kept in this browser): narrow about 34 characters a line, medium about 40 (the default, also before the script has run), wide about 52, at
    the 17px of the text: 34/40/52 × 17px of text plus the cards' 2 × 34px padding. Research (WCAG 1.4.8, JLREQ): about 40 Chinese

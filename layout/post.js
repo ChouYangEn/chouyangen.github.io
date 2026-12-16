@@ -1,6 +1,7 @@
 // Site layout — one post (post.html?id=…): the title and facts, for a curated note the source card before the text, for a research post the ADR
-// summary card (context, options, decision, consequences, evidence) before the text, for an episode of a column series (data/columns.json) a
-// series bar (the series, back to column.html#<id>, "Ep. n of m", previous and next episode), a line when the text is in the other language, the body
+// summary card (context, options, decision, consequences, evidence) before the text, for an episode of a series (data/columns.json) a quiet
+// banner line at the top of the title card (which series, back to its page, "Ep. n of m") and, after the text, the previous and next episode;
+// a line when the text is in the other language, the body
 // (core/markdown.js through site.postBody, no innerHTML; its pictures open in the viewer of layout/lightbox.js), then related work and posts. A planned post says it is planned;
 // a missing body says the text is not up yet; an unknown id says there is no such post; a post that exists but a visitor cannot see yet (not reviewed)
 // gets the friendly "still being reviewed" tile (layout/pending.js) without its title, summary, series or any other detail.
@@ -44,6 +45,7 @@ async function render() {
     post.tested?.env && el('span', {}, `${t(copy.testedEnv)}：${post.tested.env}`),
     post.tested?.on && el('span', {}, `${t(copy.testedOn)} ${post.tested.on}`));
   const head = el('section', { class: 't c4 post-head', 'aria-labelledby': 'post-h' },
+    episode && seriesBanner(t),
     el('span', { class: 'k row gap-8' }, el('a', { href: 'writing.html' }, t(copy.sWriting)), ' / ', kindOf(site, post), post.adr && badge(site, 'adrBadge', 'dashed'), post.sample && badge(site, 'sample'), devBadge(site, post), post.planned && badge(site, 'planned', 'soft')),
     el('h1', { class: 'h-page', id: 'post-h' }, t(post.title), site.lang === 'en' && post.title.enMissing ? badge(site, 'zhOnly', 'soft') : null),
     post.summary && el('p', { class: 'lead' }, t(post.summary)),
@@ -64,7 +66,7 @@ async function render() {
   // the body: fetched and rendered by core; planned and missing say so in words
   const bodyTile = el('article', { class: 't c4 post-body', 'aria-labelledby': 'post-h' }, el('div', { class: 'prose' }, el('p', { class: 'k' }, '…')));
   const related = relatedTiles(t);
-  paint([!post.planned && !post.sample && !site.isPublicPost(post) && devHiddenNotice(site, copy.devWhatPost), head, episode && seriesBar(t), sourceCard, post.adr && adrCard(site, post.adr), bodyTile, ...related, el('div', { class: 'sec-h' }, back)]);
+  paint([!post.planned && !post.sample && !site.isPublicPost(post) && devHiddenNotice(site, copy.devWhatPost), head, sourceCard, post.adr && adrCard(site, post.adr), bodyTile, episode && seriesNav(t), ...related, el('div', { class: 'sec-h' }, back)]);
   const body = await site.postBody(post, { postUrl: id => postHref(site.post(id) ?? { id }) });
   if (run !== drawn) return;
   const mail = extra(site).contact?.email;
@@ -97,19 +99,37 @@ function watchTables(root) {
   for (const box of boxes) { box.addEventListener('scroll', () => sync(box), { passive: true }); seen?.observe(box); sync(box); }
 }
 
-/** The series bar: the series title (a link back to its block on the column page), "Ep. n of m", and the previous and next episodes (planned ones faded, not links). */
-function seriesBar(t) {
-  const { series, n, total, prev, next } = episode;
+/**
+ * The series banner, the first line of the title card of an episode: "Series", the series title (a link to the series on the column or
+ * writing page) and where this post stands ("Ep. n of m"; a series of one says so; planned episodes are counted and named). Small and grey
+ * above a hairline, so the title stays the loudest thing. The developer also sees when the series itself is not reviewed yet.
+ */
+function seriesBanner(t) {
+  const { series, n, total, planned } = episode;
+  const title = t(series.title);
+  const where = total === 1 ? t(series.status === 'done' ? copy.epOnlyDone : copy.epOnly) : t(copy.epOf, { n, m: total }) + (planned ? t(copy.epPlanned, { k: planned }) : '');
+  return el('p', { class: 'post-series' },
+    el('span', { class: 'post-series-name' },
+      el('span', { class: 'k' }, t(copy.seriesKicker)),
+      el('a', { class: 'post-series-title', href: seriesHref(series), 'aria-label': t(copy.seriesLink, { title }) }, title),
+      series.reviewed === false && badge(site, 'devOnly', 'soft dev-only')),
+    el('span', { class: 'post-series-n' }, where));
+}
+
+/**
+ * After the text: the previous and the next episode of the series (planned ones faded, not links). The last episode offers the whole series
+ * in the place of "next", so a reader who finished always has somewhere to go; a series of one has no such card (the banner links to the series).
+ */
+function seriesNav(t) {
+  const { series, total, prev, next } = episode;
+  if (!prev && !next) return null;
   const step = (p, cls, key) => {
     const parts = [el('span', { class: 'k' }, t(copy[key])), el('b', {}, t(p.title)), p.planned && badge(site, 'planned', 'soft')];
-    return p.planned ? el('div', { class: `series-step ${cls} is-planned` }, ...parts) : el('a', { class: `series-step ${cls}`, href: postHref(p) }, ...parts);
+    return p.planned ? el('div', { class: `series-step ${cls} is-planned` }, ...parts) : el('a', { class: `series-step ${cls}`, href: postHref(p), rel: cls }, ...parts);
   };
-  return el('nav', { class: 't c4 series-bar', 'aria-label': t(copy.seriesKicker) },
-    el('div', { class: 'row' },
-      el('span', { class: 'k' }, t(copy.seriesKicker)),
-      el('a', { class: 'series-bar-title', href: seriesHref(series) }, t(series.title)),
-      el('span', { class: 'k mono' }, t(copy.epOf, { n, m: total }))),
-    (prev || next) && el('div', { class: 'series-steps' }, prev && step(prev, 'prev', 'prevEp'), next && step(next, 'next', 'nextEp')));
+  const all = el('a', { class: 'series-step next series-step-all', href: seriesHref(series) }, el('span', { class: 'k' }, t(copy.seriesAll)), el('b', {}, t(copy.seriesAllEps, { m: total })));
+  return el('nav', { class: 't c4 series-bar', 'aria-label': t(copy.seriesNavLabel, { title: t(series.title) }) },
+    el('div', { class: 'series-steps' }, prev && step(prev, 'prev', 'prevEp'), next ? step(next, 'next', 'nextEp') : all));
 }
 
 function relatedTiles(t) {

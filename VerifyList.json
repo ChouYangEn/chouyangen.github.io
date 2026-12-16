@@ -485,6 +485,42 @@
       "status": "pass",
       "last_run": "2026-12-16",
       "last_result": "開發分支上用無頭 Chrome 截圖量測：中 40 字／窄 34／寬 52／手機 19；五個卡片左緣同一條線；console 0 錯誤；真機仍待 HumanTestList"
+    },
+    {
+      "id": "series-banner",
+      "what": "文章頁的系列橫幅：episodeOf 回傳 planned；橫幅在標題卡第一行、只有系列文章才有；系列名是有 aria-label 的連結；只有一篇／有規劃中的用詞；上一篇／下一篇在正文之後、最後一篇改成看全部；樣式小字灰色細線、等寬數字、不固定高度不截字、手機直排",
+      "run": [
+        "node",
+        "--test",
+        "tests/series-banner.test.mjs"
+      ],
+      "cwd": ".",
+      "env": {},
+      "needs": [],
+      "since": "2026-12-17",
+      "expect": "exit 0",
+      "status": "pass",
+      "last_run": "2026-12-17",
+      "last_result": "5 項全過"
+    },
+    {
+      "id": "series-banner-browser",
+      "what": "系列橫幅與文末上一篇／下一篇在本機 Chrome 無頭模式截圖目視：系列中間、第一篇、最後一篇、只有一篇的系列、沒有系列的文章、長系列名（中英）；電腦窄／中／寬、手機 390px、日夜（人工，見 HumanTestList.md 2026-12-17 各項）",
+      "run": [
+        "node",
+        "tools/serve.mjs",
+        "0"
+      ],
+      "cwd": ".",
+      "env": {},
+      "needs": [
+        "port"
+      ],
+      "since": "2026-12-17",
+      "expect": "伺服器只綁 127.0.0.1；開 post.html?id=col-dp-2-contract-gate、col-dp-1-workflow、col-dp-9-parity、col-scrap-1-reverse、col-aq-2-how-much-to-read、tech-debt-deliberate（未公開的篇要開發者模式）；結束要關掉自己開的 pid",
+      "status": "pass",
+      "last_run": "2026-12-17",
+      "last_result": "開發分支上用無頭 Chrome 截圖看過：橫幅在標題卡第一行、長系列名換行不破、手機篇數排在系列名下、沒有系列的文章沒有橫幅、最後一篇文末是「看全部 8 篇」；系列未審的徽章沒有資料可看（未目視）；真機仍待 HumanTestList"
     }
   ]
 }
