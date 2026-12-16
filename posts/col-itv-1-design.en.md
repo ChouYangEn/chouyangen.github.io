@@ -16,9 +16,9 @@ Every `insert()` into `ttk.Treeview` stores another copy of that row inside Tk. 
 
 At ten thousand rows the built-in Treeview still scrolls faster; the gap opens from a hundred thousand. I measured this table while writing the post, in a cloud container using a screenless simulated display (Xvfb): 4 columns, 12 visible rows, one scroll step being the mean of 200 consecutive steps, each case run once, so read it for orders of magnitude; the measuring script is not in the package. Memory barely grows because the DataFrame is already in memory and the table makes no copy.
 
-## The trade-offs in my design at the time
+## Looking back at this design's trade-offs
 
-Looking back at that earlier design, I made trade-offs across the four roads below.
+Looking back at this design, it can be laid out as the four roads below.
 
 | Approach | Example | Cost |
 |:--|:--|:--|
@@ -27,7 +27,7 @@ Looking back at that earlier design, I made trade-offs across the four roads bel
 | Draw only visible cells on a Canvas | tksheet, pandastable | text, borders, selection and hit-testing all computed by hand |
 | A fixed number of Labels, retexted on scroll | Infinity Treeview | only rows get virtual scrolling, columns do not; every scroll calls `config` on every cell |
 
-This table is laid out now, looking back. The first version took the fourth, and that was my choice. I did not use the built-in Treeview because its column headings cannot hold a checkbox, and ACA needs people to tick, in the heading, which columns go into matching. For cells I used `Label` (Tk's simplest text widget), so each cell is a real Tk widget: clicks, fonts and borders come for free and the code stays short. The cost is that the column direction saves nothing: however many columns the data has, each row builds that many cells.
+This table is laid out now, looking back: at the time I only compared the built-in Treeview with building my own; the paging and Canvas roads were added later, when I looked into similar packages. The first version took the fourth, and that was my choice. I did not use the built-in Treeview because its column headings cannot hold a checkbox, and ACA needs people to tick, in the heading, which columns go into matching. For cells I used `Label` (Tk's simplest text widget), so each cell is a real Tk widget: clicks, fonts and borders come for free and the code stays short. The cost is that the column direction saves nothing: however many columns the data has, each row builds that many cells.
 
 The checkboxes carry the design I care about most: since the first version in 2025, they could take a callback written by the user. When someone ticks or unticks a column, the table only hands "which column, ticked or not" to that function, and what happens next is up to whoever uses it. ACA uses it to turn a tick into an event; the main window receives it, checks that columns are ticked in both tables, and only then enables the matching button. The table never has to know the main window; the two are joined only by events. When I extracted the package, this idea grew into the hooks described below.
 

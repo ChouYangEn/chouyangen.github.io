@@ -92,7 +92,7 @@ In mid-August I did a round of performance work, and I recorded this table in my
 
 - The arbitrary-depth nested-loop framework in `iterator_framework.py` is unused by the production engine; what remains, `UniversalIterator`, uses `iterrows` to turn every row of the table into a `pd.Series` in a list up front, one of the slowest ways through pandas.
 - Every pair rebuilds three Contexts and walks the whole tree with no short-circuit: when an AND's first leaf is already false, the second leaf still computes a similarity.
-- Nodes hold state (`_result`, kept for the visual mode, and the headless mode uses the same kind of node), so one tree cannot be walked by two processes at once, and every 5,000-row batch pickles the whole tree to the child process. I knew serialisation was expensive, but blamed the data rows.
+- Nodes hold state (the visual mode keeps each node's `_result`): with the visual mode on, one tree cannot be walked by two processes at once, and every 5,000-row batch pickles the whole tree to the child process. I knew serialisation was expensive, but blamed the data rows.
 - Results detour through a CSV (a relative default path, with my own REFACTOR comment beside it).
 - I suspected the wrong place: next to the parameter-flattening line in `build_tree` I wrote "performance seems not great", and that line runs once; the per-pair costs went unmarked.
 - Old strategies return bool, new ones `StrategyResult`, and a shim in `sdk_compat.py` accepts both; `build_tree` never reads the JSON key names, while the screen's `_parse_config` depends on them, so two programs read one config two ways.
