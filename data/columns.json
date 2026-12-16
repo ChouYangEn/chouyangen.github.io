@@ -48,6 +48,31 @@
       ]
     },
     {
+      "id": "agent-questions",
+      "place": "writing",
+      "title": {
+        "zh": "指揮 coding agent 的六個疑問：公開研究怎麼說",
+        "en": "Six questions about directing coding agents: what the published research says"
+      },
+      "dek": {
+        "zh": "什麼時候不該多開 agent、不是自己寫的程式要讀多少、agent 怎麼騙過檢查、harness 影響多大、規矩寫了為什麼不照做、怎麼看見 subagent。每篇只回答一個問題：先講結論，再講公開研究量到什麼，反面的證據也一起寫。",
+        "en": "When not to run several agents, how much to read of code you did not write, how agents game checks, how much the harness matters, why written rules are not followed, and how to see what subagents are doing. One question per post: the conclusion first, then what published research measured, with the evidence against it as well."
+      },
+      "intro": {
+        "zh": "這個系列是「AI 協作的工程方法」的對照組。那邊寫的是我在自己專案上的做法，證據只有我的專案；這邊換個方向，把同樣六個問題拿去對公開的研究和官方文件，看我的做法站不站得住。先說明這個系列是怎麼來的：資料的蒐集、整理與初稿由 AI 協助完成，我還沒有逐篇審過，所以請把它當成有待我確認的研究整理，不是我已經驗證過的結論。每個數字都附來源連結與日期，查證日是 2026-12-16；只核對過論文摘要的，篇末的來源表會標出來；廠商報自己產品的數字也會標明。文中提到我自己的經驗，都只引用我在其他文章已經寫過的事，並連過去。這個領域變得很快，工具的行為和研究的結論幾個月後都可能不同。",
+        "en": "This series is the counterpart to “Engineering with AI agents”. That one describes what I do on my own projects, with only my projects as evidence; this one takes the same six questions to published research and official documentation, to see whether my practice holds up. How it was made: the sources were gathered and organised, and the first drafts written, with the help of AI, and I have not yet reviewed each post, so read it as a research digest awaiting my confirmation, not as conclusions I have verified. Every number carries a source link and a date, checked on 2026-12-16; where only a paper’s abstract was checked, the source list at the end says so, and vendor figures about their own products are marked. Where I mention my own experience, it is only what I have already written in other posts, with a link. This field moves quickly, and both tool behaviour and research findings may differ in a few months. The posts are in Chinese only for now."
+      },
+      "status": "done",
+      "episodes": [
+        "col-aq-1-when-not-parallel",
+        "col-aq-2-how-much-to-read",
+        "col-aq-3-gaming-checks",
+        "col-aq-4-harness-effect",
+        "col-aq-5-rules-ignored",
+        "col-aq-6-seeing-subagents"
+      ]
+    },
+    {
       "id": "ai-harness",
       "title": { "zh": "讓 AI 更好用：從 SDK 到 harness", "en": "Making AI more usable: from SDK to harness" },
       "dek": {

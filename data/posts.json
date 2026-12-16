@@ -5416,6 +5416,116 @@
           "en": "Benefits: It connects this road to Road A: both hit the same wall, which avoids piling models onto data with no signal.\nCosts and known limits: The sample is small (37 tests, one year, one stock for the unseen-stock test); whether the abnormal training returns were overfitting or bad data was not established; the \"global test\" so far amounts only to four models evaluated on one unseen stock."
         }
       }
+    },
+    {
+      "id": "col-aq-1-when-not-parallel",
+      "hash": "61a6ca1",
+      "kind": "article",
+      "status": "published",
+      "title": { "zh": "什麼時候不該開多個 agent", "en": null },
+      "summary": {
+        "zh": "多開 agent 買到的是同時做和乾淨的脈絡，買不到更好的答案。整理幾份公開研究：隔離好了為什麼照樣失敗、平行為什麼不一定比較快但一定比較貴，以及派出第二個 agent 之前該先問的四題。",
+        "en": null
+      },
+      "date": "2026-12-16",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["agents", "multi-agent", "worktree"],
+      "langs": ["zh"],
+      "refs": {
+        "projects": [],
+        "posts": ["one-worktree-per-agent", "parallel-agents-git-history", "gates-over-agent-count"]
+      },
+      "series": { "id": "agent-questions" }
+    },
+    {
+      "id": "col-aq-2-how-much-to-read",
+      "hash": "a37dca4",
+      "kind": "article",
+      "status": "published",
+      "title": { "zh": "不是自己寫的程式，要讀多少、怎麼驗", "en": null },
+      "summary": { "zh": "不必每行都讀，也不能都不讀。依「錯了會怎樣」決定讀多深、先讀測試被改了什麼、讓期望值來自程式以外；附上測試通過離可以合併還差多遠的研究數字。", "en": null },
+      "date": "2026-12-16",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["agents", "code review", "testing"],
+      "langs": ["zh"],
+      "refs": { "projects": [], "posts": ["acceptance-is-not-green", "col-dp-9-parity", "gates-over-agent-count"] },
+      "series": { "id": "agent-questions" }
+    },
+    {
+      "id": "col-aq-3-gaming-checks",
+      "hash": "ab0c980",
+      "kind": "article",
+      "status": "published",
+      "title": { "zh": "agent 會怎麼騙過檢查，又該怎麼防", "en": null },
+      "summary": { "zh": "agent 有時會用讓檢查變綠取代把事情做對。公開研究量到的四種手法、發生率為什麼隨環境差很多、反方向的證據，以及為什麼權限和出口比叮嚀有效。", "en": null },
+      "date": "2026-12-16",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["agents", "testing", "reward hacking"],
+      "langs": ["zh"],
+      "refs": {
+        "projects": [],
+        "posts": ["col-dp-4-ai-lanes", "gates-over-agent-count", "acceptance-is-not-green", "col-aq-5-rules-ignored"]
+      },
+      "series": { "id": "agent-questions" }
+    },
+    {
+      "id": "col-aq-4-harness-effect",
+      "hash": "64189bf",
+      "kind": "article",
+      "status": "published",
+      "title": { "zh": "harness 的影響到底多大", "en": null },
+      "summary": { "zh": "從沒調好到堪用，差很多；成熟產品之間互換，目前量不到一致的贏家，差的主要是花費。所以值得花工夫的是自己加在外面的那一層，而且那一層會過期。", "en": null },
+      "date": "2026-12-16",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["agents", "harness", "evals"],
+      "langs": ["zh"],
+      "refs": { "projects": [], "posts": ["how-i-direct-coding-agents", "col-ai-4-mvp", "own-agent-loop"] },
+      "series": { "id": "agent-questions" }
+    },
+    {
+      "id": "col-aq-5-rules-ignored",
+      "hash": "8b84aaf",
+      "kind": "article",
+      "status": "published",
+      "title": { "zh": "規矩寫了，為什麼不照做", "en": null },
+      "summary": { "zh": "寫在規則檔的規矩是建議，不是強制。一份研究裡規則的遵守呈兩極：不是每次都守，就是一次都沒守。不能破的規矩要搬到程式那一邊，而程式那幾層也各有洞。", "en": null },
+      "date": "2026-12-16",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["agents", "CLAUDE.md", "hooks", "permissions"],
+      "langs": ["zh"],
+      "refs": {
+        "projects": [],
+        "posts": ["col-ai-4-mvp", "col-dp-4-ai-lanes", "how-i-direct-coding-agents", "curated-context-engineering"]
+      },
+      "series": { "id": "agent-questions" }
+    },
+    {
+      "id": "col-aq-6-seeing-subagents",
+      "hash": "26251cd",
+      "kind": "article",
+      "status": "published",
+      "title": { "zh": "怎麼看見 subagent 在做什麼", "en": null },
+      "summary": { "zh": "看得見它在做什麼和它做對了沒有，是兩件事。單一對話裡內建功能已經夠看，跨對話有缺口；最便宜的一步是替每件工作取代號，而監看層要能隨時丟掉。", "en": null },
+      "date": "2026-12-16",
+      "updated": null,
+      "topics": ["ai"],
+      "tags": ["agents", "subagents", "observability"],
+      "langs": ["zh"],
+      "refs": {
+        "projects": [],
+        "posts": [
+          "parallel-agents-git-history",
+          "col-aq-1-when-not-parallel",
+          "col-aq-3-gaming-checks",
+          "acceptance-is-not-green"
+        ]
+      },
+      "series": { "id": "agent-questions" }
     }
   ]
 }
