@@ -434,6 +434,11 @@ html.anim[data-skin="observatory"] .orb { animation: e-drift 90s ease-in-out inf
 /* ========== every theme ========== */
 /* the footer's name is plain text, not the header pill: a theme's logo frame (border, shadow, corners) belongs to the header only */
 :root[data-skin] .footer-brand .logo { padding: 0; background: transparent; box-shadow: none; border-radius: 0; }
+/* the owner's pick (.pick, chapters.css) takes the corner each theme gives the project's mark (.icon-box); its colours are the theme's accent tokens */
+:root[data-skin="gallery"] .pick { border-radius: 2px; } :root[data-skin="gallery"] #wall .pick { border-radius: 6px; }
+:root[data-skin="mint"] .pick { border-radius: 34%; }
+:root[data-skin="starmap"] .pick, :root[data-skin="graphite"] .pick, :root[data-skin="blueprint"] .pick { border-radius: 18%; }
+:root[data-skin="observatory"] .pick { border-radius: 25%; }
 /* the base look's big outlined stage numeral is atlas's own (blueprint, observatory and dusk draw their numbers on purpose); in these three it only
    leaked out of a dot, a blob or the drawing grid as a cut-off glyph beside the stage tag, so it is switched off */
 :root[data-skin="gallery"] .bg-3::before, :root[data-skin="mint"] .bg-3::before, :root[data-skin="graphite"] .bg-3::before { content: none; }

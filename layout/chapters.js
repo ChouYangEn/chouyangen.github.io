@@ -4,7 +4,8 @@
 // Eight themes (THEMES below, themes.css); day or night per theme, and a toggle opens a circle of the other one from where you clicked.
 import { el, linkAttrs, renderBlocks, reducedMotion } from '../core/site.js';
 import { gamesOf, playTarget, introHref } from '../core/games.js';
-import { ratingOf, RATING_MAX, firstSentence } from '../core/gallery.js';
+import { ratingOf, firstSentence } from '../core/gallery.js';
+import { pickMark } from './chapters/pick.js';
 import { toggleDevMode, setDevMode, viewerRender } from '../core/dev-mode.js';
 export { el, linkAttrs, reducedMotion };
 import { copy } from './chapters/copy.js';
@@ -409,18 +410,13 @@ export function cardCover(site, project, { cover = project.cover } = {}) {
   return bg;
 }
 
-/* ---------- the owner's rating (data field `rating`, 1–5; docs/design/showcase-card-template.md) ----------
-   A small pill by the project's mark: the word "Pick" and a row of RATING_MAX stars, the first n lit. Stars, not hearts: a lit/unlit row
-   reads as a score at a glance, hearts read as "liked". No rating → null, so nothing is drawn and no number is made up.
-   On a card that is one big link the link's aria-label is what is read, so the cards add ratingNote() to it. */
-export const ratingNote = (site, p) => ratingOf(p) ? site.t(copy.ratingSays, { n: ratingOf(p), max: RATING_MAX }) : '';
-export function ratingBadge(site, p) {
-  const n = ratingOf(p);
-  if (!n) return null;
-  return el('span', { class: 'rating', role: 'img', 'aria-label': ratingNote(site, p), title: ratingNote(site, p) },
-    el('span', { class: 'rating-word', 'aria-hidden': 'true' }, site.t(copy.ratingWord)),
-    el('span', { class: 'rating-stars', 'aria-hidden': 'true' }, '★'.repeat(n), n < RATING_MAX ? el('span', { class: 'off' }, '★'.repeat(RATING_MAX - n)) : null));
-}
+/* ---------- the owner's rating (data field `rating`, 1 or 0.5; docs/design/showcase-card-template.md) ----------
+   One mark everywhere (chapters/pick.js): a flat square tile with a star, filled (1: see this first) or outlined (0.5: also worth a look).
+   Only good work is marked, so there is no low score to read. No rating → null, so nothing is drawn and no number is made up.
+   On a card that is one big link the link's aria-label is what is read, so the cards add ratingNote() to it and their mark is decoration. */
+export const ratingNote = (site, p) => ratingOf(p) ? site.t(ratingOf(p) === 1 ? copy.ratingTop : copy.ratingGood) : '';
+/** The mark for a project, or null without a rating. said: outside a link (the project page's head, the peek) the mark names itself. */
+export const ratingMark = (site, p, { said = false } = {}) => ratingOf(p) ? pickMark(ratingOf(p), said ? ratingNote(site, p) : '') : null;
 /** A link card's aria-label with the rating added when there is one. */
 export const withRating = (site, p, label) => ratingOf(p) ? `${label}（${ratingNote(site, p)}）` : label;
 
@@ -433,10 +429,11 @@ export function showcaseBleed(site, p, { meta = null } = {}) {
   return el('a', { class: 't c2 shot-tile showcase-bleed', ...linkAttrs(site, p), 'aria-label': withRating(site, p, `${openLabelOf(site, p)}：${t(p.title)}`) },
     p.cover ? el('img', { class: 'shot-img', src: p.cover, alt: '', loading: 'lazy', decoding: 'async' }) : el('span', { class: 'shot-img' }, drawnCover(site, p)),
     el('div', { class: 'col shot-text' },
-      el('span', { class: 'shot-meta' }, el('span', { class: 'k' }, meta ?? categoryOf(site, p)), ratingBadge(site, p)),
+      el('span', { class: 'k' }, meta ?? categoryOf(site, p)),
       el('b', { class: 'name tt' }, t(p.title)),
       el('p', { class: 'p', style: 'font-size:14px' }, t(p.summary)),
-      el('span', { class: 'pill pill-line pill-sm', style: 'margin-top:auto;align-self:flex-start' }, openLabelOf(site, p))));
+      el('span', { class: 'pill pill-line pill-sm', style: 'margin-top:auto;align-self:flex-start' }, openLabelOf(site, p))),
+    ratingMark(site, p));
 }
 
 /* ---------- the works-wall peek: a card beside the tile on hover (desktop), a sheet on touch ---------- */
@@ -524,6 +521,8 @@ export function peekCard(site, project, notes = []) {
     el('div', { class: 'peek-body' },
       el('div', { class: 'peek-head' }, iconBox(site, project, 'sm'), el('div', {}, el('b', {}, title), el('span', { class: 'k' }, project.positioning ? t(project.positioning) : categoryOf(site, project))),
         el('span', { class: 'st' }, el('span', { class: `dot${project.external ? '' : ' live'}` }), project.external ? t(copy.external) : t(copy.hosted))),
+      // the owner's pick sits across the picture's lower edge, as it sits across the card's edge on the wall
+      ratingMark(site, project, { said: true }),
       el('p', { class: 'p' }, t(project.summary)),
       el('div', { class: 'tags' }, project.tags.map(x => el('span', { class: 'tag' }, x))),
       el('div', { class: 'peek-actions' },
@@ -541,8 +540,8 @@ export function peekCard(site, project, notes = []) {
    screenshot, or a cover generated from the mark: cardCover) is the background; on it the mark, a status, the kind, the name and one line.
    workCard is the small card (a collection is wide, with its members' marks); workCardWide is the featured card (a project with focus: true)
    with the panel, "where it got hard" and one button. Both read data only; a page that wants the peek (the closer look on hover) calls mountPeek. */
-/** The top of a card: the project's mark, and its rating pill beside it when it has one. */
-export const markRow = (site, p, size = '') => ratingOf(p) ? el('span', { class: 'mark-row' }, iconBox(site, p, size), ratingBadge(site, p)) : iconBox(site, p, size);
+/** The top of a small card: the project's mark, and the owner's pick at the other end of the row when it has one. */
+export const markRow = (site, p, size = '') => ratingOf(p) ? el('span', { class: 'mark-row' }, iconBox(site, p, size), ratingMark(site, p)) : iconBox(site, p, size);
 const cardWords = {
   hardPart: { zh: '難在哪', en: 'Where it got hard' },
   latest: { zh: '最新 {tag}', en: 'latest {tag}' },
@@ -598,14 +597,15 @@ export function workCard(site, p) {
   const many = p.members?.length ? p.members : null;
   const link = many ? { href: `project.html?id=${p.slug}` } : linkAttrs(site, p);
   const label = withRating(site, p, many ? `${t(cardWords.seeMembers, { n: many.length, noun: t(p.memberNoun) })}：${title}` : `${open}：${title}`);
-  const a = el('a', { class: `t item${p.focus || many ? ' c2' : ''}${p.cover ? ' has-shot' : ''}${many ? ' collection' : ''}`, ...link, 'data-peek': title, 'aria-label': label },
+  const a = el('a', { class: `t item${p.focus || many ? ' c2' : ''}${p.cover ? ' has-shot' : ''}${many ? ' collection' : ''}${ratingOf(p) ? ' rated' : ''}`, ...link, 'data-peek': title, 'aria-label': label },
     cardCover(site, p),
-    el('span', { class: 'top' }, markRow(site, p), statusPill(site, p)),
+    el('span', { class: 'top' }, iconBox(site, p), statusPill(site, p)),
     el('span', { class: 'item-body' },
       el('span', { class: 'kind' }, kindLine(site, p, categoryOf(site, p))),
       el('b', { class: 'name' }, shortName(site, p)),
       el('span', { class: 'desc' }, t(p.summary)),
-      many && membersOf(site, p)));
+      many && membersOf(site, p)),
+    ratingMark(site, p));
   a.__peek = () => peekCard(site, p, cardFacts(site, p));
   a.__project = p;
   return a;
@@ -623,10 +623,10 @@ export function workCardWide(site, p, { wide = false } = {}) {
   const href = `project.html?id=${p.slug}`;
   const link = many ? { href } : linkAttrs(site, p);
   const go = many ? t(cardWords.seeMembers, { n: many.length, noun: t(p.memberNoun) }) : p.type === 'game' ? t(copy.play) : t(copy.openIt);
-  return el('article', { class: `t ${wide ? 'c4' : 'c2'} item hard${p.cover ? ' has-shot' : ''}${many ? ' collection' : ''}`, 'aria-labelledby': id },
+  return el('article', { class: `t ${wide ? 'c4' : 'c2'} item hard${p.cover ? ' has-shot' : ''}${many ? ' collection' : ''}${ratingOf(p) ? ' rated' : ''}`, 'aria-labelledby': id },
     cardCover(site, p),
     el('a', { class: 'cover-link', ...link, 'aria-label': withRating(site, p, `${go}：${title}`) }),
-    el('div', { class: 'top' }, markRow(site, p), statusPill(site, p)),
+    el('div', { class: 'top' }, iconBox(site, p), statusPill(site, p)),
     el('div', { class: 'item-body' },
       el('span', { class: 'kind' }, kindLine(site, p, p.positioning ? t(p.positioning) : categoryOf(site, p))),
       el('h3', { class: 'name', id }, shortName(site, p)),
@@ -635,7 +635,8 @@ export function workCardWide(site, p, { wide = false } = {}) {
       many && membersOf(site, p),
       el('div', { class: 'actions' },
         el('span', { class: 'pill pill-sm card-go', 'aria-hidden': 'true' }, go, many ? ' →' : p.external && el('span', { class: 'ext-mark' })),
-        p.deep && el('a', { class: 'quiet-link', href: `${href}#deep` }, t(copy.deepDive), ' →'))));
+        p.deep && el('a', { class: 'quiet-link', href: `${href}#deep` }, t(copy.deepDive), ' →'))),
+    ratingMark(site, p));
 }
 /** A page's custom blocks (data/site.json pages[].blocks); a projects block lists works cards. */
 export const blocksFor = (site, page) => {
@@ -685,7 +686,7 @@ export function goalStage(site, n = 6) {
       el('div', { class: 'row', style: 'flex-wrap:wrap;margin-top:6px' },
         el('a', { class: 'pill pill-dark pill-lg', ...linkAttrs(site, site.github) }, icons.github(), t(copy.onGitHub), el('span', { class: 'ext-mark' })),
         mail && el('a', { class: 'pill pill-soft pill-lg mono', href: `mailto:${mail}` }, mail),
-        mail && el('button', { class: 'pill pill-line pill-lg', type: 'button', onclick(e) { navigator.clipboard?.writeText(mail).then(() => { e.currentTarget.textContent = t(copy.copied); }).catch(() => { location.href = `mailto:${mail}`; }); } }, t(copy.copyMail)),
+        mail && el('button', { class: 'pill pill-line pill-lg', type: 'button', onclick(e) { const b = e.currentTarget; navigator.clipboard?.writeText(mail).then(() => { b.textContent = t(copy.copied); }).catch(() => { location.href = `mailto:${mail}`; }); } }, t(copy.copyMail)),
         ...(Array.isArray(x.contact?.links) ? x.contact.links.filter(l => l?.url && l?.label).map(l => el('a', { class: 'pill pill-line pill-lg', ...linkAttrs(site, l.url) }, t(l.label), el('span', { class: 'ext-mark' }))) : []))),
     scene);
   const credits = el('div', { class: 'lv-credits' },

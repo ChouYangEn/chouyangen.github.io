@@ -41,9 +41,19 @@
 - [ ] `893e7ca` · 人工確認也是平台的一頁：第三次案例才萃取、六個裁決、Excel 來回的三方比對 · `col-dp-8-human-check`（新篇 2026-12-14，未審） · 本輪改寫（2026-12-14），需重新審稿
 - [ ] `3af22a6` · 沒有 CI 也能搬二十幾支舊程式：golden parity 的兩種標準、有理由的差異、項數不能變少 · `col-dp-9-parity`（新篇 2026-12-14，未審） · 本輪改寫（2026-12-14），需重新審稿
 
+## 專欄：研究資料平台深入篇：功能、節點與閘門（`data-platform-internals`）
+
+> 2026-12-16 新增五篇，只有中文，是 `research-data-platform` 的深入篇（同一個平台，講設計規則、否決過的做法與還欠的帳）。初稿由 AI 協助、事實取自平台 repo 的 ADR 與架構總覽；都還沒 `reviewed: true`，訪客看不到。系列層沒寫 `reviewed`（＝系列已審），任一篇審過系列卡就會出現。
+
+- [ ] `00314f1` · 一支功能長什麼樣：只宣告、換 ctx 不換程式、依賴只往下 · `col-dpi-1-feature-shape`（新篇 2026-12-16，未審）
+- [ ] `1a1e8ca` · 工作流的狀態不存，用算的：注入、部分失敗與舊參數 · `col-dpi-2-derived-state`（新篇 2026-12-16，未審）
+- [ ] `32519d4` · 閘門的信用：只檢查下游真的會讀的東西，作者的測試就是鎖 · `col-dpi-3-gate-trust`（新篇 2026-12-16，未審）
+- [ ] `cc16698` · AI 是產線上的一個階段：題型綁死、人判優先、不確定不進歷史 · `col-dpi-4-ai-node`（新篇 2026-12-16，未審）
+- [ ] `f1b4b89` · 還欠的帳：決策與實作的落差、四種驗證、替自己踩煞車 · `col-dpi-5-debts`（新篇 2026-12-16，未審）
+
 ## 專欄：AI 協作的工程方法（`ai-engineering-method`）
 
-- [ ] `c73e351` · 我怎麼指揮 coding agent · `how-i-direct-coding-agents`（2026-12-14 已改寫或補圖，需重審） · 本輪改寫（2026-12-14），需重新審稿
+- [x] `c73e351` · 我怎麼指揮 coding agent · `how-i-direct-coding-agents` · 審過 2026-12-16（逐節改寫，中英文同步）
 - [ ] `d046807` · 一個 worktree 一個 agent：我怎麼讓多 agent 開發不互撞 · `one-worktree-per-agent`（2026-12-14 已改寫或補圖，需重審） · 本輪改寫（2026-12-14），需重新審稿
 - [ ] `e92434b` · 一個主 session 加一群 agent：這個網站的 git 歷史長什麼樣 · `parallel-agents-git-history` · 本輪改寫（2026-12-14），需重新審稿
 - [ ] `450dd6c` · 閘門比 agent 數量重要 · `gates-over-agent-count`（2026-12-14 已改寫或補圖，需重審） · 本輪改寫（2026-12-14），需重新審稿
@@ -51,6 +61,17 @@
 - [ ] `2a58abb` · 精選筆記：Context engineering 的五個要點 · `curated-context-engineering`（2026-12-14 已改寫或補圖，需重審） · 本輪改寫（2026-12-14），需重新審稿
 - [ ] `f427fec` · 加機制前的三題：一個人帶很多 agent 時，煞車怎麼設計 · `mechanism-brake-three-questions`（新篇 2026-12-14，未審） · 本輪改寫（2026-12-14），需重新審稿
 - [ ] `4861eb6` · 驗收不是跑綠：97% 由 agent 提交之後，我驗的是什麼 · `acceptance-is-not-green`（新篇 2026-12-14，未審） · 本輪改寫（2026-12-14），需重新審稿
+
+## 專欄：指揮 coding agent 的六個疑問：公開研究怎麼說（`agent-questions`）
+
+> 2026-12-16 新增六篇，只有中文。資料蒐集、整理與初稿由 AI 協助，引用的是公開研究與官方文件；都還沒 `reviewed: true`，訪客看不到。逐篇的審核重點在 `_inbox/agent-series-research/06-new-series-review.md`（不進 git）。
+
+- [ ] `61a6ca1` · 什麼時候不該開多個 agent · `col-aq-1-when-not-parallel`（新篇 2026-12-16，未審）
+- [ ] `a37dca4` · 不是自己寫的程式，要讀多少、怎麼驗 · `col-aq-2-how-much-to-read`（新篇 2026-12-16，未審）
+- [ ] `ab0c980` · agent 會怎麼騙過檢查，又該怎麼防 · `col-aq-3-gaming-checks`（新篇 2026-12-16，未審）
+- [ ] `64189bf` · harness 的影響到底多大 · `col-aq-4-harness-effect`（新篇 2026-12-16，未審）
+- [ ] `8b84aaf` · 規矩寫了，為什麼不照做 · `col-aq-5-rules-ignored`（新篇 2026-12-16，未審）
+- [ ] `26251cd` · 怎麼看見 subagent 在做什麼 · `col-aq-6-seeing-subagents`（新篇 2026-12-16，未審）
 
 ## 專欄：讓 AI 更好用：從 SDK 到 harness（`ai-harness`）
 

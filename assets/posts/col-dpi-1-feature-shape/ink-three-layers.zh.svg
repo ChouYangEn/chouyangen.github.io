@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" width="920" height="560" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">三層與三種角色：依賴只往下</title>
+<desc id="d">網頁與統管層在上、功能層在中間分函式庫母體衍生版、SDK 契約層在最下面只准用標準函式庫</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker></defs>
+<rect x="20" y="18" width="880" height="72" rx="8" fill="#eef1f5" stroke="#1c2430" stroke-width="1.4"/>
+<text x="40" y="44" font-size="14" text-anchor="start" fill="#1c2430" font-weight="700">網頁層與統管層</text>
+<text x="40" y="68" font-size="12" text-anchor="start" fill="#566173">FastAPI＋htmx＋SSE；註冊功能、第一次用才建實例、閒置釋放、照宣告長出表單；工作流也在這一側</text>
+<line x1="460" y1="90" x2="460" y2="128" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<text x="472" y="114" font-size="11.5" text-anchor="start" fill="#566173">統管層 import 功能；功能永遠不 import 統管層</text>
+<rect x="20" y="130" width="880" height="288" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
+<text x="40" y="156" font-size="14" text-anchor="start" fill="#1c2430" font-weight="700">功能層：三種角色</text>
+<rect x="44" y="176" width="232" height="118" rx="8" fill="#fdf3e2" stroke="#b45309" stroke-width="1.4"/>
+<text x="160" y="202" font-size="14" text-anchor="middle" fill="#b45309" font-weight="700">衍生版</text>
+<text x="160" y="228" font-size="11.5" text-anchor="middle" fill="#1c2430">參數用 fixed_params 釘死</text>
+<text x="160" y="249" font-size="11.5" text-anchor="middle" fill="#1c2430">只 import 剛好一個母體</text>
+<text x="160" y="270" font-size="11.5" text-anchor="middle" fill="#566173">例：寫資料庫的固定匯入</text>
+<rect x="344" y="176" width="232" height="118" rx="8" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="460" y="202" font-size="14" text-anchor="middle" fill="#1d4ed8" font-weight="700">母體</text>
+<text x="460" y="228" font-size="11.5" text-anchor="middle" fill="#1c2430">註冊、有畫面、可被衍生</text>
+<text x="460" y="249" font-size="11.5" text-anchor="middle" fill="#1c2430">通用工具，限較高角色</text>
+<text x="460" y="270" font-size="11.5" text-anchor="middle" fill="#566173">例：寫資料庫的通用版</text>
+<rect x="644" y="176" width="232" height="118" rx="8" fill="#e7f5ec" stroke="#15803d" stroke-width="1.4"/>
+<text x="760" y="202" font-size="14" text-anchor="middle" fill="#15803d" font-weight="700">函式庫</text>
+<text x="760" y="228" font-size="11.5" text-anchor="middle" fill="#1c2430">放在 repo 根目錄</text>
+<text x="760" y="249" font-size="11.5" text-anchor="middle" fill="#1c2430">零平台依賴，只做計算</text>
+<text x="760" y="270" font-size="11.5" text-anchor="middle" fill="#566173">例：比對產線、問 AI 的零件</text>
+<line x1="276" y1="235" x2="342" y2="235" stroke="#15803d" stroke-width="1.8" marker-end="url(#ao)"/>
+<text x="309" y="226" font-size="11" text-anchor="middle" fill="#15803d" font-weight="700">可以</text>
+<line x1="576" y1="235" x2="642" y2="235" stroke="#15803d" stroke-width="1.8" marker-end="url(#ao)"/>
+<text x="609" y="226" font-size="11" text-anchor="middle" fill="#15803d" font-weight="700">可以</text>
+<path d="M460,294 C460,330 160,330 160,296" fill="none" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+<path d="M303,314 L317,328 M317,314 L303,328" stroke="#b91c1c" stroke-width="2.2" fill="none"/>
+<text x="330" y="346" font-size="11.5" text-anchor="start" fill="#b91c1c" font-weight="700">母體 → 衍生版：不准</text>
+<rect x="44" y="362" width="832" height="42" rx="6" fill="#fdecec" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="60" y="388" font-size="11.5" text-anchor="start" fill="#b91c1c">平輩之間（衍生版 ↔ 衍生版、母體 ↔ 母體）不准互相 import：要共用，就往下抽成函式庫；現有的以白名單凍結、只減不加</text>
+<line x1="460" y1="418" x2="460" y2="452" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<text x="472" y="441" font-size="11.5" text-anchor="start" fill="#566173">衍生版與母體 import SDK；函式庫零平台依賴</text>
+<rect x="20" y="454" width="880" height="88" rx="8" fill="#e7f5ec" stroke="#15803d" stroke-width="1.4"/>
+<text x="40" y="480" font-size="14" text-anchor="start" fill="#15803d" font-weight="700">SDK 契約層（獨立 repo，以 wheel 交給同事）</text>
+<text x="40" y="504" font-size="12" text-anchor="start" fill="#1c2430">基底類別、Input 宣告、ctx 介面、契約條款、隨附步驟、run_local()</text>
+<text x="40" y="526" font-size="12" text-anchor="start" fill="#566173">只准 import Python 標準函式庫：依賴檢查腳本用 AST 對照標準函式庫清單擋著</text>
+</svg>

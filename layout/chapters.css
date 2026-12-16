@@ -458,7 +458,6 @@ a.item:hover .item-bg::after, .item.is-peeking .item-bg::after, .hard:hover .ite
 .item .member-strip .icon-box.xs { width: 22px; height: 22px; border-radius: 6px; font-size: 10.5px; box-shadow: 0 0 0 1px rgb(255 255 255 / .14); }
 .member-n { margin-right: 5px; font-size: 12px; font-weight: 700; color: var(--on); white-space: nowrap; }
 .member-more { margin-left: 2px; font-size: 12px; font-weight: 700; color: var(--on-2); }
-.item .rating { --r-star: #fbbf24; --r-bg: rgb(20 20 24 / .55); --r-ring: rgb(251 191 36 / .5); --r-ink: #f4f4f5; }
 /* wide cards (featured, collections, a tile widened to fill its row): the picture fills the card, the words are in a frosted panel at the bottom left */
 .item.c2, .item.c4, .item.stretch { aspect-ratio: auto; }
 .grid > .item.c2, .grid > .item.c4, .grid > .item.stretch { min-height: 300px; }
@@ -681,20 +680,45 @@ html.vt-still .header-inner > .logo, html.vt-still .site-header .navp, html.vt-s
 .badge.soft { background: var(--soft); color: var(--mute); }
 .badge.dashed { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--mute); }
 .h-hero .badge, .h-page .badge, .tt .badge { margin-left: 10px; position: relative; top: -.2em; }
-/* the owner's rating (ratingBadge in chapters.js): a small gold pill, "Pick" + a row of stars, the unlit ones dimmed. Night colours by default,
-   day colours on light themes; the full-bleed card is always dark, so it keeps the night colours in every theme. */
-.rating { --r-star: #fbbf24; --r-bg: rgb(251 191 36 / .13); --r-ring: rgb(251 191 36 / .42); --r-ink: var(--ink);
-  display: inline-flex; align-items: center; gap: 5px; flex: none; height: 22px; padding: 0 8px 0 7px; border-radius: 999px; white-space: nowrap;
-  background: var(--r-bg); box-shadow: inset 0 0 0 1px var(--r-ring); color: var(--r-ink); font-size: 11px; font-weight: 800; letter-spacing: .04em; line-height: 1; cursor: help; }
-:root[data-theme="light"] .rating { --r-star: #d97706; --r-bg: rgb(245 158 11 / .12); --r-ring: rgb(180 83 9 / .32); }
-.shot-tile .rating { --r-star: #fbbf24; --r-bg: rgb(20 20 24 / .55); --r-ring: rgb(251 191 36 / .5); --r-ink: #f4f4f5; }
-.rating-stars { color: var(--r-star); font-size: 11.5px; letter-spacing: 0; }
-.rating-stars .off { color: var(--r-ink); opacity: .22; }
-:root:not([data-theme="light"]) .rating-stars, .shot-tile .rating-stars { text-shadow: 0 0 6px rgb(251 191 36 / .45); }
-:root:not([data-theme="light"]) .rating-stars .off, .shot-tile .rating-stars .off { text-shadow: none; }
-.mark-row { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
-.shot-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.showcase-intro .col .rating { align-self: flex-start; }
+/* the owner's pick (chapters/pick.js): one flat square tile with a star, shaped like the project's mark (.icon-box), the same wherever a project
+   is shown. Rating 1 (.pick-top): filled with the accent, a solid star. 0.5 (.pick-good): an outlined tile with an outlined star, at full
+   contrast: the site's filled and outlined buttons, so it reads as "also", not as dimmed. No gradient, no shadow.
+   --pk is the size; --pk-ring is a 2px frame in the colour of what the tile sits on (none when it is in a row of text). */
+.pick { --pk: 28px; --pk-bg: var(--acc); --pk-fg: var(--on-acc); --pk-line: var(--acc); --pk-ring: transparent;
+  display: grid; place-items: center; flex: none; width: var(--pk); height: var(--pk); border-radius: 30%; background: var(--pk-bg);
+  box-shadow: inset 0 0 0 1.5px var(--pk-line), 0 0 0 2px var(--pk-ring); }
+.pick-good { --pk-bg: var(--tile); --pk-fg: var(--ink); --pk-line: var(--ink); }
+.pick > svg { width: 62%; height: 62%; overflow: visible; }
+.pick path { fill: var(--pk-fg); stroke: var(--pk-fg); stroke-width: 2; stroke-linejoin: round; }
+.pick-good path { fill: none; stroke-width: 2.6; }
+.pick[role="img"] { cursor: help; }
+/* works cards and the full-bleed card are dark in every theme: there the outlined tile is white on the card's own colour */
+.item > .pick-good, .shot-tile > .pick-good { --pk-bg: #0c0e14; --pk-fg: #fff; --pk-line: #fff; }
+/* on a works card: half over the right edge, a little below the middle and always clear of the words at the bottom (--pk-clear: the tallest
+   text block plus half the tile). Only a rated card stops clipping, so its picture and its text shade round their own corners.
+   The grid gap is 16px: tile plus frame stick out 15px, 8px on a phone. */
+.item.rated { overflow: visible; }
+.item.rated > .item-bg { border-radius: inherit; }
+.item.rated:not(.c2):not(.c4):not(.stretch) > .item-body { border-radius: inherit; }
+.item > .pick { --pk: 34px; --pk-out: 13px; --pk-y: 56%; --pk-clear: 152px; --pk-ring: #0c0e14; position: absolute; z-index: 4; top: min(var(--pk-y), calc(100% - var(--pk-clear))); right: calc(var(--pk-out) * -1);
+  transform: translateY(-50%); transform-origin: 100% 50%; pointer-events: none; transition: transform .2s ease; }   /* grows inward on hover, never further out */
+/* wide cards: the panel keeps to the left of the tile, so the tile needs no room kept under it */
+.item.c2 > .pick, .item.c4 > .pick, .item.stretch > .pick { --pk: 42px; --pk-clear: 0px; }
+.item.c2.rated > .item-body, .item.c4.rated > .item-body, .item.stretch.rated > .item-body { max-width: min(520px, calc(100% - 72px)); }
+a.item:hover > .pick, .item.is-peeking > .pick, .hard:hover > .pick { transform: translateY(-50%) scale(1.08); }
+@media (prefers-reduced-motion: reduce) { .item > .pick { transition: none; } a.item:hover > .pick, .item.is-peeking > .pick, .hard:hover > .pick { transform: translateY(-50%); } }
+@media (max-width: 600px) {
+  .item > .pick { --pk: 28px; --pk-out: 6px; --pk-y: 35%; --pk-clear: 123px; }
+  .item.c2 > .pick, .item.c4 > .pick, .item.stretch > .pick { --pk: 34px; --pk-y: 56%; --pk-clear: 0px; }
+  .item.c2.rated > .item-body, .item.c4.rated > .item-body, .item.stretch.rated > .item-body { max-width: calc(100% - 48px); }
+}
+/* the full-bleed card clips its picture, so the tile stays inside: the top right corner, on the picture and clear of the words */
+.shot-tile > .pick { --pk: 32px; --pk-ring: #0c0e14; position: absolute; z-index: 2; top: 18px; right: 18px; }
+/* the peek: across the picture's lower edge, as on the card's edge */
+.peek-body { position: relative; }
+.peek-body > .pick { --pk: 34px; --pk-ring: var(--tile); position: absolute; top: -17px; right: 22px; }
+/* a small card's top row (markRow): the project's mark at one end, the pick at the other */
+.mark-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
 
 /* lists of posts */
 .post-list { display: flex; flex-direction: column; min-width: 0; }

@@ -195,20 +195,22 @@ test('project icons are the project\'s own mark, never a screenshot; collections
     assert.ok(errors.some(e => e.includes(bit)), `missing error: ${bit}\n${errors.join('\n')}`);
   }
 });
-test('projects and collection members may carry the owner\'s rating: a whole number from 1 to 5, or nothing', () => {
+test('projects and collection members may carry the owner\'s rating: one star, half a star, or nothing', () => {
   const [site, data] = fresh();
   const zoo = data.projects.find(p => p.slug === 'tool-zoo');
   const rated = Object.fromEntries(zoo.members.filter(m => m.rating != null).map(m => [m.slug, m.rating]));
-  assert.deepEqual(rated, { 'git-helper-pro': 4, 'video-downloader': 3, 'video-notes': 3, encrypter: 2, 'excel-tool': 1 }, 'only the tools the owner rated carry a rating');
-  data.projects[0].rating = 5;
+  assert.deepEqual(rated, { 'git-helper-pro': 1, 'video-downloader': 0.5, 'video-notes': 0.5 }, 'only the tools the owner rated carry a rating');
+  const works = Object.fromEntries(data.projects.filter(p => p.rating != null).map(p => [p.slug, p.rating]));
+  assert.deepEqual(works, { synox: 1, shunda: 1, 'synox-libs': 1, 'tool-zoo': 1, 'egg-kitchen': 1, 'infinity-treeview': 0.5, 'string-toolkit': 0.5 }, 'and only these works');
+  data.projects[0].rating = 0.5;
   zoo.members[0].rating = null;
   assert.deepEqual(validate(site, data), [], 'a project may be rated; null is the same as not writing it');
-  data.projects[0].rating = 6;
+  data.projects[0].rating = 5;
   zoo.members[0].rating = 3.5;
-  zoo.members[1].rating = '4';
+  zoo.members[1].rating = '1';
   const errors = validate(site, data);
   assert.equal(errors.length, 3, errors.join('\n'));
-  assert.ok(errors.every(e => e.includes('推薦（rating）要是 1 到 5 的整數')), errors.join('\n'));
+  assert.ok(errors.every(e => e.includes('推薦（rating）只能是 1（一顆星）或 0.5（半顆星）')), errors.join('\n'));
 });
 test('the LLM trio: three cards tagged LLM, the pack is a collection of three members, no PyPI install claims yet', () => {
   const [, data] = fresh();

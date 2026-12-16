@@ -6,19 +6,21 @@
 
 ## 後來改成隔離
 
-我沒有走協調那條路，改成**隔離**：每個 agent 有自己的 git worktree、自己的分支。worktree 是同一個 repository 在另一個資料夾的另一份工作目錄，共用同一份歷史。每個 agent 看到乾淨的檔案、跑自己的測試，碰不到別人的檔案。
+我沒有走協調那條路，改成**隔離**：每個 agent 有自己的 git worktree、自己的分支。worktree 是同一個 repository 在另一個資料夾的另一份工作目錄，共用同一份歷史。每個 agent 看到乾淨的檔案、跑自己的測試，平常不會碰到別人的檔案。
 
-隔離之後，大部分協調問題自己消失了。剩下的移到兩個地方：開工前的派工說明，和完工後的合併。
+隔離之後，檔案互相蓋掉的問題消失了。剩下的是另一種衝突：兩個 agent 各自都對，合起來卻用了互相矛盾的假設。這種事 worktree 防不了，要靠兩個地方處理：開工前的派工說明，和完工後的合併。
+
+worktree 也不是完全隔開：同一個 repository 的 stash 和分支紀錄是共用的，電腦上的埠（port）和資料庫也是。要同時跑服務的話，這些得另外分。
 
 [![一個 agent 一個 worktree：隔離在哪、合併在哪](assets/posts/one-worktree-per-agent/ink-worktrees.zh.svg)](assets/posts/one-worktree-per-agent/ink-worktrees.zh.svg)
 
-圖上三個 agent 各在自己的 worktree 和分支上做，彼此碰不到檔案；它們只 commit，合進 main（主分支）只有右邊那一個點，由人或閘門來做。
+圖上三個 agent 各在自己的 worktree 和分支上做，各改各的檔案；它們只 commit，合進 main（主分支）只有右邊那一個點，什麼時候合由我決定。
 
 ## 派工說明要自給自足
 
 在新 worktree 裡的 agent，完全不知道這個任務是從哪段對話來的。它需要的一切都得寫在派工說明裡：先讀什麼、什麼不能碰、怎麼檢查、怎樣算做完。
 
-Anthropic 談他們多 agent 研究系統的文章（[連結](https://www.anthropic.com/research/multi-agent-research-system)）從另一個方向得到類似結論：指示模糊時，子 agent 會重複做事或跑偏，解法是寫清楚任務與邊界。
+Anthropic 談他們多 agent 研究系統的文章（[連結](https://www.anthropic.com/research/multi-agent-research-system)）從另一個方向得到類似結論：指示模糊時，子 agent 會重複做事或跑偏，解法是寫清楚任務與邊界。要補一句的是，那是一套做研究的系統；同一篇也說，多數寫程式的工作能平行的部分比較少。所以我只把彼此獨立的工作拆開同時做。
 
 我現在的派工說明一定有：
 
@@ -31,7 +33,9 @@ Anthropic 談他們多 agent 研究系統的文章（[連結](https://www.anthro
 
 ## 只 commit，不合併
 
-第二條規矩：agent 在自己的分支 commit 就停，不合併進 main。合併是有人（我，或我信得過的閘門）確認「合在一起之後檢查沒有變壞」的時間點。合併時我用合併 commit（`--no-ff`），每個 agent 的工作在歷史裡是一整塊，要撤也是整塊撤。
+第二條規矩：agent 在自己的分支 commit 就停，不合併進 main。合併是確認「合在一起之後檢查沒有變壞」的時間點，檢查跑完、我點頭之後才做。合併時用合併 commit（`--no-ff`），每個 agent 的工作在歷史裡是一整塊，要撤也可以整塊撤。
+
+整塊撤有一個陷阱：撤掉之後，如果在同一條分支上修好再合一次，先前撤掉的那些改動不會跟著回來，因為 git 認為它們已經合過了。要先把「撤銷」那個 commit 再撤銷一次，或是重開一條分支。
 
 也有例外：改動小、閘門夠好時，我會明確請 agent 檢查全過後自己合併。那是我對那個任務另外下的決定；預設還是不合併。
 

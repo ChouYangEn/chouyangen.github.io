@@ -6,19 +6,21 @@ I expected the hard problem to be coordination: agents telling each other what t
 
 ## What I switched to: isolation
 
-I did not go down the coordination road; I switched to **isolation**: every agent gets its own git worktree on its own branch. A worktree is another checkout of the same repository in a separate folder, sharing one history. Each agent sees a clean tree, runs its own tests, and cannot step on anyone else's files.
+I did not go down the coordination road; I switched to **isolation**: every agent gets its own git worktree on its own branch. A worktree is another checkout of the same repository in a separate folder, sharing one history. Each agent sees a clean tree, runs its own tests, and does not normally touch anyone else's files.
 
-Once agents are isolated, most of the coordination problem disappears. What is left moves to two places: the brief before the work, and the merge after it.
+Once agents are isolated, files overwriting each other stops being a problem. What is left is another kind of conflict: two agents each correct on their own, whose work rests on contradictory assumptions once combined. A worktree cannot prevent that; it has to be handled in two places, the brief before the work and the merge after it.
+
+Nor does a worktree separate everything: the stash and the branch records of one repository are shared, and so are the machine's ports and databases. If the agents run services at the same time, those have to be split separately.
 
 [![One worktree per agent: where isolation is, where merging is](assets/posts/one-worktree-per-agent/ink-worktrees.en.svg)](assets/posts/one-worktree-per-agent/ink-worktrees.en.svg)
 
-In the figure, three agents each work in their own worktree and branch and cannot touch each other's files; they only commit, and the single point on the right where work enters main (the main branch) belongs to a person or a gate.
+In the figure, three agents each work in their own worktree and branch, on their own files; they only commit, and work enters main (the main branch) only at the single point on the right, when I decide it does.
 
 ## The brief has to stand on its own
 
 An agent in a fresh worktree knows nothing about the conversation that produced the task. Everything it needs has to be in the brief: what to read first, what not to touch, how to check its work, what "done" means.
 
-Anthropic's write-up on their multi-agent research system ([link](https://www.anthropic.com/research/multi-agent-research-system)) reached a similar conclusion from a different direction: vague instructions led subagents to duplicate work or drift, and the fix was detailed task descriptions with clear boundaries.
+Anthropic's write-up on their multi-agent research system ([link](https://www.anthropic.com/research/multi-agent-research-system)) reached a similar conclusion from a different direction: vague instructions led subagents to duplicate work or drift, and the fix was detailed task descriptions with clear boundaries. One caveat: that was a research system, and the same article says most coding work has fewer parts that can truly run in parallel. So I only split off pieces that are independent of each other.
 
 My briefs now always include:
 
@@ -31,7 +33,9 @@ When a brief misses one of these, the result usually goes wrong exactly there.
 
 ## Commit, don't merge
 
-The second rule: an agent commits on its own branch and stops. It does not merge into main. Merging is the point where someone (me, or a gate I trust) checks that, combined, the checks have not got worse. When I merge, I use a merge commit (`--no-ff`), so each agent's work stays visible as one unit in the history and can be reverted as one unit.
+The second rule: an agent commits on its own branch and stops. It does not merge into main. Merging is the point of confirming that, combined, the checks have not got worse, and it happens only after the checks have run and I agree. It uses a merge commit (`--no-ff`), so each agent's work stays visible as one unit in the history and can be reverted as one unit.
+
+Reverting a whole unit has a trap: if you then fix the same branch and merge it again, the changes you reverted do not come back, because git considers them already merged. Revert the revert commit first, or start a new branch.
 
 There are exceptions. Sometimes I explicitly ask an agent to merge once its checks pass, because the change is small and the gates are good. That is a separate decision I make for that task; the default is still no merge.
 
