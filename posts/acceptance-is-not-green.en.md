@@ -71,7 +71,7 @@ First what is done: 3 of the 22 are verified on real data; the causes of the 5 "
 ## What a senior engineer would ask
 
 **Why not pytest plus CI?**
-Hooking up CI is not hard, about a day by my estimate; it is not done because I put it further down the list. The platform's Windows machine has no CI runner installed yet and I am the only person who merges, and the price is that every run depends on my remembering it. The validate scripts are already collections of assertions; what is missing is a runner that runs them on its own. It is a known gap.
+Hooking up CI is not hard, about a day by my estimate; it is not done because I put it further down the list. The platform's Windows machine has no CI runner installed yet, and the price is that every run depends on someone remembering it: me, or the agent merging under the rules. The validate scripts are already collections of assertions; what is missing is a runner that runs them on its own. It is a known gap.
 
 **Can't the agent write its own tests?**
 It can, and it does. But the same misunderstanding gets written twice, which is why the human half is compared against real data, the old system and human answers, not against the code.

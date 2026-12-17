@@ -1,4 +1,4 @@
-The platform side of the previous three posts was built by me working with many AI agents (colleagues write and merge their own features, as [the previous post](post:col-dp-3-plugin-sdk) described): the rules, splitting the work, merging and acceptance on real data were mine, and most of the typing was the agents'. Its main branch had 1,775 commits as of 2026-12-11, of which 1,721 carry an AI co-author trailer, about 97%. The number is easy to misread: it only means that 97% of the commits were pressed by an agent, not that AI did 97% of the work.
+The platform side of the previous three posts was built by me working with many AI agents (colleagues write and merge their own features, as [the previous post](post:col-dp-3-plugin-sdk) described): the rules, splitting the work, the merge rules and gates, and acceptance on real data were mine, and most of the typing was the agents'. Its main branch had 1,775 commits as of 2026-12-11, of which 1,721 carry an AI co-author trailer, about 97%. The number is easy to misread: it only means that 97% of the commits were pressed by an agent, not that AI did 97% of the work.
 
 This post is about the other half: how one person has to arrange things before daring to let that many commits be typed by someone else. Where the rules live, how work goes out, who may merge, how to know nothing broke.
 
@@ -17,7 +17,7 @@ Background for anyone who has not read the earlier posts: this is the internal p
 |:--|:--|
 | One long conversation to the end, and I read the diff | Earlier decisions get pushed out as the conversation grows; "I looked at it" cannot be reproduced |
 | Build an orchestration tool to manage agents first | The tool has to exist before work starts; I took that road in the project of the post above, and this repo does not |
-| Rules as checkable documents in the repo, work split into packages, each package in its own worktree, merges by me only | Merging, tagging and review all bottleneck on me; no automated gate |
+| Rules as checkable documents in the repo, work split into packages, each package in its own worktree, merge rules and gates set by me | High-risk changes and the hard gates all bottleneck on me; no CI, so the gates rest on scripts and discipline |
 
 I took the third. What I decide and what goes to agents is split clearly:
 
@@ -26,7 +26,8 @@ I took the third. What I decide and what goes to agents is split clearly:
 | The platform's positioning; whether each decision record is approved | Implement according to the work package |
 | Spoken decisions and the adjudication of conflicts | Commit at each sub-stage, run the validations |
 | Review at the hard gates | Write the handoff card |
-| Merge, push, tag | Draft documents and decision records |
+| The merge rules and gates; high-risk changes (schema changes, deletions, cut-overs, releases) go through me first | Draft documents and decision records |
+| Spot checks afterwards | Merge routine changes that pass the automated checks |
 | Acceptance on real data | Review each other |
 | Which model and reasoning effort for which package | |
 
@@ -59,7 +60,7 @@ A round of work is split into packages. Each has a kickoff note: goal, what to r
 
 The third and fourth rules close the same road: the fastest way to make a validation green is to change the validation. Each package ends with a handoff card in four fixed sections: what was done, what was deliberately not done, known risks, open decisions. There are 28 now.
 
-The round with gate records was four lanes plus an integration desk. Each lane is a git worktree of the same repo with its own virtual environment, config and port; anything one lane needs to tell another goes into a mailbox folder outside the repo. The reasons for the isolation are in [one worktree per agent](post:one-worktree-per-agent). Merging happens only at the integration desk, and only by me: rehearse with `git merge-tree` for conflicts; merge back `--no-ff` in a fixed order; run the full validation; if it passes, tag a gate. By the scheduling document's record the gate tags run from G1 to G6, three of them hard gates I reviewed in person.
+The round with gate records was four lanes plus an integration desk. Each lane is a git worktree of the same repo with its own virtual environment, config and port; anything one lane needs to tell another goes into a mailbox folder outside the repo. The reasons for the isolation are in [one worktree per agent](post:one-worktree-per-agent). Merging happens only at the integration desk; the agents on the lanes cannot merge themselves: rehearse with `git merge-tree` for conflicts; merge back `--no-ff` in a fixed order; run the full validation; if it passes, tag a gate. By the scheduling document's record the gate tags run from G1 to G6, three of them hard gates I reviewed in person.
 
 Which model and how much reasoning effort each package gets is a table, split by cost of failure: errors that propagate downstream and are hard to spot (architecture, review) get the high-end model; inventory and running validations get the cheap one.
 
@@ -93,7 +94,7 @@ Review has really caught things too. Before the SDK 0.14.0 release I arranged tw
 
 ## Costs and what is not done
 
-- The human is the bottleneck. Merging, tagging and the hard gates are done by me only; deliberate, and genuinely slow.
+- The human is the bottleneck. High-risk changes and the hard gates go through me first; deliberate, and genuinely slow. Routine changes that pass the automated checks are merged by the agents and only spot-checked afterwards; what a spot check misses has to be caught by the next round of validation.
 - No CI; validation depends on someone remembering to run it. A full run against the baseline before merging is weaker than CI: it rests on discipline, not a machine.
 - Documents drift. The workflow guide says "ten lanes" in its text, its table lists 11, the registry has 18; one decision record still says "proposal" while the code uses it. When citing, the code wins.
 - `CLAUDE.md` is about 117 KB, paid once per session.

@@ -62,7 +62,7 @@ These two rules are the same thing as the hard rules in the work packages (cover
 - The representative faithful case: first-level authority rule matching, with 20,000 addresses the old system really processed as the standard, 19,999 identical, and the 1 difference a full-width space in one dictionary term, written as a `known_diff` with a reason, not "99.995% counts as passed".
 - The baseline saved that day was 67 scripts and 5,279 checks; by December there are 99 validation scripts.
 - In December the full suite ran once in a Linux sandbox: of 98 scripts, 75 green and 23 red, all 23 environmental (database driver, colleagues' repos not cloned, a real database required). Parity itself does not depend on Windows; what went red was around it.
-- Not verified: how many real regressions parity has caught and how many false alarms it raised, no statistic, only single cases of "this went red and this is what it was"; "the faithful oracle is unpolluted" is a human judgement that no second person has reviewed; it has never run in CI, and the whole mechanism assumes the person merging remembers to run it, and there is one such person; there is no floating-point output case yet, and when one appears the "no tolerance" rule will need rethinking.
+- Not verified: how many real regressions parity has caught and how many false alarms it raised, no statistic, only single cases of "this went red and this is what it was"; "the faithful oracle is unpolluted" is a human judgement that no second person has reviewed; it has never run in CI, and the whole mechanism assumes someone remembers to run it before merging, and no machine remembers for them; there is no floating-point output case yet, and when one appears the "no tolerance" rule will need rethinking.
 
 ## Costs and what is not done
 
@@ -71,7 +71,7 @@ These two rules are the same thing as the hard rules in the work packages (cover
 - Oracles are hard to find. The old system must run, its output must have been kept, and it must be confirmed free of known bugs; only a handful of features meet all three.
 - A full run takes tens of minutes, with a 900-second cap per script; "run once before merging" is a real wait.
 - The scripted AI does not test prompt quality, only the wiring; a broken question does not turn parity red.
-- No CI. That machine has no CI runner and for now I am the only person merging; I estimate connecting it at a day's work and have not done it, which is a gap.
+- No CI. That machine has no CI runner, so whether it runs before a merge rests on rules and discipline; I estimate connecting it at a day's work and have not done it, which is a gap.
 
 ## The series so far
 

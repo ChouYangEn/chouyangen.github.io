@@ -14,7 +14,7 @@ Nor does a worktree separate everything: the stash and the branch records of one
 
 [![One worktree per agent: where isolation is, where merging is](assets/posts/one-worktree-per-agent/ink-worktrees.en.svg)](assets/posts/one-worktree-per-agent/ink-worktrees.en.svg)
 
-In the figure, three agents each work in their own worktree and branch, on their own files; they only commit, and work enters main (the main branch) only at the single point on the right, when I decide it does.
+In the figure, three agents each work in their own worktree and branch, on their own files; they only commit, and work enters main (the main branch) only at the single point on the right, under conditions I set.
 
 ## The brief has to stand on its own
 
@@ -33,11 +33,11 @@ When a brief misses one of these, the result usually goes wrong exactly there.
 
 ## Commit, don't merge
 
-The second rule: an agent commits on its own branch and stops. It does not merge into main. Merging is the point of confirming that, combined, the checks have not got worse, and it happens only after the checks have run and I agree. It uses a merge commit (`--no-ff`), so each agent's work stays visible as one unit in the history and can be reverted as one unit.
+The second rule: an agent commits on its own branch and stops. It does not merge into main the moment it is done. Merging is the point of confirming that, combined, the checks have not got worse, and it happens only after the automated checks have run. It uses a merge commit (`--no-ff`), so each agent's work stays visible as one unit in the history and can be reverted as one unit.
 
 Reverting a whole unit has a trap: if you then fix the same branch and merge it again, the changes you reverted do not come back, because git considers them already merged. Revert the revert commit first, or start a new branch.
 
-There are exceptions. Sometimes I explicitly ask an agent to merge once its checks pass, because the change is small and the gates are good. That is a separate decision I make for that task; the default is still no merge.
+So "don't merge" means don't skip the checks, not that an agent may never merge. I set the merge rules and gates: routine changes that pass the automated checks (validation scripts, cell-by-cell comparison, hooks, gates) are merged by the agents and spot-checked afterwards; high-risk changes — schema changes, deletions, cut-overs and releases — go through me first.
 
 ## Cleaning up
 

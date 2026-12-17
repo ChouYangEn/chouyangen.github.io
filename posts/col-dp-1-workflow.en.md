@@ -8,7 +8,7 @@ This series is about how I gathered all that into an internal research data plat
 
 The development team is four people (me and three colleagues), and about two more colleagues use it; more than 60 feature modules have been registered on it (some are being retired), from report data to authority-control matching (authority control: mapping the many spellings of an institution's name to one standard code).
 
-The positioning, every hard rule, merging and acceptance are mine; much of the code was written by AI coding agents, and the division of labour is in [one person, many agents](post:col-dp-4-ai-lanes). The platform is still in its first stage: one machine, no CI yet (a pipeline that runs the checks automatically on every push).
+The positioning, every hard rule, the merge rules and gates, and acceptance are mine; much of the code was written by AI coding agents, and the division of labour is in [one person, many agents](post:col-dp-4-ai-lanes). The platform is still in its first stage: one machine, no CI yet (a pipeline that runs the checks automatically on every push).
 
 Each of the eight posts covers one layer: the first four run from the workflow to how it was built, the next four dig down to the base. One approach runs through all of them: I set the platform's boundaries, and each boundary has a script guarding it.
 

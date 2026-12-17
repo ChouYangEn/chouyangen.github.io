@@ -549,8 +549,8 @@
         "en": "One Worktree per Agent: Keeping Parallel Agents from Colliding"
       },
       "summary": {
-        "zh": "讓好幾個 coding agent 同時改同一個專案之後，我學到的事：用隔離取代協調、派工說明要自給自足、合併是人的決定。",
-        "en": "What I learned from letting several coding agents work on one project at once: isolation instead of coordination, briefs must stand on their own, and merging stays a human decision."
+        "zh": "讓好幾個 coding agent 同時改同一個專案之後，我學到的事：用隔離取代協調、派工說明要自給自足、合併要過人定的閘門。",
+        "en": "What I learned from letting several coding agents work on one project at once: isolation instead of coordination, briefs must stand on their own, and merging goes through gates a person sets."
       },
       "date": "2026-12-07",
       "updated": "2026-12-16",
@@ -2217,8 +2217,8 @@
         "en": "One person, many agents: where the rules live, who may merge, how to know nothing broke"
       },
       "summary": {
-        "zh": "一個人帶很多個 AI agent 施工：規矩寫在 repo 裡、決策只增不改、工作包與交接卡、合併只有我做、驗證的項數不能變少。主分支約 97% 的提交帶 AI 共同作者標記，那是 commit 的比例，不是工作量。",
-        "en": "One person building with many AI agents: rules kept in the repo, append-only decisions, work packages and handoff cards, merges done only by me, and a validation check count that may not drop. About 97% of commits on main carry an AI co-author trailer; that is a share of commits, not of the work."
+        "zh": "一個人帶很多個 AI agent 施工：規矩寫在 repo 裡、決策只增不改、工作包與交接卡、合併的規則與閘門由我定、驗證的項數不能變少。主分支約 97% 的提交帶 AI 共同作者標記，那是 commit 的比例，不是工作量。",
+        "en": "One person building with many AI agents: rules kept in the repo, append-only decisions, work packages and handoff cards, merge rules and gates set by me, and a validation check count that may not drop. About 97% of commits on main carry an AI co-author trailer; that is a share of commits, not of the work."
       },
       "date": "2026-10-23",
       "updated": "2026-12-14",
@@ -2261,8 +2261,8 @@
           },
           {
             "name": {
-              "zh": "規矩寫成 repo 裡可檢查的文件，工作拆包、各在自己的 worktree，合併只有人做",
-              "en": "Rules as checkable documents in the repo, work split into packages each in its own worktree, and only a person merges"
+              "zh": "規矩寫成 repo 裡可檢查的文件，工作拆包、各在自己的 worktree，合併的規則與閘門由人定",
+              "en": "Rules as checkable documents in the repo, work split into packages each in its own worktree, with merge rules and gates set by a person"
             },
             "tradeoff": {
               "zh": "不需要額外工具，規矩與程式一起進版控；代價是人是瓶頸，而且靠紀律、不靠機器。",
@@ -2271,12 +2271,12 @@
           }
         ],
         "decision": {
-          "zh": "採第三個做法。CLAUDE.md 當索引、.claude/rules 只有一份文件規則（這個 repo 沒有 hooks、skills、subagent 設定）；決策紀錄只增不改、agent 可起草不可生效；口頭決定逐條編號留原話；每個工作包一份開工說明與一張交接卡，12 條硬規矩各附「怎麼確認」；施工線各在自己的 git worktree 只准 commit，合併前先 merge-tree 預演、--no-ff 併回、跑整套驗證後打關卡標籤，這些只有我做。",
-          "en": "Take the third approach. CLAUDE.md is the index and .claude/rules holds one document rule (this repo has no hooks, skills or subagent configuration); decision records are append-only, and an agent may draft but not put one into effect; spoken decisions are numbered and kept in the original words; each work package has a kickoff note and a handoff card, with 12 hard rules each carrying \"how to verify\"; lanes work in their own git worktrees and may only commit; a merge is rehearsed with merge-tree, merged back with --no-ff, followed by the whole validation and a gate tag, and only I do those."
+          "zh": "採第三個做法。CLAUDE.md 當索引、.claude/rules 只有一份文件規則（這個 repo 沒有 hooks、skills、subagent 設定）；決策紀錄只增不改、agent 可起草不可生效；口頭決定逐條編號留原話；每個工作包一份開工說明與一張交接卡，12 條硬規矩各附「怎麼確認」；施工線各在自己的 git worktree 只准 commit，合併前先 merge-tree 預演、--no-ff 併回、跑整套驗證後打關卡標籤；合併的規則與閘門由我定，一般改動過了自動檢查由 agent 合併、我事後抽查，高風險的（資料庫結構、刪除、換線、發版）由我看過才動。",
+          "en": "Take the third approach. CLAUDE.md is the index and .claude/rules holds one document rule (this repo has no hooks, skills or subagent configuration); decision records are append-only, and an agent may draft but not put one into effect; spoken decisions are numbered and kept in the original words; each work package has a kickoff note and a handoff card, with 12 hard rules each carrying \"how to verify\"; lanes work in their own git worktrees and may only commit; a merge is rehearsed with merge-tree, merged back with --no-ff, followed by the whole validation and a gate tag; I set the merge rules and gates, routine changes that pass the automated checks are merged by the agents and spot-checked afterwards, and high-risk changes (schema changes, deletions, cut-overs, releases) go through me first."
         },
         "consequences": {
-          "zh": "好處：\n・規矩與決定都留在版控裡：65 份決策紀錄（生效中 33）、28 張交接卡（2026-12-11 的數字）。\n・99 支驗證腳本；黃金樣本 27 個套件、32 個案例。\n・發版前的兩份獨立審查提出 51 項，修或處理了 37 項。\n代價與已知限制：\n・合併與硬關卡只有我一個人做。\n・沒有 CI，驗證靠人記得跑。\n・最近一次全套驗證在 Linux 沙盒裡跑，98 支有 23 支紅，原因都是環境；正式機同一天沒有紀錄。\n・文件會落後於程式。\n・97% 是 commit 標記的比例，不是工作量或品質的指標。",
-          "en": "Gains:\n・Rules and decisions stay in version control: 65 decision records (33 in effect) and 28 handoff cards (figures as of 2026-12-11).\n・99 validation scripts; golden samples of 27 packages and 32 cases.\n・Two independent pre-release reviews raised 51 findings, 37 of them fixed or handled.\nCosts and known limits:\n・One person, me, does all merging and hard gates.\n・No CI, so validation depends on someone remembering to run it.\n・The latest full validation ran in a Linux sandbox with 23 red out of 98, all environmental; there is no production record for that day.\n・Documents fall behind the code.\n・97% is a share of commit trailers, not a measure of work or quality."
+          "zh": "好處：\n・規矩與決定都留在版控裡：65 份決策紀錄（生效中 33）、28 張交接卡（2026-12-11 的數字）。\n・99 支驗證腳本；黃金樣本 27 個套件、32 個案例。\n・發版前的兩份獨立審查提出 51 項，修或處理了 37 項。\n代價與已知限制：\n・高風險改動與硬關卡只有我一個人看；一般改動只事後抽查。\n・沒有 CI，驗證靠人記得跑。\n・最近一次全套驗證在 Linux 沙盒裡跑，98 支有 23 支紅，原因都是環境；正式機同一天沒有紀錄。\n・文件會落後於程式。\n・97% 是 commit 標記的比例，不是工作量或品質的指標。",
+          "en": "Gains:\n・Rules and decisions stay in version control: 65 decision records (33 in effect) and 28 handoff cards (figures as of 2026-12-11).\n・99 validation scripts; golden samples of 27 packages and 32 cases.\n・Two independent pre-release reviews raised 51 findings, 37 of them fixed or handled.\nCosts and known limits:\n・Only one person, me, looks at high-risk changes and the hard gates; routine changes are only spot-checked afterwards.\n・No CI, so validation depends on someone remembering to run it.\n・The latest full validation ran in a Linux sandbox with 23 red out of 98, all environmental; there is no production record for that day.\n・Documents fall behind the code.\n・97% is a share of commit trailers, not a measure of work or quality."
         },
         "evidence": [
           {
@@ -2383,8 +2383,8 @@
       "reviewed": true,
       "title": { "zh": "我怎麼指揮 coding agent", "en": "How I direct coding agents" },
       "summary": {
-        "zh": "系列入口。我在臺大的實驗室把報表腳本做成研究資料平台，開發團隊和另外幾位同事在用，程式大多由 agent 寫，規則、合併與驗收由我定。這篇是地圖：worktree 隔離、角色分工、文件當介面、閘門，各連到講深的那一篇。",
-        "en": "The series entry. In a university lab I turned report scripts into a research data platform used by the development team and a few more colleagues; agents write most of the code, and I set the rules, merges and acceptance. This is the map: worktree isolation, roles, documents as the interface, gates, each linked to its post."
+        "zh": "系列入口。我在臺大的實驗室把報表腳本做成研究資料平台，開發團隊和另外幾位同事在用，程式大多由 agent 寫，規則、合併的閘門與驗收由我定。這篇是地圖：worktree 隔離、角色分工、文件當介面、閘門，各連到講深的那一篇。",
+        "en": "The series entry. In a university lab I turned report scripts into a research data platform used by the development team and a few more colleagues; agents write most of the code, and I set the rules, the merge gates and acceptance. This is the map: worktree isolation, roles, documents as the interface, gates, each linked to its post."
       },
       "date": "2026-12-07",
       "updated": "2026-12-16",

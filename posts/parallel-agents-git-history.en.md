@@ -1,11 +1,11 @@
 The way I work now: one supervising session, plus several sub-agents and cloud sessions working at the same time, each on its own branch or git worktree. [One Worktree per Agent](post:one-worktree-per-agent) explains why isolation matters; this post covers how the pieces fit together, what the branch graph looks like, and how to manage it.
 
-The evidence is this site's own git history. I chose it because the repository is public, so every number below can be checked; the research data platform follows the same rules and its history has the same shape, but this post uses numbers from this repository only. I decide the architecture, write the briefs, check the results and decide what gets merged; most of the code and writing was done by AI agents working from those briefs.
+The evidence is this site's own git history. I chose it because the repository is public, so every number below can be checked; the research data platform follows the same rules and its history has the same shape, but this post uses numbers from this repository only. I decide the architecture, write the briefs, check the results and set the merge rules; most of the code and writing was done by AI agents working from those briefs.
 
 ## How it fits together: three layers
 
-- **Me**: I decide what to build, how to split it, which pieces can run at the same time, and, once the checks come back, whether it gets merged.
-- **The supervising session**: it turns my decisions into briefs, starts sub-agents, collects their reports, runs the checks, and merges once I agree. It has its own branch too, for example `claude/friendly-ride-y22lwx`.
+- **Me**: I decide what to build, how to split it, which pieces can run at the same time, and the merge rules and gates; high-risk changes go through me first.
+- **The supervising session**: it turns my decisions into briefs, starts sub-agents, collects their reports, runs the checks, and merges routine changes once they pass the gates; I spot-check afterwards. It has its own branch too, for example `claude/friendly-ride-y22lwx`.
 - **The workers**, of two kinds:
   - **Sub-agents** started by the supervising session: each gets a git worktree and a `feat/<month-day>-<topic>` branch, for example `feat/1207-tradeoff`.
   - Separately started **cloud sessions**: each clones the repository and works on `claude/<session name>`; when the same session takes on another task it adds a suffix, for example `claude/magical-mendel-cj2uyj-scores`.
@@ -71,7 +71,7 @@ There were 7 times in this repository when main was merged into a feature branch
 
 This rule came from an incident. At 21:52 on 12-07, in the same minute, two lines each merged into main: one merged `feat/works-real-shots`, the other merged the supervising session's branch. Three minutes later an extra `Merge origin/main` had to reconcile the two copies of main, with conflicts resolved by hand in three files.
 
-So the rule is: sub-agents and cloud sessions touch only their own branches; merging into main happens in one place, the supervising session (or me), and only after I have seen the results of the checks. Git cannot show who merged, because every commit uses the same noreply identity, so this rule has to be written into the briefs rather than left to habit.
+So the rule is: sub-agents and cloud sessions touch only their own branches; merging into main happens in one place, the supervising session (or me), and only after the gates pass; high-risk changes wait until I have looked at them. Git cannot show who merged, because every commit uses the same noreply identity, so this rule has to be written into the briefs rather than left to habit.
 
 ### 5. Don't let two agents edit the same file; union the lists you cannot avoid
 
@@ -85,7 +85,7 @@ Sub-agents and cloud sessions cannot see my conversation with the supervising se
 
 The checklist is copied into every brief: record a test baseline before starting; afterwards `node --test` must show fail 0 and nothing worse than the baseline; `node tools/check-site.mjs` must print `ok:`; take headless-browser screenshots and look at them; search the diff and commit messages for personal paths and email addresses; write any check only a human can do into `HumanTestList.md`. If any item fails, do not merge. When the supervising session accepts the work it runs the checks again itself instead of trusting the worker's report.
 
-This post went through the same process: I wrote the brief, a sub-agent followed it on the supervising session's branch to write the draft, run the checks, take the screenshots and commit; whether it gets merged is my decision.
+This post went through the same process: I wrote the brief, a sub-agent followed it on the supervising session's branch to write the draft, run the checks, take the screenshots and commit; merging follows the same rules.
 
 ### 7. Clean up worktrees and branches
 

@@ -1,11 +1,11 @@
 我現在的工作方式是：一個主 session，加上好幾個子 agent 和雲端 session 同時做事，每一個都在自己的分支或 git worktree 上。[一個 worktree 一個 agent](post:one-worktree-per-agent) 講的是為什麼要隔離；這篇講實際怎麼組、分支圖長什麼樣、要怎麼管。
 
-證據是這個網站自己的 git 歷史。選它是因為 repo 公開，下面每個數字都查得到；研究資料平台用的是同一套規矩，它的歷史也是同一個形狀，不過這篇只用這個 repo 的數字。架構、派工單、驗收和合不合併由我決定；程式和文章大多是 AI agent 照派工單做出來的。
+證據是這個網站自己的 git 歷史。選它是因為 repo 公開，下面每個數字都查得到；研究資料平台用的是同一套規矩，它的歷史也是同一個形狀，不過這篇只用這個 repo 的數字。架構、派工單、驗收和合併的規則由我決定；程式和文章大多是 AI agent 照派工單做出來的。
 
 ## 怎麼組起來：三層
 
-- **我**：決定做什麼、拆成幾件、哪幾件可以同時做，最後看驗收結果決定合不合。
-- **主 session**：把我的決定寫成派工單，開子 agent、收回報、跑檢查，我點頭之後由它合併。它自己也有一條分支，例如 `claude/friendly-ride-y22lwx`。
+- **我**：決定做什麼、拆成幾件、哪幾件可以同時做，定下合併的規則與閘門；高風險的改動由我看過才動。
+- **主 session**：把我的決定寫成派工單，開子 agent、收回報、跑檢查，一般改動過了閘門就由它合併，我事後抽查。它自己也有一條分支，例如 `claude/friendly-ride-y22lwx`。
 - **執行者**，分兩種：
   - 主 session 開的**子 agent**：每個一個 git worktree、一條 `feat/<月日>-<主題>` 分支，例如 `feat/1207-tradeoff`。
   - 另外開的**雲端 session**：各自 clone 一份 repo，在 `claude/<session 名稱>` 上做；同一場 session 再接新的工作就加後綴，例如 `claude/magical-mendel-cj2uyj-scores`。
@@ -71,7 +71,7 @@ commit 訊息寫為什麼，不只寫改了什麼，例如 `Unlink the foundatio
 
 這一條是出過事才定的。12-07 21:52 同一分鐘，兩條線各自往 main 合併：一邊合了 `feat/works-real-shots`，另一邊合了主 session 的分支。三分鐘後只好多一個 `Merge origin/main` 把兩份 main 對起來，還得在三個檔案上手動解衝突。
 
-所以規則是：子 agent 和雲端 session 都只動自己的分支；合併到 main 只在一個地方做，也就是主 session（或我自己），而且要等我看過驗收結果。git 看不出是誰合併的，因為 commit 用的都是同一個 noreply 身分，所以這條要靠派工單寫死，不能只靠習慣。
+所以規則是：子 agent 和雲端 session 都只動自己的分支；合併到 main 只在一個地方做，也就是主 session（或我自己），而且要先過閘門；高風險的改動要等我看過。git 看不出是誰合併的，因為 commit 用的都是同一個 noreply 身分，所以這條要靠派工單寫死，不能只靠習慣。
 
 ### 5. 不讓兩個 agent 改同一個檔；避不開的清單取聯集
 
@@ -85,7 +85,7 @@ commit 訊息寫為什麼，不只寫改了什麼，例如 `Unlink the foundatio
 
 驗證清單照抄進每一份派工單：開工前先記測試基準；做完 `node --test` 要 fail 0、不能比基準多壞；`node tools/check-site.mjs` 要印出 `ok:`；用無頭瀏覽器截圖看過；diff 和 commit 訊息裡搜不到個人路徑和信箱；人才能做的檢查寫進 `HumanTestList.md`。任何一項沒過，不准合併。主 session 驗收時會自己再跑一次，不只看執行者的回報。
 
-這篇文章也走同一套流程：派工單由我寫，一個子 agent 照它在主 session 的分支上寫稿、跑檢查、截圖、commit，合不合併由我決定。
+這篇文章也走同一套流程：派工單由我寫，一個子 agent 照它在主 session 的分支上寫稿、跑檢查、截圖、commit，合併照同一套規則走。
 
 ### 7. 收掉 worktree 和分支
 

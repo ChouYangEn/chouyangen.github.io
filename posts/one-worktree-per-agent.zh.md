@@ -14,7 +14,7 @@ worktree 也不是完全隔開：同一個 repository 的 stash 和分支紀錄�
 
 [![一個 agent 一個 worktree：隔離在哪、合併在哪](assets/posts/one-worktree-per-agent/ink-worktrees.zh.svg)](assets/posts/one-worktree-per-agent/ink-worktrees.zh.svg)
 
-圖上三個 agent 各在自己的 worktree 和分支上做，各改各的檔案；它們只 commit，合進 main（主分支）只有右邊那一個點，什麼時候合由我決定。
+圖上三個 agent 各在自己的 worktree 和分支上做，各改各的檔案；它們只 commit，合進 main（主分支）只有右邊那一個點，要過什麼條件才能合由我定。
 
 ## 派工說明要自給自足
 
@@ -33,11 +33,11 @@ Anthropic 談他們多 agent 研究系統的文章（[連結](https://www.anthro
 
 ## 只 commit，不合併
 
-第二條規矩：agent 在自己的分支 commit 就停，不合併進 main。合併是確認「合在一起之後檢查沒有變壞」的時間點，檢查跑完、我點頭之後才做。合併時用合併 commit（`--no-ff`），每個 agent 的工作在歷史裡是一整塊，要撤也可以整塊撤。
+第二條規矩：agent 在自己的分支 commit 就停，不能一做完就合併進 main。合併是確認「合在一起之後檢查沒有變壞」的時間點，自動檢查跑過之後才做。合併時用合併 commit（`--no-ff`），每個 agent 的工作在歷史裡是一整塊，要撤也可以整塊撤。
 
 整塊撤有一個陷阱：撤掉之後，如果在同一條分支上修好再合一次，先前撤掉的那些改動不會跟著回來，因為 git 認為它們已經合過了。要先把「撤銷」那個 commit 再撤銷一次，或是重開一條分支。
 
-也有例外：改動小、閘門夠好時，我會明確請 agent 檢查全過後自己合併。那是我對那個任務另外下的決定；預設還是不合併。
+所以「不合併」說的是不能跳過檢查，不是 agent 永遠不能合。合併的規則與閘門由我定：一般改動過了自動檢查（驗證腳本、逐格比對、hook、閘門），就由 agent 直接合併，我事後抽查；高風險的——資料庫結構、刪除、換線、發版——由我看過才動。
 
 ## 收尾
 

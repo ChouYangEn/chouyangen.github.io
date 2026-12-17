@@ -18,7 +18,7 @@ On 15 September 2026 the research was re-cut into 14 routes (later 18), and the 
 
 I took the third, for one reason: git is the only memory these sessions share, and anything outside git does not exist for the next session.
 
-Mine: the four-layer structure, who writes which file, numbers written only by the program, handover only via committed state files, merges done by me. Carried over: the worktree isolation is the same as in another project of mine ([one worktree per agent](post:one-worktree-per-agent)); layers and fixed file names are the usual shape of data management in scientific projects. By AI: drafting the contract, the worktree-creation script, the code by which the core writes the ledger.
+Mine: the four-layer structure, who writes which file, numbers written only by the program, handover only via committed state files, the merge rules. Carried over: the worktree isolation is the same as in another project of mine ([one worktree per agent](post:one-worktree-per-agent)); layers and fixed file names are the usual shape of data management in scientific projects. By AI: drafting the contract, the worktree-creation script, the code by which the core writes the ledger.
 
 ## What I did
 
@@ -40,7 +40,7 @@ Isolation rests on the file system as well as on rules. git is a version-control
 
 - A script creates the worktree: the virtual environment is a link back to the main project, the config is copied with a shared cache directory added (several routes use the same data, so the cache is computed once). Removal also goes through the script; deleting the folder directly takes the main project's virtual environment behind the link with it, which happened.
 - At most 4 open at a time, for machine load. Close one before opening the next.
-- Route sessions only commit, never merge. I merge, always `--no-ff`, after checking the diff touches only that route's folder; anything outside is sent back.
+- Route sessions only commit, never merge. Merges follow the rules I set: always `--no-ff`, after checking the diff touches only that route's folder; anything outside is sent back.
 - Only one session at a time may do core work in the main project folder.
 
 Start and finish follow checklists rather than judgement. Seven start steps: is the core version present, is the branch right (if not, stop), was anything left half-done, does every cell, strategy and spec file the state file names still exist, merge trunk in, run the core's fast self-check (red means requests only, no research), did the core change numbers (if so, recompute the affected variants first). The last message at finish has a fixed structure: what was done, where the route stands, what awaits a decision, which prompt to paste next time; then commit, no merge. Whatever was said in conversation is invisible to the next session, so handover recognises only committed state files.

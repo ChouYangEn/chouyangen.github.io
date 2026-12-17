@@ -1,6 +1,6 @@
 I work as a research assistant in a lab at National Taiwan University. Since July 2026 I have been turning a set of report scripts, run by people handing work from one to the next, into an internal research data platform: a single machine, no CI, used by the development team and a few more colleagues to produce 15 fixed reports a year, with 22 features migrated from an old desktop tool and the university's existing systems.
 
-Most of the code is written by coding agents; the platform's purpose, every hard rule, which changes may go into the main line, and what counts as accepted are decided by me. Hand the code to coding agents and writing it becomes fast; the hard part becomes something else: with this much code I did not type myself, which parts can be trusted, on what grounds, and how do I check that the details are right.
+Most of the code is written by coding agents; the platform's purpose, every hard rule, the rules and gates for what goes into the main line, and what counts as accepted are decided by me. Hand the code to coding agents and writing it becomes fast; the hard part becomes something else: with this much code I did not type myself, which parts can be trusted, on what grounds, and how do I check that the details are right.
 
 This series is about how I handle that, the evidence, and what I have not done yet. The evidence for the practices is only my own projects: the research data platform, this website, and a harness I wrote myself, described at the end; where a post cites other people's research, it gives the source. This post is the map. The other seven each cover one thing:
 
@@ -39,13 +39,13 @@ It made me stop and think: each time an agent hands in work, how confident am I 
 
 What helps me answer is four things around the agent: where it works, how the work is divided, what rules it reads, and what checks the work once it is done. That goes well beyond writing one clear prompt so that it finishes a task.
 
-### 1. One worktree per agent, and I decide what merges
+### 1. One worktree per agent, and I set the merge rules
 
 When several agents change one project at the same time, I worry about two things: that they overwrite each other's files, and that something unchecked slips into the main line.
 
 **First, let each work on its own.** Every agent has its own worktree, which is another working folder of the same project. What it changes there does not overwrite anyone else's files and does not touch the main line.
 
-**Then keep "done" and "merged" apart.** When an agent finishes, it only hands in its work; by default it may not merge into the main line itself. That happens after the checks have run and I agree. So "do I dare merge this" has a definite moment at which to be asked, and nothing gets merged while I am not looking.
+**Then keep "done" and "merged" apart.** When an agent finishes, it only hands in its work; it may not merge into the main line the moment it is done. That waits until the automated checks (validation scripts, cell-by-cell comparison, hooks, gates) have passed. I set the merge rules and gates: routine changes that pass the automated checks are merged by the agents and spot-checked afterwards; high-risk changes — schema changes, deletions, cut-overs and releases — go through me first. So "do I dare merge this" has a definite moment and a definite set of conditions.
 
 How the isolation works is in [One Worktree per Agent](post:one-worktree-per-agent); the branch graph of it running is in [One Supervising Session, Many Agents](post:parallel-agents-git-history); the example on the research data platform is in [One person, many agents](post:col-dp-4-ai-lanes).
 
@@ -58,7 +58,7 @@ I do not let one conversation plan, implement and accept. The work is split amon
 - **The checker**: a separate, fresh session that cannot see the worker's conversation and gets only the task, the acceptance criteria and the diff.
 - **The reviewer**: another fresh session, which judges whether the checker's findings hold up and decides between "send it back" and "clear to pass".
 
-"Clear to pass" only means the work can be put in front of me; whether it merges is still my decision. The roles do not pass whole transcripts to each other, only things in a fixed format.
+"Clear to pass" only means the work has cleared this step: a routine change is then merged by the agents under the rules and spot-checked afterwards, and a high-risk change still goes through me first. The roles do not pass whole transcripts to each other, only things in a fixed format.
 
 Model and reasoning effort depend on two things: how much data has to be read, and how costly a mistake is. I am a heavy Claude user, and at the moment I usually split it like this:
 
