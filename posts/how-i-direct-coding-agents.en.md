@@ -1,12 +1,8 @@
 I work as a research assistant in a lab at National Taiwan University. Since July 2026 I have been turning a set of report scripts, run by people handing work from one to the next, into an internal research data platform: a single machine, no CI, used by four colleagues to produce 15 fixed reports a year, with 22 features migrated from an old desktop tool and the university's existing systems.
 
-Most of the code is written by coding agents; the platform's purpose, every hard rule, which changes may go into the main line, and what counts as accepted are decided by me.
+Most of the code is written by coding agents; the platform's purpose, every hard rule, which changes may go into the main line, and what counts as accepted are decided by me. Hand the code to coding agents and writing it becomes fast; the hard part becomes something else: with this much code I did not type myself, which parts can be trusted, on what grounds, and how do I check that the details are right.
 
-Hand the code to coding agents and writing it becomes fast; the hard part becomes something else: with this much code I did not type myself, which parts can be trusted, on what grounds, and how do I check that the details are right.
-
-This series is about how I handle that, the evidence, and what I have not done yet. The evidence for the practices is only my own projects: the research data platform, this website, and a harness I wrote myself, described at the end; where a post cites other people's research, it gives the source.
-
-This post is the map. The other seven each cover one thing:
+This series is about how I handle that, the evidence, and what I have not done yet. The evidence for the practices is only my own projects: the research data platform, this website, and a harness I wrote myself, described at the end; where a post cites other people's research, it gives the source. This post is the map. The other seven each cover one thing:
 
 - [One Worktree per Agent](post:one-worktree-per-agent): how several agents work at once without overwriting each other.
 - [One Supervising Session, Many Agents](post:parallel-agents-git-history): the real branch graph, from this site's git history.
@@ -19,9 +15,7 @@ This post is the map. The other seven each cover one thing:
 
 I used to think that how well an agent does depends mainly on how well the prompt is written.
 
-A good prompt does matter. Spell out the need, the boundaries and the acceptance criteria, and the agent is more likely to get it right; the work order in section 3 below is itself a carefully written prompt.
-
-What I no longer believe is something else: that if the sentences are polished enough, the agent will see the whole job through.
+A good prompt does matter. Spell out the need, the boundaries and the acceptance criteria, and the agent is more likely to get it right; the work order in section 3 below is itself a carefully written prompt. What I no longer believe is something else: that if the sentences are polished enough, the agent will see the whole job through.
 
 I ran into this myself. In one task the agent needed to run a command, the permission rules blocked it, it stopped to ask me, and I approved. A little later it stopped to ask me about the same command again. It was blocked five times, I approved it five times, and not one approval helped.
 
@@ -31,23 +25,19 @@ The cause was how the permission rules compare: they look at the text of a comma
 export PYTHONIOENCODING=utf-8; PY=…/python.exe; $PY -X utf8 tests/test_agent_progress.py > .mvp-tmp-progress.log 2>&1
 ```
 
-To a person, this just runs a test. But it does several things in one line: it sets an environment variable, stores the program's path in a variable, runs the test through that variable, and saves the output to a file.
-
-I approved it, yet the rule the system recorded did not match the whole line; the agent ran it again as it was, and it was blocked again as a command nobody had approved.
+To a person, this just runs a test. But it does several things in one line: it sets an environment variable, stores the program's path in a variable, runs the test through that variable, and saves the output to a file. I approved it, yet the rule the system recorded did not match the whole line; the agent ran it again as it was, and it was blocked again as a command nobody had approved.
 
 Writing a better prompt does not solve this. What did help was a piece of checking code that runs before every tool call: it first takes the command apart to see what it will actually do, then decides whether to allow it, ask me, or deny it. The full story is in [Is less machinery enough?](post:col-ai-4-mvp).
 
-This made me notice something: I look at the meaning while the rules look at the text, so we can judge the very same command completely differently.
-
-A prompt can tell an agent what I want, but it cannot control how the agent will write things each time. So the finer the control I want over an agent, the more it has to be paired with clear rules, and even checks by a program before anything runs become indispensable.
+This made me notice something: I look at the meaning while the rules look at the text, so we can judge the very same command completely differently. A prompt can tell an agent what I want, but it cannot control how the agent will write things each time. So the finer the control I want over an agent, the more it has to be paired with clear rules, and even checks by a program before anything runs become indispensable.
 
 There are plenty of videos online about writing better prompts, as if the right wording were enough to make the AI comply. Those techniques help, but I came to see that what I was missing more often was something else: when it does not do as told, what is there to stop it?
 
 ## The point turned out to be what surrounds the agent
 
-It made me stop and think: each time an agent hands in work, how confident am I that I can merge it straight in?
+It made me stop and think: each time an agent hands in work, how confident am I that I can merge it straight in? The question slowly became: **do I dare merge this into the main line?**
 
-The question slowly became: **do I dare merge this into the main line?** What helps me answer is four things around the agent: where it works, how the work is divided, what rules it reads, and what checks the work once it is done. That goes well beyond writing one clear prompt so that it finishes a task.
+What helps me answer is four things around the agent: where it works, how the work is divided, what rules it reads, and what checks the work once it is done. That goes well beyond writing one clear prompt so that it finishes a task.
 
 ### 1. One worktree per agent, and I decide what merges
 
@@ -55,9 +45,7 @@ When several agents change one project at the same time, I worry about two thing
 
 **First, let each work on its own.** Every agent has its own worktree, which is another working folder of the same project. What it changes there does not overwrite anyone else's files and does not touch the main line.
 
-**Then keep "done" and "merged" apart.** When an agent finishes, it only hands in its work; by default it may not merge into the main line itself. That happens after the checks have run and I agree.
-
-So "do I dare merge this" has a definite moment at which to be asked, and nothing gets merged while I am not looking.
+**Then keep "done" and "merged" apart.** When an agent finishes, it only hands in its work; by default it may not merge into the main line itself. That happens after the checks have run and I agree. So "do I dare merge this" has a definite moment at which to be asked, and nothing gets merged while I am not looking.
 
 How the isolation works is in [One Worktree per Agent](post:one-worktree-per-agent); the branch graph of it running is in [One Supervising Session, Many Agents](post:parallel-agents-git-history); the example on the research data platform is in [One person, many agents](post:col-dp-4-ai-lanes).
 
@@ -100,21 +88,15 @@ A hook is a small program that Claude Code runs automatically at fixed moments, 
 2. Claude Code first shows the command to the hook.
 3. The hook recognises a push and answers "no", and the command does not run.
 
-None of this depends on whether the agent remembers the rule or feels like following it. So the better division is this: what needs judgement goes into a document; what must never be broken is blocked by a hook.
+None of this depends on whether the agent remembers the rule or feels like following it. So the better division is this: what needs judgement goes into a document; what must never be broken is blocked by a hook. As it happens, hooks have weaknesses of their own too, which "The permission boundary is in a hook" at the end of this post comes back to.
 
-As it happens, hooks have weaknesses of their own too, which "The permission boundary is in a hook" at the end of this post comes back to.
-
-In the other direction, when an agent reports to me or takes stock of something, I ask it to make an artifact, which is a web page that Claude generates.
-
-A page can have sections and tables, so I read it faster than a long stretch of chat. Once I have read it and decided it is worth keeping, it is saved as a document in the project, because what the next session's agent reads is the files in the project, not the page I looked at.
+In the other direction, when an agent reports to me or takes stock of something, I ask it to make an artifact, which is a web page that Claude generates. A page can have sections and tables, so I read it faster than a long stretch of chat. Once I have read it and decided it is worth keeping, it is saved as a document in the project, because what the next session's agent reads is the files in the project, not the page I looked at.
 
 How the first three are used in practice, and how several agents working at once hand things over to each other, is in [One person, many agents](post:col-dp-4-ai-lanes); why to write only what matters instead of handing the agent everything is in [Five takeaways on context engineering](post:curated-context-engineering).
 
 ### 4. Gates: the checks every merge must pass
 
-The first three sections are preparation; this is the one that actually answers "do I dare merge this".
-
-An agent saying "done" does not count; passing the checks does. I call this step before a merge the gate, and it has three parts:
+The first three sections are preparation; this is the one that actually answers "do I dare merge this". An agent saying "done" does not count; passing the checks does. I call this step before a merge the gate, and it has three parts:
 
 - **Before the work starts**, run the checks once and record how things stand.
 - **When handing out the work**, write "what counts as done" as a list, and have both the worker and the checker go by the same one.
@@ -122,9 +104,7 @@ An agent saying "done" does not count; passing the checks does. I call this step
 
 With this step in place I do not have to read every piece of code line by line to be fairly confident that the change has not broken something that used to work.
 
-But a gate that passes completely only means nothing got broken, not that the work is right. One case I ran into: a feature that handles country codes passed every check, then stopped the whole batch as soon as it ran on real data.
-
-Namibia's code happens to be "NA", and the program took it to mean "no data"; the small sample used by the checks had no Namibia in it.
+But a gate that passes completely only means nothing got broken, not that the work is right. One case I ran into: a feature that handles country codes passed every check, then stopped the whole batch as soon as it ran on real data. Namibia's code happens to be "NA", and the program took it to mean "no data"; the small sample used by the checks had no Namibia in it.
 
 So there is one more step after the gate: run it on real data, then compare with the old system or with answers confirmed by a person. That step is slower, and I still have not finished it for everything.
 
@@ -132,9 +112,7 @@ How gates are set is in [Gates Matter More Than Agent Count](post:gates-over-age
 
 ## An addition: two of these I turned into a program
 
-The four sections above are about ways of working. Some of them need more than an agreement, and in another project I turned those into a program.
-
-That project is a harness I built myself, a layer wrapped around the agent that opens conversations, manages permissions and collects results. Here are two parts of it that connect to what came before; the story of the whole project is in [Is less machinery enough?](post:col-ai-4-mvp).
+The four sections above are about ways of working. Some of them need more than an agreement, and in another project I turned those into a program. That project is a harness I built myself, a layer wrapped around the agent that opens conversations, manages permissions and collects results. Here are two parts of it that connect to what came before; the story of the whole project is in [Is less machinery enough?](post:col-ai-4-mvp).
 
 ### The permission boundary is in a hook, not in text rules
 
