@@ -74,10 +74,10 @@
 
   公開規則沒變：`isPublicPost` 只放行 `reviewed === true` 而且不是 `sample` 的文章，所以「待終審」對訪客來說跟「未審」完全一樣（寫作頁、專欄頁、主題頁、首頁的數字都不算它；點到連結看到的是「還在審稿中」）。中間態只是讓你**把「審過一輪、還差最後一步」的文章抓得出來**：`grep -n '"reviewed": "final"' data/posts.json`，或在開發者模式的文章卡上找「待終審」徽章；左下角開發者標籤的「待審 N 篇」後面也會寫其中幾篇待終審。研究、專欄單集也一樣。
 - **新增的文章預設是未審**：沒寫 `reviewed`，一般訪客就看不到，只有開發者模式看得到（任何頁網址加 `?dev=1`，離開加 `?dev=0`）。
-- **怎麼標成待終審**：在 `data/posts.json` 那一筆加 `"reviewed": "final"`（慣例放在 `status` 後面）。確認完把它改成 `true` 就公開；要退回未審就把欄位拿掉。改完一樣要 `git commit`、`git push`。
-- **怎麼公開**：兩種做法擇一。(1) 在 `data/posts.json` 那一筆加 `"reviewed": true`（慣例放在 `status` 後面）；(2) 開 studio（`studio.cmd` 或 `node tools/studio.mjs`）的「文章審核」分頁，先按「在網站上看」用開發者模式讀過，再勾「已審」——它只改這一個欄位、馬上寫回 `data/posts.json`，不用按存檔；取消勾選就把欄位拿掉。改完一樣要 `git commit`、`git push`。⚠️ studio 目前只有「已審」一個勾選框：對一篇待終審的文章勾「已審」會變成 `true`，取消勾選會把欄位整個拿掉（變回未審，不是待終審）；要設待終審請手改 `posts.json`。
+- **怎麼切換狀態**：兩種做法擇一。(1) 開 studio（`studio.cmd` 或 `node tools/studio.mjs`）的「文章審核」分頁：每篇文章一組三選一「未審／待終審／已審」，點一下就馬上寫進 `data/posts.json`（只改這一個欄位，不用按存檔；三個方向都能切，例如已審可以直接退回待終審，不會掉成未審）；先按「在網站上看」用開發者模式讀過再切。(2) 手改 `data/posts.json`：已審 `"reviewed": true`、待終審 `"reviewed": "final"`（慣例放在 `status` 後面）、未審就拿掉欄位。改完一樣要 `git commit`、`git push`。
+- **把待終審的抓出來**：studio 審核分頁上方的篩選（全部／還沒公開／未審／待終審／已審）選「待終審」，按「複製這份清單」；或用命令列 `node tools/inventory.mjs --list final`。每行一篇、Tab 隔開：hash、代號、標題、正文檔路徑（有中英文就用逗號隔開），可以整批丟給 AI 做最後檢查。`--list` 也收 `unreviewed`（未審）、`reviewed`（已審）、`all`；規劃中沒有正文的不列。
 - **系列相反**：`data/columns.json` 的系列沒寫 `reviewed` 就是已審；只有寫 `reviewed: false` 才會把整個系列藏起來。另外，系列裡一集公開的都沒有，訪客也看不到那個系列。
-- **跟 `ReviewList.md` 的關係**：`ReviewList.md` 是給人看的紀錄（每篇的 hash、審過的日期），**網站不讀它**；程式只看 `posts.json` 的 `reviewed`。新增文章時在 `ReviewList.md` 補一行（未勾 `- [ ]`），初審完標 `- [~]`（＝`posts.json` 寫 `"reviewed": "final"`），終審完打勾 `- [x]`（＝`reviewed: true`），兩邊一起改。`node tools/check-site.mjs` 會擋文章 `reviewed` 寫成這三種以外的值（例如 `"yes"`、`"Final"`），但不比對 `ReviewList.md`。
+- **跟 `ReviewList.md` 的關係**：`ReviewList.md` 是給人看的紀錄（每篇的 hash、審過的日期），**網站不讀它**；程式只看 `posts.json` 的 `reviewed`。新增文章時在 `ReviewList.md` 補一行（未勾 `- [ ]`），初審完標 `- [~]`（＝`posts.json` 寫 `"reviewed": "final"`），終審完打勾 `- [x]`（＝`reviewed: true`），兩邊一起改（想一次產生就跑 `node tools/inventory.mjs --review-list`，三種記號會照 `posts.json` 印）。`node tools/check-site.mjs` 會擋文章 `reviewed` 寫成這三種以外的值（例如 `"yes"`、`"Final"`），但不比對 `ReviewList.md`。
 
 ## 檢查與發布
 
