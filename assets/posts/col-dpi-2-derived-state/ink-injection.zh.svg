@@ -1,34 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 400" width="940" height="400" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
-<title id="t">注入之後，要不要跑是往回推出來的</title>
-<desc id="d">在功能 3 的轉接點注入一份檔並寫原因；功能 3 照跑，上游跑過的標不使用、沒跑過的標不需要；標記不存檔，每次推進重算</desc>
-<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker></defs>
-<rect x="20" y="150" width="160" height="70" rx="8" fill="#eef1f5" stroke="#8a94a3" stroke-width="1.4" stroke-dasharray="5 4"/>
-<text x="100.0" y="180" font-size="13.5" text-anchor="middle" fill="#566173" font-weight="700">參數設定</text>
-<text x="100.0" y="203" font-size="10.5" text-anchor="middle" fill="#8a94a3">不需要</text>
-<rect x="200" y="150" width="160" height="70" rx="8" fill="#eef1f5" stroke="#8a94a3" stroke-width="1.4" stroke-dasharray="5 4"/>
-<text x="280.0" y="180" font-size="13.5" text-anchor="middle" fill="#566173" font-weight="700">功能 1</text>
-<text x="280.0" y="203" font-size="10.5" text-anchor="middle" fill="#8a94a3">不使用（已跑，結果留著）</text>
-<rect x="380" y="150" width="160" height="70" rx="8" fill="#eef1f5" stroke="#8a94a3" stroke-width="1.4" stroke-dasharray="5 4"/>
-<text x="460.0" y="180" font-size="13.5" text-anchor="middle" fill="#566173" font-weight="700">功能 2</text>
-<text x="460.0" y="203" font-size="10.5" text-anchor="middle" fill="#8a94a3">不需要（沒跑過）</text>
-<rect x="560" y="150" width="160" height="70" rx="8" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.4"/>
-<text x="640.0" y="180" font-size="13.5" text-anchor="middle" fill="#1c2430" font-weight="700">功能 3</text>
-<text x="640.0" y="203" font-size="10.5" text-anchor="middle" fill="#1d4ed8">照常跑，吃注入的檔</text>
-<rect x="760" y="150" width="160" height="70" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.4"/>
-<text x="840.0" y="180" font-size="13.5" text-anchor="middle" fill="#1c2430" font-weight="700">交付</text>
-<text x="840.0" y="203" font-size="10.5" text-anchor="middle" fill="#566173">要交的東西</text>
-<line x1="180" y1="185" x2="198" y2="185" stroke="#8a94a3" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ag)"/>
-<line x1="360" y1="185" x2="378" y2="185" stroke="#8a94a3" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ag)"/>
-<line x1="540" y1="185" x2="558" y2="185" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
-<line x1="720" y1="185" x2="758" y2="185" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
-<circle cx="550" cy="185" r="8" fill="#ffffff" stroke="#6d28d9" stroke-width="2"/>
-<rect x="430" y="250" width="300" height="78" rx="8" fill="#f1ebfd" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="446" y="274" font-size="12.5" text-anchor="start" fill="#6d28d9" font-weight="700">在轉接點注入</text>
-<text x="446" y="296" font-size="11.5" text-anchor="start" fill="#1c2430">一份檔＋原因（必填）＋是誰</text>
-<text x="446" y="316" font-size="11.5" text-anchor="start" fill="#566173">拿掉注入 → 線接回去、標記消失</text>
-<line x1="550" y1="250" x2="550" y2="197" stroke="#6d28d9" stroke-width="1.4" marker-end="url(#ap)"/>
-<path d="M900,140 C900,70 80,70 80,140" fill="none" stroke="#1d4ed8" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#ab)"/>
-<text x="470" y="60" font-size="11.5" text-anchor="middle" fill="#1d4ed8">從要交的東西往回推：吃注入的那一格不需要上一格的產出，上一格就不用跑，再往前也不用跑</text>
-<rect x="20" y="346" width="900" height="40" rx="6" fill="#ffffff" stroke="#8a94a3" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="36" y="371" font-size="11.5" text-anchor="start" fill="#1c2430">「不使用」「不需要」都不存進 run.json：每次推進從終點重算一次。存起來就有兩份事實，其中一份一定會過期</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 410" width="760" height="410" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif">
+<title id="t">注入轉接點：人修過的檔從線上進來，上游的輸出被擋掉</title>
+<desc id="d">示意流程：清理、比對、產報表、交付。人把手改過的比對結果，連同必填的原因，從比對與產報表之間的轉接點注入；比對送來的輸出被擋掉，清理跑過、標不使用，比對這次沒跑、標不需要；產報表吃注入的檔照常跑到交付；拿掉注入，線就接回去</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker></defs>
+<text x="130" y="196" font-size="16" text-anchor="middle" fill="#566173">上游一路關掉</text>
+<path d="M12,214 L12,206 L248,206 L248,214" fill="none" stroke="#8a94a3" stroke-width="1.4"/>
+<rect x="10" y="222" width="110" height="70" rx="8" fill="#eef1f5" stroke="#8a94a3" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="65" y="251" font-size="20" text-anchor="middle" fill="#566173" font-weight="700">清理</text>
+<text x="65" y="278" font-size="17" text-anchor="middle" fill="#8a94a3">不使用</text>
+<text x="65" y="316" font-size="14" text-anchor="middle" fill="#8a94a3">跑過，結果留著</text>
+<line x1="120" y1="257" x2="138" y2="257" stroke="#8a94a3" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ag)"/>
+<rect x="140" y="222" width="110" height="70" rx="8" fill="#eef1f5" stroke="#8a94a3" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="195" y="251" font-size="20" text-anchor="middle" fill="#566173" font-weight="700">比對</text>
+<text x="195" y="278" font-size="17" text-anchor="middle" fill="#8a94a3">不需要</text>
+<text x="195" y="316" font-size="14" text-anchor="middle" fill="#8a94a3">這次沒跑</text>
+<line x1="250" y1="257" x2="272" y2="257" stroke="#8a94a3" stroke-width="1.4" stroke-dasharray="4 3"/>
+<line x1="296" y1="257" x2="318" y2="257" stroke="#8a94a3" stroke-width="1.4" stroke-dasharray="4 3"/>
+<path d="M276,247 L292,267 M292,247 L276,267" stroke="#b91c1c" stroke-width="3.2" stroke-linecap="round"/>
+<text x="284" y="294" font-size="15" text-anchor="middle" fill="#b91c1c" font-weight="700">擋掉</text>
+<rect x="320" y="192" width="170" height="130" rx="18" fill="#f1ebfd" stroke="#6d28d9" stroke-width="3.2"/>
+<text x="405" y="250" font-size="40" text-anchor="middle" fill="#6d28d9" font-weight="700">注入</text>
+<text x="405" y="280" font-size="15" text-anchor="middle" fill="#566173">轉接點（線本身）</text>
+<text x="405" y="304" font-size="15" text-anchor="middle" fill="#6d28d9">原因必填・記下是誰</text>
+<line x1="490" y1="257" x2="526" y2="257" stroke="#6d28d9" stroke-width="3.2" marker-end="url(#ap)"/>
+<rect x="530" y="222" width="110" height="70" rx="8" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="585" y="251" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">產報表</text>
+<text x="585" y="278" font-size="17" text-anchor="middle" fill="#1d4ed8">照常跑</text>
+<line x1="640" y1="257" x2="658" y2="257" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<rect x="660" y="222" width="90" height="70" rx="8" fill="#ffffff" stroke="#1c2430" stroke-width="1.6"/>
+<text x="705" y="264" font-size="20" text-anchor="middle" fill="#1c2430" font-weight="700">交付</text>
+<path d="M375,30 L419,30 L435,46 L435,118 L375,118 Z" fill="#ffffff" stroke="#6d28d9" stroke-width="2.2"/>
+<path d="M419,30 L419,46 L435,46" fill="none" stroke="#6d28d9" stroke-width="2.2"/>
+<line x1="386" y1="62" x2="424" y2="62" stroke="#c4b5fd" stroke-width="3.2"/>
+<line x1="386" y1="78" x2="424" y2="78" stroke="#c4b5fd" stroke-width="3.2"/>
+<line x1="386" y1="94" x2="410" y2="94" stroke="#6d28d9" stroke-width="3.2"/>
+<text x="358" y="66" font-size="20" text-anchor="end" fill="#1c2430" font-weight="700">人修過的檔</text>
+<text x="358" y="94" font-size="15" text-anchor="end" fill="#566173">跑完、打開、手改幾格</text>
+<rect x="452" y="52" width="196" height="42" rx="21" fill="#ffffff" stroke="#6d28d9" stroke-width="1.8"/>
+<text x="550" y="79" font-size="17" text-anchor="middle" fill="#6d28d9" font-weight="700">原因：為什麼改</text>
+<line x1="405" y1="122" x2="405" y2="186" stroke="#6d28d9" stroke-width="3.2" marker-end="url(#ap)"/>
+<rect x="10" y="348" width="740" height="48" rx="8" fill="none" stroke="#8a94a3" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="380" y="378" font-size="16" text-anchor="middle" fill="#1c2430">拿掉注入，線就接回去：「不使用」的重新算數，「不需要」的回到還沒跑</text>
 </svg>
