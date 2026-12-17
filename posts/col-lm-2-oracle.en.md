@@ -30,8 +30,6 @@ I wrote it explicitly on the deck: the dates on that progress table are when "th
 
 *The table I tracked progress with: one row per report, one column per stage. Every cell means "how far the new flow is connected", not "whether the report was delivered"; the reports were delivered as usual all along.*
 
-My supervisor's own wording pointed the same way. In October, when he divided the production line into three stages with a colleague responsible for each, what he said was: if the new way does not work, use the previous method.
-
 On the platform side I made "status" a field in code instead of something people remember. Every feature must declare its stage (in development, in testing, internal trial, released, frozen and so on) or it cannot register.
 
 Anything marked frozen is collected automatically into a "frozen area" in the sidebar with its original location printed next to it; a frozen workflow cannot start a new run.

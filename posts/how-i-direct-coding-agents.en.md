@@ -1,4 +1,4 @@
-I work as a research assistant in a lab at National Taiwan University. Since July 2026 I have been turning a set of report scripts, run by people handing work from one to the next, into an internal research data platform: a single machine, no CI, used by four colleagues to produce 15 fixed reports a year, with 22 features migrated from an old desktop tool and the university's existing systems.
+I work as a research assistant in a lab at National Taiwan University. Since July 2026 I have been turning a set of report scripts, run by people handing work from one to the next, into an internal research data platform: a single machine, no CI, used by the development team and a few more colleagues to produce 15 fixed reports a year, with 22 features migrated from an old desktop tool and the university's existing systems.
 
 Most of the code is written by coding agents; the platform's purpose, every hard rule, which changes may go into the main line, and what counts as accepted are decided by me.
 

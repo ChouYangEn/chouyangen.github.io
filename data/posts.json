@@ -2383,8 +2383,8 @@
       "reviewed": true,
       "title": { "zh": "我怎麼指揮 coding agent", "en": "How I direct coding agents" },
       "summary": {
-        "zh": "系列入口。我在臺大的實驗室把報表腳本做成研究資料平台，四位同事在用，程式大多由 agent 寫，規則、合併與驗收由我定。這篇是地圖：worktree 隔離、角色分工、文件當介面、閘門，各連到講深的那一篇。",
-        "en": "The series entry. In a university lab I turned report scripts into a research data platform used by four colleagues; agents write most of the code, and I set the rules, merges and acceptance. This is the map: worktree isolation, roles, documents as the interface, gates, each linked to its post."
+        "zh": "系列入口。我在臺大的實驗室把報表腳本做成研究資料平台，開發團隊和另外幾位同事在用，程式大多由 agent 寫，規則、合併與驗收由我定。這篇是地圖：worktree 隔離、角色分工、文件當介面、閘門，各連到講深的那一篇。",
+        "en": "The series entry. In a university lab I turned report scripts into a research data platform used by the development team and a few more colleagues; agents write most of the code, and I set the rules, merges and acceptance. This is the map: worktree isolation, roles, documents as the interface, gates, each linked to its post."
       },
       "date": "2026-12-07",
       "updated": "2026-12-16",
@@ -2441,15 +2441,15 @@
       "series": { "id": "legacy-modernization", "order": 1 },
       "adr": {
         "context": {
-          "zh": "我在大學實驗室接手一套舊的計量系統（算學校論文與專利統計的程式）：約 16.5 萬行 C# 與 VB，幾乎沒有測試與文件。旁邊還有三套相關的系統，和一條一年要交 15 份報表、中間有 45 個人工步驟的產線。\n內部討論時談到能不能一年內把這些累積了十年的舊東西全部處理完，我的判斷是做不到；團隊只有五個人，而且每一期的報表都要照常交。",
-          "en": "In a university lab I took over a legacy bibliometrics system (the program that computes the university's paper and patent statistics): about 165,000 lines of C# and VB with almost no tests or documentation. Beside it were three related systems and a production line that delivers 15 reports a year through 45 manual steps.\nAn internal discussion turned to whether all ten years of this legacy could be dealt with within one year, and my judgement was that it could not; the team had five people, and every period's reports still had to go out as usual."
+          "zh": "我在大學實驗室接手一套舊的計量系統（算學校論文與專利統計的程式）：約 16.5 萬行 C# 與 VB，幾乎沒有測試與文件。旁邊還有三套相關的系統，和一條一年要交 15 份報表、中間有 45 個人工步驟的產線。\n內部討論時談到能不能一年內把這些累積了十年的舊東西全部處理完，我的判斷是做不到；團隊只有四個人，而且每一期的報表都要照常交。",
+          "en": "In a university lab I took over a legacy bibliometrics system (the program that computes the university's paper and patent statistics): about 165,000 lines of C# and VB with almost no tests or documentation. Beside it were three related systems and a production line that delivers 15 reports a year through 45 manual steps.\nAn internal discussion turned to whether all ten years of this legacy could be dealt with within one year, and my judgement was that it could not; the team had four people, and every period's reports still had to go out as usual."
         },
         "options": [
           {
             "name": { "zh": "一年內把所有舊系統一次全部重寫成新的", "en": "Rewrite every old system into a new one within the year" },
             "tradeoff": {
-              "zh": "好處：如果真的做得完，一年後就只剩一套新系統，不必長期同時維護新舊兩邊。\n代價：舊系統沒有測試，所以重寫完之後沒有辦法證明新的算得跟舊的一樣；而且重寫的這一年裡，舊的還是得每個月出報表，等於五個人要同時照顧兩套都沒驗證過的東西。",
-              "en": "Upside: If it could really be finished, only one new system would remain after a year, with no long period of maintaining old and new together.\nDownside: The old system has no tests, so after a rewrite nothing could prove the new code computes the same as the old; and during that year the old system would still have to produce reports every month, leaving five people to look after two systems, neither verified."
+              "zh": "好處：如果真的做得完，一年後就只剩一套新系統，不必長期同時維護新舊兩邊。\n代價：舊系統沒有測試，所以重寫完之後沒有辦法證明新的算得跟舊的一樣；而且重寫的這一年裡，舊的還是得每個月出報表，等於四個人要同時照顧兩套都沒驗證過的東西。",
+              "en": "Upside: If it could really be finished, only one new system would remain after a year, with no long period of maintaining old and new together.\nDownside: The old system has no tests, so after a rewrite nothing could prove the new code computes the same as the old; and during that year the old system would still have to produce reports every month, leaving four people to look after two systems, neither verified."
             }
           },
           {
@@ -4050,8 +4050,8 @@
       "series": { "id": "ai-engineering-method", "order": 7 },
       "adr": {
         "context": {
-          "zh": "研究資料平台（四位同事用來產出每年 15 份報表的內部平台）的工作流子系統，在 2026 年 9 月初到 10 月初的 34 天內長出 97 個 commit、7 條流程、12 種檢查器，同一期間那些流程最前面的兩段沒有人跑過一次；9 月中一天落地十二條決策，其中「確認節點」（兩個自動步驟之間要人打勾的步驟）沒有真資料、還降低了自動化率；一週後又加了一個開關，讓流程預設跳過沒人跑過的那兩段。路線圖第一階段只要求每支功能單步可用，做的卻是後面階段的串接。程式碼抽象有「第三次案例才萃取」的法則，機制沒有。",
-          "en": "The research data platform (an internal platform four colleagues use to produce 15 reports a year) has a workflow subsystem that grew by 97 commits, 7 flows and 12 checkers in the 34 days from early September to early October 2026, while the first two segments of those flows were never run; twelve decisions landed in one day in mid-September, including a \"confirmation node\" (a step between two automatic steps that waits for a person's tick) with no real-data case that lowered the automation rate; a week later a switch let flows skip, by default, the two segments nobody had run. The roadmap asked only for single-step usability in stage one, but the chaining of a later stage was being built. Code abstractions had a rule of three; mechanisms had none."
+          "zh": "研究資料平台（開發團隊和另外幾位同事用來產出每年 15 份報表的內部平台）的工作流子系統，在 2026 年 9 月初到 10 月初的 34 天內長出 97 個 commit、7 條流程、12 種檢查器，同一期間那些流程最前面的兩段沒有人跑過一次；9 月中一天落地十二條決策，其中「確認節點」（兩個自動步驟之間要人打勾的步驟）沒有真資料、還降低了自動化率；一週後又加了一個開關，讓流程預設跳過沒人跑過的那兩段。路線圖第一階段只要求每支功能單步可用，做的卻是後面階段的串接。程式碼抽象有「第三次案例才萃取」的法則，機制沒有。",
+          "en": "The research data platform (an internal platform the development team and a few more colleagues use to produce 15 reports a year) has a workflow subsystem that grew by 97 commits, 7 flows and 12 checkers in the 34 days from early September to early October 2026, while the first two segments of those flows were never run; twelve decisions landed in one day in mid-September, including a \"confirmation node\" (a step between two automatic steps that waits for a person's tick) with no real-data case that lowered the automation rate; a week later a switch let flows skip, by default, the two segments nobody had run. The roadmap asked only for single-step usability in stage one, but the chaining of a later stage was being built. Code abstractions had a rule of three; mechanisms had none."
         },
         "options": [
           {

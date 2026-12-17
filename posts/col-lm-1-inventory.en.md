@@ -29,7 +29,7 @@ It does not stand alone. Around it there were:
 - A web-based data management system, also in C#.
 - A report production line: 15 reports a year, and between fetching the data and printing the Word document there are 45 points where a person has to act, downloading files, importing into a database, correcting records one by one.
 
-And people? A team of five, on four main lines.
+And people? The platform project team was four people (me and three colleagues), each on one main line, with tasks assigned by me.
 
 Mine is the platform: in the same month I took over, I started building an internal research data platform (we call it pyDMS; [another series](post:col-dp-1-workflow) is about it) that turns these hand-relayed report flows into workflows on a web page, where progress is visible and a run can be resumed. "The platform" below always means this one; when legacy code moves, this is where it moves to.
 
@@ -48,7 +48,7 @@ That judgement was not bargaining. This is how the sums looked in my head at the
 - **Volume.** The main program alone is well over a hundred thousand lines, with three more systems beside it and a production line of 45 manual steps.
 - **Nothing to check against.** Without tests, nothing could tell me that the new code computes the same thing as the old. A wrong bibliometric number raises no error; the report still prints, with numbers that are quietly wrong.
 - **The reports will not wait.** Fifteen a year, each with a fixed due month. During the year of my rewrite, the old flow would still have to deliver every month.
-- **People.** Five people were already fully booked; nobody could put their reports down to accompany a rewrite.
+- **People.** All four people on the team were already fully booked; nobody could put their reports down to accompany a rewrite.
 
 So what I proposed was not "no" but another way of doing it: **all of it gets done, but in different time slots.**
 

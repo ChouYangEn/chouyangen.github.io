@@ -6,7 +6,7 @@ With the human steps on the flow too, you can see what can be automated and what
 
 This series is about how I gathered all that into an internal research data platform: colleagues press "run" on a web page, the program runs in the background, the screen shows progress live, and every run leaves a record; the steps people do are placed on the same flow.
 
-The development team is at least four people, and about two more colleagues use it; more than 60 feature modules have been registered on it (some are being retired), from report data to authority-control matching (authority control: mapping the many spellings of an institution's name to one standard code).
+The development team is four people (me and three colleagues), and about two more colleagues use it; more than 60 feature modules have been registered on it (some are being retired), from report data to authority-control matching (authority control: mapping the many spellings of an institution's name to one standard code).
 
 The positioning, every hard rule, merging and acceptance are mine; much of the code was written by AI coding agents, and the division of labour is in [one person, many agents](post:col-dp-4-ai-lanes). The platform is still in its first stage: one machine, no CI yet (a pipeline that runs the checks automatically on every push).
 
