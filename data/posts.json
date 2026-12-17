@@ -271,8 +271,8 @@
       "series": { "id": "data-platform-internals" },
       "adr": {
         "context": {
-          "zh": "AI 判過的機構名配對會存進判定表，跨年、跨功能重用。要先回答三件事：誰的答案優先、沒判出來的算不算答案、問法與讀法怎麼保證對得上。問 AI 的那層共用零件被五支功能共用，改一行五支都要重驗。",
-          "en": "Institution-name matches judged by AI are stored in a verdict table and reused across years and features. Three questions came first: whose answer wins, whether 'not decided' counts as an answer, and how to guarantee that the way a question is asked matches the way its answer is read. The shared layer that asks the AI serves five features, so one changed line means re-verifying all five."
+          "zh": "AI 判過的名稱配對（兩種寫法是不是同一個實體）會存進判定表，跨年、跨功能重用。要先回答三件事：誰的答案優先、沒判出來的算不算答案、問法與讀法怎麼保證對得上。問 AI 的那層共用零件被五支功能共用，改一行五支都要重驗。",
+          "en": "Name matches judged by AI (whether two spellings refer to the same entity) are stored in a verdict table and reused across years and features. Three questions came first: whose answer wins, whether 'not decided' counts as an answer, and how to guarantee that the way a question is asked matches the way its answer is read. The shared layer that asks the AI serves five features, so one changed line means re-verifying all five."
         },
         "options": [
           {
@@ -305,8 +305,8 @@
           "en": "Take the third. The matching pipeline has five stages: previous answers, rules, the similarity ladder, AI and people; the AI is asked only about pairs the ladder cannot settle, as yes-no or multiple-choice questions. A question type binds four things together, the format instruction, the prompt builder, the parser and the answer-to-vote rule, and the five format instructions are frozen as hashes. The verdict table ranks human over AI over legacy answers, newest first within a tier; a pair a person marked 'no' is removed at every stage; an AI 'uncertain' is never written into history, while a human one is. No embeddings; the conditions for reconsidering are in the decision record."
         },
         "consequences": {
-          "zh": "好處：\n・換了模型之後，不會讀回舊模型的「不確定」。\n・改問法一定會被驗證擋下來，逼人重驗。\n代價與已知限制：\n・不確定的那幾組每年都再花一次 AI 額度。\n・劇本 AI 只測接線，測不到 prompt 的品質。\n・「不確定不進歷史」還沒在正式資料庫寫過一次；排名權控有幾支功能只用合成資料與劇本 AI 驗過。",
-          "en": "Gains:\n・After a model change, the old model's 'uncertain' is never read back.\n・Any change to how a question is asked is stopped by the validator and forces re-verification.\nCosts and known limits:\n・Undecided pairs cost AI quota again every year.\n・The scripted AI tests the wiring, not the quality of the prompt.\n・'Uncertain stays out of history' has not yet been written to the production database once, and several ranking features have been verified only with synthetic data and a scripted AI."
+          "zh": "好處：\n・換了模型之後，不會讀回舊模型的「不確定」。\n・改問法一定會被驗證擋下來，逼人重驗。\n代價與已知限制：\n・不確定的那幾組每年都再花一次 AI 額度。\n・劇本 AI 只測接線，測不到 prompt 的品質。\n・「不確定不進歷史」還沒在正式資料庫寫過一次；文中示意的那條產線有幾支功能只用合成資料與劇本 AI 驗過。",
+          "en": "Gains:\n・After a model change, the old model's 'uncertain' is never read back.\n・Any change to how a question is asked is stopped by the validator and forces re-verification.\nCosts and known limits:\n・Undecided pairs cost AI quota again every year.\n・The scripted AI tests the wiring, not the quality of the prompt.\n・'Uncertain stays out of history' has not yet been written to the production database once, and several features in the pipeline shown in the post have been verified only with synthetic data and a scripted AI."
         },
         "evidence": [
           {
