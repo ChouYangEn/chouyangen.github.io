@@ -5,7 +5,10 @@
       "hash": "00314f1",
       "kind": "research",
       "status": "published",
-      "title": { "zh": "一支功能長什麼樣：只宣告、換 ctx 不換程式、依賴只往下", "en": "What a feature looks like: declare only, swap the ctx and not the code, dependencies only point down" },
+      "title": {
+        "zh": "一支功能長什麼樣：只宣告、換 ctx 不換程式、依賴只往下",
+        "en": "What a feature looks like: declare only, swap the ctx and not the code, dependencies only point down"
+      },
       "summary": {
         "zh": "一支功能在平台上只做宣告：表單、預檢、狀態由平台照宣告長出來；本機與平台只換 ctx，程式一字不改，並明確否決 if is_local()；SDK 只准用標準函式庫；功能分函式庫、母體、衍生版三種角色，依賴只往下。最早三支舊工具還沒遷進來。",
         "en": "A feature on the platform only declares: forms, prechecks and status grow out of the declaration; local and platform runs swap only the ctx and the program does not change by a character, and if is_local() is explicitly rejected; the SDK may use only the standard library; features split into library, parent and derived roles, with dependencies pointing only downward. The three oldest tools have not moved over yet."
