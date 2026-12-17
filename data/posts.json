@@ -5,16 +5,16 @@
       "hash": "00314f1",
       "kind": "research",
       "status": "published",
-      "title": { "zh": "一支功能長什麼樣：只宣告、換 ctx 不換程式、依賴只往下", "en": null },
+      "title": { "zh": "一支功能長什麼樣：只宣告、換 ctx 不換程式、依賴只往下", "en": "What a feature looks like: declare only, swap the ctx and not the code, dependencies only point down" },
       "summary": {
-        "zh": "一支功能在平台上只做宣告：表單、預檢、狀態由平台長出來；本機與平台只換 ctx，程式一字不改，明確否決 if is_local()；SDK 只准用標準函式庫；功能分函式庫、母體、衍生版，依賴只往下。最早三支舊工具還沒遷進來。",
-        "en": null
+        "zh": "一支功能在平台上只做宣告：表單、預檢、狀態由平台照宣告長出來；本機與平台只換 ctx，程式一字不改，並明確否決 if is_local()；SDK 只准用標準函式庫；功能分函式庫、母體、衍生版三種角色，依賴只往下。最早三支舊工具還沒遷進來。",
+        "en": "A feature on the platform only declares: forms, prechecks and status grow out of the declaration; local and platform runs swap only the ctx and the program does not change by a character, and if is_local() is explicitly rejected; the SDK may use only the standard library; features split into library, parent and derived roles, with dependencies pointing only downward. The three oldest tools have not moved over yet."
       },
       "date": "2026-08-28",
       "updated": null,
       "topics": ["platforms", "automation"],
       "tags": ["plugin architecture", "SDK", "dependency injection", "Python", "ADR"],
-      "langs": ["zh"],
+      "langs": ["zh", "en"],
       "refs": { "projects": [], "posts": ["col-dp-3-plugin-sdk", "col-dp-5-job-platform", "col-dpi-2-derived-state"] },
       "series": { "id": "data-platform-internals" },
       "adr": {
@@ -56,8 +56,8 @@
           "en": "Take the third and explicitly reject the second. Features inherit one base class and declare their inputs, precheck, status and contract clauses; without a declared status the platform refuses registration, and anything claimed usable must name the last verified commit. Local runs inject LocalContext and the platform injects JobContext, with the ctx interface written as a Protocol; the SDK may import only the standard library, enforced by an AST check. The feature layer has three roles, library, parent and derived, with dependencies pointing only downward and no imports between peers."
         },
         "consequences": {
-          "zh": "好處：\n・同事在自己的電腦上用 run_local() 跑，跟平台走同一組生命週期函式。\n・驗收變成一筆資料：平台用 git 算出驗過之後又改了幾次。\n代價與已知限制：\n・最早的三支舊工具還沒遷進這個模型（0／3）。\n・23 對平輩 import 以白名單凍結，還沒修完。\n・三種角色寫成的決策紀錄仍是草稿。",
-          "en": "Gains:\n・Colleagues run features on their own machines with run_local(), through the same lifecycle functions as the platform.\n・Acceptance becomes data: the platform uses git to count how many changes came after the verified commit.\nCosts and known limits:\n・The three oldest tools have not moved to this model (0 of 3).\n・Twenty-three peer imports are frozen on an allowlist and not yet fixed.\n・The decision record for the three roles is still a draft."
+          "zh": "好處：\n・同事在自己的電腦上用 run_local() 跑，跟平台走同一組生命週期函式。\n・驗收變成一筆資料：平台記下驗過的 git hash，直接登記最後可用的版本。\n代價與已知限制：\n・早期的工具需要補驗證，工具的驗收流程也稍微變複雜了，要如何落實把關還需要思考。",
+          "en": "Gains:\n・Colleagues run features on their own machines with run_local(), through the same lifecycle functions as the platform.\n・Acceptance becomes data: the platform records the verified git hash and registers the last usable version directly.\nCosts and known limits:\n・Early tools need re-verification, the acceptance flow for tools has become slightly more complicated, and how to enforce the gatekeeping still needs thought."
         },
         "evidence": [
           {
