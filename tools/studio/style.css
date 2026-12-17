@@ -197,6 +197,16 @@ details.side-box[open] summary { margin-bottom: .25rem; }
 .review-table th { text-align: left; font-size: .8rem; color: var(--muted); font-weight: 600; padding: .4rem .6rem; border-bottom: 1px solid var(--line); }
 .review-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 .review-table tr.is-reviewed td { background: var(--accent-soft); }
+.review-table tr.is-final td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .review-table td.review-check { white-space: nowrap; }
 .review-table td.review-check .check { margin: 0; }
+.review-filters { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin-bottom: .8rem; }
+.review-filters .check { margin: 0; }
+/* 三態：未審／待終審／已審，一列一組單選，選到的那一格加框 */
+.review-states { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.review-state { display: inline-flex; align-items: center; gap: .25rem; padding: .2rem .55rem; font-size: .85rem; cursor: pointer; }
+.review-state + .review-state { border-left: 1px solid var(--line); }
+.review-state input { margin: 0; }
+.review-state:has(input:checked) { font-weight: 700; background: var(--accent-soft); }
+.review-state.is-final:has(input:checked) { box-shadow: inset 0 0 0 2px var(--accent); }
 .review-title { font-weight: 600; }

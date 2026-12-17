@@ -396,7 +396,7 @@ site.topic('ai')
     "kind": "tutorial",                 // article（原創）| tutorial（教學）| note（精選筆記）| research（研究專欄，見下面）
     "status": "published",              // published | planned（只顯示標題，淡色、不能點）。草稿不要放進這個檔：它是公開的，check-site 會擋
     "reviewed": true,                   // 三態（core/posts.js reviewState）：true＝已審，公開；"final"＝待終審（初審過、等最後確認），沒寫或 false＝未審——後兩者一般訪客都看不到、只有開發者模式看得到（core/posts.js isPublicPost）。
-                                        //   studio「文章審核」分頁勾「已審」會寫進這一行（放在 status 後面）、取消就拿掉；給人的紀錄在 ReviewList.md。check-site 不檢查這個欄位
+                                        //   studio「文章審核」分頁的三選一「未審／待終審／已審」會寫進這一行（放在 status 後面）：已審 `true`、待終審 `"final"`、未審就拿掉；`node tools/inventory.mjs --list final` 列出待終審的；給人的紀錄在 ReviewList.md。check-site 不檢查這個欄位
     "title": { "zh": "…", "en": null }, // 中文一定要有，英文可以是 null
     "summary": { "zh": "…", "en": null },        // 一句，可以是 null
     "date": "2026-12-06",               // 已發表的一定要有；planned 可以是 null
