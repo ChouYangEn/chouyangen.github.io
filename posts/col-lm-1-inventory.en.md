@@ -21,7 +21,7 @@ Its oldest piece is a rule parser handwritten in 2007, and its database structur
 It does not stand alone. Around it there were:
 
 - An authority dictionary that librarians have maintained by hand for twenty years. Authority control means this: one university appears in paper address fields in dozens of spellings, and all of them must map to one standard code; attributing every paper to the right institution in a report depends on this dictionary.
-- A desktop matching tool I had written in Python the year before, a little over forty thousand lines ([another series](post:col-aca-1-why) is about it).
+- A desktop matching tool I had written in Python the year before, about twenty-four thousand lines ([another series](post:col-aca-1-why) is about it).
 - A web-based data management system, also in C#.
 - A report production line: 15 reports a year, and between fetching the data and printing the Word document there are 45 points where a person has to act, downloading files, importing into a database, correcting records one by one.
 
