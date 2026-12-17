@@ -29,12 +29,14 @@ test('the AI card has both tag states, and changing one tag is one value', () =>
   assert.match(validate(site, data).join('\n'), /status 只能是 "known"/);
 });
 
-test('team details and the ADR card stay marked as to be added', () => {
+test('startup team details stay marked as to be added; the ADR card is written by the owner', () => {
   const [site] = fresh();
   const team = card(site, 'teamwork');
   assert.ok(team.todo.length >= 1 && team.todo.every(t => /待補/.test(t.zh)));
   assert.doesNotMatch(JSON.stringify(team), /\d{4}\s*年|\b(19|20)\d{2}\b/, 'no years written for the team card');
-  assert.equal(card(site, 'adr-architecture').placeholder, true);
+  const adr = card(site, 'adr-architecture');
+  assert.equal(adr.placeholder, false);
+  assert.ok(adr.text.zh && adr.text.en, 'the ADR card has text in both languages');
   assert.ok(card(site, 'tools').rows.every(r => r.level === null), 'levels stay null (to be added) until the owner fills them in');
 });
 
