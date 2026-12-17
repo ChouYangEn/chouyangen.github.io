@@ -1,14 +1,10 @@
 The last post set up the experiment: an environment matching orders under Taiwan market rules, two learning algorithms (off-policy DQN and on-policy PPO), a switch to show or hide my strategy signals from the model, and a training tool with a queue and resume. This post covers the results.
 
-The conclusion first: **the model did not learn to make money reliably.** In 2025, a year it had never seen, most models lost money or broke even; moved to a stock it had never seen, it either lost money or did not dare buy all year.
-
-This post covers what I saw, what I think caused it, and how I would do it if I tried again.
+The conclusion first: **the model did not learn to make money reliably.** In 2025, a year it had never seen, most models lost money or broke even; moved to a stock it had never seen, it either lost money or did not dare buy all year. This post covers what I saw, what I think caused it, and how I would do it if I tried again.
 
 ## What results I have
 
-Between 28 April and 6 May, the repo kept the settings, models and evaluation results of 11 training jobs.
-
-After each job finished training, the system automatically evaluated it on 2025 (a year unseen in training) for each stock it was trained on, recording the model's return and, as a reference, the return of a traditional technical strategy on the same stock in the same year.
+Between 28 April and 6 May, the repo kept the settings, models and evaluation results of 11 training jobs. After each job finished training, the system automatically evaluated it on 2025 (a year unseen in training) for each stock it was trained on, recording the model's return and, as a reference, the return of a traditional technical strategy on the same stock in the same year.
 
 Across the 11 jobs there were 37 "one stock, one year" tests. Eight jobs used PPO and three used DQN; most let the model see strategy signals.
 
@@ -32,9 +28,7 @@ DQN had only 3 tests, and all three DQN jobs trained for only about 50 episodes.
 
 After 50 episodes it was still choosing at random more than 70% of the time. In other words, **these DQN models had not finished training**. Their training-period returns were mostly −80% to −90%, the picture of trading in and out at random until costs ground the account down.
 
-So when one DQN model made 39% in the test year, I do not think it means anything. The same model identifier was later evaluated on the same year three more times, each around −3%; I did not keep enough records to tell whether the model had been trained further in between or whether the evaluation differed.
-
-For a model that still chooses at random 70% of the time, wide swings are no surprise.
+So when one DQN model made 39% in the test year, I do not think it means anything. The same model identifier was later evaluated on the same year three more times, each around −3%; I did not keep enough records to tell whether the model had been trained further in between or whether the evaluation differed. For a model that still chooses at random 70% of the time, wide swings are no surprise.
 
 PPO trained more, from a dozen or so episodes to over thirty thousand. Its training-period returns were often unreasonably large: over the training history the account grew anywhere from a few times or a few dozen times to thousands or hundreds of thousands of times. Then in 2025 the same models' median return was negative.
 
@@ -49,9 +43,7 @@ So on on-policy versus off-policy, all I can honestly say is: **DQN did not fini
 
 ## Result three: did showing the model my strategy signals help?
 
-Strictly, I cannot fully answer this either: most jobs let the model see signals, and there was only one job without them to compare against, so I cannot say whether the signals made it better or worse.
-
-What I can say is: **models that saw the signals mostly still lost to the reference strategy, whose own signal was among the signals the model could see.**
+Strictly, I cannot fully answer this either: most jobs let the model see signals, and there was only one job without them to compare against, so I cannot say whether the signals made it better or worse. What I can say is: **models that saw the signals mostly still lost to the reference strategy, whose own signal was among the signals the model could see.**
 
 What I had imagined was that the model, seeing dozens of strategies saying "buy" or "don't buy" at once, could learn when to listen to whom and combine them into a judgement better than any single one. In practice it did not learn that.
 
@@ -67,9 +59,7 @@ I took four models and evaluated them on a large, heavily weighted stock that no
 
 Result: two models lost money (−21.8% and −5.7%), and the other two did not buy anything all year, returning 0. None of the four made money, in a year when simply buying and holding would have earned a decent return.
 
-"Never bought" is especially telling. On the stocks it trained on, the model traded; on a new stock it did nothing at all.
-
-What it learned was not "how to judge an entry" but "on those few stocks, over those stretches of history, when to buy". On a different stock none of that memory matched, and it did not know what to do.
+"Never bought" is especially telling. On the stocks it trained on, the model traded; on a new stock it did nothing at all. What it learned was not "how to judge an entry" but "on those few stocks, over those stretches of history, when to buy". On a different stock none of that memory matched, and it did not know what to do.
 
 This is one stock and one year, a very small sample, and not a rigorous conclusion. But it points the same way as every earlier observation.
 
@@ -87,9 +77,7 @@ Putting it together, my conclusion has three layers.
 - **DQN never finished training**, so the two algorithms were never compared fairly.
 - **The data was not checked first.** The bad points in the training data were found more than two months later.
 
-**Third, and most important:** this road and Road A hit the same wall.
-
-Road A found that public price data plus common technical rules has almost no alpha after costs. Road B used the same data and the same costs, only replacing "write rules" with "let the model find rules".
+**Third, and most important:** this road and Road A hit the same wall. Road A found that public price data plus common technical rules has almost no alpha after costs. Road B used the same data and the same costs, only replacing "write rules" with "let the model find rules".
 
 If the data does not contain much to find, no learning method, however clever, will find it; all it can do is memorise history more thoroughly. **Reinforcement learning cannot conjure a signal out of data that has none.**
 
