@@ -5,6 +5,8 @@
 //   node tools/inventory.mjs                     盤點 JSON 印到 stdout
 //   node tools/inventory.mjs --out <path>        盤點 JSON 寫到 <path>
 //   node tools/inventory.mjs --review-list       把 ReviewList.md 的格式印到 stdout（不覆寫 ReviewList.md）
+//   node tools/inventory.mjs --list final        列出某一種審核狀態的文章（final＝待終審、unreviewed＝未審、reviewed＝已審、all＝全部），
+//                                                每行一篇、欄位用 Tab 隔開：hash、代號、標題、正文檔路徑（逗號隔開，相對於網站資料夾）。規劃中沒有正文的不列。
 //   node tools/inventory.mjs --root <dir>        換一個網站資料夾（預設是目前的資料夾）
 //
 // JSON 的形狀沿用「官網文章盤點（審稿用）」artifact 的 <script id="data">（secs／singles／top／noen／noimg／long／stats，
@@ -13,7 +15,7 @@
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { isReviewed, episodeOrder } from '../core/posts.js';
+import { isReviewed, reviewState, REVIEW_STATES, REVIEW_LABELS, episodeOrder } from '../core/posts.js';
 import { textLength } from '../core/markdown.js';
 
 export const SITE_URL = 'https://chouyangen.github.io/';
@@ -52,7 +54,8 @@ export function postRow(p, { root = '.', where = new Map(), siteUrl = SITE_URL }
     zc: zh ? textLength(prose(zh)) : 0, ec: en ? textLength(prose(en)) : 0, imgs: imageCount(zh) + imageCount(en),
     adr: isObject(p.adr), hasen: Boolean(en), sumlen: [...summary].length,
     order, series: seriesId,
-    reviewed: isReviewed(p, 'post'), sample: p.sample === true,
+    reviewed: isReviewed(p, 'post'), review: reviewState(p), sample: p.sample === true,
+    path: ['zh', 'en'].filter(l => langs.includes(l) && existsSync(join(root, 'posts', `${p.id}.${l}.md`))).map(l => `posts/${p.id}.${l}.md`),
     url: p.hash ? `${siteUrl}post.html?id=${p.hash}` : `${siteUrl}post.html?id=${encodeURIComponent(p.id)}`,
   };
 }
@@ -98,19 +101,20 @@ export function inventory({ root = '.', siteUrl = SITE_URL } = {}) {
 }
 
 const line = r => `\`${r.hash}\` · ${r.title} · \`${r.id}\``;
-const check = r => `- [${r.reviewed ? 'x' : ' '}] ${line(r)}`;
+const MARK = { unreviewed: ' ', final: '~', reviewed: 'x' };
+const check = r => `- [${MARK[r.review]}] ${line(r)}`;
 
 /**
- * 依盤點產生 ReviewList.md 的格式（勾選＝posts.json 的 reviewed: true）。只產生能從資料算出的部分：
+ * 依盤點產生 ReviewList.md 的格式（[x]＝reviewed: true 已審、[~]＝"final" 待終審、[ ]＝沒寫 未審）。只產生能從資料算出的部分：
  * 開頭說明、單篇、每個系列（照 columns.json 的順序）、規劃中。手寫的段落（例如「等候專案」、每篇後面的「審過 日期」備註）
  * 資料裡沒有，不會出現；要改成產生檔前先把那些資訊搬進資料（見交接筆記）。
  */
 export function reviewList(inv) {
   const planned = r => r.status === 'planned';
   const out = ['# 人工審核清單（給人，不顯示在網頁上）', '',
-    '逐篇確認：內容正確、是你的口吻、是你的理解。**打勾 = 你親自讀過並認可**；沒勾 = 還沒審（可能是 AI 寫的初稿）。',
+    '逐篇確認：內容正確、是你的口吻、是你的理解。**`[x]` = 你親自讀過並認可（已審）**；`[~]` = 初審過、還在做最後確認（待終審）；`[ ]` = 還沒審（可能是 AI 寫的初稿）。',
     '找文章用 hash（文章頁資訊列的 `#abc1234`，或 `data/posts.json` 的 `hash`）。改了內容要重審就取消打勾。',
-    '這份清單由 `node tools/inventory.mjs --review-list` 從 data/posts.json、data/columns.json 產生；打勾＝`"reviewed": true`。', '',
+    '這份清單由 `node tools/inventory.mjs --review-list` 從 data/posts.json、data/columns.json 產生；`[x]`＝`"reviewed": true`、`[~]`＝`"reviewed": "final"`。', '',
     '規劃中（planned）的文章只有標題、沒有正文，不用審，列在最後。', '', '## 單篇', '',
     ...inv.singles.filter(r => !planned(r)).map(check)];
   for (const s of inv.secs) {
@@ -121,6 +125,17 @@ export function reviewList(inv) {
   const later = [...inv.singles, ...inv.secs.flatMap(s => s.eps)].filter(planned);
   if (later.length) out.push('', '## 規劃中（不用審）', '', ...later.map(r => `- ${line(r)}`));
   return out.join('\n') + '\n';
+}
+
+/**
+ * 依審核狀態列文章（--list）：每篇一行、Tab 隔開 hash、代號、標題、正文檔路徑（逗號隔開）。
+ * state 是 REVIEW_STATES 其中之一或 'all'；規劃中（沒有正文）不列。順序照盤點：先單篇、再依專欄系列的順序。
+ */
+export function listPosts(inv, state) {
+  if (state !== 'all' && !REVIEW_STATES.includes(state)) throw new Error(`--list 只收 ${[...REVIEW_STATES, 'all'].join('、')}（${REVIEW_STATES.map(s => `${s}＝${REVIEW_LABELS[s]}`).join('、')}），不是「${state}」。`);
+  return [...inv.singles, ...inv.secs.flatMap(s => s.eps)]
+    .filter(r => r.status !== 'planned' && (state === 'all' || r.review === state))
+    .map(r => [r.hash ?? '-', r.id, r.title, r.path.join(',') || '-'].join('\t'));
 }
 
 /** --out 不能指到內容檔（這個工具是唯讀的）：data/、posts/、assets/ 底下，或站長手寫的清單。 */
@@ -134,6 +149,15 @@ function main(argv) {
   const arg = name => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
   const root = resolve(arg('--root') ?? '.');
   const inv = inventory({ root });
+  if (argv.includes('--list')) {
+    const state = arg('--list');
+    try {
+      const rows = listPosts(inv, state ?? '');
+      if (rows.length) process.stdout.write(rows.join('\n') + '\n');
+      console.error(`${state}：${rows.length} 篇（欄位：hash、代號、標題、正文檔）`);
+    } catch (e) { console.error(e.message); process.exitCode = 1; }
+    return;
+  }
   if (argv.includes('--review-list')) return process.stdout.write(reviewList(inv));
   const json = JSON.stringify(inv, null, 2) + '\n';
   const out = arg('--out');

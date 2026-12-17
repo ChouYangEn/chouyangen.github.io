@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title id="t">Swap the runtime, not the code: the same feature gets a different ctx locally and on the platform</title>
+<desc id="d">The feature code knows only one ctx interface; LocalContext is injected locally and JobContext on the platform; detecting the environment inside the feature is rejected</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a3"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker></defs>
+<rect x="260" y="18" width="400" height="78" rx="8" fill="#eef1f5" stroke="#1c2430" stroke-width="1.4"/>
+<text x="460" y="42" font-size="14" text-anchor="middle" fill="#1c2430" font-weight="700">The same feature code (not a character changed)</text>
+<text x="460" y="64" font-size="12" text-anchor="middle" fill="#1c2430" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">def server_run(self, ctx):</text>
+<text x="460" y="82" font-size="11" text-anchor="middle" fill="#566173" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">ctx.log() · ctx.progress() · ctx.check_cancel()</text>
+<rect x="300" y="122" width="320" height="44" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.4" stroke-dasharray="5 3"/>
+<text x="460" y="140" font-size="12.5" text-anchor="middle" fill="#1d4ed8" font-weight="700">The ctx interface (a Protocol, members only)</text>
+<text x="460" y="157" font-size="10.5" text-anchor="middle" fill="#566173">Neither implementation imports the other; check_context() lists what is missing</text>
+<line x1="460" y1="96" x2="460" y2="120" stroke="#1c2430" stroke-width="1.4" marker-end="url(#ak)"/>
+<line x1="400" y1="166" x2="240" y2="204" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#ab)"/>
+<line x1="520" y1="166" x2="680" y2="204" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#ab)"/>
+<rect x="30" y="206" width="400" height="150" rx="8" fill="#e7f5ec" stroke="#15803d" stroke-width="1.4"/>
+<text x="50" y="232" font-size="13.5" text-anchor="start" fill="#15803d" font-weight="700">Local: run_local() injects LocalContext</text>
+<text x="50" y="258" font-size="12" text-anchor="start" fill="#1c2430">Logs print to the console</text>
+<text x="50" y="280" font-size="12" text-anchor="start" fill="#1c2430">Outputs go to the local local_runs folder</text>
+<text x="50" y="302" font-size="12" text-anchor="start" fill="#1c2430">Exceptions propagate unchanged, so the traceback is visible</text>
+<text x="50" y="324" font-size="12" text-anchor="start" fill="#1c2430">Cancel with Ctrl+C</text>
+<rect x="490" y="206" width="400" height="150" rx="8" fill="#e8effd" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="510" y="232" font-size="13.5" text-anchor="start" fill="#1d4ed8" font-weight="700">Platform: the worker process injects JobContext</text>
+<text x="510" y="258" font-size="12" text-anchor="start" fill="#1c2430">Events are written line by line to events.jsonl, and the web page's three panels read it</text>
+<text x="510" y="280" font-size="12" text-anchor="start" fill="#1c2430">Outputs go to runs/&lt;job_id&gt;/result/</text>
+<text x="510" y="302" font-size="12" text-anchor="start" fill="#1c2430">An exception becomes a "failed" state, with the message in red</text>
+<text x="510" y="324" font-size="12" text-anchor="start" fill="#1c2430">Cancellation relies on cancel.flag, which the feature checks itself</text>
+<rect x="30" y="374" width="860" height="42" rx="8" fill="#fdecec" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="6 4"/>
+<path d="M49,388 L63,402 M63,388 L49,402" stroke="#b91c1c" stroke-width="2.2" fill="none"/>
+<text x="76" y="400" font-size="12.5" text-anchor="start" fill="#b91c1c" font-weight="700">Rejected: writing if is_local(): in the feature. Two paths, and the one never run locally is the one that breaks on the server</text>
+</svg>

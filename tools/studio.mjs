@@ -1,6 +1,6 @@
 // studio：在瀏覽器裡改網站內容的本機小工具。用法：node tools/studio.mjs [port]（預設 8010），或雙擊 studio.cmd。
 // 只綁 127.0.0.1。會改檔的只有這幾個動作：save、import、upload、upload-video、refresh-activity、review。不會 commit、不會 push。
-// review 只改 data/posts.json 裡一篇文章的 reviewed（勾＝true，取消＝拿掉這個欄位），其他內容照原樣寫回。
+// review 只改 data/posts.json 裡一篇文章的 reviewed（三態：已審＝true、待終審＝"final"、未審＝拿掉這個欄位），其他內容照原樣寫回。
 // refresh-activity 只對外連到 GitHub（不帶任何 token），把結果寫進 data/activity.json；不開新的埠。
 // 預覽（網站各頁和 apps/）開在另一個埠，匯入的頁面讀不到這裡的通行碼。
 import { createServer } from 'node:http';
@@ -8,7 +8,7 @@ import { readFileSync, existsSync, mkdirSync, readdirSync, statSync, renameSync,
 import { join, resolve, extname, dirname, sep } from 'node:path';
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { once } from 'node:events';
-import { episodeOrder, isReviewed } from '../core/posts.js';
+import { episodeOrder, isReviewed, reviewState, reviewValue, REVIEW_STATES, REVIEW_LABELS } from '../core/posts.js';
 import { FILES, SLUG, IMAGE_EXT, VIDEO_EXT, MAX_FILE, reserved, format, write, writeAtomic, validate, hostableBytes, newEntry, inside, brokenLinks } from './content.mjs';
 import { staticHandler, hostAllowed, TYPES } from './serve.mjs';
 import { refresh as refreshActivity } from './activity.mjs';
@@ -149,29 +149,34 @@ export async function startStudio({ root = '.', port = 8010, previewPort, maxVid
     return (Array.isArray(raw?.posts) ? raw.posts : []).filter(p => p && typeof p === 'object').map(p => ({
       id: p.id, hash: p.hash ?? null, kind: p.kind ?? null, status: p.status ?? null, date: p.date ?? null,
       title: p.title?.zh || p.title?.en || p.id, series: typeof p.series?.id === 'string' ? { id: p.series.id, order: orderOf(p) } : null,
-      sample: p.sample === true, reviewed: isReviewed(p, 'post') }));
+      sample: p.sample === true, reviewed: isReviewed(p, 'post'), review: reviewState(p),
+      langs: Array.isArray(p.langs) ? p.langs.filter(l => l === 'zh' || l === 'en') : [] }));
   }
 
   /**
-   * 文章審核：把一篇文章標成已審（"reviewed": true，放在 status 後面）或取消（拿掉 reviewed）。
+   * 文章審核：把一篇文章設成三態之一（core/posts.js reviewState）——已審（"reviewed": true）、待終審（"reviewed": "final"），
+   * 兩者都放在 status 後面；未審就拿掉 reviewed。送來的是 { id, state: 'unreviewed'|'final'|'reviewed' }；
+   * 舊的 { id, reviewed: true|false } 照樣收（true＝已審、false＝未審）。
    * 每次都從硬碟重讀 posts.json、只動這一個欄位，所以別的程式同時改了其他文章也不會被蓋掉。
    */
   async function review(req) {
     let sent;
     try { sent = JSON.parse((await body(req, 4096)).toString('utf8')); } catch (e) { throw e instanceof Refusal ? e : new Refusal(400, '送來的資料看不懂。'); }
-    if (typeof sent?.id !== 'string' || typeof sent.reviewed !== 'boolean') throw new Refusal(400, '送來的資料看不懂。');
+    const state = REVIEW_STATES.includes(sent?.state) ? sent.state : typeof sent?.reviewed === 'boolean' && sent.state === undefined ? (sent.reviewed ? 'reviewed' : 'unreviewed') : null;
+    if (typeof sent?.id !== 'string' || !state) throw new Refusal(400, `送來的資料看不懂（審核狀態只能是 ${REVIEW_STATES.map(s => `${s}＝${REVIEW_LABELS[s]}`).join('、')}）。`);
     if (!existsSync(join(root, FILES.posts))) throw new Refusal(404, `找不到 ${FILES.posts}。`);
     const current = disk('posts');
     const posts = Array.isArray(current.data?.posts) ? current.data.posts : [];
     const i = posts.findIndex(p => p?.id === sent.id);
     if (i < 0) throw new Refusal(404, `${FILES.posts} 裡沒有「${sent.id}」這篇文章，可能被改名或刪掉了。請重新整理頁面。`);
     const post = posts[i], before = format('posts', current.data);
-    if (sent.reviewed) {
-      if (Object.hasOwn(post, 'reviewed')) post.reviewed = true;
+    const value = reviewValue(state);
+    if (value !== undefined) {
+      if (Object.hasOwn(post, 'reviewed')) post.reviewed = value;
       else {
         const entries = Object.entries(post);
         const at = entries.findIndex(([k]) => k === 'status');
-        entries.splice(at < 0 ? entries.length : at + 1, 0, ['reviewed', true]);
+        entries.splice(at < 0 ? entries.length : at + 1, 0, ['reviewed', value]);
         posts[i] = Object.fromEntries(entries);
       }
     } else delete post.reviewed;

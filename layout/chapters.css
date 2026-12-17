@@ -679,6 +679,8 @@ html.vt-still .header-inner > .logo, html.vt-still .site-header .navp, html.vt-s
   background: color-mix(in srgb, var(--acc) 16%, transparent); color: var(--acc-t); vertical-align: middle; }
 .badge.soft { background: var(--soft); color: var(--mute); }
 .badge.dashed { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--mute); }
+/* developer only: "Final check" (reviewed: "final") — outlined in the accent so it reads apart from the grey "Not reviewed" */
+.badge.dashed.dev-final { box-shadow: inset 0 0 0 1.5px var(--acc); color: var(--acc-t); }
 .h-hero .badge, .h-page .badge, .tt .badge { margin-left: 10px; position: relative; top: -.2em; }
 /* the owner's pick (chapters/pick.js): one flat square tile with a star, shaped like the project's mark (.icon-box), the same wherever a project
    is shown. Rating 1 (.pick-top): filled with the accent, a solid star. 0.5 (.pick-good): an outlined tile with an outlined star, at full
