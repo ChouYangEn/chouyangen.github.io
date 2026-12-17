@@ -54,7 +54,7 @@ I had the model learn "what kind of institution is this term" when what I needed
 
 Another conclusion was about order: build string similarity and a score people can read first, and talk about models later.
 
-There was also a premise in those days: this kind of problem was to be solved with algorithms, not with AI techniques.
+There was also a premise in those days: my supervisor did not agree to using AI techniques (someone had proposed a model before, and my experiment was not adopted either), so this kind of problem was to be solved with algorithms.
 
 People with a background in natural language processing would probably say this was never an algorithm problem, and I came to think so too. But I had to find a way within that premise, and the whole toolkit that followed was forced out by it.
 
@@ -170,7 +170,7 @@ The key is that whatever is matched in a stage is removed from both tables, and 
 
 The ladder lived in a desktop matching tool I wrote myself, and it did not arrive in one go. The flow chart changed three times in two weeks; the first version was just "exact match, then fuzzy match, the rest to a person", and the person's share was the largest.
 
-This is also where the LLM (a large language model, the ChatGPT kind) came in. Every candidate from the fuzzy stages is first put to it as "are these two the same institution", and is accepted only if it says yes.
+This is also where the LLM (a large language model, the ChatGPT kind) came in. It was allowed only after the rule-based work had results to show and I had spent some time persuading my supervisor; I judged that a model I trained myself would not do well, so I chose to call an existing LLM. Every candidate from the fuzzy stages is first put to it as "are these two the same institution", and is accepted only if it says yes.
 
 But I did not treat it as an all-knowing judge. I treated it as an outside helper that is expensive, can fail, and can be confidently wrong, and gave it rules:
 
