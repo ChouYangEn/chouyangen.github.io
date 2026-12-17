@@ -10,9 +10,7 @@ Reinforcement learning is a way for a program to learn to make decisions by itse
 - **Actions**: the choices available at each step. Here, one of three: hold, buy with everything, sell everything.
 - **A reward**: after each action the environment returns a score saying how good the step was. Here, how much the total account grew since yesterday.
 
-At first the program knows nothing and buys and sells at random. Gradually it notices that buying in certain situations leads to higher rewards later, and selling in others avoids losses. After thousands or tens of thousands of playthroughs it may learn a trading style of its own.
-
-Game-playing AIs for chess and video games use methods of this kind. When the model is a deep neural network, it is called deep reinforcement learning (DRL).
+At first the program knows nothing and buys and sells at random. Gradually it notices that buying in certain situations leads to higher rewards later, and selling in others avoids losses. After thousands or tens of thousands of playthroughs it may learn a trading style of its own. Game-playing AIs for chess and video games use methods of this kind. When the model is a deep neural network, it is called deep reinforcement learning (DRL).
 
 The idea appealed to me because it does not require me to know the answer first. If the market really has patterns, the model should have a chance of finding them itself.
 
@@ -28,9 +26,7 @@ The environment matches orders under Taiwan market rules:
 - A 0.1425% fee on both buys and sells, a further 0.3% securities transaction tax on sells, plus a little slippage.
 - At each step the model sees only data up to today, never tomorrow.
 
-The state the model sees has two parts: price and volume over a recent window, and its own account: how much is cash, whether it holds shares, and whether the open position is up or down.
-
-The reward is the daily change in total account value, taken as a logarithm (so the rewards over consecutive days add up exactly to the total return over the period).
+The state the model sees has two parts: price and volume over a recent window, and its own account: how much is cash, whether it holds shares, and whether the open position is up or down. The reward is the daily change in total account value, taken as a logarithm (so the rewards over consecutive days add up exactly to the total return over the period).
 
 ## The data has to be transformed before the model can use it
 
@@ -48,9 +44,7 @@ During evaluation the model stops exploring at random and always picks the actio
 
 From the start I limited the actions to three: do nothing, buy everything, sell everything. Real trading is finer, of course: buy half, scale in. I deliberately left that out, for two reasons.
 
-First, more choices means more for the model to learn and more practice needed. Before knowing whether it could learn "when to be in the market", I did not want it also learning "how much to hold".
-
-Second, three actions make the result easy to compare directly with traditional strategies, which are also "in or out"; drawn on the same chart, the two can be compared at a glance.
+First, more choices means more for the model to learn and more practice needed. Before knowing whether it could learn "when to be in the market", I did not want it also learning "how much to hold". Second, three actions make the result easy to compare directly with traditional strategies, which are also "in or out"; drawn on the same chart, the two can be compared at a glance.
 
 Position sizing went onto the list of future directions, and it has stayed there.
 
@@ -58,9 +52,7 @@ Position sizing went onto the list of future directions, and it has stayed there
 
 At this point I realised Road A's work could be used. My strategy library held dozens of technical strategies, and each one says every day whether to enter.
 
-What if those signals went into the state the model sees? The model would not start from zero; it could see "the moving-average strategy says buy, but the momentum strategy says no" and decide for itself whether to listen, and to whom.
-
-I called this design "signal guidance". At first only one strategy's signal went in; later the whole library did, over sixty strategies' signals shown to the model at once.
+What if those signals went into the state the model sees? The model would not start from zero; it could see "the moving-average strategy says buy, but the momentum strategy says no" and decide for itself whether to listen, and to whom. I called this design "signal guidance". At first only one strategy's signal went in; later the whole library did, over sixty strategies' signals shown to the model at once.
 
 So on 27 April I designed the first set of experiments, with three dimensions:
 
@@ -72,9 +64,7 @@ Two times two times three: twelve combinations.
 
 ## Two learning algorithms, and something I mixed up
 
-I used two learning algorithms.
-
-The first is **DQN** (Deep Q-Network). It stores every step it has experienced (what it saw, what it did, the reward, what it saw next) in a large memory, and during training draws from that memory at random to learn from it again and again.
+I used two learning algorithms. The first is **DQN** (Deep Q-Network). It stores every step it has experienced (what it saw, what it did, the reward, what it saw next) in a large memory, and during training draws from that memory at random to learn from it again and again.
 
 It also picks actions at random with a slowly decreasing probability, to make sure it explores things it has not tried. An algorithm that can relearn from old experience like this is called **off-policy**.
 
@@ -106,9 +96,7 @@ Once the combinations multiplied, the command line was not enough. At the end of
 
 The model often showed a bad habit: selling as soon as a stock paused a little, then watching it rally hard.
 
-I added a "regret penalty": after the model sells, look ahead over a window; if the price rose a lot during that window, subtract from the reward at the selling step.
-
-The penalty uses future prices during training, but it affects only the reward and never enters the state the model sees, so at the moment of deciding the model still cannot see the future.
+I added a "regret penalty": after the model sells, look ahead over a window; if the price rose a lot during that window, subtract from the reward at the selling step. The penalty uses future prices during training, but it affects only the reward and never enters the state the model sees, so at the moment of deciding the model still cannot see the future.
 
 In early May I added two more things. One was "trade-quality observations": seven scores such as rolling Sharpe, largest open loss, largest open gain and expected value per trade, placed in the state the model sees so it knows how well it has been trading lately. I deliberately kept them out of the reward, so the model would not try to game the scores instead of making money.
 
@@ -116,9 +104,7 @@ The other was pre-training a Transformer (a neural network good at sequences) on
 
 ## With the experiment in place
 
-By early May the experiment had these parts: an environment matching orders under Taiwan rules, two algorithms, signals on or off, three transformations, a training tool with a queue and resume, and an evaluation page that could switch stocks and periods.
-
-The repo kept the settings, models and evaluation results of 11 training jobs, from ones trained on a single stock for a few dozen episodes to one trained on fourteen stocks for more than thirty thousand episodes in total.
+By early May the experiment had these parts: an environment matching orders under Taiwan rules, two algorithms, signals on or off, three transformations, a training tool with a queue and resume, and an evaluation page that could switch stocks and periods. The repo kept the settings, models and evaluation results of 11 training jobs, from ones trained on a single stock for a few dozen episodes to one trained on fourteen stocks for more than thirty thousand episodes in total.
 
 What remained was the results: what did the model actually learn? Compared with the strategy signals it was shown, which was better? Moved to a stock it had never seen, what would happen?
 
