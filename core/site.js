@@ -4,7 +4,7 @@ import { sortJourney, groupJourney, period, journeyImages } from './journey.js';
 import { clipRange, pastEnd, decide, frugal } from './preview.js';
 import { buildActivity } from './activity.js';
 import { buildPosts, filterPosts, bodyFile, yearsOf, postsFor, isPublicPost, postAccess, withSeriesOrder } from './posts.js';
-import { pendingSeriesIds } from './columns.js';
+import { pendingSeriesIds, standInsFor } from './columns.js';
 import { getViewer, onViewerChange } from './dev-mode.js';
 import { buildLog, buildCategories } from './log.js';
 import { buildTopics } from './topics.js';
@@ -152,6 +152,8 @@ export async function loadSite({ activity: withActivity = false, posts: withPost
     postAccess: key => postAccess(everyPost, key, viewer),
     /** 存在、但這個身分還看不到（審核中）的專欄系列代號（core/columns.js pendingSeriesIds）；developer 是空的。 */
     pendingSeries: pendingSeriesIds(columnsRaw, everyPost, viewer),
+    /** 審核中系列的替代系列 { 審核中代號: 已公開代號 }（data/columns.json standIn；core/columns.js standInsFor）。 */
+    standIns: standInsFor(columnsRaw, pendingSeriesIds(columnsRaw, everyPost, viewer)),
     /** 篩選文章：{ topic, kind, status, year, sample }。 */
     postsBy: query => filterPosts(posts, query),
     postYears: () => yearsOf(posts),

@@ -102,3 +102,14 @@ test('the real data: every post\'s reviewed is one of the three, and the interna
   assert.deepEqual(['col-dpi-1-feature-shape', 'col-dpi-2-derived-state', 'col-dpi-3-gate-trust', 'col-dpi-4-ai-node', 'col-dpi-5-debts'].map(state),
     ['reviewed', 'reviewed', 'reviewed', 'reviewed', 'unreviewed']);
 });
+
+test('a series still under review can name a public stand-in: its link opens that series instead of the pending page', async () => {
+  const { columnView, standInsFor } = await import('../core/columns.js');
+  const raw = { series: [{ id: 'er', standIn: 'aca' }, { id: 'aca' }, { id: 'q' }] };
+  const map = standInsFor(raw, ['er', 'q']);
+  assert.deepEqual(map, { er: 'aca' });
+  assert.deepEqual(columnView('', '#er', ['aca'], ['er', 'q'], map), { mode: 'focus', open: ['aca'], scrollTo: null, missing: false, standingIn: ['er'] });
+  assert.deepEqual(columnView('?open=er', '', ['aca'], ['er', 'q'], map).open, ['aca']);
+  assert.equal(columnView('?open=q', '', ['aca'], ['er', 'q'], map).mode, 'pending', 'no stand-in: still the pending page');
+  assert.equal(standInsFor(raw, []).er, undefined, 'a developer (nothing pending) is never redirected');
+});

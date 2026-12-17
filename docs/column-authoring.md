@@ -53,6 +53,7 @@
   "status": "ongoing",                     // ongoing | done
   "place": "column",                       // 選填：column（預設）放專欄頁；writing＝教學、反思類，單集在寫作頁以系列呈現
   "reviewed": true,                        // 選填：系列只有寫 false 才是「還沒審」（整個系列訪客看不到）；不寫就是已審——跟文章相反
+  "standIn": "aca",                        // 選填：這個系列還在審核中時，訪客點到它的連結（?open= 或 #錨點）改看這個已公開的系列，頁首加一句「還在整理中」；系列公開後自動失效
   "episodes": ["<id1>", "<id2>"] }
 ```
 

@@ -80,7 +80,18 @@ export function allSeriesHref(search, file = 'column.html') {
  * - menu：其他情況 → 全部系列的目錄，展開的是 ?expand= 裡認得的。missing：?open= 有寫、但一個都對不到（找不到），畫面要講一聲。
  * 兩種都認 #<id> 錨點：那個系列加進要看的清單、並捲過去（scrollTo）。
  */
-export function columnView(search, hash, ids, pendingIds = []) {
+/**
+ * 審核中的系列可以在 data/columns.json 寫 standIn：另一個系列的代號。visitor 點到審核中的系列時，改看這個已公開的相關系列（頁首加一句說明），
+ * 而不是「審核中」頁；例如履歷上留著的連結。回傳 { 審核中代號: 替代代號 }，只收 standIn 指到存在系列的；developer 是空的。
+ */
+export function standInsFor(raw, pendingIds) {
+  const waiting = new Set(pendingIds ?? []);
+  const out = {};
+  for (const s of raw?.series ?? []) if (waiting.has(s?.id) && typeof s.standIn === 'string' && s.standIn) out[s.id] = s.standIn;
+  return out;
+}
+
+export function columnView(search, hash, ids, pendingIds = [], standIns = {}) {
   const known = new Set(ids);
   let anchor = '';
   try { anchor = decodeURIComponent(String(hash ?? '').replace(/^#/, '')); } catch { /* 壞掉的錨點就當沒有 */ }
@@ -91,6 +102,8 @@ export function columnView(search, hash, ids, pendingIds = []) {
   if (focus.length) return { mode: 'focus', open: withAnchor(focus), scrollTo, missing: false };
   const waiting = new Set(pendingIds);
   const pending = [...new Set([...asked, anchor])].filter(id => id && waiting.has(id) && !known.has(id));
+  const stand = [...new Set(pending.map(id => standIns[id]).filter(id => known.has(id)))];
+  if (pending.length && stand.length === pending.length) return { mode: 'focus', open: stand, scrollTo: null, missing: false, standingIn: pending };
   if (pending.length) return { mode: 'pending', open: [], scrollTo: null, missing: false, pending };
   return { mode: 'menu', open: withAnchor(readIds(search, EXPAND_PARAM).filter(id => known.has(id))), scrollTo, missing: asked.length > 0 };
 }

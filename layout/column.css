@@ -125,3 +125,14 @@ a.series-step:hover b, a.series-step:focus-visible b { color: var(--acc-t); }
   .pending-kicker { align-self: center; }
   .pending-actions { justify-content: center; }
 }
+
+/* focus (?open=, the link a post's series bar or a résumé uses): read like a post page, same column width (#post-stage --measure, chapters.css)
+   and the same title size, so going from a series to one of its posts and back does not jump between a wide board and a narrow column */
+.series-focus { max-width: calc(680px + 2 * 34px); margin-inline: auto; }
+.series-focus .series-block { padding: 34px; }
+.series-focus .series-title { font-size: 40px; max-width: none; }
+.series-focus .series-dek, .series-focus .series-intro { max-width: none; }
+.series-focus .ep-row { grid-template-columns: 44px minmax(0, 1fr); gap: 14px; }
+.series-focus .ep-n { font-size: 26px; }
+@media (max-width: 600px) { .series-focus .series-block { padding: 26px; } .series-focus .series-title { font-size: 30px; } }
+.series-standin { margin: 0; padding: 12px 16px; border-radius: var(--r-sm); background: var(--soft); color: var(--mute); font-size: 14px; }

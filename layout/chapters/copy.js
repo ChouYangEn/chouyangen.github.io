@@ -48,6 +48,7 @@ export const copy = {
   episodesN: { zh: '{n} 篇', en: '{n} episodes' }, publishedOfN: { zh: '已刊出 {n} 篇', en: '{n} out' },
   readOfN: { zh: '已讀 {n}／{total}', en: 'Read {n} / {total}' }, seriesCountN: { zh: '{n} 個系列 · 已刊出 {eps} 篇', en: '{n} series · {eps} episodes out' },
   closeSeries: { zh: '收起這個系列', en: 'Close this series' },
+  seriesStandIn: { zh: '你點的系列還在整理中，先帶你看相關、已經公開的系列。', en: 'The series you followed is still being edited; here is a related series that is already out.' },
   noSeries: { zh: '第一個系列正在寫。', en: 'The first series is being written.' },
   seriesNotFound: { zh: '這個連結指定的系列找不到，或還沒公開；下面是專欄的全部系列。', en: 'The series this link points to was not found or is not public yet; here is the whole column instead.' },
   epOf: { zh: '第 {n} 篇，共 {m} 篇', en: 'Ep. {n} of {m}' }, epOnly: { zh: '目前只有這一篇', en: 'The only episode so far' }, epOnlyDone: { zh: '只有這一篇', en: 'The only episode' },

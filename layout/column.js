@@ -31,7 +31,7 @@ const seriesDevBadge = series => isPublicSeries(series) ? null : badge(site, 'de
 const statusBadge = series => badge(site, series.status === 'done' ? 'seriesDone' : 'seriesOngoing', series.status === 'done' ? '' : 'dashed');
 
 /* ---------- which view and which series are open (core/columns.js columnView; unknown ids dropped, a #<id> anchor folded into the query) ---------- */
-const view = columnView(location.search, location.hash, columns.map(s => s.id), site.pendingSeries);
+const view = columnView(location.search, location.hash, columns.map(s => s.id), site.pendingSeries, site.standIns);
 const focus = view.mode === 'focus';
 const pending = view.mode === 'pending';   // the link points to a series that exists but is still being reviewed (visitors only)
 let open = view.open;
@@ -122,6 +122,7 @@ function renderFocus(label) {
   main.replaceChildren(stage(4, { id: 'column-stage', plain: true, children: [el('div', { class: 'grid grid-auto series-focus', style: 'padding-top:24px' },
     el('nav', { class: 'c4 series-back-row', 'aria-label': label },
       el('a', { class: 'series-back', href: allSeriesHref(location.search) }, el('span', { 'aria-hidden': 'true' }, '←'), t(copy.allSeries))),
+    view.standingIn && el('p', { class: 'c4 note series-standin' }, t(copy.seriesStandIn)),
     shown.length > 1 && el('h1', { class: 'sr-only' }, label),
     openBox)] }));
 }

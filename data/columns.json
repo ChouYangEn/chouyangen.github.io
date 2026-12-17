@@ -177,6 +177,7 @@
     },
     {
       "id": "entity-resolution",
+      "standIn": "aca",
       "title": { "zh": "兩個機構名是不是同一個", "en": "Are these two institution names the same?" },
       "dek": {
         "zh": "從一個中止的模型實驗出發，自己摸索出的一套實體解析做法：規則計分、分桶與並查集、候選—綁定—驗證、由嚴到鬆的階梯與判定快取、231 億對的分層、一張表拆兩張、抽成函式庫，最後對照教科書。",
