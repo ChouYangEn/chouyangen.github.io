@@ -12,9 +12,7 @@ The positioning, every hard rule, merging and acceptance are mine; much of the c
 
 Each of the eight posts covers one layer: the first four run from the workflow to how it was built, the next four dig down to the base. One approach runs through all of them: I set the platform's boundaries, and each boundary has a script guarding it.
 
-This post is about the workflow: how a line that is mostly people became a flow visible in the system, the three rules I set, how human steps became nodes (a node: one step on a flow), what was verified and what was not.
-
-The oldest part of the platform is the job layer underneath (a job: one background run); workflows were layered on two months later, and the base is written up in [the life of a job](post:col-dp-5-job-platform).
+This post is about the workflow: how a line that is mostly people became a flow visible in the system, the three rules I set, how human steps became nodes (a node: one step on a flow), what was verified and what was not. The oldest part of the platform is the job layer underneath (a job: one background run); workflows were layered on two months later, and the base is written up in [the life of a job](post:col-dp-5-job-platform).
 
 ## The problem
 
@@ -35,9 +33,7 @@ So what I wanted was not just scheduling. I wanted the steps that were not yet a
 | The event-driven ETL I had drawn myself | Processing units chaining event objects in memory; it gives none of cross-process, replay or manual file replacement |
 | Nodes hand off files only | One machine; a run advances one node at a time; many intermediate files on disk |
 
-I took the fourth. The third was my own earlier drawing: the planning deck of that August had a UML diagram in which every step was a "processing unit" interface consuming one event and emitting one.
-
-Two weeks later the decision was file hand-off; all that survived of the drawing were five roles, fetch, clean, compute, output and deliver, now small labels next to each node on the flow chart.
+I took the fourth. The third was my own earlier drawing: the planning deck of that August had a UML diagram in which every step was a "processing unit" interface consuming one event and emitting one. Two weeks later the decision was file hand-off; all that survived of the drawing were five roles, fetch, clean, compute, output and deliver, now small labels next to each node on the flow chart.
 
 [![What passes between steps: in the 2026-08 sketch each step was a program object chained by events in memory, with no place for a human step; from 2026-09-04 steps hand over files only, people and programs are both nodes, and resume, single-step rerun and manual replacement need no separate engine; only five role labels survived from the sketch](assets/posts/col-dp-1-workflow/ink-etl-abstraction.en.svg)](assets/posts/col-dp-1-workflow/ink-etl-abstraction.en.svg)
 
@@ -51,9 +47,7 @@ Of the three, the first is the most useful. Resume is "the files are still there
 
 My first aim here was transparency and clear ownership. The file each step hands over works like an API the front and back ends agreed on beforehand: a contract settled in advance, and when I split work on the platform I cut it along these files.
 
-With that agreement, who produces the file, and whether it is right, has a clear owner. It becomes harder to say "someone else handled that, so I don't know the result", and whoever implements a step has to work out how and in what order its files are produced.
-
-With ownership clear, I could draw the ETL graph and take a clean inventory of which steps on each report line are done by people and which by external systems (that is how the business works; I drew it as it is).
+With that agreement, who produces the file, and whether it is right, has a clear owner. It becomes harder to say "someone else handled that, so I don't know the result", and whoever implements a step has to work out how and in what order its files are produced. With ownership clear, I could draw the ETL graph and take a clean inventory of which steps on each report line are done by people and which by external systems (that is how the business works; I drew it as it is).
 
 Once the three rules were set, most of the engine, canvas and inspector were implemented by agents, and what I reviewed was whether the rules held.
 
@@ -75,9 +69,7 @@ There are five kinds of node:
 | Confirm (flag) | a person | tick and sign |
 | Setup | a person filling a form | added automatically at the front; writes the parameters out as a file |
 
-A flow is a pure declaration: nodes, ports, which port connects to which. At registration the platform adds four things: it turns the form parameters into the first node, attaches each input port's lock to the line, merges the contracts a feature declares for itself into those locks, and handles the edges that only express order.
-
-Some steps pass no file along, only "B may start once A is done"; such an edge grows a confirm node in the middle that a person must tick, so that someone owns "A really is done".
+A flow is a pure declaration: nodes, ports, which port connects to which. At registration the platform adds four things: it turns the form parameters into the first node, attaches each input port's lock to the line, merges the contracts a feature declares for itself into those locks, and handles the edges that only express order. Some steps pass no file along, only "B may start once A is done"; such an edge grows a confirm node in the middle that a person must tick, so that someone owns "A really is done".
 
 ![Workflow run screen: three swim lanes, five nodes, stopped at the step a person has to do](assets/posts/col-dp-1-workflow/run-waiting.webp)
 
@@ -93,13 +85,9 @@ Drawing human steps as nodes had a benefit I had not planned for: the automation
 
 ### Two: the engine is a function you can call again
 
-There is no separate scheduler service. The engine is just a function, `tick()` (calling it again does no harm, so it is safe whoever calls it and however often), which does the same few things each time: confirm the setup node, collect results and artifacts of finished jobs, pick up manually uploaded files, evaluate locks, and only then start the feature nodes that can run now.
+There is no separate scheduler service. The engine is just a function, `tick()` (calling it again does no harm, so it is safe whoever calls it and however often), which does the same few things each time: confirm the setup node, collect results and artifacts of finished jobs, pick up manually uploaded files, evaluate locks, and only then start the feature nodes that can run now. "This node can run" and "stuck" are never stored; both are computed each time from `run.json` and the files on disk.
 
-"This node can run" and "stuck" are never stored; both are computed each time from `run.json` and the files on disk.
-
-It is called from the job-finished callback: the run's id goes into a queue and one background thread ticks them one by one.
-
-On startup the service re-queues every whole run not yet finished, so closing the browser or logging out does not stop a flow. What gets re-queued is the run, not the job running at that moment; what happens to that job is under the costs below.
+It is called from the job-finished callback: the run's id goes into a queue and one background thread ticks them one by one. On startup the service re-queues every whole run not yet finished, so closing the browser or logging out does not stop a flow. What gets re-queued is the run, not the job running at that moment; what happens to that job is under the costs below.
 
 [![Lifecycle of one run: parameters, manual upload, locks, background jobs, confirm nodes, downloading the artifacts](assets/posts/col-dp-1-workflow/lifecycle.en.svg)](assets/posts/col-dp-1-workflow/lifecycle.en.svg)
 
