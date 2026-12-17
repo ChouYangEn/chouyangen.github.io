@@ -2,7 +2,7 @@ The first outside engineer who wanted to hand a program to the platform asked me
 
 This post is about what a feature looks like on this platform: features only declare, the runtime environment is swapped from outside, and dependencies point only downward. I cover which kind of breakage each of the three rules stops.
 
-Some background for anyone who has not read the previous series. I work as a research assistant at a university research information unit, where I brought the unit's hand-relayed report scripts into a self-built internal platform. It runs on a single Windows machine with no CI. By mid-December the platform had 119 features registered: 72 built in and 41 from four colleagues' repos. I set the platform's positioning, every hard rule and the acceptance criteria; a lot of the code was written by an AI coding agent. [From report scripts to a research data platform](post:col-dp-1-workflow) covers what each layer is. This series digs further down: how each rule was derived, what was rejected, and where the implementation and the decision diverge.
+Some background for anyone who has not read the previous series. I work as a research assistant at a research information unit of National Taiwan University, where I brought the unit's hand-relayed report scripts into a self-built internal platform. It runs on a single Windows machine with no CI. By mid-December the platform's feature catalogue had 119 entries (including ones marked for removal), 41 of them from two colleagues' four repos. I set the platform's positioning, every hard rule and the acceptance criteria; a lot of the code was written by an AI coding agent. [From report scripts to a research data platform](post:col-dp-1-workflow) covers what each layer is. This series digs further down: how each rule was derived, what was rejected, and where the implementation and the decision diverge.
 
 ## The problem
 
@@ -27,9 +27,7 @@ As the "Decision" above says, I chose the third and explicitly rejected the seco
 
 ## What I built: the structural design
 
-[![Platform architecture overview: at the upper left the outward-facing SDK contract layer, at the lower left the external projects, in the middle from top to bottom the browser, the web layer, the management layer and the worker process pool, on the right the workflow and all the file-based state, and at the bottom the feature layer with its three roles of derived, parent and library; internal names other than the platform's have been replaced with neutral descriptions](assets/posts/col-dpi-1-feature-shape/shot-architecture.webp)](assets/posts/col-dpi-1-feature-shape/shot-architecture.webp)
-
-The overall position is shown above. After taking stock of all the requirements, I think this is the design that suits us best. This post covers only the three rules on the feature side.
+After taking stock of all the requirements, I think this is the design that suits us best. This post covers only the three rules on the feature side.
 
 ### 1. A feature only declares; the platform grows the form, prechecks and status
 
