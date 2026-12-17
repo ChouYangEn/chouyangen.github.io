@@ -182,7 +182,7 @@
       "status": "published",
       "title": { "zh": "閘門的信用：只檢查下游真的會讀的東西，作者的測試就是鎖", "en": null },
       "summary": {
-        "zh": "閘門擋錯一次就沒人信。所以它只檢查下游真的會讀的東西：一把鎖多條款、擋不擋寫在使用端、block 一定要指得出下游哪一行會壞；期望值可取自表單或問功能的預檢；作者寫在 pytest 裡的函式，平台拿來當鎖。",
+        "zh": "同事改版後只要介面沒變，平台上就還是同一支功能，大家會照樣信任它的產出。我讓作者把「算得對」寫成檢查函式，平台拿同一個函式當下一格入口的鎖；鎖只檢查下游真的會讀的東西，擋不擋由使用端決定，會擋的一定要講得出理由。",
         "en": null
       },
       "date": "2026-10-02",
@@ -194,8 +194,8 @@
       "series": { "id": "data-platform-internals" },
       "adr": {
         "context": {
-          "zh": "同一條檔案規格寫在運算程式、參考頁、工作流閘門、交接文件四個地方，只有第一份會出錯，其餘三份會安靜地變成謊話。平台替同事寫的檢查都在引用同事程式的某一行，作者一改版就要我回來改。閘門擋錯一次，之後就沒有人再相信它。",
-          "en": "The same file specification lived in four places, the computation code, the reference page, the workflow gate and the handover notes, and only the first could fail; the other three quietly turned into lies. The checks the platform wrote for colleagues each quoted a line of the colleague's code, so every new version meant I had to come back and edit the platform. A gate that blocks wrongly once is never trusted again."
+          "zh": "平台照固定的介面呼叫同事 repo 裡的功能。同事改版後，只要介面沒變，平台上看起來就是同一支功能，大家會照樣相信它的產出。如果內部邏輯改壞了，平台沒有檢查，就沒人會發現；等數字出錯，也沒人能回頭驗證是哪裡壞的。\n當時「檔案要長什麼樣」寫在運算程式、參考頁、閘門、交接文件四個地方，只有運算程式會出錯，其餘三份會安靜地變成謊話。我替同事寫的檢查都在引用同事程式的某一行，同事一改版就過期。閘門只要擋錯一次，之後就沒有人會再信它。",
+          "en": "The platform calls features in colleagues' repos through a fixed interface. After a colleague ships a new version, as long as the interface is unchanged it looks like the same feature, and people keep trusting its output. If the internal logic broke, nothing on the platform would notice, and once the numbers turned out wrong nobody could go back and verify what broke.\nAt the time, what a correct file looks like was written in four places: the computation code, the reference page, the gate and the handover notes. Only the code could fail; the other three quietly turned into lies. The checks I wrote for colleagues each quoted a line of their code, so every new version made them stale. A gate that blocks wrongly once is never trusted again."
         },
         "options": [
           {
@@ -224,12 +224,12 @@
           }
         ],
         "decision": {
-          "zh": "採第三個。一把鎖是一份介面契約，可以有多條條款；條款只說「可以被檢查」，block、warn、info 由使用端決定；block 一定要寫理由，要指得出下游哪一行會壞，指不出來就只能是 warn。期望值可以取自表單（只換值、不運算），或問某支功能自己的預檢；永久鎖不能放行。上游的 ensures 與下游的 requires 註冊時自動接上同一把鎖；人工節點沒有比較寬鬆的路；條款原始碼的指紋進快取鍵；宣告寫錯不給註冊；工作流起的格在 worker 端只驗不擋。",
-          "en": "Take the third. A lock is one interface contract with any number of clauses; a clause says only that something can be checked, and whether it is block, warn or info is the consumer's call. A block clause must give a reason that points to the downstream line that would break, or it can only be a warn. Expected values may come from the form (substitution only, no computation) or from asking a feature's own precheck; a permanent lock cannot be waived. Upstream ensures and downstream requires attach to the same lock at registration; a human node gets no looser path; the clause's source fingerprint is part of the cache key; a wrong declaration is refused at registration; and inside a workflow the worker only checks, without blocking."
+          "zh": "採第三個。「算得對」由作者寫成普通的檢查函式，在自己的 pytest 裡跑；平台拿同一個函式，在單獨執行時當開跑前與跑完的檢查，在工作流裡接到下一格入口的鎖上。\n一把鎖是一份介面契約，可以有多條條款。條款只說「這件事可以被檢查」，擋不擋（block、warn、info）由使用端決定。block 一定要寫理由，要指得出下游哪一行會壞，指不出來就只能是 warn。\n上游的 ensures 和下游的 requires 在註冊時自動接上同一把鎖；人工節點沒有比較寬鬆的路；作者改了條款，鎖會重檢；宣告寫錯不給註冊。工作流起的那一格，worker 端只驗不擋，人工放行才不會失效。",
+          "en": "Take the third. Authors write what 'correct' means as plain check functions and run them in their own pytest; the platform calls the same functions as pre-run and post-run checks when a feature runs alone, and attaches them to the lock at the next node's entrance inside a workflow.\nA lock is one interface contract with any number of clauses. A clause says only that something can be checked; whether it blocks, warns or just reports (block, warn, info) is the consumer's call. A block clause must give a reason that points to the downstream line that would break, or it can only be a warn.\nUpstream ensures and downstream requires attach to the same lock at registration; a human node gets no looser path; when an author edits a clause the lock rechecks; a wrong declaration is refused at registration. For a node started by a workflow, the worker only checks and does not block, so a human waiver still holds."
         },
         "consequences": {
-          "zh": "好處：\n・作者改了「怎麼算才對」，工作流一個字都不用改。\n・一道閘門同時是關卡與儀表板。\n代價與已知限制：\n・真實執行中擋下與誤擋的次數沒有統計。\n・取自表單的期望值還在試做，用到的地方很少。\n・跨好幾格的檢查暫緩。\n・接同事條款的鎖每次多開一個子進程，這部分的決策紀錄還是草稿。",
-          "en": "Gains:\n・When authors change what 'correct' means, the workflow needs no edits.\n・One gate is both a checkpoint and a dashboard.\nCosts and known limits:\n・There is no count of real blocks or wrong blocks.\n・Expected values taken from the form are still a trial, used in few places.\n・Checks spanning several nodes are deferred.\n・Locks that call colleagues' clauses start one subprocess per check, and that decision record is still a draft."
+          "zh": "好處：\n・同事改版時，條款涵蓋到的地方壞了，下一格的入口就會擋下，並講出是哪一條。\n・作者改了「怎麼算才對」，工作流一個字都不用改。\n・一道閘門同時是關卡與儀表板。\n代價與已知限制：\n・條款沒寫到的邏輯，鎖照樣放行。\n・真實執行中擋下與誤擋的次數沒有統計。\n・取自表單的期望值還在試做，用到的地方很少。\n・接同事條款的鎖每次多開一個子進程，這部分的決策紀錄還是草稿。",
+          "en": "Gains:\n・When a colleague's new version breaks something a clause covers, the next node's entrance blocks it and names the clause.\n・When authors change what 'correct' means, the workflow needs no edits.\n・One gate is both a checkpoint and a dashboard.\nCosts and known limits:\n・Logic that no clause covers still passes the lock.\n・There is no count of real blocks or wrong blocks.\n・Expected values taken from the form are still a trial, used in few places.\n・Locks that call colleagues' clauses start one subprocess per check, and that decision record is still a draft."
         },
         "evidence": [
           {
@@ -250,6 +250,13 @@
             "label": {
               "zh": "repo 內（私有）：檢查器註冊表（16 個類別）",
               "en": "In the repo (private): the checker registry (16 classes)"
+            },
+            "url": null
+          },
+          {
+            "label": {
+              "zh": "repo 內（私有）：同事 repo 以子進程掛載、平台不改寫的決策紀錄",
+              "en": "In the repo (private): the decision record for running colleagues' repos as subprocesses without rewriting them"
             },
             "url": null
           }
