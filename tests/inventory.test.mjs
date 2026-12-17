@@ -61,8 +61,15 @@ test('the review list follows ReviewList.md: singles, then each series, planned 
   const text = reviewList(inventory({ root }));
   assert.match(text, /^# 人工審核清單/);
   const lines = text.split('\n').filter(l => l.startsWith('- ') || l.startsWith('## '));
-  assert.deepEqual(lines, ['## 單篇', '- [ ] `ccccccc` · 標題c · `c`', '- [x] `eeeeeee` · 標題x · `x`',
+  assert.deepEqual(lines, ['## 單篇', '- [~] `ccccccc` · 標題c · `c`', '- [x] `eeeeeee` · 標題x · `x`',
     '## 專欄：系列（`s`）', '- [x] `aaaaaaa` · 標題a · `a`', '- [ ] `bbbbbbb` · 標題b · `b`', '## 規劃中（不用審）', '- `ddddddd` · 標題p · `p`']);
+});
+
+test('the review list marks 待終審 as [~] (not back to [ ])', () => {
+  const text = reviewList(inventory({ root }));
+  assert.match(text, /^- \[~\] `ccccccc` · 標題c · `c`$/m);
+  assert.equal((text.match(/^- \[~\]/gm) ?? []).length, 1);
+  assert.match(text, /\[~\]/, 'the header explains the third mark');
 });
 
 test('--list: one line per post (hash, id, title, body files), filtered by review state, planned posts left out', () => {

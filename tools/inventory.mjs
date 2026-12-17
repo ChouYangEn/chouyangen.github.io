@@ -101,7 +101,8 @@ export function inventory({ root = '.', siteUrl = SITE_URL } = {}) {
 }
 
 const line = r => `\`${r.hash}\` · ${r.title} · \`${r.id}\``;
-const check = r => `- [${r.reviewed ? 'x' : ' '}] ${line(r)}`;
+const MARK = { unreviewed: ' ', final: '~', reviewed: 'x' };
+const check = r => `- [${MARK[r.review]}] ${line(r)}`;
 
 /**
  * 依盤點產生 ReviewList.md 的格式（[x]＝reviewed: true 已審、[~]＝"final" 待終審、[ ]＝沒寫 未審）。只產生能從資料算出的部分：
