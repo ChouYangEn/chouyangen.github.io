@@ -16,11 +16,14 @@ export const topicName = (site, id) => { const x = site.topic(id); return x ? si
 export const postHref = post => `post.html?id=${post.hash ?? post.id}`;   // 網址用短 hash；舊的 ?id=<代號> 照樣開得起來
 /** "Chinese only" when the English page is showing borrowed Chinese text. */
 const zhOnly = (site, text) => site.lang === 'en' && text?.enMissing ? badge(site, 'zhOnly', 'soft') : null;
-/** "Developer only" on a post a visitor cannot see (sample, reviewed: false); such posts only reach the developer's page (core/site.js), so a
-    visitor never sees this badge. */
-export const devBadge = (site, post) => post && !post.sample && !site.isPublicPost(post) ? badge(site, 'devOnly', 'soft dev-only') : null;   // samples carry their own badge
+/** "Developer only" on a post a visitor cannot see (sample, reviewed: false or "final"); such posts only reach the developer's page (core/site.js), so a
+    visitor never sees this badge. Two kinds (core/posts.js reviewState): "Not reviewed" (grey) and "Final check" (outlined in the accent colour) —
+    a post the author has read once and is giving a last look; still hidden from visitors. */
+export const devBadge = (site, post) => post && !post.sample && !site.isPublicPost(post)
+  ? post.review === 'final' ? badge(site, 'devFinal', 'dashed dev-only dev-final') : badge(site, 'devOnly', 'soft dev-only') : null;   // samples carry their own badge
 /** At the top of a page a visitor cannot see (developer only): a clear note that this is not public yet and how to publish it. */
-export const devHiddenNotice = (site, what) => el('div', { class: 't c4 dev-hidden-note dev-only', role: 'note' }, site.t(copy.devHiddenNote, { what: site.t(what) }));
+export const devHiddenNotice = (site, what, post = null) => el('div', { class: 't c4 dev-hidden-note dev-only', role: 'note' },
+  site.t(post?.review === 'final' ? copy.devHiddenNoteFinal : copy.devHiddenNote, { what: site.t(what) }));
 /** Beside a count of posts, for the developer only: "Developer: all N / public M" (null for a visitor, whose list is already the public one). */
 export const devCounts = (site, posts) => site.viewer === 'developer' ? site.t(copy.devCounts, { all: posts.length, pub: posts.filter(site.isPublicPost).length }) : null;
 

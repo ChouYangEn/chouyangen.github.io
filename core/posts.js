@@ -11,10 +11,27 @@ export const LANGS = ['zh', 'en'];
  *   - 文章（data/posts.json）沒寫 reviewed＝未審（false）：AI 寫好、站長還沒看過的文章不能自動公開；studio 勾「已審」才寫 true。
  *   - 系列（data/columns.json）沒寫 reviewed＝已審（true）：系列只是把文章串起來，能不能看主要由單集決定；寫 false 才把整個系列藏起來。
  * 不是布林值（打錯字，例如 "yes"）一律當作沒寫，用預設值；check-site 會另外擋下這種值。
+ * 文章另外有一個中間態 "final"（待終審，見下面的 reviewState）：它不是 true，所以 isReviewed 照樣算「沒審」、訪客照樣看不到。
  */
 export const REVIEWED_DEFAULT = Object.freeze({ post: false, series: true });
 /** raw 是 posts.json 的一篇或 columns.json 的一個系列（原始資料），what 是 'post' 或 'series'。 */
 export const isReviewed = (raw, what) => typeof raw?.reviewed === 'boolean' ? raw.reviewed : REVIEWED_DEFAULT[what];
+
+/**
+ * 文章的三種審核狀態（2026-12-17；只有文章有，系列仍是布林）。data/posts.json 的 reviewed 怎麼寫 → 哪一態：
+ *   - 沒寫或 false → 'unreviewed'（未審）：還沒看過，可能是 AI 的初稿。
+ *   - "final"      → 'final'（待終審）：站長初審過、還在做最後確認（例如交給 AI 再檢查一次）。**訪客仍然看不到**，跟未審一樣只有開發者看得到；
+ *                    分出這一態只是為了把「審過一輪、還差最後一步」的文章抓得出來（studio 篩選、node tools/inventory.mjs --list final）。
+ *   - true         → 'reviewed'（已審）：公開。
+ * 其他亂寫的值當作沒寫（未審）；check-site 會擋下。公開與否仍只看 isPublicPost（reviewed === true），所以加這一態不改變誰看得到什麼。
+ */
+export const REVIEW_STATES = Object.freeze(['unreviewed', 'final', 'reviewed']);
+/** 三態的中文名稱（studio、盤點工具、文件共用這一份）。 */
+export const REVIEW_LABELS = Object.freeze({ unreviewed: '未審', final: '待終審', reviewed: '已審' });
+/** posts.json 的一篇（原始資料）→ 'unreviewed'｜'final'｜'reviewed'。 */
+export const reviewState = raw => raw?.reviewed === true ? 'reviewed' : raw?.reviewed === 'final' ? 'final' : 'unreviewed';
+/** reviewState 的反向：這一態要寫進 posts.json 的 reviewed 值；undefined＝拿掉這個欄位（未審不寫）。 */
+export const reviewValue = state => state === 'reviewed' ? true : state === 'final' ? 'final' : undefined;
 
 const isObject = v => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const strings = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x) : [];
@@ -56,6 +73,8 @@ export function buildPosts(raw) {
       sample: p.sample === true,
       // 審核：站長看過、在 studio 勾了「已審」（reviewed: true）才公開；沒寫或 false 都算未審，只有開發者看得到（預設值見 isReviewed）。
       reviewed: isReviewed(p, 'post'),
+      // 三態（未審／待終審／已審，見 reviewState）：只給開發者畫面分徽章、數待辦用；公開規則仍只看上面的 reviewed。
+      review: reviewState(p),
     });
   });
   return posts.sort((a, b) => a.planned !== b.planned ? (a.planned ? 1 : -1)

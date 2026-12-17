@@ -39,7 +39,7 @@ el('a', linkAttrs(site, project.repo), site.t('source'));   // 也可以給網�
 - 只給開發者看的區塊一律這樣寫，切換時自動重畫、不用重載：`viewerRender(v => { node.hidden = v !== 'developer'; })`。
 - 文章在 `loadSite` 時就依身分濾好（`core/posts.js` 的 `postsFor(posts, viewer)`：visitor 只有 `isPublicPost` 的，也就是不是 sample、**而且 `reviewed` 是 `true`**——沒寫或 `false` 都算未審、只有 developer 看得到（跟系列相反：系列沒寫就算已審，見「專欄」；兩個預設在 `core/posts.js` 的 `REVIEWED_DEFAULT`）；developer 全部），`site.posts`、`site.postsBy()`、專欄、主題與每一個文章數字都從這裡來。`site.viewer` 是載入時的身分，`site.isPublicPost(post)` 判斷一篇 visitor 看不看得到。
 - 身分一變（這一頁、別的分頁、上一頁從快取回來時已經換了）每一頁都整頁重新載入，所以畫面只要照 `site.viewer` 畫一次。`?dev=` 在任何人訂閱前就處理完、網址也清掉，重載後身分和 `site.viewer` 相同，不會一直重載。
-- 開發者看得到差別：visitor 看不到的文章在卡片上有「未審／Not reviewed」徽章（`layout/chapters.js` 的 `devBadge`，文字是 `copy.devOnly`；範例文章用自己的「範例」徽章），文章數字旁有「開發者：全部 N／公開 M」（`devCounts`，visitor 是 null、不畫）。
+- 開發者看得到差別：visitor 看不到的文章在卡片上有「未審／Not reviewed」徽章（`layout/chapters.js` 的 `devBadge`，文字是 `copy.devOnly`；範例文章用自己的「範例」徽章）；`reviewed: "final"`（待終審，`post.review === 'final'`）的改標強調色框的「待終審／Final check」（`copy.devFinal`，class `dev-final`），文章頁頂端的提醒換成 `copy.devHiddenNoteFinal`，左下開發者標籤的「待審 N 篇」後面加「（其中待終審 M）」，文章數字旁有「開發者：全部 N／公開 M」（`devCounts`，visitor 是 null、不畫）。
 
 ## 版面與主題（2026-12-07 定案）
 
@@ -395,7 +395,7 @@ site.topic('ai')
   { "id": "mcp-basics",                 // 小寫英文、數字和 -；也是正文檔名 posts/mcp-basics.zh.md
     "kind": "tutorial",                 // article（原創）| tutorial（教學）| note（精選筆記）| research（研究專欄，見下面）
     "status": "published",              // published | planned（只顯示標題，淡色、不能點）。草稿不要放進這個檔：它是公開的，check-site 會擋
-    "reviewed": true,                   // 站長審過才公開：沒寫或 false＝未審，一般訪客看不到、只有開發者模式看得到（core/posts.js isPublicPost）。
+    "reviewed": true,                   // 三態（core/posts.js reviewState）：true＝已審，公開；"final"＝待終審（初審過、等最後確認），沒寫或 false＝未審——後兩者一般訪客都看不到、只有開發者模式看得到（core/posts.js isPublicPost）。
                                         //   studio「文章審核」分頁勾「已審」會寫進這一行（放在 status 後面）、取消就拿掉；給人的紀錄在 ReviewList.md。check-site 不檢查這個欄位
     "title": { "zh": "…", "en": null }, // 中文一定要有，英文可以是 null
     "summary": { "zh": "…", "en": null },        // 一句，可以是 null

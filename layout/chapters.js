@@ -112,11 +112,12 @@ function wireDevGesture(themeBtn) {
 function mountDevBanner(site) {
   const label = el('span', { class: 'dev-banner-k' });
   // how much is still waiting for review (published, not a sample, not reviewed): the developer's to-do, always in sight
-  const toReview = site.viewer === 'developer' ? site.posts.filter(p => !p.planned && !p.sample && !site.isPublicPost(p)).length : 0;
+  const waiting = site.viewer === 'developer' ? site.posts.filter(p => !p.planned && !p.sample && !site.isPublicPost(p)) : [];
+  const toReview = waiting.length, toFinal = waiting.filter(p => p.review === 'final').length;   // of those, how many are in final check (core/posts.js reviewState)
   const todo = el('span', { class: 'dev-banner-todo', hidden: !toReview });
   const leave = el('button', { type: 'button', class: 'dev-banner-leave', onclick: () => setDevMode(false) });
   const banner = el('div', { class: 'dev-banner', role: 'status', hidden: true }, el('i', { 'aria-hidden': 'true' }), label, todo, leave);
-  site.onLang(() => { label.textContent = site.t(copy.devBanner); todo.textContent = site.t(copy.devToReview, { n: toReview }); leave.textContent = site.t(copy.devLeave); });
+  site.onLang(() => { label.textContent = site.t(copy.devBanner); todo.textContent = site.t(copy.devToReview, { n: toReview }) + (toFinal ? site.t(copy.devToFinal, { n: toFinal }) : ''); leave.textContent = site.t(copy.devLeave); });
   const fade = (from, to) => reducedMotion() || typeof banner.animate !== 'function' ? null
     : banner.animate([{ opacity: from, translate: `0 ${8 * (1 - from)}px` }, { opacity: to, translate: `0 ${8 * (1 - to)}px` }], { duration: 200, easing: 'ease-out' });
   let showing = false;

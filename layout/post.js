@@ -66,7 +66,7 @@ async function render() {
   // the body: fetched and rendered by core; planned and missing say so in words
   const bodyTile = el('article', { class: 't c4 post-body', 'aria-labelledby': 'post-h' }, el('div', { class: 'prose' }, el('p', { class: 'k' }, '…')));
   const related = relatedTiles(t);
-  paint([!post.planned && !post.sample && !site.isPublicPost(post) && devHiddenNotice(site, copy.devWhatPost), head, sourceCard, post.adr && adrCard(site, post.adr), bodyTile, episode && seriesNav(t), ...related, el('div', { class: 'sec-h' }, back)]);
+  paint([!post.planned && !post.sample && !site.isPublicPost(post) && devHiddenNotice(site, copy.devWhatPost, post), head, sourceCard, post.adr && adrCard(site, post.adr), bodyTile, episode && seriesNav(t), ...related, el('div', { class: 'sec-h' }, back)]);
   const body = await site.postBody(post, { postUrl: id => postHref(site.post(id) ?? { id }) });
   if (run !== drawn) return;
   const mail = extra(site).contact?.email;

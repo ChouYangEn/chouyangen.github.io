@@ -60,6 +60,8 @@ export function validatePosts(raw, site, data, root = '.') {
     if (p.series != null) bad(isObject(p.series) && SLUG.test(p.series.id ?? '') && (p.series.order === undefined || Number.isSafeInteger(p.series.order) && p.series.order >= 1), `${at}：系列要像 { "id": "agent-path" }（order 可省略；有寫要是 1 以上的整數）`);
     if (p.tested != null) bad(isObject(p.tested) && (p.tested.env == null || typeof p.tested.env === 'string') && (p.tested.on == null || isDay(p.tested.on)), `${at}：適用環境要像 { "env": "Node 24", "on": "2026-12-01" }`);
     bad(p.sample === undefined || typeof p.sample === 'boolean', `${at}：sample（範例）只能是 true 或 false`);
+    bad(p.reviewed === undefined || typeof p.reviewed === 'boolean' || p.reviewed === 'final',
+      `${at}：reviewed 只能是 true（已審，公開）、"final"（待終審，訪客仍看不到）或 false／不寫（未審）`);
     if (p.kind === 'note') validateSource(p.source, at, errors);
     else bad(p.source == null, `${at}：只有精選筆記（note）才有來源（source）`);
     if (p.kind === 'research') { if (p.adr != null) validateAdr(p.adr, at, errors, local); }

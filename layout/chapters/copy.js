@@ -59,10 +59,12 @@ export const copy = {
   noPosts: { zh: '這個條件下還沒有文章。', en: 'No posts match yet.' },
   // the developer-mode banner (mountDevBanner)
   devBanner: { zh: '開發者模式', en: 'Developer mode' }, devToReview: { zh: '待審 {n} 篇', en: '{n} to review' },
+  devToFinal: { zh: '（其中待終審 {n}）', en: ' ({n} in final check)' },
   devHiddenNote: { zh: '一般瀏覽者看不到這{what}：還沒審。看完沒問題，到 studio 勾「已審」就會公開。', en: 'Visitors cannot see this {what}: not reviewed yet. Once it reads right, tick "Reviewed" in studio to publish it.' },
+  devHiddenNoteFinal: { zh: '一般瀏覽者看不到這{what}：待終審（初審過、還在做最後確認）。確認沒問題，到 studio 勾「已審」（或把 reviewed 改成 true）就會公開。', en: 'Visitors cannot see this {what}: in final check (read once, getting a last look). Once it is confirmed, tick "Reviewed" in studio (or set reviewed to true) to publish it.' },
   devWhatPost: { zh: '篇', en: 'post' }, devLeave: { zh: '離開', en: 'Leave' },
   // what only the developer sees (devOnly, devCounts): a quiet badge on posts a visitor cannot see, and all-vs-public beside the counts
-  devOnly: { zh: '未審', en: 'Not reviewed' }, devCounts: { zh: '開發者：全部 {all}／公開 {pub}', en: 'Developer: all {all} / public {pub}' },
+  devOnly: { zh: '未審', en: 'Not reviewed' }, devFinal: { zh: '待終審', en: 'Final check' }, devCounts: { zh: '開發者：全部 {all}／公開 {pub}', en: 'Developer: all {all} / public {pub}' },
   // post page
   onlyIn: { zh: '這篇目前只有{lang}。', en: 'This post is only in {lang} for now.' }, langName: { zh: { zh: '中文', en: 'Chinese' }, en: { zh: '英文', en: 'English' } },
   bodyMissing: { zh: '這篇的內容還沒放上來。', en: 'The text of this post is not up yet.' },
