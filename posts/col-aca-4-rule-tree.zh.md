@@ -1,18 +1,12 @@
 一條比對規則用人話說是這樣：「待比對表的機構名稱對權控表的標準名稱，字母 LCS 相似度至少 0.97，而且兩邊國家相同；或者，這個標準詞自己帶的約束條件說它成立。」
 
-使用者要能在畫面上一層一層把這條規則組出來、存成檔、下次載回來，跑在幾十萬對資料上，還要看到每一個節點為什麼是真或假。
+使用者要能在畫面上一層一層把這條規則組出來、存成檔、下次載回來，跑在幾十萬對資料上，還要看到每一個節點為什麼是真或假。想法其實很單純：四則運算用括號和加減乘除把數字組起來，我用一棵樹把實務上的「多個條件 × 多個欄位 × 多種比對方法」組成一條規則。
 
-想法其實很單純：四則運算用括號和加減乘除把數字組起來，我用一棵樹把實務上的「多個條件 × 多個欄位 × 多種比對方法」組成一條規則。
-
-這是 ACA 最難的部分，也是我用最多模式的地方：Composite 加 Strategy 加 Context 注入，外加一層把另一棵樹包進來的 Adapter。
-
-這一篇講我怎麼把它做出來、它怎麼運作、2025 年 8 月我做的那一輪效能優化，以及現在回頭看，效率吃虧在哪裡。
+這是 ACA 最難的部分，也是我用最多模式的地方：Composite 加 Strategy 加 Context 注入，外加一層把另一棵樹包進來的 Adapter。這一篇講我怎麼把它做出來、它怎麼運作、2025 年 8 月我做的那一輪效能優化，以及現在回頭看，效率吃虧在哪裡。
 
 先交代背景。ACA 是我 2025 年在實驗室寫的 Tkinter 桌面工具，把寫法不一的機構名稱對到標準名稱（權控）。
 
-權控表裡每個標準詞自帶一組約束條件（「名稱裡要有某個詞、不能有另一個詞」），在校內既有系統裡是一段字串，格式不是我定的。
-
-規則樹、執行器、引擎是我寫的；`Node` 與 `Strategy` 兩個基底在 2026 年抽到公開套件 [isd_str_sdk](https://github.com/ChouYangEn/MegaStringComparingToolKit)，整棵樹也複製了一份放在那個程式庫的 `legacy/`，是它現在唯一公開可讀的版本。
+權控表裡每個標準詞自帶一組約束條件（「名稱裡要有某個詞、不能有另一個詞」），在校內既有系統裡是一段字串，格式不是我定的。規則樹、執行器、引擎是我寫的；`Node` 與 `Strategy` 兩個基底在 2026 年抽到公開套件 [isd_str_sdk](https://github.com/ChouYangEn/MegaStringComparingToolKit)，整棵樹也複製了一份放在那個程式庫的 `legacy/`，是它現在唯一公開可讀的版本。
 
 ## 問題
 
@@ -30,9 +24,7 @@
 | 編譯成向量運算：每個葉規則一次算出 N×M 的分數矩陣，邏輯閘變成矩陣的 `&`、`\|` | 快得多。當時我沒想到這條路，還認定「字串無法向量化」；約束樹那片葉子也要另外處理 |
 | Composite 加 Strategy 加 Context 注入 | 每個節點是一個可以被畫、被查、被掛東西的物件；代價是每一對資料都要走一遍物件樹 |
 
-我選了第三條。三個需求裡「看得到每個節點為什麼是真」最重：這是主管的硬性要求，它決定了節點必須保存狀態；回頭看，後面大半的效率問題都從這裡來。
-
-我的折衷是走兩套模式：平常跑不畫圖的無畫面模式，效能比較好；需要除錯時才打開圖像化模式，一個節點一個節點追下去。
+我選了第三條。三個需求裡「看得到每個節點為什麼是真」最重：這是主管的硬性要求，它決定了節點必須保存狀態；回頭看，後面大半的效率問題都從這裡來。我的折衷是走兩套模式：平常跑不畫圖的無畫面模式，效能比較好；需要除錯時才打開圖像化模式，一個節點一個節點追下去。
 
 不是我決定的：約束條件的字串格式與資料庫裡的 token 串，是校內既有系統的；「每個節點要看得到結果」是主管要求的；邏輯閘策略在套件 0.4.6 讀了不存在的欄位、0.4.7 才修，中間 ACA 用自己的版本蓋過去，這是套件那邊的演化。
 
@@ -42,15 +34,11 @@
 
 [![EntireCompareTree 的 UML 類別圖：抽象的 Node 聚合零到多個子 Node，持有一個 Strategy 與可變的 result，宣告 run_strategy、node_type、display_value；CompositeNode、LeafNode、約束樹葉節點繼承它；泛型的 Strategy 有 evaluate 回傳 StrategyResult 與 run 回傳 bool，AndStrategy 與 OrStrategy 吃 ChildrenValueComparisonContext，LetterLCS 等字串策略吃 TwoSeriesComparisonContext，走約束樹的策略吃約束樹 Context；三個 Context 都實作 IComparisonContext；TreeExecutor 從一對資料列建出 Context，用兩個堆疊做後序遍歷並依 node_type 注入；build_tree 從 STRATEGY_TABLE 建節點；ComparisonEngine 組合一個 TreeExecutor，用 ProcessPoolExecutor 以 5000 筆為一批跑 N×M。](assets/columns/aca/rule-tree-classes.svg)](assets/columns/aca/rule-tree-classes.svg)
 
-JSON 外層一定有 `"Rules"`，值是一個 list，第 0 項是邏輯運算子，其餘是子規則；子規則是 dict，裡面可以再有 list；葉規則是帶 `algo` 和 `standard` 的 dict。
-
-畫面上的規則編輯器（852 行）用四個可巢狀的元件對應這四層。往上，每個元件的 `get_config_data()` 收集下層結果拼出整份 JSON；往下，`_parse_config()` 照同樣的規則把 JSON 建回元件。
+JSON 外層一定有 `"Rules"`，值是一個 list，第 0 項是邏輯運算子，其餘是子規則；子規則是 dict，裡面可以再有 list；葉規則是帶 `algo` 和 `standard` 的 dict。畫面上的規則編輯器（852 行）用四個可巢狀的元件對應這四層。往上，每個元件的 `get_config_data()` 收集下層結果拼出整份 JSON；往下，`_parse_config()` 照同樣的規則把 JSON 建回元件。
 
 一般做法是畫面有自己的 model、存檔時再序列化；我讓 JSON 本身就是 model，畫面只是它的一種檢視，「存檔、載回、無畫面跑」三件事不用三份格式。
 
-`build_tree()` 把 JSON 變成樹：list 變 `CompositeNode`，策略是 `STRATEGY_TABLE[運算子]()`；有 `algo` 的 dict 變 `LeafNode`，策略是 `STRATEGY_TABLE[algo](**參數)`；標了約束樹的 dict 變約束樹的葉。
-
-參數用 `{**parent_params, **config_rule}` 逐層攤平，葉節點拿得到上層寫的欄名。三種節點只差 `node_type` 字串和吃哪一種 Context：
+`build_tree()` 把 JSON 變成樹：list 變 `CompositeNode`，策略是 `STRATEGY_TABLE[運算子]()`；有 `algo` 的 dict 變 `LeafNode`，策略是 `STRATEGY_TABLE[algo](**參數)`；標了約束樹的 dict 變約束樹的葉。參數用 `{**parent_params, **config_rule}` 逐層攤平，葉節點拿得到上層寫的欄名。三種節點只差 `node_type` 字串和吃哪一種 Context：
 
 | 節點 | 吃的 Context | 策略做什麼 |
 |:--|:--|:--|
@@ -64,13 +52,9 @@ JSON 外層一定有 `"Rules"`，值是一個 list，第 0 項是邏輯運算子
 
 `TreeExecutor` 不遞迴：第一個堆疊做深度優先、推進第二個堆疊，彈出來就是後序。每彈一個節點，看 `node_type` 決定給它哪個 Context；邏輯閘拿的是子節點已算好的結果。
 
-`CompositeNode.run_strategy()` 裡還留著一段被我註解掉的遞迴，旁邊是我當時寫的話：「此部分邏輯，現在要把它搬到外面的 visitor 去，以確保 Node 之間關係平等，且遍歷邏輯由外部管理。」
+`CompositeNode.run_strategy()` 裡還留著一段被我註解掉的遞迴，旁邊是我當時寫的話：「此部分邏輯，現在要把它搬到外面的 visitor 去，以確保 Node 之間關係平等，且遍歷邏輯由外部管理。」這就是我把走訪從節點裡搬到執行器的決定；名字借了 visitor，實際上是執行器依字串分支。
 
-這就是我把走訪從節點裡搬到執行器的決定；名字借了 visitor，實際上是執行器依字串分支。
-
-`ComparisonEngine` 跑 N×M：外層走權控表每一列，內層把待比對表切成每批 5,000 列丟進 `ProcessPoolExecutor`，同時在飛的批次不超過 CPU 數的兩倍。
-
-子行程收到「一列權控資料、一批來源列、整棵樹、執行器的類別」，重新 `TreeExecutor()`，對每一對建 Context、走一遍樹。只有結果為真的配對會寫出，先進 CSV，再用 pandas 讀回來跟原表 merge。
+`ComparisonEngine` 跑 N×M：外層走權控表每一列，內層把待比對表切成每批 5,000 列丟進 `ProcessPoolExecutor`，同時在飛的批次不超過 CPU 數的兩倍。子行程收到「一列權控資料、一批來源列、整棵樹、執行器的類別」，重新 `TreeExecutor()`，對每一對建 Context、走一遍樹。只有結果為真的配對會寫出，先進 CSV，再用 pandas 讀回來跟原表 merge。
 
 我另外寫了一個小程式，一步一步畫出走訪過程，節點上標結果，這就是除錯時打開的那套圖像化模式。
 
@@ -78,15 +62,11 @@ JSON 外層一定有 `"Rules"`，值是一個 list，第 0 項是邏輯運算子
 
 [![權控詞約束條件的 token 串與二元樹：上半部九個 token，TokenPattern、TokenDOP、TokenSOP、TokenLPT、TokenPattern、TokenDOP、TokenPattern、TokenRPT、TokenEnd；下半部依 token 建出的二元樹，根是 and，右子樹 not 底下接 or；右側註記這條路從 2025-07 到 10-31 的四個時間點。機構名以占位詞代替。](assets/posts/col-aca-4-rule-tree/ink-token-tree.svg)](assets/posts/col-aca-4-rule-tree/ink-token-tree.svg)
 
-約束條件原本就是一棵二元樹（`left` 是約束、`right` 是詞本身），每個節點有自己的策略與記憶化的結果，`And` 先算右邊、右邊為假就短路。
-
-在這之前，我試過直接用校內既有系統那套 VB／C# 工具包（它把約束字串切成 token 串存進資料庫），7 月時我就看到它的缺點：Python、VB、C#、SQL 四種混在一起，後期維護不好做。
+約束條件原本就是一棵二元樹（`left` 是約束、`right` 是詞本身），每個節點有自己的策略與記憶化的結果，`And` 先算右邊、右邊為假就短路。在這之前，我試過直接用校內既有系統那套 VB／C# 工具包（它把約束字串切成 token 串存進資料庫），7 月時我就看到它的缺點：Python、VB、C#、SQL 四種混在一起，後期維護不好做。
 
 拖了三個多月，10 月底我決定不再依賴 dll（「try not to use dll in my project」），理由就是這個。留下來的是 token 串的格式和 Python 這邊的約束樹節點。
 
-同年 11 月初，我要讓規則樹能用這些條件，有兩條路：把約束樹轉成規則樹的 JSON，或把整棵約束樹當成規則樹的一片葉子。我選了後者。
-
-老實說，約束樹的結構不好管理也不好轉換，我在 docstring 裡寫得很直白：「或至少我現在不想做」，所以乾脆整棵當 container。
+同年 11 月初，我要讓規則樹能用這些條件，有兩條路：把約束樹轉成規則樹的 JSON，或把整棵約束樹當成規則樹的一片葉子。我選了後者。老實說，約束樹的結構不好管理也不好轉換，我在 docstring 裡寫得很直白：「或至少我現在不想做」，所以乾脆整棵當 container。
 
 做法是三個小東西：一個 Context 裝來源字串與約束樹的根，一個 Strategy 只實作 `run()`（先 `reset_results()` 再走約束樹），執行器多一個設定這個 Context 的方法。兩邊的程式都沒改，只多一個殼，這就是 Adapter。
 
@@ -98,9 +78,7 @@ JSON 外層一定有 `"Rules"`，值是一個 list，第 0 項是邏輯運算子
 
 一般做法 `df1.merge(flags).merge(df2)` 三行，有一個安靜的錯：同一個 i 配到三個 j，merge 會把列數乘開，一篇論文變三列，沒有錯誤訊息。對權控比對這是常態，門檻放寬一點一對多就滿地都是。
 
-我的做法是先分再合：濾出旗標為真的列，算每個 i、每個 j 出現幾次，兩個都等於 1 的留下來當 `one_to_one`，其餘丟進 `multi_match`。
-
-只有 `one_to_one` 進合併，而且不走 `pd.merge`，用字典逐列查、逐列拼欄位；`multi_match` 標成「1對多」「多對1」「多對多」，Excel 分三張工作表交給人判讀。
+我的做法是先分再合：濾出旗標為真的列，算每個 i、每個 j 出現幾次，兩個都等於 1 的留下來當 `one_to_one`，其餘丟進 `multi_match`。只有 `one_to_one` 進合併，而且不走 `pd.merge`，用字典逐列查、逐列拼欄位；`multi_match` 標成「1對多」「多對1」「多對多」，Excel 分三張工作表交給人判讀。
 
 代價是所有不是一對一的都推給人，對權控表這是對的，拿去做真正的多對多關聯就不能用；Python 迴圈逐列拼接也比 `merge` 慢，幾萬列時差多少，我沒有量過。
 
