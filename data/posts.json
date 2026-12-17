@@ -5,7 +5,7 @@
       "hash": "00314f1",
       "kind": "research",
       "status": "published",
-      "reviewed": "final",
+      "reviewed": true,
       "title": {
         "zh": "一支功能長什麼樣：只宣告、換 ctx 不換程式、依賴只往下",
         "en": "What a feature looks like: declare only, swap the ctx and not the code, dependencies only point down"
@@ -93,7 +93,7 @@
       "hash": "1a1e8ca",
       "kind": "research",
       "status": "published",
-      "reviewed": "final",
+      "reviewed": true,
       "title": { "zh": "人工修改是常態：工作流的注入轉接點與往回推算的狀態", "en": null },
       "summary": {
         "zh": "交接改由平台檢查之後，「跑完、手改、再重跑下游」的習慣還在，因為每個節點的程式都不完美。我讓人修過的檔只能從線上的轉接點注入、原因必填；上游跑過的標不使用、沒跑過的標不需要，每次往回算，拿掉注入就接回去。",
@@ -185,7 +185,7 @@
       "hash": "32519d4",
       "kind": "research",
       "status": "published",
-      "reviewed": "final",
+      "reviewed": true,
       "title": { "zh": "閘門的信用：只檢查下游真的會讀的東西，作者的測試就是鎖", "en": null },
       "summary": {
         "zh": "同事改版後只要介面沒變，平台上就還是同一支功能，大家會照樣信任它的產出。我讓作者把「算得對」寫成檢查函式，平台拿同一個函式當下一格入口的鎖；鎖只檢查下游真的會讀的東西，擋不擋由使用端決定，會擋的一定要講得出理由。",
@@ -274,7 +274,7 @@
       "hash": "cc16698",
       "kind": "research",
       "status": "published",
-      "reviewed": "final",
+      "reviewed": true,
       "title": { "zh": "AI 是產線上的一個階段：題型綁死、人判優先、不確定不進歷史", "en": null },
       "summary": {
         "zh": "AI 在比對產線上只是一個階段：只問配不定的那一段；題型把問法與讀法綁死，改一個字驗證就紅；判定表人判優先，人判「否」在各階段都算數；AI 的「不確定」不進歷史。另外寫不做 embedding 的理由與重新考慮的條件。",

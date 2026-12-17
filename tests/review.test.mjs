@@ -95,10 +95,10 @@ test('three states: the developer badge and the top-of-page note say "final chec
   assert.match(readFileSync(new URL('../layout/chapters.css', import.meta.url), 'utf8'), /\.badge\.dashed\.dev-final \{/);
 });
 
-test('the real data: every post\'s reviewed is one of the three, and the internals series 1-4 are in final check, 5 is not', () => {
+test('the real data: every post\'s reviewed is one of the three, and the internals series 1-4 are published (2026-12-17), 5 is not', () => {
   const raw = read('posts').posts;
   for (const p of raw) assert.ok(p.reviewed === undefined || typeof p.reviewed === 'boolean' || p.reviewed === 'final', p.id);
   const state = id => reviewState(raw.find(p => p.id === id));
   assert.deepEqual(['col-dpi-1-feature-shape', 'col-dpi-2-derived-state', 'col-dpi-3-gate-trust', 'col-dpi-4-ai-node', 'col-dpi-5-debts'].map(state),
-    ['final', 'final', 'final', 'final', 'unreviewed']);
+    ['reviewed', 'reviewed', 'reviewed', 'reviewed', 'unreviewed']);
 });
