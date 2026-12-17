@@ -1,14 +1,8 @@
-One university can be written dozens of ways across different databases.
+One university can be written dozens of ways across different databases. "Natl Taiwan Univ", "National Taiwan University, Dept. of Physics", "NTU, Taipei": a person sees at a glance that these are the same place. A program sees three different strings.
 
-"Natl Taiwan Univ", "National Taiwan University, Dept. of Physics", "NTU, Taipei": a person sees at a glance that these are the same place. A program sees three different strings.
+That was my job while I was a research assistant at National Taiwan University: teaching programs to decide whether two institution names are the same one. The work is called authority control, which means mapping every spelling of a name to one code on a standard list. The yearly reports have to credit each paper to the right institution, so every spelling has to land somewhere.
 
-That was my job while I was a research assistant at National Taiwan University: teaching programs to decide whether two institution names are the same one.
-
-The work is called authority control, which means mapping every spelling of a name to one code on a standard list. The yearly reports have to credit each paper to the right institution, so every spelling has to land somewhere.
-
-I worked on this for more than a year and wrote eleven posts about it. I also know nobody is going to read eleven posts to get to know me. So this one tells the whole thing from start to finish: what the trouble was, what I tried first, why I changed direction, how I knew I had not got it wrong, and where it stands now.
-
-Reading this one is enough; if you want the detail of any part, there is a list at the bottom.
+I worked on this for more than a year and wrote eleven posts about it. I also know nobody is going to read eleven posts to get to know me. So this one tells the whole thing from start to finish: what the trouble was, what I tried first, why I changed direction, how I knew I had not got it wrong, and where it stands now. Reading this one is enough; if you want the detail of any part, there is a list at the bottom.
 
 Three things before I start. First, the institution names here are invented or generic examples; the real lists and rules are the unit's working assets.
 
@@ -28,9 +22,7 @@ Institution names are typed by people. Some write the full name, some abbreviate
 
 Before me, people did it: open the sheet, read row by row, decide row by row. Volume was one problem. The other was that there was no consistent standard; why this row was accepted and that one was not stayed in the head of whoever decided.
 
-The first two jobs I was given were concrete. One was "should this be included": an external bibliographic database shows a spelling that is not on the in-house list, and someone has to decide whether it comes in and under which institution.
-
-The other was "who belongs together": in patent data one company appears with every variation of case, punctuation and suffix, and they have to be grouped.
+The first two jobs I was given were concrete. One was "should this be included": an external bibliographic database shows a spelling that is not on the in-house list, and someone has to decide whether it comes in and under which institution. The other was "who belongs together": in patent data one company appears with every variation of case, punctuation and suffix, and they have to be grouped.
 
 The two jobs had one thing in common, and it shaped every design after it: **a person reviews the result at the end.** So the machine cannot hand over just a score. The reviewer has to see why, or else they simply decide again themselves and the machine has helped nobody.
 
@@ -38,13 +30,9 @@ The first thing I tried did not take care of that.
 
 ## 2. I tried a model first, then stopped it
 
-The first thing I tried was training a model: there were plenty of existing names, so let a model learn from them.
+The first thing I tried was training a model: there were plenty of existing names, so let a model learn from them. I took the existing spellings of one institution as teaching material and trained an LSTM (a neural network built for reading sequences of text) to sort each term into a "kind of institution", then tested it on outside spellings it had not seen.
 
-I took the existing spellings of one institution as teaching material and trained an LSTM (a neural network built for reading sequences of text) to sort each term into a "kind of institution", then tested it on outside spellings it had not seen.
-
-The result was consistent, and it was bad. I tried one thousand rounds, five thousand, fifteen thousand, and two learning rates, and it looked the same every time: it knew the teaching material by heart and guessed on anything new.
-
-Most test answers fell into "cannot classify", and the model's own confidence was between 0.14 and 0.27.
+The result was consistent, and it was bad. I tried one thousand rounds, five thousand, fifteen thousand, and two learning rates, and it looked the same every time: it knew the teaching material by heart and guessed on anything new. Most test answers fell into "cannot classify", and the model's own confidence was between 0.14 and 0.27.
 
 [![Two training curves, five thousand rounds on the left and fifteen thousand on the right. The blue line is the error on the teaching material and stays at zero; the green line is the error on unseen data, drifting upwards with sudden spikes. The model memorised the material without learning to judge](assets/posts/col-er-1-rules/deck-lstm-loss.webp)](assets/posts/col-er-1-rules/deck-lstm-loss.webp)
 
@@ -54,17 +42,13 @@ I had the model learn "what kind of institution is this term" when what I needed
 
 Another conclusion was about order: build string similarity and a score people can read first, and talk about models later.
 
-There was also a premise in those days: my supervisor did not agree to using AI techniques (someone had proposed a model before, and my experiment was not adopted either), so this kind of problem was to be solved with algorithms.
-
-People with a background in natural language processing would probably say this was never an algorithm problem, and I came to think so too. But I had to find a way within that premise, and the whole toolkit that followed was forced out by it.
+There was also a premise in those days: my supervisor did not agree to using AI techniques (someone had proposed a model before, and my experiment was not adopted either), so this kind of problem was to be solved with algorithms. People with a background in natural language processing would probably say this was never an algorithm problem, and I came to think so too. But I had to find a way within that premise, and the whole toolkit that followed was forced out by it.
 
 Five days later I changed direction: rules written in a configuration file, and a score computed in a way a person can follow.
 
 ## 3. The turn: every decision has to carry its reason
 
-With the model stopped, I went back to the condition that had been there all along: a person reviews at the end. So I worked backwards. What does the reviewer need to see?
-
-Three things: which rule decided this row, which part of the two names lined up, and how alike they are. So I ordered the flow as "rules decide first, then similarity, then a person looks".
+With the model stopped, I went back to the condition that had been there all along: a person reviews at the end. So I worked backwards. What does the reviewer need to see? Three things: which rule decided this row, which part of the two names lined up, and how alike they are. So I ordered the flow as "rules decide first, then similarity, then a person looks".
 
 [![The inclusion flow: the in-house list and the outside spellings are split three ways and screened by paper count; a hit on a forced include or exclude term decides at once and is labelled with the rule; the rest is scored by three similarity measures and included only above a threshold; everything is exported as a coloured Excel file showing the rule path and the matched span, for a person to review](assets/posts/col-er-1-rules/pipeline.en.svg)](assets/posts/col-er-1-rules/pipeline.en.svg)
 
@@ -80,9 +64,7 @@ Each rule also states in which sense it means "same": exactly equal, contained, 
 
 There is a loop inside this design that later became the backbone of the whole thing: **what people decided becomes a rule, and next year the program uses it first.** Every program I wrote afterwards repeats this loop in a different form.
 
-It had holes, and I will say so. The thresholds are values I tuned by looking at the data, not derived from an answer key. The exclusion check has a gap; I know the right fix and did not finish it.
-
-A third measure, vector similarity, I switched off about a month later, and I left no note saying why, so I will not make up a reason now.
+It had holes, and I will say so. The thresholds are values I tuned by looking at the data, not derived from an answer key. The exclusion check has a gap; I know the right fix and did not finish it. A third measure, vector similarity, I switched off about a month later, and I left no note saying why, so I will not make up a reason now.
 
 Rules can account for "why was this row decided this way". The second job brought a different kind of problem: volume.
 
@@ -96,23 +78,15 @@ A program can do the same. First I made the spellings uniform, things like compa
 
 Then the first letter of every word in a name becomes a "bucket"; a name goes into several buckets and is compared only with names in the same bucket. Using the first letter of every word, not just the first word, is what catches reversed word order: the order changes, the initials do not.
 
-One more difficulty: A resembles B, B resembles C, so the three belong together, but a threshold cannot see a friend of a friend.
+One more difficulty: A resembles B, B resembles C, so the three belong together, but a threshold cannot see a friend of a friend. I used a data structure called union-find, which exists to remember who is in the same gang; once two names are judged alike they are merged, and groups form by themselves.
 
-I used a data structure called union-find, which exists to remember who is in the same gang; once two names are judged alike they are merged, and groups form by themselves.
-
-Two years of patent data finished within a day. The slides at the time gave a theoretical speed-up of 280 times; what was measured was 28.
-
-I had a guess about the missing factor of ten (a few very large buckets held everyone up) and did not chase it, because more work was queued behind. I did not measure it, so I will not claim it.
+Two years of patent data finished within a day. The slides at the time gave a theoretical speed-up of 280 times; what was measured was 28. I had a guess about the missing factor of ten (a few very large buckets held everyone up) and did not chase it, because more work was queued behind. I did not measure it, so I will not claim it.
 
 Two decisions in this version turned out to matter later.
 
-The first: the output has two columns. One is the grouping the program will vouch for, merging only what is certainly the same; the other is a suggestion for people, merging what looks alike one level further. People edit only the suggestion column.
+The first: the output has two columns. One is the grouping the program will vouch for, merging only what is certainly the same; the other is a suggestion for people, merging what looks alike one level further. People edit only the suggestion column. In the end a little over nine thousand rows needed a person, and the person changed 87. These two columns grew into the three outcomes every later tool has: matched, suggested, unmatched.
 
-In the end a little over nine thousand rows needed a person, and the person changed 87. These two columns grew into the three outcomes every later tool has: matched, suggested, unmatched.
-
-The second was something we decided not to do. A colleague brought a set of examples: one school written as "the school", "the school plus a campus", "the campus plus a foundation", "the school plus a foundation". Are they the same?
-
-As strings they look like a tree, one inside the other; in reality, whether that foundation belongs to the campus or to the school is something the string cannot say. We agreed not to force a merge and to leave it to a person when it is really needed.
+The second was something we decided not to do. A colleague brought a set of examples: one school written as "the school", "the school plus a campus", "the campus plus a foundation", "the school plus a foundation". Are they the same? As strings they look like a tree, one inside the other; in reality, whether that foundation belongs to the campus or to the school is something the string cannot say. We agreed not to force a merge and to leave it to a person when it is really needed.
 
 Eight months later this question became the hardest wall in the whole story.
 
@@ -122,9 +96,7 @@ At this point I could answer "do these two strings look alike", at any volume. T
 
 ## 5. A similar name is not the same person: let the co-authors vouch
 
-The publication data had a set of authors from our own university whose affiliation stopped at the university, with the department blank: more than three thousand rows. The reports count by department, so the blanks had to be filled.
-
-There was little to go on: the author's name, sometimes a researcher ID, the other authors of the same paper, and very rarely an email.
+The publication data had a set of authors from our own university whose affiliation stopped at the university, with the department blank: more than three thousand rows. The reports count by department, so the blanks had to be filled. There was little to go on: the author's name, sometimes a researcher ID, the other authors of the same paper, and very rarely an email.
 
 I first did it the usual way: compare the name on each blank row against every author row with a known department. It ran for eleven hours. And even where it matched, a similar name does not mean the same person; too many people share a name.
 
@@ -136,9 +108,7 @@ I wrote this idea down as several kinds of "testimony", strict to loose: the cor
 
 Each kind of testimony has the same three steps: pick out who might be the same person (candidates), decide which department to copy (bind), then confirm with a condition (verify). With a fixed shape, a new testimony is quick to add; the email one took a day.
 
-Speed was solved the same way. It had been row against row on names; now the authors of one paper form a group, and what is compared is how much two groups overlap. There are far fewer groups, and the overlap is itself the evidence I wanted.
-
-Eleven hours became about half an hour. The two runs did not use quite the same input, so I only say it went from "a day" to "half an hour" in scale, not how many times faster.
+Speed was solved the same way. It had been row against row on names; now the authors of one paper form a group, and what is compared is how much two groups overlap. There are far fewer groups, and the overlap is itself the evidence I wanted. Eleven hours became about half an hour. The two runs did not use quite the same input, so I only say it went from "a day" to "half an hour" in scale, not how many times faster.
 
 One practice from here I later carried elsewhere: **the strict testimony runs first, whoever is identified is crossed off the list, and only the rest gets the looser testimony; if this year's data cannot identify someone, look one year further back.** People change units, and recent testimony is more trustworthy than testimony from five years ago.
 
@@ -146,9 +116,7 @@ While verifying I caught a mistake of my own. In some papers the author I was lo
 
 How much came back? It depends on how many years there are to look back through. For the lists of recent years, roughly four to six in ten; for the earliest year, which can only be compared with itself, under one in ten.
 
-What could not be filled I did not hand straight to a person; I sorted it first: single-author papers, authors wrongly credited to our university, people who appeared only once in several years, people attached to two institutions at once.
-
-Some can be solved by changing the program, some need the upstream data fixed, some are a matter of policy, and some have no solution. Sorting tells people which ones are worth their time.
+What could not be filled I did not hand straight to a person; I sorted it first: single-author papers, authors wrongly credited to our university, people who appeared only once in several years, people attached to two institutions at once. Some can be solved by changing the program, some need the upstream data fixed, some are a matter of policy, and some have no solution. Sorting tells people which ones are worth their time.
 
 To be honest about it: nobody checked row by row whether the departments this version filled in were right.
 
@@ -158,13 +126,9 @@ To be honest about it: nobody checked row by row whether the departments this ve
 
 This problem was the school names on four world university rankings. The spellings on the lists change every year, and each has to be matched back to a standard list of institutions, one to one: a name on a ranking corresponds to exactly one school on the list.
 
-One similarity threshold does not work. Set it high and many true matches are missed; set it low and many false ones get through.
+One similarity threshold does not work. Set it high and many true matches are missed; set it low and many false ones get through. So instead of one threshold I used a row of them. That is the ladder: twenty stages, strict to loose.
 
-So instead of one threshold I used a row of them. That is the ladder: twenty stages, strict to loose.
-
-The first two accept only names that are identical after cleaning, and take them directly. The other eighteen are fuzzy matching, with the threshold lowered stage by stage.
-
-The key is that whatever is matched in a stage is removed from both tables, and the next stage compares only what is left. With the certain ones gone, the looser thresholds face fewer candidates, and the chance of a wrong match falls with them.
+The first two accept only names that are identical after cleaning, and take them directly. The other eighteen are fuzzy matching, with the threshold lowered stage by stage. The key is that whatever is matched in a stage is removed from both tables, and the next stage compares only what is left. With the certain ones gone, the looser thresholds face fewer candidates, and the chance of a wrong match falls with them.
 
 [![The twenty-stage ladder: ranking names and the standard list first go through two stages where names identical after cleaning are accepted without asking AI; the next eighteen stages are fuzzy matching, with candidates sent to an LLM and accepted only on a yes; matches are removed from both tables and the next stage compares only what is left; finally the result is reconciled with last year's human answers and the doubtful ones go to a person](assets/posts/col-er-2-ladder/ladder.en.svg)](assets/posts/col-er-2-ladder/ladder.en.svg)
 
@@ -179,9 +143,7 @@ But I did not treat it as an all-knowing judge. I treated it as an outside helpe
 - It counts only when two different models give the same answer; otherwise it is recorded as unsure and goes to a person.
 - Every answer is stored, the noes included. The same pair is asked once, and the answer still works next year.
 
-Why store the noes? Because no is the bulk.
-
-After more than ten thousand verdicts had accumulated I went back and counted: only 443 were "the same one". That ratio needs a discount, because, as I explain later, a filter was broken at the time and more was sent than should have been.
+Why store the noes? Because no is the bulk. After more than ten thousand verdicts had accumulated I went back and counted: only 443 were "the same one". That ratio needs a discount, because, as I explain later, a filter was broken at the time and more was sent than should have been.
 
 But it supports one thing that holds: **a score above the threshold does not mean the same institution.** Fuzzy matching can only suggest.
 
@@ -193,9 +155,7 @@ By now the division of labour had a shape: the program handles the certain, the 
 
 ## 7. The wall: however fast you compute, some questions strings cannot answer
 
-The first wall was volume, in the same month as the ladder, and far larger than the patent job. Two hundred and sixty thousand addresses against eighty-seven thousand rules, deciding for each address which institution it belongs to: 23.1 billion pairs.
-
-This had been done by a legacy system the unit had used for many years, and now my tool was to run it. Extrapolating from my first version's speed, it would take 2,615 days.
+The first wall was volume, in the same month as the ladder, and far larger than the patent job. Two hundred and sixty thousand addresses against eighty-seven thousand rules, deciding for each address which institution it belongs to: 23.1 billion pairs. This had been done by a legacy system the unit had used for many years, and now my tool was to run it. Extrapolating from my first version's speed, it would take 2,615 days.
 
 This time I worked out the bill before touching anything. Rewrite in a faster language? What I found said ten times at most, which is not enough. Buy machines? There were none, and the data could not leave the unit's network.
 
@@ -203,9 +163,7 @@ So it had to be done on the one workstation I had: whatever a cheap method can s
 
 To be clear, both 2,615 days and nine days are estimates, and I have no record of whether that full run ever finished. What was actually measured was at smaller scales, where the batch-writing step alone was more than a hundred times faster.
 
-What I learnt from this round I really learnt a year later.
-
-We later moved the legacy system's original method over unchanged, and a whole release ran in forty-eight minutes; with an index built over the rules (like the index at the back of a book: look up the few likely ones, then compare), fifteen seconds. In other words, the route I had worked so hard on was much slower than the old method it was meant to replace.
+What I learnt from this round I really learnt a year later. We later moved the legacy system's original method over unchanged, and a whole release ran in forty-eight minutes; with an index built over the rules (like the index at the back of a book: look up the few likely ones, then compare), fifteen seconds. In other words, the route I had worked so hard on was much slower than the old method it was meant to replace.
 
 When I computed "how many times faster", I was always comparing against my own first version and never against the old method. Since then, the first thing I ask of any performance number is: compared with what?
 
@@ -213,17 +171,13 @@ One small decision in that round was right. An address can satisfy the rules of 
 
 That leads to the second wall. When a person decides such a case, they are not looking at the string at all. They are thinking: does this hospital count as that university?
 
-A few months later that wall stood right in front of us. An external database releases a batch of new institution spellings every year, and each has to be judged: include or not, and under which code.
-
-We tried more than ten algorithms on seventeen institutions, and wherever the boundary was blurred, all of them failed. Asked directly, an AI gave different answers to the same question on three runs.
+A few months later that wall stood right in front of us. An external database releases a batch of new institution spellings every year, and each has to be judged: include or not, and under which code. We tried more than ten algorithms on seventeen institutions, and wherever the boundary was blurred, all of them failed. Asked directly, an AI gave different answers to the same question on three runs.
 
 Algorithms could not do it, AI could not do it, and both failed in the same place. Then the trouble is probably not in the matching tools but in the thing being matched. "Data coupling" was the term a colleague put on it in discussion: **our list was one table doing three jobs.**
 
 [![Top, the current state: four spellings, the school itself, its affiliated hospital, a branch of that hospital and a department, all under the same code, so one row answers three questions at once: name to code, code to level, level to relation. Bottom, the proposal: split into a name-variant table and a relation table; the name side can be automated in a fixed order, the relation side always needs a person. At the very bottom, a counter-example I built myself](assets/posts/col-er-7-why-authority-is-hard/ink-three-responsibilities.en.svg)](assets/posts/col-er-7-why-authority-is-hard/ink-three-responsibilities.en.svg)
 
-Imagine four rows in the table: a university, its affiliated hospital, a branch of that hospital, and one of the university's institutes. All four carry the same code, each for a different reason.
-
-Some are only spelling variants, some are "a subordinate unit counts towards the parent", some are "include this institute, but not the institute of the same name at the school next door". None of those reasons is in the table. They are in the head of whoever maintains it.
+Imagine four rows in the table: a university, its affiliated hospital, a branch of that hospital, and one of the university's institutes. All four carry the same code, each for a different reason. Some are only spelling variants, some are "a subordinate unit counts towards the parent", some are "include this institute, but not the institute of the same name at the school next door". None of those reasons is in the table. They are in the head of whoever maintains it.
 
 So "does the affiliated hospital count as that university" has no answer at the level of strings. It is a fact, and someone has to know it. Remember the foundation in chapter 4? It is the same thing.
 
@@ -245,9 +199,7 @@ The biggest gap first: I never had an answer key. There was no set of matches, c
 
 I do not want to step around that. What I can offer is three kinds of evidence, weaker but honest.
 
-The first is **reconciliation**. This year's program output is compared with last year's human answers. Later these methods were rewritten on the unit's new web platform, and in that version six sources together had a little over nine thousand matches the same as last year and zero different.
-
-What that proves is "last year's answers were not damaged", not "this year's new matches are all right". Those are very different sentences, and I keep them apart.
+The first is **reconciliation**. This year's program output is compared with last year's human answers. Later these methods were rewritten on the unit's new web platform, and in that version six sources together had a little over nine thousand matches the same as last year and zero different. What that proves is "last year's answers were not damaged", not "this year's new matches are all right". Those are very different sentences, and I keep them apart.
 
 The second is **cell-by-cell comparison**. Whenever a program was rewritten or moved, I required the same input to give outputs identical in every cell, old and new. That too guarantees only "nothing was broken"; if the old one was wrong, the new one is wrong in exactly the same way.
 
@@ -261,13 +213,9 @@ Another: the matching engine silently compared less than it should. One small ca
 
 **Comparing a thing with itself proves only that it did not change, not that it is right.** Since then, acceptance always goes against an independent baseline.
 
-And one that is both the funniest and the most alarming: two records whose institution name was blank were judged "the same", with full marks. The blank cells were read as the same token, so two blanks became two identical strings.
+And one that is both the funniest and the most alarming: two records whose institution name was blank were judged "the same", with full marks. The blank cells were read as the same token, so two blanks became two identical strings. I later set one rule for all cases, with the most conservative default: missing data is not evidence. Two people who both left the address blank do not live together.
 
-I later set one rule for all cases, with the most conservative default: missing data is not evidence. Two people who both left the address blank do not live together.
-
-On the AI side I ran one experiment too: the same set of questions, three runs each on the two best models.
-
-The same question got different answers on different runs, and the more complicated the question, the more it changed. So my stance on AI has stayed the same: trust it only when two agree; and when it says "unsure", do not write that into the accumulated answers. The accumulated answers are meant to be answers; store an "unsure" there, and next year it is treated as decided.
+On the AI side I ran one experiment too: the same set of questions, three runs each on the two best models. The same question got different answers on different runs, and the more complicated the question, the more it changed. So my stance on AI has stayed the same: trust it only when two agree; and when it says "unsure", do not write that into the accumulated answers. The accumulated answers are meant to be answers; store an "unsure" there, and next year it is treated as decided.
 
 The last item is more of an account to myself. I did not read the literature before doing any of this; I only learnt the term "entity resolution" afterwards.
 
@@ -279,9 +227,7 @@ Only with verification at this level did I dare do the next thing: gather the sc
 
 ## 9. One pipeline, and then finding that the thing to feed was the dictionary
 
-By autumn 2026, "are these two names the same institution" existed in our hands as five flows that had each grown on their own: one for rules, one for the ladder, one comparing addresses, one identifying authors, one reading the legacy system's rules. People depended on every one of them.
-
-What the people asking for it wanted fitted in one sentence: whatever the data and however many columns, a user should be able to find a suitable way to match and get it done, without knowing the details.
+By autumn 2026, "are these two names the same institution" existed in our hands as five flows that had each grown on their own: one for rules, one for the ladder, one comparing addresses, one identifying authors, one reading the legacy system's rules. People depended on every one of them. What the people asking for it wanted fitted in one sentence: whatever the data and however many columns, a user should be able to find a suitable way to match and get it done, without knowing the details.
 
 Before that I had laid some groundwork: the cleaning and matching code that was hard-wired into the desktop tool was pulled out into one shared library. The rule from the last chapter, missing data is not evidence, was made uniform there.
 
@@ -297,9 +243,7 @@ Looking back, nothing in those five stages was new. Readable rules come from cha
 
 What let me fold five into one was the method of the last chapter: each of the five old flows was run through the new pipeline, and its output matched the original in every cell.
 
-There is also a time my design was sent back, which I think is worth telling. I was asked whether there was a way to know which step had joined the data wrongly. My first version computed how alike the two names in each match were, and listed the batch for a person when too many were unlike.
-
-It was rejected, and the reason was: "every step should be checked in a better way, not by a person stepping in to inspect."
+There is also a time my design was sent back, which I think is worth telling. I was asked whether there was a way to know which step had joined the data wrongly. My first version computed how alike the two names in each match were, and listed the batch for a person when too many were unlike. It was rejected, and the reason was: "every step should be checked in a better way, not by a person stepping in to inspect."
 
 The second version has the program check itself: for the row number written in the match table, go back to the original table and see whether it is still the name that was compared. If it is not, the run fails at once and nobody is bothered. An error a program can check should not be handed to a person.
 

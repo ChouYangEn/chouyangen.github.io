@@ -17,9 +17,7 @@ My leaderboard asked neither. It only ranked strategies against each other.
 
 ## An experiment that needs no history: running strategies in a market nobody can predict
 
-To see this clearly, I started with a thought experiment and then ran it as a program.
-
-Imagine a market whose daily moves are completely random: whether it rises today has nothing to do with any past information, except that over the long run it drifts up a little each year. In such a market no technical indicator can have predictive power, because there is nothing to predict.
+To see this clearly, I started with a thought experiment and then ran it as a program. Imagine a market whose daily moves are completely random: whether it rises today has nothing to do with any past information, except that over the long run it drifts up a little each year. In such a market no technical indicator can have predictive power, because there is nothing to predict.
 
 What happens if I run common strategies there, such as "hold only while the price is above its 200-day moving average"?
 
@@ -45,9 +43,7 @@ Each panel says one thing:
 - **Maximum drawdown**: 200-day timing did shrink the worst fall, from over 30% to over 20%.
 - **Sharpe** (return divided by volatility; higher means more return per unit of risk): almost unchanged.
 
-Together they mean: timing did not become smarter; it simply **spent less time in the market**. Less time in the market means falling less in the falls and rising less in the rises.
-
-Risk and return shrink together, and the return per unit of risk stays about the same, which is exactly the "time in market times market return" pattern from the simulation.
+Together they mean: timing did not become smarter; it simply **spent less time in the market**. Less time in the market means falling less in the falls and rising less in the rises. Risk and return shrink together, and the return per unit of risk stays about the same, which is exactly the "time in market times market return" pattern from the simulation.
 
 Year by year it is clearer (these yearly figures come from a version of the 200-day rule with a small buffer band). In 2022, when Taiwan stocks fell hard, buy-and-hold lost about 21% while the timing version lost about 8%. But in the V-shaped rebound of 2020, buy-and-hold made 31% while the timing version made 20%, because it was shaken out near the low and did not get back in quickly.
 
@@ -65,9 +61,7 @@ In one sentence: **most combinations could not even beat buy-and-hold.** On 1-ho
 
 But what taught me most in this report was not those shares. It was **who "won"**.
 
-The biggest winners were a few currency pairs, with beat rates above half. At first glance currencies looked like the best home for these strategies.
-
-Taken apart, those pairs had fallen steadily over the decade, so buy-and-hold lost money. A strategy only had to lose a little less to "beat" buy-and-hold, while still losing money itself.
+The biggest winners were a few currency pairs, with beat rates above half. At first glance currencies looked like the best home for these strategies. Taken apart, those pairs had fallen steadily over the decade, so buy-and-hold lost money. A strategy only had to lose a little less to "beat" buy-and-hold, while still losing money itself.
 
 Conversely, a few crypto assets rose enormously over the period, and the beat rate there was 0%; not because the strategies were especially bad there, but because the passive bar was so high that no entry and exit rule could keep up.
 
@@ -77,31 +71,21 @@ In other words, **the share that "beats buy-and-hold" is decided mainly by wheth
 
 One more experiment stuck with me. I took strategies tuned on daily bars and ran them unchanged on 1-minute bars. Thirty-seven combinations; all thirty-seven lost money. How much they lost was determined almost entirely by how often they traded.
 
-The reason is simple: on daily bars a strategy might trade a dozen times a year; on 1-minute bars the same logic trades hundreds or thousands of times, paying fees and spreads each time. If the signal has only a sliver of edge, costs eat it quickly.
-
-The numbers compiled later look the same: on 1-minute bars only about 3% of combinations made money at all; on daily bars nearly 60% did (making money is not the same as beating buy-and-hold).
+The reason is simple: on daily bars a strategy might trade a dozen times a year; on 1-minute bars the same logic trades hundreds or thousands of times, paying fees and spreads each time. If the signal has only a sliver of edge, costs eat it quickly. The numbers compiled later look the same: on 1-minute bars only about 3% of combinations made money at all; on daily bars nearly 60% did (making money is not the same as beating buy-and-hold).
 
 ## Real data, part four: what raises the win rate often just picks the good days
 
-The last example is the least intuitive.
+The last example is the least intuitive. By the end, the lab had built what looked like its strongest filter: a machine-learning model that scored every trade, and only the high-scoring trades were taken. Out of sample (on data the model had not seen in training) and after fees, the win rate rose from the low 40s to nearly 60%. At the time I thought I had finally found something.
 
-By the end, the lab had built what looked like its strongest filter: a machine-learning model that scored every trade, and only the high-scoring trades were taken. Out of sample (on data the model had not seen in training) and after fees, the win rate rose from the low 40s to nearly 60%. At the time I thought I had finally found something.
+Then we compared it with buy-and-hold of the Taiwan 50 ETF, and it lost, by a lot. The filter raised the win rate by concentrating trades in periods when the market was already doing well, or by picking very calm, low-volatility stocks. What it filtered out was the market's bad days, which had nothing to do with whether the signal was good. Over the full cycle it actually earned about 9% a year less, and the lab later called this "anti-alpha".
 
-Then we compared it with buy-and-hold of the Taiwan 50 ETF, and it lost, by a lot. The filter raised the win rate by concentrating trades in periods when the market was already doing well, or by picking very calm, low-volatility stocks.
-
-What it filtered out was the market's bad days, which had nothing to do with whether the signal was good. Over the full cycle it actually earned about 9% a year less, and the lab later called this "anti-alpha".
-
-The other example is stock selection. No timing, just an equally weighted basket of stocks, rebalanced periodically. The first version beat the market.
-
-Later we found the selection used today's trading-volume ranking, which amounts to knowing in advance which companies would grow large. Once every selection used only information known at that time and the universe was widened to the whole market, it lost to the market across the board. That single peek alone had added about 0.5 to the Sharpe.
+The other example is stock selection. No timing, just an equally weighted basket of stocks, rebalanced periodically. The first version beat the market. Later we found the selection used today's trading-volume ranking, which amounts to knowing in advance which companies would grow large. Once every selection used only information known at that time and the universe was widened to the whole market, it lost to the market across the board. That single peek alone had added about 0.5 to the Sharpe.
 
 Both examples say the same thing: **a number that looks very good is often beta or peeking at the future, not judgement.**
 
 ## Why I believe this conclusion
 
-All the real numbers in this post come from the findings files the labs left between July and early August 2026; I did not recompute them for this post. The backtest code of that time was later found by an audit to have flaws in how it charged costs (some charged twice), so the exact figures should be read as direction only.
-
-The full story of those labs is in [Three labs shut down](post:col-qv-8-old-lab-negatives).
+All the real numbers in this post come from the findings files the labs left between July and early August 2026; I did not recompute them for this post. The backtest code of that time was later found by an audit to have flaws in how it charged costs (some charged twice), so the exact figures should be read as direction only. The full story of those labs is in [Three labs shut down](post:col-qv-8-old-lab-negatives).
 
 But the direction of the conclusion does not depend much on the exact values. Over-charging costs makes negatives more negative; it does not conjure positives. And the key observations, such as timing's Sharpe matching buy-and-hold, the beat rate following the instrument's own rise and fall, and the high-win-rate filter really picking the market's good days, look exactly like the "no predictive power" market in the simulation.
 
