@@ -1,6 +1,4 @@
-On a report line, the files people back-fill by hand and the files external programs send back share the same faults: a few rows missing, a few rows swapped, the wrong columns. These used to surface after the downstream had computed, sometimes after the report was filed; the whole wasted stretch is the cost of that kind of error.
-
-The most annoying case I ran into was tidying authority-control terms (the terms used to map inconsistently written institution names onto standard codes), the kind of file that goes through many computation steps: if some data went missing in the middle, the whole chain usually had to be recomputed.
+On a report line, the files people back-fill by hand and the files external programs send back share the same faults: a few rows missing, a few rows swapped, the wrong columns. These used to surface after the downstream had computed, sometimes after the report was filed; the whole wasted stretch is the cost of that kind of error. The most annoying case I ran into was tidying authority-control terms (the terms used to map inconsistently written institution names onto standard codes), the kind of file that goes through many computation steps: if some data went missing in the middle, the whole chain usually had to be recomputed.
 
 This post is about the lock I put on every input port (the entrance where a node receives files): the data-contract gate. How a lock is declared, how levels are assigned, what a person can do when it fails, and how a feature author's own checks plug in.
 
@@ -30,13 +28,9 @@ I do not treat "fix it when it breaks" as an option. I set the platform's rules;
 
 I took the third, but where the checks should sit was something I converged on step by step. At first I let colleagues each take responsibility for their own work while I concentrated on building the platform. Then I found that this meant nobody was responsible for the hand-offs, so I required both inputs and outputs to be checked and added nodes dedicated to checking outputs.
 
-Building it showed me that what the output looks like matters less than I thought; what matters is that the next feature can run. So I changed it to "check the input, let the output pass": before each node runs, check whether the incoming data is valid, and only then let it run.
+Building it showed me that what the output looks like matters less than I thought; what matters is that the next feature can run. So I changed it to "check the input, let the output pass": before each node runs, check whether the incoming data is valid, and only then let it run. The guarantee about the output was not thrown away; it was merged into the lock at the next node's entrance, and the node itself only records its own check when it finishes, without blocking a second time (more in part three). When a feature runs on its own on the platform, outside a workflow, its output is still checked when it finishes.
 
-The guarantee about the output was not thrown away; it was merged into the lock at the next node's entrance, and the node itself only records its own check when it finishes, without blocking a second time (more in part three). When a feature runs on its own on the platform, outside a workflow, its output is still checked when it finishes.
-
-The content of each clause is written by whoever owns that feature; what I run is the platform and the SDK framework, which is the "clear ownership" from the previous post. That is what lets me set only the API's shape, the permission levels, the runtime and the platform.
-
-Only after the rules were clear and written up as an ADR (architecture decision record: a note of why a decision was made) did I have several agents start implementing.
+The content of each clause is written by whoever owns that feature; what I run is the platform and the SDK framework, which is the "clear ownership" from the previous post. That is what lets me set only the API's shape, the permission levels, the runtime and the platform. Only after the rules were clear and written up as an ADR (architecture decision record: a note of why a decision was made) did I have several agents start implementing.
 
 ## What I did
 
@@ -44,9 +38,7 @@ Only after the rules were clear and written up as an ADR (architecture decision 
 
 Every input port has a lock. A lock with no declared clauses always passes, but it is drawn, so the chart distinguishes "deliberately not blocking" from "forgot to install one".
 
-A clause contains no checking code; it only names which checker (a ready-made program for one kind of check) to use and its options.
-
-Every checker returns a result in the same format: pass or fail, a one-line summary, a detail table, a fix hint; the screen knows only that format, so a new checker needs no front-end change. There are 16 checkers:
+A clause contains no checking code; it only names which checker (a ready-made program for one kind of check) to use and its options. Every checker returns a result in the same format: pass or fail, a one-line summary, a detail table, a fix hint; the screen knows only that format, so a new checker needs no front-end change. There are 16 checkers:
 
 | Category | Count | What it does |
 |:--|:--|:--|
@@ -57,9 +49,7 @@ Every checker returns a result in the same format: pass or fail, a one-line summ
 
 The conservation checks are only three invariants that need no business knowledge: same count, may not grow, may not shrink; key conservation also looks at how many unique keys there are and whether the two key sets are the same.
 
-The level (whether it blocks) is written on the clause, not on the checker: the same check should block in one flow and only warn in another. `block` fails and the node does not start; `warn` is flagged yellow and the flow continues; `info` only shows the numbers.
-
-A `block` clause must carry a `why`, and the validation script rejects one without it; what the `why` says must point at the downstream line that would break, and that is a review rule.
+The level (whether it blocks) is written on the clause, not on the checker: the same check should block in one flow and only warn in another. `block` fails and the node does not start; `warn` is flagged yellow and the flow continues; `info` only shows the numbers. A `block` clause must carry a `why`, and the validation script rejects one without it; what the `why` says must point at the downstream line that would break, and that is a review rule.
 
 [![The data-contract gate on an input port: clauses, checkers, three levels and five outcomes](assets/posts/col-dp-2-contract-gate/gate.en.svg)](assets/posts/col-dp-2-contract-gate/gate.en.svg)
 
@@ -80,9 +70,7 @@ Checkers can fail too. When one raises, the gate neither quietly passes nor pret
 
 ### Two: three exits after a lock fails
 
-The node does not start, the status bar says "lock failed", and the inspector lists, clause by clause, the location, the actual value, the expected value and a fix hint.
-
-Then there are three exits: one, fix the upstream and recheck; two, swap a file in directly on the line (injection), with a mandatory reason, the operator recorded, and the upstream automatically marked "not used"; three, waive by hand, with a mandatory reason, the person recorded, written into this run's log. A waiver stops nobody, but it always leaves a trace.
+The node does not start, the status bar says "lock failed", and the inspector lists, clause by clause, the location, the actual value, the expected value and a fix hint. Then there are three exits: one, fix the upstream and recheck; two, swap a file in directly on the line (injection), with a mandatory reason, the operator recorded, and the upstream automatically marked "not used"; three, waive by hand, with a mandatory reason, the person recorded, written into this run's log. A waiver stops nobody, but it always leaves a trace.
 
 ![The gate blocks a bad file: a required column is missing and there are too few rows; the node shows "lock failed"](assets/posts/col-dp-2-contract-gate/gate-blocked.webp)
 
@@ -92,9 +80,7 @@ Then there are three exits: one, fix the upstream and recheck; two, swap a file 
 
 *The same lock on a normal 51-row synthetic file: the two blocking clauses pass, the non-blocking one only flags yellow, and the flow continues.*
 
-Only the permanent lock cannot be waived. It dates from early November of that year: three newly written authority-control features (doing exactly the institution-name mapping from the opening) were to join the production report flow, and their output is an import file destined for the database.
-
-I decided to lock all of them in the workflow first, marked as not executable, and audit their safety one by one later. So a checker `always_lock` was added: it never passes, and the waiver function rejects it too.
+Only the permanent lock cannot be waived. It dates from early November of that year: three newly written authority-control features (doing exactly the institution-name mapping from the opening) were to join the production report flow, and their output is an import file destined for the database. I decided to lock all of them in the workflow first, marked as not executable, and audit their safety one by one later. So a checker `always_lock` was added: it never passes, and the waiver function rejects it too.
 
 On the screen it is a third state, distinct from "no lock installed" and "clause failed". Opening it means editing the declaration to remove that clause, through a commit, in the version history.
 
@@ -115,9 +101,7 @@ requires("list_file", names_filled)       # what my input must satisfy
 ensures("enriched_file", same_row_count)  # what my output guarantees
 ```
 
-The same function is used in four places with an identical verdict: the author's own pytest, the author running the feature in a local console, the feature running alone on the platform, and the workflow's lock.
-
-The last one is the point: when a feature registers, the upstream's `ensures` and the downstream's `requires` are merged automatically into the same lock, so whoever writes a feature need not understand workflows.
+The same function is used in four places with an identical verdict: the author's own pytest, the author running the feature in a local console, the feature running alone on the platform, and the workflow's lock. The last one is the point: when a feature registers, the upstream's `ensures` and the downstream's `requires` are merged automatically into the same lock, so whoever writes a feature need not understand workflows.
 
 For a node started by a workflow, on the side of the worker (the background process that actually runs the feature) the contract only verifies and does not block, because the lock at the entrance has already judged once.
 
