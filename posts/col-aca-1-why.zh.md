@@ -10,7 +10,7 @@ ACA 就是我為這件事寫的桌面工具，也是我第一次刻意把好幾�
 
 先交代背景。2025 年我在大學一個做書目計量的實驗室工作，同事要把幾十萬條寫法不一的機構名稱對到一份標準名稱表，這件事叫權控（authority control）。
 
-ACA 是我用 Python 與 Tkinter 寫的 Windows 桌面程式，`dev` 分支 707 個 commit、`src/` 約 24,000 行，2025 年的程式(再沒有 vibe coding 以前)就完全是我一個人手寫的。
+ACA 是我用 Python 與 Tkinter 寫的 Windows 桌面程式，`dev` 分支 707 個 commit、`src/` 約 24,000 行，2025 年的程式(在沒有 vibe coding 以前)就完全是我一個人手寫的。
 
 程式庫是私有的，不放連結；公開的只有後來從它抽出去的三個套件：事件匯流排 [isd_py_framework_sdk](https://github.com/ChouYangEn/ISDPythonFrameworkSDK)、字串比對與規則樹基底 [isd_str_sdk](https://github.com/ChouYangEn/MegaStringComparingToolKit)、表格元件 [Python-Infinity-Treeview](https://github.com/ChouYangEn/Python-Infinity-Treeview)。
 
