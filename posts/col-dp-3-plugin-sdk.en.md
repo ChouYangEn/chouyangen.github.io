@@ -1,6 +1,4 @@
-A few months after the platform went live, every feature on it was still written on my side. But two colleagues on the team each wrote and maintained their own report and query programs, with their own repos, their own Python environments and dependencies unlike the platform's.
-
-Their code had to come onto the platform, and I did not want to move it in; to meet the deadlines, though, at first I moved it in anyway.
+A few months after the platform went live, every feature on it was still written on my side. But two colleagues on the team each wrote and maintained their own report and query programs, with their own repos, their own Python environments and dependencies unlike the platform's. Their code had to come onto the platform, and I did not want to move it in; to meet the deadlines, though, at first I moved it in anyway.
 
 This post covers three things: the SDK that is the platform's outward surface, how a colleague's repo becomes a form on the platform, and how I actually got them connected. It is the part of the platform where I changed my mind most often, three ways of connecting in three months, so I tell it in the order the decisions changed.
 
@@ -27,9 +25,7 @@ The programs to be connected had four properties:
 | In-process plugin: the platform reads the repo's declaration file and imports it | Their dependencies must be installed into the platform's environment, and their code runs inside the platform's process | Importing directly ties the platform to the external project; not a clean split. As with the row above, it was controlled technical debt I took on early, on purpose. |
 | Subprocess plugin: their code runs in its own virtual environment, and only JSON and stdout cross the process boundary | One more protocol, one more process; stopping midway for human review is hard | The approach I consider ideal: platform and outside code decoupled as cleanly as they can be. This is how pyDMS (this platform) connects colleagues' repos today, but at the start it was too far off for a small lab like ours. |
 
-These three are the three stops I passed through, in order, over three months: the first two are debt I took on deliberately to deliver, the third is what it looks like with the debt repaid.
-
-I will not repeat the implementation details of the first two; a short section first on how the decision changed, then the third: what it took, and how in the end a colleague only has to paste their repo's URL on the platform to use their code there directly.
+These three are the three stops I passed through, in order, over three months: the first two are debt I took on deliberately to deliver, the third is what it looks like with the debt repaid. I will not repeat the implementation details of the first two; a short section first on how the decision changed, then the third: what it took, and how in the end a colleague only has to paste their repo's URL on the platform to use their code there directly.
 
 ## What I did
 
@@ -54,9 +50,7 @@ Doing it showed how messy that was: objects cannot cross a process boundary, and
 
 ### Two: a single zero-dependency SDK as the only outward surface
 
-The platform's outward surface is one SDK. It uses only Python's standard library; its third-party dependency list is empty, and that is a hard rule: a validation script walks every import with an AST (the syntax tree, which lists every import without running the code) and allows only the standard library.
-
-The reason is practical. The SDK gets installed into colleagues' environments and must not fight the packages already there, so a clean base matters.
+The platform's outward surface is one SDK. It uses only Python's standard library; its third-party dependency list is empty, and that is a hard rule: a validation script walks every import with an AST (the syntax tree, which lists every import without running the code) and allows only the standard library. The reason is practical. The SDK gets installed into colleagues' environments and must not fight the packages already there, so a clean base matters.
 
 The SDK holds three kinds of thing. First, constructors for declaring forms, from file and text to table. The colleague declares the inputs and the platform draws the form; out of the same declaration grow a pre-check that says before the button is pressed "here is what will happen if you run it this way", and the "⓪ reference" tab. Second, the contracts of [the previous post](post:col-dp-2-contract-gate). Third, local tools for colleagues:
 
@@ -80,9 +74,7 @@ Local console, local web page and platform share one lifecycle function. What a 
 
 What a colleague hands over is often not one program but a main program plus a few small ones that run before or after: merge the earlier half-years first in October, top up the integration codes in this period's database before producing a report.
 
-I did not wrap each as its own feature, and I did not add nodes to the workflow. The approach is companion steps: declared on the main feature, run in order inside the same job, each followed by a check, and if the check fails the main program does not run; the form offers "run only this step"; a step that writes the database must pass the write permission.
-
-To the colleague, their small program is still their small program, with one more line of declaration.
+I did not wrap each as its own feature, and I did not add nodes to the workflow. The approach is companion steps: declared on the main feature, run in order inside the same job, each followed by a check, and if the check fails the main program does not run; the form offers "run only this step"; a step that writes the database must pass the write permission. To the colleague, their small program is still their small program, with one more line of declaration.
 
 In early December the SDK moved into its own repo: colleagues install the SDK and not the platform, so its version number has to advance on its own. The current version is 0.17.0.
 
@@ -131,17 +123,13 @@ The rules that mattered:
 - Say so before changing a seam: function names, parameter names, output file names, sheet names, form keys, feature ids. A seam table is kept in the README.
 - Real data never enters the repo.
 
-Round two: pushing the SDK. Each repo was split into a few small PRs: rules, the SDK wheel, form declarations, seam documentation, small fixes.
-
-The PRs were opened in their repos, I did not merge on their behalf, and when to merge is their decision; 18 in total, whose content all ended up on the main line of the colleagues' repos; the last 3, opened after those, were still waiting for them to merge as of 15 December. The rule sheet for colleagues gives each rule with "what happens if broken, how to fix".
+Round two: pushing the SDK. Each repo was split into a few small PRs: rules, the SDK wheel, form declarations, seam documentation, small fixes. The PRs were opened in their repos, I did not merge on their behalf, and when to merge is their decision; 18 in total, whose content all ended up on the main line of the colleagues' repos; the last 3, opened after those, were still waiting for them to merge as of 15 December. The rule sheet for colleagues gives each rule with "what happens if broken, how to fix".
 
 ### Five: old and new side by side, compared before switching
 
 Connected is not the same as switched over. The old implementation (the copy rewritten inside the platform) had already produced official reports, so I kept old and new side by side for a while: the colleagues' packages mounted alongside, the workflows still on the old implementation.
 
-They were compared once when first connected: old and new run with the same parameters, 4 and 6 reports of the two kinds, the numbers identical.
-
-Before the switch in December they were compared again. For the report-producing stage of six report workflows (two nodes: compute the data, produce the Word file), the new path and the old path each ran once with the same parameters, and Excel and Word were compared cell by cell; only at 0 cells different were the nodes rewired to the colleagues' packages.
+They were compared once when first connected: old and new run with the same parameters, 4 and 6 reports of the two kinds, the numbers identical. Before the switch in December they were compared again. For the report-producing stage of six report workflows (two nodes: compute the data, produce the Word file), the new path and the old path each ran once with the same parameters, and Excel and Word were compared cell by cell; only at 0 cells different were the nodes rewired to the colleagues' packages.
 
 Two known discrepancies remain, both traced to a cause: the row order of one Excel file differs from run to run with identical content; and one date field's default differs from before, for which a reminder was added. After the switch, the old implementation no longer serves any workflow; it is marked for removal, and its code is kept as a fallback.
 
