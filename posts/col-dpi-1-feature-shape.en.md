@@ -12,28 +12,24 @@ I first laid out the five report production lines and counted 45 places where a 
 |:--|--:|:--|:--|
 | Mechanical operations | 21 | vlookup, removing duplicates, pasting columns, renaming files | Absorbs them entirely |
 | Human judgment | 8 | Corrections, which department an address belongs to | Keeps them, adds assistance and memory |
-| Human handoff | 9 | Handing over to the person with the permission to import | Becomes a state transition, tied to a role rather than a person |
+| Human handoff | 9 | Handing over to the person with the permission to import | Becomes a state transition, controlled by the platform and supported directly by the feature page |
 | Watching and waiting | 7 | Waiting for someone else to finish | Scheduling plus reminders |
 
-If I only moved the tools onto web pages, I would get a pile of buttons you can press, but it would still take two weeks of human preparation before pressing them. If I only wrote automation scripts, I would get a pile of scripts with no isolation and no records. So what is needed is a platform, and the test is one sentence: if any single feature is cut, the platform still holds.
+If I only moved the tools onto web pages, I would get a pile of buttons you can press, yet still nobody would clearly know the boundaries and consequences, and in the end someone would still have to keep watch. That only moves the old complexity to a different place (for the related background, see the previous series: [From report scripts to a research data platform](post:col-dp-1-workflow)). The people using it would still need a long time of preparation before they could do the original work, and then the platform would mean nothing. If I only wrote automation scripts, I would get a pile of scripts with no isolation, no records, and no way for a person to supervise the process.
+
+So what is needed is a platform, and the test is one sentence: cutting any single feature does not affect the other work, a person can step in almost at any time, handoffs are clear and transparent (you know the progress, the state of the files and where it is stuck), and updating a feature is easy.
 
 Whether the platform holds depends on how cheap it is to write a feature. The original way of collaborating was "clone the whole platform, edit it, and I merge", and it broke as soon as more people joined: whenever I changed the platform, someone else's code broke; a colleague's existing program of ten thousand lines would have to be moved in by changing every place to the platform's style; and to test their own computation they had to stand up the entire platform first.
 
 ## The scope I decided
 
-| Approach | Cost |
-|:--|:--|
-| Every feature writes its own page and entry point | Consistency rests on discipline, and when the platform changes each one breaks on its own |
-| The platform detects whether it runs locally or on the server, and features write `if is_local():` | There are always two paths, and the one never run locally is the one that breaks on the server |
-| Features only declare, and the runtime environment is injected from outside | The declaration vocabulary keeps needing additions; screens the form cannot draw need a separate escape hatch |
+As the "Decision" above says, I chose the third and explicitly rejected the second (the upside and downside of the three approaches are in the decision card above). The platform has been built on this architecture ever since. What I did not decide: how each feature computes is the author's business; the platform runs on a single Windows workstation the unit provided; most of the SDK and the management layer was written by the agent, and what I review is whether the rules are being kept. I accepted the three roles (section three below) in November, and the decision record written for them is still a draft.
 
-I chose the third and explicitly rejected the second. What I did not decide: how each feature computes is the author's business; the platform runs on a single Windows workstation the unit provided; most of the SDK and the management layer was written by the agent, and what I review is whether the rules are being kept. I accepted the three roles (section three below) in November, and the decision record written for them is still a draft.
-
-## What I built
+## What I built: the structural design
 
 [![Platform architecture overview: at the upper left the outward-facing SDK contract layer, at the lower left the external projects, in the middle from top to bottom the browser, the web layer, the management layer and the worker process pool, on the right the workflow and all the file-based state, and at the bottom the feature layer with its three roles of derived, parent and library; internal names other than the platform's have been replaced with neutral descriptions](assets/posts/col-dpi-1-feature-shape/shot-architecture.webp)](assets/posts/col-dpi-1-feature-shape/shot-architecture.webp)
 
-The overall position is shown above. This post covers only the three rules on the feature side.
+The overall position is shown above. After taking stock of all the requirements, I think this is the design that suits us best. This post covers only the three rules on the feature side.
 
 ### 1. A feature only declares; the platform grows the form, prechecks and status
 
