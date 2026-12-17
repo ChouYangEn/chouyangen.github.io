@@ -4,6 +4,7 @@ import { el } from '/core/site.js';
 import { sortJourney, period, DATE, NOW } from '/core/journey.js';
 import { clipRange, pastEnd } from '/core/preview.js';
 import { allowList, isoWeek, dayIn, addDays, weekRange, MAX_FOCUS } from '/core/activity.js';
+import { REVIEW_STATES, REVIEW_LABELS } from '/core/posts.js';
 
 const token = document.querySelector('meta[name="studio-token"]').content;
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
@@ -22,7 +23,7 @@ let dirty = false;
 let errors = [];
 let saved = '';
 let note = null;     // 上方的提示 { kind: ok|warn|error, text, list, reload }
-const view = { tab: TABS.some(([id]) => `#${id}` === location.hash) ? location.hash.slice(1) : 'projects', project: null, page: null, entry: null, pending: null, catsOpen: false, tracksOpen: false, onlyPending: false };
+const view = { tab: TABS.some(([id]) => `#${id}` === location.hash) ? location.hash.slice(1) : 'projects', project: null, page: null, entry: null, pending: null, catsOpen: false, tracksOpen: false, reviewFilter: 'all' };
 
 // ---- 跟伺服器說話 ----
 
@@ -865,45 +866,67 @@ function itemsCard(a) {
 const KIND_NAMES = { article: '原創', tutorial: '教學', note: '精選筆記', research: '研究專欄' };
 const STATUS_NAMES = { published: '已發表', planned: '規劃中' };
 
-/** data/posts.json 的每篇文章一列：勾「已審」就馬上寫回（reviewed: true），取消就拿掉 reviewed。不用按下面的「存檔」。 */
+/**
+ * data/posts.json 的每篇文章一列，三態（core/posts.js reviewState）：未審（不寫 reviewed）、待終審（"reviewed": "final"，訪客仍看不到）、
+ * 已審（"reviewed": true，公開）。點一下就馬上寫回，不用按下面的「存檔」。上面的篩選可以只看某一態，例如把待終審的抓出來交給 AI 做最後檢查。
+ */
+const REVIEW_FILTERS = [['all', '全部'], ['hidden', '還沒公開（未審＋待終審）'], ...REVIEW_STATES.map(s => [s, REVIEW_LABELS[s]])];
+const reviewMatches = (p, f) => f === 'all' || (f === 'hidden' ? p.review !== 'reviewed' : p.review === f);
+/** 給 AI 或命令列用的一行：hash、代號、標題、正文檔（跟 node tools/inventory.mjs --list 同一個格式）。 */
+const reviewLine = p => [p.hash ?? '-', p.id, p.title, p.langs.map(l => `posts/${p.id}.${l}.md`).join(',') || '-'].join('\t');
+
 function reviewTab() {
   const posts = S.posts;
-  const intro = el('p', { class: 'hint' }, '文章要勾「已審」才會公開給一般訪客；沒勾的只有開發者模式看得到。先按「在網站上看」（會用開發者模式打開預覽）把內容看過，沒問題再勾。',
-    '勾選或取消會馬上寫進 data/posts.json，不用按下面的「存檔」；放上網站一樣要 commit、push（見「檢查與發布」）。');
+  const intro = el('p', { class: 'hint' }, '每篇三種狀態：「未審」還沒看過；「待終審」你初審過、還在做最後確認（例如交給 AI 再檢查一次），一般訪客仍然看不到；「已審」才公開。',
+    '沒公開的只有開發者模式看得到——先按「在網站上看」（會用開發者模式打開預覽）把內容看過。點選會馬上寫進 data/posts.json，不用按下面的「存檔」；放上網站一樣要 commit、push（見「檢查與發布」）。');
   if (!posts) return el('div', { class: 'stack' }, el('h2', { class: 'page-title' }, '文章審核'), intro,
     el('p', { class: 'empty' }, '找不到 data/posts.json，或它的格式壞了。'));
-  const done = posts.filter(p => p.reviewed).length, published = posts.filter(p => p.status === 'published').length;
-  const shown = view.onlyPending ? posts.filter(p => !p.reviewed) : posts;
+  const count = f => posts.filter(p => reviewMatches(p, f)).length, published = posts.filter(p => p.status === 'published').length;
+  const filter = REVIEW_FILTERS.some(([f]) => f === view.reviewFilter) ? view.reviewFilter : 'all';
+  const shown = posts.filter(p => reviewMatches(p, filter));
+  const listable = shown.filter(p => p.status !== 'planned');   // 規劃中沒有正文，跟 --list 一樣不列
+  const setState = async (p, state, input) => {
+    input.disabled = true;
+    try {
+      const result = await api('/api/review', JSON.stringify({ id: p.id, state }), 'application/json');
+      Object.assign(S, { posts: result.posts, changed: result.changed });
+      note = { kind: 'ok', text: `改成「${REVIEW_LABELS[state]}」：${p.title}。data/posts.json 要 commit、push 才會上網站。` };
+    } catch (error) { note = { kind: 'error', text: error.message }; }
+    render();
+  };
   const row = p => {
-    const box = el('input', { type: 'checkbox', checked: p.reviewed, 'aria-label': `${p.title}：已審`, onchange: async e => {
-      const on = e.target.checked;
-      e.target.disabled = true;
-      try {
-        const result = await api('/api/review', JSON.stringify({ id: p.id, reviewed: on }), 'application/json');
-        Object.assign(S, { posts: result.posts, changed: result.changed });
-        note = { kind: 'ok', text: `${on ? '標成已審' : '取消已審'}：${p.title}。data/posts.json 要 commit、push 才會上網站。` };
-      } catch (error) { note = { kind: 'error', text: error.message }; }
-      render();
-    } });
-    return el('tr', { class: p.reviewed ? 'is-reviewed' : null },
-      el('td', { class: 'review-check' }, el('label', { class: 'check' }, box, '已審')),
-      el('td', {}, el('div', { class: 'review-title' }, p.title), el('code', { class: 'hint' }, p.id)),
+    const states = el('div', { class: 'review-states', role: 'radiogroup', 'aria-label': `${p.title}：審核狀態` },
+      REVIEW_STATES.map(state => el('label', { class: `review-state is-${state}` },
+        el('input', { type: 'radio', name: `review-${p.id}`, value: state, checked: p.review === state,
+          onchange: e => setState(p, state, e.target) }), REVIEW_LABELS[state])));
+    return el('tr', { class: `is-${p.review}` },
+      el('td', { class: 'review-check' }, states),
+      el('td', {}, el('div', { class: 'review-title' }, p.title), el('code', { class: 'hint' }, p.hash ? `${p.hash} · ${p.id}` : p.id)),
       el('td', {}, KIND_NAMES[p.kind] ?? p.kind ?? '—'),
       el('td', {}, STATUS_NAMES[p.status] ?? p.status ?? '—', p.sample ? el('span', { class: 'hint' }, '（範例）') : null),
       el('td', {}, p.series ? `${p.series.id}${p.series.order ? ` #${p.series.order}` : ''}` : el('span', { class: 'hint' }, '—')),
       el('td', {}, el('a', { href: `${S.preview}/post.html?id=${encodeURIComponent(p.id)}&dev=1`, target: '_blank', rel: 'noopener noreferrer' }, '在網站上看')));
   };
+  const copied = el('span', { class: 'hint', role: 'status' });
+  const copy = listable.length && filter !== 'all' ? el('button', { type: 'button', class: 'secondary', onclick: async () => {
+    try { await navigator.clipboard.writeText(listable.map(reviewLine).join('\n') + '\n'); copied.textContent = `已複製 ${listable.length} 篇（hash、代號、標題、正文檔）。`; }
+    catch { copied.textContent = '瀏覽器不讓複製；改用命令列：node tools/inventory.mjs --list final'; }
+  } }, '複製這份清單') : null;
   return el('div', { class: 'stack' },
     el('h2', { class: 'page-title' }, '文章審核'), intro,
     el('section', { class: 'card' },
       el('div', { class: 'review-head' },
-        el('strong', { class: 'review-count' }, `已審 ${done}／全部 ${posts.length}（已發表 ${published}）`),
-        el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: view.onlyPending,
-          onchange: e => { view.onlyPending = e.target.checked; render(); } }), '只看未審')),
+        el('strong', { class: 'review-count' }, `已審 ${count('reviewed')}／待終審 ${count('final')}／未審 ${count('unreviewed')}／全部 ${posts.length}（已發表 ${published}）`)),
+      el('div', { class: 'review-filters', role: 'radiogroup', 'aria-label': '只看哪一種' },
+        REVIEW_FILTERS.map(([f, label]) => el('label', { class: 'check' },
+          el('input', { type: 'radio', name: 'review-filter', value: f, checked: filter === f, onchange: () => { view.reviewFilter = f; render(); } }),
+          `${label}（${count(f)}）`))),
+      filter === 'final' ? el('p', { class: 'hint' }, '待終審的清單也可以從命令列拿：node tools/inventory.mjs --list final（每行 hash、代號、標題、正文檔，方便整批丟給 AI 檢查）。') : null,
+      copy ? el('div', { class: 'inline' }, copy, copied) : null,
       shown.length ? el('table', { class: 'review-table' },
-        el('thead', {}, el('tr', {}, ['', '標題', '類型', '狀態', '系列', ''].map(h => el('th', {}, h)))),
+        el('thead', {}, el('tr', {}, ['審核', '標題', '類型', '狀態', '系列', ''].map(h => el('th', {}, h)))),
         el('tbody', {}, shown.map(row)))
-        : el('p', { class: 'empty' }, posts.length ? '全部都審過了。' : 'posts.json 裡還沒有文章。')));
+        : el('p', { class: 'empty' }, !posts.length ? 'posts.json 裡還沒有文章。' : filter === 'hidden' || filter === 'unreviewed' ? '全部都審過了。' : '這一種目前沒有文章。')));
 }
 
 // ---- 檢查與發布 ----

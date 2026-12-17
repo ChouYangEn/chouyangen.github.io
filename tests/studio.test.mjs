@@ -344,7 +344,7 @@ test('preview videos: mp4 or webm only, placed by project, then saved as the pre
   assert.match((await call('/')).headers['content-security-policy'], new RegExp(`media-src http://127\.0\.0\.1:${previewPort} `));
 });
 
-test('review: checking a post writes "reviewed": true after status, unchecking removes it, nothing else changes', async () => {
+test('review (legacy boolean body): checking a post writes "reviewed": true after status, unchecking removes it, nothing else changes', async () => {
   const file = join(root, 'data', 'posts.json');
   const post = (id, hash, extra = {}) => ({ id, hash, kind: 'article', status: 'published', ...extra,
     title: { zh: `標題 ${id}`, en: null }, summary: null, date: '2026-12-01', langs: ['zh'] });
@@ -387,4 +387,60 @@ test('review: checking a post writes "reviewed": true after status, unchecking r
   assert.equal(readFileSync(file, 'utf8'), before);
   rmSync(file);
   assert.equal((await state()).posts, null);
+});
+
+test('review: three explicit states (unreviewed / final / reviewed) can be switched in any direction and never collapse into each other', async () => {
+  const file = join(root, 'data', 'posts.json');
+  const post = (id, hash, extra = {}) => ({ id, hash, kind: 'article', status: 'published', ...extra,
+    title: { zh: `標題 ${id}`, en: null }, summary: null, date: '2026-12-01', langs: ['zh', 'en'] });
+  const original = format('posts', { posts: [post('a', 'aaaaaaa'), post('b', 'bbbbbbb', { reviewed: 'final' }), post('c', 'ccccccc', { reviewed: true }),
+    { ...post('d', 'ddddddd', { status: 'planned' }), langs: [] }] });
+  writeFileSync(file, original);
+  const listed = (await state()).posts;
+  assert.deepEqual(listed.map(p => [p.id, p.review, p.reviewed, p.langs]), [['a', 'unreviewed', false, ['zh', 'en']], ['b', 'final', false, ['zh', 'en']],
+    ['c', 'reviewed', true, ['zh', 'en']], ['d', 'unreviewed', false, []]], '待終審對訪客仍是沒審（reviewed false），但自己的狀態是 final');
+  const set = (id, st, headers = auth()) => call('/api/review', { method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify({ id, state: st }) });
+  const value = id => read('posts', root).posts.find(p => p.id === id).reviewed;
+
+  assert.equal((await set('a', 'final', { 'x-studio-token': studio.token })).status, 403);
+  assert.equal(readFileSync(file, 'utf8'), original);
+
+  // 未審 → 待終審：寫 "final"、放在 status 後面；其他欄位原樣
+  const toFinal = await set('a', 'final');
+  assert.equal(toFinal.status, 200, toFinal.text);
+  assert.deepEqual(toFinal.json.posts.map(p => p.review), ['final', 'final', 'reviewed', 'unreviewed']);
+  assert.deepEqual(Object.keys(read('posts', root).posts[0]).slice(0, 5), ['id', 'hash', 'kind', 'status', 'reviewed']);
+  assert.equal(value('a'), 'final');
+  assert.equal(readFileSync(file, 'utf8').replace('\n      "reviewed": "final",', ''), original, 'only the one line (a) was added');
+
+  // 待終審 → 已審 → 待終審（從已審退一步回待終審，不會變成未審）→ 未審（欄位拿掉）
+  assert.equal((await set('a', 'reviewed')).status, 200);
+  assert.equal(value('a'), true);
+  assert.equal((await set('a', 'final')).status, 200);
+  assert.equal(value('a'), 'final');
+  assert.equal((await set('c', 'final')).status, 200);
+  assert.equal(value('c'), 'final', '已審可以直接退回待終審');
+  assert.equal((await set('b', 'unreviewed')).status, 200);
+  assert.ok(!Object.hasOwn(read('posts', root).posts[1], 'reviewed'));
+  assert.equal((await set('b', 'unreviewed')).status, 200, 'setting the same state twice is harmless');
+  assert.equal(readFileSync(file, 'utf8'), format('posts', read('posts', root)), 'always written in the project format');
+  // 設成跟現在一樣的狀態不改檔、不留備份以外的痕跡
+  const same = readFileSync(file, 'utf8');
+  assert.equal((await set('a', 'final')).status, 200);
+  assert.equal(readFileSync(file, 'utf8'), same);
+
+  // 壞的要求：不認得的狀態、舊布林跟新欄位混用、缺 id——都不改檔
+  assert.equal((await set('a', 'Final')).status, 400);
+  assert.equal((await set('a', 'yes')).status, 400);
+  assert.equal((await set('a', undefined)).status, 400);
+  assert.equal((await set('nope', 'final')).status, 404);
+  assert.equal(readFileSync(file, 'utf8'), same);
+  rmSync(file);
+});
+
+test('review tab (the studio page): every post has a three-way choice, the filter can show only 待終審', async () => {
+  const app = (await call('/app.js')).text;
+  assert.match(app, /REVIEW_STATES\.map\(state => el\('label'/, 'one radio per state');
+  for (const f of ["'all'", "'hidden'", "REVIEW_STATES.map(s => [s, REVIEW_LABELS[s]])"]) assert.ok(app.includes(f), f);
+  assert.ok(app.includes('node tools/inventory.mjs --list final'), 'the CLI route is mentioned');
 });
