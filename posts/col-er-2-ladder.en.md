@@ -2,7 +2,7 @@ After 10,158 LLM verdicts had accumulated, I went back and counted: only 443 sai
 
 This post is about the core of the desktop tool: a 20-stage one-to-one elimination ladder, and a verification layer that wraps the LLM; what was mine to decide, how far it is verified, and what broke.
 
-Background first. Authority control maps inconsistently spelled institution names onto standard ones; here the names are schools on four world university rankings (QS, THE, ARWU and USNEWS), spelled differently every year, to be mapped onto a standard institution list for library and institutional-research staff. The problem is one to one: each school name on a list corresponds to exactly one institution. The desktop tool's code is mine (14 of its 1,078 commits are marked AI-assisted); the ladder and the verification layer are mine, took shape in November 2025, and the end of the post reaches the platform version a year later. All institution names are made up.
+Background first. Authority control maps inconsistently spelled institution names onto standard ones; here the names are schools on four world university rankings (QS, THE, ARWU and USNEWS), spelled differently every year, to be mapped onto a standard institution list for library and institutional-research staff. The problem is one to one: each school name on a list corresponds to exactly one institution. The desktop tool's code is mine (14 of the 707 commits on its `dev` branch are marked AI-assisted); the ladder and the verification layer are mine, took shape in November 2025, and the end of the post reaches the platform version a year later. All institution names are made up.
 
 ## The problem
 
