@@ -1,8 +1,8 @@
 {
   "schema": "activity/1",
-  "generated": "2026-12-18",
+  "generated": "2026-12-19",
   "source": "actions",
-  "window": { "from": "2026-09-19", "to": "2026-12-18" },
+  "window": { "from": "2026-09-20", "to": "2026-12-19" },
   "calendar": {
     "from": "graphql",
     "private": false,
@@ -61,7 +61,8 @@
       { "date": "2026-12-14", "count": 37 },
       { "date": "2026-12-15", "count": 18 },
       { "date": "2026-12-16", "count": 18 },
-      { "date": "2026-12-17", "count": 61 }
+      { "date": "2026-12-17", "count": 61 },
+      { "date": "2026-12-18", "count": 10 }
     ]
   },
   "days": [
@@ -329,15 +330,49 @@
     { "date": "2026-12-14", "commits": 8, "releases": 1, "repos": ["ChouYangEn/MuSheefacT"] },
     { "date": "2026-12-15", "commits": 28, "releases": 2, "repos": ["ChouYangEn/KaraStrum", "ChouYangEn/MuSheefacT"] },
     { "date": "2026-12-17", "commits": 1, "releases": 0, "repos": ["ChouYangEn/MuSheefacT"] },
-    { "date": "2026-12-18", "commits": 1, "releases": 0, "repos": ["ChouYangEn/MuSheefacT"] }
+    {
+      "date": "2026-12-18",
+      "commits": 9,
+      "releases": 0,
+      "repos": [
+        "ChouYangEn/LocalLLMOutsiderProvider",
+        "ChouYangEn/MuSheefacT",
+        "ChouYangEn/SYNOX_Libs",
+        "ChouYangEn/ntu_easy_llm"
+      ]
+    }
   ],
   "items": [
+    {
+      "id": "commits:ChouYangEn/LocalLLMOutsiderProvider:2026-12-18",
+      "type": "commits",
+      "repo": "ChouYangEn/LocalLLMOutsiderProvider",
+      "count": 3,
+      "url": "https://github.com/ChouYangEn/LocalLLMOutsiderProvider/commits",
+      "date": "2026-12-18"
+    },
     {
       "id": "commits:ChouYangEn/MuSheefacT:2026-12-18",
       "type": "commits",
       "repo": "ChouYangEn/MuSheefacT",
       "count": 1,
       "url": "https://github.com/ChouYangEn/MuSheefacT/commits",
+      "date": "2026-12-18"
+    },
+    {
+      "id": "commits:ChouYangEn/ntu_easy_llm:2026-12-18",
+      "type": "commits",
+      "repo": "ChouYangEn/ntu_easy_llm",
+      "count": 2,
+      "url": "https://github.com/ChouYangEn/ntu_easy_llm/commits",
+      "date": "2026-12-18"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX_Libs:2026-12-18",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX_Libs",
+      "count": 3,
+      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
       "date": "2026-12-18"
     },
     {
@@ -547,37 +582,13 @@
       "count": 2,
       "url": "https://github.com/ChouYangEn/FastDailyJourneyWriter/commits",
       "date": "2026-12-04"
-    },
-    {
-      "id": "commits:ChouYangEn/LocalLLMOutsiderProvider:2026-12-04",
-      "type": "commits",
-      "repo": "ChouYangEn/LocalLLMOutsiderProvider",
-      "count": 50,
-      "url": "https://github.com/ChouYangEn/LocalLLMOutsiderProvider/commits",
-      "date": "2026-12-04"
-    },
-    {
-      "id": "commits:ChouYangEn/ntu_easy_llm:2026-12-04",
-      "type": "commits",
-      "repo": "ChouYangEn/ntu_easy_llm",
-      "count": 10,
-      "url": "https://github.com/ChouYangEn/ntu_easy_llm/commits",
-      "date": "2026-12-04"
-    },
-    {
-      "id": "commits:ChouYangEn/PersonalToolZoo:2026-12-04",
-      "type": "commits",
-      "repo": "ChouYangEn/PersonalToolZoo",
-      "count": 2,
-      "url": "https://github.com/ChouYangEn/PersonalToolZoo/commits",
-      "date": "2026-12-04"
     }
   ],
   "repos": {
     "ChouYangEn/SYNOX": {
       "url": "https://github.com/ChouYangEn/SYNOX",
       "stars": 0,
-      "pushedAt": "2026-12-08",
+      "pushedAt": "2026-12-18",
       "archived": false,
       "release": {
         "tag": "v0.2.2-alpha.2",
@@ -599,7 +610,7 @@
     "ChouYangEn/SYNOX_Libs": {
       "url": "https://github.com/ChouYangEn/SYNOX_Libs",
       "stars": 0,
-      "pushedAt": "2026-12-10",
+      "pushedAt": "2026-12-18",
       "archived": false,
       "release": null
     },
@@ -653,7 +664,7 @@
     "ChouYangEn/ntu_easy_llm": {
       "url": "https://github.com/ChouYangEn/ntu_easy_llm",
       "stars": 0,
-      "pushedAt": "2026-12-08",
+      "pushedAt": "2026-12-18",
       "archived": false,
       "release": {
         "tag": "ntu_easy_llm-0.6.0a3",
@@ -700,7 +711,7 @@
     "ChouYangEn/LocalLLMOutsiderProvider": {
       "url": "https://github.com/ChouYangEn/LocalLLMOutsiderProvider",
       "stars": 0,
-      "pushedAt": "2026-12-05",
+      "pushedAt": "2026-12-18",
       "archived": false,
       "release": null
     },
@@ -737,6 +748,6 @@
       "release": null
     }
   },
-  "totals": { "commits30": 1617, "releases90": 29, "activeRepos30": 12, "repos": 18, "partial": false },
+  "totals": { "commits30": 1437, "releases90": 29, "activeRepos30": 12, "repos": 18, "partial": false },
   "errors": 0
 }
