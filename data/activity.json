@@ -1,13 +1,12 @@
 {
   "schema": "activity/1",
-  "generated": "2026-12-19",
+  "generated": "2026-12-20",
   "source": "actions",
-  "window": { "from": "2026-09-20", "to": "2026-12-19" },
+  "window": { "from": "2026-09-21", "to": "2026-12-20" },
   "calendar": {
     "from": "graphql",
     "private": false,
     "days": [
-      { "date": "2026-09-20", "count": 1 },
       { "date": "2026-09-22", "count": 4 },
       { "date": "2026-09-29", "count": 4 },
       { "date": "2026-09-30", "count": 24 },
@@ -46,7 +45,7 @@
       { "date": "2026-11-23", "count": 145 },
       { "date": "2026-11-24", "count": 77 },
       { "date": "2026-11-25", "count": 148 },
-      { "date": "2026-11-26", "count": 20 },
+      { "date": "2026-11-26", "count": 21 },
       { "date": "2026-11-27", "count": 15 },
       { "date": "2026-12-01", "count": 57 },
       { "date": "2026-12-02", "count": 290 },
@@ -66,7 +65,6 @@
     ]
   },
   "days": [
-    { "date": "2026-09-20", "commits": 1, "releases": 0, "repos": ["ChouYangEn/LINEBotForChurch"] },
     { "date": "2026-09-22", "commits": 4, "releases": 0, "repos": ["ChouYangEn/LINEBotForChurch"] },
     { "date": "2026-09-28", "commits": 8, "releases": 0, "repos": ["ChouYangEn/PersonalToolZoo"] },
     { "date": "2026-09-29", "commits": 4, "releases": 0, "repos": ["ChouYangEn/LINEBotForChurch"] },
@@ -254,9 +252,9 @@
     },
     {
       "date": "2026-11-26",
-      "commits": 33,
+      "commits": 43,
       "releases": 0,
-      "repos": ["ChouYangEn/EasyTasksSheet", "ChouYangEn/SYNOX_Libs"]
+      "repos": ["ChouYangEn/EasyTasksSheet", "ChouYangEn/SYNOX_Libs", "ChouYangEn/shunda-ime"]
     },
     { "date": "2026-11-27", "commits": 15, "releases": 0, "repos": ["ChouYangEn/KaraStrum"] },
     {
@@ -599,7 +597,7 @@
     "ChouYangEn/shunda-ime": {
       "url": "https://github.com/ChouYangEn/shunda-ime",
       "stars": 0,
-      "pushedAt": "2026-11-26",
+      "pushedAt": "2026-12-19",
       "archived": false,
       "release": {
         "tag": "v0.10.1",
@@ -748,6 +746,6 @@
       "release": null
     }
   },
-  "totals": { "commits30": 1437, "releases90": 29, "activeRepos30": 12, "repos": 18, "partial": false },
+  "totals": { "commits30": 1447, "releases90": 29, "activeRepos30": 12, "repos": 18, "partial": false },
   "errors": 0
 }
