@@ -1,13 +1,12 @@
 {
   "schema": "activity/1",
-  "generated": "2026-12-21",
+  "generated": "2026-12-22",
   "source": "actions",
-  "window": { "from": "2026-09-22", "to": "2026-12-21" },
+  "window": { "from": "2026-09-23", "to": "2026-12-22" },
   "calendar": {
     "from": "graphql",
     "private": false,
     "days": [
-      { "date": "2026-09-22", "count": 4 },
       { "date": "2026-09-29", "count": 4 },
       { "date": "2026-09-30", "count": 24 },
       { "date": "2026-10-01", "count": 59 },
@@ -65,7 +64,6 @@
     ]
   },
   "days": [
-    { "date": "2026-09-22", "commits": 4, "releases": 0, "repos": ["ChouYangEn/LINEBotForChurch"] },
     { "date": "2026-09-28", "commits": 8, "releases": 0, "repos": ["ChouYangEn/PersonalToolZoo"] },
     { "date": "2026-09-29", "commits": 4, "releases": 0, "repos": ["ChouYangEn/LINEBotForChurch"] },
     {
@@ -746,6 +744,6 @@
       "release": null
     }
   },
-  "totals": { "commits30": 1447, "releases90": 29, "activeRepos30": 12, "repos": 18, "partial": false },
+  "totals": { "commits30": 1446, "releases90": 29, "activeRepos30": 12, "repos": 18, "partial": false },
   "errors": 0
 }
