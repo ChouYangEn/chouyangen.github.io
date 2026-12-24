@@ -1,8 +1,8 @@
 {
   "schema": "activity/1",
-  "generated": "2026-12-24",
+  "generated": "2026-12-25",
   "source": "actions",
-  "window": { "from": "2026-09-25", "to": "2026-12-24" },
+  "window": { "from": "2026-09-26", "to": "2026-12-25" },
   "calendar": {
     "from": "graphql",
     "private": false,
@@ -49,10 +49,10 @@
       { "date": "2026-12-01", "count": 57 },
       { "date": "2026-12-02", "count": 290 },
       { "date": "2026-12-03", "count": 31 },
-      { "date": "2026-12-04", "count": 292 },
-      { "date": "2026-12-05", "count": 34 },
+      { "date": "2026-12-04", "count": 297 },
+      { "date": "2026-12-05", "count": 35 },
       { "date": "2026-12-06", "count": 4 },
-      { "date": "2026-12-07", "count": 264 },
+      { "date": "2026-12-07", "count": 271 },
       { "date": "2026-12-08", "count": 4 },
       { "date": "2026-12-09", "count": 4 },
       { "date": "2026-12-11", "count": 10 },
@@ -60,7 +60,9 @@
       { "date": "2026-12-15", "count": 18 },
       { "date": "2026-12-16", "count": 18 },
       { "date": "2026-12-17", "count": 61 },
-      { "date": "2026-12-18", "count": 10 }
+      { "date": "2026-12-18", "count": 21 },
+      { "date": "2026-12-23", "count": 8 },
+      { "date": "2026-12-24", "count": 18 }
     ]
   },
   "days": [
@@ -155,7 +157,7 @@
     { "date": "2026-11-06", "commits": 35, "releases": 1, "repos": ["ChouYangEn/usbtether"] },
     {
       "date": "2026-11-09",
-      "commits": 127,
+      "commits": 51,
       "releases": 2,
       "repos": [
         "ChouYangEn/FastDailyJourneyWriter",
@@ -221,7 +223,7 @@
     {
       "date": "2026-11-19",
       "commits": 188,
-      "releases": 2,
+      "releases": 0,
       "repos": ["ChouYangEn/LocalLLMOutsiderProvider", "ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"]
     },
     { "date": "2026-11-22", "commits": 1, "releases": 0, "repos": ["ChouYangEn/LocalLLMOutsiderProvider"] },
@@ -280,7 +282,7 @@
     },
     {
       "date": "2026-12-04",
-      "commits": 203,
+      "commits": 208,
       "releases": 0,
       "repos": [
         "ChouYangEn/FastDailyJourneyWriter",
@@ -293,7 +295,7 @@
     },
     {
       "date": "2026-12-05",
-      "commits": 23,
+      "commits": 24,
       "releases": 0,
       "repos": [
         "ChouYangEn/KaraStrum",
@@ -303,12 +305,22 @@
       ]
     },
     { "date": "2026-12-06", "commits": 18, "releases": 0, "repos": ["ChouYangEn/KaraStrum"] },
-    { "date": "2026-12-07", "commits": 74, "releases": 0, "repos": ["ChouYangEn/KaraStrum"] },
     {
-      "date": "2026-12-08",
+      "date": "2026-12-07",
       "commits": 82,
       "releases": 0,
-      "repos": ["ChouYangEn/MuSheefacT", "ChouYangEn/SYNOX_Libs", "ChouYangEn/isd_easy_llm_subscription"]
+      "repos": ["ChouYangEn/KaraStrum", "ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"]
+    },
+    {
+      "date": "2026-12-08",
+      "commits": 107,
+      "releases": 0,
+      "repos": [
+        "ChouYangEn/MuSheefacT",
+        "ChouYangEn/SYNOX",
+        "ChouYangEn/SYNOX_Libs",
+        "ChouYangEn/isd_easy_llm_subscription"
+      ]
     },
     {
       "date": "2026-12-09",
@@ -328,17 +340,44 @@
     { "date": "2026-12-17", "commits": 1, "releases": 0, "repos": ["ChouYangEn/MuSheefacT"] },
     {
       "date": "2026-12-18",
-      "commits": 9,
+      "commits": 57,
       "releases": 0,
       "repos": [
         "ChouYangEn/LocalLLMOutsiderProvider",
         "ChouYangEn/MuSheefacT",
+        "ChouYangEn/SYNOX",
         "ChouYangEn/SYNOX_Libs",
         "ChouYangEn/ntu_easy_llm"
       ]
-    }
+    },
+    { "date": "2026-12-23", "commits": 8, "releases": 0, "repos": ["ChouYangEn/SYNOX"] },
+    { "date": "2026-12-24", "commits": 18, "releases": 0, "repos": ["ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"] }
   ],
   "items": [
+    {
+      "id": "commits:ChouYangEn/SYNOX:2026-12-24",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX",
+      "count": 8,
+      "url": "https://github.com/ChouYangEn/SYNOX/commits",
+      "date": "2026-12-24"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX_Libs:2026-12-24",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX_Libs",
+      "count": 10,
+      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
+      "date": "2026-12-24"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX:2026-12-23",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX",
+      "count": 8,
+      "url": "https://github.com/ChouYangEn/SYNOX/commits",
+      "date": "2026-12-23"
+    },
     {
       "id": "commits:ChouYangEn/LocalLLMOutsiderProvider:2026-12-18",
       "type": "commits",
@@ -361,6 +400,14 @@
       "repo": "ChouYangEn/ntu_easy_llm",
       "count": 2,
       "url": "https://github.com/ChouYangEn/ntu_easy_llm/commits",
+      "date": "2026-12-18"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX:2026-12-18",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX",
+      "count": 48,
+      "url": "https://github.com/ChouYangEn/SYNOX/commits",
       "date": "2026-12-18"
     },
     {
@@ -516,6 +563,14 @@
       "date": "2026-12-08"
     },
     {
+      "id": "commits:ChouYangEn/SYNOX:2026-12-08",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX",
+      "count": 25,
+      "url": "https://github.com/ChouYangEn/SYNOX/commits",
+      "date": "2026-12-08"
+    },
+    {
       "id": "commits:ChouYangEn/SYNOX_Libs:2026-12-08",
       "type": "commits",
       "repo": "ChouYangEn/SYNOX_Libs",
@@ -532,52 +587,12 @@
       "date": "2026-12-07"
     },
     {
-      "id": "commits:ChouYangEn/KaraStrum:2026-12-06",
-      "type": "commits",
-      "repo": "ChouYangEn/KaraStrum",
-      "count": 18,
-      "url": "https://github.com/ChouYangEn/KaraStrum/commits",
-      "date": "2026-12-06"
-    },
-    {
-      "id": "commits:ChouYangEn/KaraStrum:2026-12-05",
-      "type": "commits",
-      "repo": "ChouYangEn/KaraStrum",
-      "count": 10,
-      "url": "https://github.com/ChouYangEn/KaraStrum/commits",
-      "date": "2026-12-05"
-    },
-    {
-      "id": "commits:ChouYangEn/LocalLLMOutsiderProvider:2026-12-05",
-      "type": "commits",
-      "repo": "ChouYangEn/LocalLLMOutsiderProvider",
-      "count": 4,
-      "url": "https://github.com/ChouYangEn/LocalLLMOutsiderProvider/commits",
-      "date": "2026-12-05"
-    },
-    {
-      "id": "commits:ChouYangEn/SYNOX:2026-12-05",
+      "id": "commits:ChouYangEn/SYNOX:2026-12-07",
       "type": "commits",
       "repo": "ChouYangEn/SYNOX",
-      "count": 6,
+      "count": 7,
       "url": "https://github.com/ChouYangEn/SYNOX/commits",
-      "date": "2026-12-05"
-    },
-    {
-      "id": "commits:ChouYangEn/SYNOX_Libs:2026-12-05",
-      "type": "commits",
-      "repo": "ChouYangEn/SYNOX_Libs",
-      "count": 3,
-      "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
-      "date": "2026-12-05"
-    },
-    {
-      "id": "commits:ChouYangEn/FastDailyJourneyWriter:2026-12-04",
-      "type": "commits",
-      "repo": "ChouYangEn/FastDailyJourneyWriter",
-      "count": 2,
-      "url": "https://github.com/ChouYangEn/FastDailyJourneyWriter/commits",
-      "date": "2026-12-04"
+      "date": "2026-12-07"
     }
   ],
   "repos": {
@@ -586,11 +601,7 @@
       "stars": 0,
       "pushedAt": "2026-12-24",
       "archived": false,
-      "release": {
-        "tag": "v0.2.2-alpha.2",
-        "url": "https://github.com/ChouYangEn/SYNOX/releases/tag/v0.2.2-alpha.2",
-        "date": "2026-11-19"
-      }
+      "release": null
     },
     "ChouYangEn/shunda-ime": {
       "url": "https://github.com/ChouYangEn/shunda-ime",
@@ -606,7 +617,7 @@
     "ChouYangEn/SYNOX_Libs": {
       "url": "https://github.com/ChouYangEn/SYNOX_Libs",
       "stars": 0,
-      "pushedAt": "2026-12-18",
+      "pushedAt": "2026-12-24",
       "archived": false,
       "release": null
     },
@@ -744,6 +755,6 @@
       "release": null
     }
   },
-  "totals": { "commits30": 1236, "releases90": 29, "activeRepos30": 12, "repos": 18, "partial": false },
+  "totals": { "commits30": 1198, "releases90": 27, "activeRepos30": 12, "repos": 18, "partial": true },
   "errors": 0
 }
