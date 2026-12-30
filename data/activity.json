@@ -1,13 +1,12 @@
 {
   "schema": "activity/1",
-  "generated": "2026-12-29",
+  "generated": "2026-12-30",
   "source": "actions",
-  "window": { "from": "2026-09-30", "to": "2026-12-29" },
+  "window": { "from": "2026-10-01", "to": "2026-12-30" },
   "calendar": {
     "from": "graphql",
     "private": false,
     "days": [
-      { "date": "2026-09-30", "count": 24 },
       { "date": "2026-10-01", "count": 59 },
       { "date": "2026-10-02", "count": 33 },
       { "date": "2026-10-03", "count": 6 },
@@ -61,16 +60,11 @@
       { "date": "2026-12-17", "count": 61 },
       { "date": "2026-12-18", "count": 21 },
       { "date": "2026-12-23", "count": 8 },
-      { "date": "2026-12-24", "count": 18 }
+      { "date": "2026-12-24", "count": 30 },
+      { "date": "2026-12-29", "count": 79 }
     ]
   },
   "days": [
-    {
-      "date": "2026-09-30",
-      "commits": 23,
-      "releases": 0,
-      "repos": ["ChouYangEn/ChurchWorshipPPTMaker", "ChouYangEn/LINEBotForChurch"]
-    },
     {
       "date": "2026-10-01",
       "commits": 58,
@@ -154,16 +148,11 @@
     { "date": "2026-11-06", "commits": 35, "releases": 1, "repos": ["ChouYangEn/usbtether"] },
     {
       "date": "2026-11-09",
-      "commits": 51,
+      "commits": 9,
       "releases": 2,
-      "repos": [
-        "ChouYangEn/FastDailyJourneyWriter",
-        "ChouYangEn/MegaStringComparingToolKit",
-        "ChouYangEn/SYNOX",
-        "ChouYangEn/ntu_easy_llm"
-      ]
+      "repos": ["ChouYangEn/FastDailyJourneyWriter", "ChouYangEn/MegaStringComparingToolKit", "ChouYangEn/ntu_easy_llm"]
     },
-    { "date": "2026-11-10", "commits": 30, "releases": 0, "repos": ["ChouYangEn/SYNOX"] },
+    { "date": "2026-11-10", "commits": 1, "releases": 0, "repos": ["ChouYangEn/SYNOX"] },
     {
       "date": "2026-11-12",
       "commits": 241,
@@ -348,14 +337,36 @@
       ]
     },
     { "date": "2026-12-23", "commits": 8, "releases": 0, "repos": ["ChouYangEn/SYNOX"] },
-    { "date": "2026-12-24", "commits": 18, "releases": 0, "repos": ["ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"] }
+    { "date": "2026-12-24", "commits": 30, "releases": 0, "repos": ["ChouYangEn/SYNOX", "ChouYangEn/SYNOX_Libs"] },
+    {
+      "date": "2026-12-29",
+      "commits": 72,
+      "releases": 0,
+      "repos": ["ChouYangEn/SYNOX", "ChouYangEn/chrome_bookmark_cleaner"]
+    }
   ],
   "items": [
+    {
+      "id": "commits:ChouYangEn/chrome_bookmark_cleaner:2026-12-29",
+      "type": "commits",
+      "repo": "ChouYangEn/chrome_bookmark_cleaner",
+      "count": 13,
+      "url": "https://github.com/ChouYangEn/chrome_bookmark_cleaner/commits",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "commits:ChouYangEn/SYNOX:2026-12-29",
+      "type": "commits",
+      "repo": "ChouYangEn/SYNOX",
+      "count": 59,
+      "url": "https://github.com/ChouYangEn/SYNOX/commits",
+      "date": "2026-12-29"
+    },
     {
       "id": "commits:ChouYangEn/SYNOX:2026-12-24",
       "type": "commits",
       "repo": "ChouYangEn/SYNOX",
-      "count": 8,
+      "count": 20,
       "url": "https://github.com/ChouYangEn/SYNOX/commits",
       "date": "2026-12-24"
     },
@@ -574,29 +585,13 @@
       "count": 60,
       "url": "https://github.com/ChouYangEn/SYNOX_Libs/commits",
       "date": "2026-12-08"
-    },
-    {
-      "id": "commits:ChouYangEn/KaraStrum:2026-12-07",
-      "type": "commits",
-      "repo": "ChouYangEn/KaraStrum",
-      "count": 74,
-      "url": "https://github.com/ChouYangEn/KaraStrum/commits",
-      "date": "2026-12-07"
-    },
-    {
-      "id": "commits:ChouYangEn/SYNOX:2026-12-07",
-      "type": "commits",
-      "repo": "ChouYangEn/SYNOX",
-      "count": 7,
-      "url": "https://github.com/ChouYangEn/SYNOX/commits",
-      "date": "2026-12-07"
     }
   ],
   "repos": {
     "ChouYangEn/SYNOX": {
       "url": "https://github.com/ChouYangEn/SYNOX",
       "stars": 0,
-      "pushedAt": "2026-12-24",
+      "pushedAt": "2026-12-29",
       "archived": false,
       "release": null
     },
@@ -747,11 +742,11 @@
     "ChouYangEn/chrome_bookmark_cleaner": {
       "url": "https://github.com/ChouYangEn/chrome_bookmark_cleaner",
       "stars": 0,
-      "pushedAt": "2026-12-09",
+      "pushedAt": "2026-12-29",
       "archived": false,
       "release": null
     }
   },
-  "totals": { "commits30": 1140, "releases90": 27, "activeRepos30": 11, "repos": 18, "partial": true },
+  "totals": { "commits30": 1224, "releases90": 27, "activeRepos30": 11, "repos": 18, "partial": true },
   "errors": 0
 }
