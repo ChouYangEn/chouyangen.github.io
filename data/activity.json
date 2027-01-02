@@ -1,13 +1,12 @@
 {
   "schema": "activity/1",
-  "generated": "2027-01-01",
+  "generated": "2027-01-02",
   "source": "actions",
-  "window": { "from": "2026-10-03", "to": "2027-01-01" },
+  "window": { "from": "2026-10-04", "to": "2027-01-02" },
   "calendar": {
     "from": "graphql",
     "private": false,
     "days": [
-      { "date": "2026-10-03", "count": 6 },
       { "date": "2026-10-05", "count": 5 },
       { "date": "2026-10-06", "count": 15 },
       { "date": "2026-10-07", "count": 69 },
@@ -735,6 +734,6 @@
       "release": null
     }
   },
-  "totals": { "commits30": 981, "releases90": 28, "activeRepos30": 10, "repos": 18, "partial": true },
+  "totals": { "commits30": 955, "releases90": 28, "activeRepos30": 10, "repos": 18, "partial": true },
   "errors": 0
 }
